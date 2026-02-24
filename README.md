@@ -6,12 +6,11 @@ Repositório pessoal de guias, documentações e materiais de estudo para desenv
 
 ```text
 guides/
+├── .gitignore               # Arquivos ignorados pelo Git
 ├── Backend/
 │   └── Security.md          # Diretrizes de segurança para sistemas backend
 ├── Dev MD/
-│   ├── claude.md            # Instruções e prompts para Claude
-│   ├── deepseek.md          # Instruções e prompts para DeepSeek
-│   └── gemini.md            # Instruções e prompts para Gemini
+│   └── claude.md            # Instruções e prompts para Claude
 ├── Flutter/
 │   ├── Architeture.md       # Arquitetura (MVVM, Clean Arch, Feature-first)
 │   ├── Automated Testing.md # Unit, Widget, Integration e Golden tests
@@ -65,7 +64,7 @@ guides/
 
 ### 🤖 Dev MD (IA Assisted Coding)
 
-Arquivos de instruções otimizados para assistentes (Claude, Gemini, DeepSeek), focando em:
+Arquivos de instruções otimizados para assistentes (Claude), focando em:
 - Padrões de arquitetura e Clean Code.
 - Estrutura de pastas e convenções de nomes.
 - Estratégias de teste e segurança.
