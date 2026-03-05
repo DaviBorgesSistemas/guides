@@ -4,6 +4,30 @@
 
 ---
 
+## Índice
+
+- [1. Cláusulas de Guarda](#1-cláusulas-de-guarda)
+  - [1.1 O que são](#11-o-que-são-na-prática)
+  - [1.2 Objetivo central](#12-objetivo-central)
+  - [1.3 Onde aparecem](#13-onde-elas-aparecem-com-mais-frequência)
+  - [1.4 Tipos mais comuns](#14-tipos-mais-comuns-de-cláusulas-de-guarda)
+  - [1.5 Resumo do conceito](#15-resumo-do-conceito)
+- [2. Premature Return (Retorno Prematuro)](#2-premature-return-retorno-prematuro)
+  - [2.1 O que é](#21-o-que-é)
+  - [2.2 Onde aparece](#22-onde-aparece-com-mais-força)
+  - [2.3 Diferença entre Premature Return e Exit](#23-premature-return-não-é-a-mesma-coisa-que-exit)
+  - [2.4 Por que existe](#24-por-que-isso-existe)
+  - [2.5 Formas clássicas](#25-formas-clássicas-de-premature-return)
+  - [2.6 Riscos para o fundador](#26-por-que-premature-return-pode-ser-perigoso-para-o-fundador)
+  - [2.7 Quando é razoável](#27-quando-premature-return-é-razoável)
+  - [2.8 Conexão com Cláusulas de Guarda](#28-como-isso-se-conecta-com-cláusulas-de-guarda)
+  - [2.9 Exemplos práticos](#29-exemplos-práticos-realistas)
+  - [2.10 Como negociar](#210-como-negociar-visão-prática)
+  - [2.11 Premature Return vs. Cláusula penal](#211-premature-return-vs-cláusula-penal)
+- [Conclusão](#conclusão)
+
+---
+
 ## 1) Cláusulas de Guarda
 
 ### 1.1 O que são (na prática)
@@ -52,7 +76,7 @@ Você encontra cláusulas de guarda principalmente em:
 
 ---
 
-## 1.4 Tipos mais comuns de Cláusulas de Guarda
+### 1.4 Tipos mais comuns de Cláusulas de Guarda
 
 Para entender “cláusulas de guarda” de forma completa, é útil dividir em blocos.
 
@@ -184,8 +208,6 @@ Cláusulas de guarda são o conjunto de cláusulas que:
 
 ---
 
----
-
 ## 2) Premature Return (Retorno Prematuro)
 
 ### 2.1 O que é
@@ -258,7 +280,7 @@ Então ele cria mecanismos para não ficar preso em um limbo.
 
 ---
 
-## 2.5 Formas clássicas de Premature Return
+### 2.5 Formas clássicas de Premature Return
 
 ### (1) Resgate do investimento (redeem / redemption right)
 
@@ -531,10 +553,3 @@ São cláusulas de proteção do contrato e do investimento, geralmente envolven
 - recuperar capital antes do ciclo normal  
 - em cenários específicos (tempo, default, venda precoce, falha de performance)  
 
----
-
-Se você quiser, posso complementar isso com:
-
-1. checklist completo de cláusulas de guarda (PT + EN)  
-2. modelos de redação contratual (aceitável vs. abusivo)  
-3. guia de negociação do ponto de vista do fundador

@@ -4,6 +4,24 @@ Este material resume e organiza tudo o que conversamos sobre **desenvolvimento o
 
 ---
 
+## Índice
+
+- [1. O que é "desenvolvimento otimista"?](#1-o-que-é-desenvolvimento-otimista-em-software)
+- [2. Onde o "otimismo" aparece na prática?](#2-onde-o-otimismo-aparece-na-prática)
+- [3. Flutter: Optimistic UI](#3-flutter-optimistic-ui-o-mais-usado)
+- [4. Flutter: fila local + retry (otimismo avançado)](#4-flutter-fila-local--retry-otimismo-avançado)
+- [5. Node.js Backend: Optimistic Locking](#5-nodejs-backend-optimistic-locking-segurança-real)
+- [6. Fluxo correto (Flutter ↔ Backend)](#6-fluxo-correto-flutter--backend)
+- [7. Node.js com SQL (Postgres): exemplo prático](#7-nodejs-com-sql-postgres-exemplo-prático)
+- [8. Node.js com Prisma: exemplo comum](#8-nodejs-com-prisma-exemplo-comum)
+- [9. O que o Flutter faz ao receber 409?](#9-o-que-o-flutter-faz-ao-receber-409)
+- [10. Onde aplicar isso no seu app](#10-onde-aplicar-isso-no-seu-app-de-eventos-gospel)
+- [11. Benefícios e riscos](#11-benefícios-e-riscos)
+- [12. Resumo final](#12-resumo-final-pra-fixar)
+- [Checklist prático](#checklist-prático-para-implementar)
+
+---
+
 ## 1) O que é “desenvolvimento otimista” em software?
 
 Em software, “desenvolvimento otimista” é uma abordagem onde o sistema:
@@ -157,7 +175,7 @@ ALTER TABLE events ADD COLUMN version INT NOT NULL DEFAULT 1;
 
 ## 6) Fluxo correto (Flutter ↔ Backend)
 
-### 6.1) O_attach: o Flutter faz GET
+### 6.1) O Flutter faz GET
 O backend retorna o evento com `version`:
 
 ```json
@@ -350,9 +368,3 @@ Use para:
 - [ ] Atualizar com `WHERE version = X`
 - [ ] Se 0 rows → retornar 409
 
----
-
-Se você quiser, eu posso gerar também:
-- Um template de endpoints REST (Express)
-- Um exemplo completo com NestJS
-- Um exemplo Flutter com Riverpod (StateNotifier) ou Bloc
