@@ -1,213 +1,355 @@
-# Melos — Guia Completo para Estudo
+# Melos – Guia de Referência
 
-## O que é o Melos?
+## Índice
 
-**Melos** é uma ferramenta de linha de comando (CLI) voltada para projetos **Dart e Flutter** que utilizam a abordagem de **monorepo**, ou seja, múltiplos pacotes dentro de um único repositório.
-
-Ele foi inspirado no **Lerna** (JavaScript) e é mantido pela equipe da **Invertase**.
-
-### Principais objetivos:
-
-- Gerenciar múltiplos pacotes de forma centralizada
-- Automatizar tarefas repetitivas
-- Facilitar versionamento e publicação
-- Melhorar organização e produtividade em projetos grandes
-
----
-
-## Quando usar Melos?
-
-Use Melos quando:
-
-- Seu repositório possui **mais de um package ou app**
-- Você compartilha código entre projetos
-- Precisa rodar testes, análises ou builds em vários pacotes
-- Deseja automatizar versionamento e releases
-- Trabalha em equipe com arquitetura modular
+- [1. O que é o Melos?](#1-o-que-é-o-melos)
+- [2. Quando usar](#2-quando-usar)
+- [3. Instalação](#3-instalação)
+- [4. Estrutura de um monorepo](#4-estrutura-de-um-monorepo)
+- [5. Configuração da raiz (pubspec.yaml)](#5-configuração-da-raiz-pubspecyaml)
+- [6. Configuração dos packages](#6-configuração-dos-packages)
+- [7. Comandos principais](#7-comandos-principais)
+- [8. Scripts personalizados](#8-scripts-personalizados)
+- [9. Filtrando packages com exec](#9-filtrando-packages-com-exec)
+- [10. Versionamento automático](#10-versionamento-automático)
+- [11. Publicação no pub.dev](#11-publicação-no-pubdev)
+- [12. Integração com CI/CD](#12-integração-com-cicd)
 
 ---
 
-## Instalação
+## 1. O que é o Melos?
 
-### Instalação global
+**Melos** é uma ferramenta de linha de comando (CLI) para projetos **Dart e Flutter** que adotam a abordagem de **monorepo** — múltiplos packages dentro de um único repositório git.
+
+Foi inspirado no **Lerna** (ecossistema JavaScript) e é mantido pela equipe da **Invertase**. Funciona em cima do suporte nativo a **Pub Workspaces**, disponível a partir do Dart SDK 3.0.
+
+**Principais objetivos:**
+- Gerenciar múltiplos packages de forma centralizada
+- Automatizar tarefas repetitivas (testes, análise, build, geração de código)
+- Facilitar versionamento semântico e publicação
+- Padronizar fluxos de desenvolvimento em times
+
+---
+
+## 2. Quando usar
+
+| Situação | Usar Melos? |
+|---|---|
+| Repositório com múltiplos apps ou packages | Sim |
+| Código compartilhado entre projetos (design system, utils, api_client) | Sim |
+| Testes e análise precisam rodar em vários packages | Sim |
+| Versionamento e release automatizados | Sim |
+| App único sem packages separados | Não é necessário |
+
+---
+
+## 3. Instalação
+
+### Como dependência de desenvolvimento (recomendado)
+
+Adicione ao `pubspec.yaml` da raiz:
+
+```yaml
+dev_dependencies:
+  melos: ^7.0.0
+```
+
+### Globalmente
 
 ```bash
 dart pub global activate melos
 ```
 
-### Como dependência de desenvolvimento
-
-```bash
-dart pub add melos --dev
-```
+> Prefira a instalação como `dev_dependency` para que todos no time usem a mesma versão, controlada pelo `pubspec.yaml`.
 
 ---
 
-## Estrutura de um Monorepo com Melos
-
-Exemplo de estrutura:
+## 4. Estrutura de um monorepo
 
 ```
 my_project/
-├── pubspec.yaml
-├── apps/
-│   └── app_flutter/
-├── packages/
-│   ├── shared_ui/
-│   ├── utils/
-│   └── api_client/
+ ├─ pubspec.yaml          ← raiz do workspace
+ ├─ apps/
+ │   └─ app_flutter/
+ │       └─ pubspec.yaml
+ └─ packages/
+     ├─ shared_ui/
+     │   └─ pubspec.yaml
+     ├─ utils/
+     │   └─ pubspec.yaml
+     └─ api_client/
+         └─ pubspec.yaml
 ```
+
+Cada diretório em `apps/` e `packages/` é um package Dart independente com seu próprio `pubspec.yaml`.
 
 ---
 
-## Configuração do pubspec.yaml (raiz)
+## 5. Configuração da raiz (pubspec.yaml)
+
+O `pubspec.yaml` da raiz declara o workspace e os scripts do Melos:
 
 ```yaml
 name: my_project
 publish_to: none
 
 environment:
-  sdk: ^3.9.0
+  sdk: ">=3.0.0 <4.0.0"
 
 workspace:
+  - apps/app_flutter
   - packages/shared_ui
   - packages/utils
   - packages/api_client
 
 dev_dependencies:
   melos: ^7.0.0
+
+melos:
+  scripts:
+    bootstrap:
+      run: melos bootstrap
+      description: "Instala dependências e linka packages locais"
+
+    get:
+      run: melos exec -- flutter pub get
+      description: "flutter pub get em todos os packages"
+
+    analyze:
+      run: melos exec -- dart analyze
+      description: "Análise estática em todos os packages"
+
+    test:
+      run: melos exec -- flutter test
+      description: "Testes em todos os packages"
+
+    format:
+      run: melos exec -- dart format .
+      description: "Formata código em todos os packages"
 ```
 
 ---
 
-## Configuração dos pacotes
+## 6. Configuração dos packages
 
-Em cada pacote do workspace:
+Em cada `pubspec.yaml` de package do workspace, declare a resolução compartilhada:
 
 ```yaml
 name: shared_ui
+publish_to: none
 resolution: workspace
+
+environment:
+  sdk: ">=3.0.0 <4.0.0"
 ```
 
-Isso informa ao Dart/Melos que o pacote faz parte do workspace.
+O campo `resolution: workspace` instrui o Dart a usar as versões resolvidas pelo workspace raiz, garantindo consistência entre todos os packages.
 
 ---
 
-## Comandos Principais
+## 7. Comandos principais
 
 ### Bootstrap
 
-Instala dependências e conecta os pacotes locais.
+Instala dependências e cria os links simbólicos entre packages locais:
 
 ```bash
 melos bootstrap
 ```
 
----
+Deve ser o primeiro comando ao clonar o repositório.
 
-### Limpeza
+### Clean
 
-Remove arquivos temporários gerados pelo Melos.
+Remove arquivos temporários e caches gerados pelo Melos:
 
 ```bash
 melos clean
 ```
 
----
+### Exec
 
-### Execução de comandos em todos os pacotes
+Executa um comando em todos os packages do workspace:
 
 ```bash
 melos exec -- flutter test
+melos exec -- dart analyze
+melos exec -- dart format .
 ```
 
-Útil para:
+### Run
 
-- Testes
-- Análise estática
-- Build
-- Geração de código
+Executa um script definido na seção `melos.scripts` do `pubspec.yaml`:
+
+```bash
+melos run analyze
+melos run test
+```
 
 ---
 
-### Scripts personalizados
+## 8. Scripts personalizados
 
-Você pode definir scripts no pubspec.yaml da raiz:
+Scripts são definidos na seção `melos` do `pubspec.yaml` da raiz e permitem encapsular comandos complexos com nomes simples.
 
 ```yaml
-scripts:
-  analyze:
-    run: melos exec -- dart analyze
+melos:
+  scripts:
+    # Roda testes apenas em packages que têm testes
+    test:coverage:
+      run: melos exec -- flutter test --coverage
+      description: "Testes com cobertura"
+      packageFilters:
+        dirExists: test
+
+    # Roda build_runner nos packages que o usam
+    gen:
+      run: melos exec -- dart run build_runner build --delete-conflicting-outputs
+      description: "Geração de código com build_runner"
+      packageFilters:
+        dependsOn: build_runner
 ```
 
 Executar:
 
 ```bash
-melos run analyze
+melos run test:coverage
+melos run gen
 ```
 
 ---
 
-## Versionamento
+## 9. Filtrando packages com exec
 
-Melos suporta versionamento automático com base em **Conventional Commits**:
+O `melos exec` aceita filtros para restringir em quais packages o comando roda.
 
-Exemplos:
+### Por nome (scope)
 
-- feat: nova funcionalidade
-- fix: correção de bug
-- chore: tarefa interna
+```bash
+melos exec --scope="shared_ui" -- flutter test
+```
+
+### Por dependência
+
+```bash
+# Apenas packages que dependem de shared_ui
+melos exec --depends-on="shared_ui" -- flutter test
+```
+
+### Por existência de diretório
+
+```bash
+# Apenas packages que têm a pasta test/
+melos exec --dir-exists="test" -- flutter test
+```
+
+### Dentro de scripts
+
+```yaml
+melos:
+  scripts:
+    test:
+      run: melos exec -- flutter test
+      packageFilters:
+        dirExists: test
+        ignore:
+          - app_flutter  # exclui o app principal dos testes de unidade
+```
+
+---
+
+## 10. Versionamento automático
+
+Melos suporta versionamento semântico automático baseado em **Conventional Commits**:
+
+| Prefixo do commit | Efeito na versão |
+|---|---|
+| `feat:` | Minor bump (`1.0.0` → `1.1.0`) |
+| `fix:` | Patch bump (`1.0.0` → `1.0.1`) |
+| `feat!:` ou `BREAKING CHANGE` | Major bump (`1.0.0` → `2.0.0`) |
+| `chore:`, `docs:`, `refactor:` | Sem bump de versão |
+
+### Comando
 
 ```bash
 melos version
 ```
 
-Ele:
-
-- Calcula novas versões
-- Atualiza pubspec.yaml
-- Gera changelog
+O que ele faz:
+1. Lê os commits desde a última tag de cada package
+2. Calcula a nova versão de acordo com os commits
+3. Atualiza o `version` no `pubspec.yaml` de cada package afetado
+4. Gera ou atualiza o `CHANGELOG.md` de cada package
+5. Cria commits e tags git automaticamente
 
 ---
 
-## Publicação
+## 11. Publicação no pub.dev
 
-Publica pacotes no pub.dev:
+Publica todos os packages do workspace que têm alterações de versão:
 
 ```bash
 melos publish
 ```
 
-Ideal para pipelines CI/CD.
+Flags úteis:
+
+```bash
+# Publica sem confirmação interativa (ideal para CI/CD)
+melos publish --no-dry-run --yes
+```
+
+> Por padrão, `melos publish` faz um _dry run_ (simulação). Use `--no-dry-run` para publicar de verdade.
 
 ---
 
-## Benefícios do Melos
+## 12. Integração com CI/CD
 
-- Organização clara de monorepos
-- Redução de esforço manual
-- Padronização de processos
-- Melhor escalabilidade
-- Integração fácil com CI/CD
+Exemplo de pipeline GitHub Actions para um monorepo com Melos:
 
----
+```yaml
+name: CI
 
-## Resumo Final
+on: [push, pull_request]
 
-**Melos é ideal para:**
+jobs:
+  ci:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
 
-- Projetos Dart/Flutter grandes
-- Times com múltiplos pacotes
-- Arquitetura modular
-- Automação de builds e releases
+      - uses: subosito/flutter-action@v2
+        with:
+          flutter-version: "3.22.3"
+          cache: true
 
----
+      - name: Instalar Melos
+        run: dart pub global activate melos
 
-## Links Úteis
+      - name: Bootstrap
+        run: melos bootstrap
 
-- https://pub.dev/packages/melos
-- https://melos.invertase.dev
+      - name: Análise estática
+        run: melos run analyze
 
----
+      - name: Testes
+        run: melos run test
 
-Bons estudos 🚀
+  release:
+    runs-on: ubuntu-latest
+    if: github.ref == 'refs/heads/main'
+    needs: ci
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0  # necessário para o melos version ler o histórico git
+
+      - uses: subosito/flutter-action@v2
+        with:
+          flutter-version: "3.22.3"
+
+      - run: dart pub global activate melos
+      - run: melos bootstrap
+      - run: melos version --no-git-tag-version
+      - run: melos publish --no-dry-run --yes
+```

@@ -1,238 +1,250 @@
-# Flutter Monorepo Enterprise – Guia Completo
+# Flutter Modular Enterprise – Guia de Referência
 
-Este documento consolida **todo o conteúdo discutido** sobre arquitetura Flutter profissional, desde modularização básica até **lazy loading manual em apps enterprise**, **sem uso de frameworks mágicos** (Modular, GetX, etc.).
+## Índice
 
-O objetivo é servir como **material de estudo e referência prática**, permitindo analisar cada parte com calma.
-
----
-
-## Sumário
-
-1.  Conceitos fundamentais
-2.  Modularização em Flutter (sem libs)
-3.  Monorepo sem Melos
-4.  Monorepo com Melos
-5.  Core + Auth (exemplo completo)
-6.  Versionamento de SDK
-7.  Lazy loading manual de módulos
-8.  Aplicação em app grande (enterprise)
-9.  Regras de ouro e princípios finais
+- [1. Conceitos fundamentais](#1-conceitos-fundamentais)
+- [2. O que é um módulo em Flutter](#2-o-que-é-um-módulo-em-flutter)
+- [3. Monorepo sem Melos](#3-monorepo-sem-melos)
+- [4. Monorepo com Melos](#4-monorepo-com-melos)
+- [5. Exemplo completo: Core + Auth](#5-exemplo-completo-core--auth)
+- [6. Versionamento de packages (SemVer)](#6-versionamento-de-packages-semver)
+- [7. Lazy loading manual de módulos](#7-lazy-loading-manual-de-módulos)
+- [8. Estrutura enterprise](#8-estrutura-enterprise)
+- [9. Regras de ouro](#9-regras-de-ouro)
 
 ---
 
-## 1. Conceitos Fundamentais
+## 1. Conceitos fundamentais
 
-- Flutter **não possui lazy loading real de código** (download sob demanda)
-- O que existe é **lazy loading arquitetural**:
-  - atraso de inicialização
-  - atraso de instanciação
-  - isolamento de dependências
+Flutter **não possui lazy loading real de código** no sentido de download sob demanda (como dynamic delivery). O que existe é **lazy loading arquitetural**:
 
-Princípio base:
+- **Atraso de inicialização:** serviços e dependências só são criados quando a feature é acessada pela primeira vez.
+- **Atraso de instanciação:** objetos não são alocados em memória até serem necessários.
+- **Isolamento de dependências:** cada módulo gerencia seu próprio ciclo de vida.
 
-> Código pode estar no bundle, mas **estado, serviços e custo só nascem quando necessários**.
+> Código pode estar compilado no bundle, mas **estado, serviços e custo de memória só nascem quando necessários**.
+
+Esta arquitetura é adequada para aplicações de longo prazo: fintechs, marketplaces, apps governamentais e produtos com múltiplos times.
 
 ---
 
-## 2. Modularização em Flutter (sem libs)
+## 2. O que é um módulo em Flutter
 
-### O que é um módulo
+Um módulo é um **package Dart/Flutter independente**, não um framework ou biblioteca de DI. Cada módulo:
 
-Um módulo é um **package Dart/Flutter**, não um framework.
+- Possui seu próprio `pubspec.yaml`
+- Expõe API pública via `lib/<nome>.dart` (barrel file)
+- Oculta implementação em `lib/src/`
 
-```txt
-packages/
-├─ core/
-├─ auth/
-├─ profile/
+### Regra crítica de importação
 
 ```
-
-Cada módulo:
-
-- possui `pubspec.yaml`
-- expõe API pública via `lib/*.dart`
-- oculta implementação em `src/`
-
-### Regra crítica
-
-```txt
-✔ import 'package:auth/auth.dart'
-✘ import 'package:auth/src/alguma_coisa.dart'
-
+✔  import 'package:auth/auth.dart'       ← API pública
+✘  import 'package:auth/src/service.dart' ← implementação interna
 ```
+
+Importar de `src/` cria acoplamento frágil: qualquer refatoração interna quebra quem importa.
 
 ---
 
-## 3. Monorepo SEM Melos
+## 3. Monorepo sem Melos
+
+Adequado para projetos pequenos ou equipes que preferem menos ferramental.
 
 ### Estrutura
 
-```txt
+```
 flutter_monorepo/
-├─ apps/
-│  └─ mobile_app/
-├─ packages/
-│  ├─ core/
-│  ├─ auth/
-│  └─ design_system/
-
+ ├─ apps/
+ │   └─ mobile_app/
+ │       └─ pubspec.yaml
+ └─ packages/
+     ├─ core/
+     ├─ auth/
+     └─ design_system/
 ```
 
-### Dependência via path
+### Referência por path local
+
+No `pubspec.yaml` do app:
 
 ```yaml
 dependencies:
   core:
     path: ../../packages/core
+  auth:
+    path: ../../packages/auth
 ```
 
 ### Limitações
 
-- `flutter pub get` manual
-- versionamento manual
-- CI mais verboso
+- `flutter pub get` precisa ser rodado manualmente em cada package
+- Versionamento e changelog manuais
+- CI/CD mais verboso (precisa rodar comandos em cada diretório)
 
 ---
 
-## 4. Monorepo COM Melos (recomendado)
+## 4. Monorepo com Melos
 
-### melos.yaml
+Recomendado para times. O Melos orquestra comandos em todos os packages de uma vez.
+
+### pubspec.yaml da raiz
 
 ```yaml
 name: flutter_monorepo
+publish_to: none
 
-packages:
+environment:
+  sdk: ">=3.0.0 <4.0.0"
+
+workspace:
   - apps/**
   - packages/**
 
-scripts:
-  pub:get:
-    run: melos exec -- flutter pub get
-  test:
-    run: melos exec -- flutter test
+dev_dependencies:
+  melos: ^7.0.0
+
+melos:
+  scripts:
+    get:
+      run: melos exec -- flutter pub get
+      description: "pub get em todos os packages"
+    test:
+      run: melos exec -- flutter test
+      description: "Testes em todos os packages"
+    analyze:
+      run: melos exec -- dart analyze
+      description: "Análise estática em todos os packages"
 ```
 
-### Bootstrap
+### Inicializar
 
 ```bash
 melos bootstrap
-
 ```
 
-### Benefícios
+### Vantagens sobre path manual
 
-- links locais automáticos
-- scripts globais
-- versionamento coordenado
+- Links locais criados automaticamente
+- Scripts globais executam em todos os packages com um comando
+- Versionamento coordenado com Conventional Commits
 
 ---
 
-## 5. Core + Auth – Exemplo Completo
+## 5. Exemplo completo: Core + Auth
 
-### Estrutura
+### Estrutura de packages
 
-```txt
+```
 packages/
-├─ core/
-│  └─ lib/
-│     ├─ core.dart
-│     └─ src/
-│        ├─ http/
-│        └─ errors/
-└─ auth/
-   └─ lib/
-      ├─ auth.dart
-      └─ src/
-         ├─ domain/
-         ├─ data/
-         └─ presentation/
-
+ ├─ core/
+ │   └─ lib/
+ │       ├─ core.dart          ← barrel: exporta o que é público
+ │       └─ src/
+ │           ├─ http/
+ │           │   └─ http_client.dart
+ │           └─ errors/
+ │               └─ app_exception.dart
+ └─ auth/
+     └─ lib/
+         ├─ auth.dart           ← barrel: exporta o que é público
+         └─ src/
+             ├─ domain/
+             │   ├─ user.dart
+             │   └─ auth_service.dart      ← interface (contrato)
+             ├─ data/
+             │   └─ auth_service_impl.dart ← implementação
+             └─ presentation/
+                 └─ auth_controller.dart
 ```
 
 ### Core
 
-- `HttpClient`
-- `AppException`
-- Nenhuma regra de negócio
+Responsabilidade: infraestrutura compartilhada sem regras de negócio.
 
-### Auth (Clean Architecture)
+```dart
+// packages/core/lib/core.dart
+export 'src/http/http_client.dart';
+export 'src/errors/app_exception.dart';
+```
 
-- `AuthService` (interface)
-- `AuthServiceImpl`
-- `AuthController`
-- `User`
+### Auth
 
-### App
+Responsabilidade: autenticação completa, seguindo Clean Architecture internamente.
 
-- Criação manual das dependências
-- Nenhuma DI lib
+```dart
+// packages/auth/lib/auth.dart
+export 'src/domain/auth_service.dart';
+export 'src/presentation/auth_controller.dart';
+```
+
+O `AuthServiceImpl` **não é exportado** — é um detalhe de implementação.
+
+### App (composição manual)
+
+O app cria as dependências sem usar biblioteca de DI:
+
+```dart
+// apps/mobile_app/lib/bootstrap/app_bootstrap.dart
+import 'package:core/core.dart';
+import 'package:auth/auth.dart';
+
+class AppBootstrap {
+  static Future<void> init() async {
+    WidgetsFlutterBinding.ensureInitialized();
+    await Environment.load();
+  }
+}
+```
 
 ---
 
-## 6. Versionamento de SDK
+## 6. Versionamento de packages (SemVer)
 
-### SemVer
+Packages publicados ou compartilhados via git seguem **Semantic Versioning**:
 
-```
-MAJOR.MINOR.PATCH
+| Tipo | Quando usar | Exemplo |
+|---|---|---|
+| **PATCH** | Bugfix sem quebrar API | `1.0.0` → `1.0.1` |
+| **MINOR** | Nova feature compatível | `1.0.0` → `1.1.0` |
+| **MAJOR** | Breaking change | `1.0.0` → `2.0.0` |
 
-```
-
-Tipo
-
-Uso
-
-PATCH
-
-bugfix
-
-MINOR
-
-feature compatível
-
-MAJOR
-
-breaking change
-
-### pubspec.yaml
+### pubspec.yaml do package
 
 ```yaml
-name: my_sdk
+name: auth
 version: 1.1.0
 ```
 
-### CHANGELOG.md (obrigatório)
+### CHANGELOG.md (obrigatório para packages publicados)
 
-```md
+```markdown
 ## 1.1.0
 
-- Nova feature X
+- Adicionado suporte a login com Google
 
 ## 1.0.1
 
-- Bugfix
+- Corrigido crash no logout em iOS
 ```
 
-### Consumo no app
+### Consumo via git com restrição de versão
 
 ```yaml
 dependencies:
-  my_sdk:
+  auth:
     git:
-      url: https://github.com/org/my_sdk.git
-      ref: ^1.1.0
+      url: https://github.com/org/auth.git
+      ref: v1.1.0
 ```
 
 ---
 
-## 7. Lazy Loading Manual de Módulos
+## 7. Lazy loading manual de módulos
 
-### Princípio
+O princípio central: **nunca inicialize módulos no `main()`**. Crie dependências apenas quando a rota ou feature for acessada.
 
-> **Nunca inicialize módulos no `main()`**
-
-### Loader padrão
+### Padrão ModuleLoader
 
 ```dart
 class AuthModuleLoader {
@@ -252,33 +264,73 @@ class AuthModuleLoader {
     _controller = null;
   }
 }
-
 ```
 
-### Lazy via rotas
+### Uso no roteamento
 
 ```dart
-case '/login':
-  final controller = AuthModuleLoader.load();
-
+GoRoute(
+  path: '/login',
+  builder: (context, state) {
+    final controller = AuthModuleLoader.load();
+    return LoginPage(controller: controller);
+  },
+  onExit: (context, state) async {
+    AuthModuleLoader.dispose();
+    return true;
+  },
+),
 ```
+
+### Por que esse padrão funciona
+
+- `??=` garante que a criação ocorre apenas uma vez (singleton lazy)
+- `dispose()` permite liberar memória quando o módulo não é mais necessário
+- O app não precisa conhecer a implementação — apenas o `AuthController` público
 
 ---
 
-## 8. Aplicação em App Grande (Enterprise)
+## 8. Estrutura enterprise
 
-### Estrutura Enterprise
+Para apps com múltiplos times e muitas features:
 
-```txt
-apps/super_app/lib/
-├─ bootstrap/
-├─ app_routes.dart
-├─ modules/
-│  ├─ auth/
-│  ├─ profile/
-│  └─ orders/
-└─ ui/
+```
+apps/super_app/
+ └─ lib/
+     ├─ bootstrap/
+     │   └─ app_bootstrap.dart
+     ├─ routing/
+     │   └─ app_routes.dart
+     ├─ modules/
+     │   ├─ auth/
+     │   │   └─ auth_module_loader.dart
+     │   ├─ profile/
+     │   │   └─ profile_module_loader.dart
+     │   └─ orders/
+     │       └─ orders_module_loader.dart
+     └─ ui/
+         └─ app_shell.dart
 
+packages/
+ ├─ core/
+ ├─ auth/
+ ├─ profile/
+ └─ orders/
+```
+
+### App Shell
+
+O app shell conhece apenas rotas e loaders — nunca implementações:
+
+```dart
+class AppShell extends StatelessWidget {
+  @override
+  Widget build(BuildContext context) {
+    return MaterialApp.router(
+      routerConfig: AppRoutes.router,
+    );
+  }
+}
 ```
 
 ### Bootstrap
@@ -288,77 +340,32 @@ class AppBootstrap {
   static Future<void> init() async {
     WidgetsFlutterBinding.ensureInitialized();
     await Environment.load();
+    // Inicialize apenas serviços globais aqui (ex: crash reporting)
+    // Nunca inicialize features aqui
   }
 }
 
+void main() async {
+  await AppBootstrap.init();
+  runApp(const AppShell());
+}
 ```
 
-### App Shell
-
-- App não conhece implementação
-- Apenas rotas
-
-### Feature Loader Enterprise
-
-- Inicializa sob demanda
-- Cache controlado
-- Pode ser descartado
-
 ---
 
-## 9. Regras de Ouro (Enterprise)
+## 9. Regras de ouro
 
-✔ Feature não importa feature  
-✔ App não cria serviço de negócio  
-✔ Loader é o único ponto de criação  
-✔ SDK não conhece UI  
-✔ Breaking change = MAJOR
+### O que fazer
 
-❌ Nada de lógica no main  
-❌ Nada de imports de `src/`  
-❌ Nada de dependência circular
+- **Feature não importa feature diretamente** — comunicação via contratos no `core`
+- **O app não cria serviços de negócio** — delega para os loaders
+- **O loader é o único ponto de criação** de dependências de um módulo
+- **SDK/packages não conhecem UI** — UI fica no app ou na camada de apresentação do package
+- **Breaking change = MAJOR** — respeite SemVer para não quebrar consumidores
 
----
+### O que evitar
 
-## Conclusão
-
-Esta arquitetura entrega:
-
-- Escalabilidade real
-- Startup rápido
-- Isolamento por contrato
-- Baixo acoplamento
-- Facilidade de teste
-- Controle total (sem frameworks mágicos)
-
-Ela é adequada para:
-
-- fintechs
-- marketplaces
-- apps governamentais
-- produtos de longo prazo
-
----
-
-**Fim do guia.**
-Esse material agora funciona como:
-
-- 📘 **Guia de arquitetura Flutter enterprise**
-- 🧭 Referência prática (copy/paste mental)
-- 🧱 Base para padronização em time
-- 🧠 Documento para revisitar decisões arquiteturais
-
-### O que você pode fazer a partir daqui
-
-- Ler seção por seção com calma
-- Usar como **documento oficial do projeto**
-- Evoluir (ex: adicionar CI, exemplos reais do seu app)
-- Compartilhar com time/squads como _source of truth_
-
-Se quiser, no próximo passo posso:
-
-- **Auditar** esse guia como se fosse um arquiteto externo
-- **Adaptar** para um cenário específico (fintech, marketplace, gov)
-- **Adicionar diagramas mentais / fluxos**
-- **Transformar em checklist de PR/code review**
-- **Criar um “template de monorepo” baseado nisso**
+- Lógica de negócio no `main()`
+- Imports de `src/` de outros packages
+- Dependências circulares entre packages (A depende de B que depende de A)
+- Inicialização antecipada de todas as features no bootstrap

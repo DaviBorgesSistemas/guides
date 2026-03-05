@@ -1,254 +1,199 @@
-📘 Guia Completo de CI/CD para Flutter (GitHub e GitLab)
-1️⃣ O que é CI/CD?
-🔹 O que é CI (Continuous Integration)?
+# CI/CD para Flutter – Guia de Referência
 
-Integração Contínua é a prática de integrar código frequentemente ao repositório principal, validando automaticamente cada alteração.
+## Índice
 
-No contexto Flutter, CI normalmente executa:
+- [1. O que é CI/CD?](#1-o-que-é-cicd)
+- [2. Conceitos fundamentais](#2-conceitos-fundamentais)
+- [3. Pipeline mínimo recomendado](#3-pipeline-mínimo-recomendado)
+- [4. GitHub Actions – passo a passo](#4-github-actions--passo-a-passo)
+  - [4.1 CI básico (lint, análise e testes)](#41-ci-básico-lint-análise-e-testes)
+  - [4.2 Build Android debug](#42-build-android-debug)
+  - [4.3 Build Android release assinado](#43-build-android-release-assinado)
+  - [4.4 Build iOS](#44-build-ios)
+- [5. GitLab CI – passo a passo](#5-gitlab-ci--passo-a-passo)
+  - [5.1 CI básico](#51-ci-básico)
+  - [5.2 Build Android debug](#52-build-android-debug)
+  - [5.3 Build Android release assinado](#53-build-android-release-assinado)
+- [6. Versionamento](#6-versionamento)
+- [7. Assinatura mobile](#7-assinatura-mobile)
+- [8. Estratégia de evolução](#8-estratégia-de-evolução)
+- [9. Boas práticas](#9-boas-práticas)
 
-Checkout do código
+---
 
-Instalação do Flutter SDK
+## 1. O que é CI/CD?
 
-Cache de dependências
+### CI – Integração Contínua
 
-flutter pub get
+Integração Contínua é a prática de integrar código frequentemente ao repositório principal, validando cada alteração automaticamente. Em um projeto Flutter, o pipeline de CI normalmente executa:
 
-Verificação de formatação (dart format)
+1. Checkout do código
+2. Instalação do Flutter SDK
+3. Cache de dependências
+4. `flutter pub get`
+5. Verificação de formatação (`dart format`)
+6. Análise estática (`flutter analyze`)
+7. Testes unitários (`flutter test`)
+8. (Opcional) Relatório de cobertura
+9. (Opcional) Build de validação
 
-Análise estática (flutter analyze)
+**Objetivos:** detectar erros cedo, impedir código quebrado na branch principal, padronizar o ambiente e automatizar validações.
 
-Testes unitários (flutter test)
+### CD – Entrega e Implantação Contínua
 
-(Opcional) Coverage
+| Modalidade | Descrição |
+|---|---|
+| **Continuous Delivery** | Build gerado automaticamente; publicação pode ser manual. |
+| **Continuous Deployment** | Build gerado e publicado automaticamente (Play Store, TestFlight, etc.). |
 
-(Opcional) Build de validação
+### Por que CI/CD é crítico no Flutter?
 
-🎯 Objetivo da CI
+Flutter depende de versão específica do SDK, JDK, Gradle, CocoaPods e Xcode. Sem automação, builds variam por ambiente e o processo de release se torna manual e propenso a erros.
 
-Detectar erros cedo
+---
 
-Impedir que código quebrado chegue na main
+## 2. Conceitos fundamentais
 
-Padronizar ambiente
+### Triggers – quando o pipeline roda
 
-Automatizar validações
+| Evento | O que executar |
+|---|---|
+| Pull Request / Merge Request | Lint + Testes |
+| Push na branch principal | Lint + Testes + Build |
+| Tag (`v1.0.0`) | Build + Deploy |
+| Schedule / Manual | Conforme necessidade |
 
-🔹 O que é CD?
+### Stages, Jobs e Pipeline
 
-CD pode significar:
+- **Stage:** fase do pipeline (ex: `test`, `build`, `deploy`).
+- **Job:** tarefa executável dentro de um stage.
+- **Pipeline:** conjunto organizado de stages executados em sequência.
 
-Continuous Delivery (Entrega Contínua)
+### Cache vs Artifacts
 
-O build é gerado automaticamente
+| Conceito | Finalidade | Exemplos |
+|---|---|---|
+| **Cache** | Acelera builds reutilizando arquivos entre execuções | `.pub-cache`, `.gradle`, `Pods` |
+| **Artifacts** | Arquivos gerados pelo build, disponíveis para download ou stages seguintes | `.apk`, `.aab`, `.ipa`, relatórios de teste |
 
-Está pronto para publicar
+### Secrets
 
-Publicação pode ser manual
+Nunca commitar no repositório: keystore Android, senhas, certificados iOS, chaves de API.
 
-Continuous Deployment (Implantação Contínua)
+Armazene em:
+- **GitHub:** Settings → Secrets and variables → Actions
+- **GitLab:** Settings → CI/CD → Variables
 
-Build é gerado
+---
 
-Publicado automaticamente (Play Store, TestFlight, etc.)
+## 3. Pipeline mínimo recomendado
 
-📱 Por que CI/CD é importante no Flutter?
+Checklist para qualquer projeto Flutter:
 
-Flutter depende de:
+- [ ] Fixar versão do Flutter SDK
+- [ ] `flutter pub get`
+- [ ] `dart format --set-exit-if-changed .`
+- [ ] `flutter analyze`
+- [ ] `flutter test`
+- [ ] Build Android (debug em PRs, release em tags)
+- [ ] Build iOS (release em tags, requer macOS)
 
-Versão específica do Flutter/Dart
+---
 
-JDK correta
+## 4. GitHub Actions – passo a passo
 
-Gradle
+### 4.1 CI básico (lint, análise e testes)
 
-CocoaPods
+Arquivo: `.github/workflows/ci.yml`
 
-Xcode (iOS)
-
-Sem CI/CD:
-
-Builds podem variar por ambiente
-
-"Na minha máquina funciona" vira rotina
-
-Processo de release vira manual e arriscado
-
-2️⃣ Conceitos Fundamentais
-🔹 Triggers (Quando o pipeline roda?)
-
-Push
-
-Pull Request / Merge Request
-
-Tags (v1.0.0)
-
-Schedule
-
-Manual trigger
-
-Estratégia recomendada:
-Evento O que roda
-PR/MR Lint + Test
-Main Lint + Test + Build
-Tag Build + Deploy
-🔹 Stages, Jobs e Pipeline
-
-Stage → Fase (ex: test, build, deploy)
-
-Job → Tarefa executável
-
-Pipeline → Conjunto organizado de stages
-
-Exemplo:
-
-stages:
-
-- quality
-- test
-- build
-- deploy
-  🔹 Cache vs Artifacts
-  Cache
-
-Acelera builds reutilizando dependências.
-
-Exemplos:
-
-.pub-cache
-
-.gradle
-
-Pods
-
-Artifacts
-
-Arquivos gerados no build.
-
-Exemplos:
-
-.apk
-
-.aab
-
-.ipa
-
-Relatórios de teste
-
-🔹 Secrets
-
-Nunca commitar:
-
-Keystore Android
-
-Senhas
-
-Certificados iOS
-
-Chaves API
-
-Guardar em:
-
-GitHub Secrets
-
-GitLab CI Variables
-
-3️⃣ Pipeline Mínimo Recomendado para Flutter
-
-Checklist ideal:
-
-Fixar versão do Flutter
-
-flutter pub get
-
-dart format --set-exit-if-changed .
-
-flutter analyze
-
-flutter test
-
-Build Android
-
-(Opcional) Build iOS
-
-4️⃣ Implementação Step by Step — GitHub Actions
-📌 Baby Step 1 — CI básico
-
-Criar:
-
-.github/workflows/ci.yml
+```yaml
 name: CI
 
 on:
-pull_request:
-push:
-branches: [ "main" ]
+  pull_request:
+  push:
+    branches: ["main"]
 
 jobs:
-flutter-ci:
-runs-on: ubuntu-latest
-
+  flutter-ci:
+    runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-
 
       - uses: actions/setup-java@v4
         with:
           distribution: "temurin"
           java-version: "17"
 
-
       - uses: subosito/flutter-action@v2
         with:
           flutter-version: "3.22.3"
           cache: true
-
 
       - run: flutter pub get
       - run: dart format --set-exit-if-changed .
       - run: flutter analyze
       - run: flutter test
+```
 
-📌 Baby Step 2 — Build Android Debug
-build-android:
-runs-on: ubuntu-latest
-needs: flutter-ci
+### 4.2 Build Android debug
 
+Adicione ao mesmo arquivo como um job separado, dependente do CI:
+
+```yaml
+  build-android-debug:
+    runs-on: ubuntu-latest
+    needs: flutter-ci
     steps:
       - uses: actions/checkout@v4
+
       - uses: actions/setup-java@v4
         with:
           distribution: "temurin"
           java-version: "17"
+
       - uses: subosito/flutter-action@v2
         with:
           flutter-version: "3.22.3"
           cache: true
 
-
       - run: flutter pub get
       - run: flutter build apk --debug
-
 
       - uses: actions/upload-artifact@v4
         with:
           name: app-debug-apk
           path: build/app/outputs/flutter-apk/app-debug.apk
+```
 
-📌 Baby Step 3 — Build Android Release Assinado
-Criar Secrets:
+### 4.3 Build Android release assinado
 
-ANDROID_KEYSTORE_BASE64
+Secrets necessários no repositório:
+- `ANDROID_KEYSTORE_BASE64`
+- `ANDROID_KEYSTORE_PASSWORD`
+- `ANDROID_KEY_PASSWORD`
+- `ANDROID_KEY_ALIAS`
 
-ANDROID_KEYSTORE_PASSWORD
+```yaml
+  build-android-release:
+    runs-on: ubuntu-latest
+    needs: flutter-ci
+    steps:
+      - uses: actions/checkout@v4
 
-ANDROID_KEY_PASSWORD
+      - uses: actions/setup-java@v4
+        with:
+          distribution: "temurin"
+          java-version: "17"
 
-ANDROID_KEY_ALIAS
+      - uses: subosito/flutter-action@v2
+        with:
+          flutter-version: "3.22.3"
+          cache: true
 
-Pipeline: - name: Decode keystore
-run: |
-echo "${{ secrets.ANDROID_KEYSTORE_BASE64 }}" | base64 --decode > android/app/release.jks
+      - name: Decode keystore
+        run: |
+          echo "${{ secrets.ANDROID_KEYSTORE_BASE64 }}" | base64 --decode > android/app/release.jks
 
       - name: Create key.properties
         run: |
@@ -259,182 +204,185 @@ echo "${{ secrets.ANDROID_KEYSTORE_BASE64 }}" | base64 --decode > android/app/re
           storeFile=app/release.jks
           EOF
 
-
+      - run: flutter pub get
       - run: flutter build appbundle --release
 
-📌 Baby Step 4 — Build iOS
-build-ios:
-runs-on: macos-latest
-needs: flutter-ci
+      - uses: actions/upload-artifact@v4
+        with:
+          name: app-release-aab
+          path: build/app/outputs/bundle/release/app-release.aab
+```
 
+### 4.4 Build iOS
+
+Requer runner `macos-latest`. Sem assinatura (`--no-codesign`) para validação em CI:
+
+```yaml
+  build-ios:
+    runs-on: macos-latest
+    needs: flutter-ci
     steps:
       - uses: actions/checkout@v4
+
       - uses: subosito/flutter-action@v2
         with:
           flutter-version: "3.22.3"
 
-
       - run: flutter pub get
       - run: flutter build ios --release --no-codesign
+```
 
-5️⃣ Implementação Step by Step — GitLab CI
+---
 
-Criar:
+## 5. GitLab CI – passo a passo
 
-.gitlab-ci.yml
-📌 Baby Step 1 — CI básico
+Arquivo: `.gitlab-ci.yml`
+
+### 5.1 CI básico
+
+```yaml
 stages:
-
-- quality
-- test
+  - quality
+  - test
 
 variables:
-FLUTTER_VERSION: "3.22.3"
+  FLUTTER_VERSION: "3.22.3"
 
 quality:
-stage: quality
-image: ghcr.io/cirruslabs/flutter:${FLUTTER_VERSION}
-script: - flutter pub get - dart format --set-exit-if-changed . - flutter analyze
+  stage: quality
+  image: ghcr.io/cirruslabs/flutter:${FLUTTER_VERSION}
+  script:
+    - flutter pub get
+    - dart format --set-exit-if-changed .
+    - flutter analyze
 
 test:
-stage: test
-image: ghcr.io/cirruslabs/flutter:${FLUTTER_VERSION}
+  stage: test
+  image: ghcr.io/cirruslabs/flutter:${FLUTTER_VERSION}
   script:
     - flutter pub get
     - flutter test
-📌 Baby Step 2 — Build Android Debug
+```
+
+### 5.2 Build Android debug
+
+```yaml
 build_android_debug:
   stage: build
   image: ghcr.io/cirruslabs/flutter:${FLUTTER_VERSION}
-script: - flutter pub get - flutter build apk --debug
-artifacts:
-paths: - build/app/outputs/flutter-apk/app-debug.apk
-📌 Baby Step 3 — Build Android Release Assinado
-
-Criar variáveis no GitLab:
-
-ANDROID_KEYSTORE_BASE64
-
-ANDROID_KEYSTORE_PASSWORD
-
-ANDROID_KEY_PASSWORD
-
-ANDROID_KEY_ALIAS
-
-build_android_release:
-stage: build
-image: ghcr.io/cirruslabs/flutter:${FLUTTER_VERSION}
   script:
-    - echo "$ANDROID_KEYSTORE_BASE64" | base64 -d > android/app/release.jks - |
-cat > android/key.properties <<EOF
-storePassword=$ANDROID_KEYSTORE_PASSWORD
+    - flutter pub get
+    - flutter build apk --debug
+  artifacts:
+    paths:
+      - build/app/outputs/flutter-apk/app-debug.apk
+```
+
+### 5.3 Build Android release assinado
+
+Variáveis necessárias no GitLab (Settings → CI/CD → Variables):
+- `ANDROID_KEYSTORE_BASE64`
+- `ANDROID_KEYSTORE_PASSWORD`
+- `ANDROID_KEY_PASSWORD`
+- `ANDROID_KEY_ALIAS`
+
+```yaml
+build_android_release:
+  stage: build
+  image: ghcr.io/cirruslabs/flutter:${FLUTTER_VERSION}
+  script:
+    - echo "$ANDROID_KEYSTORE_BASE64" | base64 -d > android/app/release.jks
+    - |
+      cat > android/key.properties <<EOF
+      storePassword=$ANDROID_KEYSTORE_PASSWORD
       keyPassword=$ANDROID_KEY_PASSWORD
-keyAlias=$ANDROID_KEY_ALIAS
-storeFile=app/release.jks
-EOF - flutter pub get - flutter build appbundle --release
-artifacts:
-paths: - build/app/outputs/bundle/release/app-release.aab
-6️⃣ Versionamento
+      keyAlias=$ANDROID_KEY_ALIAS
+      storeFile=app/release.jks
+      EOF
+    - flutter pub get
+    - flutter build appbundle --release
+  artifacts:
+    paths:
+      - build/app/outputs/bundle/release/app-release.aab
+```
 
-Flutter usa:
+---
 
+## 6. Versionamento
+
+Flutter usa o campo `version` no `pubspec.yaml`:
+
+```yaml
 version: 1.4.2+103
+```
 
-1.4.2 → versionName
+- `1.4.2` → `versionName` (exibido na loja)
+- `103` → `versionCode` (inteiro incremental para Android / `CFBundleVersion` para iOS)
 
-103 → versionCode
+| Estratégia | Descrição |
+|---|---|
+| Manual | Desenvolvedor atualiza antes de cada release |
+| Por tag | Pipeline lê a tag git e aplica como versão |
+| Build number automático | `versionCode` incrementado pelo número do build no CI |
 
-Estratégias:
+---
 
-Versionamento manual
+## 7. Assinatura mobile
 
-Versionamento por tag
+### Android
 
-Build number automático via CI
+Arquivos necessários: `.jks` (keystore), alias e senhas.
 
-7️⃣ Assinatura Mobile
-🔹 Android
+**Recomendação:** converter o keystore para Base64 e armazenar como secret:
 
-Necessário:
+```bash
+base64 -w 0 release.jks > release.jks.b64
+```
 
-.jks
+### iOS
 
-Alias
+Arquivos necessários: certificado de distribuição, provisioning profile e conta Apple Developer.
 
-Senhas
+**Recomendação:** usar [Fastlane Match](https://docs.fastlane.tools/actions/match/) para gerenciar certificados e profiles de forma centralizada e segura.
 
-Recomendação:
+---
 
-Armazenar keystore em Base64 nos secrets
+## 8. Estratégia de evolução
 
-🔹 iOS
+Ordem ideal de adoção:
 
-Necessário:
+1. CI básico (formato, análise, testes) bloqueando merge
+2. Build debug automático em PRs
+3. Build release assinado na branch principal
+4. Deploy interno automático (Firebase App Distribution / TestFlight)
+5. Deploy para produção por tag + aprovação manual
 
-Certificado
+### Estrutura final de pipeline
 
-Provisioning profile
-
-Apple Developer
-
-Recomendação:
-
-Usar Fastlane Match
-
-8️⃣ Estratégia Profissional Recomendada
-
-Ordem ideal de evolução:
-
-CI básico
-
-Bloquear merge se CI falhar
-
-Build debug automático
-
-Build release assinado
-
-Deploy interno (Firebase / TestFlight)
-
-Deploy produção por tag + aprovação manual
-
-9️⃣ Boas Práticas
-
-Fixar versão do Flutter
-
-Separar pipeline de PR e pipeline de Release
-
-Usar artifacts
-
-Nunca commitar secrets
-
-Usar Fastlane para deploy
-
-Criar pipeline por tags
-
-🔟 Estrutura Final Ideal
-CI (PR)
+```
+CI (PR / push)
 ├── format
 ├── analyze
 └── test
 
-Build (main)
+Build (merge na main)
 ├── build android debug
 ├── build android release
 └── build ios
 
-Deploy (tag v\*)
-├── publish android
-└── publish ios
-🚀 Conclusão
+Deploy (tag v*)
+├── publish android (Play Store)
+└── publish ios (App Store / TestFlight)
+```
 
-CI/CD em Flutter:
+---
 
-Garante qualidade
+## 9. Boas práticas
 
-Automatiza builds
-
-Padroniza ambiente
-
-Remove dependência de máquina local
-
-Profissionaliza releases
+- **Fixe a versão do Flutter** para garantir reprodutibilidade entre builds.
+- **Separe o pipeline de PR do pipeline de release:** PRs rodam apenas lint e testes; releases geram e publicam builds.
+- **Use artifacts** para preservar e compartilhar os binários gerados entre jobs.
+- **Nunca commite secrets** no repositório; use variáveis de ambiente do CI.
+- **Use Fastlane** para automatizar o deploy nas lojas (especialmente iOS).
+- **Crie pipelines por tag** para controlar exatamente o que vai para produção.
+- **Ative proteção de branch** para bloquear merges quando o CI falha.
