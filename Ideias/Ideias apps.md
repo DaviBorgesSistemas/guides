@@ -1,12 +1,39 @@
-# 🧭 Trilha Flutter Completa — do Zero ao Portfólio Profissional
+# Trilha Flutter Completa — do Zero ao Portfólio Profissional
 
-> Objetivo: criar uma progressão clara de estudos em Flutter, saindo de apps simples de prática até apps de portfólio que impressionam recrutadores.
+> **Objetivo:** criar uma progressão clara de estudos em Flutter, saindo de apps simples de prática até apps de portfólio que impressionam recrutadores.
 >
-> Observação: **nenhum app envolve finanças pessoais**.
+> **Observação:** nenhum app envolve finanças pessoais.
+>
+> **Próximo nível:** após concluir a Fase 2, estude os [Produtos SaaS Offline-First](ideias%20app%20first%20offline.md) — sistemas reais com backend Golang, monetização e arquitetura de produto.
 
 ---
 
-## 🔹 FASE 1 — Apps Iniciais (Prática e Fundamentos)
+## Índice
+
+- [Fase 1 — Apps Iniciais (Prática e Fundamentos)](#fase-1--apps-iniciais-prática-e-fundamentos)
+  - [App 1 — To-Do App Simples](#app-1--to-do-app-simples)
+  - [App 2 — App de Notas Básico](#app-2--app-de-notas-básico)
+  - [App 3 — Contador de Hábitos Simples](#app-3--contador-de-hábitos-simples)
+  - [App 4 — Lista de Compras](#app-4--lista-de-compras)
+  - [App 5 — App de Clima](#app-5--app-de-clima)
+  - [App 6 — App de Frases / Quotes](#app-6--app-de-frases--quotes)
+  - [App 7 — Cronômetro / Timer](#app-7--cronômetro--timer)
+  - [App 8 — Agenda Simples](#app-8--agenda-simples)
+  - [App 9 — Checklist de Viagem](#app-9--checklist-de-viagem)
+  - [App 10 — App de Lembretes](#app-10--app-de-lembretes)
+- [Fase 2 — Apps Estratégicos (Portfólio Real)](#fase-2--apps-estratégicos-portfólio-real)
+  - [App 11 — Notes Markdown App](#app-11--notes-markdown-app)
+  - [App 12 — Habit Tracker Gamificado](#app-12--habit-tracker-gamificado)
+  - [App 13 — App de Filmes & Séries](#app-13--app-de-filmes--séries)
+  - [App 14 — Planner Diário Offline-First](#app-14--planner-diário-offline-first)
+  - [App 15 — Pokédex / Enciclopédia Offline](#app-15--pokédex--enciclopédia-offline)
+- [Regra de Ouro do Portfólio](#regra-de-ouro-do-portfólio)
+- [Como Estudar Este Material](#como-estudar-este-material)
+- [Próximos Usos Deste Material](#próximos-usos-deste-material)
+
+---
+
+## Fase 1 — Apps Iniciais (Prática e Fundamentos)
 
 **Objetivo:** ganhar fluidez, segurança e repertório técnico.
 
