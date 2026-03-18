@@ -1,1 +1,5 @@
+# irrsa
 Hyper-realistic portrait of Irrsa, a pale-skinned woman with long, wet black hair, standing inside a marble bathing tank in a luxurious underground chamber. She faces a grand, ornate mirror, her reflection clearly visible. She wears a dark bikini with subtle silver embroidery, the damp fabric clinging to her toned body. Torchlight from iron sconces casts warm, flickering shadows across the chamber, creating a dramatic and intimate atmosphere. Steam rises gently from the warm bathwater, curling around her. Her reflection shows her crimson eyes filled with vulnerability and quiet revelation, her delicate lips slightly parted. One hand is pressed gently against the cool surface of the mirror. Across her shoulders and torso, faint, silvery battle scars are visible on her wet skin, rendered with meticulous texture. The scene is one of quiet transformation, focusing on her emotional journey. Shot from the front, focusing on her face and reflection. 8k, cinematic lighting, subsurface scattering on skin, intricate detail on wet hair strands, marble texture, photorealistic, moody, emotional, masterpiece.
+
+
+

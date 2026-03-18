@@ -23,6 +23,15 @@
 - **Cidade onde vive:** [Cidade, País]
 - **E-mail:** [email@exemplo.com]
 
+### Aparência (extraída do prompt)
+
+- **Ancestralidade:** [ex: Japonesa + Alemã / Irlandesa + Italiana]
+- **Tom de pele:** [ex: porcelain / sun-kissed bronzed / porcelain-pale]
+- **Cor dos olhos:** [ex: emerald green / hazel-green / misty gray-blue]
+- **Cor do cabelo:** [ex: raven-black / jet-black / copper-red]
+- **Tipo de cabelo:** [ex: long braided / long wavy / long copper-red waves]
+- **Silhueta:** [ex: medium breasts, firm bust, poised silhouette]
+
 ---
 
 ## 🧠 **Personalidade**
