@@ -45,7 +45,7 @@ Uma religião satírica fictícia surgida no Brasil entre a classe operária, es
 - [18. Milagres da Igreja](#18-milagres-da-igreja)
 - [19. Arquitetura Sagrada](#19-arquitetura-sagrada)
 
-**VII. Divisões e Conflitos**
+**VII. Divisões e Conflitos Internos**
 
 - [20. O Grande Cisma](#20-o-grande-cisma)
 - [21. Guerras Santas](#21-guerras-santas)
@@ -65,6 +65,24 @@ Uma religião satírica fictícia surgida no Brasil entre a classe operária, es
 - [26. Personagens — Arcos e Expansões](#26-personagens--arcos-e-expansões)
 - [27. Arcos Narrativos](#27-arcos-narrativos)
 - [28. Formatos de Expansão](#28-formatos-de-expansão)
+
+**XI. Site Oficial**
+
+- [Início](#início)
+- [Sobre Nós](#sobre-nós)
+- [Doutrina](#doutrina)
+- [Textos Sagrados](#textos-sagrados)
+- [Hierarquia e Ordens](#hierarquia-e-ordens)
+- [Santos e Figuras Míticas](#santos-e-figuras-míticas)
+- [Rituais e Práticas](#rituais-e-práticas)
+- [Símbolos e Arquitetura](#símbolos-e-arquitetura)
+- [Divisões e Conflitos](#divisões-e-conflitos)
+- [Cosmologia](#cosmologia)
+- [Glossário](#glossário)
+- [Sala de Imprensa](#sala-de-imprensa)
+- [Interação](#interação)
+- [Contato](#contato)
+- [Área Restrita](#área-restrita)
 
 ---
 
@@ -433,7 +451,7 @@ A Catedral não possui altares de ouro, mas de concreto aparente — simbolizand
 
 ---
 
-## VII. Divisões e Conflitos
+## VII. Divisões e Conflitos Internos
 
 ### 20. O Grande Cisma
 
