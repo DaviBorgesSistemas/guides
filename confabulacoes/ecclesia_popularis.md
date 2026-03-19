@@ -2,37 +2,65 @@
 
 _(Igreja Popular da Redenção)_
 
-Uma religião satírica fictícia surgida no Brasil entre a classe operária, estruturada como instituição teológica baseada na reinterpretação de ideologias políticas como doutrina espiritual.
+Uma religião satírica fictícia surgida no Brasil entre a classe operária, estruturada como instituição teológica baseada na reinterpretação de ideologias políticas como doutrina espiritual. O que nasceu como filosofia, tornou-se fé. O que prometeu igualdade, gerou hierarquia. Este é o seu registro canônico.
 
 ---
 
 ## Índice
 
+**I. Fundação**
 - [1. Nomes Possíveis](#1-nomes-possíveis)
 - [2. Origem Mitológica](#2-origem-mitológica)
 - [3. Fundação no Brasil](#3-fundação-no-brasil)
+
+**II. Estrutura Institucional**
 - [4. Hierarquia](#4-hierarquia)
-- [5. Os Santos da Religião](#5-os-santos-da-religião)
-- [6. O Inimigo Mítico](#6-o-inimigo-mítico)
-- [7. O Messias Proibido](#7-o-messias-proibido)
+- [5. Ordens Internas](#5-ordens-internas)
+- [6. Tribunal da Inquisição](#6-tribunal-da-inquisição)
+- [7. Economia da Igreja](#7-economia-da-igreja)
+
+**III. Doutrina**
 - [8. Dogmas Principais](#8-dogmas-principais)
 - [9. Os 10 Mandamentos do Proletariado](#9-os-10-mandamentos-do-proletariado)
-- [10. Rituais Religiosos](#10-rituais-religiosos)
-- [11. Ordens Internas](#11-ordens-internas)
+- [10. Heresias e Evangelhos Apócrifos](#10-heresias-e-evangelhos-apócrifos)
+- [11. A Hermenêutica da Suspeita](#11-a-hermenêutica-da-suspeita)
+
+**IV. Textos Sagrados**
 - [12. Textos Sagrados](#12-textos-sagrados)
-- [13. Evangelhos Apócrifos](#13-evangelhos-apócrifos)
-- [14. Heresias](#14-heresias)
-- [15. Símbolos Sagrados](#15-símbolos-sagrados)
-- [16. Economia da Igreja](#16-economia-da-igreja)
-- [17. O Grande Cisma](#17-o-grande-cisma)
-- [18. Guerras Santas](#18-guerras-santas)
-- [19. Escatologia](#19-escatologia)
-- [20. Paradoxo Central](#20-paradoxo-central)
-- [21. Profecias](#21-profecias)
+
+**V. Figuras Sagradas e Míticas**
+- [13. Os Santos e Mártires](#13-os-santos-e-mártires)
+- [14. Figuras do Mal](#14-figuras-do-mal)
+
+**VI. Práticas, Ritos e Símbolos**
+- [15. Rituais Religiosos](#15-rituais-religiosos)
+- [16. Liturgia e Calendário Sagrado](#16-liturgia-e-calendário-sagrado)
+- [17. Símbolos e Relíquias Sagradas](#17-símbolos-e-relíquias-sagradas)
+- [18. Milagres da Igreja](#18-milagres-da-igreja)
+- [19. Arquitetura Sagrada](#19-arquitetura-sagrada)
+
+**VII. Divisões e Conflitos**
+- [20. O Grande Cisma](#20-o-grande-cisma)
+- [21. Guerras Santas](#21-guerras-santas)
+- [22. O Papel do Humor e da Sátira](#22-o-papel-do-humor-e-da-sátira)
+
+**VIII. Cosmologia**
+- [23. Escatologia](#23-escatologia)
+- [24. Profecias e Paradoxo Central](#24-profecias-e-paradoxo-central)
+
+**IX. Referência**
+- [25. Glossário de Termos Teológicos](#25-glossário-de-termos-teológicos)
+
+**X. Desenvolvimento**
+- [26. Personagens — Arcos e Expansões](#26-personagens--arcos-e-expansões)
+- [27. Arcos Narrativos](#27-arcos-narrativos)
+- [28. Formatos de Expansão](#28-formatos-de-expansão)
 
 ---
 
-## 1. Nomes Possíveis
+## I. Fundação
+
+### 1. Nomes Possíveis
 
 - **Ecclesia Popularis Redemptoris** — Igreja Popular da Redenção
 - **Cultus Sancti Proletarii** — Culto do Santo Proletariado
@@ -40,7 +68,7 @@ Uma religião satírica fictícia surgida no Brasil entre a classe operária, es
 
 ---
 
-## 2. Origem Mitológica
+### 2. Origem Mitológica
 
 Dois grandes profetas surgiram na Europa no século XIX:
 
@@ -54,356 +82,11 @@ Textos sagrados fundadores:
 
 > Cerca de 90% dos fiéis nunca leram os textos sagrados. A doutrina chega até eles por meio de sermões simplificados repetidos pelos sacerdotes.
 
-> A doutrina original era filosófica, mas evoluiu para fé estruturada.
+> A doutrina original era filosófica, mas evoluiu para fé estruturada. Ideias deixam de ser questionadas → tornam-se dogmas → evoluem para religião → consolidam poder.
 
 ---
 
-## 3. Fundação no Brasil
-
-A religião consolidou-se no Brasil entre trabalhadores urbanos. O grande profeta brasileiro é:
-
-**Sanctus Ludovicus Ignatius de Silva**
-
-Títulos:
-
-- **Papa do Povo**
-- **Ungido da Classe Operária**
-- **Redentor Social**
-- Pontifex Maximus Populi
-
-A sede religiosa fica na **Catedral de Sanctus Ludovicus Ignatius de Silva**.
-
----
-
-## 4. Hierarquia
-
-| Cargo | Nome / Descrição |
-|---|---|
-| **Pontifex Maximus Populi** (Papa) | Ludovicus Ignatius de Silva — obsessão constante pelo rival **Jair** |
-| **Magnus Inquisitor** | Alexander Moraeus — guardião da fé, juiz da ortodoxia, executor das decisões |
-| Cardeais da Redistribuição | — |
-| Bispos da Narrativa | — |
-| Sacerdotes do Povo | — |
-| Fiéis | — |
-
-> Percepção dividida sobre o Magnus Inquisitor: fiéis o veem como juiz necessário; críticos, como o verdadeiro governante.
-
----
-
-## 5. Os Santos da Religião
-
-### Santos Fundadores
-
-- Sanctus Carolus Marxius
-- Sanctus Fridericus Engelsius
-
-### Santos Revolucionários
-
-- Sanctus Vladimirus Lenin
-- Sanctus Iosephus Stalinus
-- Sanctus Leo Trotskius
-
-### Santos Imperiais Modernos
-
-- Sanctus Mao Tsetungus
-- Sanctus Fidelis Castrus
-- Sanctus Kim Il-Sungus
-- Sanctus Xi Jinpingus
-
-### Santos Latino-Americanos
-
-- Sanctus Nicolaus Madurus
-- Sanctus Daniel Ortegaeus
-- Sanctus Ludovicus Carolus Prestesus
-
----
-
-## 6. O Inimigo Mítico
-
-**Donwald Trumpe**
-
-Descrito como:
-
-- Demônio Capitalista
-- Príncipe do Mercado
-
----
-
-## 7. O Messias Proibido
-
-**Jair**
-
-- Considerado anticristo pela doutrina oficial
-- Constantemente citado pelo Papa
-
-> O inimigo constante pode se tornar o Messias involuntário.
-
----
-
-## 8. Dogmas Principais
-
-### 1. O Estado Salva
-
-Redenção através de impostos, redistribuição e poder central.
-
-### 2. O Pecado da Propriedade
-
-> A propriedade privada é o pecado original.
-
-### 3. O Partido é Infalível
-
-Falhas são sempre atribuídas a sabotagem, conspiração ou ao capitalismo.
-
----
-
-## 9. Os 10 Mandamentos do Proletariado
-
-1. Não possuir propriedade acima do necessário
-2. Não acumular riqueza
-3. Amar o Estado
-4. Não questionar o Partido
-5. Honrar os líderes
-6. Não desejar o sucesso alheio
-7. Não empreender livremente
-8. Confessar pensamentos capitalistas
-9. Defender a narrativa
-10. Sacrificar-se pelo coletivo
-
----
-
-## 10. Rituais Religiosos
-
-### Oração Principal
-
-> O pão nosso de cada dia
-> nos dai através do Estado.
-
-### Confissão
-
-Pecados a confessar:
-
-- pensamentos capitalistas
-- ambição individual
-- desejo de riqueza
-
-### Ritual de Iniciação — Baptismus Ideologicus
-
-Etapas:
-
-1. Renúncia da individualidade
-2. Confissão pública
-3. Juramento ao Estado
-
-Frase ritual:
-
-> Nada possuo, tudo pertenço.
-
----
-
-## 11. Ordens Internas
-
-### Ordem do Proletariado Puro
-
-Radicais revolucionários.
-
-### Ordem da Justiça Social
-
-Reformistas moderados.
-
-### Ordem da Narrativa
-
-Controle ideológico e propaganda.
-
-Subordens:
-
-- **Ordo Media**
-- **Ordo Academia**
-- **Ordo Cultura**
-
-Missão:
-
-> A narrativa é absoluta.
-
----
-
-## 12. Textos Sagrados
-
-- **Evangelium Manifesti** _(Manifesto do Partido Comunista)_
-- **Epistolae Capitalis** _(O Capital)_
-- **Atos dos Revolucionários**
-- **Crônicas do Proletariado**
-
----
-
-## 13. Evangelhos Apócrifos
-
-Textos proibidos pela doutrina oficial:
-
-- **Liber Mercatus**
-- **Epistola Meritocratiae**
-- **Atos dos Dissidentes**
-
----
-
-## 14. Heresias
-
-Crenças condenadas:
-
-- livre mercado
-- meritocracia
-- propriedade privada
-- crítica ao Partido
-
----
-
-## 15. Símbolos Sagrados
-
-- Foice e martelo em forma de cruz
-- Estrela vermelha com auréola
-- Livro vermelho
-- Bandeira escarlate
-
----
-
-## 16. Economia da Igreja
-
-Fonte de renda: cobrança de impostos sagrados.
-
-Promessa oficial:
-
-> Salvação pela redistribuição.
-
-Críticos afirmam que a distribuição real é:
-
-- 70% para a elite eclesiástica
-- 30% para programas sociais
-
----
-
-## 17. O Grande Cisma
-
-### Ortodoxos
-
-Defendem controle total do Estado.
-
-### Reformistas
-
-Aceitam liberdade parcial dentro da doutrina.
-
----
-
-## 18. Guerras Santas
-
-**Bellum Ideologicum**
-
-- Cruzadas da Narrativa
-- Guerras Econômicas
-- Purificações Internas
-
----
-
-## 19. Escatologia
-
-### Dies Redistributionis
-
-Evento final: redistribuição total e fim das classes.
-
-### Paraíso — Regnum Aequalitatis
-
-Igualdade total e ausência de propriedade.
-
-### Inferno — Mercatus Liberum
-
-Competição eterna e mérito individual.
-
----
-
-## 20. Paradoxo Central
-
-**Paradoxum Potestatis**
-
-> Igualdade pregada, hierarquia crescente.
-
----
-
-## 21. Profecias
-
-> A religião começou como filosofia e tornou-se fé.
-
-> O odiado será ouvido.
-
----
-
-_Status do Universo: Em expansão_
-
-# Ecclesia Popularis Redemptoris
-
-*(Igreja Popular da Redenção)*
-
-Uma religião satírica fictícia surgida no Brasil entre a classe operária, estruturada como instituição teológica baseada na reinterpretação de ideologias políticas como doutrina espiritual.
-
----
-
-## Índice
-
-- [1. Nomes Possíveis](#1-nomes-possíveis)
-- [2. Origem Mitológica](#2-origem-mitológica)
-- [3. Fundação no Brasil](#3-fundação-no-brasil)
-- [4. Hierarquia](#4-hierarquia)
-- [5. Os Santos da Religião](#5-os-santos-da-religião)
-- [6. O Inimigo Mítico](#6-o-inimigo-mítico)
-- [7. O Messias Proibido](#7-o-messias-proibido)
-- [8. Dogmas Principais](#8-dogmas-principais)
-- [9. Os 10 Mandamentos do Proletariado](#9-os-10-mandamentos-do-proletariado)
-- [10. Rituais Religiosos](#10-rituais-religiosos)
-- [11. Ordens Internas](#11-ordens-internas)
-- [12. Textos Sagrados](#12-textos-sagrados)
-- [13. Evangelhos Apócrifos](#13-evangelhos-apócrifos)
-- [14. Heresias](#14-heresias)
-- [15. Símbolos Sagrados](#15-símbolos-sagrados)
-- [16. Economia da Igreja](#16-economia-da-igreja)
-- [17. O Grande Cisma](#17-o-grande-cisma)
-- [18. Guerras Santas](#18-guerras-santas)
-- [19. Escatologia](#19-escatologia)
-- [20. Paradoxo Central](#20-paradoxo-central)
-- [21. Profecias](#21-profecias)
-- [22. O Culto aos Mártires da Causa](#22-o-culto-aos-mártires-da-causa)
-- [23. A Liturgia e o Calendário Sagrado](#23-a-liturgia-e-o-calendário-sagrado)
-- [24. A Arquitetura Sagrada: A Catedral de Sanctus Ludovicus](#24-a-arquitetura-sagrada-a-catedral-de-sanctus-ludovicus)
-- [25. O Cisma Litúrgico: A Questão da "Técnica de Luta"](#25-o-cisma-litúrgico-a-questão-da-técnica-de-luta)
-- [26. A Interpretação dos Textos Sagrados: A Hermenêutica da Suspeita](#26-a-interpretação-dos-textos-sagrados-a-hermenêutica-da-suspeita)
-- [27. O Papel do Humor e da Sátira na Própria Religião](#27-o-papel-do-humor-e-da-sátira-na-própria-religião)
-- [28. Glossário de Termos Teológicos Adicionais](#28-glossário-de-termos-teológicos-adicionais)
-
----
-
-## 1. Nomes Possíveis
-
-- **Ecclesia Popularis Redemptoris** — Igreja Popular da Redenção
-- **Cultus Sancti Proletarii** — Culto do Santo Proletariado
-- **Ordo Redemptio Laboris** — Ordem da Redenção do Trabalho
-
----
-
-## 2. Origem Mitológica
-
-Dois grandes profetas surgiram na Europa no século XIX:
-
-- Karl Marx → **Sanctus Carolus Marxius**
-- Friedrich Engels → **Sanctus Fridericus Engelsius**
-
-Textos sagrados fundadores:
-
-- Manifesto do Partido Comunista → **Evangelium Manifesti**
-- O Capital → **Epistolae Capitalis**
-
-> Cerca de 90% dos fiéis nunca leram os textos sagrados. A doutrina chega até eles por meio de sermões simplificados repetidos pelos sacerdotes.
-
-> A doutrina original era filosófica, mas evoluiu para fé estruturada.
-
----
-
-## 3. Fundação no Brasil
+### 3. Fundação no Brasil
 
 A religião consolidou-se no Brasil entre trabalhadores urbanos. O grande profeta brasileiro é:
 
@@ -420,199 +103,71 @@ A sede religiosa fica na **Catedral de Sanctus Ludovicus Ignatius de Silva**.
 
 ---
 
-## 4. Hierarquia
+## II. Estrutura Institucional
+
+### 4. Hierarquia
 
 | Cargo | Nome / Descrição |
 |---|---|
 | **Pontifex Maximus Populi** (Papa) | Ludovicus Ignatius de Silva — obsessão constante pelo rival **Jair** |
 | **Magnus Inquisitor** | Alexander Moraeus — guardião da fé, juiz da ortodoxia, executor das decisões |
-| Cardeais da Redistribuição | — |
-| Bispos da Narrativa | — |
-| Sacerdotes do Povo | — |
-| Fiéis | — |
+| Cardeais da Redistribuição | Administram os recursos sagrados |
+| Bispos da Narrativa | Controlam a mensagem regional |
+| Sacerdotes do Povo | Interface com os fiéis |
+| Fiéis | Base da pirâmide; financiadores involuntários do topo |
 
 > Percepção dividida sobre o Magnus Inquisitor: fiéis o veem como juiz necessário; críticos, como o verdadeiro governante.
 
 ---
 
-## 5. Os Santos da Religião
+### 5. Ordens Internas
 
-### Santos Fundadores
+#### Ordem do Proletariado Puro
 
-- Sanctus Carolus Marxius
-- Sanctus Fridericus Engelsius
+Radicais revolucionários. Acreditam que a redenção só virá pela ruptura total com a estrutura burguesa.
 
-### Santos Revolucionários
+#### Ordem da Justiça Social
 
-- Sanctus Vladimirus Lenin
-- Sanctus Iosephus Stalinus
-- Sanctus Leo Trotskius
+Reformistas moderados. Aceitam a ocupação gradual das instituições como método legítimo de transformação.
 
-### Santos Imperiais Modernos
+#### Ordem da Narrativa
 
-- Sanctus Mao Tsetungus
-- Sanctus Fidelis Castrus
-- Sanctus Kim Il-Sungus
-- Sanctus Xi Jinpingus
-
-### Santos Latino-Americanos
-
-- Sanctus Nicolaus Madurus
-- Sanctus Daniel Ortegaeus
-- Sanctus Ludovicus Carolus Prestesus
-
----
-
-## 6. O Inimigo Mítico
-
-**Donwald Trumpe**
-
-Descrito como:
-
-- Demônio Capitalista
-- Príncipe do Mercado
-
----
-
-## 7. O Messias Proibido
-
-**Jair**
-
-- Considerado anticristo pela doutrina oficial
-- Constantemente citado pelo Papa
-
-> O inimigo constante pode se tornar o Messias involuntário.
-
----
-
-## 8. Dogmas Principais
-
-### 1. O Estado Salva
-
-Redenção através de impostos, redistribuição e poder central.
-
-### 2. O Pecado da Propriedade
-
-> A propriedade privada é o pecado original.
-
-### 3. O Partido é Infalível
-
-Falhas são sempre atribuídas a sabotagem, conspiração ou ao capitalismo.
-
----
-
-## 9. Os 10 Mandamentos do Proletariado
-
-1. Não possuir propriedade acima do necessário
-2. Não acumular riqueza
-3. Amar o Estado
-4. Não questionar o Partido
-5. Honrar os líderes
-6. Não desejar o sucesso alheio
-7. Não empreender livremente
-8. Confessar pensamentos capitalistas
-9. Defender a narrativa
-10. Sacrificar-se pelo coletivo
-
----
-
-## 10. Rituais Religiosos
-
-### Oração Principal
-
-> O pão nosso de cada dia
-> nos dai através do Estado.
-
-### Confissão
-
-Pecados a confessar:
-
-- pensamentos capitalistas
-- ambição individual
-- desejo de riqueza
-
-### Ritual de Iniciação — Baptismus Ideologicus
-
-Etapas:
-
-1. Renúncia da individualidade
-2. Confissão pública
-3. Juramento ao Estado
-
-Frase ritual:
-
-> Nada possuo, tudo pertenço.
-
----
-
-## 11. Ordens Internas
-
-### Ordem do Proletariado Puro
-
-Radicais revolucionários.
-
-### Ordem da Justiça Social
-
-Reformistas moderados.
-
-### Ordem da Narrativa
-
-Controle ideológico e propaganda.
+Controle ideológico e propaganda. A ordem mais poderosa na prática.
 
 Subordens:
 
-- **Ordo Media**
-- **Ordo Academia**
-- **Ordo Cultura**
-
-Missão:
+- **Ordo Media** — controla os meios de comunicação sagrados
+- **Ordo Academia** — filtra o pensamento permitido nas universidades
+- **Ordo Cultura** — produz a arte aprovada pela doutrina
+- **Ordo Risus** — produz humor contra os inimigos da fé _(ver seção 22)_
 
 > A narrativa é absoluta.
 
 ---
 
-## 12. Textos Sagrados
+### 6. Tribunal da Inquisição
 
-- **Evangelium Manifesti** *(Manifesto do Partido Comunista)*
-- **Epistolae Capitalis** *(O Capital)*
-- **Atos dos Revolucionários**
-- **Crônicas do Proletariado**
+O braço judiciário da Igreja, presidido pelo Magnus Inquisitor. Julga desvios ideológicos e define os limites da ortodoxia.
 
----
+#### Crimes Ideológicos
 
-## 13. Evangelhos Apócrifos
+- Pensamento individualista
+- Questionamento público do Partido
+- Defesa da meritocracia
+- Demonstrar simpatia pelo *Demônio Capitalista* ou pelo *Messias Proibido*
 
-Textos proibidos pela doutrina oficial:
+#### Punições
 
-- **Liber Mercatus**
-- **Epistola Meritocratiae**
-- **Atos dos Dissidentes**
-
----
-
-## 14. Heresias
-
-Crenças condenadas:
-
-- livre mercado
-- meritocracia
-- propriedade privada
-- crítica ao Partido
+- **Exílio social** — ostracismo e isolamento da comunidade
+- **Cancelamento público** — apagamento da reputação e da história pessoal
+- **Reeducação ideológica** — imersão forçada nos textos sagrados até restauração da fé
+- **Silenciamento institucional** — vedação permanente do uso de qualquer púlpito
 
 ---
 
-## 15. Símbolos Sagrados
+### 7. Economia da Igreja
 
-- Foice e martelo em forma de cruz
-- Estrela vermelha com auréola
-- Livro vermelho
-- Bandeira escarlate
-
----
-
-## 16. Economia da Igreja
-
-Fonte de renda: cobrança de impostos sagrados.
+Fonte de renda: cobrança de impostos sagrados sobre os fiéis.
 
 Promessa oficial:
 
@@ -620,318 +175,397 @@ Promessa oficial:
 
 Críticos afirmam que a distribuição real é:
 
-- 70% para a elite eclesiástica
+- 70% para a elite eclesiástica _(a "Mais-Valia Espiritual" retida para o funcionamento da máquina)_
 - 30% para programas sociais
 
 ---
 
-## 17. O Grande Cisma
+## III. Doutrina
 
-### Ortodoxos
+### 8. Dogmas Principais
 
-Defendem controle total do Estado.
+#### 1. O Estado Salva
 
-### Reformistas
+Redenção exclusivamente através de impostos, redistribuição e poder central. A salvação individual é heresia.
 
-Aceitam liberdade parcial dentro da doutrina.
+#### 2. O Pecado da Propriedade
 
----
+> A propriedade privada é o pecado original. A humanidade não caiu ao desobedecer a Deus, mas no momento em que o primeiro homem disse "Isto é meu" em vez de "Isto é nosso".
 
-## 18. Guerras Santas
+#### 3. O Partido é Infalível
 
-**Bellum Ideologicum**
+Falhas são sempre atribuídas a sabotagem, conspiração ou ao capitalismo. A doutrina não erra — os fiéis é que falham.
 
-- Cruzadas da Narrativa
-- Guerras Econômicas
-- Purificações Internas
+#### 4. O Paradoxo da Igualdade _(Paradoxum Potestatis)_
 
----
-
-## 19. Escatologia
-
-### Dies Redistributionis
-
-Evento final: redistribuição total e fim das classes.
-
-### Paraíso — Regnum Aequalitatis
-
-Igualdade total e ausência de propriedade.
-
-### Inferno — Mercatus Liberum
-
-Competição eterna e mérito individual.
-
----
-
-## 20. Paradoxo Central
-
-**Paradoxum Potestatis**
+A igualdade é pregada, mas a hierarquia cresce. A "energia de salvação" gerada pelos fiéis — trabalho, sacrifício, crença — é acumulada pela cúpula, que em tese a redistribuiria. Na prática, ela garante o funcionamento da máquina eclesiástica.
 
 > Igualdade pregada, hierarquia crescente.
 
 ---
 
-## 21. Profecias
+### 9. Os 10 Mandamentos do Proletariado
+
+1. Não possuir propriedade acima do necessário
+2. Não acumular riqueza
+3. Amar o Estado acima de todas as coisas
+4. Não questionar o Partido
+5. Honrar os líderes como ungidos
+6. Não desejar o sucesso alheio
+7. Não empreender livremente
+8. Confessar pensamentos capitalistas ao sacerdote
+9. Defender a narrativa contra toda evidência
+10. Sacrificar-se pelo coletivo
+
+---
+
+### 10. Heresias e Evangelhos Apócrifos
+
+Crenças declaradas heréticas pela doutrina oficial:
+
+- Livre mercado
+- Meritocracia
+- Propriedade privada
+- Crítica pública ao Partido
+
+Textos proibidos que defendem essas ideias:
+
+- **Liber Mercatus** — o evangelhou maldito da troca voluntária
+- **Epistola Meritocratiae** — tratado sobre recompensa por esforço individual
+- **Atos dos Dissidentes** — relatos de ex-fiéis que abandonaram a doutrina
+
+> O *Pecado da Eficiência*: quando uma empresa privada produz mais ou melhor que o setor estatal, isso é visto como milagre falso — uma tentação demoníaca para desviar os fiéis do caminho correto da redenção estatal.
+
+---
+
+### 11. A Hermenêutica da Suspeita
+
+A leitura dos textos sagrados é dominada pela escola da **"Leitura do Suspeito"**: nada é o que parece, tudo é alegoria para a luta presente.
+
+- Se *Sanctus Carolus Marxius* escreveu sobre a luta de classes na Inglaterra vitoriana, isso é uma alegoria direta para a luta de classes no Brasil atual.
+- O **Magnus Inquisitor** é o guardião máximo desta interpretação. Ele é o único capaz de determinar se uma passagem de *O Capital* justifica uma nova política econômica ou se um pronunciamento do Papa está em conformidade com a "essência" do pensamento dos santos fundadores.
+- A hermenêutica é sempre retroativa: a conclusão já existe antes da leitura.
+
+---
+
+## IV. Textos Sagrados
+
+### 12. Textos Sagrados
+
+**Cânon oficial:**
+
+- **Evangelium Manifesti** _(Manifesto do Partido Comunista)_
+- **Epistolae Capitalis** _(O Capital)_
+- **Atos dos Revolucionários** — relatos das revoluções canonizadas
+- **Crônicas do Proletariado** — história oficial da luta de classes
+
+**Textos proibidos:** ver seção 10.
+
+---
+
+## V. Figuras Sagradas e Míticas
+
+### 13. Os Santos e Mártires
+
+#### Santos Fundadores
+
+- Sanctus Carolus Marxius
+- Sanctus Fridericus Engelsius
+
+#### Santos Revolucionários
+
+- Sanctus Vladimirus Lenin
+- Sanctus Iosephus Stalinus
+- Sanctus Leo Trotskius
+
+#### Santos Imperiais Modernos
+
+- Sanctus Mao Tsetungus
+- Sanctus Fidelis Castrus
+- Sanctus Kim Il-Sungus
+- Sanctus Xi Jinpingus
+
+#### Santos Latino-Americanos
+
+- Sanctus Nicolaus Madurus
+- Sanctus Daniel Ortegaeus
+- Sanctus Ludovicus Carolus Prestesus
+
+#### Mártires da Causa
+
+Para além dos santos doutrinários, a Igreja canoniza aqueles que morreram na lida ou em conflitos — os que mais se aproximaram do sacrifício perfeito.
+
+- **Sanctus Zumbi dos Palmares** — o proto-mártir. Sua figura é anterior aos profetas, mas reinterpretada como pré-figuração da luta de classes. A primeira alma a compreender que a redenção só é possível fora das correntes do cativeiro (do salário).
+- **Sancta Maria da Penha** — representa a luta contra o opressor não apenas de classe, mas de gênero, unificando as frentes de batalha.
+- **Os Santos Anônimos** — o "Dia de Finados" é substituído pelo **"Dia dos Que Caíram na Lida"**, em que se homenageiam todos os trabalhadores que morreram sem ver a *Dies Redistributionis*.
+
+---
+
+### 14. Figuras do Mal
+
+#### O Inimigo Mítico — Donwald Trumpe
+
+O demônio externo. Encarna o capitalismo global em sua forma mais pura e irreversível.
+
+- **Demônio Capitalista** — tentador das almas trabalhadoras
+- **Príncipe do Mercado** — soberano do inferno econômico _(Mercatus Liberum)_
+
+#### O Messias Proibido — Jair
+
+A figura mais paradoxal da teologia da Igreja. Declarado Anticristo pela doutrina oficial, mas constantemente invocado pelo próprio Papa — o que confere a ele uma presença teológica involuntária e crescente.
+
+- Profecias ocultas entre dissidentes sugerem que o odiado será ouvido
+- Existe um culto subterrâneo de seguidores secretos
+- Textos proibidos o tratam como figura de redenção alternativa
+
+> O inimigo constante pode se tornar o Messias involuntário.
+
+---
+
+## VI. Práticas, Ritos e Símbolos
+
+### 15. Rituais Religiosos
+
+#### Oração Principal
+
+> O pão nosso de cada dia
+> nos dai através do Estado.
+
+#### Confissão
+
+Pecados a confessar ao sacerdote:
+
+- Pensamentos capitalistas
+- Ambição individual
+- Desejo de riqueza
+- Interesse em empreender
+
+#### Ritual de Iniciação — *Baptismus Ideologicus*
+
+Etapas:
+
+1. Renúncia pública da individualidade
+2. Confissão dos pecados burgueses anteriores
+3. Juramento de lealdade ao Estado e ao Partido
+
+Frase ritual:
+
+> Nada possuo. A tudo pertenço.
+
+---
+
+### 16. Liturgia e Calendário Sagrado
+
+O tempo litúrgico é cíclico, baseado na luta de classes. O ano não segue o nascimento de Cristo, mas os marcos da revolução.
+
+#### Advento Vermelho _(Primavera)_
+
+Período de preparação e estudo dos textos sagrados. Tempo de "autocrítica" e confissão pública de desvios pequeno-burgueses acumulados durante o ano.
+
+#### O Grande Sábado _(1° de Maio)_
+
+O Sabbath supremo. Neste dia não se trabalha — celebra-se a promessa do descanso eterno do proletário. Há procissões com os estandartes das Ordens e leitura pública do *Evangelium Manifesti* nas praças.
+
+#### A Quaresma da Austeridade
+
+Período de quarenta dias (ou anos, em tempos de crise) em que a população é chamada a jejuar de bens materiais e sonhos individuais, em preparação para um novo sacrifício coletivo em prol da narrativa.
+
+---
+
+### 17. Símbolos e Relíquias Sagradas
+
+#### Símbolos
+
+- Foice e martelo em forma de cruz
+- Estrela vermelha com auréola
+- Livro vermelho _(O Capital em versão de bolso)_
+- Bandeira escarlate
+
+#### Relíquias
+
+- **Carteira de Trabalho Original** — o primeiro documento de fé
+- **Primeira Urna Eletrônica** — instrumento da Redenção Democrática
+- **Caneta da Redistribuição** — com a qual os Cardeais assinam os decretos sagrados
+- **Bandeira Primordial** — pano consagrado da primeira procissão
+
+---
+
+### 18. Milagres da Igreja
+
+Milagres reconhecidos e registrados pelo Tribunal:
+
+- **Multiplicação dos Auxílios** — recursos estatais que aparecem em períodos eleitorais
+- **Cura da Pobreza Estatística** — a pobreza não diminui, mas os números oficiais melhoram
+- **Aparições Ideológicas** — momentos em que a doutrina parece confirmar-se na realidade, brevemente
+- **Transformação de Falhas em Narrativas** — qualquer erro da Igreja é reinterpretado como sabotagem do inimigo, tornando-se prova adicional da conspiração capitalista
+
+---
+
+### 19. Arquitetura Sagrada
+
+#### A Catedral de Sanctus Ludovicus
+
+A Catedral não possui altares de ouro, mas de concreto aparente — simbolizando a matéria-prima da construção social.
+
+- **O Púlpito da Transmissão** — o *Pontifex Maximus Populi* não fala de um local elevado para se aproximar de Deus, mas de um estúdio de vidro (a "Redoma da Transparência") de onde sua imagem é transmitida para os monitores espalhados pelo templo. A salvação não está no além — está na tela.
+
+- **As Estações da Lida** — em vez das 14 estações da Via Crúcis, a nave é ladeada por 10 estações da *Via do Proletário*:
+  1. O Nascimento na Fábrica
+  2. A Primeira Jornada
+  3. A Queda na Mais-Valia
+  4. O Encontro com o Sindicalista
+  5. A Greve e a Prisão
+  6. O Martírio do Salário
+  7. A Conversão Ideológica
+  8. O Batismo no Partido
+  9. A Perseguição pelo Inimigo
+  10. A Ressurreição pela Redistribuição
+
+---
+
+## VII. Divisões e Conflitos
+
+### 20. O Grande Cisma
+
+O cisma não foi apenas sobre o poder do Estado — foi também sobre o método sagrado de alcançá-lo.
+
+#### Institutionalistas (Ortodoxos)
+
+Acreditam que a redenção virá pela ocupação paciente de todos os cargos do Estado Burguês, transformando-o por dentro. É uma "guerra de posição" — lenta, burocrática e segura para a hierarquia vigente. Defendem o controle total do Estado como única via.
+
+#### Mobilizacionistas (Reformistas)
+
+Pregam a necessidade de rituais constantes de "Pressão Popular" — protestos, ocupações, atos públicos — para lembrar aos Cardeais da Redistribuição que o povo ainda existe. Aceitam liberdade parcial dentro da doutrina. São vistos pelos Ortodoxos como ingênuos e desestabilizadores da narrativa.
+
+---
+
+### 21. Guerras Santas
+
+**Bellum Ideologicum** — as guerras travadas em nome da doutrina.
+
+- **Cruzadas da Narrativa** — campanhas para controlar a interpretação da realidade
+- **Guerras Econômicas** — disputas sobre quem controla o orçamento sagrado
+- **Purificações Internas** — expurgo de membros que desenvolveram pensamento herético
+
+---
+
+### 22. O Papel do Humor e da Sátira
+
+Este é o paradoxo mais profundo da Igreja. Existe dentro dela a **Ordo Risus** (Ordem do Riso), subordem da Ordem da Narrativa.
+
+Sua função é produzir e disseminar piadas sobre o *Demônio Capitalista Donwald Trumpe* e o *Anticristo Jair*. O riso é uma arma litúrgica.
+
+No entanto, rir da estrutura da própria Igreja — do *Paradoxum Potestatis*, da riqueza da alta cúpula, da diferença entre discurso e prática — é considerado o pior dos pecados:
+
+> **A Blasfêmia da Autoconsciência.**
+
+O fiel pode rir do inimigo. Nunca de si mesmo.
+
+---
+
+## VIII. Cosmologia
+
+### 23. Escatologia
+
+#### Dies Redistributionis
+
+O evento final: a redistribuição total, o fim das classes e a dissolução do Estado (paradoxalmente, após sua expansão máxima).
+
+#### Paraíso — *Regnum Aequalitatis*
+
+Igualdade total e ausência de propriedade. Ninguém tem mais do que ninguém. Ninguém tem quase nada, mas todos têm o mesmo.
+
+#### Inferno — *Mercatus Liberum*
+
+Competição eterna, mérito individual, propriedade privada irrestrita. O lugar onde os heréticos passam a eternidade escolhendo livremente.
+
+---
+
+### 24. Profecias e Paradoxo Central
 
 > A religião começou como filosofia e tornou-se fé.
 
 > O odiado será ouvido.
 
----
+> Igualdade pregada, hierarquia crescente. _(Paradoxum Potestatis)_
 
-## 22. O Culto aos Mártires da Causa
-
-Para além dos santos doutrinários, a religião canoniza aqueles que morreram fisicamente na lida ou em conflitos, vistos como os que mais se aproximaram do sacrifício perfeito.
-
-- **Sanctus Zumbi dos Palmares:** O proto-mártir, venerado como a primeira alma a compreender que a verdadeira redenção só é possível fora das correntes do cativeiro (salário). Sua figura é anterior aos profetas, mas é reinterpretada como uma pré-figuração da luta de classes.
-- **Sancta Maria da Penha:** Representa a luta contra o opressor não apenas de classe, mas de gênero, unificando as frentes de batalha.
-- **Os Santos Anônimos:** O "Dia de Finados" é substituído pelo **"Dia dos Que Caíram na Lida"**, onde se homenageiam todos os trabalhadores que morreram sem ver a *Dies Redistributionis*.
+> O que não pode ser questionado não pode ser corrigido.
 
 ---
 
-## 23. A Liturgia e o Calendário Sagrado
+## IX. Referência
 
-O tempo é cíclico, baseado na luta de classes. O ano litúrgico não segue o nascimento de Cristo, mas os marcos da revolução.
+### 25. Glossário de Termos Teológicos
 
-- **Advento Vermelho (Primavera):** Período de preparação e estudo dos textos sagrados que antecede o grande evento. É um tempo de "autocrítica" e confissão pública de desvios pequeno-burgueses.
-- **O Grande Sábado (1° de Maio):** O Sabbath semanal é substituído pelo feriado máximo. Neste dia, não se trabalha; celebra-se a promessa do descanso eterno do proletário. Há procissões com os estandartes das ordens e a leitura pública do *Evangelium Manifesti*.
-- **A Quaresma da Austeridade:** Período de quarenta dias (ou anos, em tempos de crise) em que a população é chamada a jejuar de bens materiais e sonhos individuais, em preparação para um novo sacrifício coletivo em prol da narrativa.
+- **Mais-Valia Espiritual** — a "energia de salvação" gerada pelos fiéis (trabalho, sacrifício, crença) que é acumulada pela hierarquia. Em tese seria redistribuída; na prática, 70% é retida para o "funcionamento da máquina eclesiástica".
 
----
+- **Pecado da Eficiência** — quando um agente privado produz mais ou melhor que o setor estatal. É visto como milagre falso e tentação demoníaca, pois desvia os fiéis da redenção estatal.
 
-## 24. A Arquitetura Sagrada: A Catedral de Sanctus Ludovicus
+- **Queda Original** — a humanidade não caiu por desobedecer a Deus, mas no momento em que o primeiro homem disse "Isto é meu" em vez de "Isto é nosso".
 
-A Catedral não possui altares de ouro, mas sim de concreto aparente, simbolizando a matéria-prima da construção social.
+- **Baptismus Ideologicus** — rito de iniciação pela renúncia da individualidade.
 
-- **O Púlpito da Transmissão:** O local de onde o *Pontifex Maximus Populi* fala não é um local elevado para aproximá-lo de Deus, mas um estúdio de vidro (a "Redoma da Transparência") de onde sua imagem é transmitida para os monitores espalhados pelo templo. A salvação não está no além, mas na tela.
-- **As Estações da Lida:** Em vez das 14 estações da Via Crúcis, a nave da catedral é ladeada por 10 estações da "Via do Proletário": 1. O Nascimento na Fábrica, 2. A Primeira Jornada, 3. A Queda na Mais-Valia, 4. O Encontro com o Sindicalista, 5. A Greve e a Prisão, etc.
+- **Blasfêmia da Autoconsciência** — pecado de rir da própria Igreja ou reconhecer publicamente suas contradições.
 
----
+- **Leitura do Suspeito** — método hermenêutico oficial, no qual qualquer texto sagrado pode ser interpretado como alegoria para qualquer situação presente, desde que a conclusão já seja conhecida de antemão.
 
-## 25. O Cisma Litúrgico: A Questão da "Técnica de Luta"
-
-O Grande Cisma não foi apenas sobre o poder do Estado, mas também sobre os métodos sagrados.
-
-- **Os Institutionalistas (Ortodoxos):** Acreditam que a redenção virá pela ocupação paciente de todos os cargos do Estado Burguês, transformando-o por dentro. É uma "guerra de posição" lenta e burocrática.
-- **Os Mobilizacionistas (Reformistas radicais):** Pregam a necessidade de rituais constantes de "Pressão Popular" (protestos, ocupações) para lembrar aos Cardeais da Redistribuição que o povo ainda existe. São vistos pelos ortodoxos como ingênuos e desestabilizadores da "narrativa".
+- **Redoma da Transparência** — o estúdio de transmissão do Papa, metáfora do poder mediático como novo altar.
 
 ---
 
-## 26. A Interpretação dos Textos Sagrados: A Hermenêutica da Suspeita
+## X. Desenvolvimento
 
-A leitura dos textos sagrados é dominada por uma escola específica: a **"Leitura do Suspeito"**.
-
-- Nada é o que parece. Se *Sanctus Carolus Marxius* escreveu sobre a luta de classes na Inglaterra vitoriana, isso é uma alegoria para a luta de classes no Brasil atual.
-- O *Magnus Inquisitor* é o guardião máximo desta interpretação. Ele é o único capaz de determinar se uma passagem de *O Capital* justifica uma nova política econômica ou se um pronunciamento do Papa Ludovicus está em conformidade com a "essência" do pensamento dos santos fundadores.
+> As seções abaixo são notas de planejamento para expansão do universo. Não fazem parte do cânone estabelecido.
 
 ---
 
-## 27. O Papel do Humor e da Sátira na Própria Religião
+### 26. Personagens — Arcos e Expansões
 
-Este é o paradoxo mais profundo. Dentro da Igreja, existe a **Ordo Risus** (Ordem do Riso), uma subordem da Ordem da Narrativa.
+#### Sanctus Ludovicus Ignatius de Silva
 
-- Sua função é criar e disseminar piadas sobre o *Demônio Capitalista Donwald Trumpe* e o *Anticristo Jair*. O riso é uma arma litúrgica.
-- No entanto, rir da estrutura da própria igreja, do *Paradoxum Potestatis* ou da riqueza da alta cúpula é considerado o pior dos pecados: **a Blasfêmia da Autoconsciência**. O fiel pode rir do inimigo, mas nunca de si mesmo.
+- **Milagres atribuídos:** multiplicação dos auxílios; ressurreição política após condenação
+- Discursos sagrados compilados no *Liber Sermonum Popularis*
+- Tensão interna: líder que crê genuinamente na doutrina vs. sistema que o usa como símbolo
 
----
+#### Magnus Inquisitor — Alexander Moraeus
 
-## 28. Glossário de Termos Teológicos Adicionais
+Arcos possíveis:
+- **O Guardião Fiel** — acredita na missão, age com crueldade mas por convicção
+- **O Tirano Oculto** — descobriu que o poder é o fim, não o meio
+- **O Conspirador Silencioso** — age para perpetuar o sistema independentemente de quem seja o Papa
 
-- **A Mais-Valia Espiritual:** Conceito que explica o *Paradoxum Potestatis*. A "energia de salvação" gerada pelos fiéis (trabalho, sacrifício, crença) é acumulada pela hierarquia (os Cardeais, o Papa) que, em tese, a redistribuiria. Na prática, uma parcela é retida para garantir o "funcionamento da máquina eclesiástica" (os 70%).
-- **O Pecado da Eficiência:** Quando um empreendedor individual ou uma empresa privada produz mais ou melhor que o setor estatal, isso é visto como um milagre falso, uma tentação demoníaca para desviar os fiéis do caminho correto da redenção estatal.
-- **A Queda (O Pecado Original Revisitado):** A humanidade não caiu por desobedecer a Deus, mas sim no momento em que o primeiro homem disse "Isto é meu" em vez de "Isto é nosso".
+#### O Messias Proibido — Jair
 
----
-
-*Status do Universo: Em expansão*
-📜 Expansão do Universo — Ecclesia Popularis Redemptoris
-
----
-
-📖 1. Narrativas Internas (Histórias)
-
-Para dar vida ao universo, incluir relatos e textos narrativos:
-
-Evangelhos Narrativos
-
-- Evangelho segundo um Operário
-- Evangelho segundo um Inquisidor
-- Evangelho segundo um Dissidente
-
-Relatos Pessoais
-
-- Confissões de um Herege
-- Diário de um Sacerdote da Narrativa
-- Testemunho de um Convertido
+- Profecias ocultas entre dissidentes sugerem redenção
+- Existência de um culto subterrâneo de seguidores secretos dentro da própria Igreja
+- Textos apócrifos que o tratam como o verdadeiro redentor
 
 ---
 
-👤 2. Expansão de Personagens
+### 27. Arcos Narrativos
 
-Sanctus Ludovicus Ignatius de Silva
+#### 1. O Herege
+Um fiel começa a questionar e descobre inconsistências entre o discurso e a prática da Igreja. Fuga, perseguição, ou cooptação.
 
-- Milagres atribuídos:
-  - Multiplicação dos auxílios
-  - Ressurreição política
-- Discursos sagrados compilados
-- Contradições internas (líder vs sistema)
+#### 2. O Inquisidor
+Alguém que começa absolutamente fiel, mas percebe — lentamente — que controla mais do que o Papa. O que fazer com esse poder?
 
----
+#### 3. O Messias Proibido
+A ascensão de uma figura rejeitada pela doutrina, que começa a atrair fiéis mesmo dentro da Igreja. A hierarquia precisa decidir: destruir ou absorver.
 
-Magnus Inquisitor — Alexander Moraeus
-
-- Possível verdadeiro governante
-- Manipulador da narrativa
-- Arcos possíveis:
-  - Guardião fiel
-  - Tirano oculto
-  - Conspirador silencioso
+#### 4. O Cisma
+Uma divisão interna que ameaça destruir a Igreja — não por inimigos externos, mas pela contradição entre as ordens.
 
 ---
 
-O Messias Proibido — Jair
+### 28. Formatos de Expansão
 
-- Profecias ocultas sugerem redenção
-- Seguidores secretos (culto subterrâneo)
-- Textos proibidos que o tratam como salvador
-
----
-
-⚖️ 3. Tribunal da Inquisição
-
-Crimes Ideológicos
-
-- Pensamento individualista
-- Questionamento do Partido
-- Defesa da meritocracia
-
-Punições
-
-- Exílio social
-- Cancelamento público
-- Reeducação ideológica
-- Silenciamento institucional
+- **Livro satírico completo** — com estrutura de texto teológico (catecismo, evangelhos, decretos)
+- **Wiki de universo fictício** — com verbetes cruzados e referências internas
+- **Série narrativa** — capítulos curtos em ponto de vista de personagens distintos _(operário, inquisidor, dissidente)_
+- **Documentos internos** — cartas, decretos, evangelhos apócrifos, atas do Tribunal
+- **RPG jogável** — classes: Inquisidor, Sacerdote da Narrativa, Operário Fiel, Dissidente, Reformista; mecânicas: Fé vs. Dúvida, Influência Social, Controle Narrativo, Reputação Ideológica
 
 ---
 
-📘 4. Catecismo Oficial
-
-Formato de perguntas e respostas:
-
-- Por que o Estado é necessário?
-- O que é pecado econômico?
-- Como alcançar a redenção social?
-
-Tom:
-
-- Simples
-- Repetitivo
-- Doutrinador
-
----
-
-✨ 5. Milagres da Igreja
-
-- Multiplicação dos recursos públicos
-- Cura da pobreza estatística
-- Aparições ideológicas em momentos de crise
-- Transformação de falhas em narrativas
-
----
-
-🧾 6. Relíquias Sagradas
-
-- Carteira de Trabalho Original
-- Primeira Urna Eletrônica
-- Caneta da Redistribuição
-- Bandeira Primordial
-
----
-
-🌍 7. Expansão Global
-
-Variações da Igreja
-
-- Vertentes mais radicais
-- Reformistas moderados
-- Dissidências filosóficas
-
-Conflitos
-
-- Disputas doutrinárias
-- Guerras ideológicas internacionais
-- Cismas regionais
-
----
-
-🎮 8. Possível Sistema de RPG
-
-Classes Jogáveis
-
-- Inquisidor
-- Sacerdote da Narrativa
-- Operário Fiel
-- Dissidente
-- Reformista
-
-Mecânicas
-
-- Fé vs Dúvida
-- Influência social
-- Controle narrativo
-- Reputação ideológica
-
----
-
-🧠 9. Tema Filosófico Central
-
-«Ideias deixam de ser questionadas → tornam-se dogmas → evoluem para religião → consolidam poder»
-
----
-
-⚠️ 10. Conflito Central do Universo
-
-- Igualdade prometida vs poder concentrado
-- Fé coletiva vs pensamento individual
-- Narrativa oficial vs realidade percebida
-
----
-
-🔮 11. Possíveis Arcos Narrativos
-
-1. O Herege
-
-Um fiel começa a questionar e descobre inconsistências.
-
-2. O Inquisidor
-
-Alguém que começa fiel, mas percebe que controla tudo.
-
-3. O Messias Proibido
-
-Ascensão de uma figura rejeitada que pode mudar o sistema.
-
-4. O Cisma
-
-Divisão interna que ameaça destruir a Igreja.
-
----
-
-📚 12. Formatos de Expansão
-
-- Livro satírico completo
-- Wiki estilo universo fictício
-- Série narrativa (capítulos curtos)
-- RPG jogável
-- Documentos internos (cartas, decretos, evangelhos)
-
----
-
-🚀 Status do Projeto
-
-Universo em expansão ativa
-
-Próximo passo recomendado:
-→ Criar o primeiro texto narrativo (Evangelho ou Diário)
-
----
+_Status do Universo: Em expansão_

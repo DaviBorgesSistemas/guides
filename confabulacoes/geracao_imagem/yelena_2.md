@@ -1,9 +1,0 @@
-Ultra-detailed realistic portrait of a striking young woman with an athletic hourglass dancer’s physique, standing confidently. She has an oval face with a slightly pointed chin, high cheekbones casting soft shadows across her cheeks, a small delicate nose with a subtle upward tilt, and full naturally rosy lips that often appear softly bitten. Her almond-shaped eyes are piercing amber-gold, shifting toward honey-brown in shadow, framed by long dark lashes that emphasize an intense, feline gaze.
-
-Her hair is warm chestnut brown with natural golden undertones visible in sunlight. It is naturally wavy, slightly frizzy in humid air, and falls to mid-back when loose, though she often wears it half-up in loose messy braids or clipped casually, giving her a relaxed artistic appearance.
-
-Her skin is lightly tanned year-round with smooth texture and a scattering of small freckles across the bridge of her nose and upper cheeks. She appears in her early twenties, with a youthful complexion that contrasts with a subtly hardened expression shaped by life experience.
-
-She stands about 178 cm (5'10") tall with long toned dancer legs, defined calves from years of ballet training, and an elegant upright posture. Her proportions form an athletic hourglass: broad shoulders balanced by wider hips, a sharply defined waist (~63 cm), hips around 94 cm, and a proportionate D-cup bust.
-
-Her collarbones are prominent above a sleek black crop top, where faint tattoo lines occasionally peek near the neckline. She wears silver hoop earrings through her ear cartilage and a thin gold chain anklet she rarely removes. Her hands are slightly large for her face, with long pianist-like fingers. Cinematic lighting, shallow depth of field, realistic skin pores, natural freckles, 8k photorealism, soft wind moving her hair.
