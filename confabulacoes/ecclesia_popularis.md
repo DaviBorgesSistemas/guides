@@ -744,3 +744,194 @@ Este é o paradoxo mais profundo. Dentro da Igreja, existe a **Ordo Risus** (Ord
 ---
 
 *Status do Universo: Em expansão*
+📜 Expansão do Universo — Ecclesia Popularis Redemptoris
+
+---
+
+📖 1. Narrativas Internas (Histórias)
+
+Para dar vida ao universo, incluir relatos e textos narrativos:
+
+Evangelhos Narrativos
+
+- Evangelho segundo um Operário
+- Evangelho segundo um Inquisidor
+- Evangelho segundo um Dissidente
+
+Relatos Pessoais
+
+- Confissões de um Herege
+- Diário de um Sacerdote da Narrativa
+- Testemunho de um Convertido
+
+---
+
+👤 2. Expansão de Personagens
+
+Sanctus Ludovicus Ignatius de Silva
+
+- Milagres atribuídos:
+  - Multiplicação dos auxílios
+  - Ressurreição política
+- Discursos sagrados compilados
+- Contradições internas (líder vs sistema)
+
+---
+
+Magnus Inquisitor — Alexander Moraeus
+
+- Possível verdadeiro governante
+- Manipulador da narrativa
+- Arcos possíveis:
+  - Guardião fiel
+  - Tirano oculto
+  - Conspirador silencioso
+
+---
+
+O Messias Proibido — Jair
+
+- Profecias ocultas sugerem redenção
+- Seguidores secretos (culto subterrâneo)
+- Textos proibidos que o tratam como salvador
+
+---
+
+⚖️ 3. Tribunal da Inquisição
+
+Crimes Ideológicos
+
+- Pensamento individualista
+- Questionamento do Partido
+- Defesa da meritocracia
+
+Punições
+
+- Exílio social
+- Cancelamento público
+- Reeducação ideológica
+- Silenciamento institucional
+
+---
+
+📘 4. Catecismo Oficial
+
+Formato de perguntas e respostas:
+
+- Por que o Estado é necessário?
+- O que é pecado econômico?
+- Como alcançar a redenção social?
+
+Tom:
+
+- Simples
+- Repetitivo
+- Doutrinador
+
+---
+
+✨ 5. Milagres da Igreja
+
+- Multiplicação dos recursos públicos
+- Cura da pobreza estatística
+- Aparições ideológicas em momentos de crise
+- Transformação de falhas em narrativas
+
+---
+
+🧾 6. Relíquias Sagradas
+
+- Carteira de Trabalho Original
+- Primeira Urna Eletrônica
+- Caneta da Redistribuição
+- Bandeira Primordial
+
+---
+
+🌍 7. Expansão Global
+
+Variações da Igreja
+
+- Vertentes mais radicais
+- Reformistas moderados
+- Dissidências filosóficas
+
+Conflitos
+
+- Disputas doutrinárias
+- Guerras ideológicas internacionais
+- Cismas regionais
+
+---
+
+🎮 8. Possível Sistema de RPG
+
+Classes Jogáveis
+
+- Inquisidor
+- Sacerdote da Narrativa
+- Operário Fiel
+- Dissidente
+- Reformista
+
+Mecânicas
+
+- Fé vs Dúvida
+- Influência social
+- Controle narrativo
+- Reputação ideológica
+
+---
+
+🧠 9. Tema Filosófico Central
+
+«Ideias deixam de ser questionadas → tornam-se dogmas → evoluem para religião → consolidam poder»
+
+---
+
+⚠️ 10. Conflito Central do Universo
+
+- Igualdade prometida vs poder concentrado
+- Fé coletiva vs pensamento individual
+- Narrativa oficial vs realidade percebida
+
+---
+
+🔮 11. Possíveis Arcos Narrativos
+
+1. O Herege
+
+Um fiel começa a questionar e descobre inconsistências.
+
+2. O Inquisidor
+
+Alguém que começa fiel, mas percebe que controla tudo.
+
+3. O Messias Proibido
+
+Ascensão de uma figura rejeitada que pode mudar o sistema.
+
+4. O Cisma
+
+Divisão interna que ameaça destruir a Igreja.
+
+---
+
+📚 12. Formatos de Expansão
+
+- Livro satírico completo
+- Wiki estilo universo fictício
+- Série narrativa (capítulos curtos)
+- RPG jogável
+- Documentos internos (cartas, decretos, evangelhos)
+
+---
+
+🚀 Status do Projeto
+
+Universo em expansão ativa
+
+Próximo passo recomendado:
+→ Criar o primeiro texto narrativo (Evangelho ou Diário)
+
+---
