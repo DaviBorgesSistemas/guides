@@ -5,7 +5,9 @@ https://openweathermap.org/api
 4-Aplicativo de chat
 sendbird sdk
 5-Aplicativo de musica
-------------------------------------------------------------
+
+---
+
 para web
 1-Dashboard interativo com dados em tempo real
 2-Landing Page otimizada/Pwa Landing page
@@ -15,8 +17,8 @@ para web
 6-Visualizador de codigo
 7-Aplicativo de Acessibilidade com Leitura de Tela
 
+---
 
-------
 https://dontpad.com/
 https://stackedit.io/
 https://www.4devs.com.br/
@@ -24,7 +26,8 @@ https://servicos.receitafederal.gov.br/servico/cnpj-alfa/simular
 https://www.invertexto.com/
 https://www.fakenamegenerator.com/
 
-------------------------------------------------------
+---
+
 https://sistemashugo.com.br/
 https://erp.sistemashugo.com.br/
 https://escolarsas.sistemashugo.com.br/
@@ -55,23 +58,22 @@ https://restaurante.sistemashugo.com.br/
 https://pdv.sistemashugo.com.br/
 https://loja.sistemashugo.com.br/
 https://hospitalar.sistemashugo.com.br/
---------------------------------------
+
+---
+
 marcas de carros no brasil
 Yes
 https://www.audi.com.br/pt/
-No
-https://www.mitsubishimotors.com.br/
-
 https://www.bmw.com.br/pt/index.html
 https://www.byd.com/br
 https://www.gwmmotors.com.br/pt
 https://www.honda.com.br/
 https://www.hyundai.com.br/
-https://www.jeep.com.br/
-https://www.kia.com.br/
 https://www2.mercedes-benz.com.br/
+https://www.kia.com.br/
 https://www.nissan.com.br/
-https://www.renault.com.br/
+No
+
 https://www.toyota.com.br/
 https://www.vw.com.br/pt.html
 https://www.astonmartin.com/en
@@ -100,8 +102,3 @@ https://www.citroen.com.br/
 https://www.fiat.com.br/
 https://www.ford.com.br/
 https://carros.peugeot.com.br/
-
-
-
-
-
