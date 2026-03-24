@@ -72,9 +72,9 @@ https://www.hyundai.com.br/
 https://www2.mercedes-benz.com.br/
 https://www.kia.com.br/
 https://www.nissan.com.br/
+https://www.toyota.com.br/
 No
 
-https://www.toyota.com.br/
 https://www.vw.com.br/pt.html
 https://www.astonmartin.com/en
 https://www.alfaromeobr.com.br/
