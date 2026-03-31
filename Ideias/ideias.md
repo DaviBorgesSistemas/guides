@@ -15,8 +15,8 @@ para web
 6-Visualizador de codigo
 7-Aplicativo de Acessibilidade com Leitura de Tela
 
+---
 
-------
 https://dontpad.com/
 https://stackedit.io/
 https://www.4devs.com.br/
@@ -24,7 +24,8 @@ https://servicos.receitafederal.gov.br/servico/cnpj-alfa/simular
 https://www.invertexto.com/
 https://www.fakenamegenerator.com/
 
-------------------------------------------------------
+---
+
 https://sistemashugo.com.br/
 https://erp.sistemashugo.com.br/
 https://escolarsas.sistemashugo.com.br/
@@ -73,8 +74,3 @@ https://www.mazda.pt/
 https://caoachery.com.br/
 https://www.chevrolet.com.br/
 https://www.fiat.com.br/
-
-
-
-
-
