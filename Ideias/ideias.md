@@ -5,7 +5,9 @@ https://openweathermap.org/api
 4-Aplicativo de chat
 sendbird sdk
 5-Aplicativo de musica
-------------------------------------------------------------
+
+---
+
 para web
 1-Dashboard interativo com dados em tempo real
 2-Landing Page otimizada/Pwa Landing page
@@ -56,8 +58,11 @@ https://restaurante.sistemashugo.com.br/
 https://pdv.sistemashugo.com.br/
 https://loja.sistemashugo.com.br/
 https://hospitalar.sistemashugo.com.br/
---------------------------------------
+
+---
+
 # marcas de carros no brasil
+
 https://www.audi.com.br/pt/
 https://www.bmw.com.br/pt/index.html
 https://www.byd.com/br
@@ -74,3 +79,10 @@ https://www.mazda.pt/
 https://caoachery.com.br/
 https://www.chevrolet.com.br/
 https://www.fiat.com.br/
+
+---
+
+Aplicativo de musica
+Aplicativo de montar treino academia
+Aplicativo acompanhar peso balança
+Skoob
