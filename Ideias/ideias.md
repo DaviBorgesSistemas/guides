@@ -56,50 +56,23 @@ https://pdv.sistemashugo.com.br/
 https://loja.sistemashugo.com.br/
 https://hospitalar.sistemashugo.com.br/
 --------------------------------------
-marcas de carros no brasil
-Yes
+# marcas de carros no brasil
 https://www.audi.com.br/pt/
-No
-https://www.mitsubishimotors.com.br/
-
 https://www.bmw.com.br/pt/index.html
 https://www.byd.com/br
-https://www.gwmmotors.com.br/pt
 https://www.honda.com.br/
 https://www.hyundai.com.br/
-https://www.jeep.com.br/
-https://www.kia.com.br/
-https://www2.mercedes-benz.com.br/
 https://www.nissan.com.br/
-https://www.renault.com.br/
-https://www.toyota.com.br/
 https://www.vw.com.br/pt.html
 https://www.astonmartin.com/en
 https://www.alfaromeobr.com.br/
-https://www.bentleymotors.com/en.html
 https://caoachangan.com.br/
-https://www.dodge.com.br/
-https://www.chrysler.com.br/
-https://www.ferrari.com/en-BR
 https://www.geelybrasil.com.br/
-https://fotondobrasil.com.br/veiculos
-https://www.landrover.com.br/index.html
 https://www.lamborghini.com/en-en#val-ht
-https://ladarymco.com/
-https://www.jacmotors.com.br
-https://www.jaguar.com/pt-br/jdx/index.html
-https://www.maserati.com/br/pt
 https://www.mazda.pt/
-https://www.mclaren.com/
-https://www.mini.com.br/pt_BR/home.html
 https://caoachery.com.br/
-https://mgmotoroficial.com.br/
 https://www.chevrolet.com.br/
-https://www.porsche.com/brazil/pt/
-https://www.citroen.com.br/
 https://www.fiat.com.br/
-https://www.ford.com.br/
-https://carros.peugeot.com.br/
 
 
 
