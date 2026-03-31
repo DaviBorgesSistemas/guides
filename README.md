@@ -6,29 +6,45 @@ Repositório pessoal de guias, documentações e materiais de estudo para desenv
 
 ```text
 guides/
-├── .gitignore               # Arquivos ignorados pelo Git
 ├── Backend/
-│   └── Security.md          # Diretrizes de segurança para sistemas backend
+│   └── Security.md                  # Diretrizes de segurança para sistemas backend
+├── confabulacoes/
+│   ├── aurora_motores.md            # Confabulação sobre Aurora Motores
+│   ├── ecclesia_popularis.md        # Confabulação sobre Ecclesia Popularis
+│   └── obra-prima-chrono-trigger.md # Análise de Chrono Trigger como obra-prima
 ├── Dev MD/
-│   └── claude.md            # Instruções e prompts para Claude
+│   └── claude.md                    # Instruções e prompts para Claude
+├── docker/
+│   ├── 01_conceitos.md              # Containers, VMs, Docker Engine, Docker Hub
+│   ├── 02_imagens.md                # Layers, OverlayFS, docker image *
+│   ├── 03_containers.md             # Ciclo de vida, logs, exec, attach, stats
+│   ├── 04_redes.md                  # Network drivers, docker network *, curl
+│   ├── 05_volumes.md                # Volumes, bind mounts, docker volume *
+│   └── 12factor.md                  # Os 12 fatores para apps cloud-native
 ├── Flutter/
-│   ├── Architeture.md       # Arquitetura (MVVM, Clean Arch, Feature-first)
-│   ├── Automated Testing.md # Unit, Widget, Integration e Golden tests
-│   ├── CI-CD-Flutter...md   # Pipeline completo (GitHub Actions/GitLab)
-│   ├── Flavors.md           # Ambientes dev/prod no Android e iOS
-│   ├── Mason+Melos.md       # Integração para geração de código em monorepos
-│   ├── Mason.md             # Uso de bricks e templates reutilizáveis
-│   ├── Melos.md             # Gestão de monorepos Dart/Flutter
-│   ├── Modular.md           # Modularização enterprise e Micro-frontends
-│   ├── Scripts.md           # Automação de tarefas com rps
-│   ├── Security.md          # Blindagem de apps e criptografia
-│   └── Spotify.md           # Integração com Spotify SDK
+│   ├── Animacao.md                  # Animações no Flutter
+│   ├── Architeture.md               # MVVM, Clean Arch, Feature-first
+│   ├── Automated Testing.md         # Unit, Widget, Integration e Golden tests
+│   ├── CI-CD-Flutter-Guia-Completo  # Pipeline completo (GitHub Actions/GitLab)
+│   ├── Flavors.md                   # Ambientes dev/prod no Android e iOS
+│   ├── Mason+Melos.md               # Integração geração de código em monorepos
+│   ├── Mason.md                     # Uso de bricks e templates reutilizáveis
+│   ├── Melos.md                     # Gestão de monorepos Dart/Flutter
+│   ├── Modular.md                   # Modularização enterprise e Micro-frontends
+│   ├── Opmistic-UI.md               # Optimistic UI no Flutter
+│   ├── Scripts.md                   # Automação de tarefas com rps
+│   ├── Security.md                  # Blindagem de apps e criptografia
+│   └── Spotify.md                   # Integração com Spotify SDK
 ├── general/
-│   ├── clausulas_de_guarda...md # Premature return e proteção contratual
-│   └── desenvolvimento_otimista...md # Optimistic UI e Optimistic Locking
+│   ├── devops_guia_completo.md      # Guia completo de DevOps
+│   ├── guia-rabbitmq-kafka-activemq # Message brokers comparados
+│   ├── image_prompt/                # Prompts de geração de imagens (personagens)
+│   └── Premature_return.md          # Cláusulas de guarda e proteção contratual
 └── Ideias/
-    ├── Ideias apps.md       # Roadmap de apps para portfólio
-    └── ideias app first...  # Conceitos SaaS offline-first
+    ├── ideias.md                    # Ideias gerais e anotações
+    ├── Ideias apps.md               # Roadmap de apps para portfólio
+    ├── ideias app first offline.md  # Conceitos SaaS offline-first
+    └── proto/                       # Protótipos e rascunhos de projetos
 ```
 
 ## 📖 Conteúdo Detalhado
@@ -55,12 +71,24 @@ guides/
 |------|-----------|
 | **Security** | Segurança para ERP/CRM em Golang, SOLID, offline-first e integridade de dados. |
 
+### 🐳 Docker
+
+| Guia | Descrição |
+|------|-----------|
+| **01 — Conceitos** | O que são containers, VMs, Docker Engine (dockerd, containerd, runc) e Docker Hub. |
+| **02 — Imagens** | Estrutura de layers, OverlayFS, Copy-on-Write e comandos `docker image *`. |
+| **03 — Containers** | Ciclo de vida completo: `run`, `start`, `stop`, `pause`, `exec`, `logs`, `stats`. |
+| **04 — Redes** | Drivers de rede (bridge, host, overlay, macvlan, ipvlan), `docker network *` e testes com curl. |
+| **05 — Volumes** | Volumes gerenciados, bind mounts, persistência e `docker volume *`. |
+| **12 Factor** | Os 12 fatores para construção de aplicações cloud-native. |
+
 ### 🌐 Geral (Arquitetura & Design Patterns)
 
 | Guia | Descrição |
 |------|-----------|
 | **Cláusulas de Guarda** | Uso de *Premature Return* para código limpo e proteção em contratos empresariais. |
-| **Desenv. Otimista** | Implementação de *Optimistic UI* no Flutter e *Optimistic Locking* no Node.js. |
+| **DevOps** | Guia completo de DevOps: CI/CD, infraestrutura, observabilidade e cultura. |
+| **RabbitMQ / Kafka / ActiveMQ** | Comparativo de message brokers: casos de uso, garantias e trade-offs. |
 
 ### 🤖 Dev MD (IA Assisted Coding)
 
@@ -82,9 +110,10 @@ Arquivos de instruções otimizados para assistentes (Claude), focando em:
 - **Frameworks**: Flutter (Mobile/Web), Express, Prisma.
 - **Gerência de Estado**: Provider, Riverpod, Bloc, ChangeNotifier.
 - **Banco de Dados**: PostgreSQL, SQLite, Hive, Drift.
-- **DevOps**: GitHub Actions, GitLab CI, Fastlane, Melos.
+- **DevOps**: Docker, GitHub Actions, GitLab CI, Fastlane, Melos.
+- **Mensageria**: RabbitMQ, Kafka, ActiveMQ.
 - **Code Gen**: Mason, Bricks.
-- **Paradígmas**: Clean Architecture, SOLID, DDD, Offline-first.
+- **Paradigmas**: Clean Architecture, SOLID, DDD, Offline-first, 12-Factor App.
 
 ## 🚀 Como Usar
 
