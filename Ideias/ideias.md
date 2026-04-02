@@ -61,25 +61,6 @@ https://hospitalar.sistemashugo.com.br/
 
 ---
 
-# marcas de carros no brasil
-
-https://www.audi.com.br/pt/
-https://www.bmw.com.br/pt/index.html
-https://www.byd.com/br
-https://www.honda.com.br/
-https://www.hyundai.com.br/
-https://www.nissan.com.br/
-https://www.vw.com.br/pt.html
-https://www.astonmartin.com/en
-https://www.alfaromeobr.com.br/
-https://caoachangan.com.br/
-https://www.geelybrasil.com.br/
-https://www.lamborghini.com/en-en#val-ht
-https://www.mazda.pt/
-https://caoachery.com.br/
-https://www.chevrolet.com.br/
-https://www.fiat.com.br/
-
 ---
 
 Aplicativo de musica

@@ -1,4 +1,5 @@
 # Aurora Motores do Brasil
+
 ## Universo Industrial Fictício (1988–2025)
 
 ---
@@ -422,14 +423,14 @@ Contém:
 
 **Aurora Group**
 
-| Divisão | Foco |
-|---|---|
-| Aurora Automotive | carros, SUVs, pickups, vans |
-| Aurora Trucks | caminhões médios e pesados, motores diesel biodiesel |
-| Aurora Bus | ônibus urbanos, rodoviários, elétricos, sistemas BRT |
-| Aurora AeroSystems | drones, sensores, sistemas de navegação |
-| Aurora Energy | baterias, infraestrutura de carregamento, soluções energéticas |
-| Aurora Digital | smartphones, software automotivo, sistemas de conectividade |
+| Divisão            | Foco                                                           |
+| ------------------ | -------------------------------------------------------------- |
+| Aurora Automotive  | carros, SUVs, pickups, vans                                    |
+| Aurora Trucks      | caminhões médios e pesados, motores diesel biodiesel           |
+| Aurora Bus         | ônibus urbanos, rodoviários, elétricos, sistemas BRT           |
+| Aurora AeroSystems | drones, sensores, sistemas de navegação                        |
+| Aurora Energy      | baterias, infraestrutura de carregamento, soluções energéticas |
+| Aurora Digital     | smartphones, software automotivo, sistemas de conectividade    |
 | Aurora Performance | supercarros, engenharia de alto desempenho, veículos especiais |
 
 ---
@@ -925,11 +926,11 @@ Potência combinada do sistema híbrido: **1800 hp**
 
 ### Performance
 
-| Métrica | Valor |
-|---|---|
-| 0–100 km/h | ~1,9 s |
-| 0–200 km/h | ~4,8 s |
-| 0–300 km/h | ~9 s |
+| Métrica           | Valor     |
+| ----------------- | --------- |
+| 0–100 km/h        | ~1,9 s    |
+| 0–200 km/h        | ~4,8 s    |
+| 0–300 km/h        | ~9 s      |
 | Velocidade máxima | ~450 km/h |
 
 ### Estrutura
@@ -1225,12 +1226,12 @@ Nos modelos elétricos, a grade é parcialmente fechada para melhorar aerodinâm
 
 ### Linguagem de Design por Segmento
 
-| Segmento | Características |
-|---|---|
-| Populares | design simples e funcional, foco em eficiência e durabilidade |
-| Premium | superfícies sofisticadas, materiais nobres, iluminação avançada |
-| Esportivos | design agressivo, aerodinâmica ativa, entradas de ar funcionais |
-| Elétricos | carrocerias fluidas, grades frontais reduzidas, foco aerodinâmico |
+| Segmento   | Características                                                   |
+| ---------- | ----------------------------------------------------------------- |
+| Populares  | design simples e funcional, foco em eficiência e durabilidade     |
+| Premium    | superfícies sofisticadas, materiais nobres, iluminação avançada   |
+| Esportivos | design agressivo, aerodinâmica ativa, entradas de ar funcionais   |
+| Elétricos  | carrocerias fluidas, grades frontais reduzidas, foco aerodinâmico |
 
 ### Aplicação no Ecossistema Aurora
 
@@ -1448,12 +1449,12 @@ Objetivo visual: luxo, presença institucional, sofisticação tecnológica.
 
 ### Identidade Visual Unificada
 
-| Elemento | Padrão |
-|---|---|
-| Faróis | assinatura luminosa em forma de "A" |
-| Grade frontal | formato hexagonal tecnológico |
-| Linhas da carroceria | inspiradas em aerodinâmica aeronáutica |
-| Interior | minimalismo digital com integração total ao Aurora OS |
+| Elemento             | Padrão                                                |
+| -------------------- | ----------------------------------------------------- |
+| Faróis               | assinatura luminosa em forma de "A"                   |
+| Grade frontal        | formato hexagonal tecnológico                         |
+| Linhas da carroceria | inspiradas em aerodinâmica aeronáutica                |
+| Interior             | minimalismo digital com integração total ao Aurora OS |
 
 Essa linguagem visual cria uma identidade forte onde qualquer veículo Aurora é reconhecível instantaneamente, independentemente do segmento.
 
@@ -1485,14 +1486,14 @@ Essa estimativa considera:
 
 ### Distribuição de Receita por Segmento
 
-| Segmento | Participação | Receita estimada |
-|---|---|---|
-| Automóveis | 55% | US$ 46,75 bi |
-| Caminhões | 18% | US$ 15,3 bi |
-| Ônibus | 8% | US$ 6,8 bi |
-| Drones | 7% | US$ 5,95 bi |
-| Energia | 6% | US$ 5,1 bi |
-| Digital | 6% | US$ 5,1 bi |
+| Segmento   | Participação | Receita estimada |
+| ---------- | ------------ | ---------------- |
+| Automóveis | 55%          | US$ 46,75 bi     |
+| Caminhões  | 18%          | US$ 15,3 bi      |
+| Ônibus     | 8%           | US$ 6,8 bi       |
+| Drones     | 7%           | US$ 5,95 bi      |
+| Energia    | 6%           | US$ 5,1 bi       |
+| Digital    | 6%           | US$ 5,1 bi       |
 
 **Automóveis** — inclui hatchbacks populares, sedans, SUVs, veículos elétricos e híbridos, linha premium Aurora Lux e hipercarros.
 
@@ -1508,25 +1509,25 @@ Essa estimativa considera:
 
 ### Distribuição Global de Receita
 
-| Região | Participação |
-|---|---|
-| América do Sul | 35% |
-| América do Norte | 25% |
-| Ásia | 22% |
-| Europa | 10% |
-| Outras regiões | 8% |
+| Região           | Participação |
+| ---------------- | ------------ |
+| América do Sul   | 35%          |
+| América do Norte | 25%          |
+| Ásia             | 22%          |
+| Europa           | 10%          |
+| Outras regiões   | 8%           |
 
 ### Número de Funcionários
 
 Funcionários globais: **~185.000 colaboradores**
 
-| Região | Funcionários |
-|---|---|
-| Brasil | 90.000 |
-| América do Norte | 25.000 |
-| Ásia | 40.000 |
-| Europa | 15.000 |
-| Outras regiões | 15.000 |
+| Região           | Funcionários |
+| ---------------- | ------------ |
+| Brasil           | 90.000       |
+| América do Norte | 25.000       |
+| Ásia             | 40.000       |
+| Europa           | 15.000       |
+| Outras regiões   | 15.000       |
 
 ### Valor de Mercado Estimado
 
@@ -1759,14 +1760,14 @@ Conteúdo:
 
 #### Linha do tempo
 
-| Ano | Marco |
-|---|---|
-| 1988 | Fundação da Aurora Motores do Brasil |
-| 1990s | Primeiros veículos nacionais |
-| 2000s | Entrada em drones e tecnologia |
-| 2015 | Investimentos em veículos híbridos e elétricos |
-| 2020 | Lançamento do supercarro Valkyria do Cerrado |
-| 2025 | Lançamento do hipercarro Tupã e expansão global |
+| Ano   | Marco                                           |
+| ----- | ----------------------------------------------- |
+| 1988  | Fundação da Aurora Motores do Brasil            |
+| 1990s | Primeiros veículos nacionais                    |
+| 2000s | Entrada em drones e tecnologia                  |
+| 2015  | Investimentos em veículos híbridos e elétricos  |
+| 2020  | Lançamento do supercarro Valkyria do Cerrado    |
+| 2025  | Lançamento do hipercarro Tupã e expansão global |
 
 #### Estrutura da empresa
 
@@ -1795,10 +1796,10 @@ Conteúdo típico:
 
 ### Tecnologias para Desenvolvimento do Site
 
-| Opção | Stack |
-|---|---|
-| Simples | HTML, CSS, JavaScript |
-| Moderna | React, Next.js, Tailwind CSS |
+| Opção        | Stack                                        |
+| ------------ | -------------------------------------------- |
+| Simples      | HTML, CSS, JavaScript                        |
+| Moderna      | React, Next.js, Tailwind CSS                 |
 | Profissional | site completo com APIs, banco de dados e CMS |
 
 ### Funcionalidades Avançadas
@@ -1829,3 +1830,22 @@ O site deve transmitir:
 - design moderno
 - identidade brasileira forte
 - presença global
+
+# marcas de carros no brasil
+
+https://www.audi.com.br/pt/
+https://www.bmw.com.br/pt/index.html
+https://www.byd.com/br
+https://www.honda.com.br/
+https://www.hyundai.com.br/
+https://www.nissan.com.br/
+https://www.vw.com.br/pt.html
+https://www.astonmartin.com/en
+https://www.alfaromeobr.com.br/
+https://caoachangan.com.br/
+https://www.geelybrasil.com.br/
+https://www.lamborghini.com/en-en#val-ht
+https://www.mazda.pt/
+https://caoachery.com.br/
+https://www.chevrolet.com.br/
+https://www.fiat.com.br/
