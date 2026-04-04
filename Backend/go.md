@@ -20,8 +20,10 @@
 12. [Composição de Structs](#12-composição-de-structs)
 13. [Métodos em Structs](#13-métodos-em-structs)
 14. [Interfaces](#14-interfaces)
-15. [Resumo Geral da Progressão](#resumo-geral-da-progressão)
-16. [Próximos Passos Sugeridos](#próximos-passos-sugeridos)
+15. [Ponteiros](#15-ponteiros)
+16. [Quando Usar Ponteiros](#16-quando-usar-ponteiros)
+17. [Resumo Geral da Progressão](#resumo-geral-da-progressão)
+18. [Próximos Passos Sugeridos](#próximos-passos-sugeridos)
 
 ---
 
@@ -1734,6 +1736,246 @@ Um tipo que implemente `Gerenciavel` precisa ter os dois métodos: `Ativar()` e 
 
 ---
 
+## 15. Ponteiros
+
+**Pasta:** `15-Ponteiros`
+
+```go
+package main
+
+func main() {
+	a := 10
+	var ponteiro *int = &a
+	*ponteiro = 20
+	println(a)
+	b := &a
+	*b = 30
+	println(a)
+}
+```
+
+---
+
+### O que é um Ponteiro?
+
+Um ponteiro é uma variável que armazena o **endereço de memória** de outra variável — em vez de armazenar o valor diretamente, ele aponta para onde o valor está guardado.
+
+```
+a := 10
+      ┌────────────┐
+      │  a = 10    │  ← endereço: 0xc000014080
+      └────────────┘
+            ↑
+      ponteiro = 0xc000014080
+```
+
+---
+
+### Os dois operadores de ponteiro
+
+| Operador | Nome | Significado |
+|---|---|---|
+| `&variavel` | "address of" | Retorna o endereço de memória da variável |
+| `*ponteiro` | "dereference" | Acessa (ou modifica) o valor no endereço apontado |
+
+---
+
+### Declarando e usando um ponteiro
+
+```go
+a := 10
+var ponteiro *int = &a   // ponteiro do tipo *int aponta para a
+```
+
+- `*int` é o **tipo ponteiro para int** — lê-se "ponteiro para int".
+- `&a` obtém o endereço de memória onde `a` está armazenada.
+- `ponteiro` agora contém esse endereço.
+
+```go
+*ponteiro = 20   // desreferencia: modifica o valor no endereço apontado
+println(a)       // imprime 20 — a foi modificada indiretamente
+```
+
+`*ponteiro = 20` não altera o ponteiro em si — ele continua apontando para o mesmo lugar. O que muda é o **valor armazenado naquele endereço**.
+
+---
+
+### Forma curta com `:=`
+
+```go
+b := &a   // b é inferido como *int automaticamente
+*b = 30
+println(a)   // imprime 30
+```
+
+`b` e `ponteiro` fazem a mesma coisa — ambos apontam para `a`. Qualquer modificação via `*b` ou `*ponteiro` afeta o mesmo `a`.
+
+---
+
+### Ponteiros e zero value
+
+O zero value de qualquer ponteiro é `nil` — um ponteiro que não aponta para nada:
+
+```go
+var p *int   // p == nil
+*p = 10      // PANIC: nil pointer dereference
+```
+
+Sempre inicialize um ponteiro antes de desreferenciá-lo.
+
+---
+
+### Visualizando endereços
+
+```go
+a := 10
+fmt.Printf("valor de a: %d\n", a)
+fmt.Printf("endereço de a: %p\n", &a)
+fmt.Printf("valor do ponteiro: %p\n", &a)
+fmt.Printf("valor apontado: %d\n", *(&a))
+```
+
+---
+
+## 16. Quando Usar Ponteiros
+
+**Pasta:** `16-Quando usar ponteiros`
+
+```go
+package main
+
+func soma(a, b *int) int {
+	*a = 50
+	return *a + *b
+}
+
+func main() {
+	minhaVar1 := 10
+	minhaVar2 := 20
+	soma(&minhaVar1, &minhaVar2)
+	println(minhaVar1)
+}
+```
+
+---
+
+### O problema que ponteiros resolvem em funções
+
+Em Go, todos os argumentos são passados **por cópia**. Sem ponteiros, uma função trabalha com uma cópia local — o original nunca é alterado:
+
+```go
+func dobrar(x int) {
+    x = x * 2   // modifica apenas a cópia local
+}
+
+n := 5
+dobrar(n)
+println(n)   // ainda 5 — o original não mudou
+```
+
+Com ponteiros, a função recebe o **endereço** da variável original e pode modificá-la diretamente:
+
+```go
+func dobrar(x *int) {
+    *x = *x * 2   // modifica o valor no endereço original
+}
+
+n := 5
+dobrar(&n)
+println(n)   // 10 — o original foi modificado
+```
+
+---
+
+### Analisando o código do exemplo
+
+```go
+func soma(a, b *int) int {
+    *a = 50           // modifica minhaVar1 no endereço original
+    return *a + *b    // lê os valores nos endereços apontados
+}
+
+func main() {
+    minhaVar1 := 10
+    minhaVar2 := 20
+    soma(&minhaVar1, &minhaVar2)
+    println(minhaVar1)   // imprime 50 — foi modificada pela função
+}
+```
+
+- `&minhaVar1` passa o endereço de `minhaVar1` para o parâmetro `a`.
+- Dentro de `soma`, `*a = 50` escreve `50` diretamente na memória de `minhaVar1`.
+- Após o retorno da função, `minhaVar1` vale `50`.
+
+---
+
+### Quando usar ponteiros
+
+**1. Modificar o argumento original**
+
+```go
+func zerar(n *int) {
+    *n = 0
+}
+
+x := 42
+zerar(&x)
+println(x)   // 0
+```
+
+**2. Evitar cópias de structs grandes**
+
+Passar uma struct grande por valor copia todos os seus campos a cada chamada. Um ponteiro passa apenas o endereço (8 bytes em arquiteturas 64-bit):
+
+```go
+type Relatorio struct {
+    Dados [10000]int
+    // ... muitos campos
+}
+
+// Ineficiente — copia todos os dados
+func processar(r Relatorio) { ... }
+
+// Eficiente — passa apenas o endereço
+func processar(r *Relatorio) { ... }
+```
+
+**3. Receiver de método que precisa modificar a struct**
+
+Como visto em [Métodos em Structs](#13-métodos-em-structs):
+
+```go
+func (c *Cliente) Desativar() {
+    c.Ativo = false   // modifica o original
+}
+```
+
+---
+
+### Quando NÃO usar ponteiros
+
+| Situação | Motivo |
+|---|---|
+| Tipos primitivos pequenos (`int`, `bool`, `float64`) | A cópia é barata; ponteiro adiciona complexidade sem ganho |
+| Structs pequenas que não precisam ser modificadas | Valor é mais simples e seguro |
+| Slices e maps | Já são internamente referências — passá-los não copia os dados |
+
+> **Slices e maps já são ponteiros "disfarçados"**: ao passar um `[]int` ou `map[string]int` para uma função, você já está passando uma referência ao dado subjacente. Não é necessário usar `*[]int` ou `*map[string]int`.
+
+---
+
+### Resumo: valor vs. ponteiro
+
+| | Por valor | Por ponteiro |
+|---|---|---|
+| O que é passado | Cópia do dado | Endereço do dado |
+| Modificação no original | Não | Sim |
+| Custo de cópia | Proporcional ao tamanho | Fixo (8 bytes) |
+| Risco de `nil` | Não | Sim — verificar antes de usar |
+| Quando usar | Tipos pequenos, leitura | Mutação, structs grandes |
+
+---
+
 ## Resumo Geral da Progressão
 
 | Pasta | Conceito Central | O que aprender |
@@ -1752,12 +1994,13 @@ Um tipo que implemente `Gerenciavel` precisa ter os dois métodos: `Ativar()` e 
 | `12-Composição de Structs` | Embedding | Incorporação de structs, promoção de campos, composição vs herança |
 | `13-Metodo em Structs` | Métodos | Receiver por valor vs ponteiro, quando modificar o original, métodos em qualquer tipo |
 | `14-Interfaces` | Contratos de comportamento | Implementação implícita, `any`, type assertion, type switch, interfaces da stdlib |
+| `15-Ponteiros` | Endereços de memória | `&`, `*`, ponteiro nil, visualizando endereços |
+| `16-Quando usar ponteiros` | Ponteiros em funções | Mutação via ponteiro, structs grandes, quando não usar, valor vs ponteiro |
 
 ---
 
 ## Próximos Passos Sugeridos
 
-- **Ponteiros** — `*T` e `&variavel`, passagem por referência
 - **Goroutines e Channels** — concorrência nativa: `go func()`, `chan`
 - **Defer, Panic e Recover** — controle de fluxo em situações excepcionais
 - **Recursão** — funções que chamam a si mesmas
