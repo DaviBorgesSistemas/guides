@@ -692,3 +692,363 @@ _Documento final – base para histórias, RPG ou expansões futuras. O cosmos a
 - [ ] **Pós-Hogwarts** – retorno a Nova Númenor, casamento, filhos.
 - [ ] **Relação com Sauron** – os Dúnedain sentem sua presença na Terra?
 - [ ] **Cenas específicas** – primeiro beijo, descoberta da câmara, batalhas.
+
+
+# Nova Númenor – Os Dúnedain na Nova Zelândia
+## Universo Harry Potter / Veridânia
+
+---
+
+## Contexto Geral
+
+- **Ano da chegada:** 980 d.C. (1000 anos antes do nascimento de Harry Potter)
+- **Local:** Kinloch, Nova Zelândia (antes da chegada do povo maori)
+- **Origem:** 200 casais de Dúnedain (numenorianos) provenientes de **Veridânia** – um mundo onde a magia funciona por **Língua Antiga** e **dobra elemental** (água, terra, fogo, ar)
+- **Motivação:** Fuga da destruição de sua terra natal
+
+> **Contexto narrativo:** O mundo de Veridânia estava morrendo. A Grande Mentira que afundou Númenor não foi apenas uma catástrofe local – ela criou uma "ferida na realidade" que se espalhava como uma praga de silêncio. A Língua Antiga começou a falhar em certas regiões. Profecias falavam de um "Refúgio Verde" em um mundo jovem, sem magia nativa, onde a Verdade poderia ser preservada. Os 200 casais foram voluntários – guardiões, sábios, dobradores mestres – que selaram um Pacto de Sangue para atravessar o portal. Eles sabiam que nunca mais veriam Veridânia.
+
+---
+
+## Escala de Aptidão Mágica (Poder Bruto)
+
+| Categoria | Aptidão | Exemplos |
+|-----------|---------|----------|
+| Humanos (trouxas) | 0 – 1 | – |
+| Bruxos comuns | 2 – 10 | – |
+| Bruxos excepcionais | 11 – 13 | Voldemort: **11** / Dumbledore: **12** |
+| **Dúnedain (comuns)** | **15 – 25** | – |
+| **Dúnedain (excepcionais)** | **26 – 40** | Annabeth (28), Davon (32), lendários (até 40) |
+| **Sauron (na Terra, sem corpo)** | **40 – 50 (estimado)** | Não pode conjurar plenamente sem corpo físico |
+| **Melkor (fragmento)** | Fora da escala | É uma força da natureza, não um conjurador |
+
+> **O que significa na prática:** Um Dúnedain com aptidão 15 consegue realizar feitiços que exigiriam um bruxo mestre usando apenas a Língua Antiga e sua dobra elemental. Nenhum bruxo europeu jamais alcançou aptidão acima de 13. A diferença é qualitativa, não apenas quantitativa.
+
+> **Segredo guardado:** Se o Ministério da Magia soubesse que existem centenas de milhares de seres com aptidão 15-40 vivendo escondidos na Nova Zelândia, o pânico seria imenso.
+
+---
+
+## Os Dúnedain (Numenorianos de Veridânia)
+
+### Características Físicas
+- **Cabelos:** Negros azeviche – nenhum Dúnedain nasce com cabelo claro.
+- **Olhos:** Azul-acinzentados a verde-água (raramente castanhos). Quando mentem, escurecem temporariamente.
+- **Altura média:** Mulheres 1,80 m, homens 2,00 m (na idade adulta)
+- **Traços élficos:** Maçãs do rosto altas, mandíbula definida, orelhas ligeiramente pontudas.
+
+### Envelhecimento
+- **0 aos 20 anos:** Normal (igual a humanos)
+- **Após 20 anos:** Fórmula `IA = ((IR - 20) / 10) + 20`
+  - 100 anos → aparenta 28
+  - 500 anos → aparenta 68
+  - 980 anos → aparenta 116 (ancião, mas ainda de pé)
+- **Longevidade máxima:** 980 anos – então sentem a "Chamada do Oeste"
+
+### Cultura e Regras
+- **Casamento endogâmico:** "O sangue deve permanecer puro, senão a Aptidão se dilui."
+- **Esconder a origem:** Nunca revelar Nova Númenor.
+- **A Regra de Ferro:** "Não se pode mentir na Língua Antiga."
+
+---
+
+## Eventos Cronológicos
+
+| Ano | Evento |
+|-----|--------|
+| **980 d.C.** | Chegada dos 200 casais a Kinloch, Nova Zelândia. |
+| **985 d.C.** | Fundação da **Torre de Armenelos** (5 anos antes de Hogwarts). |
+| **~1100 d.C.** | Descobrem e **erguem o continente Zelândia** – Nova Númenor nasce. |
+| **~1800 d.C.** | Primeiro contato com o Ministério da Magia Britânico – **Tratado do Véu de Prata**. |
+| **1800 em diante** | Jovens Dúnedain passam a frequentar Hogwarts e outras escolas. |
+
+---
+
+## Torre de Armenelos
+
+- **Fundação:** 985 d.C.
+- **Localização:** Montanha flutuante sobre a capital Armenelos (Nova Númenor)
+- **Descrição:** Torre de basalto negro e mármore branco, 500m de altura, em espiral como uma concha de nautilus.
+- **Ensino:** Dobra elemental (a partir dos 7 anos), Língua Antiga (a partir dos 14), História de Veridânia, técnicas do mundo bruxo.
+- **Público:** Exclusivamente Dúnedain puros.
+
+---
+
+## Personagens Principais
+
+### Tar-Bêlzir Gimilbâr / Davon Kingsward Towerborn
+
+| Atributo | Detalhe |
+|----------|---------|
+| **Nascimento** | 7 de abril de 1980 |
+| **Nome público** | Davon Kingsward Towerborn |
+| **Nome em Adûnaico** | Tar-Bêlzir Gimilbâr ("Chama Eterna da Torre Estrelada") |
+| **Aptidão inicial (11 anos)** | **32** |
+| **Potencial máximo** | 38 – 40 |
+| **Dobra elemental** | **Fogo (Firebending)** |
+| **Casa em Hogwarts** | Grifinória |
+| **Altura final** | 1,98 m (aos 25 anos) |
+| **Altura aos 11 anos** | 1,60 m |
+| **Olhos** | Cinza-ardósia (normal) / Âmbar-avermelhado (usando dobra) |
+| **Cabelo** | Preto liso azeviche |
+| **Familiar** | Thunderbird (*Urîd-Zâira* / "Zíper") |
+| **Patrono** | Ave de pura energia azul elétrica (não corpóreo, brilhante e com faíscas) |
+
+#### Habilidades de Dobra de Fogo
+
+| Subdobra | Descrição |
+|----------|-----------|
+| **Geração de Relâmpago** | Separa energias positiva/negativa – exige paz interior |
+| **Redirecionamento de Relâmpago** | Absorve e canaliza raios externos |
+| **Combustionbending** | Explosões à distância pelo terceiro olho (perigoso) |
+| **Controle de Calor** | Não se queima; aquece/esfria objetos sem fogo visível |
+
+---
+
+### Tar-Zimraphel Bêlaya Zimrî / Annabeth Lightjoy Peregrin
+
+| Atributo | Detalhe |
+|----------|---------|
+| **Nascimento** | 22 de setembro de 1980 |
+| **Nome público** | Annabeth Lightjoy Peregrin |
+| **Nome em Adûnaico** | Tar-Zimraphel Bêlaya Zimrî ("Prata-Água da Alegria Eterna") |
+| **Aptidão inicial (11 anos)** | **28** |
+| **Potencial máximo** | 34 – 36 |
+| **Dobra elemental** | **Água (Waterbending)** |
+| **Casa em Hogwarts** | Grifinória |
+| **Altura final** | 1,85 m (aos 25 anos) |
+| **Altura aos 11 anos** | 1,55 m |
+| **Olhos** | Azul-prateado (escurecem ao mentir) |
+| **Cabelo** | Preto cacheado, mecha prateada natural |
+| **Familiar** | Dragonfly d'Água (*Nîn-Nenuial* / "Gotinha") |
+| **Patrono** | Lontra (prateado, corpóreo) |
+
+#### Habilidades de Dobra de Água
+
+| Subdobra | Descrição |
+|----------|-----------|
+| **Cura** | Regenera ferimentos com água pura |
+| **Dobra de Sangue** | Controla corpo de alguém (lua cheia, proibida) |
+| **Dobra de Plantas** | Controla água dentro de plantas |
+| **Dobra de Vapor** | Manipula névoa e vapor para ocultação |
+
+---
+
+## Varinhas
+
+Apesar de não precisarem de varinhas para canalizar magia (suas dobras elementais e a Língua Antiga são suficientes), Davon e Annabeth usam varinhas em Hogwarts e no mundo bruxo como parte de seu disfarce. Suas varinhas são especiais – fabricadas na Torre de Armenelos com materiais de Veridânia, adaptadas para funcionar com sua alta aptidão.
+
+### Varinha de Davon
+
+- **Madeira:** Carvalho negro de Númenor (árvore rara, resistente ao fogo, que cresce apenas em solo vulcânico).
+- **Núcleo:** Escama de dragão de fogo da Nova Zelândia (dragão extinto, cujas escamas retêm calor mesmo após a morte).
+- **Comprimento:** 35 cm (pouco mais de 13 polegadas) – rígida, porém flexível na ponta.
+- **Aparência:** Escura como carvão, com veias avermelhadas que brilham fracamente quando Davon está irritado. O cabo é entalhado com runas de fogo em Adûnaico.
+- **Comportamento:** Extremamente leal a Davon. Nas mãos de outra pessoa, emite calor desconfortável (não queima, mas incomoda). Para um bruxo comum, seria quase impossível de usar – aptidão mínima necessária: 15.
+- **Função no disfarce:** Usada para feitiços comuns (*Lumos*, *Alohomora*), nunca para sua verdadeira magia. É uma ferramenta secundária.
+
+### Varinha de Annabeth
+
+- **Madeira:** Salgueiro-prateado das margens do Lago Taupo (árvore que cresce na interface entre terra e água, muito flexível).
+- **Núcleo:** Cabelo de Kelpie (criatura aquática da Nova Zelândia, dócil e inteligente, que ofereceu voluntariamente os pelos para as primeiras varinhas dos Dúnedain).
+- **Comprimento:** 28 cm (11 polegadas) – muito flexível, quase dançante.
+- **Aparência:** Prateada com reflexos azulados, lisa e elegante. A ponta tem um pequeno cristal de água-marinha incrustado, que brilha quando Annabeth usa magia de cura.
+- **Comportamento:** Dócil e adaptável – pode ser usada por outros sem resistência, mas nunca atinge seu potencial máximo fora das mãos de Annabeth. Ela a chama carinhosamente de "Minha Gravetinho".
+- **Função no disfarce:** Usada para encantamentos do dia a dia e para disfarçar sua dobra de água como feitiços comuns. Em emergências, ela a descarta e usa suas mãos.
+
+---
+
+## O Rimgar – "Dança da Serpente e do Grou"
+
+### O que é
+- Antiga forma de treino físico e mágico dos Dúnedain, originária de Veridânia.
+- Combina movimentos lentos (Grou: equilíbrio, precisão) e explosivos (Serpente: fluidez, ataque).
+
+### Como praticam em Hogwarts
+- **Todos os dias,** 4h30 – 5h30, na câmara secreta de Grifinória.
+- Davon enfatiza posturas de **Serpente** (fogo, ataque).
+- Annabeth enfatiza posturas de **Grou** (água, defesa).
+
+---
+
+## A Câmara Secreta de Godric Grifinória
+
+### Localização
+- Atrás da estátua de Godric Grifinória no corredor do 7º andar (nicho atrás de uma tapeçaria).
+- **Abertura:** Dizer "Sou digno" em qualquer língua, com intenção verdadeira.
+
+### Descrição
+- Muito parecida com a Câmara Secreta, mas sem decoração de Slytherin.
+- Paredes de pedra bruta, tochas automáticas.
+- Busto de Godric Grifinória com espada de pedra.
+- Paredes absorvem magia residual; chão se repara sozinho; fonte de água pura.
+
+### Quem sabe
+- Apenas Dumbledore, Davon, Annabeth e a Dama Cinzenta (que os vigiou e atestou sua dignidade).
+
+---
+
+## Familiares
+
+### Thunderbird de Davon (*Urîd-Zâira* / "Zíper")
+- **Aparência:** Envergadura 3m, plumagem azul-escura iridescente com manchas brancas, olhos amarelos elétricos.
+- **Habilidades:** Gerar trovões, soltar raios, controlar clima local.
+- **Comunicação:** Telepática com Davon.
+
+### Dragonfly d'Água de Annabeth (*Nîn-Nenuial* / "Gotinha")
+- **Aparência:** Envergadura 45cm, corpo azul-turquesa metálico, asas translúcidas.
+- **Habilidades:** Voar sobre água, criar névoa, curar pequenos ferimentos, detectar água doce.
+
+---
+
+## Participação de Davon e Annabeth – Ano a Ano
+
+### 1º Ano (1991–1992) – A Pedra Filosofal
+
+- **Ajuda indireta:** Davon usa controle de calor para distrair Snape no jogo de Quadribol; Annabeth joga água nos olhos do troll.
+- **Final:** Davon vê Nova Númenor no espelho de Ojesed; Annabeth o conforta.
+
+### 2º Ano (1992–1993) – A Câmara Secreta
+
+- **Investigação:** Davon observa Draco; Annabeth usa névoa para proteger os corredores.
+- **Ajuda:** Davon aquece ovos de galo; Annabeth acelera a cura da mandrágora com água pura.
+
+### 3º Ano (1993–1994) – O Prisioneiro de Azkaban
+
+- **Dementadores:** Davon produz um **Patrono de pura energia azul elétrica** em forma de ave, que repele os dementadores com choques. Annabeth usa seu Patrono de lontra para protegê-lo.
+- **Vigia:** Davon aquece o chão para esconder pegadas; Annabeth controla a umidade na cabana de Hagrid.
+
+### 4º Ano (1994–1995) – O Torneio Tribruxo
+
+#### O Formato Final (12 campeões)
+- O Cálice de Fogo, enfeitiçado, cospe um quarto nome: **Harry Potter** vinculado à **Torre de Armenelos**.
+- O Cálice, reconhecendo que a Torre de Armenelos é uma escola real e antiga, adiciona mais dois nomes: **Davon Kingsward Towerborn** e **Annabeth Lightjoy Peregrin**.
+- Agora há **quatro escolas** com **três campeões cada**:
+  - **Hogwarts:** Cedric Diggory, Zachariah Smith e Angelina Johnson (3)
+  - **Beauxbatons:** Fleur Delacour + duas outras (3)
+  - **Durmstrang:** Viktor Krum + dois outros (3)
+  - **Torre de Armenelos:** Davon, Annabeth e Harry Potter (3)
+- **Total: 12 campeões.**
+  - *Nota:* Harry Potter aparece como campeão tanto por Hogwarts quanto pela Torre de Armenelos? Sim – o Cálice o vinculou às duas escolas. Dumbledore decide que Harry competirá **uma única vez**, mas seus pontos contarão para ambas as escolas simultaneamente. É um caso único na história do Torneio.
+
+#### Primeira Tarefa (Dragões)
+- Davon enfrenta um dragão galês verde: usa dobra de fogo para absorver calor; pega o ovo em 4 min.
+- Annabeth enfrenta um dragão sueco de focinho curto: usa névoa e gelo; pega o ovo em 3 min 30 s (a mais rápida).
+- Harry usa a vassoura e pega o ovo em 5 min (empatado com Krum).
+
+#### Segunda Tarefa (Lago Negro)
+- Davon e Annabeth descem juntos: ele aquece a água, ela cria bolha de ar. Libertam todos os reféns. Recebem 45 pontos cada.
+- Harry usa guelricho e resgata Ron. Recebe 40 pontos.
+
+#### Terceira Tarefa (Labirinto) – A Taça
+- Davon e Annabeth entram juntos (permitido por serem da mesma escola). Enfrentam Esfinge e Red Cap.
+- No centro, Harry está prestes a tocar a Taça. Davon diz: *"Pegue, Harry. Você é o escolhido."*
+- Harry toca a Taça sozinho – e é transportado para o cemitério de Little Hangleton.
+- **Cedric Diggory não está com ele.** O campeão da Lufa-Lufa ainda está no labirinto, lutando contra uma armadilha de névoa enlouquecedora. Ele não chega a tempo. **Cedric sobrevive.**
+
+#### O que acontece no cemitério (versão alternativa)
+- Harry chega sozinho. É amarrado à lápide de Tom Riddle Sr. por Peter Pettigrew.
+- O ritual de renascimento de Voldemort ocorre: osso do pai, sangue do servo, sangue de Harry.
+- Voldemort renasce, chama os Comensais da Morte.
+- **Diferença crucial:** Não há Cedric para morrer. Harry está sozinho.
+- O duelo de varinhas acontece – *Priori Incantatem*.
+- Durante o eco das varinhas, aparecem as sombras dos pais de Harry, Bertha Jorkins, outros – **Cedric não está entre eles.**
+- Harry consegue se soltar, agarrar a Taça e retornar a Hogwarts.
+
+#### Reações em Hogwarts
+- Harry aparece sozinho, ferido, mas vivo.
+- Dumbledore entende o que aconteceu. Barty Crouch Jr. é desmascarado.
+- **Cedric Diggory** emerge do labirinto minutos depois, confuso e ileso. Ele acredita em Harry.
+- A notícia da volta de Voldemort se espalha, mas o Ministério tenta abafar. A ausência de uma tragédia (Cedric vivo) reduz o impacto inicial, mas não por muito tempo.
+
+#### Consequências para Davon e Annabeth
+- Davon se culpa: *"Se eu tivesse ido com ele..."* Annabeth o consola: *"Ele é o escolhido. Você respeitou isso. E ele voltou."*
+- A amizade entre os três se aprofunda. Harry conta os detalhes do cemitério – Davon reconhece magia negra antiga, quase numenoriana, e suspeita de Sauron, mas guarda para si.
+
+### 5º Ano (1995–1996) – A Ordem da Fênix
+
+- **Resistência a Umbridge:** Davon derrete a caneta dela com calor; Annabeth umedece o giz.
+- **AD:** Ensinam defesa e cura (disfarçadas).
+- **Batalha do Ministério:** Ficam em Hogwarts, erguem barreiras de calor e névoa contra os Comensais.
+
+### 6º Ano (1996–1997) – O Enigma do Príncipe
+
+- **Investigação:** Davon mapeia Draco; Annabeth revela escritas invisíveis no livro de poções.
+- **Morte de Dumbledore:** Davon ergue parede de fogo contra Snape; Annabeth preserva o corpo de Dumbledore com água.
+
+### 7º Ano (1997–1998) – As Relíquias da Morte
+
+- **Retorno a Hogwarts:** Usam portal Dúnedain para chegar à câmara secreta.
+- **Batalha de Hogwarts:**
+  - Davon usa geração de relâmpago para reforçar os escudos; Combustionbending contra Bellatrix.
+  - Annabeth usa cura em massa e dobra de plantas para criar barreiras.
+  - No confronto com Voldemort, Davon redireciona a Maldição da Morte transformando-a em energia térmica; Annabeth cega Voldemort com vapor.
+- **Pós-batalha:** Davon queima o corpo de Voldemort com controle de calor; Annabeth purifica a água do local.
+
+---
+
+## Casamento de Davon e Annabeth (18 anos)
+
+### Quando e onde
+- **Data:** 20 de setembro de 1998 (cinco meses após a Batalha de Hogwarts, ambos com 18 anos).
+- **Local:** Topo da Torre de Armenelos, em Nova Númenor, ao pôr do sol.
+- **Celebrante:** O Guardião da Verdade mais antigo vivo (Tar-Elendil, 900 anos).
+
+### Cerimônia (costumes Dúnedain)
+- Não há troca de alianças – os Dúnedain selam o casamento com um **Pacto de Sangue**: um pequeno corte nas palmas das mãos, que são unidas enquanto recitam a **Promessa de Fogo e Água** em Língua Antiga:
+  - Davon: *"Eu sou a chama que te aquece, nunca a que te consome."*
+  - Annabeth: *"Eu sou a água que te apaga, nunca a que te afoga."*
+  - Juntos: *"Juntos, somos vapor que sobe às estrelas."*
+- A ferida cicatriza instantaneamente, deixando uma pequena cicatriz branca em forma de espiral na palma de cada um – visível apenas sob luz mágica.
+- Após a cerimônia, banquete com comidas típicas de Veridânia (pães de mel, frutas cristalizadas, carne assada no fogo de dragão) e danças ao som de harpas élficas.
+
+### Convidados do mundo bruxo
+- Por razões de sigilo, apenas **Dumbledore (retrato)** e **McGonagall** são informados. Harry, Rony, Hermione e suas famílias **não são convidados** – Davon e Annabeth não querem expor Nova Númenor antes da hora. Enviam cartas explicando que se casaram "em sua terra natal" e que um dia contarão tudo.
+- Harry fica magoado, mas respeita. Hermione guarda a carta em um envelope encantado.
+
+### Lua de mel
+- Viagem de três meses pelo **continente submerso de Zelândia** (a parte não erguida, acessível apenas por dobra de água). Acampam em cavernas bioluminescentes, nadam com criaturas pré-históricas e treinam novas técnicas de dobra em isolamento total.
+
+---
+
+## Reunião na Casa de Harry e Gina – 2005 (todos com 25 anos)
+
+### Contexto
+- Davon e Annabeth vivem em Nova Númenor há 7 anos, já estabelecidos como Guardiões da Verdade juniores.
+- Eles pedem autorização ao Conselho dos Guardiões para **revelar sua origem** a Harry, Gina, Rony, Hermione e suas famílias – e para convidá-los a visitar Nova Númenor.
+- O Conselho concede, com condições: (1) todos devem jurar segredo absoluto sob a Língua Antiga; (2) a visita será curta (uma semana); (3) nada de varinhas ou tecnologia trouxa será permitido no continente.
+
+### A reunião
+- **Local:** Casa de Harry e Gina Potter em Godric's Hollow (uma noite de inverno, lareira acesa).
+- **Presentes:** Harry, Gina (Weasley), Rony Weasley, Hermione Granger, e os filhos pequenos de cada casal (James Potter, Rose Weasley, etc.) – que dormem no andar de cima.
+- Davon e Annabeth chegam **sem varinhas** – pela primeira vez, os amigos os veem como realmente são.
+
+### A revelação
+
+Davon começa, sério:
+- *"Nos últimos sete anos, vocês nos enviaram cartas. Nós respondemos de lugares que não podiam ser encontrados no mapa. Dissemos que estávamos bem, que estávamos em casa. Mas nunca dissemos onde é essa casa."*
+
+Annabeth completa, com os olhos brilhando:
+- *"Porque mentir é contra a nossa natureza. E até hoje, nunca contamos uma mentira para vocês. Apenas omitimos a verdade."*
+
+Davon respira fundo:
+- *"Nós não somos bruxos. Não exatamente. Somos Dúnedain. Descendentes de um povo chamado Númenorianos, de um mundo chamado Veridânia – um lugar que não é a Terra. Chegamos aqui há mil anos, fugindo de uma catástrofe."*
+
+Harry interrompe: *"Outro mundo? Como assim?"*
+
+Annabeth: *"Imagine que a realidade é como um oceano, e cada mundo é uma ilha. Nós navegamos de uma ilha para outra, mas a ponte foi queimada. Não podemos voltar. E escondemos nossa ilha – Nova Númenor – para que ninguém nos perturbasse."*
+
+Hermione, incrédula: *"E a magia de vocês? A força que vocês sempre tiveram... é diferente, não é?"*
+
+Davon estende a mão. Uma chama azul dança em sua palma – sem varinha, sem palavras. A chama não queima a mesa.
+- *"Isso é dobra de fogo. Annabeth controla água. Há também terra e ar. É uma magia mais antiga que varinhas, mais antiga que Hogwarts. E nossa aptidão é... muito maior que a de qualquer bruxo. Voldemort tinha aptidão 11. Dumbledore, 12. Eu tenho 32. Annabeth, 28."*
+
+Silêncio. Rony deixa cair a colher de sopa que estava segurando.
+
+Gina, recuperando-se: *"E vocês estiveram ao nosso lado todos esses anos... lutaram na batalha... salvaram meus irmãos..."*
+
+Annabeth, com lágrimas: *"Porque vocês são nossa família agora. Não apenas de sangue, mas de escolha."*
+
+### O juramento de segredo
+
+- Hermione, sempre prática, pergunta: *"Por que estão contando agora?"*
+- Davon: *"Porque recebemos permis
