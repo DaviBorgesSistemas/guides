@@ -13,6 +13,13 @@
 - [9. Estrutura de arquivos recomendada](#9-estrutura-de-arquivos-recomendada)
 - [10. Erros comuns](#10-erros-comuns)
 - [11. Próximos passos](#11-próximos-passos)
+  - [11.1 Recuperação de senha](#111-recuperação-de-senha)
+  - [11.2 Verificação de e-mail após cadastro](#112-verificação-de-e-mail-após-cadastro)
+  - [11.3 StreamBuilder com authStateChanges](#113-streambuilder-com-authstatechanges)
+  - [11.4 Integração com Firestore para perfil do usuário](#114-integração-com-firestore-para-perfil-do-usuário)
+  - [11.5 Multi-flavors (dev / prod)](#115-multi-flavors-dev--prod)
+  - [11.6 Firebase App Check, Crashlytics e Analytics](#116-firebase-app-check-crashlytics-e-analytics)
+  - [11.7 CI/CD com GitHub Actions](#117-cicd-com-github-actions)
 
 ---
 
@@ -269,10 +276,272 @@ lib/
 
 ## 11. Próximos passos
 
-- Recuperação de senha com `sendPasswordResetEmail`
-- Verificação de e-mail após cadastro
-- `StreamBuilder` com `authStateChanges()` para redirecionamento automático
-- Integração com Firestore para perfil do usuário
-- Multi-flavors (`dev` / `prod`) com projetos Firebase separados
-- Firebase App Check, Crashlytics e Analytics para produção
-- CI/CD com GitHub Actions
+### 11.1 Recuperação de senha
+
+```dart
+Future<void> resetPassword(String email) async {
+  await FirebaseAuth.instance.sendPasswordResetEmail(email: email);
+}
+```
+
+```dart
+// Uso
+ElevatedButton(
+  onPressed: () async {
+    try {
+      await resetPassword(emailController.text.trim());
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(content: Text('E-mail de recuperação enviado!')),
+      );
+    } on FirebaseAuthException catch (e) {
+      // e.code: 'user-not-found', 'invalid-email'
+      print(e.code);
+    }
+  },
+  child: const Text('Esqueci minha senha'),
+)
+```
+
+---
+
+### 11.2 Verificação de e-mail após cadastro
+
+```dart
+Future<void> register({required String email, required String password}) async {
+  final credential = await FirebaseAuth.instance.createUserWithEmailAndPassword(
+    email: email,
+    password: password,
+  );
+  await credential.user?.sendEmailVerification();
+}
+```
+
+Para checar se o usuário verificou o e-mail:
+
+```dart
+final user = FirebaseAuth.instance.currentUser;
+await user?.reload(); // atualiza o estado local
+if (user?.emailVerified == true) {
+  // libera acesso
+}
+```
+
+---
+
+### 11.3 StreamBuilder com authStateChanges
+
+Redireciona automaticamente entre telas conforme o estado de autenticação, sem verificar manualmente em cada tela.
+
+**`main.dart`**:
+
+```dart
+void main() async {
+  WidgetsFlutterBinding.ensureInitialized();
+  await Firebase.initializeApp(options: DefaultFirebaseOptions.currentPlatform);
+  runApp(const MyApp());
+}
+
+class MyApp extends StatelessWidget {
+  const MyApp({super.key});
+
+  @override
+  Widget build(BuildContext context) {
+    return MaterialApp(
+      home: StreamBuilder<User?>(
+        stream: FirebaseAuth.instance.authStateChanges(),
+        builder: (context, snapshot) {
+          if (snapshot.connectionState == ConnectionState.waiting) {
+            return const CircularProgressIndicator();
+          }
+          if (snapshot.hasData) {
+            return const HomePage();   // usuário logado
+          }
+          return const LoginPage();    // não autenticado
+        },
+      ),
+    );
+  }
+}
+```
+
+---
+
+### 11.4 Integração com Firestore para perfil do usuário
+
+Adicione a dependência:
+
+```bash
+flutter pub add cloud_firestore
+```
+
+Salve o perfil logo após o cadastro:
+
+```dart
+import 'package:cloud_firestore/cloud_firestore.dart';
+
+Future<void> register({
+  required String email,
+  required String password,
+  required String name,
+}) async {
+  final credential = await FirebaseAuth.instance.createUserWithEmailAndPassword(
+    email: email,
+    password: password,
+  );
+
+  await FirebaseFirestore.instance
+      .collection('users')
+      .doc(credential.user!.uid)
+      .set({
+    'name': name,
+    'email': email,
+    'createdAt': FieldValue.serverTimestamp(),
+  });
+}
+```
+
+Leitura do perfil:
+
+```dart
+final uid = FirebaseAuth.instance.currentUser!.uid;
+final doc = await FirebaseFirestore.instance.collection('users').doc(uid).get();
+final name = doc.data()?['name'];
+```
+
+Regras de segurança recomendadas no Firestore Console:
+
+```
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    match /users/{userId} {
+      allow read, write: if request.auth != null && request.auth.uid == userId;
+    }
+  }
+}
+```
+
+---
+
+### 11.5 Multi-flavors (dev / prod)
+
+Crie dois projetos no Firebase Console (`meu_app_dev` e `meu_app_prod`) e rode o FlutterFire CLI para cada um:
+
+```bash
+flutterfire configure --project=meu_app_dev  --out=lib/firebase_options_dev.dart
+flutterfire configure --project=meu_app_prod --out=lib/firebase_options_prod.dart
+```
+
+Inicialize conforme o flavor:
+
+```dart
+// main_dev.dart
+void main() async {
+  WidgetsFlutterBinding.ensureInitialized();
+  await Firebase.initializeApp(options: DefaultFirebaseOptionsDev.currentPlatform);
+  runApp(const MyApp());
+}
+
+// main_prod.dart
+void main() async {
+  WidgetsFlutterBinding.ensureInitialized();
+  await Firebase.initializeApp(options: DefaultFirebaseOptionsProd.currentPlatform);
+  runApp(const MyApp());
+}
+```
+
+Execute escolhendo o entry point:
+
+```bash
+flutter run --target lib/main_dev.dart
+flutter run --target lib/main_prod.dart
+```
+
+---
+
+### 11.6 Firebase App Check, Crashlytics e Analytics
+
+**App Check** — protege seus backends Firebase contra abuso:
+
+```bash
+flutter pub add firebase_app_check
+```
+
+```dart
+await FirebaseAppCheck.instance.activate(
+  androidProvider: AndroidProvider.debug,   // debug
+  // androidProvider: AndroidProvider.playIntegrity,  // produção
+);
+```
+
+**Crashlytics** — rastreia crashes em produção:
+
+```bash
+flutter pub add firebase_crashlytics
+```
+
+```dart
+FlutterError.onError = FirebaseCrashlytics.instance.recordFlutterFatalError;
+PlatformDispatcher.instance.onError = (error, stack) {
+  FirebaseCrashlytics.instance.recordError(error, stack, fatal: true);
+  return true;
+};
+```
+
+**Analytics** — eventos de uso:
+
+```bash
+flutter pub add firebase_analytics
+```
+
+```dart
+final analytics = FirebaseAnalytics.instance;
+await analytics.logLogin(loginMethod: 'email');
+await analytics.logEvent(name: 'perfil_atualizado');
+```
+
+---
+
+### 11.7 CI/CD com GitHub Actions
+
+Crie `.github/workflows/flutter.yml`:
+
+```yaml
+name: Flutter CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: subosito/flutter-action@v2
+        with:
+          flutter-version: '3.22.0'
+          channel: stable
+
+      - name: Instalar dependências
+        run: flutter pub get
+
+      - name: Analisar código
+        run: flutter analyze
+
+      - name: Rodar testes
+        run: flutter test
+
+      - name: Build APK (release)
+        env:
+          GOOGLE_SERVICES_JSON: ${{ secrets.GOOGLE_SERVICES_JSON }}
+        run: |
+          echo "$GOOGLE_SERVICES_JSON" | base64 --decode > android/app/google-services.json
+          flutter build apk --release
+```
+
+> Salve o conteúdo do `google-services.json` em Base64 como secret `GOOGLE_SERVICES_JSON` no repositório (Settings → Secrets and variables → Actions).
