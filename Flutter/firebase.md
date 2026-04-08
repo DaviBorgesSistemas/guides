@@ -1,5 +1,37 @@
 # 🔥 Guia Completo: Conectar Flutter ao Firebase (Android + Web) — **Kotlin DSL (build.gradle.kts)**
 
+## Índice
+
+### Parte 1 — Configuração Firebase + Flutter
+- [1. Criar projeto no Firebase](#-1-criar-projeto-no-firebase)
+- [2. Registrar apps (Android + Web)](#-2-registrar-apps-android--web)
+  - [Android](#-android)
+  - [Web](#-web)
+- [3. Instalar dependências Flutter](#️-3-instalar-dependências-flutter)
+- [4. Configuração automática (RECOMENDADO)](#-4-configuração-automática-recomendado)
+- [5. Inicializar Firebase](#-5-inicializar-firebase)
+- [6. Configuração Android (Kotlin DSL)](#-6--configuração-android-kotlin-dsl)
+  - [Opção Moderna (Gradle Plugins DSL)](#-opção-moderna-recomendado--gradle-plugins-dsl)
+  - [Opção Antiga (não recomendada)](#️-opção-antiga-não-recomendada--mas-funciona)
+- [7. Web](#-7-web)
+- [8. Testar](#-8-testar)
+- [Boas práticas](#-boas-práticas)
+- [Erros comuns](#️-erros-comuns)
+- [Dica avançada](#-dica-avançada)
+
+### Parte 2 — Login com Firebase (E-mail/Senha)
+- [1. Dependências](#1-dependências)
+- [2. Inicializar Firebase](#2-inicializar-firebase)
+- [3. Serviço de Autenticação](#3-serviço-de-autenticação)
+- [4. Exemplo de Cadastro](#4-exemplo-de-cadastro)
+- [5. Exemplo de Login](#5-exemplo-de-login)
+- [6. Logout](#6-logout)
+- [7. Tratar Erros Comuns](#7-tratar-erros-comuns)
+- [8. Estrutura Recomendada](#8-estrutura-recomendada)
+- [9. Próximos Passos Recomendados](#9-próximos-passos-recomendados)
+
+---
+
 ## 📌 1. Criar projeto no Firebase
 
 1. Acesse o Firebase Console
