@@ -208,3 +208,142 @@ Se quiser deixar nível produção:
 Se estiver usando `.kts`, use sempre o bloco `plugins {}` — é o padrão moderno do Android.
 
 ---
+---
+
+# Implementando Login com Firebase (E-mail/Senha) no Flutter
+
+## 1. Dependências
+
+Adicione no `pubspec.yaml`:
+
+```yaml
+dependencies:
+  firebase_core: ^latest
+  firebase_auth: ^latest
+```
+
+---
+
+## 2. Inicializar Firebase
+
+No `main.dart`:
+
+```dart
+import 'package:firebase_core/firebase_core.dart';
+import 'package:flutter/material.dart';
+
+void main() async {
+  WidgetsFlutterBinding.ensureInitialized();
+  await Firebase.initializeApp();
+  runApp(const MyApp());
+}
+```
+
+---
+
+## 3. Serviço de Autenticação
+
+```dart
+import 'package:firebase_auth/firebase_auth.dart';
+
+class AuthService {
+  final FirebaseAuth _auth = FirebaseAuth.instance;
+
+  Future<UserCredential> register({
+    required String email,
+    required String password,
+  }) async {
+    return await _auth.createUserWithEmailAndPassword(
+      email: email,
+      password: password,
+    );
+  }
+
+  Future<UserCredential> login({
+    required String email,
+    required String password,
+  }) async {
+    return await _auth.signInWithEmailAndPassword(
+      email: email,
+      password: password,
+    );
+  }
+
+  Future<void> logout() async {
+    await _auth.signOut();
+  }
+}
+```
+
+---
+
+## 4. Exemplo de Cadastro
+
+```dart
+await AuthService().register(
+  email: emailController.text.trim(),
+  password: passwordController.text.trim(),
+);
+```
+
+---
+
+## 5. Exemplo de Login
+
+```dart
+await AuthService().login(
+  email: emailController.text.trim(),
+  password: passwordController.text.trim(),
+);
+```
+
+---
+
+## 6. Logout
+
+```dart
+await AuthService().logout();
+```
+
+---
+
+## 7. Tratar Erros Comuns
+
+```dart
+try {
+  await AuthService().login(email: email, password: password);
+} on FirebaseAuthException catch (e) {
+  print(e.code);
+}
+```
+
+Códigos comuns:
+
+* `user-not-found`
+* `wrong-password`
+* `email-already-in-use`
+* `weak-password`
+* `invalid-email`
+
+---
+
+## 8. Estrutura Recomendada
+
+```text
+lib/
+ ├── services/
+ │    └── auth_service.dart
+ ├── screens/
+ │    ├── login_page.dart
+ │    └── register_page.dart
+ └── main.dart
+```
+
+---
+
+## 9. Próximos Passos Recomendados
+
+* Adicionar recuperação de senha (`sendPasswordResetEmail`)
+* Implementar verificação de e-mail
+* Criar AuthGuard / StreamBuilder para redirecionamento automático
+* Integrar com Firestore para perfil do usuário
