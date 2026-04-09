@@ -6,53 +6,85 @@ Repositório pessoal de guias, documentações e materiais de estudo para desenv
 
 ```text
 guides/
+├── auxy.md                                           # Rascunho / arquivo auxiliar (em construção)
 ├── Backend/
-│   ├── go.md                                     # Guia de Go para backend
-│   └── Security.md                               # Diretrizes de segurança para sistemas backend
+│   ├── go.md                                         # Guia de Go para backend
+│   └── Security.md                                   # Segurança em Golang: SOLID, criptografia, LGPD e testes
 ├── Flutter/
-│   ├── Animacao.md                               # Animações no Flutter
-│   ├── Architeture.md                            # MVVM, Clean Arch, Feature-first
-│   ├── Automated Testing.md                      # Unit, Widget, Integration e Golden tests
-│   ├── CI-CD-Flutter-Guia-Completo.md            # Pipeline completo (GitHub Actions/GitLab)
-│   ├── Flavors.md                                # Ambientes dev/prod no Android e iOS
-│   ├── guia_definitivo_login_flutter_modular.md  # Login completo com Flutter Modular
-│   ├── Mason+Melos.md                            # Integração geração de código em monorepos
-│   ├── Mason.md                                  # Uso de bricks e templates reutilizáveis
-│   ├── Melos.md                                  # Gestão de monorepos Dart/Flutter
-│   ├── Modular.md                                # Modularização enterprise e Micro-frontends
-│   ├── Opmistic-UI.md                            # Optimistic UI no Flutter
-│   ├── Scripts.md                                # Automação de tarefas com rps
-│   ├── Security.md                               # Blindagem de apps e criptografia
-│   └── Spotify.md                                # Integração com Spotify SDK
+│   ├── Animacao.md                                   # Animações no Flutter
+│   ├── Architeture.md                                # MVVM Google-style, Clean Architecture, Provider vs Riverpod
+│   ├── Automated Testing.md                          # Unit, Widget, Integration e Golden tests
+│   ├── CI-CD-Flutter-Guia-Completo.md                # Pipeline completo (GitHub Actions/GitLab CI + Fastlane)
+│   ├── firebase.md                                   # Firebase no Flutter: Auth, Firestore, FlutterFire CLI,
+│   │                                                 #   multi-flavors, App Check, Crashlytics e CI/CD
+│   ├── Flavors.md                                    # Ambientes dev/staging/prod no Android e iOS
+│   ├── guia_definitivo_login_flutter_modular.md      # Fluxo completo de autenticação com Flutter Modular e guards
+│   ├── Mason+Melos.md                                # Orquestrando geração de código em estruturas monorepo
+│   ├── Mason.md                                      # Bricks, hooks e geração de código padronizado
+│   ├── Melos.md                                      # Gestão centralizada de pacotes e versionamento automático
+│   ├── Modular.md                                    # Modularização enterprise, lazy loading e Micro-frontends
+│   ├── Opmistic-UI.md                                # Optimistic UI: atualizações imediatas antes da confirmação
+│   ├── Scripts.md                                    # Automação de tarefas com rps e pubspec customizado
+│   ├── Security.md                                   # Armazenamento seguro, AES-256, SSL Pinning e LGPD
+│   └── Spotify.md                                    # Integração com Spotify SDK: tokens e controle de reprodução
 ├── docker/
-│   ├── 01_conceitos.md                           # Containers, VMs, Docker Engine, Docker Hub
-│   ├── 02_imagens.md                             # Layers, OverlayFS, docker image *
-│   ├── 03_containers.md                          # Ciclo de vida, logs, exec, attach, stats
-│   ├── 04_redes.md                               # Network drivers, docker network *, curl
-│   ├── 05_volumes.md                             # Volumes, bind mounts, docker volume *
-│   └── 12factor.md                               # Os 12 fatores para apps cloud-native
+│   ├── 01_conceitos.md                               # O que são containers, VMs, Docker Engine e Docker Hub
+│   ├── 02_imagens.md                                 # Layers, OverlayFS, Copy-on-Write e comandos docker image
+│   ├── 03_containers.md                              # Ciclo de vida completo: run, stop, exec, logs, stats
+│   ├── 04_redes.md                                   # Drivers bridge/host/overlay/macvlan e testes com curl
+│   ├── 05_volumes.md                                 # Volumes gerenciados, bind mounts e docker volume *
+│   ├── 06_macvlan_trunk.md                           # Macvlan 802.1Q trunk: múltiplas VLANs em um único link
+│   │                                                 #   físico com sub-interfaces (eth0.10, eth0.20...)
+│   ├── 07_automacao_infra.md                         # Ansible + role geerlingguy.docker para provisionar Docker
+│   │                                                 #   em servidores; simulação de redes complexas com GNS3
+│   ├── 12factor.md                                   # Os 12 fatores para construção de apps cloud-native
+│   └── novos conceiros.md                            # Rascunho de novos conceitos Docker (em construção)
 ├── general/
-│   ├── claude.md                                 # Diretrizes de arquitetura para IA (ERP/CRM)
-│   ├── devops_guia_completo.md                   # Guia completo de DevOps
-│   ├── guia-rabbitmq-kafka-activemq.md           # Message brokers comparados
-│   ├── Premature_return.md                       # Cláusulas de guarda e retorno antecipado
-│   ├── tutorial-firebase-hosting-react-typescript.md  # Deploy React + TS no Firebase
-│   └── image_prompt/                             # Prompts de geração de imagens (personagens)
+│   ├── claude.md                                     # Diretrizes de arquitetura para IA assistente (ERP/CRM)
+│   ├── devops_guia_completo.md                       # CI/CD, IaC, observabilidade, containers e cultura DevOps
+│   ├── guia-rabbitmq-kafka-activemq.md               # Comparativo de message brokers: casos de uso e trade-offs
+│   ├── Premature_return.md                           # Cláusulas de guarda e retorno antecipado para código limpo
+│   ├── tutorial-firebase-hosting-react-typescript.md # Deploy de React + TypeScript (Vite) no Firebase Hosting
+│   └── image_prompt/                                 # Prompts fotorrealistas para geração de personagens com IA
+│       ├── aiko.md              # Aiko Himemiya von Eisenberg — nobre de herança japonesa e alemã
+│       ├── ashly_winters.md     # Ashley Valentina Winters — jovem gótica latina e nadadora competitiva
+│       ├── catalina.md          # Catalina Aurora De Lucca Finnegan — herança sul-americana e europeia
+│       ├── irrsa.md             # Irrsa Nael Ashvael — mulher de beleza perturbadora e presença marcante
+│       ├── maris_velaris.md     # Maris Adriana Velaris — beleza luminosa e graça mediterrânea
+│       ├── meldo_hero_ostonda.md# Meldo Heru Ostonda — personagem masculino
+│       ├── nabi.md              # Nabi — guerreira de herança do leste asiático
+│       ├── theodora_helen.md    # Theodora Helena Kraus-Papadakis — presença de gravidade e autoridade silenciosa
+│       ├── tiffany.md           # Tiffany Moira Callaghan di Belladonna — etérea, herança irlandesa e italiana
+│       └── yelena_vesper.md     # Yelena Vesper — jovem magnética de elegância e prontidão naturais
 ├── confabulacoes/
-│   ├── aurora_motores.md                         # Universo fictício: Aurora Motores do Brasil
-│   ├── ecclesia_popularis.md                     # Universo fictício: Ecclesia Popularis
+│   ├── aurora_motores.md                             # Worldbuilding: Aurora Motores do Brasil (1988–2025)
+│   ├── ecclesia_popularis.md                         # Worldbuilding: Ecclesia Popularis (universo fictício)
 │   └── Chrono_Trigger/
-│       ├── obra-prima-chrono-trigger.md          # Estrutura e diretrizes do romance
-│       ├── possivel_escritor.md                  # Perfil literário do escritor (E. K. Atherton)
-│       └── cap_1.md                              # Capítulo 1 — A Feira Milenar
+│       ├── obra-prima-chrono-trigger.md              # Estrutura do romance: 25 capítulos, estilo e diretrizes
+│       ├── possivel_escritor.md                      # Perfil literário de E. K. Atherton (voz do narrador)
+│       └── book/
+│           ├── cap_1.md   # A Feira Milenar — Crono acorda para o grande festival em Truce
+│           ├── cap_2.md   # A Máquina de Teleporte — o portal acidental no laboratório de Lucca
+│           ├── cap_3.md   # 600 d.C. — chegada ao passado; Marle revela ser a princesa Nadia
+│           ├── cap_4.md   # A Rainha Desaparecida — o castelo de Guardia e o sumiço da rainha Leene
+│           ├── cap_5.md   # O Paradoxo — o médico Aldric e a ameaça de apagamento de Marle
+│           ├── cap_6.md   # O Julgamento — retorno ao presente; Crono é preso e julgado
+│           └── cap_7.md   # Fuga da Execução — a fuga da prisão real
 └── Ideias/
-    ├── ideias.md                                 # Ideias gerais e anotações
-    ├── Ideias apps.md                            # Roadmap de apps para portfólio
-    ├── ideias app first offline.md               # Conceitos SaaS offline-first
-    └── proto/                                    # Protótipos HTML/CSS/JS
-        ├── aurora_site/                          # Site da Aurora Motores (v1 e v2)
-        ├── ecclesia_site/                        # Site da Ecclesia Popularis
-        └── fit_calculator/                       # Calculadora fitness
+    ├── ideias.md                                     # Ideias gerais e anotações livres
+    ├── Ideias apps.md                                # Trilha de apps Flutter para portfólio sênior
+    ├── ideias app first offline.md                   # Arquitetura SaaS offline-first: sync, conflitos e UX
+    └── proto/                                        # Protótipos HTML/CSS/JS
+        ├── aurora_site/                              # Site institucional da Aurora Motores
+        │   ├── assets/  (logos PNG)
+        │   ├── v1/  (index.html, script.js, style.css)
+        │   └── v2/  (index.html, script.js, style.css — redesign)
+        ├── ecclesia_site/                            # Site da Ecclesia Popularis
+        │   └── (index.html, script.js, style.css + ecclesia_popularis.md)
+        └── fit_calculator/                           # Calculadora fitness modular
+            ├── js/  (app.js + módulo por página: imc, idade, gravidez,
+            │         gasto calórico, consumo calórico, conversor, velocidade)
+            └── (index.html + página por ferramenta de saúde)
 ```
 
 ## Conteúdo Detalhado
@@ -73,6 +105,7 @@ guides/
 | **Scripts** | Automação com `rps`, organização de comandos customizados no pubspec. |
 | **Security** | Armazenamento seguro, criptografia AES-256, SSL Pinning e compliance LGPD. |
 | **Spotify** | Integração técnica com SDK, leitura de tokens e controle de reprodução. |
+| **Firebase** | Configuração completa do Firebase no Flutter via FlutterFire CLI: Auth por e-mail/senha, recuperação de senha, verificação de e-mail, `StreamBuilder` com `authStateChanges`, Firestore para perfil do usuário, multi-flavors (dev/prod), App Check, Crashlytics, Analytics e CI/CD com GitHub Actions. |
 
 ### Backend
 
@@ -90,7 +123,10 @@ guides/
 | **03 — Containers** | Ciclo de vida completo: `run`, `start`, `stop`, `pause`, `exec`, `logs`, `stats`. |
 | **04 — Redes** | Drivers de rede (bridge, host, overlay, macvlan, ipvlan) e testes com curl. |
 | **05 — Volumes** | Volumes gerenciados, bind mounts, persistência e `docker volume *`. |
+| **06 — Macvlan/Trunk** | Macvlan 802.1Q trunk bridge mode: VLANs, sub-interfaces (`eth0.10`), isolamento por VLAN, limitações do host e persistência via systemd-networkd. |
+| **07 — Automação de Infra** | Ansible com a role `geerlingguy.docker` para provisionar Docker em múltiplos servidores; simulação de topologias complexas com GNS3 + containers Docker como nós de rede. |
 | **12 Factor** | Os 12 fatores para construção de aplicações cloud-native. |
+| **Novos Conceitos** | Rascunho de conceitos Docker em estudo (em construção). |
 
 ### Geral
 
@@ -107,19 +143,34 @@ guides/
 
 | Arquivo | Descrição |
 |---------|-----------|
-| **Aurora Motores** | Worldbuilding completo de uma montadora brasileira fictícia (1988–2025). |
-| **Ecclesia Popularis** | Universo fictício da Ecclesia Popularis. |
-| **Chrono Trigger — Romance** | Adaptação literária do jogo em 25 capítulos, estilo E. K. Atherton. |
+| **Aurora Motores** | Worldbuilding completo de uma montadora brasileira fictícia (1988–2025): história, modelos, cultura corporativa e contexto político-econômico. |
+| **Ecclesia Popularis** | Worldbuilding da Ecclesia Popularis: lore, estrutura e universo fictício. |
+| **Chrono Trigger — Diretrizes** | Estrutura do romance em 25 capítulos: arco narrativo, tom, referências literárias e regras de escrita do projeto. |
+| **Perfil do Escritor** | Persona literária de E. K. Atherton — estilo, influências e voz narrativa usada como referência. |
+| **Cap. 1 — A Feira Milenar** | Crono acorda para o grande festival em Truce; encontro com Marle na multidão. |
+| **Cap. 2 — A Máquina de Teleporte** | O laboratório de Lucca nos Ashtear; o portal acidental durante a demonstração pública. |
+| **Cap. 3 — 600 d.C.** | Chegada ao passado medievalesco; Marle revela ser a princesa Nadia de Guardia. |
+| **Cap. 4 — A Rainha Desaparecida** | O castelo de Guardia em 600 d.C.; investigação do sumiço misterioso da rainha Leene. |
+| **Cap. 5 — O Paradoxo** | O médico Aldric e a crise temporal: Marle começa a desaparecer enquanto o passado se reescreve. |
+| **Cap. 6 — O Julgamento** | Retorno ao presente de 1000 d.C.; Crono é capturado, julgado e condenado. |
+| **Cap. 7 — Fuga da Execução** | Lucca lidera a fuga da prisão real enquanto o tempo de Crono se esgota. |
 
 ### Ideias & Protótipos
 
 | Arquivo | Descrição |
 |---------|-----------|
-| **Ideias apps** | Trilha de apps Flutter para prática técnica e portfólio sênior. |
-| **Offline-first** | Arquitetura SaaS para produtos que funcionam sem rede. |
-| **Proto — Aurora Site** | Protótipo de site institucional da Aurora Motores (v1 e v2). |
-| **Proto — Ecclesia Site** | Protótipo de site da Ecclesia Popularis. |
-| **Proto — Fit Calculator** | Calculadora fitness com múltiplas ferramentas de saúde. |
+| **Ideias apps** | Trilha de apps Flutter para prática técnica e construção de portfólio sênior. |
+| **Offline-first** | Arquitetura SaaS offline-first: estratégias de sync, resolução de conflitos e UX sem rede. |
+| **Proto — Aurora Site v1/v2** | Protótipo de site institucional da Aurora Motores em duas versões; inclui assets de logo. |
+| **Proto — Ecclesia Site** | Protótipo de site da Ecclesia Popularis (HTML/CSS/JS) com lore em markdown embutido. |
+| **Proto — Fit Calculator** | Calculadora fitness com 8 ferramentas independentes: IMC, idade biológica, gravidez, gasto calórico, consumo calórico, conversor de unidades, velocidade e avaliação física. |
+
+### Outros
+
+| Arquivo | Descrição |
+|---------|-----------|
+| **auxy.md** | Arquivo auxiliar (em construção). |
+| **general/image_prompt/** | 10 prompts fotorrealistas para geração de personagens com IA — cada arquivo contém o prompt completo de aparência e perfil do personagem. |
 
 ## Tecnologias & Ferramentas
 
