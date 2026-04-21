@@ -8,7 +8,7 @@
 
 &nbsp;
 
-# Chrono Trigger
+# O Rastro do tempo
 
 ### *Uma investigação do que havia*
 
