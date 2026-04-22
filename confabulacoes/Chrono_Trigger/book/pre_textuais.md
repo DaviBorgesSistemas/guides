@@ -177,7 +177,14 @@ Folha de rosto · Créditos · Dedicatória · Epígrafe · Mapas · Prefácio �
 ---
 
 **PÓS-TEXTUAIS**
-*(a completar)*
+Epílogo (nota fora da narrativa) · Posfácio: "Sobre o que ficou de fora"
+Apêndice A — Cronologia dos Pontos Temporais
+Apêndice B — A Língua das Comunidades do Solo
+Apêndice C — A Física do Canal Bidirecional
+Apêndice D — Enhasa: Registos de Fundação
+Glossário (87 verbetes) · Lista de Lugares (versão estendida) · Lista de Personagens (versão estendida)
+Bibliografia comentada (22 entradas, reais e fictícias) · Sobre o Autor · Agradecimentos
+Excerto de *O Planador e o Abismo* (próximo volume) · Colofão
 
 ---
 
