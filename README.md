@@ -6,7 +6,6 @@ Repositório pessoal de guias, documentações e materiais de estudo para desenv
 
 ```text
 guides/
-├── auxy.md                                           # Rascunho / arquivo auxiliar (em construção)
 ├── Backend/
 │   ├── go.md                                         # Guia de Go para backend
 │   └── Security.md                                   # Segurança em Golang: SOLID, criptografia, LGPD e testes
@@ -37,6 +36,9 @@ guides/
 │   │                                                 #   físico com sub-interfaces (eth0.10, eth0.20...)
 │   ├── 07_automacao_infra.md                         # Ansible + role geerlingguy.docker para provisionar Docker
 │   │                                                 #   em servidores; simulação de redes complexas com GNS3
+│   ├── 08_armazenamento.md                           # Armazenamento avançado no Docker
+│   ├── 09_mount_e_entrypoint.md                      # Bind mounts, volumes e configuração de entrypoint
+│   ├── 10_volume_local_nginx.md                      # Volume local com Nginx: servindo arquivos estáticos
 │   ├── 12factor.md                                   # Os 12 fatores para construção de apps cloud-native
 │   └── novos conceiros.md                            # Rascunho de novos conceitos Docker (em construção)
 ├── general/
@@ -52,24 +54,54 @@ guides/
 │       ├── irrsa.md             # Irrsa Nael Ashvael — mulher de beleza perturbadora e presença marcante
 │       ├── maris_velaris.md     # Maris Adriana Velaris — beleza luminosa e graça mediterrânea
 │       ├── meldo_hero_ostonda.md# Meldo Heru Ostonda — personagem masculino
-│       ├── nabi.md              # Nabi — guerreira de herança do leste asiático
+│       ├── rena.md              # Rena — personagem feminina
 │       ├── theodora_helen.md    # Theodora Helena Kraus-Papadakis — presença de gravidade e autoridade silenciosa
 │       ├── tiffany.md           # Tiffany Moira Callaghan di Belladonna — etérea, herança irlandesa e italiana
-│       └── yelena_vesper.md     # Yelena Vesper — jovem magnética de elegância e prontidão naturais
+│       └── tokiko_zaizen.md     # Tokiko Zaizen — personagem feminina
 ├── confabulacoes/
 │   ├── aurora_motores.md                             # Worldbuilding: Aurora Motores do Brasil (1988–2025)
 │   ├── ecclesia_popularis.md                         # Worldbuilding: Ecclesia Popularis (universo fictício)
+│   ├── erydor.md                                     # Worldbuilding: Erydor (universo fictício)
 │   └── Chrono_Trigger/
-│       ├── obra-prima-chrono-trigger.md              # Estrutura do romance: 25 capítulos, estilo e diretrizes
-│       ├── possivel_escritor.md                      # Perfil literário de E. K. Atherton (voz do narrador)
+│       ├── projeto/
+│       │   ├── autor.md                              # Perfil literário de E. K. Atherton (voz do narrador)
+│       │   ├── estrutura_livro.md                    # Estrutura completa de um livro no estilo Atherton
+│       │   ├── obra_referencia.md                    # Diretrizes do romance: 25 capítulos, estilo e arcos
+│       │   ├── prompts_imagem.md                     # Prompts para geração da capa e dos mapas
+│       │   └── gerar_epub.md                         # Tutorial para gerar o EPUB com Pandoc
 │       └── book/
-│           ├── cap_1.md   # A Feira Milenar — Crono acorda para o grande festival em Truce
-│           ├── cap_2.md   # A Máquina de Teleporte — o portal acidental no laboratório de Lucca
-│           ├── cap_3.md   # 600 d.C. — chegada ao passado; Marle revela ser a princesa Nadia
-│           ├── cap_4.md   # A Rainha Desaparecida — o castelo de Guardia e o sumiço da rainha Leene
-│           ├── cap_5.md   # O Paradoxo — o médico Aldric e a ameaça de apagamento de Marle
-│           ├── cap_6.md   # O Julgamento — retorno ao presente; Crono é preso e julgado
-│           └── cap_7.md   # Fuga da Execução — a fuga da prisão real
+│           ├── assets/
+│           │   ├── Cover.png                         # Capa do livro
+│           │   ├── mapa1.png                         # Mapa I — Diagrama de Frequências Temporais
+│           │   ├── mapa2.png                         # Mapa II — Zeal: Plataformas e Solo
+│           │   └── mapa3.png                         # Mapa III — Enhasa: Campo de 600 d.C.
+│           ├── pre_textuais.md                       # Folha de rosto, créditos, dedicatória, mapas, prefácio, sumário
+│           ├── cap_1.md   # A Feira Milenar
+│           ├── cap_2.md   # A Máquina de Teleporte
+│           ├── cap_3.md   # 600 d.C.
+│           ├── cap_4.md   # A Rainha Desaparecida
+│           ├── cap_5.md   # O Paradoxo
+│           ├── cap_6.md   # O Julgamento
+│           ├── cap_7.md   # Fuga da Execução
+│           ├── cap_8.md   # 2300 d.C.
+│           ├── cap_9.md   # Lavos
+│           ├── cap_10.md  # O Androide
+│           ├── cap_11.md  # A Ponte Zenan
+│           ├── cap_12.md  # O Mago Sombrio
+│           ├── cap_13.md  # O Ritual
+│           ├── cap_14.md  # Ruptura Temporal
+│           ├── cap_15.md  # 12.000 a.C.
+│           ├── cap_16.md  # A Rainha Zeal
+│           ├── cap_17.md  # Schala
+│           ├── cap_18.md  # Janus
+│           ├── cap_19.md  # O Despertar
+│           ├── cap_20.md  # A Queda de Crono
+│           ├── cap_21.md  # Cinzas do Tempo
+│           ├── cap_22.md  # A Última Chance
+│           ├── cap_23.md  # Ressurreição
+│           ├── cap_24.md  # O Núcleo de Lavos
+│           ├── cap_25.md  # Fragmentos de Destino (epílogo multiversal)
+│           └── pos_textuais.md                       # Apêndices, glossário, bibliografia, sobre o autor
 └── Ideias/
     ├── ideias.md                                     # Ideias gerais e anotações livres
     ├── Ideias apps.md                                # Trilha de apps Flutter para portfólio sênior
@@ -125,6 +157,9 @@ guides/
 | **05 — Volumes** | Volumes gerenciados, bind mounts, persistência e `docker volume *`. |
 | **06 — Macvlan/Trunk** | Macvlan 802.1Q trunk bridge mode: VLANs, sub-interfaces (`eth0.10`), isolamento por VLAN, limitações do host e persistência via systemd-networkd. |
 | **07 — Automação de Infra** | Ansible com a role `geerlingguy.docker` para provisionar Docker em múltiplos servidores; simulação de topologias complexas com GNS3 + containers Docker como nós de rede. |
+| **08 — Armazenamento** | Armazenamento avançado no Docker. |
+| **09 — Mount e Entrypoint** | Bind mounts, volumes e configuração de entrypoint em containers. |
+| **10 — Volume Local + Nginx** | Servindo arquivos estáticos via volume local com Nginx. |
 | **12 Factor** | Os 12 fatores para construção de aplicações cloud-native. |
 | **Novos Conceitos** | Rascunho de conceitos Docker em estudo (em construção). |
 
@@ -145,15 +180,14 @@ guides/
 |---------|-----------|
 | **Aurora Motores** | Worldbuilding completo de uma montadora brasileira fictícia (1988–2025): história, modelos, cultura corporativa e contexto político-econômico. |
 | **Ecclesia Popularis** | Worldbuilding da Ecclesia Popularis: lore, estrutura e universo fictício. |
-| **Chrono Trigger — Diretrizes** | Estrutura do romance em 25 capítulos: arco narrativo, tom, referências literárias e regras de escrita do projeto. |
-| **Perfil do Escritor** | Persona literária de E. K. Atherton — estilo, influências e voz narrativa usada como referência. |
-| **Cap. 1 — A Feira Milenar** | Crono acorda para o grande festival em Truce; encontro com Marle na multidão. |
-| **Cap. 2 — A Máquina de Teleporte** | O laboratório de Lucca nos Ashtear; o portal acidental durante a demonstração pública. |
-| **Cap. 3 — 600 d.C.** | Chegada ao passado medievalesco; Marle revela ser a princesa Nadia de Guardia. |
-| **Cap. 4 — A Rainha Desaparecida** | O castelo de Guardia em 600 d.C.; investigação do sumiço misterioso da rainha Leene. |
-| **Cap. 5 — O Paradoxo** | O médico Aldric e a crise temporal: Marle começa a desaparecer enquanto o passado se reescreve. |
-| **Cap. 6 — O Julgamento** | Retorno ao presente de 1000 d.C.; Crono é capturado, julgado e condenado. |
-| **Cap. 7 — Fuga da Execução** | Lucca lidera a fuga da prisão real enquanto o tempo de Crono se esgota. |
+| **Erydor** | Worldbuilding de Erydor: universo fictício em desenvolvimento. |
+| **Chrono Trigger — Referência** | Diretrizes do romance em 25 capítulos: arco narrativo, tom e regras de escrita. |
+| **Chrono Trigger — Estrutura Atherton** | Estrutura completa de um livro no estilo E. K. Atherton (fantasia/ficção científica). |
+| **E. K. Atherton — Autor** | Persona literária: estilo, influências (Tolkien, Cornwell, Liu, Anderson) e voz narrativa. |
+| **Chrono Trigger — Pré-textuais** | Folha de rosto, créditos, dedicatória, epígrafe, mapas, prefácio, sumário, prólogo. |
+| **Chrono Trigger — 25 Capítulos** | Romance completo: Ato I (caps. 1–7), Ato II (8–14), Ato III (15–21), Ato IV (22–24), Epílogo (cap. 25). |
+| **Chrono Trigger — Pós-textuais** | Apêndices A–D, glossário (87 verbetes), listas estendidas, bibliografia, sobre o autor, excerto do próximo volume. |
+| **Gerar EPUB** | Tutorial Pandoc para gerar o arquivo `.epub` a partir dos `.md` e das imagens de `assets/`. |
 
 ### Ideias & Protótipos
 
@@ -164,13 +198,6 @@ guides/
 | **Proto — Aurora Site v1/v2** | Protótipo de site institucional da Aurora Motores em duas versões; inclui assets de logo. |
 | **Proto — Ecclesia Site** | Protótipo de site da Ecclesia Popularis (HTML/CSS/JS) com lore em markdown embutido. |
 | **Proto — Fit Calculator** | Calculadora fitness com 8 ferramentas independentes: IMC, idade biológica, gravidez, gasto calórico, consumo calórico, conversor de unidades, velocidade e avaliação física. |
-
-### Outros
-
-| Arquivo | Descrição |
-|---------|-----------|
-| **auxy.md** | Arquivo auxiliar (em construção). |
-| **general/image_prompt/** | 10 prompts fotorrealistas para geração de personagens com IA — cada arquivo contém o prompt completo de aparência e perfil do personagem. |
 
 ## Tecnologias & Ferramentas
 

@@ -86,13 +86,19 @@ O destino é irremediavelmente determinado.
 
 **Mapa I — Os Pontos Temporais: Diagrama de Frequências**
 
+![Mapa I — Os Pontos Temporais: Diagrama de Frequências](assets/mapa1.png)
+
 > Representação não-linear dos seis tempos visitados na jornada — 65.000.000 a.C., 12.000 a.C., 600 d.C., 1000 d.C., 1999 d.C., 2300 d.C. — dispostos como nós de uma rede de frequências em vez de pontos numa linha. As ligações entre nós indicam canais de viagem estabelecidos; a espessura da ligação indica o número de travessias documentadas. O nó central — 1000 d.C. — é o ponto de retorno recorrente. O nó assinalado com ◈ indica o ponto de equilíbrio de Lavos.
 
 **Mapa II — Zeal: Plataformas e Solo**
 
+![Mapa II — Zeal: Plataformas e Solo](assets/mapa2.png)
+
 > Vista em corte das plataformas flutuantes de Zeal circa 12.000 a.C. Indicadas: a Câmara das Correntes, a localização da Máquina Mammon, o Palácio, os Archivistae subterrâneos, as comunidades do solo (*terra-bairro*), e os pontos de emergência do canal de Lavos. Baseado nos registos de Robo (Reg. Técnico VII, arquivo 2300-Δ) e nos desenhos de memória de Schala, recolhidos em 600 d.C.
 
 **Mapa III — Enhasa: Campo de 600 d.C.**
+
+![Mapa III — Enhasa: Campo de 600 d.C.](assets/mapa3.png)
 
 > Esboço do terreno onde Lavos emergiu no campo de 600 d.C. e do local escolhido para a construção de Enhasa. Inclui a marcação da cicatriz de emergência e a direcção do canal bidirecional detectado pelo equipamento de Lucca. Cotejado com registos cartográficos do Reino de Guardia.
 
