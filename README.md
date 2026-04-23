@@ -58,50 +58,6 @@ guides/
 │       ├── theodora_helen.md    # Theodora Helena Kraus-Papadakis — presença de gravidade e autoridade silenciosa
 │       ├── tiffany.md           # Tiffany Moira Callaghan di Belladonna — etérea, herança irlandesa e italiana
 │       └── tokiko_zaizen.md     # Tokiko Zaizen — personagem feminina
-├── confabulacoes/
-│   ├── aurora_motores.md                             # Worldbuilding: Aurora Motores do Brasil (1988–2025)
-│   ├── ecclesia_popularis.md                         # Worldbuilding: Ecclesia Popularis (universo fictício)
-│   ├── erydor.md                                     # Worldbuilding: Erydor (universo fictício)
-│   └── Chrono_Trigger/
-│       ├── projeto/
-│       │   ├── autor.md                              # Perfil literário de E. K. Atherton (voz do narrador)
-│       │   ├── estrutura_livro.md                    # Estrutura completa de um livro no estilo Atherton
-│       │   ├── obra_referencia.md                    # Diretrizes do romance: 25 capítulos, estilo e arcos
-│       │   ├── prompts_imagem.md                     # Prompts para geração da capa e dos mapas
-│       │   └── gerar_epub.md                         # Tutorial para gerar o EPUB com Pandoc
-│       └── book/
-│           ├── assets/
-│           │   ├── Cover.png                         # Capa do livro
-│           │   ├── mapa1.png                         # Mapa I — Diagrama de Frequências Temporais
-│           │   ├── mapa2.png                         # Mapa II — Zeal: Plataformas e Solo
-│           │   └── mapa3.png                         # Mapa III — Enhasa: Campo de 600 d.C.
-│           ├── pre_textuais.md                       # Folha de rosto, créditos, dedicatória, mapas, prefácio, sumário
-│           ├── cap_1.md   # A Feira Milenar
-│           ├── cap_2.md   # A Máquina de Teleporte
-│           ├── cap_3.md   # 600 d.C.
-│           ├── cap_4.md   # A Rainha Desaparecida
-│           ├── cap_5.md   # O Paradoxo
-│           ├── cap_6.md   # O Julgamento
-│           ├── cap_7.md   # Fuga da Execução
-│           ├── cap_8.md   # 2300 d.C.
-│           ├── cap_9.md   # Lavos
-│           ├── cap_10.md  # O Androide
-│           ├── cap_11.md  # A Ponte Zenan
-│           ├── cap_12.md  # O Mago Sombrio
-│           ├── cap_13.md  # O Ritual
-│           ├── cap_14.md  # Ruptura Temporal
-│           ├── cap_15.md  # 12.000 a.C.
-│           ├── cap_16.md  # A Rainha Zeal
-│           ├── cap_17.md  # Schala
-│           ├── cap_18.md  # Janus
-│           ├── cap_19.md  # O Despertar
-│           ├── cap_20.md  # A Queda de Crono
-│           ├── cap_21.md  # Cinzas do Tempo
-│           ├── cap_22.md  # A Última Chance
-│           ├── cap_23.md  # Ressurreição
-│           ├── cap_24.md  # O Núcleo de Lavos
-│           ├── cap_25.md  # Fragmentos de Destino (epílogo multiversal)
-│           └── pos_textuais.md                       # Apêndices, glossário, bibliografia, sobre o autor
 └── Ideias/
     ├── ideias.md                                     # Ideias gerais e anotações livres
     ├── Ideias apps.md                                # Trilha de apps Flutter para portfólio sênior
@@ -116,6 +72,7 @@ guides/
         └── fit_calculator/                           # Calculadora fitness modular
             ├── js/  (app.js + módulo por página: imc, idade, gravidez,
             │         gasto calórico, consumo calórico, conversor, velocidade)
+            ├── exercises_ideias.md                   # Links de referência para cálculos e avaliações físicas
             └── (index.html + página por ferramenta de saúde)
 ```
 
@@ -173,21 +130,6 @@ guides/
 | **RabbitMQ / Kafka / ActiveMQ** | Comparativo de message brokers: casos de uso, garantias e trade-offs. |
 | **Firebase Hosting** | Deploy de projeto React + TypeScript (Vite) no Firebase Hosting. |
 | **Image Prompts** | Prompts detalhados para geração de personagens com IA. |
-
-### Confabulações (Universos Fictícios)
-
-| Arquivo | Descrição |
-|---------|-----------|
-| **Aurora Motores** | Worldbuilding completo de uma montadora brasileira fictícia (1988–2025): história, modelos, cultura corporativa e contexto político-econômico. |
-| **Ecclesia Popularis** | Worldbuilding da Ecclesia Popularis: lore, estrutura e universo fictício. |
-| **Erydor** | Worldbuilding de Erydor: universo fictício em desenvolvimento. |
-| **Chrono Trigger — Referência** | Diretrizes do romance em 25 capítulos: arco narrativo, tom e regras de escrita. |
-| **Chrono Trigger — Estrutura Atherton** | Estrutura completa de um livro no estilo E. K. Atherton (fantasia/ficção científica). |
-| **E. K. Atherton — Autor** | Persona literária: estilo, influências (Tolkien, Cornwell, Liu, Anderson) e voz narrativa. |
-| **Chrono Trigger — Pré-textuais** | Folha de rosto, créditos, dedicatória, epígrafe, mapas, prefácio, sumário, prólogo. |
-| **Chrono Trigger — 25 Capítulos** | Romance completo: Ato I (caps. 1–7), Ato II (8–14), Ato III (15–21), Ato IV (22–24), Epílogo (cap. 25). |
-| **Chrono Trigger — Pós-textuais** | Apêndices A–D, glossário (87 verbetes), listas estendidas, bibliografia, sobre o autor, excerto do próximo volume. |
-| **Gerar EPUB** | Tutorial Pandoc para gerar o arquivo `.epub` a partir dos `.md` e das imagens de `assets/`. |
 
 ### Ideias & Protótipos
 
