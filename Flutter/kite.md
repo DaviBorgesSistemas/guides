@@ -11,11 +11,11 @@ Um framework é código que **outras pessoas usam como base** para escrever o c�
 
 A diferença para um app normal:
 
-| App normal | Framework |
-|---|---|
+| App normal                   | Framework                                                |
+| ---------------------------- | -------------------------------------------------------- |
 | Você escreve código que roda | Você escreve código que outros usam para escrever código |
-| Você controla o `main()` | Quem usa o framework controla o `main()` |
-| Você decide tudo | Você define as regras, o usuário preenche os detalhes |
+| Você controla o `main()`     | Quem usa o framework controla o `main()`                 |
+| Você decide tudo             | Você define as regras, o usuário preenche os detalhes    |
 
 **Exemplo real:** O Flutter é um framework. Você não modifica o Flutter — você usa `StatelessWidget`, `Scaffold` e preenche com sua tela. O Kite vai funcionar igual: o dev usa `BaseNotifier` e `KiteApp`, e preenche com a lógica do projeto dele.
 
@@ -28,6 +28,7 @@ A pergunta que guia cada parte do Kite:
 > **"O que eu copio em todo projeto novo que poderia já vir pronto?"**
 
 Provavelmente em todo app Flutter que você já fez ou viu, existia:
+
 - Uma forma de mostrar "carregando..." enquanto busca dados
 - Um cliente HTTP com token no header
 - Uma forma de tratar erros da API
@@ -106,7 +107,8 @@ dev_dependencies:
 ```
 
 Por que essas dependências e não outras:
-- **`dio`** em vez do pacote `http` padrão: o Dio tem *interceptors* — código que roda automaticamente em toda requisição. Você vai usar isso para injetar o token de auth em todo request sem o dev precisar fazer nada.
+
+- **`dio`** em vez do pacote `http` padrão: o Dio tem _interceptors_ — código que roda automaticamente em toda requisição. Você vai usar isso para injetar o token de auth em todo request sem o dev precisar fazer nada.
 - **`flutter_riverpod`**: o gerenciador de estado mais moderno do Flutter. Você vai criar providers que os devs consomem nos projetos deles.
 - **`very_good_analysis`**: regras de lint. Garante que o código do framework seja consistente e sem gambiarras.
 
@@ -119,14 +121,14 @@ mkdir -p src/base src/network/interceptors src/error src/router src/brand src/ut
 
 Cada pasta tem uma responsabilidade única:
 
-| Pasta | O que vai ter | Por que existe separada |
-|---|---|---|
-| `base/` | Classes que o dev herda | É a API pública do framework |
-| `network/` | Cliente HTTP | Centraliza toda lógica de rede |
-| `error/` | Hierarquia de exceções | Erros tipados são tratáveis de forma diferente |
-| `router/` | Navegação | Desacopla rotas do resto |
-| `brand/` | Whitelabel | Isola tudo que muda por marca |
-| `utils/` | Extensions e helpers | Utilitários sem estado |
+| Pasta      | O que vai ter           | Por que existe separada                        |
+| ---------- | ----------------------- | ---------------------------------------------- |
+| `base/`    | Classes que o dev herda | É a API pública do framework                   |
+| `network/` | Cliente HTTP            | Centraliza toda lógica de rede                 |
+| `error/`   | Hierarquia de exceções  | Erros tipados são tratáveis de forma diferente |
+| `router/`  | Navegação               | Desacopla rotas do resto                       |
+| `brand/`   | Whitelabel              | Isola tudo que muda por marca                  |
+| `utils/`   | Extensions e helpers    | Utilitários sem estado                         |
 
 ---
 
@@ -265,6 +267,7 @@ O dev não escreveu uma linha de lógica de estado — só chamou `run()`.
 ### Por que uma hierarquia de erros?
 
 Quando uma requisição falha, o motivo importa:
+
 - **401** → redireciona pro login
 - **404** → mostra "não encontrado"
 - **500** → mostra "erro no servidor, tente mais tarde"
@@ -1019,22 +1022,26 @@ Dia 14-18: Fase 7 — CLI em Go (comece pelo run, depois add)
 ## Checklist antes de avançar cada fase
 
 **Fase 2 (estado):**
+
 - [ ] `AppStateLoading`, `AppStateSuccess`, `AppStateError` existem
 - [ ] `BaseNotifier.run()` muda o estado em cada caso
 - [ ] Escreveu teste com `StateNotifier` para os 3 casos
 
 **Fase 4 (HTTP):**
+
 - [ ] `AuthInterceptor` injeta o token em todo request
 - [ ] `ErrorInterceptor` converte status HTTP em exceção tipada
 - [ ] `KiteHttpClient.updateToken()` atualiza sem recriar o cliente
 
 **Fase 5 (brand):**
+
 - [ ] `KiteBrand.toTheme()` gera `ThemeData` sem erros
 - [ ] `KiteApp` injeta a marca no `brandProvider`
 - [ ] Qualquer widget consegue ler `ref.watch(brandProvider)`
 - [ ] Dois `main.dart` diferentes → dois temas diferentes
 
 **Fase 7 (CLI):**
+
 - [ ] `kite run --brand x` chama `flutter run -t brands/x/main.dart`
 - [ ] `kite add brand x` gera `brands/x/brand.dart` e `brands/x/main.dart`
 - [ ] `kite add feature x` gera `lib/features/x/x_notifier.dart`
@@ -1052,4 +1059,4 @@ Dia 14-18: Fase 7 — CLI em Go (comece pelo run, depois add)
 
 ---
 
-*Versão aplicada — leia cada fase antes de implementar.*
+_Versão aplicada — leia cada fase antes de implementar._

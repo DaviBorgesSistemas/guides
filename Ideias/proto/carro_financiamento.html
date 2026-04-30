@@ -5,643 +5,728 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Simulador de Financiamento</title>
 <style>
+/* ── Reset ── */
 *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
 
+/* ── Tokens ── */
 :root {
-  --bg:      #ffffff; --bg2: #f5f5f3; --bg3: #ebebea;
-  --text:    #1a1a18; --text2: #5f5e5a;
-  --border:  rgba(0,0,0,0.11); --border2: rgba(0,0,0,0.22);
-  --radius:  10px; --rsm: 7px;
-  --green: #0f6e56; --green-bg: #e1f5ee;
-  --red:   #a32d2d; --red-bg:   #fcebeb;
-  --shadow: 0 1px 4px rgba(0,0,0,.07);
+  --bg:    #ffffff; --bg2: #f5f5f3; --bg3: #e8e8e6;
+  --t1:    #1a1a18; --t2:  #5f5e5a;
+  --bd:    rgba(0,0,0,0.11); --bd2: rgba(0,0,0,0.22);
+  --r:     10px;    --rs:  7px;
+  --green: #0f6e56; --gbg: #e1f5ee;
+  --red:   #a32d2d; --rbg: #fcebeb;
+  --pur:   #6b63d4; --pbg: #ededfb;
+  --sh:    0 1px 4px rgba(0,0,0,.07);
 }
 @media (prefers-color-scheme: dark) {
   :root {
-    --bg: #1e1e1c; --bg2: #2a2a28; --bg3: #343432;
-    --text: #f0efec; --text2: #9a9994;
-    --border: rgba(255,255,255,0.09); --border2: rgba(255,255,255,0.20);
-    --green: #5dcaa5; --green-bg: #04342c;
-    --red: #f09595;   --red-bg:   #501313;
-    --shadow: 0 1px 4px rgba(0,0,0,.3);
+    --bg:  #1e1e1c; --bg2: #2a2a28; --bg3: #363634;
+    --t1:  #f0efec; --t2:  #9a9994;
+    --bd:  rgba(255,255,255,0.09); --bd2: rgba(255,255,255,0.20);
+    --green: #5dcaa5; --gbg: #04342c;
+    --red:   #f09595; --rbg: #501313;
+    --pur:   #a8a2f0; --pbg: #242060;
+    --sh:    0 1px 4px rgba(0,0,0,.3);
   }
 }
 
+/* ── Layout ── */
 body {
-  font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', system-ui, sans-serif;
-  background: var(--bg); color: var(--text);
-  min-height: 100vh; padding: 2rem 1.5rem; font-size: 14px;
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", system-ui, sans-serif;
+  background: var(--bg); color: var(--t1);
+  min-height: 100vh; padding: 2rem 1.5rem; font-size: 14px; line-height: 1.5;
 }
-.page { max-width: 1020px; margin: 0 auto; }
+.page { max-width: 1040px; margin: 0 auto; }
+h1   { font-size: 22px; font-weight: 500; margin-bottom: 4px; }
+.sub { font-size: 13px; color: var(--t2); margin-bottom: 1.75rem; }
 
-h1 { font-size: 22px; font-weight: 500; margin-bottom: 4px; }
-.subtitle { font-size: 13px; color: var(--text2); margin-bottom: 1.75rem; }
+/* ── Section title ── */
+.stitle {
+  font-size: 11px; font-weight: 600; color: var(--t2);
+  text-transform: uppercase; letter-spacing: .06em; margin-bottom: 10px;
+}
 
-/* ── Controls ── */
-.controls {
-  background: var(--bg2); border-radius: var(--radius);
+/* ── Controls panel ── */
+.ctrl-panel {
+  background: var(--bg2); border-radius: var(--r);
   padding: 16px 18px; margin-bottom: 1.1rem;
   display: flex; flex-direction: column; gap: 14px;
 }
-.ctrl-row { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; }
-.ctrl-label { font-size: 13px; color: var(--text2); width: 160px; flex-shrink: 0; }
-.ctrl-slider { flex: 1; min-width: 100px; max-width: 300px; accent-color: var(--text); }
-.ctrl-typed {
-  display: flex; align-items: center; gap: 6px;
+.ctrl-row {
+  display: flex; align-items: center; gap: 12px; flex-wrap: wrap;
 }
-.ctrl-typed input {
-  width: 90px; padding: 6px 9px;
-  border: 0.5px solid var(--border2); border-radius: var(--rsm);
-  background: var(--bg); color: var(--text);
+.ctrl-lbl { font-size: 13px; color: var(--t2); width: 155px; flex-shrink: 0; }
+.ctrl-range { flex: 1; min-width: 80px; max-width: 280px; accent-color: var(--t1); cursor: pointer; }
+.ctrl-box {
+  display: flex; align-items: center; gap: 5px;
+}
+.ctrl-box input {
+  width: 88px; padding: 5px 8px;
+  border: 0.5px solid var(--bd2); border-radius: var(--rs);
+  background: var(--bg); color: var(--t1);
   font-size: 13px; font-family: inherit; text-align: right;
 }
-.ctrl-typed input:focus { outline: 2px solid var(--border2); outline-offset: 1px; }
-.ctrl-typed .unit { font-size: 12px; color: var(--text2); white-space: nowrap; }
-.ctrl-sub { font-size: 11px; color: var(--text2); white-space: nowrap; min-width: 100px; }
+.ctrl-box input:focus { outline: 2px solid var(--bd2); outline-offset: 1px; }
+.ctrl-unit { font-size: 12px; color: var(--t2); white-space: nowrap; }
+.ctrl-sub  { font-size: 11px; color: var(--t2); white-space: nowrap; min-width: 95px; }
 
 /* ── Chips ── */
 .chips { display: flex; gap: 7px; flex-wrap: wrap; margin-bottom: 1.1rem; }
 .chip {
-  padding: 5px 12px; border-radius: var(--rsm);
-  border: 0.5px solid var(--border2); font-size: 12px;
-  cursor: pointer; background: transparent; color: var(--text2); transition: all .12s;
+  padding: 5px 12px; border-radius: var(--rs);
+  border: 0.5px solid var(--bd2); font-size: 12px;
+  cursor: pointer; background: transparent; color: var(--t2);
 }
-.chip:hover { background: var(--bg2); color: var(--text); }
-.chip.active { background: var(--bg2); color: var(--text); font-weight: 500; }
+.chip:hover  { background: var(--bg2); color: var(--t1); }
+.chip.on     { background: var(--bg2); color: var(--t1); font-weight: 600; }
 
 /* ── Prazo tabs ── */
-.prazo-tabs { display: flex; gap: 8px; margin-bottom: 1.25rem; }
+.prazo-tabs { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 1.25rem; }
 .ptab {
-  padding: 8px 22px; border-radius: var(--rsm);
-  border: 0.5px solid var(--border2); font-size: 13px;
-  cursor: pointer; background: transparent; color: var(--text2); transition: all .12s;
+  padding: 7px 18px; border-radius: var(--rs);
+  border: 0.5px solid var(--bd2); font-size: 13px;
+  cursor: pointer; background: transparent; color: var(--t2);
 }
 .ptab:hover { background: var(--bg2); }
-.ptab.active { background: var(--bg2); color: var(--text); font-weight: 500; }
+.ptab.on    { background: var(--bg2); color: var(--t1); font-weight: 600; }
 
 /* ── Cards ── */
-.grid-wrap { overflow-x: auto; padding-bottom: 6px; }
+.grid-wrap { overflow-x: auto; padding-bottom: 6px; margin-bottom: 0; }
 .grid { display: flex; gap: 12px; min-width: min-content; }
 .card {
-  background: var(--bg); border: 0.5px solid var(--border);
-  border-radius: var(--radius); padding: 1rem 1.1rem;
-  min-width: 220px; max-width: 270px; flex: 1;
-  box-shadow: var(--shadow);
+  background: var(--bg); border: 0.5px solid var(--bd);
+  border-radius: var(--r); padding: 1rem 1.1rem;
+  min-width: 225px; max-width: 275px; flex: 1;
+  box-shadow: var(--sh);
 }
 .card.best { border: 2px solid var(--green); }
-.car-header { display: flex; align-items: center; gap: 8px; margin-bottom: 6px; }
-.car-dot { width: 10px; height: 10px; border-radius: 50%; flex-shrink: 0; }
-.car-name  { font-size: 14px; font-weight: 500; }
-.car-brand { font-size: 11px; color: var(--text2); margin-top: 1px; }
-.badge { display: inline-block; font-size: 11px; padding: 3px 9px; border-radius: var(--rsm); margin-top: 5px; }
-.badge-green { background: var(--green-bg); color: var(--green); }
-.badge-red   { background: var(--red-bg);   color: var(--red); }
-.divider { border: none; border-top: 0.5px solid var(--border); margin: 9px 0; }
-.stat-row { display: flex; justify-content: space-between; align-items: baseline; margin: 5px 0; }
-.sl { font-size: 12px; color: var(--text2); }
-.sv       { font-size: 13px; font-weight: 500; }
-.sv-green { font-size: 13px; font-weight: 500; color: var(--green); }
-.sv-red   { font-size: 13px; font-weight: 500; color: var(--red); }
-.parcela-label { font-size: 11px; color: var(--text2); margin-top: 8px; }
-.parcela-val   { font-size: 26px; font-weight: 500; line-height: 1.2; margin: 2px 0 4px; }
-.bar-bg   { background: var(--bg3); border-radius: 3px; height: 5px; margin-top: 4px; }
-.bar-fill { height: 5px; border-radius: 3px; transition: width .3s; }
 
-/* ── Parcela editável ── */
-.parcela-wrap { position: relative; }
-.parcela-input {
-  width: 100%; padding: 6px 8px;
-  border: 1.5px solid var(--border2); border-radius: var(--rsm);
-  background: var(--bg); color: var(--text);
+/* card header */
+.car-hdr  { display: flex; align-items: center; gap: 8px; margin-bottom: 6px; }
+.car-dot  { width: 10px; height: 10px; border-radius: 50%; flex-shrink: 0; }
+.car-name { font-size: 14px; font-weight: 500; }
+.car-sub  { font-size: 11px; color: var(--t2); margin-top: 1px; }
+
+/* badges */
+.badge     { display: inline-block; font-size: 11px; padding: 3px 9px; border-radius: var(--rs); margin-top: 5px; }
+.badge-g   { background: var(--gbg); color: var(--green); }
+.badge-r   { background: var(--rbg); color: var(--red); }
+
+/* divider */
+.div { border: none; border-top: 0.5px solid var(--bd); margin: 9px 0; }
+
+/* stat rows */
+.sr   { display: flex; justify-content: space-between; align-items: baseline; margin: 5px 0; }
+.sl   { font-size: 12px; color: var(--t2); }
+.sv   { font-size: 13px; font-weight: 500; }
+.sv-g { font-size: 13px; font-weight: 500; color: var(--green); }
+.sv-r { font-size: 13px; font-weight: 500; color: var(--red); }
+
+/* bar */
+.bar-bg { background: var(--bg3); border-radius: 3px; height: 5px; margin-top: 4px; }
+.bar-fg { height: 5px; border-radius: 3px; }
+
+/* parcela editável */
+.prc-lbl { font-size: 11px; color: var(--t2); margin: 10px 0 5px; }
+.prc-row {
+  display: flex; align-items: center; gap: 7px;
+  background: var(--bg2); border: 1.5px solid var(--bd2);
+  border-radius: var(--rs); padding: 5px 10px;
+}
+.prc-row:focus-within { border-color: var(--pur); }
+.prc-row.edited       { border-color: var(--pur); background: var(--pbg); }
+.prc-pfx { font-size: 13px; color: var(--t2); flex-shrink: 0; }
+.prc-inp {
+  flex: 1; border: none; background: transparent; color: var(--t1);
   font-size: 22px; font-weight: 500; font-family: inherit;
-  margin: 4px 0 2px; text-align: left;
-  transition: border-color .15s;
+  min-width: 0; padding: 0;
 }
-.parcela-input:focus { outline: none; border-color: #378ADD; }
-.parcela-input.changed { border-color: #7F77DD; }
-.parcela-hint { font-size: 11px; color: var(--text2); margin-bottom: 4px; }
-.implied-wrap {
-  display: none; background: var(--bg2);
-  border-radius: var(--rsm); padding: 8px 10px; margin: 6px 0 4px;
-}
-.implied-wrap.show { display: block; }
-.implied-rate-val { font-size: 14px; font-weight: 500; color: #7F77DD; }
-.implied-rate-lbl { font-size: 11px; color: var(--text2); margin-top: 2px; }
-.implied-rate-err { font-size: 12px; color: var(--red); }
-.apply-rate-btn {
-  display: none; width: 100%; padding: 7px;
-  border: 0.5px solid #7F77DD; border-radius: var(--rsm);
-  background: transparent; color: #7F77DD; font-size: 12px;
-  cursor: pointer; margin-top: 4px; transition: all .12s; font-family: inherit;
-}
-.apply-rate-btn:hover { background: #7F77DD22; }
-.apply-rate-btn.show { display: block; }
-.reset-parcela-btn {
-  display: none; background: transparent; border: none;
-  color: var(--text2); font-size: 11px; cursor: pointer;
-  padding: 2px 0; text-decoration: underline; font-family: inherit;
-}
-.reset-parcela-btn.show { display: block; }
-.parcela-prefix { font-size: 11px; color: var(--text2); position: absolute; top: 50%; left: 8px; transform: translateY(-50%); pointer-events: none; }
+.prc-inp:focus { outline: none; }
 
-/* ── Summary ── */
-.summary {
-  background: var(--bg2); border-radius: var(--radius);
-  padding: 14px 18px; margin-top: 1rem; overflow-x: auto;
+/* implied rate box */
+.impl-box { display: none; background: var(--bg2); border-radius: var(--rs); padding: 8px 10px; margin: 7px 0 4px; }
+.impl-box.show  { display: block; }
+.impl-rate-v    { font-size: 14px; font-weight: 500; color: var(--pur); }
+.impl-rate-l    { font-size: 11px; color: var(--t2); margin-top: 3px; }
+.impl-rate-err  { font-size: 12px; color: var(--red); }
+
+/* action buttons under parcela */
+.apply-btn, .reset-btn {
+  display: none; width: 100%; padding: 7px;
+  border-radius: var(--rs); font-size: 12px;
+  cursor: pointer; font-family: inherit; margin-top: 4px;
 }
-.summary h3 { font-size: 13px; font-weight: 500; color: var(--text2); margin-bottom: 10px; }
-table { width: 100%; border-collapse: collapse; font-size: 13px; white-space: nowrap; }
-th { text-align: left; font-weight: 500; color: var(--text2); font-size: 12px; padding: 6px 10px; border-bottom: 0.5px solid var(--border); }
-td { padding: 7px 10px; border-bottom: 0.5px solid var(--border); }
-tr:last-child td { border-bottom: none; }
-.td-green { color: var(--green); font-weight: 500; }
-.td-red   { color: var(--red); }
+.apply-btn { border: 0.5px solid var(--pur); background: transparent; color: var(--pur); }
+.apply-btn:hover { background: var(--pbg); }
+.apply-btn.show { display: block; }
+.reset-btn { border: none; background: transparent; color: var(--t2); text-decoration: underline; padding: 3px 0; margin-top: 2px; }
+.reset-btn.show { display: block; }
 
 /* ── Warn ── */
-.warn-box {
-  background: var(--red-bg); color: var(--red);
-  border-radius: var(--rsm); padding: 8px 12px;
-  font-size: 12px; margin-bottom: 10px; display: none;
-}
+.warn { background: var(--rbg); color: var(--red); border-radius: var(--rs); padding: 8px 12px; font-size: 12px; margin-bottom: 10px; display: none; }
+
+/* ── Summary table ── */
+.summary { background: var(--bg2); border-radius: var(--r); padding: 14px 18px; margin-top: 1rem; overflow-x: auto; }
+.summary h3 { font-size: 13px; font-weight: 500; color: var(--t2); margin-bottom: 10px; }
+table  { width: 100%; border-collapse: collapse; font-size: 13px; white-space: nowrap; }
+th { text-align: left; font-weight: 500; color: var(--t2); font-size: 12px; padding: 6px 10px; border-bottom: 0.5px solid var(--bd); }
+td { padding: 7px 10px; border-bottom: 0.5px solid var(--bd); }
+tr:last-child td { border-bottom: none; }
+.tg { color: var(--green); font-weight: 500; }
+.tr { color: var(--red); }
 
 /* ── Note ── */
-.note {
-  font-size: 11px; color: var(--text2); margin-top: 1.25rem;
-  border-top: 0.5px solid var(--border); padding-top: 10px; line-height: 1.7;
-}
+.note { font-size: 11px; color: var(--t2); margin-top: 1.25rem; border-top: 0.5px solid var(--bd); padding-top: 10px; line-height: 1.7; }
 
 /* ── Edit section ── */
-.edit-section {
-  margin-top: 2rem; border-top: 0.5px solid var(--border); padding-top: 1.5rem;
-}
-.edit-section h2 { font-size: 16px; font-weight: 500; margin-bottom: 14px; }
-.car-editors { display: flex; flex-wrap: wrap; gap: 12px; align-items: flex-start; }
+.edit-sec { margin-top: 2rem; border-top: 0.5px solid var(--bd); padding-top: 1.5rem; }
+.edit-sec h2 { font-size: 16px; font-weight: 500; margin-bottom: 14px; }
+.editors { display: flex; flex-wrap: wrap; gap: 12px; align-items: flex-start; }
 
-.car-editor {
-  background: var(--bg2); border-radius: var(--radius);
+.editor {
+  background: var(--bg2); border-radius: var(--r);
   padding: 12px 14px; width: 215px;
 }
-.editor-header { display: flex; align-items: center; gap: 8px; margin-bottom: 10px; }
-.color-swatch {
+.ed-hdr { display: flex; align-items: center; gap: 8px; margin-bottom: 10px; }
+.color-btn {
   width: 18px; height: 18px; border-radius: 50%;
-  border: 2px solid var(--border2); cursor: pointer;
-  flex-shrink: 0; position: relative; overflow: hidden;
+  border: 2px solid var(--bd2); cursor: pointer;
+  flex-shrink: 0; position: relative; overflow: hidden; padding: 0;
 }
-.color-swatch input[type=color] {
+.color-btn input[type=color] {
   opacity: 0; position: absolute; inset: 0;
   width: 100%; height: 100%; cursor: pointer; border: none; padding: 0;
 }
-.editor-title { font-size: 13px; font-weight: 500; flex: 1; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.remove-btn {
+.ed-name { font-size: 13px; font-weight: 500; flex: 1; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.del-btn {
   background: transparent; border: none; cursor: pointer;
-  font-size: 18px; color: var(--text2); padding: 0 2px; line-height: 1;
-  transition: color .12s; flex-shrink: 0;
+  font-size: 18px; color: var(--t2); padding: 0 2px; line-height: 1; flex-shrink: 0;
 }
-.remove-btn:hover { color: var(--red); }
-
-.car-editor label { font-size: 12px; color: var(--text2); display: block; margin: 9px 0 4px; }
-.car-editor label:first-of-type { margin-top: 0; }
-.car-editor input[type=text],
-.car-editor input[type=number] {
+.del-btn:hover { color: var(--red); }
+.editor label { font-size: 12px; color: var(--t2); display: block; margin: 9px 0 4px; }
+.editor label:first-of-type { margin-top: 0; }
+.editor input[type=text],
+.editor input[type=number] {
   width: 100%; padding: 7px 9px;
-  border: 0.5px solid var(--border2); border-radius: var(--rsm);
-  background: var(--bg); color: var(--text);
+  border: 0.5px solid var(--bd2); border-radius: var(--rs);
+  background: var(--bg); color: var(--t1);
   font-size: 13px; font-family: inherit;
 }
-.car-editor input:focus { outline: 2px solid var(--border2); outline-offset: 1px; }
+.editor input:focus { outline: 2px solid var(--bd2); outline-offset: 1px; }
 
-.add-car-btn {
-  width: 215px; min-height: 50px;
-  border: 1.5px dashed var(--border2); border-radius: var(--radius);
-  background: transparent; color: var(--text2); font-size: 13px;
+.add-btn {
+  width: 215px; min-height: 52px;
+  border: 1.5px dashed var(--bd2); border-radius: var(--r);
+  background: transparent; color: var(--t2); font-size: 13px;
   cursor: pointer; display: flex; align-items: center; justify-content: center;
-  gap: 7px; transition: all .12s; align-self: flex-start;
+  gap: 7px; align-self: flex-start;
 }
-.add-car-btn:hover { background: var(--bg2); color: var(--text); }
+.add-btn:hover { background: var(--bg2); color: var(--t1); }
 </style>
 </head>
 <body>
 <div class="page">
 
-  <h1>Simulador de Financiamento</h1>
-  <p class="subtitle">Compare parcelas e custos de vários veículos · Tabela Price · Totalmente editável</p>
+<h1>Simulador de Financiamento</h1>
+<p class="sub">Compare parcelas e custos de vários veículos &mdash; Tabela Price &mdash; 100% offline</p>
 
-  <div class="controls">
-    <div class="ctrl-row">
-      <span class="ctrl-label">Entrada (R$)</span>
-      <input class="ctrl-slider" type="range" min="0" max="80" value="22" step="1" id="entradaSlider">
-      <div class="ctrl-typed">
-        <input type="number" id="entradaTyped" min="0" step="500" value="26000">
-        <span class="unit">R$</span>
-      </div>
-      <span class="ctrl-sub" id="entradaPctLbl">—</span>
+<!-- Controls -->
+<div class="ctrl-panel">
+  <div class="ctrl-row">
+    <span class="ctrl-lbl">Entrada (R$)</span>
+    <input id="eSlider" class="ctrl-range" type="range" min="0" max="80" step="1" value="22">
+    <div class="ctrl-box">
+      <input id="eTyped" type="number" min="0" step="500" value="26000">
+      <span class="ctrl-unit">R$</span>
     </div>
-    <div class="ctrl-row">
-      <span class="ctrl-label">Taxa mensal (%)</span>
-      <input class="ctrl-slider" type="range" min="50" max="350" value="175" step="1" id="rateSlider">
-      <div class="ctrl-typed">
-        <input type="number" id="rateTyped" min="0.01" max="20" step="0.01" value="1.75">
-        <span class="unit">% a.m.</span>
-      </div>
-      <span class="ctrl-sub" id="rateAnual">—</span>
+    <span class="ctrl-sub" id="ePctLbl">&mdash;</span>
+  </div>
+  <div class="ctrl-row">
+    <span class="ctrl-lbl">Taxa mensal (%)</span>
+    <input id="rSlider" class="ctrl-range" type="range" min="50" max="350" step="1" value="175">
+    <div class="ctrl-box">
+      <input id="rTyped" type="number" min="0.01" max="20" step="0.01" value="1.75">
+      <span class="ctrl-unit">% a.m.</span>
     </div>
+    <span class="ctrl-sub" id="rAnualLbl">&mdash;</span>
   </div>
-
-  <div class="chips" id="chips">
-    <button class="chip" onclick="setRate(99,this)">0,99%</button>
-    <button class="chip" onclick="setRate(130,this)">1,30% — ótimo score</button>
-    <button class="chip active" onclick="setRate(175,this)">1,75% — média 2026</button>
-    <button class="chip" onclick="setRate(199,this)">1,99% — convencional</button>
-    <button class="chip" onclick="setRate(220,this)">2,20% — score baixo</button>
-    <button class="chip" onclick="setRate(250,this)">2,50%</button>
-  </div>
-
-  <div class="prazo-tabs">
-    <button class="ptab active" id="tab48" onclick="setPrazo(48)">48 parcelas (4 anos)</button>
-    <button class="ptab"        id="tab60" onclick="setPrazo(60)">60 parcelas (5 anos)</button>
-  </div>
-
-  <div class="warn-box" id="warnBox"></div>
-  <div class="grid-wrap"><div class="grid" id="cardsGrid"></div></div>
-
-  <div class="summary">
-    <h3>Comparativo resumido</h3>
-    <table id="summaryTable"></table>
-  </div>
-
-  <p class="note" id="noteText"></p>
-
-  <div class="edit-section">
-    <h2>Veículos na comparação</h2>
-    <div class="car-editors" id="carEditors"></div>
-  </div>
-
 </div>
+
+<div class="chips">
+  <button class="chip" onclick="setChip(99,this)">0,99%</button>
+  <button class="chip" onclick="setChip(130,this)">1,30% &mdash; ótimo score</button>
+  <button class="chip on"  onclick="setChip(175,this)">1,75% &mdash; média 2026</button>
+  <button class="chip" onclick="setChip(199,this)">1,99% &mdash; convencional</button>
+  <button class="chip" onclick="setChip(220,this)">2,20% &mdash; score baixo</button>
+  <button class="chip" onclick="setChip(250,this)">2,50%</button>
+</div>
+
+<div class="prazo-tabs" id="prazoTabs">
+  <button class="ptab" onclick="setPrazo(12)">12x</button>
+  <button class="ptab" onclick="setPrazo(24)">24x</button>
+  <button class="ptab" onclick="setPrazo(36)">36x</button>
+  <button class="ptab on"  onclick="setPrazo(48)">48x</button>
+  <button class="ptab" onclick="setPrazo(60)">60x</button>
+</div>
+
+<div class="warn" id="warnBox"></div>
+<div class="grid-wrap"><div class="grid" id="cardsGrid"></div></div>
+
+<div class="summary">
+  <h3>Comparativo resumido</h3>
+  <table id="sumTable"></table>
+</div>
+
+<p class="note" id="noteEl"></p>
+
+<!-- Car editors -->
+<div class="edit-sec">
+  <h2>Veículos na comparação</h2>
+  <div class="editors" id="editors"></div>
+</div>
+
+</div><!-- .page -->
+
 <script>
-/* ─── Palette ─── */
+"use strict";
+
+/* ════════════════════════════════
+   PALETTE & STATE
+════════════════════════════════ */
 const PALETTE = [
-  '#EF9F27','#378ADD','#1D9E75','#E24B4A','#7F77DD',
-  '#D4537E','#63a832','#0a8fa0','#c46b1a','#888780',
-  '#b44ac0','#e07b39'
+  "#EF9F27","#378ADD","#1D9E75","#E24B4A","#7F77DD",
+  "#D4537E","#63a832","#0a8fa0","#c46b1a","#888780",
+  "#b44ac0","#e07b39"
 ];
 
-/* ─── State ─── */
 let cars = [
-  { id:1, name:'Onix Plus LTZ', brand:'Chevrolet · 2025',  price:125790, color:'#EF9F27' },
-  { id:2, name:'City Sedan LX',  brand:'Honda · 2025/26',  price:118900, color:'#378ADD' },
-  { id:3, name:'Versa Sense',    brand:'Nissan · 2025/26', price:117990, color:'#1D9E75' },
+  { id:1, name:"Onix Plus LTZ", brand:"Chevrolet · 2025",  price:125790, color:"#EF9F27" },
+  { id:2, name:"City Sedan LX",  brand:"Honda · 2025/26",  price:118900, color:"#378ADD" },
+  { id:3, name:"Versa Sense",    brand:"Nissan · 2025/26", price:117990, color:"#1D9E75" },
 ];
-let nextId   = 4;
+let _nextId  = 4;
 let prazo    = 48;
-let rateNum  = 175;   /* centésimos: 175 = 1.75% */
+let rateNum  = 175;   /* centésimos: 175 = 1.75 % */
 let entradaR = 26000;
-let blockE   = false;
-let blockR   = false;
+let _blkE    = false;
+let _blkR    = false;
 
-/* ─── Utils ─── */
+/* ════════════════════════════════
+   MATH
+════════════════════════════════ */
 function pmt(pv, i, n) {
   if (i === 0) return pv / n;
-  return pv * (i * Math.pow(1+i,n)) / (Math.pow(1+i,n) - 1);
+  return pv * (i * Math.pow(1 + i, n)) / (Math.pow(1 + i, n) - 1);
 }
-/* solveRate: bisection — finds monthly rate given PV, PMT, N */
-function solveRate(pv, pmtVal, n) {
-  if (pmtVal <= 0 || pv <= 0 || n <= 0) return null;
-  const minPmt = pv / n; // rate=0 case
-  if (pmtVal < minPmt - 0.005) return null; // below interest-free → impossible
-  if (pmtVal <= minPmt + 0.005) return 0;
-  let lo = 0, hi = 5; // 0–500% monthly, covers any real scenario
-  for (let k = 0; k < 200; k++) {
-    const mid  = (lo + hi) / 2;
-    const calc = pmt(pv, mid, n);
-    if (calc < pmtVal) lo = mid; else hi = mid;
+
+/* bisection – find i given PV, PMT, N */
+function solveRate(pv, pmtv, n) {
+  if (pmtv <= 0 || pv <= 0 || n <= 0) return null;
+  var zeroRate = pv / n;
+  if (pmtv < zeroRate - 0.005) return null;
+  if (pmtv <= zeroRate + 0.005) return 0;
+  var lo = 0, hi = 5;
+  for (var k = 0; k < 200; k++) {
+    var mid = (lo + hi) / 2;
+    if (pmt(pv, mid, n) < pmtv) lo = mid; else hi = mid;
     if (hi - lo < 1e-11) break;
   }
   return (lo + hi) / 2;
 }
 
+/* ════════════════════════════════
+   FORMATTING
+════════════════════════════════ */
 function brl(v) {
-  return 'R$\u00a0' + v.toLocaleString('pt-BR', {minimumFractionDigits:2, maximumFractionDigits:2});
+  return "R\u00a0" + v.toLocaleString("pt-BR", { minimumFractionDigits:2, maximumFractionDigits:2 });
 }
+function pct1(v) { return v.toFixed(1).replace(".", ",") + "%"; }
+function pct2(v) { return v.toFixed(2).replace(".", ",") + "%"; }
+function esc(s)  { return String(s).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;"); }
 function clamp(v, lo, hi) { return Math.max(lo, Math.min(hi, v)); }
-function minPrice() { return cars.length ? Math.min(...cars.map(c=>c.price)) : 100000; }
+function minPrice() { return cars.length ? Math.min.apply(null, cars.map(function(c){ return c.price; })) : 100000; }
 function nextColor() {
-  const used = cars.map(c=>c.color);
-  return PALETTE.find(c=>!used.includes(c)) || PALETTE[nextId % PALETTE.length];
+  var used = cars.map(function(c){ return c.color; });
+  return PALETTE.find(function(c){ return !used.includes(c); }) || PALETTE[_nextId % PALETTE.length];
 }
 
-/* ─── Entrada sync ─── */
-const eSlider = document.getElementById('entradaSlider');
-const eTyped  = document.getElementById('entradaTyped');
+function parseBRL(s) {
+  var clean = String(s).trim().replace(/[^\d,.]/g, "");
+  if (clean.indexOf(",") > -1 && clean.indexOf(".") > -1)
+    return parseFloat(clean.replace(/\./g,"").replace(",","."));
+  if (clean.indexOf(",") > -1)
+    return parseFloat(clean.replace(",","."));
+  return parseFloat(clean);
+}
+
+/* ════════════════════════════════
+   ENTRADA SYNC
+════════════════════════════════ */
+var eSlider = document.getElementById("eSlider");
+var eTyped  = document.getElementById("eTyped");
 
 function ePctToR(pct) { return Math.round(minPrice() * pct / 100 / 100) * 100; }
 function eRToPct(r)   { return clamp(Math.round(r / minPrice() * 100), 0, 80); }
 
-function applyEntrada(r, source) {
-  if (blockE) return;
-  blockE = true;
-  entradaR = clamp(Math.round(r / 100)*100, 0, 99999999);
-  if (source !== 'slider') eSlider.value = eRToPct(entradaR);
-  if (source !== 'typed')  eTyped.value  = entradaR;
-  blockE = false;
-  updateEntradaLabel(); render();
-}
-
-eSlider.addEventListener('input', () => applyEntrada(ePctToR(+eSlider.value), 'slider'));
-eTyped.addEventListener('input',  () => { const v=parseFloat(eTyped.value); if (!isNaN(v) && v>=0) applyEntrada(v,'typed'); });
-eTyped.addEventListener('change', () => { const v=parseFloat(eTyped.value); if (!isNaN(v) && v>=0) applyEntrada(v,'typed'); });
-
-function updateEntradaLabel() {
-  const pct = (entradaR / minPrice() * 100).toFixed(1).replace('.', ',');
-  document.getElementById('entradaPctLbl').textContent = pct + '% do menor preço';
-}
-
-/* ─── Rate sync ─── */
-const rSlider = document.getElementById('rateSlider');
-const rTyped  = document.getElementById('rateTyped');
-
-function applyRate(centesimos, source) {
-  if (blockR) return;
-  blockR = true;
-  rateNum = clamp(Math.round(centesimos), 1, 9999);
-  if (source !== 'slider') rSlider.value = clamp(rateNum, 50, 350);
-  if (source !== 'typed')  rTyped.value  = (rateNum/100).toFixed(2);
-  blockR = false;
-  updateRateLabel(); render();
-}
-
-rSlider.addEventListener('input', () => {
-  document.querySelectorAll('.chip').forEach(b=>b.classList.remove('active'));
-  applyRate(+rSlider.value, 'slider');
-});
-rTyped.addEventListener('input', () => {
-  const v=parseFloat(rTyped.value);
-  if (!isNaN(v) && v>0) {
-    document.querySelectorAll('.chip').forEach(b=>b.classList.remove('active'));
-    applyRate(v*100, 'typed');
-  }
-});
-rTyped.addEventListener('change', () => {
-  const v=parseFloat(rTyped.value);
-  if (!isNaN(v) && v>0) applyRate(v*100, 'typed');
-});
-
-function setRate(r, el) {
-  document.querySelectorAll('.chip').forEach(b=>b.classList.remove('active'));
-  if (el) el.classList.add('active');
-  applyRate(r, 'none');
-}
-function updateRateLabel() {
-  const ra = (Math.pow(1 + rateNum/10000, 12) - 1) * 100;
-  document.getElementById('rateAnual').textContent = ra.toFixed(1).replace('.', ',') + '% a.a.';
-}
-
-/* ─── Prazo ─── */
-function setPrazo(p) {
-  prazo = p;
-  document.getElementById('tab48').className = p===48 ? 'ptab active' : 'ptab';
-  document.getElementById('tab60').className = p===60 ? 'ptab active' : 'ptab';
+function applyEntrada(r, src) {
+  if (_blkE) return;
+  _blkE = true;
+  entradaR = clamp(Math.round(r / 100) * 100, 0, 99999999);
+  if (src !== "slider") eSlider.value = eRToPct(entradaR);
+  if (src !== "typed")  eTyped.value  = entradaR;
+  _blkE = false;
+  updateEntradaLbl();
   render();
 }
 
-/* ─── Render ─── */
+function updateEntradaLbl() {
+  var p = (entradaR / minPrice() * 100).toFixed(1).replace(".", ",");
+  document.getElementById("ePctLbl").textContent = p + "% do menor preço";
+}
+
+eSlider.addEventListener("input", function() {
+  applyEntrada(ePctToR(+eSlider.value), "slider");
+});
+eTyped.addEventListener("input", function() {
+  var v = parseFloat(eTyped.value);
+  if (!isNaN(v) && v >= 0) applyEntrada(v, "typed");
+});
+eTyped.addEventListener("change", function() {
+  var v = parseFloat(eTyped.value);
+  if (!isNaN(v) && v >= 0) applyEntrada(v, "typed");
+});
+
+/* ════════════════════════════════
+   RATE SYNC
+════════════════════════════════ */
+var rSlider = document.getElementById("rSlider");
+var rTyped  = document.getElementById("rTyped");
+
+function applyRate(centesimos, src) {
+  if (_blkR) return;
+  _blkR = true;
+  rateNum = clamp(Math.round(centesimos), 1, 9999);
+  if (src !== "slider") rSlider.value = clamp(rateNum, 50, 350);
+  if (src !== "typed")  rTyped.value  = (rateNum / 100).toFixed(2);
+  _blkR = false;
+  updateRateLbl();
+  render();
+}
+
+function updateRateLbl() {
+  var ra = (Math.pow(1 + rateNum / 10000, 12) - 1) * 100;
+  document.getElementById("rAnualLbl").textContent = ra.toFixed(1).replace(".", ",") + "% a.a.";
+}
+
+function setChip(r, el) {
+  document.querySelectorAll(".chip").forEach(function(b){ b.classList.remove("on"); });
+  if (el) el.classList.add("on");
+  applyRate(r, "none");
+}
+
+rSlider.addEventListener("input", function() {
+  document.querySelectorAll(".chip").forEach(function(b){ b.classList.remove("on"); });
+  applyRate(+rSlider.value, "slider");
+});
+rTyped.addEventListener("input", function() {
+  var v = parseFloat(rTyped.value);
+  if (!isNaN(v) && v > 0) {
+    document.querySelectorAll(".chip").forEach(function(b){ b.classList.remove("on"); });
+    applyRate(v * 100, "typed");
+  }
+});
+rTyped.addEventListener("change", function() {
+  var v = parseFloat(rTyped.value);
+  if (!isNaN(v) && v > 0) applyRate(v * 100, "typed");
+});
+
+/* ════════════════════════════════
+   PRAZO
+════════════════════════════════ */
+function setPrazo(p) {
+  prazo = p;
+  document.querySelectorAll(".ptab").forEach(function(b){
+    b.classList.toggle("on", parseInt(b.textContent) === p);
+  });
+  render();
+}
+
+/* ════════════════════════════════
+   RENDER
+════════════════════════════════ */
 function render() {
-  const rate = rateNum / 10000;
-  const results = cars.map(c => {
-    const fin  = c.price - entradaR;
-    const inv  = fin <= 0;
-    const p    = inv ? 0 : pmt(fin, rate, prazo);
-    const tot  = p * prazo;
-    const jur  = tot - fin;
-    const cust = tot + entradaR;
-    const pj   = fin > 0 ? (jur/fin)*100 : 0;
-    const ep   = (entradaR / c.price)*100;
-    return { ...c, fin, inv, p, tot, jur, cust, pj, ep };
+  var rate = rateNum / 10000;
+
+  var results = cars.map(function(c) {
+    var fin  = c.price - entradaR;
+    var inv  = fin <= 0;
+    var p    = inv ? 0 : pmt(fin, rate, prazo);
+    var tot  = p * prazo;
+    var jur  = tot - fin;
+    var cust = tot + entradaR;
+    var pj   = fin > 0 ? (jur / fin) * 100 : 0;
+    var ep   = (entradaR / c.price) * 100;
+    return { id:c.id, name:c.name, brand:c.brand, price:c.price, color:c.color,
+             fin:fin, inv:inv, p:p, tot:tot, jur:jur, cust:cust, pj:pj, ep:ep };
   });
 
-  const valid = results.filter(r=>!r.inv);
-  const minC  = valid.length ? Math.min(...valid.map(r=>r.cust)) : 0;
-  const minP  = valid.length ? Math.min(...valid.map(r=>r.p))    : 0;
+  var valid = results.filter(function(r){ return !r.inv; });
+  var minC  = valid.length ? Math.min.apply(null, valid.map(function(r){ return r.cust; })) : 0;
+  var minP  = valid.length ? Math.min.apply(null, valid.map(function(r){ return r.p; }))    : 0;
 
-  // warn
-  const wb  = document.getElementById('warnBox');
-  const inv = results.filter(r=>r.inv).map(r=>r.name);
-  wb.style.display = inv.length ? 'block' : 'none';
-  wb.textContent   = 'Entrada maior que o preço: ' + inv.join(', ');
+  /* warn */
+  var wb  = document.getElementById("warnBox");
+  var inv = results.filter(function(r){ return r.inv; }).map(function(r){ return r.name; });
+  wb.style.display = inv.length ? "block" : "none";
+  wb.textContent   = "Entrada maior que o preço: " + inv.join(", ");
 
-  // cards
-  document.getElementById('cardsGrid').innerHTML = results.map(r => {
-    if (r.inv) return `
-      <div class="card">
-        <div class="car-header">
-          <span class="car-dot" style="background:${r.color}"></span>
-          <div><div class="car-name">${esc(r.name)}</div><div class="car-brand">${esc(r.brand)}</div></div>
-        </div>
-        <span class="badge badge-red">Entrada maior que o preço</span>
-      </div>`;
-    const best = Math.abs(r.cust - minC) < 0.01;
-    return `
-    <div class="card ${best?'best':''}">
-      <div class="car-header">
-        <span class="car-dot" style="background:${r.color}"></span>
-        <div><div class="car-name">${esc(r.name)}</div><div class="car-brand">${esc(r.brand)}</div></div>
-      </div>
-      <hr class="divider">
-      <div class="stat-row"><span class="sl">Preço</span><span class="sv">${brl(r.price)}</span></div>
-      <div class="stat-row"><span class="sl">Entrada (${r.ep.toFixed(1).replace('.',',')}%)</span><span class="sv-green">${brl(entradaR)}</span></div>
-      <div class="stat-row"><span class="sl">Financiado</span><span class="sv">${brl(r.fin)}</span></div>
-      <hr class="divider">
-      <div class="parcela-label">${prazo}x de (edite para calcular a taxa)</div>
-      <div class="parcela-wrap">
-        <input type="number" class="parcela-input" data-id="${r.id}" data-fin="${r.fin.toFixed(2)}" value="${r.p.toFixed(2)}" step="10" min="1">
-      </div>
-      <div class="implied-wrap" id="impl-${r.id}"></div>
-      <button class="apply-rate-btn" id="apply-${r.id}" data-rate="">Aplicar esta taxa globalmente ↑</button>
-      <button class="reset-parcela-btn" id="reset-${r.id}" data-orig="${r.p.toFixed(2)}">Restaurar parcela original</button>
-      ${best ? '<span class="badge badge-green" style="display:block;margin-top:6px">Menor custo total</span>' : ''}
-      <hr class="divider">
-      <div class="stat-row"><span class="sl">Total pago (c/ entrada)</span><span class="sv">${brl(r.cust)}</span></div>
-      <div class="stat-row"><span class="sl">Juros totais</span><span class="sv-red">${brl(r.jur)}</span></div>
-      <div class="stat-row"><span class="sl">% juros s/ financiado</span><span class="sv">${r.pj.toFixed(1).replace('.', ',')}%</span></div>
-      <div class="bar-bg"><div class="bar-fill" style="width:${Math.min(r.pj*1.5,100)}%;background:${r.color}"></div></div>
-      <div class="stat-row" style="margin-top:8px"><span class="sl">A mais vs. preço</span><span class="sv-red">${brl(r.cust - r.price)}</span></div>
-    </div>`;
-  }).join('');
+  /* cards */
+  document.getElementById("cardsGrid").innerHTML = results.map(function(r) {
+    if (r.inv) {
+      return "<div class='card'>" +
+        "<div class='car-hdr'><span class='car-dot' style='background:" + r.color + "'></span>" +
+        "<div><div class='car-name'>" + esc(r.name) + "</div>" +
+        "<div class='car-sub'>" + esc(r.brand) + "</div></div></div>" +
+        "<span class='badge badge-r'>Entrada maior que o preço</span></div>";
+    }
+    var best   = Math.abs(r.cust - minC) < 0.01;
+    var barW   = Math.min(r.pj * 1.5, 100);
+    var prcFmt = r.p.toLocaleString("pt-BR", {minimumFractionDigits:2, maximumFractionDigits:2});
 
-  // table
-  const th = `<thead><tr>
-    <th>Veículo</th><th>Preço</th><th>Financiado</th>
-    <th>Parcela (${prazo}x)</th><th>Total pago</th><th>Juros totais</th><th>% juros</th>
-  </tr></thead>`;
-  const tb = '<tbody>' + results.map(r => {
-    if (r.inv) return `<tr>
-      <td><span style="display:inline-block;width:9px;height:9px;border-radius:50%;background:${r.color};margin-right:7px;vertical-align:middle"></span>${esc(r.name)}</td>
-      <td colspan="6" style="color:var(--red)">Entrada inválida</td></tr>`;
-    const best = Math.abs(r.cust - minC) < 0.01;
-    const bP   = Math.abs(r.p   - minP)  < 0.01;
-    return `<tr>
-      <td><span style="display:inline-block;width:9px;height:9px;border-radius:50%;background:${r.color};margin-right:7px;vertical-align:middle"></span>${esc(r.name)}</td>
-      <td>${brl(r.price)}</td>
-      <td>${brl(r.fin)}</td>
-      <td class="${bP   ? 'td-green':''}">${brl(r.p)}</td>
-      <td class="${best ? 'td-green':''}">${brl(r.cust)}</td>
-      <td class="td-red">${brl(r.jur)}</td>
-      <td>${r.pj.toFixed(1).replace('.', ',')}%</td>
-    </tr>`;
-  }).join('') + '</tbody>';
-  document.getElementById('summaryTable').innerHTML = th + tb;
+    return "<div class='card" + (best ? " best" : "") + "'>" +
+      "<div class='car-hdr'><span class='car-dot' style='background:" + r.color + "'></span>" +
+      "<div><div class='car-name'>" + esc(r.name) + "</div><div class='car-sub'>" + esc(r.brand) + "</div></div></div>" +
+      "<hr class='div'>" +
+      "<div class='sr'><span class='sl'>Preço</span><span class='sv'>" + brl(r.price) + "</span></div>" +
+      "<div class='sr'><span class='sl'>Entrada (" + pct1(r.ep) + ")</span><span class='sv-g'>" + brl(entradaR) + "</span></div>" +
+      "<div class='sr'><span class='sl'>Financiado</span><span class='sv'>" + brl(r.fin) + "</span></div>" +
+      "<hr class='div'>" +
+      "<div class='prc-lbl'>Parcela (" + prazo + "x) — edite para recalcular</div>" +
+      "<div class='prc-row' id='prow-" + r.id + "'>" +
+        "<span class='prc-pfx'>R$</span>" +
+        "<input class='prc-inp' id='pinp-" + r.id + "' type='text' inputmode='decimal'" +
+          " data-fin='" + r.fin.toFixed(2) + "'" +
+          " data-orig='" + r.p.toFixed(2) + "'" +
+          " value='" + prcFmt + "'>" +
+      "</div>" +
+      "<div class='impl-box' id='impl-" + r.id + "'></div>" +
+      "<button class='apply-btn' id='abtn-" + r.id + "' data-rate=''>Aplicar taxa a todos ↑</button>" +
+      "<button class='reset-btn' id='rbtn-" + r.id + "'>Restaurar parcela original</button>" +
+      (best ? "<span class='badge badge-g' style='display:block;margin-top:6px'>Menor custo total</span>" : "") +
+      "<hr class='div'>" +
+      "<div class='sr'><span class='sl'>Total pago (c/ entrada)</span><span class='sv' id='sc-" + r.id + "'>" + brl(r.cust) + "</span></div>" +
+      "<div class='sr'><span class='sl'>Juros totais</span><span class='sv-r' id='sj-" + r.id + "'>" + brl(r.jur) + "</span></div>" +
+      "<div class='sr'><span class='sl'>% juros s/ financiado</span><span class='sv' id='sp-" + r.id + "'>" + pct1(r.pj) + "</span></div>" +
+      "<div class='bar-bg'><div class='bar-fg' id='sb-" + r.id + "' style='width:" + barW + "%;background:" + r.color + "'></div></div>" +
+      "<div class='sr' style='margin-top:8px'><span class='sl'>A mais vs. preço</span><span class='sv-r' id='sm-" + r.id + "'>" + brl(r.cust - r.price) + "</span></div>" +
+      "</div>";
+  }).join("");
 
-  // note
-  const ra = (Math.pow(1 + rateNum/10000, 12) - 1) * 100;
-  document.getElementById('noteText').textContent =
-    `⚠ Simulação de referência — Tabela Price (parcelas fixas). ` +
-    `Taxa ${(rateNum/100).toFixed(2).replace('.', ',')}% a.m. = ${ra.toFixed(1).replace('.', ',')}% a.a. ` +
-    `Não inclui IOF (0,38% fixo s/ financiado), tarifa de cadastro nem seguro prestamista. ` +
-    `O CET real costuma ser 0,2–0,5 p.p./mês maior. Consulte o banco antes de fechar negócio.`;
+  /* summary table */
+  var thead = "<thead><tr>" +
+    "<th>Veículo</th><th>Preço</th><th>Financiado</th>" +
+    "<th>Parcela (" + prazo + "x)</th><th>Total pago</th><th>Juros totais</th><th>% juros</th>" +
+    "</tr></thead>";
+  var tbody = "<tbody>" + results.map(function(r) {
+    var dot = "<span style='display:inline-block;width:9px;height:9px;border-radius:50%;background:" + r.color + ";margin-right:7px;vertical-align:middle'></span>";
+    if (r.inv) return "<tr><td>" + dot + esc(r.name) + "</td><td colspan='6' class='tr'>Entrada inválida</td></tr>";
+    var best = Math.abs(r.cust - minC) < 0.01;
+    var bP   = Math.abs(r.p - minP) < 0.01;
+    return "<tr><td>" + dot + esc(r.name) + "</td>" +
+      "<td>" + brl(r.price) + "</td>" +
+      "<td>" + brl(r.fin) + "</td>" +
+      "<td class='" + (bP   ? "tg" : "") + "'>" + brl(r.p) + "</td>" +
+      "<td class='" + (best ? "tg" : "") + "'>" + brl(r.cust) + "</td>" +
+      "<td class='tr'>" + brl(r.jur) + "</td>" +
+      "<td>" + pct1(r.pj) + "</td></tr>";
+  }).join("") + "</tbody>";
+  document.getElementById("sumTable").innerHTML = thead + tbody;
+
+  /* note */
+  var ra = (Math.pow(1 + rateNum / 10000, 12) - 1) * 100;
+  document.getElementById("noteEl").textContent =
+    "⚠ Simulação de referência — Tabela Price (parcelas fixas). " +
+    "Taxa " + pct2(rateNum / 100) + " a.m. = " + ra.toFixed(1).replace(".", ",") + "% a.a. " +
+    "Não inclui IOF (0,38% fixo s/ financiado), tarifa de cadastro nem seguro prestamista. " +
+    "O CET real costuma ser 0,2–0,5 p.p./mês maior. Consulte o banco antes de fechar negócio.";
 
   attachCardEvents();
 }
 
-/* ─── Parcela → taxa implícita ─── */
+/* ════════════════════════════════
+   CARD EVENTS (parcela editável)
+════════════════════════════════ */
 function attachCardEvents() {
-  document.querySelectorAll('.parcela-input').forEach(input => {
-    input.addEventListener('input', () => handleParcelaInput(input));
-    input.addEventListener('change', () => handleParcelaInput(input));
-  });
-  document.querySelectorAll('.apply-rate-btn').forEach(btn => {
-    btn.addEventListener('click', () => {
-      const r = parseFloat(btn.dataset.rate);
-      if (!isNaN(r) && r > 0) {
-        document.querySelectorAll('.chip').forEach(b => b.classList.remove('active'));
-        applyRate(r * 10000, 'none'); // r is decimal e.g. 0.0175
+  document.querySelectorAll(".prc-inp").forEach(function(inp) {
+    inp.addEventListener("focus", function() {
+      var raw = parseBRL(inp.value);
+      if (!isNaN(raw) && raw > 0)
+        inp.value = raw.toFixed(2).replace(".", ",");
+    });
+    inp.addEventListener("input",  function() { handleParcela(inp); });
+    inp.addEventListener("blur", function() {
+      var raw = parseBRL(inp.value);
+      if (!isNaN(raw) && raw > 0) {
+        inp.value = raw.toLocaleString("pt-BR", {minimumFractionDigits:2, maximumFractionDigits:2});
+        inp._raw  = raw;
       }
     });
   });
-  document.querySelectorAll('.reset-parcela-btn').forEach(btn => {
-    btn.addEventListener('click', () => {
-      const id  = btn.id.replace('reset-', '');
-      const inp = document.querySelector(`.parcela-input[data-id="${id}"]`);
-      if (inp) {
-        inp.value = btn.dataset.orig;
-        inp.classList.remove('changed');
-        document.getElementById('impl-' + id).classList.remove('show');
-        document.getElementById('impl-' + id).innerHTML = '';
-        document.getElementById('apply-' + id).classList.remove('show');
-        btn.classList.remove('show');
+
+  document.querySelectorAll(".apply-btn").forEach(function(btn) {
+    btn.addEventListener("click", function() {
+      var r = parseFloat(btn.dataset.rate);
+      if (!isNaN(r) && r > 0) {
+        document.querySelectorAll(".chip").forEach(function(b){ b.classList.remove("on"); });
+        applyRate(r * 10000, "none");
       }
+    });
+  });
+
+  document.querySelectorAll(".reset-btn").forEach(function(btn) {
+    var id  = btn.id.replace("rbtn-", "");
+    btn.addEventListener("click", function() {
+      var inp  = document.getElementById("pinp-" + id);
+      var row  = document.getElementById("prow-" + id);
+      var impl = document.getElementById("impl-" + id);
+      var abtn = document.getElementById("abtn-" + id);
+      if (!inp) return;
+      var orig = parseFloat(inp.dataset.orig);
+      inp.value = orig.toLocaleString("pt-BR", {minimumFractionDigits:2, maximumFractionDigits:2});
+      inp._raw  = orig;
+      row.classList.remove("edited");
+      impl.classList.remove("show"); impl.innerHTML = "";
+      abtn.classList.remove("show"); btn.classList.remove("show");
+      /* restore stats */
+      var fin  = parseFloat(inp.dataset.fin);
+      var tot  = orig * prazo;
+      var jur  = tot - fin;
+      var pj   = fin > 0 ? (jur / fin) * 100 : 0;
+      var car  = cars.find(function(c){ return String(c.id) === String(id); });
+      updateStats(id, orig, tot, jur, pj, car ? car.price : 0);
     });
   });
 }
 
-function handleParcelaInput(input) {
-  const id      = input.dataset.id;
-  const fin     = parseFloat(input.dataset.fin);
-  const pmtVal  = parseFloat(input.value);
-  const implDiv = document.getElementById('impl-' + id);
-  const applyBtn= document.getElementById('apply-' + id);
-  const resetBtn= document.getElementById('reset-' + id);
+function handleParcela(inp) {
+  var id   = inp.id.replace("pinp-", "");
+  var fin  = parseFloat(inp.dataset.fin);
+  var pmtv = parseBRL(inp.value);
+  var impl = document.getElementById("impl-" + id);
+  var abtn = document.getElementById("abtn-" + id);
+  var rbtn = document.getElementById("rbtn-" + id);
+  var row  = document.getElementById("prow-" + id);
+  var car  = cars.find(function(c){ return String(c.id) === String(id); });
 
-  if (isNaN(pmtVal) || pmtVal <= 0 || isNaN(fin) || fin <= 0) {
-    implDiv.classList.remove('show'); return;
+  if (isNaN(pmtv) || pmtv <= 0 || isNaN(fin) || fin <= 0) {
+    impl.classList.remove("show"); return;
   }
 
-  input.classList.add('changed');
-  resetBtn.classList.add('show');
+  row.classList.add("edited");
+  rbtn.classList.add("show");
 
-  const rate = solveRate(fin, pmtVal, prazo);
+  /* live stat update */
+  var tot = pmtv * prazo;
+  var jur = tot - fin;
+  var pj  = fin > 0 ? (jur / fin) * 100 : 0;
+  updateStats(id, pmtv, tot, jur, pj, car ? car.price : 0);
+
+  var rate = solveRate(fin, pmtv, prazo);
 
   if (rate === null) {
-    implDiv.innerHTML = `<div class="implied-rate-err">Parcela impossível — menor que o capital ÷ prazo</div>`;
-    implDiv.classList.add('show');
-    applyBtn.classList.remove('show');
+    impl.innerHTML = "<div class='impl-rate-err'>Parcela impossível &mdash; menor que o capital &divide; prazo</div>";
+    impl.classList.add("show");
+    abtn.classList.remove("show");
     return;
   }
 
-  const rPct  = rate * 100;
-  const rAno  = (Math.pow(1 + rate, 12) - 1) * 100;
-  const total = pmtVal * prazo;
-  const juros = total - fin;
+  var rPct = rate * 100;
+  var rAno = (Math.pow(1 + rate, 12) - 1) * 100;
+  impl.innerHTML =
+    "<div class='impl-rate-v'>" + pct2(rPct) + " a.m.</div>" +
+    "<div class='impl-rate-l'>" + rAno.toFixed(1).replace(".",",") + "% a.a." +
+    " &nbsp;&middot;&nbsp; juros " + brl(jur) +
+    " &nbsp;&middot;&nbsp; total " + brl(tot + entradaR) + "</div>";
+  impl.classList.add("show");
 
-  implDiv.innerHTML = `
-    <div class="implied-rate-val">${rPct.toFixed(2).replace('.', ',')}% a.m.</div>
-    <div class="implied-rate-lbl">${rAno.toFixed(1).replace('.', ',')}% a.a. · juros totais ${brl(juros)} · total ${brl(total + entradaR)}</div>
-  `;
-  implDiv.classList.add('show');
-
-  applyBtn.dataset.rate = rate;
-  applyBtn.textContent  = `Aplicar ${rPct.toFixed(2).replace('.', ',')}% a.m. globalmente ↑`;
-  applyBtn.classList.add('show');
+  abtn.dataset.rate = rate;
+  abtn.textContent  = "Aplicar " + pct2(rPct) + " a.m. a todos ↑";
+  abtn.classList.add("show");
 }
 
-function esc(s) {
-  return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+function updateStats(id, pmtv, tot, jur, pj, carPrice) {
+  var cust = tot + entradaR;
+  var e = function(suffix) { return document.getElementById(suffix + "-" + id); };
+  if (e("sc")) e("sc").textContent = brl(cust);
+  if (e("sj")) e("sj").textContent = brl(jur);
+  if (e("sp")) e("sp").textContent = pct1(pj);
+  if (e("sb")) e("sb").style.width = Math.min(pj * 1.5, 100) + "%";
+  if (e("sm")) e("sm").textContent = brl(cust - carPrice);
 }
 
-/* ─── Editors ─── */
+/* ════════════════════════════════
+   CAR EDITORS
+════════════════════════════════ */
 function buildEditors() {
-  const c = document.getElementById('carEditors');
-  c.innerHTML = '';
-  cars.forEach(car => c.appendChild(makeEditor(car)));
-  const btn = document.createElement('button');
-  btn.className = 'add-car-btn';
-  btn.innerHTML = `<svg width="14" height="14" viewBox="0 0 14 14" fill="none">
-    <path d="M7 1v12M1 7h12" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/>
-  </svg> Adicionar veículo`;
+  var container = document.getElementById("editors");
+  container.innerHTML = "";
+  cars.forEach(function(car) { container.appendChild(makeEditor(car)); });
+
+  var btn = document.createElement("button");
+  btn.className   = "add-btn";
+  btn.innerHTML   = "<svg width='14' height='14' viewBox='0 0 14 14' fill='none'>" +
+    "<path d='M7 1v12M1 7h12' stroke='currentColor' stroke-width='1.5' stroke-linecap='round'/></svg>" +
+    " Adicionar veículo";
   btn.onclick = addCar;
-  c.appendChild(btn);
+  container.appendChild(btn);
 }
 
 function makeEditor(car) {
-  const div = document.createElement('div');
-  div.className = 'car-editor';
+  var div = document.createElement("div");
+  div.className  = "editor";
   div.dataset.id = car.id;
+  div.innerHTML =
+    "<div class='ed-hdr'>" +
+      "<div class='color-btn' style='background:" + car.color + "'>" +
+        "<input type='color' value='" + car.color + "'>" +
+      "</div>" +
+      "<div class='ed-name'>" + esc(car.name) + "</div>" +
+      (cars.length > 1 ? "<button class='del-btn' title='Remover'>&times;</button>" : "") +
+    "</div>" +
+    "<label>Nome</label><input type='text' class='fn' value='" + esc(car.name) + "'>" +
+    "<label>Marca / descrição</label><input type='text' class='fb' value='" + esc(car.brand) + "'>" +
+    "<label>Preço (R$)</label><input type='number' class='fp' value='" + car.price + "' min='1' step='100'>";
 
-  const canRemove = cars.length > 1;
-  div.innerHTML = `
-    <div class="editor-header">
-      <div class="color-swatch" style="background:${car.color}" title="Clique para mudar a cor">
-        <input type="color" value="${car.color}">
-      </div>
-      <div class="editor-title">${esc(car.name)}</div>
-      ${canRemove ? '<button class="remove-btn" title="Remover">&times;</button>' : ''}
-    </div>
-    <label>Nome</label>
-    <input type="text" class="f-name" value="${esc(car.name)}" placeholder="Ex: Onix Plus LTZ">
-    <label>Marca / descrição</label>
-    <input type="text" class="f-brand" value="${esc(car.brand)}" placeholder="Ex: Chevrolet · 2025">
-    <label>Preço (R$)</label>
-    <input type="number" class="f-price" value="${car.price}" min="1" step="100">
-  `;
-
-  const swatch = div.querySelector('.color-swatch');
-  const cpick  = div.querySelector('input[type=color]');
-  cpick.addEventListener('input', () => {
+  var swatch = div.querySelector(".color-btn");
+  var cpick  = div.querySelector("input[type=color]");
+  cpick.addEventListener("input", function() {
     car.color = cpick.value;
     swatch.style.background = car.color;
     render();
   });
 
-  if (canRemove) {
-    div.querySelector('.remove-btn').addEventListener('click', () => {
-      cars = cars.filter(x => x.id !== car.id);
+  if (cars.length > 1) {
+    div.querySelector(".del-btn").addEventListener("click", function() {
+      cars = cars.filter(function(c){ return c.id !== car.id; });
       buildEditors(); render();
     });
   }
 
-  div.querySelector('.f-name').addEventListener('input', e => {
+  div.querySelector(".fn").addEventListener("input", function(e) {
     car.name = e.target.value;
-    div.querySelector('.editor-title').textContent = car.name;
+    div.querySelector(".ed-name").textContent = car.name;
     render();
   });
-  div.querySelector('.f-brand').addEventListener('input', e => {
+  div.querySelector(".fb").addEventListener("input", function(e) {
     car.brand = e.target.value; render();
   });
-  div.querySelector('.f-price').addEventListener('input', e => {
-    const v = parseFloat(e.target.value);
+  div.querySelector(".fp").addEventListener("input", function(e) {
+    var v = parseFloat(e.target.value);
     if (!isNaN(v) && v > 0) {
       car.price = v;
-      updateEntradaLabel();
-      // re-sync slider position
       eSlider.value = eRToPct(entradaR);
+      updateEntradaLbl();
       render();
     }
   });
@@ -650,17 +735,19 @@ function makeEditor(car) {
 }
 
 function addCar() {
-  cars.push({ id: nextId++, name: 'Novo veículo', brand: 'Marca · Ano', price: 100000, color: nextColor() });
+  cars.push({ id:_nextId++, name:"Novo veículo", brand:"Marca · Ano", price:100000, color:nextColor() });
   buildEditors(); render();
 }
 
-/* ─── Init ─── */
-eSlider.value  = eRToPct(entradaR);
-eTyped.value   = entradaR;
-rSlider.value  = clamp(rateNum, 50, 350);
-rTyped.value   = (rateNum/100).toFixed(2);
-updateEntradaLabel();
-updateRateLabel();
+/* ════════════════════════════════
+   INIT
+════════════════════════════════ */
+eSlider.value = eRToPct(entradaR);
+eTyped.value  = entradaR;
+rSlider.value = clamp(rateNum, 50, 350);
+rTyped.value  = (rateNum / 100).toFixed(2);
+updateEntradaLbl();
+updateRateLbl();
 buildEditors();
 render();
 </script>
