@@ -1,4 +1,3 @@
-```markdown
 # 📱 Flutter Hardcore — Guia Completo (Organizado + Explicado)
 
 ---
@@ -286,5 +285,3 @@ Você será capaz de construir:
 · Sistemas físicos reais
 · Apps que interagem com hardware
 · Soluções nível empresa
-
-```
