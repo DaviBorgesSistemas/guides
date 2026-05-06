@@ -1,11 +1,223 @@
+<a id="flutter-hardcore-nfc-guia-de-estudo-e-implementacao"></a>
 # 📱 Flutter Hardcore + NFC — Guia de Estudo e Implementação
 
 Este arquivo consolida o guia original de Flutter Hardcore + NFC com um complemento mais prático de implementação, incluindo níveis, estrutura de projeto, pacotes, exemplos de código e checklist de estudo.
 
----
 
+<a id="indice"></a>
+
+## Índice Ancorado
+
+<details open>
+<summary>Ver seções do guia</summary>
+
+- [📱 Flutter Hardcore + NFC — Guia Unificado](#flutter-hardcore-nfc-guia-unificado)
+  - [🧭 Visão Geral](#visao-geral)
+  - [🎯 Estratégia Geral](#estrategia-geral)
+- [🧰 Recursos Além do NFC que Você Pode Utilizar](#recursos-alem-do-nfc-que-voce-pode-utilizar)
+  - [🔵 Bluetooth BLE](#bluetooth-ble)
+  - [🔌 ESP32](#esp32)
+  - [🧾 Impressora Térmica](#impressora-termica)
+  - [🔌 Platform Channels](#platform-channels)
+  - [🧵 Isolates](#isolates)
+  - [💾 Hive](#hive)
+  - [☁️ Firebase ou Supabase](#firebase-ou-supabase)
+- [🧭 Estratégia de Uso dos Recursos Complementares](#estrategia-de-uso-dos-recursos-complementares)
+- [🧪 Ideias de Projetos Combinando os Recursos](#ideias-de-projetos-combinando-os-recursos)
+  - [🟢 Projeto 1 — Leitor NFC com Histórico Local](#projeto-1-leitor-nfc-com-historico-local)
+  - [🟡 Projeto 2 — Controle de Presença com Backend](#projeto-2-controle-de-presenca-com-backend)
+  - [🟡 Projeto 3 — App Flutter + ESP32 via BLE](#projeto-3-app-flutter-esp32-via-ble)
+  - [🔴 Projeto 4 — NFC + Impressora Térmica](#projeto-4-nfc-impressora-termica)
+  - [🔴 Projeto 5 — Sistema de Automação Física](#projeto-5-sistema-de-automacao-fisica)
+- [🧱 Arquitetura Sugerida para Suportar Todos os Recursos](#arquitetura-sugerida-para-suportar-todos-os-recursos)
+  - [Responsabilidade por módulo](#responsabilidade-por-modulo)
+- [✅ Checklist de Evolução](#checklist-de-evolucao)
+  - [Base Flutter](#base-flutter)
+  - [NFC](#nfc)
+  - [Bluetooth BLE](#bluetooth-ble-2)
+  - [Impressora Térmica](#impressora-termica-2)
+  - [Backend e Persistência](#backend-e-persistencia)
+  - [Avançado](#avancado)
+- [⚠️ Cuidados Importantes ao Usar Esses Recursos](#cuidados-importantes-ao-usar-esses-recursos)
+- [🧠 Conceitos Principais](#conceitos-principais)
+  - [🔌 Platform Channels](#platform-channels-2)
+  - [📲 NFC](#nfc-2)
+  - [🔵 Bluetooth BLE](#bluetooth-ble-3)
+  - [🧾 Impressora Térmica](#impressora-termica-3)
+  - [🧵 Isolates](#isolates-2)
+- [🧱 Arquitetura Recomendada](#arquitetura-recomendada)
+  - [Clean Architecture](#clean-architecture)
+  - [Separação de responsabilidades](#separacao-de-responsabilidades)
+- [📡 Código Base Simplificado](#codigo-base-simplificado)
+  - [Bluetooth Scan](#bluetooth-scan)
+  - [NFC](#nfc-3)
+  - [Platform Channel](#platform-channel)
+- [🟢 Nível 1 — Fundamentos](#nivel-1-fundamentos)
+  - [🎯 Objetivo](#objetivo)
+  - [Estude e pratique](#estude-e-pratique)
+  - [Resultado esperado](#resultado-esperado)
+- [🟢 Nível 2 — NFC Playground](#nivel-2-nfc-playground)
+  - [🎯 Objetivo](#objetivo-2)
+  - [📦 Projeto](#projeto)
+  - [⚙️ Funcionalidades](#funcionalidades)
+  - [🧩 Uso dos 5 cartões NFC na fase inicial](#uso-dos-5-cartoes-nfc-na-fase-inicial)
+  - [Resultado esperado](#resultado-esperado-2)
+- [🧠 Nível 3 — Tags Inteligentes: NFC Actions](#nivel-3-tags-inteligentes-nfc-actions)
+  - [🎯 Objetivo](#objetivo-3)
+  - [💡 Ideia central](#ideia-central)
+  - [Exemplo de payload](#exemplo-de-payload)
+  - [⚙️ Funcionalidades](#funcionalidades-2)
+  - [📌 Casos de uso](#casos-de-uso)
+  - [Resultado esperado](#resultado-esperado-3)
+- [⚙️ Nível 4 — Automação: NFC Flow Builder](#nivel-4-automacao-nfc-flow-builder)
+  - [🎯 Objetivo](#objetivo-4)
+  - [📦 Projeto](#projeto-2)
+  - [🏗️ Estrutura](#estrutura)
+  - [🔄 Exemplo de fluxo](#exemplo-de-fluxo)
+  - [📚 Aprendizados](#aprendizados)
+- [🚀 Nível 5 — Integração Física com Sistemas Reais](#nivel-5-integracao-fisica-com-sistemas-reais)
+  - [📦 Projeto sugerido](#projeto-sugerido)
+  - [⚙️ Funcionamento](#funcionamento)
+  - [📲 Ao escanear](#ao-escanear)
+  - [🔧 Evoluções possíveis](#evolucoes-possiveis)
+- [🧬 Nível 6 — Identidade Digital e Produto](#nivel-6-identidade-digital-e-produto)
+  - [🎯 Objetivo](#objetivo-5)
+  - [Exemplo de estrutura da tag](#exemplo-de-estrutura-da-tag)
+  - [📱 O app consulta backend e retorna](#o-app-consulta-backend-e-retorna)
+  - [📌 Aplicações](#aplicacoes)
+- [🧠 Princípio Fundamental do NFC](#principio-fundamental-do-nfc)
+  - [⚠️ Regra de ouro](#regra-de-ouro)
+  - [✅ Exemplo ideal](#exemplo-ideal)
+- [🧩 Estratégia com 5 Cartões NFC](#estrategia-com-5-cartoes-nfc)
+  - [Agora, no curto prazo](#agora-no-curto-prazo)
+  - [Depois, para escalar](#depois-para-escalar)
+- [🔧 Hardware Necessário](#hardware-necessario)
+  - [📲 NFC](#nfc-4)
+  - [🔵 Bluetooth](#bluetooth)
+  - [🧾 Impressora](#impressora)
+  - [🔌 Platform Channel](#platform-channel-2)
+- [💰 Kit Completo](#kit-completo)
+  - [🟢 Básico](#basico)
+  - [🔥 Ideal](#ideal)
+- [💡 Projetos por Nível](#projetos-por-nivel)
+  - [🟢 Iniciante](#iniciante)
+  - [🟡 Intermediário](#intermediario)
+  - [🔴 Avançado](#avancado-2)
+  - [🟣 Profissional](#profissional)
+- [⚠️ Limitações Reais](#limitacoes-reais)
+- [❌ Erros Comuns](#erros-comuns)
+- [🧠 Stack Recomendada](#stack-recomendada)
+- [⚙️ Expansão Avançada com Flutter](#expansao-avancada-com-flutter)
+  - [Bluetooth BLE](#bluetooth-ble-4)
+  - [Impressora térmica](#impressora-termica-4)
+  - [Platform Channels](#platform-channels-3)
+  - [Isolates](#isolates-3)
+- [🧠 Roadmap Prático de 30 Dias](#roadmap-pratico-de-30-dias)
+  - [🔰 Semana 1 — Base](#semana-1-base)
+  - [📡 Semana 2 — Bluetooth](#semana-2-bluetooth)
+  - [📲 Semana 3 — NFC + Impressão](#semana-3-nfc-impressao)
+  - [⚙️ Semana 4 — Avançado](#semana-4-avancado)
+- [🚀 Projeto Avançado Recomendado](#projeto-avancado-recomendado)
+  - [📦 NFC OS — Sistema de Automação com NFC](#nfc-os-sistema-de-automacao-com-nfc)
+  - [💡 Ideia](#ideia)
+  - [⚙️ Funcionalidades](#funcionalidades-3)
+  - [🔄 Exemplo](#exemplo)
+- [📌 Próximos Passos](#proximos-passos)
+- [🎯 Resultado Final](#resultado-final)
+- [🧠 Conclusão](#conclusao)
+- [🛠️ Complemento Prático — Roadmap com Implementação Real](#complemento-pratico-roadmap-com-implementacao-real)
+  - [Como estudar este material](#como-estudar-este-material)
+- [🔧 Roadmap com Implementação Real](#roadmap-com-implementacao-real)
+  - [🟢 Nível 1 — Base Flutter para Hardware](#nivel-1-base-flutter-para-hardware)
+    - [Objetivo](#objetivo-6)
+    - [O que implementar](#o-que-implementar)
+    - [Primeira implementação obrigatória](#primeira-implementacao-obrigatoria)
+    - [Resultado esperado](#resultado-esperado-4)
+  - [🟢 Nível 2 — NFC Playground](#nivel-2-nfc-playground-2)
+    - [Objetivo](#objetivo-7)
+    - [Pacote](#pacote)
+    - [Estrutura da feature](#estrutura-da-feature)
+    - [Serviço NFC](#servico-nfc)
+    - [Tela inicial NFC](#tela-inicial-nfc)
+    - [Resultado esperado](#resultado-esperado-5)
+  - [🟡 Nível 3 — NFC com JSON e Ações](#nivel-3-nfc-com-json-e-acoes)
+    - [Objetivo](#objetivo-8)
+    - [Exemplo de payload na tag](#exemplo-de-payload-na-tag)
+    - [Criar modelo de ação](#criar-modelo-de-acao)
+    - [Criar interpretador](#criar-interpretador)
+    - [Criar executor de ações](#criar-executor-de-acoes)
+    - [Resultado esperado](#resultado-esperado-6)
+  - [🟡 Nível 4 — Histórico Local com Hive](#nivel-4-historico-local-com-hive)
+    - [Objetivo](#objetivo-9)
+    - [Modelo de histórico](#modelo-de-historico)
+    - [Serviço de histórico](#servico-de-historico)
+    - [Inicializar Hive no `main.dart`](#inicializar-hive-no-main-dart)
+    - [Resultado esperado](#resultado-esperado-7)
+  - [🟠 Nível 5 — Bluetooth BLE com ESP32](#nivel-5-bluetooth-ble-com-esp32)
+    - [Objetivo](#objetivo-10)
+    - [Pacote](#pacote-2)
+    - [Estrutura](#estrutura-2)
+    - [Serviço BLE inicial](#servico-ble-inicial)
+    - [Tela de scan](#tela-de-scan)
+    - [Resultado esperado](#resultado-esperado-8)
+  - [🔴 Nível 6 — NFC + Backend](#nivel-6-nfc-backend)
+    - [Objetivo](#objetivo-11)
+    - [Fluxo técnico](#fluxo-tecnico)
+    - [Exemplo de repository](#exemplo-de-repository)
+    - [Resultado esperado](#resultado-esperado-9)
+  - [🔴 Nível 7 — NFC + Impressora Térmica](#nivel-7-nfc-impressora-termica)
+    - [Objetivo](#objetivo-12)
+    - [Fluxo](#fluxo)
+    - [Exemplo de comprovante](#exemplo-de-comprovante)
+    - [Serviço inicial de impressão](#servico-inicial-de-impressao)
+    - [Resultado esperado](#resultado-esperado-10)
+  - [🟣 Nível 8 — Platform Channel](#nivel-8-platform-channel)
+    - [Objetivo](#objetivo-13)
+    - [Dart](#dart)
+    - [Android Kotlin](#android-kotlin)
+    - [Resultado esperado](#resultado-esperado-11)
+- [📌 Evolução Prática por Projeto](#evolucao-pratica-por-projeto)
+  - [Projeto 1 — NFC Playground](#projeto-1-nfc-playground)
+  - [Projeto 2 — NFC Actions](#projeto-2-nfc-actions)
+  - [Projeto 3 — Controle de Presença NFC](#projeto-3-controle-de-presenca-nfc)
+  - [Projeto 4 — App BLE com ESP32](#projeto-4-app-ble-com-esp32)
+  - [Projeto 5 — NFC + Impressora](#projeto-5-nfc-impressora)
+- [✅ Nova definição dos níveis](#nova-definicao-dos-niveis)
+- [🧭 Ordem Recomendada de Implementação](#ordem-recomendada-de-implementacao)
+  - [Etapa 1 — Preparar o projeto](#etapa-1-preparar-o-projeto)
+  - [Etapa 2 — Fazer NFC funcionar](#etapa-2-fazer-nfc-funcionar)
+  - [Etapa 3 — Estruturar payload](#etapa-3-estruturar-payload)
+  - [Etapa 4 — Criar ações](#etapa-4-criar-acoes)
+  - [Etapa 5 — Salvar histórico](#etapa-5-salvar-historico)
+  - [Etapa 6 — Integrar BLE](#etapa-6-integrar-ble)
+  - [Etapa 7 — Integrar backend](#etapa-7-integrar-backend)
+  - [Etapa 8 — Evoluir para produto](#etapa-8-evoluir-para-produto)
+- [🧪 Checklist de Estudos por Tecnologia](#checklist-de-estudos-por-tecnologia)
+  - [Flutter](#flutter)
+  - [NFC](#nfc-5)
+  - [Hive](#hive-2)
+  - [BLE](#ble)
+  - [Backend](#backend)
+  - [Impressora térmica](#impressora-termica-5)
+  - [Platform Channel](#platform-channel-3)
+- [📚 Como transformar este guia em estudo diário](#como-transformar-este-guia-em-estudo-diario)
+  - [Dia 1](#dia-1)
+  - [Dia 2](#dia-2)
+  - [Dia 3](#dia-3)
+  - [Dia 4](#dia-4)
+  - [Dia 5](#dia-5)
+  - [Dia 6](#dia-6)
+  - [Dia 7](#dia-7)
+  - [Depois da primeira semana](#depois-da-primeira-semana)
+- [🧠 Observação importante](#observacao-importante)
+
+</details>
+
+---
+<a id="flutter-hardcore-nfc-guia-unificado"></a>
 # 📱 Flutter Hardcore + NFC — Guia Unificado
 
+<a id="visao-geral"></a>
 ## 🧭 Visão Geral
 
 **Objetivo:** sair do Flutter básico e evoluir para integração real com hardware e sistema operacional, com foco especial em **NFC**, mas também preparando terreno para **Bluetooth BLE**, **impressora térmica**, **Platform Channels** e **Isolates**.
@@ -19,6 +231,7 @@ A proposta é evoluir de aprendizado prático para projetos reais e, futuramente
 
 ---
 
+<a id="estrategia-geral"></a>
 ## 🎯 Estratégia Geral
 
 A progressão recomendada é:
@@ -33,10 +246,12 @@ A progressão recomendada é:
 
 ---
 
+<a id="recursos-alem-do-nfc-que-voce-pode-utilizar"></a>
 # 🧰 Recursos Além do NFC que Você Pode Utilizar
 
 Embora o foco principal deste guia seja NFC, o arquivo também pode servir como base para estudar e construir projetos com outros recursos de integração entre Flutter, hardware e sistema operacional.
 
+<a id="bluetooth-ble"></a>
 ## 🔵 Bluetooth BLE
 
 **Quando usar:**
@@ -63,6 +278,7 @@ Criar um app Flutter que se conecta a um ESP32 via BLE e exibe dados simulados d
 
 ---
 
+<a id="esp32"></a>
 ## 🔌 ESP32
 
 **Quando usar:**
@@ -86,6 +302,7 @@ Criar um painel no Flutter para ligar/desligar um LED no ESP32 e receber dados p
 
 ---
 
+<a id="impressora-termica"></a>
 ## 🧾 Impressora Térmica
 
 **Quando usar:**
@@ -110,6 +327,7 @@ Criar um fluxo em que o app lê uma tag NFC, consulta uma informação local ou 
 
 ---
 
+<a id="platform-channels"></a>
 ## 🔌 Platform Channels
 
 **Quando usar:**
@@ -133,6 +351,7 @@ Criar um recurso nativo simples, como consulta de bateria, versão do sistema ou
 
 ---
 
+<a id="isolates"></a>
 ## 🧵 Isolates
 
 **Quando usar:**
@@ -157,6 +376,7 @@ Criar um app que recebe dados contínuos via BLE e processa esses dados em um is
 
 ---
 
+<a id="hive"></a>
 ## 💾 Hive
 
 **Quando usar:**
@@ -181,6 +401,7 @@ Criar um histórico local de todas as tags NFC lidas, incluindo data, hora, tipo
 
 ---
 
+<a id="firebase-ou-supabase"></a>
 ## ☁️ Firebase ou Supabase
 
 **Quando usar:**
@@ -207,6 +428,7 @@ Criar um sistema em que a tag NFC guarda apenas um identificador e o app consult
 
 ---
 
+<a id="estrategia-de-uso-dos-recursos-complementares"></a>
 # 🧭 Estratégia de Uso dos Recursos Complementares
 
 A evolução recomendada para aproveitar esses recursos é:
@@ -222,8 +444,10 @@ A evolução recomendada para aproveitar esses recursos é:
 
 ---
 
+<a id="ideias-de-projetos-combinando-os-recursos"></a>
 # 🧪 Ideias de Projetos Combinando os Recursos
 
+<a id="projeto-1-leitor-nfc-com-historico-local"></a>
 ## 🟢 Projeto 1 — Leitor NFC com Histórico Local
 
 **Recursos utilizados:**
@@ -238,6 +462,7 @@ O app lê uma tag NFC, interpreta o conteúdo e salva o evento em um histórico 
 
 ---
 
+<a id="projeto-2-controle-de-presenca-com-backend"></a>
 ## 🟡 Projeto 2 — Controle de Presença com Backend
 
 **Recursos utilizados:**
@@ -252,6 +477,7 @@ O app lê uma tag ou cartão de identificação, consulta o backend, registra pr
 
 ---
 
+<a id="projeto-3-app-flutter-esp32-via-ble"></a>
 ## 🟡 Projeto 3 — App Flutter + ESP32 via BLE
 
 **Recursos utilizados:**
@@ -267,6 +493,7 @@ O app se conecta ao ESP32, recebe dados de sensores e exibe as informações em 
 
 ---
 
+<a id="projeto-4-nfc-impressora-termica"></a>
 ## 🔴 Projeto 4 — NFC + Impressora Térmica
 
 **Recursos utilizados:**
@@ -282,6 +509,7 @@ O app lê uma tag NFC, identifica uma operação, registra o evento e imprime um
 
 ---
 
+<a id="projeto-5-sistema-de-automacao-fisica"></a>
 ## 🔴 Projeto 5 — Sistema de Automação Física
 
 **Recursos utilizados:**
@@ -299,6 +527,7 @@ O app permite criar automações acionadas por NFC, enviar comandos para disposi
 
 ---
 
+<a id="arquitetura-sugerida-para-suportar-todos-os-recursos"></a>
 # 🧱 Arquitetura Sugerida para Suportar Todos os Recursos
 
 ```text
@@ -333,6 +562,7 @@ lib/
 └── main.dart
 ```
 
+<a id="responsabilidade-por-modulo"></a>
 ## Responsabilidade por módulo
 
 | Módulo       | Responsabilidade                                             |
@@ -347,8 +577,10 @@ lib/
 
 ---
 
+<a id="checklist-de-evolucao"></a>
 # ✅ Checklist de Evolução
 
+<a id="base-flutter"></a>
 ## Base Flutter
 
 - [ ] Dominar Async/Await.
@@ -357,6 +589,7 @@ lib/
 - [ ] Organizar projeto por features.
 - [ ] Separar camadas de data, domain e presentation.
 
+<a id="nfc"></a>
 ## NFC
 
 - [ ] Ler tags NFC.
@@ -366,6 +599,7 @@ lib/
 - [ ] Interpretar payload estruturado.
 - [ ] Executar ações a partir da leitura.
 
+<a id="bluetooth-ble-2"></a>
 ## Bluetooth BLE
 
 - [ ] Fazer scan de dispositivos.
@@ -377,6 +611,7 @@ lib/
 - [ ] Escutar notificações.
 - [ ] Tratar desconexão.
 
+<a id="impressora-termica-2"></a>
 ## Impressora Térmica
 
 - [ ] Parear impressora.
@@ -385,6 +620,7 @@ lib/
 - [ ] Imprimir data, valor e identificador.
 - [ ] Imprimir após uma ação NFC ou BLE.
 
+<a id="backend-e-persistencia"></a>
 ## Backend e Persistência
 
 - [ ] Salvar histórico local.
@@ -393,6 +629,7 @@ lib/
 - [ ] Trabalhar offline.
 - [ ] Resolver conflito entre dados locais e remotos.
 
+<a id="avancado"></a>
 ## Avançado
 
 - [ ] Criar Platform Channel.
@@ -403,6 +640,7 @@ lib/
 
 ---
 
+<a id="cuidados-importantes-ao-usar-esses-recursos"></a>
 # ⚠️ Cuidados Importantes ao Usar Esses Recursos
 
 1. Não grave informações sensíveis em tags NFC.
@@ -416,8 +654,10 @@ lib/
 9. Use backend para dados críticos.
 10. Use armazenamento local apenas como apoio, cache ou histórico.
 
+<a id="conceitos-principais"></a>
 # 🧠 Conceitos Principais
 
+<a id="platform-channels-2"></a>
 ## 🔌 Platform Channels
 
 **O que é:**
@@ -435,6 +675,7 @@ Flutter não cobre tudo nativamente. Com Platform Channels, você acessa APIs es
 
 ---
 
+<a id="nfc-2"></a>
 ## 📲 NFC
 
 **O que é:**
@@ -457,6 +698,7 @@ Comunicação por aproximação, geralmente em torno de poucos centímetros.
 
 ---
 
+<a id="bluetooth-ble-3"></a>
 ## 🔵 Bluetooth BLE
 
 **O que é:**
@@ -478,6 +720,7 @@ Comunicação com dispositivos próximos usando baixo consumo de energia.
 
 ---
 
+<a id="impressora-termica-3"></a>
 ## 🧾 Impressora Térmica
 
 **O que é:**
@@ -498,6 +741,7 @@ Impressão sem tinta, baseada em calor.
 
 ---
 
+<a id="isolates-2"></a>
 ## 🧵 Isolates
 
 **O que é:**
@@ -512,8 +756,10 @@ Forma de processamento paralelo no Flutter.
 
 ---
 
+<a id="arquitetura-recomendada"></a>
 # 🧱 Arquitetura Recomendada
 
+<a id="clean-architecture"></a>
 ## Clean Architecture
 
 Estrutura sugerida:
@@ -529,6 +775,7 @@ lib/
 └── main.dart
 ```
 
+<a id="separacao-de-responsabilidades"></a>
 ## Separação de responsabilidades
 
 - `data` → acesso a APIs, BLE, NFC, banco local e integrações externas.
@@ -539,8 +786,10 @@ Essa separação é importante porque, conforme os projetos crescerem, o app dei
 
 ---
 
+<a id="codigo-base-simplificado"></a>
 # 📡 Código Base Simplificado
 
+<a id="bluetooth-scan"></a>
 ## Bluetooth Scan
 
 ```dart
@@ -553,6 +802,7 @@ FlutterBluePlus.scanResults.listen((results) {
 });
 ```
 
+<a id="nfc-3"></a>
 ## NFC
 
 ```dart
@@ -563,6 +813,7 @@ NfcManager.instance.startSession(
 );
 ```
 
+<a id="platform-channel"></a>
 ## Platform Channel
 
 ```dart
@@ -573,12 +824,15 @@ final result = await platform.invokeMethod('getBattery');
 
 ---
 
+<a id="nivel-1-fundamentos"></a>
 # 🟢 Nível 1 — Fundamentos
 
+<a id="objetivo"></a>
 ## 🎯 Objetivo
 
 Dominar a base necessária para trabalhar com hardware no Flutter.
 
+<a id="estude-e-pratique"></a>
 ## Estude e pratique
 
 - Async/Await.
@@ -590,6 +844,7 @@ Dominar a base necessária para trabalhar com hardware no Flutter.
 - Primeiro teste de leitura NFC.
 - Primeiro scan BLE.
 
+<a id="resultado-esperado"></a>
 ## Resultado esperado
 
 Ao final dessa fase, você deve conseguir:
@@ -601,16 +856,20 @@ Ao final dessa fase, você deve conseguir:
 
 ---
 
+<a id="nivel-2-nfc-playground"></a>
 # 🟢 Nível 2 — NFC Playground
 
+<a id="objetivo-2"></a>
 ## 🎯 Objetivo
 
 Dominar leitura e escrita de tags NFC no padrão NDEF.
 
+<a id="projeto"></a>
 ## 📦 Projeto
 
 **NFC Playground**
 
+<a id="funcionalidades"></a>
 ## ⚙️ Funcionalidades
 
 - Ler tags NFC.
@@ -621,6 +880,7 @@ Dominar leitura e escrita de tags NFC no padrão NDEF.
   - JSON.
   - Wi-Fi.
 
+<a id="uso-dos-5-cartoes-nfc-na-fase-inicial"></a>
 ## 🧩 Uso dos 5 cartões NFC na fase inicial
 
 | Cartão | Uso sugerido           |
@@ -631,6 +891,7 @@ Dominar leitura e escrita de tags NFC no padrão NDEF.
 | 4      | Wi-Fi ou identificação |
 | 5      | Testes livres          |
 
+<a id="resultado-esperado-2"></a>
 ## Resultado esperado
 
 Ao final dessa fase, você deve entender:
@@ -642,16 +903,20 @@ Ao final dessa fase, você deve entender:
 
 ---
 
+<a id="nivel-3-tags-inteligentes-nfc-actions"></a>
 # 🧠 Nível 3 — Tags Inteligentes: NFC Actions
 
+<a id="objetivo-3"></a>
 ## 🎯 Objetivo
 
 Transformar o NFC em um gatilho de comportamento dentro do app.
 
+<a id="ideia-central"></a>
 ## 💡 Ideia central
 
 O NFC deixa de ser apenas conteúdo e passa a ser um comando.
 
+<a id="exemplo-de-payload"></a>
 ## Exemplo de payload
 
 ```json
@@ -661,12 +926,14 @@ O NFC deixa de ser apenas conteúdo e passa a ser um comando.
 }
 ```
 
+<a id="funcionalidades-2"></a>
 ## ⚙️ Funcionalidades
 
 - Ler JSON.
 - Interpretar ação.
 - Executar comportamento no app.
 
+<a id="casos-de-uso"></a>
 ## 📌 Casos de uso
 
 - Navegação interna.
@@ -675,22 +942,27 @@ O NFC deixa de ser apenas conteúdo e passa a ser um comando.
 - Chamar API.
 - Executar ação com validação.
 
+<a id="resultado-esperado-3"></a>
 ## Resultado esperado
 
 Você passa a enxergar o NFC como uma interface física para iniciar fluxos digitais.
 
 ---
 
+<a id="nivel-4-automacao-nfc-flow-builder"></a>
 # ⚙️ Nível 4 — Automação: NFC Flow Builder
 
+<a id="objetivo-4"></a>
 ## 🎯 Objetivo
 
 Criar um sistema configurável de automações baseado em leitura NFC.
 
+<a id="projeto-2"></a>
 ## 📦 Projeto
 
 **NFC Flow Builder**
 
+<a id="estrutura"></a>
 ## 🏗️ Estrutura
 
 - Evento: leitura NFC.
@@ -702,6 +974,7 @@ Criar um sistema configurável de automações baseado em leitura NFC.
   - Atualizar estado.
   - Registrar histórico.
 
+<a id="exemplo-de-fluxo"></a>
 ## 🔄 Exemplo de fluxo
 
 Encostar NFC →
@@ -710,6 +983,7 @@ Encostar NFC →
 2. Enviar para backend.
 3. Mostrar confirmação.
 
+<a id="aprendizados"></a>
 ## 📚 Aprendizados
 
 - Arquitetura escalável.
@@ -721,16 +995,20 @@ Essa fase já começa a aproximar o projeto de algo com cara de produto.
 
 ---
 
+<a id="nivel-5-integracao-fisica-com-sistemas-reais"></a>
 # 🚀 Nível 5 — Integração Física com Sistemas Reais
 
+<a id="projeto-sugerido"></a>
 ## 📦 Projeto sugerido
 
 **Smart Gym NFC**
 
+<a id="funcionamento"></a>
 ## ⚙️ Funcionamento
 
 Cada equipamento da academia possui uma tag NFC.
 
+<a id="ao-escanear"></a>
 ## 📲 Ao escanear
 
 O app pode:
@@ -740,6 +1018,7 @@ O app pode:
 - Consultar histórico do usuário.
 - Sugerir progressão.
 
+<a id="evolucoes-possiveis"></a>
 ## 🔧 Evoluções possíveis
 
 - Dashboard.
@@ -757,12 +1036,15 @@ Esse é um ótimo tipo de projeto porque junta:
 
 ---
 
+<a id="nivel-6-identidade-digital-e-produto"></a>
 # 🧬 Nível 6 — Identidade Digital e Produto
 
+<a id="objetivo-5"></a>
 ## 🎯 Objetivo
 
 Criar um sistema baseado em identidade via NFC.
 
+<a id="exemplo-de-estrutura-da-tag"></a>
 ## Exemplo de estrutura da tag
 
 ```json
@@ -772,6 +1054,7 @@ Criar um sistema baseado em identidade via NFC.
 }
 ```
 
+<a id="o-app-consulta-backend-e-retorna"></a>
 ## 📱 O app consulta backend e retorna
 
 - Nome.
@@ -780,6 +1063,7 @@ Criar um sistema baseado em identidade via NFC.
 - Perfil.
 - Status.
 
+<a id="aplicacoes"></a>
 ## 📌 Aplicações
 
 - Controle de acesso.
@@ -790,8 +1074,10 @@ Criar um sistema baseado em identidade via NFC.
 
 ---
 
+<a id="principio-fundamental-do-nfc"></a>
 # 🧠 Princípio Fundamental do NFC
 
+<a id="regra-de-ouro"></a>
 ## ⚠️ Regra de ouro
 
 **NFC não deve armazenar dados críticos.**
@@ -803,6 +1089,7 @@ A tag deve conter apenas:
 - Ação.
 - Referência.
 
+<a id="exemplo-ideal"></a>
 ## ✅ Exemplo ideal
 
 ```json
@@ -816,8 +1103,10 @@ O aplicativo resolve o restante consultando backend ou regras internas.
 
 ---
 
+<a id="estrategia-com-5-cartoes-nfc"></a>
 # 🧩 Estratégia com 5 Cartões NFC
 
+<a id="agora-no-curto-prazo"></a>
 ## Agora, no curto prazo
 
 | Cartão | Papel              |
@@ -828,6 +1117,7 @@ O aplicativo resolve o restante consultando backend ou regras internas.
 | 4      | Identificação real |
 | 5      | Experimentos       |
 
+<a id="depois-para-escalar"></a>
 ## Depois, para escalar
 
 Você pode:
@@ -847,39 +1137,47 @@ Exemplos:
 
 ---
 
+<a id="hardware-necessario"></a>
 # 🔧 Hardware Necessário
 
+<a id="nfc-4"></a>
 ## 📲 NFC
 
 - **Você precisa:** tags NFC, cartão ou adesivo.
 - **Por quê:** simular usuários, comandos e objetos físicos.
 - **Custo estimado:** R$20–50.
 
+<a id="bluetooth"></a>
 ## 🔵 Bluetooth
 
 - **Você precisa:** ESP32.
 - **Por quê:** criar seu próprio dispositivo BLE.
 - **Custo estimado:** R$30–50.
 
+<a id="impressora"></a>
 ## 🧾 Impressora
 
 - **Você precisa:** impressora térmica Bluetooth 58mm.
 - **Por quê:** imprimir dados reais.
 - **Custo estimado:** R$80–150.
 
+<a id="platform-channel-2"></a>
 ## 🔌 Platform Channel
 
 - **Você precisa:** apenas celular Android para testes iniciais.
 
 ---
 
+<a id="kit-completo"></a>
 # 💰 Kit Completo
 
+<a id="basico"></a>
 ## 🟢 Básico
 
 **Itens:** NFC tags + ESP32 + impressora simples.
 **Custo estimado:** R$150–250.
 
+<a id="ideal"></a>
 ## 🔥 Ideal
 
 **Itens:** NFC em cartão e adesivo + ESP32 com sensores + impressora melhor.
@@ -887,8 +1185,10 @@ Exemplos:
 
 ---
 
+<a id="projetos-por-nivel"></a>
 # 💡 Projetos por Nível
 
+<a id="iniciante"></a>
 ## 🟢 Iniciante
 
 - Scanner Bluetooth.
@@ -896,6 +1196,7 @@ Exemplos:
 - Preview de impressão.
 - NFC Playground.
 
+<a id="intermediario"></a>
 ## 🟡 Intermediário
 
 - Controle de presença NFC.
@@ -903,6 +1204,7 @@ Exemplos:
 - Sistema de pedidos.
 - NFC Actions.
 
+<a id="avancado-2"></a>
 ## 🔴 Avançado
 
 - Sistema PDV completo.
@@ -910,6 +1212,7 @@ Exemplos:
 - Controle de acesso com API.
 - NFC Flow Builder.
 
+<a id="profissional"></a>
 ## 🟣 Profissional
 
 - Plugin Flutter nativo.
@@ -919,6 +1222,7 @@ Exemplos:
 
 ---
 
+<a id="limitacoes-reais"></a>
 # ⚠️ Limitações Reais
 
 - iOS possui mais restrições para NFC do que Android.
@@ -929,6 +1233,7 @@ Exemplos:
 
 ---
 
+<a id="erros-comuns"></a>
 # ❌ Erros Comuns
 
 - Usar apenas texto simples na tag.
@@ -944,6 +1249,7 @@ Exemplos:
 
 ---
 
+<a id="stack-recomendada"></a>
 # 🧠 Stack Recomendada
 
 - Flutter.
@@ -957,10 +1263,12 @@ Exemplos:
 
 ---
 
+<a id="expansao-avancada-com-flutter"></a>
 # ⚙️ Expansão Avançada com Flutter
 
 Depois de consolidar o NFC, você pode expandir seu conhecimento com:
 
+<a id="bluetooth-ble-4"></a>
 ## Bluetooth BLE
 
 - Scan.
@@ -968,18 +1276,21 @@ Depois de consolidar o NFC, você pode expandir seu conhecimento com:
 - Leitura e escrita.
 - Streams de notificação.
 
+<a id="impressora-termica-4"></a>
 ## Impressora térmica
 
 - Geração de cupom.
 - Formatação.
 - Envio por Bluetooth.
 
+<a id="platform-channels-3"></a>
 ## Platform Channels
 
 - Integrações nativas.
 - Acesso a SDKs externos.
 - Recursos não expostos diretamente pelo Flutter.
 
+<a id="isolates-3"></a>
 ## Isolates
 
 - Processamento paralelo.
@@ -988,8 +1299,10 @@ Depois de consolidar o NFC, você pode expandir seu conhecimento com:
 
 ---
 
+<a id="roadmap-pratico-de-30-dias"></a>
 # 🧠 Roadmap Prático de 30 Dias
 
+<a id="semana-1-base"></a>
 ## 🔰 Semana 1 — Base
 
 - Async/Await.
@@ -999,6 +1312,7 @@ Depois de consolidar o NFC, você pode expandir seu conhecimento com:
 - Estrutura de UI reativa.
 - Primeiro teste de leitura NFC.
 
+<a id="semana-2-bluetooth"></a>
 ## 📡 Semana 2 — Bluetooth
 
 - Conectar dispositivo.
@@ -1007,6 +1321,7 @@ Depois de consolidar o NFC, você pode expandir seu conhecimento com:
 - Escrever dados.
 - Notificações e streams.
 
+<a id="semana-3-nfc-impressao"></a>
 ## 📲 Semana 3 — NFC + Impressão
 
 - Leitura NFC.
@@ -1016,6 +1331,7 @@ Depois de consolidar o NFC, você pode expandir seu conhecimento com:
 - Geração de cupom.
 - Envio para impressora.
 
+<a id="semana-4-avancado"></a>
 ## ⚙️ Semana 4 — Avançado
 
 - Platform Channels.
@@ -1026,14 +1342,18 @@ Depois de consolidar o NFC, você pode expandir seu conhecimento com:
 
 ---
 
+<a id="projeto-avancado-recomendado"></a>
 # 🚀 Projeto Avançado Recomendado
 
+<a id="nfc-os-sistema-de-automacao-com-nfc"></a>
 ## 📦 NFC OS — Sistema de Automação com NFC
 
+<a id="ideia"></a>
 ## 💡 Ideia
 
 Um app onde o usuário cria automações acionadas por tags NFC.
 
+<a id="funcionalidades-3"></a>
 ## ⚙️ Funcionalidades
 
 - Criar ações personalizadas.
@@ -1043,6 +1363,7 @@ Um app onde o usuário cria automações acionadas por tags NFC.
 - Integrar com backend.
 - Configurar regras por tipo de tag.
 
+<a id="exemplo"></a>
 ## 🔄 Exemplo
 
 Encostar NFC →
@@ -1061,6 +1382,7 @@ Esse projeto é excelente porque une:
 
 ---
 
+<a id="proximos-passos"></a>
 # 📌 Próximos Passos
 
 1. Criar **NFC Playground**.
@@ -1072,6 +1394,7 @@ Esse projeto é excelente porque une:
 
 ---
 
+<a id="resultado-final"></a>
 # 🎯 Resultado Final
 
 Ao concluir esse caminho, você será capaz de construir:
@@ -1083,6 +1406,7 @@ Ao concluir esse caminho, você será capaz de construir:
 
 ---
 
+<a id="conclusao"></a>
 # 🧠 Conclusão
 
 Você está em uma posição excelente para:
@@ -1096,10 +1420,12 @@ Você está em uma posição excelente para:
 
 ---
 
+<a id="complemento-pratico-roadmap-com-implementacao-real"></a>
 # 🛠️ Complemento Prático — Roadmap com Implementação Real
 
 > Esta seção complementa o guia original com tarefas de desenvolvimento mais concretas, pensando em quem ainda está aprendendo Flutter, NFC, BLE, persistência local, backend, impressão térmica e integração nativa.
 
+<a id="como-estudar-este-material"></a>
 ## Como estudar este material
 
 A recomendação é não tentar implementar tudo ao mesmo tempo. Use a ordem abaixo:
@@ -1114,14 +1440,18 @@ A ideia é que cada nível gere um pequeno projeto funcional.
 
 ---
 
+<a id="roadmap-com-implementacao-real"></a>
 # 🔧 Roadmap com Implementação Real
 
+<a id="nivel-1-base-flutter-para-hardware"></a>
 ## 🟢 Nível 1 — Base Flutter para Hardware
 
+<a id="objetivo-6"></a>
 ### Objetivo
 
 Criar um app Flutter simples, organizado por features, já preparado para NFC, BLE e histórico local.
 
+<a id="o-que-implementar"></a>
 ### O que implementar
 
 Criar o projeto:
@@ -1165,6 +1495,7 @@ lib/
 └── main.dart
 ```
 
+<a id="primeira-implementacao-obrigatoria"></a>
 ### Primeira implementação obrigatória
 
 Criar um serviço centralizado de permissões:
@@ -1190,6 +1521,7 @@ class PermissionService {
 }
 ```
 
+<a id="resultado-esperado-4"></a>
 ### Resultado esperado
 
 Ao final do nível 1, você deve ter:
@@ -1207,12 +1539,15 @@ Ao final do nível 1, você deve ter:
 
 ---
 
+<a id="nivel-2-nfc-playground-2"></a>
 ## 🟢 Nível 2 — NFC Playground
 
+<a id="objetivo-7"></a>
 ### Objetivo
 
 Criar uma tela para ler e escrever tags NFC.
 
+<a id="pacote"></a>
 ### Pacote
 
 ```yaml
@@ -1220,6 +1555,7 @@ dependencies:
   nfc_manager: ^3.5.0
 ```
 
+<a id="estrutura-da-feature"></a>
 ### Estrutura da feature
 
 ```text
@@ -1232,6 +1568,7 @@ lib/features/nfc/
     └── nfc_playground_page.dart
 ```
 
+<a id="servico-nfc"></a>
 ### Serviço NFC
 
 ```dart
@@ -1265,6 +1602,7 @@ class NfcService {
 }
 ```
 
+<a id="tela-inicial-nfc"></a>
 ### Tela inicial NFC
 
 ```dart
@@ -1335,6 +1673,7 @@ class _NfcPlaygroundPageState extends State<NfcPlaygroundPage> {
 }
 ```
 
+<a id="resultado-esperado-5"></a>
 ### Resultado esperado
 
 Você deve conseguir:
@@ -1348,12 +1687,15 @@ Esse nível ainda não precisa interpretar JSON. O foco é fazer funcionar fisic
 
 ---
 
+<a id="nivel-3-nfc-com-json-e-acoes"></a>
 ## 🟡 Nível 3 — NFC com JSON e Ações
 
+<a id="objetivo-8"></a>
 ### Objetivo
 
 Transformar uma tag NFC em um comando para o app.
 
+<a id="exemplo-de-payload-na-tag"></a>
 ### Exemplo de payload na tag
 
 ```json
@@ -1365,6 +1707,7 @@ Transformar uma tag NFC em um comando para o app.
 }
 ```
 
+<a id="criar-modelo-de-acao"></a>
 ### Criar modelo de ação
 
 ```dart
@@ -1392,6 +1735,7 @@ class NfcAction {
 }
 ```
 
+<a id="criar-interpretador"></a>
 ### Criar interpretador
 
 ```dart
@@ -1405,6 +1749,7 @@ class NfcPayloadParser {
 }
 ```
 
+<a id="criar-executor-de-acoes"></a>
 ### Criar executor de ações
 
 ```dart
@@ -1430,6 +1775,7 @@ class NfcActionExecutor {
 }
 ```
 
+<a id="resultado-esperado-6"></a>
 ### Resultado esperado
 
 Ao final do nível 3, você deve conseguir:
@@ -1442,12 +1788,15 @@ Ao final do nível 3, você deve conseguir:
 
 ---
 
+<a id="nivel-4-historico-local-com-hive"></a>
 ## 🟡 Nível 4 — Histórico Local com Hive
 
+<a id="objetivo-9"></a>
 ### Objetivo
 
 Salvar todas as leituras NFC localmente.
 
+<a id="modelo-de-historico"></a>
 ### Modelo de histórico
 
 ```dart
@@ -1470,6 +1819,7 @@ class HistoryItem {
 }
 ```
 
+<a id="servico-de-historico"></a>
 ### Serviço de histórico
 
 ```dart
@@ -1495,6 +1845,7 @@ class HistoryService {
 }
 ```
 
+<a id="inicializar-hive-no-main-dart"></a>
 ### Inicializar Hive no `main.dart`
 
 ```dart
@@ -1509,6 +1860,7 @@ void main() async {
 }
 ```
 
+<a id="resultado-esperado-7"></a>
 ### Resultado esperado
 
 Você deve ter:
@@ -1521,12 +1873,15 @@ Você deve ter:
 
 ---
 
+<a id="nivel-5-bluetooth-ble-com-esp32"></a>
 ## 🟠 Nível 5 — Bluetooth BLE com ESP32
 
+<a id="objetivo-10"></a>
 ### Objetivo
 
 Criar comunicação entre Flutter e um dispositivo BLE.
 
+<a id="pacote-2"></a>
 ### Pacote
 
 ```yaml
@@ -1534,6 +1889,7 @@ dependencies:
   flutter_blue_plus: ^1.32.12
 ```
 
+<a id="estrutura-2"></a>
 ### Estrutura
 
 ```text
@@ -1546,6 +1902,7 @@ lib/features/bluetooth/
     └── ble_scan_page.dart
 ```
 
+<a id="servico-ble-inicial"></a>
 ### Serviço BLE inicial
 
 ```dart
@@ -1574,6 +1931,7 @@ class BleService {
 }
 ```
 
+<a id="tela-de-scan"></a>
 ### Tela de scan
 
 ```dart
@@ -1633,6 +1991,7 @@ class _BleScanPageState extends State<BleScanPage> {
 }
 ```
 
+<a id="resultado-esperado-8"></a>
 ### Resultado esperado
 
 Você deve conseguir:
@@ -1645,8 +2004,10 @@ Você deve conseguir:
 
 ---
 
+<a id="nivel-6-nfc-backend"></a>
 ## 🔴 Nível 6 — NFC + Backend
 
+<a id="objetivo-11"></a>
 ### Objetivo
 
 Parar de colocar dados importantes na tag NFC.
@@ -1662,6 +2023,7 @@ A tag deve guardar apenas algo assim:
 
 O app lê o ID e consulta o backend.
 
+<a id="fluxo-tecnico"></a>
 ### Fluxo técnico
 
 ```text
@@ -1678,6 +2040,7 @@ App exibe informação
 App registra histórico local
 ```
 
+<a id="exemplo-de-repository"></a>
 ### Exemplo de repository
 
 ```dart
@@ -1693,6 +2056,7 @@ class EquipmentRepository {
 }
 ```
 
+<a id="resultado-esperado-9"></a>
 ### Resultado esperado
 
 Você deve conseguir:
@@ -1705,12 +2069,15 @@ Você deve conseguir:
 
 ---
 
+<a id="nivel-7-nfc-impressora-termica"></a>
 ## 🔴 Nível 7 — NFC + Impressora Térmica
 
+<a id="objetivo-12"></a>
 ### Objetivo
 
 Ler uma tag NFC, registrar uma operação e imprimir um comprovante.
 
+<a id="fluxo"></a>
 ### Fluxo
 
 ```text
@@ -1725,6 +2092,7 @@ Montar comprovante
 Enviar para impressora Bluetooth
 ```
 
+<a id="exemplo-de-comprovante"></a>
 ### Exemplo de comprovante
 
 ```text
@@ -1736,6 +2104,7 @@ ID: leg_press_01
 Resultado: Sucesso
 ```
 
+<a id="servico-inicial-de-impressao"></a>
 ### Serviço inicial de impressão
 
 ```dart
@@ -1758,6 +2127,7 @@ Resultado: ${success ? 'Sucesso' : 'Falha'}
 }
 ```
 
+<a id="resultado-esperado-10"></a>
 ### Resultado esperado
 
 Você deve conseguir:
@@ -1769,12 +2139,15 @@ Você deve conseguir:
 
 ---
 
+<a id="nivel-8-platform-channel"></a>
 ## 🟣 Nível 8 — Platform Channel
 
+<a id="objetivo-13"></a>
 ### Objetivo
 
 Aprender a chamar código nativo Android pelo Flutter.
 
+<a id="dart"></a>
 ### Dart
 
 ```dart
@@ -1790,6 +2163,7 @@ class NativeDeviceService {
 }
 ```
 
+<a id="android-kotlin"></a>
 ### Android Kotlin
 
 No arquivo `MainActivity.kt`:
@@ -1827,6 +2201,7 @@ class MainActivity: FlutterActivity() {
 }
 ```
 
+<a id="resultado-esperado-11"></a>
 ### Resultado esperado
 
 Você deve conseguir:
@@ -1838,8 +2213,10 @@ Você deve conseguir:
 
 ---
 
+<a id="evolucao-pratica-por-projeto"></a>
 # 📌 Evolução Prática por Projeto
 
+<a id="projeto-1-nfc-playground"></a>
 ## Projeto 1 — NFC Playground
 
 Implementa:
@@ -1849,6 +2226,7 @@ Implementa:
 - Exibição do payload bruto.
 - Testes com 5 tags diferentes.
 
+<a id="projeto-2-nfc-actions"></a>
 ## Projeto 2 — NFC Actions
 
 Implementa:
@@ -1859,6 +2237,7 @@ Implementa:
 - Navegação baseada no payload.
 - Registro de histórico local.
 
+<a id="projeto-3-controle-de-presenca-nfc"></a>
 ## Projeto 3 — Controle de Presença NFC
 
 Implementa:
@@ -1869,6 +2248,7 @@ Implementa:
 - Histórico local.
 - Modo offline simples.
 
+<a id="projeto-4-app-ble-com-esp32"></a>
 ## Projeto 4 — App BLE com ESP32
 
 Implementa:
@@ -1879,6 +2259,7 @@ Implementa:
 - Escrita de comandos.
 - Stream de notificações.
 
+<a id="projeto-5-nfc-impressora"></a>
 ## Projeto 5 — NFC + Impressora
 
 Implementa:
@@ -1890,6 +2271,7 @@ Implementa:
 
 ---
 
+<a id="nova-definicao-dos-niveis"></a>
 # ✅ Nova definição dos níveis
 
 | Nível | Nome                  | Implementação real                            |
@@ -1905,8 +2287,10 @@ Implementa:
 
 ---
 
+<a id="ordem-recomendada-de-implementacao"></a>
 # 🧭 Ordem Recomendada de Implementação
 
+<a id="etapa-1-preparar-o-projeto"></a>
 ## Etapa 1 — Preparar o projeto
 
 - Criar app Flutter.
@@ -1915,6 +2299,7 @@ Implementa:
 - Criar tela Home.
 - Criar rotas.
 
+<a id="etapa-2-fazer-nfc-funcionar"></a>
 ## Etapa 2 — Fazer NFC funcionar
 
 - Instalar `nfc_manager`.
@@ -1923,6 +2308,7 @@ Implementa:
 - Ler uma tag física.
 - Mostrar conteúdo bruto na tela.
 
+<a id="etapa-3-estruturar-payload"></a>
 ## Etapa 3 — Estruturar payload
 
 - Gravar JSON em uma tag.
@@ -1931,6 +2317,7 @@ Implementa:
 - Validar campos obrigatórios.
 - Tratar payload inválido.
 
+<a id="etapa-4-criar-acoes"></a>
 ## Etapa 4 — Criar ações
 
 - Criar `NfcAction`.
@@ -1939,6 +2326,7 @@ Implementa:
 - Implementar ação `open_screen`.
 - Implementar ação `register_event`.
 
+<a id="etapa-5-salvar-historico"></a>
 ## Etapa 5 — Salvar histórico
 
 - Inicializar Hive.
@@ -1947,6 +2335,7 @@ Implementa:
 - Listar histórico em tela.
 - Limpar histórico.
 
+<a id="etapa-6-integrar-ble"></a>
 ## Etapa 6 — Integrar BLE
 
 - Instalar `flutter_blue_plus`.
@@ -1956,6 +2345,7 @@ Implementa:
 - Conectar e desconectar.
 - Evoluir para leitura de Services e Characteristics.
 
+<a id="etapa-7-integrar-backend"></a>
 ## Etapa 7 — Integrar backend
 
 - Criar repository.
@@ -1964,6 +2354,7 @@ Implementa:
 - Usar Hive como cache.
 - Sincronizar quando voltar internet.
 
+<a id="etapa-8-evoluir-para-produto"></a>
 ## Etapa 8 — Evoluir para produto
 
 - Criar fluxo configurável.
@@ -1974,8 +2365,10 @@ Implementa:
 
 ---
 
+<a id="checklist-de-estudos-por-tecnologia"></a>
 # 🧪 Checklist de Estudos por Tecnologia
 
+<a id="flutter"></a>
 ## Flutter
 
 - [ ] StatefulWidget e StatelessWidget.
@@ -1986,6 +2379,7 @@ Implementa:
 - [ ] Organização por features.
 - [ ] Separação entre data, domain e presentation.
 
+<a id="nfc-5"></a>
 ## NFC
 
 - [ ] Validar disponibilidade NFC.
@@ -1997,6 +2391,7 @@ Implementa:
 - [ ] Interpretar payload.
 - [ ] Executar ação a partir da tag.
 
+<a id="hive-2"></a>
 ## Hive
 
 - [ ] Inicializar Hive.
@@ -2006,6 +2401,7 @@ Implementa:
 - [ ] Atualizar evento.
 - [ ] Limpar histórico.
 
+<a id="ble"></a>
 ## BLE
 
 - [ ] Solicitar permissões.
@@ -2019,6 +2415,7 @@ Implementa:
 - [ ] Escutar notificações.
 - [ ] Tratar desconexão.
 
+<a id="backend"></a>
 ## Backend
 
 - [ ] Criar endpoint ou coleção.
@@ -2027,6 +2424,7 @@ Implementa:
 - [ ] Trabalhar offline.
 - [ ] Sincronizar histórico.
 
+<a id="impressora-termica-5"></a>
 ## Impressora térmica
 
 - [ ] Escolher modelo compatível.
@@ -2035,6 +2433,7 @@ Implementa:
 - [ ] Enviar impressão.
 - [ ] Tratar falha de conexão.
 
+<a id="platform-channel-3"></a>
 ## Platform Channel
 
 - [ ] Criar MethodChannel no Dart.
@@ -2045,55 +2444,65 @@ Implementa:
 
 ---
 
+<a id="como-transformar-este-guia-em-estudo-diario"></a>
 # 📚 Como transformar este guia em estudo diário
 
+<a id="dia-1"></a>
 ## Dia 1
 
 - Criar projeto Flutter.
 - Rodar no celular físico.
 - Criar tela Home.
 
+<a id="dia-2"></a>
 ## Dia 2
 
 - Criar estrutura `core` e `features`.
 - Adicionar `go_router`.
 - Criar navegação entre Home e NFC.
 
+<a id="dia-3"></a>
 ## Dia 3
 
 - Instalar `nfc_manager`.
 - Criar `NfcService`.
 - Validar se NFC está disponível.
 
+<a id="dia-4"></a>
 ## Dia 4
 
 - Ler primeira tag NFC.
 - Mostrar payload bruto.
 - Testar com os 5 cartões.
 
+<a id="dia-5"></a>
 ## Dia 5
 
 - Criar payload JSON.
 - Criar modelo `NfcAction`.
 - Criar parser.
 
+<a id="dia-6"></a>
 ## Dia 6
 
 - Criar executor de ação.
 - Implementar navegação baseada no JSON.
 
+<a id="dia-7"></a>
 ## Dia 7
 
 - Instalar Hive.
 - Salvar histórico das leituras.
 - Criar tela de histórico.
 
+<a id="depois-da-primeira-semana"></a>
 ## Depois da primeira semana
 
 Avance para BLE, backend, impressora e Platform Channels sem abandonar o projeto principal. A cada nova tecnologia, adicione uma feature isolada ao mesmo app.
 
 ---
 
+<a id="observacao-importante"></a>
 # 🧠 Observação importante
 
 O melhor caminho é começar pequeno e funcional. Primeiro faça o **NFC Playground** funcionar em um celular físico. Depois evolua para JSON, histórico, backend, BLE e impressão. Assim você aprende cada tecnologia com resultado visível, sem se perder em arquitetura antes de ter algo funcionando.
