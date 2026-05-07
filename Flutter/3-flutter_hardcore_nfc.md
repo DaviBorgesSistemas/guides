@@ -39,6 +39,7 @@
 Comunicação por aproximação (geralmente até 4 cm). O celular funciona como leitor de tags NFC físicas.
 
 **Princípio fundamental — regra de ouro:**
+
 > A tag NFC **não deve armazenar dados críticos**. Ela deve conter apenas um identificador, tipo ou referência. O app resolve o restante consultando backend ou regras internas.
 
 ```json
@@ -143,39 +144,39 @@ lib/
 
 ### Separação de responsabilidades
 
-| Camada         | Responsabilidade                                              |
-| -------------- | ------------------------------------------------------------- |
-| `data`         | Acesso a APIs, NFC, BLE, banco local e integrações externas   |
-| `domain`       | Regras de negócio e casos de uso                              |
-| `presentation` | Telas, estados e interação com o usuário                      |
+| Camada         | Responsabilidade                                            |
+| -------------- | ----------------------------------------------------------- |
+| `data`         | Acesso a APIs, NFC, BLE, banco local e integrações externas |
+| `domain`       | Regras de negócio e casos de uso                            |
+| `presentation` | Telas, estados e interação com o usuário                    |
 
 ### Responsabilidade por módulo
 
-| Módulo       | Responsabilidade                                              |
-| ------------ | ------------------------------------------------------------- |
-| `nfc`        | Ler, escrever e interpretar tags NFC                          |
-| `bluetooth`  | Buscar, conectar e trocar dados com dispositivos BLE          |
-| `printer`    | Montar e enviar comandos para impressora térmica              |
-| `automation` | Orquestrar ações disparadas por NFC, BLE ou regras internas   |
-| `history`    | Registrar eventos, leituras, execuções e falhas               |
-| `platform`   | Centralizar chamadas nativas via Platform Channels            |
-| `storage`    | Concentrar persistência local com Hive                        |
+| Módulo       | Responsabilidade                                            |
+| ------------ | ----------------------------------------------------------- |
+| `nfc`        | Ler, escrever e interpretar tags NFC                        |
+| `bluetooth`  | Buscar, conectar e trocar dados com dispositivos BLE        |
+| `printer`    | Montar e enviar comandos para impressora térmica            |
+| `automation` | Orquestrar ações disparadas por NFC, BLE ou regras internas |
+| `history`    | Registrar eventos, leituras, execuções e falhas             |
+| `platform`   | Centralizar chamadas nativas via Platform Channels          |
+| `storage`    | Concentrar persistência local com Hive                      |
 
 ---
 
 ## Stack Recomendada
 
-| Tecnologia          | Pacote / Ferramenta                                 |
-| ------------------- | --------------------------------------------------- |
-| NFC                 | `nfc_manager`                                       |
-| Bluetooth BLE       | `flutter_blue_plus`                                 |
-| Armazenamento local | `hive` + `hive_flutter`                             |
-| Backend             | Firebase ou Supabase                                |
-| Navegação           | `go_router`                                         |
-| Permissões          | `permission_handler`                                |
-| Impressora térmica  | Pacote conforme modelo do hardware escolhido        |
-| Integrações nativas | Platform Channels                                   |
-| Processamento pesado| Isolates                                            |
+| Tecnologia           | Pacote / Ferramenta                          |
+| -------------------- | -------------------------------------------- |
+| NFC                  | `nfc_manager`                                |
+| Bluetooth BLE        | `flutter_blue_plus`                          |
+| Armazenamento local  | `hive` + `hive_flutter`                      |
+| Backend              | Firebase ou Supabase                         |
+| Navegação            | `go_router`                                  |
+| Permissões           | `permission_handler`                         |
+| Impressora térmica   | Pacote conforme modelo do hardware escolhido |
+| Integrações nativas  | Platform Channels                            |
+| Processamento pesado | Isolates                                     |
 
 ---
 
@@ -193,13 +194,13 @@ lib/
 
 ### Estratégia com 5 cartões NFC (fase inicial)
 
-| Cartão | Uso sugerido           |
-| ------ | ---------------------- |
-| 1      | Texto simples          |
-| 2      | URL                    |
-| 3      | JSON estruturado       |
-| 4      | Identificação real     |
-| 5      | Experimentos livres    |
+| Cartão | Uso sugerido        |
+| ------ | ------------------- |
+| 1      | Texto simples       |
+| 2      | URL                 |
+| 3      | JSON estruturado    |
+| 4      | Identificação real  |
+| 5      | Experimentos livres |
 
 ---
 
@@ -725,16 +726,16 @@ class MainActivity: FlutterActivity() {
 
 ## Projetos Sugeridos
 
-| Nível          | Projeto                          | Tecnologias principais                  |
-| -------------- | -------------------------------- | --------------------------------------- |
-| 🟢 Iniciante   | NFC Playground                   | NFC, leitura/escrita                    |
-| 🟢 Iniciante   | BLE Scanner                      | Bluetooth BLE                           |
-| 🟡 Intermediário | NFC Actions                    | NFC, JSON, parser, Hive                 |
-| 🟡 Intermediário | Controle de Presença NFC       | NFC, backend, Hive, modo offline        |
-| 🟡 Intermediário | App IoT com ESP32              | BLE, ESP32, streams                     |
-| 🔴 Avançado    | NFC + Impressora Térmica         | NFC, Bluetooth, impressão               |
-| 🔴 Avançado    | Controle de Acesso com API       | NFC, backend, autenticação              |
-| 🟣 Profissional | NFC OS — Automação com NFC      | NFC, BLE, backend, histórico, automação |
+| Nível            | Projeto                    | Tecnologias principais                  |
+| ---------------- | -------------------------- | --------------------------------------- |
+| 🟢 Iniciante     | NFC Playground             | NFC, leitura/escrita                    |
+| 🟢 Iniciante     | BLE Scanner                | Bluetooth BLE                           |
+| 🟡 Intermediário | NFC Actions                | NFC, JSON, parser, Hive                 |
+| 🟡 Intermediário | Controle de Presença NFC   | NFC, backend, Hive, modo offline        |
+| 🟡 Intermediário | App IoT com ESP32          | BLE, ESP32, streams                     |
+| 🔴 Avançado      | NFC + Impressora Térmica   | NFC, Bluetooth, impressão               |
+| 🔴 Avançado      | Controle de Acesso com API | NFC, backend, autenticação              |
+| 🟣 Profissional  | NFC OS — Automação com NFC | NFC, BLE, backend, histórico, automação |
 
 ### Projeto destaque — NFC OS
 
@@ -851,50 +852,50 @@ Encostar NFC →
 
 ### Semana 1 — Base e NFC
 
-| Dia | Tarefa                                                         |
-| --- | -------------------------------------------------------------- |
-| 1   | Criar projeto, rodar no celular físico, criar tela Home        |
-| 2   | Estrutura `core` e `features`, adicionar go_router, criar rotas|
-| 3   | Instalar `nfc_manager`, criar `NfcService`, validar NFC        |
-| 4   | Ler primeira tag NFC, mostrar payload bruto, testar 5 cartões  |
-| 5   | Gravar JSON em tag, criar modelo `NfcAction` e parser          |
-| 6   | Criar executor de ação, implementar navegação via JSON         |
+| Dia | Tarefa                                                                |
+| --- | --------------------------------------------------------------------- |
+| 1   | Criar projeto, rodar no celular físico, criar tela Home               |
+| 2   | Estrutura `core` e `features`, adicionar go_router, criar rotas       |
+| 3   | Instalar `nfc_manager`, criar `NfcService`, validar NFC               |
+| 4   | Ler primeira tag NFC, mostrar payload bruto, testar 5 cartões         |
+| 5   | Gravar JSON em tag, criar modelo `NfcAction` e parser                 |
+| 6   | Criar executor de ação, implementar navegação via JSON                |
 | 7   | Instalar Hive, salvar histórico das leituras, criar tela de histórico |
 
 ### Semana 2 — Bluetooth
 
-| Dia | Tarefa                                                          |
-| --- | --------------------------------------------------------------- |
-| 8   | Instalar `flutter_blue_plus`, solicitar permissões, fazer scan  |
-| 9   | Conectar a dispositivo, listar Services e Characteristics       |
-| 10  | Ler dados, escrever comandos                                    |
-| 11  | Implementar stream de notificações                              |
-| 12  | Tratar desconexão e reconexão automática                        |
-| 13  | Integrar dados BLE com histórico Hive                           |
-| 14  | Projeto BLE: painel de monitoramento com ESP32                  |
+| Dia | Tarefa                                                         |
+| --- | -------------------------------------------------------------- |
+| 8   | Instalar `flutter_blue_plus`, solicitar permissões, fazer scan |
+| 9   | Conectar a dispositivo, listar Services e Characteristics      |
+| 10  | Ler dados, escrever comandos                                   |
+| 11  | Implementar stream de notificações                             |
+| 12  | Tratar desconexão e reconexão automática                       |
+| 13  | Integrar dados BLE com histórico Hive                          |
+| 14  | Projeto BLE: painel de monitoramento com ESP32                 |
 
 ### Semana 3 — Backend e Impressão
 
-| Dia | Tarefa                                                          |
-| --- | --------------------------------------------------------------- |
-| 15  | Criar backend (Firebase ou Supabase), estrutura de dados        |
-| 16  | Tag com ID, consulta no backend, exibir resultado               |
-| 17  | Cache offline com Hive, sincronização quando voltar internet    |
+| Dia | Tarefa                                                             |
+| --- | ------------------------------------------------------------------ |
+| 15  | Criar backend (Firebase ou Supabase), estrutura de dados           |
+| 16  | Tag com ID, consulta no backend, exibir resultado                  |
+| 17  | Cache offline com Hive, sincronização quando voltar internet       |
 | 18  | Criar `ReceiptBuilder`, montar comprovante a partir de leitura NFC |
-| 19  | Parear impressora Bluetooth, enviar texto de teste              |
-| 20  | Fluxo completo: NFC → backend → histórico → impressão           |
-| 21  | Refinar UX e tratar erros do fluxo completo                     |
+| 19  | Parear impressora Bluetooth, enviar texto de teste                 |
+| 20  | Fluxo completo: NFC → backend → histórico → impressão              |
+| 21  | Refinar UX e tratar erros do fluxo completo                        |
 
 ### Semana 4 — Avançado
 
-| Dia | Tarefa                                                          |
-| --- | --------------------------------------------------------------- |
-| 22  | Criar MethodChannel no Dart e handler no Android                |
-| 23  | Criar isolate para processamento pesado                         |
-| 24  | Processar stream BLE em isolate                                 |
-| 25  | Criar automação configurável acionada por NFC                   |
-| 26  | Implementar fluxo multi-etapa (NFC → BLE → API → impressão)    |
-| 27  | Revisão geral de arquitetura e separação de camadas             |
-| 28  | Documentar e versionar projeto final                            |
+| Dia | Tarefa                                                      |
+| --- | ----------------------------------------------------------- |
+| 22  | Criar MethodChannel no Dart e handler no Android            |
+| 23  | Criar isolate para processamento pesado                     |
+| 24  | Processar stream BLE em isolate                             |
+| 25  | Criar automação configurável acionada por NFC               |
+| 26  | Implementar fluxo multi-etapa (NFC → BLE → API → impressão) |
+| 27  | Revisão geral de arquitetura e separação de camadas         |
+| 28  | Documentar e versionar projeto final                        |
 
 > **Regra prática:** a cada nova tecnologia, adicione uma feature isolada ao mesmo app em vez de criar projetos separados. Assim você acumula um projeto real e coeso ao final das 4 semanas.
