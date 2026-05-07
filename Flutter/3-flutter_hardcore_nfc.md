@@ -275,29 +275,92 @@ lib/features/nfc/
 import 'package:nfc_manager/nfc_manager.dart';
 
 class NfcService {
+  Future<NfcAvailability> checkAvailability() async {
+    return NfcManager.instance.checkAvailability();
+  }
+
   Future<bool> isAvailable() async {
-    return await NfcManager.instance.isAvailable();
+    final availability = await checkAvailability();
+    return availability == NfcAvailability.enabled;
   }
 
   Future<void> startReading({
-    required Function(Map<String, dynamic>) onTagRead,
-    required Function(String) onError,
+    required void Function(Map<String, dynamic>) onTagRead,
+    required void Function(String) onError,
+    Set<NfcPollingOption> pollingOptions = const {
+      NfcPollingOption.iso14443,
+    },
   }) async {
     try {
+      final availability = await checkAvailability();
+
+      if (availability != NfcAvailability.enabled) {
+        onError(_getAvailabilityMessage(availability));
+        return;
+      }
+
       await NfcManager.instance.startSession(
+        pollingOptions: pollingOptions,
+        alertMessageIos: 'Aproxime a tag NFC do dispositivo.',
+        onSessionErrorIos: (error) {
+          onError(error.toString());
+        },
         onDiscovered: (NfcTag tag) async {
-          onTagRead(tag.data);
-          await NfcManager.instance.stopSession();
+          try {
+            final data = tag.data;
+
+            if (data is Map) {
+              onTagRead(Map<String, dynamic>.from(data));
+            } else {
+              onError(
+                'Formato de dados da tag NFC não suportado: ${data.runtimeType}',
+              );
+            }
+
+            await stopReading(
+              alertMessageIos: 'Tag NFC lida com sucesso.',
+            );
+          } catch (e) {
+            onError(e.toString());
+
+            await stopReading(
+              errorMessageIos: e.toString(),
+            );
+          }
         },
       );
     } catch (e) {
       onError(e.toString());
-      await NfcManager.instance.stopSession(errorMessage: e.toString());
+
+      await stopReading(
+        errorMessageIos: e.toString(),
+      );
     }
   }
 
-  Future<void> stopReading() async {
-    await NfcManager.instance.stopSession();
+  Future<void> stopReading({
+    String? alertMessageIos,
+    String? errorMessageIos,
+  }) async {
+    try {
+      await NfcManager.instance.stopSession(
+        alertMessageIos: alertMessageIos,
+        errorMessageIos: errorMessageIos,
+      );
+    } catch (_) {
+      // Evita quebrar o fluxo caso nenhuma sessão esteja ativa.
+    }
+  }
+
+  String _getAvailabilityMessage(NfcAvailability availability) {
+    switch (availability) {
+      case NfcAvailability.enabled:
+        return 'NFC disponível.';
+      case NfcAvailability.disabled:
+        return 'NFC suportado, mas desativado no dispositivo.';
+      case NfcAvailability.unsupported:
+        return 'NFC não suportado neste dispositivo.';
+    }
   }
 }
 ```

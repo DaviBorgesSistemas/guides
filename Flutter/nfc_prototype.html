@@ -268,6 +268,19 @@ body {
 .si-sub{font-family:var(--mono);font-size:8px;color:var(--muted);margin-top:2px;}
 .si-right{color:var(--muted);font-size:15px;}
 .pb24{padding-bottom:24px;}
+
+@media (max-width: 430px), (max-height: 850px) {
+  body { align-items:flex-start; padding:0; overflow:auto; }
+  .phone {
+    width:100vw;
+    height:100vh;
+    max-width:430px;
+    max-height:none;
+    border-radius:0;
+    border-left:0;
+    border-right:0;
+  }
+}
 </style>
 </head>
 <body>
@@ -599,10 +612,26 @@ body {
 <script>
 // ── Navigation ────────────────────────────────────────────
 var curIdx = 0;
+var transitioning = false;
+function escHtml(v) {
+  return String(v == null ? '' : v).replace(/[&<>"']/g, function(ch) {
+    return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[ch];
+  });
+}
+function escAttr(v) { return escHtml(v).replace(/`/g, '&#96;'); }
 function goTo(id, idx) {
+  if (transitioning) return;
   var old = document.querySelector('.screen.active');
   var nw  = document.getElementById(id);
-  if (!nw || old === nw) return;
+  if (!nw) return;
+
+  document.querySelectorAll('.nav-btn').forEach(function(b) { b.classList.remove('active'); });
+  var nb = document.querySelector('[data-s="' + id + '"]');
+  if (nb) nb.classList.add('active');
+
+  if (!old || old === nw) { curIdx = idx; return; }
+
+  transitioning = true;
   var fwd = idx >= curIdx;
   old.style.cssText = 'transition:opacity .22s ease,transform .22s ease;opacity:0;transform:translateX(' + (fwd?'-20px':'20px') + ')';
   setTimeout(function() {
@@ -611,12 +640,9 @@ function goTo(id, idx) {
     nw.classList.add('active');
     requestAnimationFrame(function() { requestAnimationFrame(function() {
       nw.style.cssText = 'transition:opacity .22s ease,transform .22s ease;opacity:1;transform:translateX(0)';
-      setTimeout(function() { nw.style.cssText = ''; }, 230);
+      setTimeout(function() { nw.style.cssText = ''; transitioning = false; }, 230);
     }); });
   }, 190);
-  document.querySelectorAll('.nav-btn').forEach(function(b) { b.classList.remove('active'); });
-  var nb = document.querySelector('[data-s="' + id + '"]');
-  if (nb) nb.classList.add('active');
   curIdx = idx;
 }
 
@@ -668,12 +694,13 @@ function doRead() {
 
 function fmtJson(o) {
   return Object.entries(o).map(function(kv){
+    var key = escHtml(kv[0]);
     var v=kv[1], val;
-    if(typeof v==='string') val='<span class="js">"'+v+'"</span>';
-    else if(typeof v==='number') val='<span class="jn">'+v+'</span>';
-    else val=String(v);
-    return '<span class="jk">"'+kv[0]+'"</span>: '+val;
-  }).join(',\n');
+    if(typeof v==='string') val='<span class="js">"'+escHtml(v)+'"</span>';
+    else if(typeof v==='number') val='<span class="jn">'+escHtml(v)+'</span>';
+    else val=escHtml(JSON.stringify(v));
+    return '<span class="jk">"'+key+'"</span>: '+val;
+  }).join('\n');
 }
 
 function doWrite() {
@@ -691,10 +718,10 @@ var acts=[
 function renderActs() {
   document.getElementById('action-cards').innerHTML = acts.map(function(a){
     return '<div style="display:flex;align-items:center;gap:9px;padding:7px 0;border-bottom:1px solid var(--border)">'+
-      '<span style="font-size:16px">'+a.ico+'</span>'+
-      '<div style="flex:1"><div style="font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.03em">'+a.name+'</div>'+
-      '<div style="font-family:var(--mono);font-size:8px;color:var(--muted);margin-top:2px">'+a.desc+'</div></div>'+
-      '<div style="width:7px;height:7px;border-radius:50%;background:'+a.c+';box-shadow:0 0 5px '+a.c+'"></div>'+
+      '<span style="font-size:16px">'+escHtml(a.ico)+'</span>'+
+      '<div style="flex:1"><div style="font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.03em">'+escHtml(a.name)+'</div>'+
+      '<div style="font-family:var(--mono);font-size:8px;color:var(--muted);margin-top:2px">'+escHtml(a.desc)+'</div></div>'+
+      '<div style="width:7px;height:7px;border-radius:50%;background:'+escAttr(a.c)+';box-shadow:0 0 5px '+escAttr(a.c)+'"></div>'+
     '</div>';
   }).join('');
 }
@@ -718,11 +745,11 @@ var hData = [
 function renderH(d){
   document.getElementById('hist-badge').textContent=d.length+' EVENTOS';
   document.getElementById('histList').innerHTML=d.map(function(i){
-    var ic=i.type==='err'?'err':i.type;
-    return '<div class="h-item" onclick="showToast(\''+i.title+'\')">'+
-      '<div class="hi-ico '+ic+'">'+i.icon+'</div>'+
-      '<div class="hi-body"><div class="hi-title">'+i.title+'</div><div class="hi-meta">'+i.meta+'</div></div>'+
-      '<div class="hi-right"><div class="hi-time">'+(i.time||'--:--')+'</div><div class="hi-dot '+(i.ok?'ok':'fail')+'"></div></div>'+
+    var ic = !i.ok ? 'err' : (i.type === 'err' ? 'err' : i.type);
+    return '<div class="h-item" data-title="'+escAttr(i.title)+'" onclick="showToast(this.dataset.title)">'+
+      '<div class="hi-ico '+escAttr(ic)+'">'+escHtml(i.icon)+'</div>'+
+      '<div class="hi-body"><div class="hi-title">'+escHtml(i.title)+'</div><div class="hi-meta">'+escHtml(i.meta)+'</div></div>'+
+      '<div class="hi-right"><div class="hi-time">'+escHtml(i.time||'--:--')+'</div><div class="hi-dot '+(i.ok?'ok':'fail')+'"></div></div>'+
     '</div>';
   }).join('');
 }
@@ -748,10 +775,10 @@ function rc(r){return r>-60?'strong':r>-75?'med':'weak';}
 function renderDevs(){
   document.getElementById('devList').innerHTML=devs.map(function(d,i){
     return '<div class="dev-item '+(d.conn?'conn':'')+'" onclick="connDev('+i+')">'+
-      '<div class="d-ico">'+d.ico+'</div>'+
-      '<div class="d-body"><div class="d-name">'+d.name+'</div><div class="d-addr">'+d.addr+'</div>'+(d.conn?'<span class="conn-badge">CONECTADO</span>':'')+'</div>'+
-      '<div class="d-right"><div class="d-rssi '+rc(d.rssi)+'">'+d.rssi+' dBm</div>'+
-      '<div class="sig-bars '+d.sig+'"><span></span><span></span><span></span><span></span></div></div>'+
+      '<div class="d-ico">'+escHtml(d.ico)+'</div>'+
+      '<div class="d-body"><div class="d-name">'+escHtml(d.name)+'</div><div class="d-addr">'+escHtml(d.addr)+'</div>'+(d.conn?'<span class="conn-badge">CONECTADO</span>':'')+'</div>'+
+      '<div class="d-right"><div class="d-rssi '+rc(d.rssi)+'">'+escHtml(d.rssi)+' dBm</div>'+
+      '<div class="sig-bars '+escAttr(d.sig)+'"><span></span><span></span><span></span><span></span></div></div>'+
     '</div>';
   }).join('');
 }
@@ -782,13 +809,15 @@ function doBackend(){
   var id=document.getElementById('beId').value.trim();
   var st=document.getElementById('be-st'), res=document.getElementById('beRes');
   res.style.display='none';
-  st.className='be-status loading'; st.innerHTML='<span class="spin">⟳</span> Consultando... GET /api/'+id;
+  st.className='be-status loading';
+  st.innerHTML='<span class="spin">⟳</span> <span id="be-loading-text"></span>';
+  document.getElementById('be-loading-text').textContent='Consultando... GET /api/'+id;
   setTimeout(function(){
     var data=beDB[id];
     if(data){
       st.className='be-status success'; st.textContent='✓ 200 OK · '+new Date().toLocaleTimeString('pt-BR');
       document.getElementById('beBody').innerHTML=Object.entries(data).map(function(kv){
-        return '<div class="dr"><span class="dk">'+kv[0]+'</span><span class="dv">'+kv[1]+'</span></div>';
+        return '<div class="dr"><span class="dk">'+escHtml(kv[0])+'</span><span class="dv">'+escHtml(kv[1])+'</span></div>';
       }).join('');
       res.style.display='block';
       pushHist({icon:'☁️',type:'backend',title:'GET /api',meta:'200 OK · '+id,ok:true});
@@ -798,7 +827,7 @@ function doBackend(){
       pushHist({icon:'☁️',type:'backend',title:'GET /api',meta:'404 · '+id,ok:false});
       showToast('❌ 404 — ID não encontrado');
     }
-  },1400);
+  },800);
 }
 
 // ── Printer ───────────────────────────────────────────────
@@ -859,7 +888,7 @@ function tick(){var n=new Date();document.getElementById('clock').textContent=n.
 var toastTmr=null;
 function showToast(msg){
   var t=document.getElementById('toast');
-  t.textContent=msg; t.classList.add('show');
+  t.textContent=String(msg == null ? '' : msg); t.classList.add('show');
   if(toastTmr) clearTimeout(toastTmr);
   toastTmr=setTimeout(function(){t.classList.remove('show');},2400);
 }
