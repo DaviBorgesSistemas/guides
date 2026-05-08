@@ -317,6 +317,19 @@ body{
 .nrv{font-family:var(--mono);font-size:24px;font-weight:700;color:var(--cy);}
 .nrl .t{font-family:var(--mono);font-size:10px;color:var(--mu);letter-spacing:.1em;}
 .nrl .s{font-family:var(--mono);font-size:9px;color:var(--mu);margin-top:3px;}
+
+/* ══ ACTIONS ══ */
+.action-row{background:var(--s2);border:1px solid var(--bd);border-radius:13px;padding:13px;display:flex;align-items:center;gap:11px;cursor:pointer;transition:border-color .2s,transform .15s;}
+.action-row:hover{transform:translateY(-1px);}
+.action-row.on{border-color:rgba(0,229,200,.4);background:rgba(0,229,200,.03);}
+.action-row.running{border-color:rgba(245,158,11,.4);background:rgba(245,158,11,.03);animation:pulse .8s ease infinite alternate;}
+@keyframes pulse{from{opacity:.85}to{opacity:1}}
+.act-ico{font-size:20px;flex-shrink:0;}
+.act-body{flex:1;}
+.act-name{font-size:13px;font-weight:800;text-transform:uppercase;letter-spacing:.03em;}
+.act-desc{font-family:var(--mono);font-size:8px;color:var(--mu);margin-top:3px;}
+.rchip.idle{background:var(--s1);color:var(--mu);border:1px solid var(--bd);}
+.rchip.run{background:rgba(245,158,11,.1);color:var(--am);border:1px solid rgba(245,158,11,.2);}
 </style>
 </head>
 <body>
@@ -347,7 +360,7 @@ body{
           <span class="mlv">N1</span><div class="mi">🏗</div><h3>Base</h3><p>Setup Flutter<br>Permissões</p></div>
         <div class="mc cy" onclick="nav('nfc',1)">
           <span class="mlv">N2</span><div class="mi">📡</div><h3>NFC</h3><p>Read / Write<br>NDEF tags</p></div>
-        <div class="mc cy" onclick="nav('nfc',1)">
+        <div class="mc cy" onclick="nav('actions',1)">
           <span class="mlv">N3</span><div class="mi">⚡</div><h3>Actions</h3><p>JSON parser<br>Executor</p></div>
         <div class="mc pu" onclick="nav('hist',2)">
           <span class="mlv">N4</span><div class="mi">🗂</div><h3>Histórico</h3><p>Hive local<br>16 eventos</p></div>
@@ -422,6 +435,94 @@ body{
           <button class="btn bp" onclick="toast('✅ Tag gravada com sucesso')">Gravar Tag</button>
           <button class="btn bo" onclick="document.getElementById('wcont').value=''">Limpar</button>
         </div>
+      </div>
+    </div>
+
+
+    <!-- ACTIONS (N3) -->
+    <div class="scr" id="s-actions">
+      <div class="hdr-sub">
+        <button class="back-btn" onclick="goBack()">‹</button>
+        <h1>Actions</h1>
+        <div class="badge">NÍVEL 3</div>
+      </div>
+
+      <div class="slabel">// como funciona</div>
+      <div class="card">
+        <div class="crow"><span class="ctitle">// tag NFC contém</span></div>
+        <div class="rjson">
+<span class="jk">"version"</span>: <span class="jn">1</span>,
+<span class="jk">"type"</span>: <span class="js">"action"</span>,
+<span class="jk">"action"</span>: <span class="js">"open_screen"</span>,
+<span class="jk">"screen"</span>: <span class="js">"history"</span>
+        </div>
+      </div>
+
+      <div class="slabel">// NfcPayloadParser</div>
+      <div class="card" id="parsed-card">
+        <div class="crow">
+          <span class="ctitle">// objeto parseado</span>
+          <span class="rchip ok" id="parse-chip">VÁLIDO</span>
+        </div>
+        <div style="display:flex;flex-direction:column;gap:6px" id="parsed-fields">
+          <div style="display:flex;justify-content:space-between;padding:6px 0;border-bottom:1px solid var(--bd)">
+            <span style="font-family:var(--mono);font-size:9px;color:var(--mu)">version</span>
+            <span style="font-family:var(--mono);font-size:11px;font-weight:700;color:var(--am)">1</span>
+          </div>
+          <div style="display:flex;justify-content:space-between;padding:6px 0;border-bottom:1px solid var(--bd)">
+            <span style="font-family:var(--mono);font-size:9px;color:var(--mu)">type</span>
+            <span style="font-family:var(--mono);font-size:11px;font-weight:700;color:var(--cy)">action</span>
+          </div>
+          <div style="display:flex;justify-content:space-between;padding:6px 0;border-bottom:1px solid var(--bd)">
+            <span style="font-family:var(--mono);font-size:9px;color:var(--mu)">action</span>
+            <span style="font-family:var(--mono);font-size:11px;font-weight:700;color:var(--cy)">open_screen</span>
+          </div>
+          <div style="display:flex;justify-content:space-between;padding:6px 0">
+            <span style="font-family:var(--mono);font-size:9px;color:var(--mu)">screen</span>
+            <span style="font-family:var(--mono);font-size:11px;font-weight:700;color:var(--cy)">history</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="slabel">// NfcActionExecutor</div>
+      <div style="padding:0 24px;display:flex;flex-direction:column;gap:8px;margin-bottom:14px">
+        <div class="action-row on" id="act-open_screen" onclick="simAction('open_screen')">
+          <div class="act-ico">🧭</div>
+          <div class="act-body">
+            <div class="act-name">open_screen</div>
+            <div class="act-desc">Navega para uma tela do app</div>
+          </div>
+          <span class="rchip ok">ATIVO</span>
+        </div>
+        <div class="action-row" id="act-register_event" onclick="simAction('register_event')">
+          <div class="act-ico">📝</div>
+          <div class="act-body">
+            <div class="act-name">register_event</div>
+            <div class="act-desc">Salva evento no histórico local</div>
+          </div>
+          <span class="rchip idle">IDLE</span>
+        </div>
+        <div class="action-row" id="act-call_api" onclick="simAction('call_api')">
+          <div class="act-ico">☁️</div>
+          <div class="act-body">
+            <div class="act-name">call_api</div>
+            <div class="act-desc">Consulta backend com o ID da tag</div>
+          </div>
+          <span class="rchip idle">IDLE</span>
+        </div>
+        <div class="action-row" id="act-print_receipt" onclick="simAction('print_receipt')">
+          <div class="act-ico">🖨</div>
+          <div class="act-body">
+            <div class="act-name">print_receipt</div>
+            <div class="act-desc">Gera e envia comprovante</div>
+          </div>
+          <span class="rchip idle">IDLE</span>
+        </div>
+      </div>
+
+      <div class="br" style="margin-bottom:16px">
+        <button class="btn bp" onclick="simNextAction()">Simular próxima tag</button>
+        <button class="btn bo" onclick="resetActions()">Reset</button>
       </div>
     </div>
 
@@ -924,6 +1025,79 @@ function callNative() {
     pushHist({icon:'🔌',cat:'native',title:'BATTERY LEVEL',meta:'channel → '+v+'%',ok:true});
     toast('✅ Retorno nativo: '+v+'%');
   }, 900);
+}
+
+
+// ── Actions (N3) ─────────────────────────────────────────
+var actionMocks = [
+  {action:'open_screen',    screen:'history',     type:'action'},
+  {action:'register_event', event:'checkin',      type:'action'},
+  {action:'call_api',       id:'leg_press_01',    type:'equipment'},
+  {action:'print_receipt',  id:'bench_press_02',  type:'equipment'},
+];
+var actIdx = 0;
+
+var actionDesc = {
+  open_screen:    'Navegando para → ',
+  register_event: 'Evento registrado → ',
+  call_api:       'Consultando API → ',
+  print_receipt:  'Imprimindo comprovante → ',
+};
+
+function simAction(name) {
+  // highlight selected row as running
+  document.querySelectorAll('.action-row').forEach(function(r) {
+    r.classList.remove('on','running');
+    r.querySelector('.rchip').textContent = 'IDLE';
+    r.querySelector('.rchip').className = 'rchip idle';
+  });
+  var row = document.getElementById('act-' + name);
+  if (!row) return;
+  row.classList.add('running');
+  row.querySelector('.rchip').textContent = 'EXEC';
+  row.querySelector('.rchip').className = 'rchip run';
+
+  setTimeout(function() {
+    row.classList.remove('running');
+    row.classList.add('on');
+    row.querySelector('.rchip').textContent = 'OK';
+    row.querySelector('.rchip').className = 'rchip ok';
+    var detail = name === 'open_screen' ? 'history' : name === 'register_event' ? 'checkin' : name === 'call_api' ? 'leg_press_01' : 'comprovante';
+    toast('✅ ' + (actionDesc[name]||name) + detail);
+    pushHist({icon:'⚡', cat:'nfc', title:name.toUpperCase(), meta:'action executor → ok', ok:true});
+  }, 900);
+}
+
+function simNextAction() {
+  var mock = actionMocks[actIdx % actionMocks.length]; actIdx++;
+
+  // update parsed card
+  var fields = [
+    {k:'version', v:'1',           color:'var(--am)'},
+    {k:'type',    v:mock.type,      color:'var(--cy)'},
+    {k:'action',  v:mock.action,    color:'var(--cy)'},
+    {k:'detail',  v:mock.screen||mock.event||mock.id||'—', color:'var(--cy)'},
+  ];
+  document.getElementById('parsed-fields').innerHTML = fields.map(function(f,i) {
+    var border = i < fields.length-1 ? 'border-bottom:1px solid var(--bd)' : '';
+    return '<div style="display:flex;justify-content:space-between;padding:6px 0;' + border + '">'
+      + '<span style="font-family:var(--mono);font-size:9px;color:var(--mu)">' + f.k + '</span>'
+      + '<span style="font-family:var(--mono);font-size:11px;font-weight:700;color:' + f.color + '">' + f.v + '</span>'
+      + '</div>';
+  }).join('');
+
+  simAction(mock.action);
+}
+
+function resetActions() {
+  document.querySelectorAll('.action-row').forEach(function(r) {
+    r.classList.remove('on','running');
+    r.querySelector('.rchip').textContent = 'IDLE';
+    r.querySelector('.rchip').className = 'rchip idle';
+  });
+  var first = document.getElementById('act-open_screen');
+  if (first) { first.classList.add('on'); first.querySelector('.rchip').textContent='ATIVO'; first.querySelector('.rchip').className='rchip ok'; }
+  toast('🔄 Actions resetadas');
 }
 
 // ── init ─────────────────────────────────────────────────
