@@ -724,18 +724,16 @@ body{
 <script>
 // ── nav ──────────────────────────────────────────────────
 var curIdx = 0;
-var navStack = ['home'];   // navigation stack
+var navStack = ['home'];
 
 function nav(id, idx) {
   var old = document.querySelector('.scr.on');
   var nw  = document.getElementById('s-' + id);
   if (!nw || old === nw) return;
 
-  // push to history stack
   var prevId = old.id.replace('s-', '');
   navStack.push(id);
 
-  // forward = going deeper; backward = going to a parent nav item
   var navIds  = ['home','nfc','hist','ble','tools'];
   var isNavId = navIds.indexOf(id) !== -1;
   var fwd     = isNavId ? (idx >= curIdx) : true;
@@ -751,17 +749,15 @@ function nav(id, idx) {
 }
 
 function goBack() {
-  navStack.pop();                           // remove current
+  navStack.pop();
   var target = navStack[navStack.length-1] || 'home';
-  navStack.pop();                           // will be re-pushed by nav()
+  navStack.pop();
 
   var old = document.querySelector('.scr.on');
   var nw  = document.getElementById('s-' + target);
   if (!nw || old === nw) return;
 
-  navStack.push(target);                    // keep stack consistent
-
-  // always animate backwards
+  navStack.push(target);
   animate(old, nw, false);
 
   var navIds = ['home','nfc','hist','ble','tools'];
@@ -789,9 +785,7 @@ function animate(old, nw, fwd) {
   }, 200);
 }
 
-function sub(id) {
-  nav(id, curIdx);
-}
+function sub(id) { nav(id, curIdx); }
 
 // ── clock ────────────────────────────────────────────────
 function updClock() {
@@ -1027,7 +1021,6 @@ function callNative() {
   }, 900);
 }
 
-
 // ── Actions (N3) ─────────────────────────────────────────
 var actionMocks = [
   {action:'open_screen',    screen:'history',     type:'action'},
@@ -1045,7 +1038,6 @@ var actionDesc = {
 };
 
 function simAction(name) {
-  // highlight selected row as running
   document.querySelectorAll('.action-row').forEach(function(r) {
     r.classList.remove('on','running');
     r.querySelector('.rchip').textContent = 'IDLE';
@@ -1070,8 +1062,6 @@ function simAction(name) {
 
 function simNextAction() {
   var mock = actionMocks[actIdx % actionMocks.length]; actIdx++;
-
-  // update parsed card
   var fields = [
     {k:'version', v:'1',           color:'var(--am)'},
     {k:'type',    v:mock.type,      color:'var(--cy)'},
@@ -1085,7 +1075,6 @@ function simNextAction() {
       + '<span style="font-family:var(--mono);font-size:11px;font-weight:700;color:' + f.color + '">' + f.v + '</span>'
       + '</div>';
   }).join('');
-
   simAction(mock.action);
 }
 
