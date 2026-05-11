@@ -1,0 +1,1560 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>NFC Lab</title>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Outfit:wght@400;500;700;800&family=JetBrains+Mono:wght@400;700&display=swap" rel="stylesheet">
+<style>
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+:root{
+  --bg: #09090b; --s1: #121217; --s2: rgba(255, 255, 255, 0.03); --bd: rgba(255, 255, 255, 0.08);
+  --cy: #60a5fa; --pu: #a855f7; --bl: #3b82f6; --am: #f59e0b; --re: #ef4444; --gr: #10b981;
+  --tx: #f8fafc; --mu: #94a3b8;
+  --mono: 'JetBrains Mono', monospace; --sans: 'Inter', sans-serif; --disp: 'Outfit', sans-serif;
+  --gemini-grad: linear-gradient(135deg, #4A90E2 0%, #9013FE 50%, #FF2A85 100%);
+  --gemini-glow: 0 0 20px rgba(168, 85, 247, 0.4);
+}
+body{
+  background:var(--bg);min-height:100vh;
+  display:flex;align-items:center;justify-content:center;
+  font-family:var(--sans);color:var(--tx);overflow:hidden;
+  background-image: 
+    radial-gradient(circle at 15% 50%, rgba(168, 85, 247, 0.08), transparent 25%),
+    radial-gradient(circle at 85% 30%, rgba(96, 165, 250, 0.08), transparent 25%);
+}
+
+/* phone — desktop */
+.phone{
+  width:375px;height:812px;background:var(--s1);
+  border-radius:44px;border:1px solid rgba(255,255,255,0.08);
+  box-shadow:0 0 0 4px #1c1c1f, 0 0 0 6px #09090b, 0 40px 80px rgba(0,0,0,.8);
+  position:relative;overflow:hidden;display:flex;flex-direction:column;
+  backdrop-filter: blur(20px);
+}
+.phone::before{
+  content:'';position:absolute;top:0;left:50%;transform:translateX(-50%);
+  width:120px;height:28px;background:#09090b;border-radius:0 0 20px 20px;z-index:100;
+}
+
+/* phone — mobile */
+@media (max-width:600px){
+  body{ padding:0;align-items:flex-start;background:var(--s1); }
+  .phone{ width:100vw;height:100dvh;border-radius:0;border:none;box-shadow:none; }
+  .phone::before{ display:none; }
+  .sb{ padding-top:12px;height:52px; }
+  .nav{ padding-bottom:8px;height:64px; }
+}
+
+/* status bar */
+.sb{
+  height:44px;display:flex;align-items:flex-end;justify-content:space-between;
+  padding:0 28px 6px;flex-shrink:0;font-family:var(--sans);font-size:12px;color:var(--tx);font-weight:600;
+}
+.sb .t{color:var(--tx);}
+
+/* screens */
+.screens{flex:1;position:relative;overflow:hidden;}
+.scr{
+  position:absolute;inset:0;overflow-y:auto;overflow-x:hidden;
+  opacity:0;pointer-events:none;scrollbar-width:none;
+  transition:opacity .3s cubic-bezier(0.4, 0, 0.2, 1), transform .3s cubic-bezier(0.4, 0, 0.2, 1);
+  transform:scale(0.98) translateY(10px);
+}
+.scr::-webkit-scrollbar{display:none;}
+.scr.on{opacity:1;transform:scale(1) translateY(0);pointer-events:all;}
+
+/* nav */
+.nav{
+  height:76px;background:rgba(18, 18, 23, 0.8);border-top:1px solid var(--bd);
+  backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px);
+  display:flex;align-items:center;justify-content:space-around;
+  padding:0 4px 16px;flex-shrink:0;
+}
+.nb{
+  display:flex;flex-direction:column;align-items:center;gap:4px;
+  background:none;border:none;cursor:pointer;padding:8px 10px;
+  border-radius:12px;color:var(--mu);transition:all .3s ease;
+  font-family:var(--sans);font-size:10px;font-weight:600;
+}
+.nb svg{width:22px;height:22px;transition:all .3s ease;}
+.nb.on{color:var(--tx);}
+.nb.on svg{stroke:url(#geminiGrad); transform:translateY(-2px); filter:drop-shadow(0 4px 6px rgba(168,85,247,0.4));}
+
+/* toast */
+.toast{
+  position:absolute;bottom:84px;left:50%;
+  transform:translateX(-50%) translateY(8px);
+  background:rgba(255, 255, 255, 0.1); backdrop-filter: blur(16px);
+  border:1px solid rgba(255, 255, 255, 0.2);border-radius:100px;
+  padding:10px 20px;font-family:var(--sans);font-size:13px;font-weight:500;color:var(--tx);
+  white-space:nowrap;z-index:999;opacity:0;pointer-events:none;
+  transition:all .3s cubic-bezier(0.4, 0, 0.2, 1); box-shadow: 0 4px 12px rgba(0,0,0,0.3);
+}
+.toast.on{opacity:1;transform:translateX(-50%) translateY(0);}
+
+/* ── shared ── */
+.hdr{padding:20px 24px 12px;display:flex;align-items:center;justify-content:space-between;}
+.hdr h1{font-family:var(--disp);font-size:28px;font-weight:800;letter-spacing:-0.5px;background:var(--gemini-grad);-webkit-background-clip:text;-webkit-text-fill-color:transparent;}
+.badge{
+  font-family:var(--sans);font-size:10px;font-weight:700;color:var(--tx);
+  border:1px solid rgba(168,85,247,.4);padding:4px 8px;
+  border-radius:100px;letter-spacing:0.05em;background:rgba(168,85,247,.15);
+}
+.badge.bl{color:var(--bl);border-color:rgba(59,130,246,.4);background:rgba(59,130,246,.15);}
+.badge.pu{color:var(--tx);border-color:rgba(168,85,247,.5);background:var(--gemini-grad);-webkit-background-clip:text;-webkit-text-fill-color:transparent; position:relative;}
+.badge.pu::before { content:""; position:absolute; inset:0; border-radius:100px; padding:1px; background:var(--gemini-grad); -webkit-mask:linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0); -webkit-mask-composite:xor; mask-composite:exclude; }
+.badge.am{color:var(--am);border-color:rgba(245,158,11,.4);background:rgba(245,158,11,.15);}
+.badge.gr{color:var(--gr);border-color:rgba(16,185,129,.4);background:rgba(16,185,129,.15);}
+
+.slabel{font-family:var(--sans);font-size:11px;font-weight:600;color:var(--mu);letter-spacing:.05em;text-transform:uppercase;padding:0 24px;margin-bottom:12px;}
+
+.card{background:var(--s2);border:1px solid var(--bd);border-radius:20px;padding:16px;margin:0 24px 16px; backdrop-filter: blur(10px);}
+.crow{display:flex;justify-content:space-between;align-items:center;margin-bottom:12px;}
+.ctitle{font-family:var(--sans);font-size:11px;font-weight:600;color:var(--mu);letter-spacing:.05em;}
+
+.btn{
+  border:none;border-radius:100px;cursor:pointer;
+  font-family:var(--sans);font-weight:600;letter-spacing:.02em;
+  transition:all .2s;padding:14px 24px;font-size:14px;
+}
+.btn:active{transform:scale(0.97);}
+.bp{background:var(--tx);color:var(--bg);box-shadow:0 4px 12px rgba(255,255,255,0.1);}
+.bp:hover{background:#fff;box-shadow:0 6px 16px rgba(255,255,255,0.2);}
+.bo{background:rgba(255,255,255,0.05);color:var(--tx);border:1px solid var(--bd);}
+.bo:hover{background:rgba(255,255,255,0.1);}
+.br{display:flex;gap:12px;padding:0 24px;}
+.br .bp{flex:1;}
+
+.rchip{font-family:var(--sans);font-size:10px;font-weight:600;padding:4px 8px;border-radius:6px;letter-spacing:.04em;}
+.rchip.ok{background:rgba(16,185,129,.15);color:var(--gr);border:1px solid rgba(16,185,129,.3);}
+.rchip.err{background:rgba(239,68,68,.15);color:var(--re);border:1px solid rgba(239,68,68,.3);}
+
+.rjson{font-family:var(--mono);font-size:11px;line-height:1.7;color:#e2e8f0;}
+.rjson .jk{color:var(--pu);}.rjson .js{color:var(--cy);}.rjson .jn{color:var(--am);}
+
+.flabel{font-family:var(--sans);font-size:11px;font-weight:600;color:var(--mu);letter-spacing:.05em;margin-bottom:8px;display:block;}
+.finput,.fselect,.ftarea{
+  width:100%;background:rgba(0,0,0,0.2);border:1px solid var(--bd);
+  border-radius:12px;color:var(--tx);font-family:var(--mono);font-size:12px;
+  padding:12px 16px;outline:none;transition:all .2s;-webkit-appearance:none;
+}
+.finput:focus,.fselect:focus,.ftarea:focus{border-color:var(--pu);box-shadow:0 0 0 2px rgba(168,85,247,0.2);}
+.ftarea{resize:none;height:100px;line-height:1.6;}
+.fselect option{background:var(--s1);}
+.fg{margin-bottom:16px;padding:0 24px;}
+
+/* ══ HOME ══ */
+.htop{padding:6px 24px 20px;}
+.htop .lbl{font-family:var(--sans);font-size:12px;font-weight:500;color:var(--mu);margin-bottom:4px;letter-spacing:0.05em;}
+.htop h2{font-family:var(--disp);font-size:24px;font-weight:700;letter-spacing:-0.5px;line-height:1.2;}
+.htop h2 span{background:var(--gemini-grad);-webkit-background-clip:text;-webkit-text-fill-color:transparent;}
+
+.ppill{margin:0 24px 20px;background:var(--s2);border:1px solid var(--bd);border-radius:16px;padding:16px;backdrop-filter:blur(10px);}
+.ppill .pr{display:flex;justify-content:space-between;margin-bottom:12px;}
+.ppill .pr span:first-child{font-family:var(--sans);font-size:12px;font-weight:500;color:var(--mu);}
+.ppill .pr span:last-child{font-family:var(--sans);font-size:13px;color:var(--tx);font-weight:700;}
+.pbar{height:6px;background:rgba(255,255,255,0.05);border-radius:100px;overflow:hidden;}
+.pfill{height:100%;background:var(--gemini-grad);border-radius:100px;width:100%;animation:fill 1.2s cubic-bezier(0.4, 0, 0.2, 1) .3s both; box-shadow: var(--gemini-glow);}
+@keyframes fill{from{width:0}}
+
+.mgrid{display:grid;grid-template-columns:1fr 1fr;gap:12px;padding:0 24px;margin-bottom:24px;}
+.mc{
+  background:var(--s2);border:1px solid var(--bd);border-radius:20px;
+  padding:16px;cursor:pointer;transition:all .3s cubic-bezier(0.4, 0, 0.2, 1);
+  position:relative;overflow:hidden;backdrop-filter:blur(10px);
+}
+.mc:hover{transform:translateY(-4px);border-color:rgba(255,255,255,0.2);box-shadow:0 8px 24px rgba(0,0,0,0.2);}
+.mc:active{transform:scale(.96);}
+.mc::before{content:'';position:absolute;inset:0;background:radial-gradient(circle at top right, rgba(255,255,255,0.1), transparent 70%);opacity:0;transition:opacity .3s;}
+.mc:hover::before{opacity:1;}
+.mi{width:36px;height:36px;border-radius:12px;display:flex;align-items:center;justify-content:center;font-size:18px;margin-bottom:12px;}
+.mc.cy .mi{background:rgba(96,165,250,.15);color:var(--cy);} 
+.mc.bl .mi{background:rgba(59,130,246,.15);color:var(--bl);}
+.mc.pu .mi{background:rgba(168,85,247,.15);color:var(--pu);} 
+.mc.am .mi{background:rgba(245,158,11,.15);color:var(--am);}
+.mc.gr .mi{background:rgba(16,185,129,.15);color:var(--gr);} 
+.mc.re .mi{background:rgba(239,68,68,.15);color:var(--re);}
+.mc h3{font-family:var(--disp);font-size:15px;font-weight:700;letter-spacing:-0.2px;margin-bottom:4px;}
+.mc p{font-family:var(--sans);font-size:11px;color:var(--mu);line-height:1.4;}
+.mlv{position:absolute;top:12px;right:12px;font-family:var(--sans);font-size:10px;font-weight:700;color:var(--tx);background:rgba(255,255,255,0.1);border-radius:6px;padding:3px 6px;}
+
+.stats{display:flex;gap:12px;padding:0 24px;margin-bottom:24px;}
+.sb2{flex:1;background:var(--s2);border:1px solid var(--bd);border-radius:16px;padding:16px;text-align:center;backdrop-filter:blur(10px);}
+.sb2 .v{font-family:var(--disp);font-size:28px;font-weight:700;color:var(--tx);line-height:1;margin-bottom:4px;}
+.sb2 .l{font-family:var(--sans);font-size:11px;font-weight:500;color:var(--mu);text-transform:uppercase;letter-spacing:.05em;}
+
+/* ══ NFC ══ */
+.ntabs{display:flex;gap:4px;margin:0 24px 20px;background:rgba(0,0,0,0.2);border-radius:100px;padding:4px;border:1px solid var(--bd);}
+.ntab{flex:1;background:none;border:none;color:var(--mu);font-family:var(--sans);font-size:13px;font-weight:600;padding:10px;border-radius:100px;cursor:pointer;transition:all .2s;}
+.ntab.on{background:var(--tx);color:var(--bg);box-shadow:0 2px 8px rgba(0,0,0,.2);}
+
+.szone{
+  margin:0 24px 16px;background:var(--s2);border:1px solid var(--bd);
+  border-radius:24px;padding:32px 24px;
+  display:flex;flex-direction:column;align-items:center;gap:16px;
+  cursor:pointer;transition:all .3s ease;backdrop-filter:blur(10px);
+}
+.szone.sc{border-color:rgba(168,85,247,.5);}
+.sring{
+  width:120px;height:120px;border-radius:50%;border:1px solid rgba(255,255,255,0.1);
+  display:flex;align-items:center;justify-content:center;position:relative;
+  transition:all .3s ease;background:rgba(0,0,0,0.2);
+}
+.szone.sc .sring{border-color:rgba(168,85,247,.5);box-shadow:var(--gemini-glow);}
+.sring::before,.sring::after{content:'';position:absolute;border-radius:50%;border:1px solid rgba(168,85,247,.4);}
+.szone.sc .sring::before{width:140%;height:140%;animation:rip 2s ease-out infinite;}
+.szone.sc .sring::after{width:185%;height:185%;animation:rip 2s ease-out .55s infinite;}
+@keyframes rip{0%{opacity:.6;transform:scale(.85);}100%{opacity:0;transform:scale(1.05);}}
+.sico{width:48px;height:48px;transition:all .3s;filter:drop-shadow(0 2px 4px rgba(0,0,0,0.5));}
+.szone.sc .sico{color:var(--pu);filter:drop-shadow(0 0 8px rgba(168,85,247,0.6));} .szone:not(.sc) .sico{color:var(--mu);}
+.slbl{font-family:var(--sans);font-size:12px;font-weight:600;letter-spacing:.1em;text-transform:uppercase;transition:color .3s;}
+.szone.sc .slbl{background:var(--gemini-grad);-webkit-background-clip:text;-webkit-text-fill-color:transparent;} .szone:not(.sc) .slbl{color:var(--mu);}
+.shnt{font-family:var(--sans);font-size:11px;color:var(--mu);}
+
+.tchips{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:16px;}
+.tch{font-family:var(--sans);font-size:12px;font-weight:500;padding:8px 16px;border-radius:100px;cursor:pointer;border:1px solid var(--bd);color:var(--mu);transition:all .2s;background:rgba(255,255,255,0.03);}
+.tch.on{border-color:var(--pu);color:var(--tx);background:var(--pu);box-shadow:0 2px 8px rgba(168,85,247,0.4);}
+
+/* ══ HISTORY ══ */
+.frow{display:flex;gap:8px;padding:0 24px 16px;overflow-x:auto;scrollbar-width:none;}
+.frow::-webkit-scrollbar{display:none;}
+.fch{flex-shrink:0;background:var(--s2);border:1px solid var(--bd);border-radius:100px;padding:8px 16px;font-family:var(--sans);font-size:12px;font-weight:600;color:var(--mu);cursor:pointer;transition:all .2s;}
+.fch.on{background:var(--tx);color:var(--bg);}
+
+.hlist{padding:0 24px;}
+.hi{display:flex;align-items:center;gap:16px;padding:16px 0;border-bottom:1px solid var(--bd);cursor:pointer;transition:all .2s;}
+.hi:hover{opacity:.8;transform:translateX(4px);} .hi:last-child{border-bottom:none;}
+.hic{width:44px;height:44px;border-radius:14px;display:flex;align-items:center;justify-content:center;font-size:20px;flex-shrink:0;}
+.hic.nfc{background:rgba(168,85,247,.15);border:1px solid rgba(168,85,247,.3);} 
+.hic.ble{background:rgba(59,130,246,.15);border:1px solid rgba(59,130,246,.3);}
+.hic.api{background:rgba(16,185,129,.15);border:1px solid rgba(16,185,129,.3);} 
+.hic.print{background:rgba(245,158,11,.15);border:1px solid rgba(245,158,11,.3);}
+.hic.native{background:rgba(236,72,153,.15);border:1px solid rgba(236,72,153,.3);} 
+.hic.err{background:rgba(239,68,68,.15);border:1px solid rgba(239,68,68,.3);}
+.hbd{flex:1;min-width:0;}
+.htl{font-family:var(--disp);font-size:15px;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+.hmt{font-family:var(--sans);font-size:12px;color:var(--mu);margin-top:2px;}
+.hrg{text-align:right;flex-shrink:0;}
+.htm{font-family:var(--sans);font-size:11px;font-weight:500;color:var(--mu);margin-bottom:6px;}
+.hdot{width:8px;height:8px;border-radius:50%;margin-left:auto;}
+.hdot.ok{background:var(--gr);box-shadow:0 0 8px var(--gr);} .hdot.fl{background:var(--re);box-shadow:0 0 8px var(--re);}
+
+/* ══ BLE ══ */
+.blehdr{margin:0 24px 16px;background:var(--s2);border:1px solid var(--bd);border-radius:20px;padding:16px 20px;display:flex;align-items:center;gap:16px;backdrop-filter:blur(10px);}
+.blepls{width:44px;height:44px;border-radius:50%;background:rgba(59,130,246,.15);display:flex;align-items:center;justify-content:center;color:var(--bl);font-size:20px;flex-shrink:0;position:relative;}
+.blepls::after{content:'';position:absolute;inset:-6px;border-radius:50%;border:1px solid rgba(59,130,246,.4);animation:bpls 2s ease-out infinite;}
+@keyframes bpls{0%{transform:scale(1);opacity:.8;}100%{transform:scale(1.5);opacity:0;}}
+.bleinfo{flex:1;} .bleinfo .t{font-family:var(--disp);font-size:16px;font-weight:700;} .bleinfo .s{font-family:var(--sans);font-size:12px;color:var(--mu);margin-top:2px;}
+.bstop{background:rgba(239,68,68,.15);color:var(--re);border:1px solid rgba(239,68,68,.4);border-radius:100px;padding:8px 16px;font-family:var(--sans);font-size:12px;font-weight:600;cursor:pointer;}
+
+.dlist{padding:0 24px;}
+.di{background:var(--s2);border:1px solid var(--bd);border-radius:20px;padding:16px;margin-bottom:12px;display:flex;align-items:center;gap:16px;cursor:pointer;transition:all .2s;backdrop-filter:blur(10px);}
+.di:hover{transform:translateY(-2px);border-color:rgba(59,130,246,.4);box-shadow:0 4px 16px rgba(0,0,0,0.2);}
+.di.cn{border-color:rgba(16,185,129,.5);background:rgba(16,185,129,.05);}
+.dic{width:44px;height:44px;border-radius:14px;background:rgba(59,130,246,.15);display:flex;align-items:center;justify-content:center;font-size:20px;flex-shrink:0;}
+.di.cn .dic{background:rgba(16,185,129,.15);}
+.dbd{flex:1;} .dn{font-family:var(--disp);font-size:15px;font-weight:700;} .da{font-family:var(--mono);font-size:11px;color:var(--mu);margin-top:2px;}
+.dbdg{font-family:var(--sans);font-size:10px;font-weight:700;color:var(--gr);background:rgba(16,185,129,.15);border:1px solid rgba(16,185,129,.4);border-radius:6px;padding:4px 8px;margin-top:6px;display:inline-block;}
+.drg{text-align:right;} .drs{font-family:var(--sans);font-size:13px;font-weight:600;margin-bottom:6px;}
+.drs.s{color:var(--gr);} .drs.m{color:var(--am);} .drs.w{color:var(--re);}
+.sigb{display:flex;gap:3px;justify-content:flex-end;align-items:flex-end;height:14px;}
+.sigb span{width:4px;border-radius:2px;background:rgba(255,255,255,0.1);}
+.sigb span:nth-child(1){height:5px;} .sigb span:nth-child(2){height:8px;} .sigb span:nth-child(3){height:11px;} .sigb span:nth-child(4){height:14px;}
+.sigb.s4 span{background:var(--gr);}
+.sigb.s3 span:nth-child(-n+3){background:var(--am);}
+.sigb.s2 span:nth-child(-n+2){background:var(--am);}
+.sigb.s1 span:nth-child(1){background:var(--re);}
+
+/* ══ TOOLS ══ */
+.ti{background:var(--s2);border:1px solid var(--bd);border-radius:20px;padding:20px;margin:0 24px 16px;display:flex;align-items:center;gap:16px;cursor:pointer;transition:all .3s ease;backdrop-filter:blur(10px);}
+.ti:hover{transform:translateY(-4px);box-shadow:0 8px 24px rgba(0,0,0,0.2);}
+.tic{width:48px;height:48px;border-radius:14px;display:flex;align-items:center;justify-content:center;font-size:24px;flex-shrink:0;}
+.ti.gr{border-color:rgba(16,185,129,.3);} .ti.gr:hover{border-color:rgba(16,185,129,.5);} .ti.gr .tic{background:rgba(16,185,129,.15);}
+.ti.am{border-color:rgba(245,158,11,.3);} .ti.am:hover{border-color:rgba(245,158,11,.5);} .ti.am .tic{background:rgba(245,158,11,.15);}
+.ti.pu{border-color:rgba(168,85,247,.3);} .ti.pu:hover{border-color:rgba(168,85,247,.5);} .ti.pu .tic{background:rgba(168,85,247,.15);}
+.tib h3{font-family:var(--disp);font-size:16px;font-weight:700;margin-bottom:4px;}
+.tib p{font-family:var(--sans);font-size:12px;color:var(--mu);line-height:1.5;}
+
+/* back button */
+.back-btn{width:40px;height:40px;border-radius:12px;background:rgba(255,255,255,0.05);border:1px solid var(--bd);color:var(--tx);font-size:24px;display:flex;align-items:center;justify-content:center;cursor:pointer;flex-shrink:0;transition:all .2s;}
+.back-btn:hover{background:rgba(255,255,255,0.15);}
+.hdr-sub{padding:16px 24px 16px;display:flex;align-items:center;gap:16px;}
+.hdr-sub h1{font-family:var(--disp);font-size:24px;font-weight:700;letter-spacing:-0.5px;flex:1;}
+
+/* ══ BACKEND ══ */
+.apist{margin:0 24px 16px;background:var(--s2);border:1px solid var(--bd);border-radius:20px;padding:16px 20px;display:flex;align-items:center;gap:16px;backdrop-filter:blur(10px);}
+.apid{width:12px;height:12px;border-radius:50%;background:var(--gr);box-shadow:0 0 10px var(--gr);flex-shrink:0;}
+.apit{flex:1;} .apit .t{font-family:var(--disp);font-size:15px;font-weight:700;} .apit .s{font-family:var(--mono);font-size:11px;color:var(--mu);margin-top:2px;}
+.apil{font-family:var(--mono);font-size:13px;color:var(--gr);font-weight:700;}
+
+.fdiag{margin:0 24px 16px;background:var(--s2);border:1px solid var(--bd);border-radius:20px;padding:20px;backdrop-filter:blur(10px);}
+.fs{display:flex;align-items:center;gap:12px;padding:10px 0;border-bottom:1px solid rgba(255,255,255,0.05);}
+.fs:last-child{border-bottom:none;}
+.fn{width:28px;height:28px;border-radius:8px;background:rgba(255,255,255,0.05);border:1px solid var(--bd);font-family:var(--sans);font-size:12px;font-weight:600;color:var(--tx);display:flex;align-items:center;justify-content:center;flex-shrink:0;}
+.fs.dn .fn{background:var(--gemini-grad);color:#fff;border:none;}
+.ft{font-family:var(--sans);font-size:13px;font-weight:500;flex:1;}
+.fc{font-family:var(--sans);font-size:10px;font-weight:600;padding:4px 8px;border-radius:6px;}
+.fc.ok{background:rgba(16,185,129,.15);color:var(--gr);}
+.fc.run{background:rgba(168,85,247,.15);color:var(--pu);}
+.fc.wait{background:rgba(255,255,255,0.05);color:var(--mu);}
+
+/* ══ PRINTER ══ */
+.prst{margin:0 24px 16px;background:var(--s2);border:1px solid var(--bd);border-radius:20px;padding:16px 20px;display:flex;align-items:center;gap:16px;backdrop-filter:blur(10px);}
+.pric{width:44px;height:44px;border-radius:14px;background:rgba(245,158,11,.15);display:flex;align-items:center;justify-content:center;font-size:20px;flex-shrink:0;}
+.prin{flex:1;} .prin .t{font-family:var(--disp);font-size:16px;font-weight:700;} .prin .s{font-family:var(--mono);font-size:11px;color:var(--mu);margin-top:2px;}
+
+.rcpt{margin:0 24px 16px;background:#f8fafc;border-radius:8px 8px 12px 12px;overflow:hidden;box-shadow:0 10px 30px rgba(0,0,0,0.2);}
+.rtear{height:16px;background:var(--bg);background-image:radial-gradient(circle at 10px 50%,var(--bg) 8px,#f8fafc 8px);background-size:20px 100%;background-position:5px;}
+.rbody{padding:20px 24px;font-family:'JetBrains Mono',monospace;font-size:12px;color:#0f172a;line-height:1.8;}
+.rc{text-align:center;} .rb{font-weight:700;}
+.rdv{border-top:1px dashed #cbd5e1;margin:12px 0;}
+.rrow{display:flex;justify-content:space-between;}
+
+/* ══ NATIVE ══ */
+.cdiag{margin:0 24px 16px;background:var(--s2);border:1px solid var(--bd);border-radius:20px;padding:20px;backdrop-filter:blur(10px);}
+.clyr{background:rgba(255,255,255,0.05);border:1px solid var(--bd);border-radius:12px;padding:12px 16px;margin-bottom:8px;display:flex;align-items:center;gap:12px;}
+.clyr:last-child{margin-bottom:0;}
+.clbl{font-family:var(--sans);font-size:14px;font-weight:600;flex:1;}
+.ctag{font-family:var(--sans);font-size:10px;font-weight:700;padding:4px 8px;border-radius:6px;}
+.carr{text-align:center;color:var(--mu);font-size:14px;margin:4px 0 8px;}
+
+.cblk{margin:0 24px 16px;background:rgba(0,0,0,0.4);border:1px solid var(--bd);border-radius:16px;overflow:hidden;}
+.cbhdr{background:rgba(255,255,255,0.05);padding:10px 16px;display:flex;justify-content:space-between;align-items:center;border-bottom:1px solid var(--bd);}
+.cbhdr span{font-family:var(--mono);font-size:11px;color:var(--mu);}
+.ccp{background:none;border:none;cursor:pointer;font-family:var(--sans);font-size:11px;font-weight:600;color:var(--cy);}
+.ccode{padding:16px;font-family:var(--mono);font-size:12px;line-height:1.7;color:#e2e8f0;overflow-x:auto;}
+.ccode .ck{color:var(--pu);} .ccode .cs{color:var(--cy);} .ccode .ct{color:var(--am);}
+
+.nres{margin:0 24px 16px;background:var(--s2);border:1px solid var(--bd);border-radius:20px;padding:20px;display:flex;align-items:center;justify-content:space-between;backdrop-filter:blur(10px);}
+.nrv{font-family:var(--disp);font-size:32px;font-weight:700;background:var(--gemini-grad);-webkit-background-clip:text;-webkit-text-fill-color:transparent;}
+.nrl .t{font-family:var(--sans);font-size:12px;font-weight:600;color:var(--mu);letter-spacing:.05em;}
+.nrl .s{font-family:var(--mono);font-size:11px;color:var(--mu);margin-top:4px;}
+
+/* ══ ACTIONS ══ */
+.action-row{background:var(--s2);border:1px solid var(--bd);border-radius:16px;padding:16px;display:flex;align-items:center;gap:16px;cursor:pointer;transition:all .3s ease;backdrop-filter:blur(10px);}
+.action-row:hover{transform:translateY(-2px);border-color:rgba(255,255,255,0.2);}
+.action-row.on{border-color:var(--cy);background:rgba(96,165,250,.05);}
+.action-row.running{border-color:var(--am);background:rgba(245,158,11,.05);animation:pulse 1s ease infinite alternate;}
+@keyframes pulse{from{box-shadow:0 0 0 rgba(245,158,11,0);}to{box-shadow:0 0 15px rgba(245,158,11,0.3);}}
+.act-ico{font-size:24px;flex-shrink:0;}
+.act-body{flex:1;}
+.act-name{font-family:var(--disp);font-size:15px;font-weight:700;}
+.act-desc{font-family:var(--sans);font-size:11px;color:var(--mu);margin-top:4px;}
+.rchip.idle{background:rgba(255,255,255,0.05);color:var(--mu);border:1px solid var(--bd);}
+.rchip.run{background:rgba(245,158,11,.15);color:var(--am);border:1px solid rgba(245,158,11,.4);}
+
+/* ══ NFC STATES ══ */
+.nfc-state{ margin:0 24px 16px; }
+
+/* --- OFF --- */
+.nfc-off-box{
+  background:rgba(239,68,68,.05);
+  border:1px solid rgba(239,68,68,.3);
+  border-radius:24px;padding:32px 24px;
+  display:flex;flex-direction:column;align-items:center;gap:16px;
+  text-align:center;backdrop-filter:blur(10px);
+}
+.nfc-off-ico-wrap{
+  width:80px;height:80px;border-radius:50%;
+  background:rgba(239,68,68,.15);
+  border:1px solid rgba(239,68,68,.4);
+  display:flex;align-items:center;justify-content:center;
+  color:var(--re);margin-bottom:8px;
+}
+.nfc-state-title{font-family:var(--disp);font-size:20px;font-weight:700;}
+.nfc-state-desc{font-family:var(--sans);font-size:13px;color:var(--mu);line-height:1.6;}
+.nfc-state-hint{font-family:var(--sans);font-size:11px;color:var(--mu);opacity:.8;}
+.nfc-state-action{
+  display:flex;align-items:center;gap:8px;
+  border:none;border-radius:100px;cursor:pointer;
+  font-family:var(--sans);font-weight:600;font-size:14px;
+  padding:14px 24px;transition:all .2s;
+}
+.nfc-state-action:active{transform:scale(0.96);}
+.nfc-off-action{ background:var(--re);color:#fff;box-shadow:0 4px 12px rgba(239,68,68,0.3);}
+
+/* --- EMPTY --- */
+.nfc-empty-box{
+  background:var(--s2);
+  border:1px dashed rgba(255,255,255,0.2);
+  border-radius:24px;padding:32px 24px;
+  display:flex;flex-direction:column;align-items:center;gap:16px;
+  text-align:center;backdrop-filter:blur(10px);
+}
+.nfc-empty-ico-wrap{
+  width:80px;height:80px;border-radius:50%;
+  background:rgba(255,255,255,0.05);
+  border:1px solid rgba(255,255,255,0.1);
+  display:flex;align-items:center;justify-content:center;
+  color:var(--tx);position:relative;margin-bottom:8px;
+}
+.nfc-empty-pulse{
+  position:absolute;inset:-12px;border-radius:50%;
+  border:1px dashed rgba(168,85,247,.4);
+  animation:emptyPulse 4s ease-in-out infinite;
+}
+@keyframes emptyPulse{
+  0%,100%{opacity:.2;transform:scale(1);}
+  50%{opacity:.8;transform:scale(1.05);}
+}
+.nfc-empty-action{ background:var(--tx);color:var(--bg);box-shadow:0 4px 16px rgba(255,255,255,0.15);}
+
+/* --- SCANNING --- */
+.nfc-scan-box{
+  background:var(--s2);
+  border:1px solid rgba(168,85,247,.4);
+  border-radius:24px;padding:36px 24px 28px;
+  display:flex;flex-direction:column;align-items:center;gap:20px;
+  text-align:center;cursor:pointer;backdrop-filter:blur(10px);
+  animation:scanGlow 2.5s ease-in-out infinite alternate;
+}
+@keyframes scanGlow{
+  from{border-color:rgba(168,85,247,.2);box-shadow:0 0 10px rgba(168,85,247,.05);}
+  to{border-color:rgba(168,85,247,.7);box-shadow:0 0 30px rgba(168,85,247,.3);}
+}
+.nfc-scan-ring-wrap{
+  width:120px;height:120px;position:relative;
+  display:flex;align-items:center;justify-content:center;
+}
+.nfc-scan-ring{
+  position:absolute;border-radius:50%;
+  border:2px solid rgba(168,85,247,.6);
+  animation:scanRip 2.2s ease-out infinite;
+}
+.nfc-scan-ring.r1{width:100%;height:100%;animation-delay:0s;}
+.nfc-scan-ring.r2{width:140%;height:140%;animation-delay:.55s;border-color:rgba(168,85,247,.4);}
+.nfc-scan-ring.r3{width:185%;height:185%;animation-delay:1.1s;border-color:rgba(168,85,247,.2);}
+.nfc-scan-core{
+  width:64px;height:64px;border-radius:50%;
+  background:rgba(168,85,247,.15);border:2px solid rgba(168,85,247,.6);
+  display:flex;align-items:center;justify-content:center;
+  color:var(--pu);z-index:2;position:relative;
+  box-shadow:0 0 20px rgba(168,85,247,.4);
+}
+.nfc-scan-label{
+  font-family:var(--sans);font-size:13px;color:var(--pu);
+  letter-spacing:.15em;text-transform:uppercase;font-weight:700;
+}
+.nfc-scan-dots{display:flex;gap:6px;align-items:center;}
+.nfc-scan-dots span{
+  width:6px;height:6px;border-radius:50%;background:var(--pu);opacity:.3;
+  animation:dot 1.2s ease-in-out infinite;
+}
+.nfc-scan-dots span:nth-child(2){animation-delay:.2s;}
+.nfc-scan-dots span:nth-child(3){animation-delay:.4s;}
+
+/* --- DONE --- */
+.nfc-scan-result-zone{
+  background:rgba(16,185,129,.05);
+  border:1px solid rgba(16,185,129,.4);
+  border-radius:20px;padding:20px 24px;
+  display:flex;align-items:center;gap:16px;
+  cursor:pointer;margin:0 0 16px;
+  transition:all .2s;backdrop-filter:blur(10px);
+}
+.nfc-scan-result-zone:active{transform:scale(0.97);border-color:rgba(16,185,129,.6);}
+.nfc-result-ring{
+  width:48px;height:48px;border-radius:50%;flex-shrink:0;
+  background:rgba(16,185,129,.15);border:2px solid rgba(16,185,129,.5);
+  display:flex;align-items:center;justify-content:center;color:var(--gr);
+}
+.nfc-result-label{
+  font-family:var(--disp);font-size:16px;font-weight:700;
+  color:var(--gr);flex:1;
+}
+.nfc-result-hint{font-family:var(--sans);font-size:11px;color:var(--mu);margin-top:4px;}
+
+/* ══ NFC ERROR STATE ══ */
+.nfc-error-bar{
+  background:rgba(239,68,68,.05);
+  border:1px solid rgba(239,68,68,.4);
+  border-radius:16px;padding:16px;
+  display:flex;align-items:center;justify-content:space-between;
+  gap:12px;margin-bottom:12px;backdrop-filter:blur(10px);
+  animation:errShake .4s cubic-bezier(0.36, 0.07, 0.19, 0.97) both;
+}
+.nfc-error-bar-left{display:flex;align-items:center;gap:12px;flex:1;min-width:0;}
+.nfc-error-ico{
+  width:40px;height:40px;border-radius:50%;flex-shrink:0;
+  background:rgba(239,68,68,.15);border:1px solid rgba(239,68,68,.5);
+  display:flex;align-items:center;justify-content:center;color:var(--re);
+}
+.nfc-error-title{
+  font-family:var(--disp);font-size:15px;font-weight:700;color:var(--re);
+}
+.nfc-error-code{
+  font-family:var(--mono);font-size:10px;color:var(--mu);
+  margin-top:4px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;
+}
+.nfc-error-retry{
+  flex-shrink:0;display:flex;align-items:center;gap:6px;
+  background:rgba(239,68,68,.15);color:var(--re);
+  border:1px solid rgba(239,68,68,.4);border-radius:100px;
+  padding:8px 16px;font-family:var(--sans);font-size:12px;
+  font-weight:600;cursor:pointer;transition:all .2s;
+}
+.nfc-error-retry:active{transform:scale(0.95);}
+
+.err-row{
+  display:flex;justify-content:space-between;align-items:center;
+  padding:10px 0;border-bottom:1px solid rgba(255,255,255,0.05);
+}
+.err-row:last-child{border-bottom:none;}
+.err-row-key{font-family:var(--sans);font-size:11px;color:var(--mu);font-weight:500;}
+.err-row-val{font-family:var(--mono);font-size:11px;font-weight:600;}
+.err-row-val.re{color:var(--re);}
+.err-row-val.am{color:var(--am);}
+.err-row-val.mu{color:var(--tx);}
+
+.err-tip{
+  display:flex;align-items:flex-start;gap:10px;
+  padding:12px;background:rgba(245,158,11,.05);
+  border:1px solid rgba(245,158,11,.2);border-radius:12px;
+}
+.err-tip-num{
+  font-family:var(--mono);font-size:10px;color:var(--am);
+  background:rgba(245,158,11,.15);border-radius:6px;
+  padding:4px 8px;flex-shrink:0;margin-top:2px;
+}
+.err-tip-text{font-family:var(--sans);font-size:12px;color:var(--tx);line-height:1.5;}
+
+/* ══ SIM BUTTONS ══ */
+.sim-btn{
+  background:rgba(255,255,255,0.05);border:1px solid var(--bd);border-radius:10px;
+  padding:8px 12px;font-family:var(--sans);font-size:11px;color:var(--mu);font-weight:500;
+  cursor:pointer;transition:all .2s;backdrop-filter:blur(10px);
+}
+.sim-btn:hover{background:rgba(255,255,255,0.1);color:var(--tx);}
+.sim-btn:active{transform:scale(0.96);}
+.sim-btn.sim-err{
+  background:rgba(239,68,68,.05);border-color:rgba(239,68,68,.2);
+  color:var(--re);
+}
+.sim-btn.sim-err:hover{background:rgba(239,68,68,.15);border-color:rgba(239,68,68,.4);}
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute; width:0; height:0;">
+  <defs>
+    <linearGradient id="geminiGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#4A90E2" />
+      <stop offset="50%" stop-color="#9013FE" />
+      <stop offset="100%" stop-color="#FF2A85" />
+    </linearGradient>
+  </defs>
+</svg>
+<div class="phone">
+
+  <div class="sb">
+    <span class="t" id="clk">09:41</span>
+    <span style="display:flex;gap:6px;font-size:11px">NFC ▲▲▲ 🔋</span>
+  </div>
+
+  <div class="screens">
+
+    <!-- HOME -->
+    <div class="scr on" id="s-home">
+      <div class="hdr"><h1>NFC Lab</h1><div class="badge">v1.0.0</div></div>
+      <div class="htop">
+        <div class="lbl">// roadmap completo</div>
+        <h2>Todos os <span>8 níveis</span> prontos</h2>
+      </div>
+      <div class="ppill">
+        <div class="pr"><span>// progresso</span><span>8 / 8 níveis</span></div>
+        <div class="pbar"><div class="pfill"></div></div>
+      </div>
+
+      <div class="slabel">// níveis 1–4 — core</div>
+      <div class="mgrid">
+        <div class="mc cy" onclick="toast('✅ Nível 1 — Projeto base criado')">
+          <span class="mlv">N1</span><div class="mi">🏗</div><h3>Base</h3><p>Setup Flutter<br>Permissões</p></div>
+        <div class="mc cy" onclick="nav('nfc',1)">
+          <span class="mlv">N2</span><div class="mi">📡</div><h3>NFC</h3><p>Read / Write<br>NDEF tags</p></div>
+        <div class="mc cy" onclick="nav('actions',1)">
+          <span class="mlv">N3</span><div class="mi">⚡</div><h3>Actions</h3><p>JSON parser<br>Executor</p></div>
+        <div class="mc pu" onclick="nav('hist',2)">
+          <span class="mlv">N4</span><div class="mi">🗂</div><h3>Histórico</h3><p>Hive local<br>16 eventos</p></div>
+      </div>
+
+      <div class="slabel">// níveis 5–8 — expansão</div>
+      <div class="mgrid">
+        <div class="mc bl" onclick="nav('ble',3)">
+          <span class="mlv">N5</span><div class="mi">🔵</div><h3>BLE</h3><p>ESP32<br>Scanner</p></div>
+        <div class="mc gr" onclick="nav('tools',4)">
+          <span class="mlv">N6</span><div class="mi">☁️</div><h3>Backend</h3><p>NFC + API<br>Supabase</p></div>
+        <div class="mc am" onclick="nav('tools',4)">
+          <span class="mlv">N7</span><div class="mi">🖨</div><h3>Impressora</h3><p>Térmica BT<br>Comprovante</p></div>
+        <div class="mc re" onclick="nav('tools',4)">
+          <span class="mlv">N8</span><div class="mi">🔌</div><h3>Nativo</h3><p>Platform<br>Channel</p></div>
+      </div>
+
+      <div class="stats">
+        <div class="sb2"><div class="v">16</div><div class="l">Leituras</div></div>
+        <div class="sb2"><div class="v">4</div><div class="l">Devices</div></div>
+        <div class="sb2"><div class="v">3</div><div class="l">APIs</div></div>
+      </div>
+    </div>
+
+    <!-- NFC -->
+    <div class="scr" id="s-nfc">
+      <div class="hdr-sub">
+        <button class="back-btn" onclick="goBack()">‹</button>
+        <h1>NFC</h1>
+        <div class="badge" id="nfc-badge">PRONTO</div>
+      </div>
+      <div class="ntabs">
+        <button class="ntab on" onclick="ntab('read')">Ler</button>
+        <button class="ntab" onclick="ntab('write')">Escrever</button>
+      </div>
+
+      <div id="tab-r">
+
+        <!-- ── ESTADO: NFC DESATIVADO ── -->
+        <div class="nfc-state" id="state-off" style="display:none">
+          <div class="nfc-state-box nfc-off-box">
+            <div class="nfc-state-ico-wrap nfc-off-ico-wrap">
+              <svg width="36" height="36" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
+                <line x1="2" y1="2" x2="22" y2="22"/>
+                <path d="M8.56 2.9A7 7 0 0119 9v2M4 9a7 7 0 011.06-3.68M10.5 6.5a5 5 0 016.07 4.95v.5M7.5 7.5A5 5 0 007 9.5v2a5 5 0 005 5h.5M9 12v.01"/>
+              </svg>
+            </div>
+            <div class="nfc-state-title">NFC desativado</div>
+            <div class="nfc-state-desc">Ative o NFC nas configurações do dispositivo para continuar.</div>
+            <button class="nfc-state-action nfc-off-action" onclick="simNfcOn()">
+              <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M12 2v4M12 18v4M4.93 4.93l2.83 2.83M16.24 16.24l2.83 2.83M2 12h4M18 12h4M4.93 19.07l2.83-2.83M16.24 7.76l2.83-2.83"/></svg>
+              Abrir Configurações
+            </button>
+            <div class="nfc-state-hint">Configurações → Conexões → NFC</div>
+          </div>
+        </div>
+
+        <!-- ── ESTADO: NUNCA LEU ── -->
+        <div class="nfc-state" id="state-empty">
+          <div class="nfc-state-box nfc-empty-box">
+            <div class="nfc-state-ico-wrap nfc-empty-ico-wrap">
+              <svg width="36" height="36" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.2">
+                <rect x="2" y="5" width="20" height="14" rx="3"/>
+                <circle cx="12" cy="12" r="2.5" stroke-dasharray="2 2"/>
+                <path d="M8 12h.01M16 12h.01" stroke-width="2" stroke-linecap="round"/>
+              </svg>
+              <div class="nfc-empty-pulse"></div>
+            </div>
+            <div class="nfc-state-title">Nenhuma leitura ainda</div>
+            <div class="nfc-state-desc">Toque no botão abaixo e aproxime<br>uma tag NFC do celular.</div>
+            <button class="nfc-state-action nfc-empty-action" onclick="startScanState()">
+              <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><circle cx="12" cy="12" r="3"/><path d="M6.34 6.34A8 8 0 1017.66 17.66M9.17 9.17A4 4 0 1014.83 14.83"/></svg>
+              Iniciar leitura
+            </button>
+          </div>
+        </div>
+
+        <!-- ── ESTADO: AGUARDANDO / ESCANEANDO ── -->
+        <div class="nfc-state" id="state-scanning" style="display:none">
+          <div class="nfc-state-box nfc-scan-box" onclick="cancelScan()">
+            <div class="nfc-scan-ring-wrap">
+              <div class="nfc-scan-ring r1"></div>
+              <div class="nfc-scan-ring r2"></div>
+              <div class="nfc-scan-ring r3"></div>
+              <div class="nfc-scan-core">
+                <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
+                  <circle cx="12" cy="12" r="3"/>
+                  <path d="M6.34 6.34A8 8 0 1017.66 17.66M9.17 9.17A4 4 0 1014.83 14.83"/>
+                </svg>
+              </div>
+            </div>
+            <div class="nfc-scan-label">AGUARDANDO TAG</div>
+            <div class="nfc-scan-dots"><span></span><span></span><span></span></div>
+            <div class="nfc-state-hint" style="margin-top:6px">Aproxime a tag NFC do celular · Toque para cancelar</div>
+          </div>
+        </div>
+
+        <!-- ── ESTADO: LEITURA FEITA ── -->
+        <div class="nfc-state" id="state-done" style="display:none">
+          <div class="nfc-scan-result-zone" onclick="startScanState()">
+            <div class="nfc-result-ring">
+              <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="20 6 9 17 4 12"/></svg>
+            </div>
+            <div class="nfc-result-label">TAG DETECTADA</div>
+            <div class="nfc-result-hint">Toque para ler novamente</div>
+          </div>
+          <div class="card" style="margin-top:0">
+            <div class="crow">
+              <span class="ctitle">// última leitura</span>
+              <span class="rchip ok" id="rchip">SUCESSO</span>
+            </div>
+            <div class="rjson" id="rjson">
+<span class="jk">"version"</span>: <span class="jn">1</span>,
+<span class="jk">"type"</span>: <span class="js">"action"</span>,
+<span class="jk">"action"</span>: <span class="js">"open_screen"</span>,
+<span class="jk">"screen"</span>: <span class="js">"history"</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- ── ESTADO: ERRO DE LEITURA ── -->
+        <div class="nfc-state" id="state-error" style="display:none">
+
+          <!-- barra de erro compacta — mostra mesmo depois de uma leitura ok -->
+          <div class="nfc-error-bar">
+            <div class="nfc-error-bar-left">
+              <div class="nfc-error-ico">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
+                  <circle cx="12" cy="12" r="10"/>
+                  <line x1="12" y1="8" x2="12" y2="12"/>
+                  <line x1="12" y1="16" x2="12.01" y2="16"/>
+                </svg>
+              </div>
+              <div>
+                <div class="nfc-error-title" id="err-title">Falha na leitura</div>
+                <div class="nfc-error-code" id="err-code">NfcException: TAG_LOST</div>
+              </div>
+            </div>
+            <button class="nfc-error-retry" onclick="startScanState()">
+              <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
+                <polyline points="23 4 23 10 17 10"/>
+                <path d="M20.49 15a9 9 0 11-2.12-9.36L23 10"/>
+              </svg>
+              Tentar novamente
+            </button>
+          </div>
+
+          <!-- detalhe do erro -->
+          <div class="card" style="margin-top:0;border-color:rgba(239,68,68,.2)">
+            <div class="crow">
+              <span class="ctitle">// diagnóstico</span>
+              <span class="rchip err">FALHA</span>
+            </div>
+            <div style="display:flex;flex-direction:column;gap:0" id="err-detail">
+              <!-- preenchido pelo JS -->
+            </div>
+          </div>
+
+          <!-- sugestões -->
+          <div class="card" style="border-color:rgba(245,158,11,.15);margin-top:0">
+            <div class="crow" style="margin-bottom:8px">
+              <span class="ctitle">// como resolver</span>
+              <span style="font-size:14px">💡</span>
+            </div>
+            <div id="err-tips" style="display:flex;flex-direction:column;gap:6px">
+              <!-- preenchido pelo JS -->
+            </div>
+          </div>
+
+          <div style="padding:0 0 4px">
+            <button class="btn bp" style="width:100%;border-radius:12px" onclick="startScanState()">
+              Tentar novamente
+            </button>
+          </div>
+
+        </div>
+
+        <!-- toggle de simulação -->
+        <div style="padding:4px 0 16px;display:flex;gap:6px;flex-wrap:wrap">
+          <button class="sim-btn" onclick="simNfcOff()">📵 NFC Off</button>
+          <button class="sim-btn" onclick="simNfcEmpty()">🆕 Novo usuário</button>
+          <button class="sim-btn sim-err" onclick="simError('invalid_json')">⚠️ JSON inválido</button>
+          <button class="sim-btn sim-err" onclick="simError('tag_lost')">⚠️ Tag perdida</button>
+          <button class="sim-btn sim-err" onclick="simError('not_ndef')">⚠️ Não NDEF</button>
+          <button class="sim-btn sim-err" onclick="simError('empty_tag')">⚠️ Tag vazia</button>
+          <button class="sim-btn sim-err" onclick="simError('timeout')">⚠️ Timeout</button>
+        </div>
+
+      </div><!-- /tab-r -->
+
+      <div id="tab-w" style="display:none">
+        <div class="fg">
+          <span class="flabel">// tipo de payload</span>
+          <div class="tchips">
+            <div class="tch" onclick="setType(this,'text')">Texto</div>
+            <div class="tch" onclick="setType(this,'url')">URL</div>
+            <div class="tch on" onclick="setType(this,'json')">JSON</div>
+            <div class="tch" onclick="setType(this,'wifi')">Wi-Fi</div>
+          </div>
+        </div>
+        <div class="fg">
+          <span class="flabel">// conteúdo</span>
+          <textarea class="ftarea" id="wcont">{\n  "version": 1,\n  "type": "action",\n  "action": "open_screen",\n  "screen": "history"\n}</textarea>
+        </div>
+        <div class="br" style="margin-bottom:16px">
+          <button class="btn bp" onclick="toast('✅ Tag gravada com sucesso')">Gravar Tag</button>
+          <button class="btn bo" onclick="document.getElementById('wcont').value=''">Limpar</button>
+        </div>
+      </div>
+    </div>
+
+
+    <!-- ACTIONS (N3) -->
+    <div class="scr" id="s-actions">
+      <div class="hdr-sub">
+        <button class="back-btn" onclick="goBack()">‹</button>
+        <h1>Actions</h1>
+        <div class="badge">NÍVEL 3</div>
+      </div>
+
+      <div class="slabel">// como funciona</div>
+      <div class="card">
+        <div class="crow"><span class="ctitle">// tag NFC contém</span></div>
+        <div class="rjson">
+<span class="jk">"version"</span>: <span class="jn">1</span>,
+<span class="jk">"type"</span>: <span class="js">"action"</span>,
+<span class="jk">"action"</span>: <span class="js">"open_screen"</span>,
+<span class="jk">"screen"</span>: <span class="js">"history"</span>
+        </div>
+      </div>
+
+      <div class="slabel">// NfcPayloadParser</div>
+      <div class="card" id="parsed-card">
+        <div class="crow">
+          <span class="ctitle">// objeto parseado</span>
+          <span class="rchip ok" id="parse-chip">VÁLIDO</span>
+        </div>
+        <div style="display:flex;flex-direction:column;gap:6px" id="parsed-fields">
+          <div style="display:flex;justify-content:space-between;padding:6px 0;border-bottom:1px solid var(--bd)">
+            <span style="font-family:var(--mono);font-size:9px;color:var(--mu)">version</span>
+            <span style="font-family:var(--mono);font-size:11px;font-weight:700;color:var(--am)">1</span>
+          </div>
+          <div style="display:flex;justify-content:space-between;padding:6px 0;border-bottom:1px solid var(--bd)">
+            <span style="font-family:var(--mono);font-size:9px;color:var(--mu)">type</span>
+            <span style="font-family:var(--mono);font-size:11px;font-weight:700;color:var(--cy)">action</span>
+          </div>
+          <div style="display:flex;justify-content:space-between;padding:6px 0;border-bottom:1px solid var(--bd)">
+            <span style="font-family:var(--mono);font-size:9px;color:var(--mu)">action</span>
+            <span style="font-family:var(--mono);font-size:11px;font-weight:700;color:var(--cy)">open_screen</span>
+          </div>
+          <div style="display:flex;justify-content:space-between;padding:6px 0">
+            <span style="font-family:var(--mono);font-size:9px;color:var(--mu)">screen</span>
+            <span style="font-family:var(--mono);font-size:11px;font-weight:700;color:var(--cy)">history</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="slabel">// NfcActionExecutor</div>
+      <div style="padding:0 24px;display:flex;flex-direction:column;gap:8px;margin-bottom:14px">
+        <div class="action-row on" id="act-open_screen" onclick="simAction('open_screen')">
+          <div class="act-ico">🧭</div>
+          <div class="act-body">
+            <div class="act-name">open_screen</div>
+            <div class="act-desc">Navega para uma tela do app</div>
+          </div>
+          <span class="rchip ok">ATIVO</span>
+        </div>
+        <div class="action-row" id="act-register_event" onclick="simAction('register_event')">
+          <div class="act-ico">📝</div>
+          <div class="act-body">
+            <div class="act-name">register_event</div>
+            <div class="act-desc">Salva evento no histórico local</div>
+          </div>
+          <span class="rchip idle">IDLE</span>
+        </div>
+        <div class="action-row" id="act-call_api" onclick="simAction('call_api')">
+          <div class="act-ico">☁️</div>
+          <div class="act-body">
+            <div class="act-name">call_api</div>
+            <div class="act-desc">Consulta backend com o ID da tag</div>
+          </div>
+          <span class="rchip idle">IDLE</span>
+        </div>
+        <div class="action-row" id="act-print_receipt" onclick="simAction('print_receipt')">
+          <div class="act-ico">🖨</div>
+          <div class="act-body">
+            <div class="act-name">print_receipt</div>
+            <div class="act-desc">Gera e envia comprovante</div>
+          </div>
+          <span class="rchip idle">IDLE</span>
+        </div>
+      </div>
+
+      <div class="br" style="margin-bottom:16px">
+        <button class="btn bp" onclick="simNextAction()">Simular próxima tag</button>
+        <button class="btn bo" onclick="resetActions()">Reset</button>
+      </div>
+    </div>
+
+    <!-- HISTORY -->
+    <div class="scr" id="s-hist">
+      <div class="hdr-sub"><button class="back-btn" onclick="goBack()">‹</button><h1>Histórico</h1><div class="badge pu" id="hbdg">16 EVENTOS</div></div>
+      <div class="frow">
+        <div class="fch on" onclick="filt(this,'todos')">Todos</div>
+        <div class="fch" onclick="filt(this,'nfc')">NFC</div>
+        <div class="fch" onclick="filt(this,'ble')">BLE</div>
+        <div class="fch" onclick="filt(this,'api')">API</div>
+        <div class="fch" onclick="filt(this,'print')">Impressão</div>
+        <div class="fch" onclick="filt(this,'native')">Nativo</div>
+        <div class="fch" onclick="filt(this,'err')">Erros</div>
+      </div>
+      <div class="hlist" id="hlist"></div>
+    </div>
+
+    <!-- BLE -->
+    <div class="scr" id="s-ble">
+      <div class="hdr-sub"><button class="back-btn" onclick="goBack()">‹</button><h1>Bluetooth</h1><div class="badge bl" id="ble-badge">SCANNING</div></div>
+      <div class="blehdr">
+        <div class="blepls">📡</div>
+        <div class="bleinfo">
+          <div class="t">Escaneando...</div>
+          <div class="s">// 4 dispositivos encontrados</div>
+        </div>
+        <button class="bstop" onclick="toggleBle(this)">PARAR</button>
+      </div>
+      <div class="dlist" id="dlist"></div>
+    </div>
+
+    <!-- TOOLS -->
+    <div class="scr" id="s-tools">
+      <div class="hdr-sub"><button class="back-btn" onclick="goBack()">‹</button><h1>Ferramentas</h1><div class="badge">NÍV 6–8</div></div>
+      <div class="slabel">// nível 6 — backend</div>
+      <div class="ti gr" onclick="sub('backend')">
+        <div class="tic">☁️</div>
+        <div class="tib"><h3>NFC + Backend</h3><p>Tag com ID → consulta Supabase → exibe dados reais</p></div>
+        <div class="badge gr">N6</div>
+      </div>
+      <div class="slabel">// nível 7 — impressora</div>
+      <div class="ti am" onclick="sub('printer')">
+        <div class="tic">🖨</div>
+        <div class="tib"><h3>Impressora Térmica</h3><p>NFC lida → gera comprovante → envia via Bluetooth</p></div>
+        <div class="badge am">N7</div>
+      </div>
+      <div class="slabel">// nível 8 — nativo</div>
+      <div class="ti pu" onclick="sub('native')">
+        <div class="tic">🔌</div>
+        <div class="tib"><h3>Platform Channel</h3><p>Dart → MethodChannel → Android Kotlin → retorno nativo</p></div>
+        <div class="badge pu">N8</div>
+      </div>
+    </div>
+
+    <!-- BACKEND -->
+    <div class="scr" id="s-backend">
+      <div class="hdr-sub">
+        <button class="back-btn" onclick="goBack()">‹</button>
+        <h1>Backend</h1>
+        <div class="badge gr">NÍVEL 6</div>
+      </div>
+      <div class="apist">
+        <div class="apid"></div>
+        <div class="apit"><div class="t">Supabase conectado</div><div class="s">// xyzabc.supabase.co/rest/v1</div></div>
+        <span class="apil">42ms</span>
+      </div>
+      <div class="slabel">// fluxo técnico</div>
+      <div class="fdiag">
+        <div class="fs dn"><div class="fn">1</div><div class="ft">Tag NFC lida</div><span class="fc ok">OK</span></div>
+        <div class="fs dn"><div class="fn">2</div><div class="ft">Extrair ID</div><span class="fc ok">OK</span></div>
+        <div class="fs" id="fs3"><div class="fn">3</div><div class="ft">Consultar API</div><span class="fc wait" id="fc3">AGUARDANDO</span></div>
+        <div class="fs" id="fs4"><div class="fn">4</div><div class="ft">Exibir dados</div><span class="fc wait" id="fc4">AGUARDANDO</span></div>
+        <div class="fs" id="fs5"><div class="fn">5</div><div class="ft">Salvar histórico</div><span class="fc wait" id="fc5">AGUARDANDO</span></div>
+      </div>
+      <div class="card">
+        <div class="crow"><span class="ctitle">// resposta backend</span><span class="rchip ok" id="apichip">SUCESSO</span></div>
+        <div class="rjson" id="apires">
+<span class="jk">"id"</span>: <span class="js">"device_auth_01"</span>,
+<span class="jk">"name"</span>: <span class="js">"Access Control Hub"</span>,
+<span class="jk">"zone"</span>: <span class="js">"Security Zone A"</span>,
+<span class="jk">"last_access"</span>: <span class="jn">80</span>,
+<span class="jk">"clearance_level"</span>: <span class="jn">85</span>,
+<span class="jk">"status_code"</span>: <span class="jn">12</span>
+        </div>
+      </div>
+      <div class="br" style="margin-bottom:16px">
+        <button class="btn bp" onclick="simApi()">Simular Leitura NFC</button>
+        <button class="btn bo" onclick="toast('📴 Modo offline ativado')">Offline</button>
+      </div>
+    </div>
+
+    <!-- PRINTER -->
+    <div class="scr" id="s-printer">
+      <div class="hdr-sub">
+        <button class="back-btn" onclick="goBack()">‹</button>
+        <h1>Impressora</h1>
+        <div class="badge am">NÍVEL 7</div>
+      </div>
+      <div class="prst">
+        <div class="pric">🖨</div>
+        <div class="prin"><div class="t">BLE_PRINTER_58</div><div class="s">// 12:34:56:78:9A:BC — conectada</div></div>
+        <div class="hdot ok" style="width:9px;height:9px"></div>
+      </div>
+      <div class="slabel">// pré-visualização</div>
+      <div class="rcpt">
+        <div class="rtear"></div>
+        <div class="rbody">
+          <div class="rc rb">NFC LAB SYSTEM</div>
+          <div class="rc" style="font-size:9px;color:#555">github.com/nfc-lab</div>
+          <div class="rdv"></div>
+          <div class="rrow"><span>DATA</span><span>07/05/2026</span></div>
+          <div class="rrow"><span>HORA</span><span>09:41:00</span></div>
+          <div class="rrow"><span>TIPO</span><span>equipment</span></div>
+          <div class="rrow"><span>ID</span><span>device_auth_01</span></div>
+          <div class="rdv"></div>
+          <div class="rrow"><span>DEVICE NAME</span><span>Access Control Hub</span></div>
+          <div class="rrow"><span>LAST ACCESS</span><span>2026-05-11 08:30</span></div>
+          <div class="rrow"><span>CLEARANCE</span><span>Level 4</span></div>
+          <div class="rdv"></div>
+          <div class="rc rb">RESULTADO: SUCESSO</div>
+          <div class="rc" style="font-size:9px;margin-top:4px">Obrigado!</div>
+        </div>
+        <div class="rtear" style="transform:scaleY(-1)"></div>
+      </div>
+      <div class="br" style="margin-bottom:16px">
+        <button class="btn bp" onclick="toast('🖨 Imprimindo comprovante...')">Imprimir</button>
+        <button class="btn bo" onclick="toast('📤 PDF exportado')">PDF</button>
+      </div>
+    </div>
+
+    <!-- NATIVE -->
+    <div class="scr" id="s-native">
+      <div class="hdr-sub">
+        <button class="back-btn" onclick="goBack()">‹</button>
+        <h1>Channel</h1>
+        <div class="badge pu">NÍVEL 8</div>
+      </div>
+      <div class="slabel">// arquitetura</div>
+      <div class="cdiag">
+        <div class="clyr"><span style="font-size:16px">🎯</span><span class="clbl">Flutter / Dart</span><span class="ctag" style="background:rgba(0,229,200,.1);color:var(--cy)">UI + Lógica</span></div>
+        <div class="carr">↕ MethodChannel</div>
+        <div class="clyr"><span style="font-size:16px">🔌</span><span class="clbl">Android Kotlin</span><span class="ctag" style="background:rgba(123,92,240,.1);color:var(--pu)">SDK Nativo</span></div>
+        <div class="carr">↕</div>
+        <div class="clyr"><span style="font-size:16px">📱</span><span class="clbl">Sistema Android</span><span class="ctag" style="background:rgba(59,130,246,.1);color:var(--bl)">API OS</span></div>
+      </div>
+      <div class="slabel">// código dart</div>
+      <div class="cblk">
+        <div class="cbhdr"><span>native_device_service.dart</span><button class="ccp" onclick="toast('📋 Copiado!')">COPIAR</button></div>
+        <div class="ccode">
+<span class="ck">static const</span> _ch = <span class="ct">MethodChannel</span>(<span class="cs">'hw_lab/device'</span>);
+
+<span class="ck">Future</span>&lt;<span class="ct">int</span>&gt; getBattery() <span class="ck">async</span> {
+  <span class="ck">final</span> r = <span class="ck">await</span> _ch
+    .invokeMethod&lt;<span class="ct">int</span>&gt;(<span class="cs">'getBatteryLevel'</span>);
+  <span class="ck">return</span> r ?? <span class="ct">0</span>;
+}</div>
+      </div>
+      <div class="slabel">// resultado nativo</div>
+      <div class="nres">
+        <div class="nrl"><div class="t">BATERIA</div><div class="s">BatteryManager → getBatteryLevel</div></div>
+        <div class="nrv" id="batval">87%</div>
+      </div>
+      <div class="br" style="margin-bottom:16px">
+        <button class="btn bp" onclick="callNative()">Chamar Channel</button>
+        <button class="btn bo" onclick="toast('📦 SDK nativo integrado')">+ SDK</button>
+      </div>
+    </div>
+
+  </div><!-- /screens -->
+
+  <!-- Nav -->
+  <nav class="nav">
+    <button class="nb on" data-id="home" onclick="nav('home',0)">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 9.5L12 3l9 6.5V20a1 1 0 01-1 1H4a1 1 0 01-1-1V9.5z"/><path d="M9 21V12h6v9"/></svg>
+      Home
+    </button>
+    <button class="nb" data-id="nfc" onclick="nav('nfc',1)">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"/><path d="M6.34 6.34A8 8 0 1017.66 17.66M9.17 9.17A4 4 0 1014.83 14.83"/></svg>
+      NFC
+    </button>
+    <button class="nb" data-id="hist" onclick="nav('hist',2)">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2"/><rect x="9" y="3" width="6" height="4" rx="1"/><path d="M9 12h6M9 16h4"/></svg>
+      Histórico
+    </button>
+    <button class="nb" data-id="ble" onclick="nav('ble',3)">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 8l12 8-6 4V4l6 4L6 16"/></svg>
+      BLE
+    </button>
+    <button class="nb" data-id="tools" onclick="nav('tools',4)">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"/><path d="M12 1v4M12 19v4M4.22 4.22l2.83 2.83M16.95 16.95l2.83 2.83M1 12h4M19 12h4M4.22 19.78l2.83-2.83M16.95 7.05l2.83-2.83"/></svg>
+      Ferramentas
+    </button>
+  </nav>
+
+  <div class="toast" id="tst"></div>
+</div>
+
+<script>
+// ── nav ──────────────────────────────────────────────────
+var curIdx = 0;
+var navStack = ['home'];
+
+function nav(id, idx) {
+  var old = document.querySelector('.scr.on');
+  var nw  = document.getElementById('s-' + id);
+  if (!nw || old === nw) return;
+
+  var prevId = old.id.replace('s-', '');
+  navStack.push(id);
+
+  var navIds  = ['home','nfc','hist','ble','tools'];
+  var isNavId = navIds.indexOf(id) !== -1;
+  var fwd     = isNavId ? (idx >= curIdx) : true;
+
+  animate(old, nw, fwd);
+
+  if (isNavId) {
+    document.querySelectorAll('.nb').forEach(function(b) { b.classList.remove('on'); });
+    var nb = document.querySelector('[data-id="' + id + '"]');
+    if (nb) nb.classList.add('on');
+    curIdx = idx !== undefined ? idx : curIdx;
+  }
+}
+
+function goBack() {
+  navStack.pop();
+  var target = navStack[navStack.length-1] || 'home';
+  navStack.pop();
+
+  var old = document.querySelector('.scr.on');
+  var nw  = document.getElementById('s-' + target);
+  if (!nw || old === nw) return;
+
+  navStack.push(target);
+  animate(old, nw, false);
+
+  var navIds = ['home','nfc','hist','ble','tools'];
+  if (navIds.indexOf(target) !== -1) {
+    document.querySelectorAll('.nb').forEach(function(b) { b.classList.remove('on'); });
+    var nb = document.querySelector('[data-id="' + target + '"]');
+    if (nb) nb.classList.add('on');
+  }
+}
+
+function animate(old, nw, fwd) {
+  old.style.transition = 'opacity .22s ease, transform .22s ease';
+  old.style.opacity    = '0';
+  old.style.transform  = fwd ? 'translateX(-22px)' : 'translateX(22px)';
+
+  setTimeout(function() {
+    old.classList.remove('on');
+    old.style.cssText = '';
+    nw.style.cssText  = 'transition:none;opacity:0;transform:translateX(' + (fwd ? '22px' : '-22px') + ')';
+    nw.classList.add('on');
+    requestAnimationFrame(function() {
+      nw.style.cssText = 'transition:opacity .25s ease,transform .25s ease;opacity:1;transform:translateX(0)';
+      setTimeout(function() { nw.style.cssText = ''; }, 270);
+    });
+  }, 200);
+}
+
+function sub(id) { nav(id, curIdx); }
+
+// ── clock ────────────────────────────────────────────────
+function updClock() {
+  var n = new Date();
+  document.getElementById('clk').textContent =
+    n.getHours().toString().padStart(2,'0') + ':' + n.getMinutes().toString().padStart(2,'0');
+}
+updClock(); setInterval(updClock, 30000);
+
+// ── toast ────────────────────────────────────────────────
+var tTimer = null;
+function toast(msg) {
+  var el = document.getElementById('tst');
+  el.textContent = msg; el.classList.add('on');
+  if (tTimer) clearTimeout(tTimer);
+  tTimer = setTimeout(function() { el.classList.remove('on'); }, 2400);
+}
+
+// ── NFC STATE MACHINE ────────────────────────────────────
+// estados: 'off' | 'empty' | 'scanning' | 'done'
+var nfcCurrentState = 'empty';
+var nfcHasRead      = false;   // flag limpa — true só após primeira leitura real
+var scanTmr         = null;
+
+function setNfcState(state) {
+  nfcCurrentState = state;
+  ['off','empty','scanning','done','error'].forEach(function(s) {
+    var el = document.getElementById('state-' + s);
+    if (el) el.style.display = s === state ? 'block' : 'none';
+  });
+  var badge = document.getElementById('nfc-badge');
+  var map = { off:'DESATIVADO', empty:'PRONTO', scanning:'LENDO', done:'LIDO', error:'ERRO' };
+  var cls = { off:'re', empty:'', scanning:'', done:'gr', error:'re' };
+  if (badge) { badge.textContent = map[state]; badge.className = 'badge ' + (cls[state]||'').trim(); }
+}
+
+function startScanState() {
+  if (nfcCurrentState === 'off') return;
+  setNfcState('scanning');
+  clearTimeout(scanTmr);
+  scanTmr = setTimeout(doRead, 2800);
+}
+
+function cancelScan() {
+  clearTimeout(scanTmr);
+  setNfcState(nfcHasRead ? 'done' : 'empty');
+  toast('⏹ Leitura cancelada');
+}
+
+function simNfcOff() {
+  clearTimeout(scanTmr);
+  setNfcState('off');
+  toast('📵 NFC desativado no dispositivo');
+}
+function simNfcOn() {
+  setNfcState(nfcHasRead ? 'done' : 'empty');
+  toast('✅ NFC ativado');
+}
+function simNfcEmpty() {
+  clearTimeout(scanTmr);
+  nfcHasRead = false;
+  setNfcState('empty');
+  toast('🆕 Estado resetado');
+}
+
+// ── ERROS DE LEITURA NFC ─────────────────────────────────
+var nfcErrors = {
+  invalid_json: {
+    title:   'Payload inválido',
+    code:    'NfcInvalidPayloadException',
+    detail: [
+      { k:'tipo',      v:'JSON malformado',      c:'re' },
+      { k:'recebido',  v:'"type":"dev","id":',   c:'am' },
+      { k:'esperado',  v:'JSON completo e válido',c:'mu' },
+      { k:'campo',     v:'NfcPayload.fromJson()', c:'mu' },
+    ],
+    tips: [
+      'Verifique se o JSON na tag está completo — sem vírgulas extras ou chaves faltando.',
+      'Use o app no modo Escrever para regravar a tag com o payload correto.',
+      'Teste com { "type": "device", "id": "device_01" } como mínimo válido.',
+    ],
+  },
+  tag_lost: {
+    title:   'Tag perdida',
+    code:    'NfcException: TAG_LOST',
+    detail: [
+      { k:'tipo',     v:'Conexão interrompida', c:'re' },
+      { k:'fase',     v:'Durante leitura NDEF', c:'am' },
+      { k:'duração',  v:'< 200ms de contato',   c:'mu' },
+      { k:'código OS',v:'android.nfc.TagLostException', c:'mu' },
+    ],
+    tips: [
+      'Mantenha o celular parado e encostado na tag por pelo menos 1 segundo.',
+      'Evite mover o celular assim que o scanning começar.',
+      'Chips NTAG215 têm alcance de até 4 cm — fique mais próximo.',
+    ],
+  },
+  not_ndef: {
+    title:   'Tag não suportada',
+    code:    'NfcException: TAG_NOT_NDEF',
+    detail: [
+      { k:'tipo',     v:'Formato não suportado', c:'re' },
+      { k:'detectado',v:'ISO 15693 / FeliCa',    c:'am' },
+      { k:'esperado', v:'NDEF (ISO 14443-A/B)',   c:'mu' },
+      { k:'tech',     v:'Ndef.from(tag) == null', c:'mu' },
+    ],
+    tips: [
+      'Use tags do tipo NTAG213, NTAG215 ou NTAG216 — são as mais compatíveis com NDEF.',
+      'Cartões MIFARE Classic precisam ser formatados para NDEF antes do uso.',
+      'Confira a embalagem da tag: deve indicar "NDEF" ou "NFC Type 2".',
+    ],
+  },
+  empty_tag: {
+    title:   'Tag vazia',
+    code:    'NfcException: EMPTY_TAG',
+    detail: [
+      { k:'tipo',     v:'Sem dados gravados',   c:'re' },
+      { k:'records',  v:'0 registros NDEF',     c:'am' },
+      { k:'capacidade',v:'504 bytes disponíveis',c:'mu' },
+      { k:'ação',     v:'Gravar payload via app',c:'mu' },
+    ],
+    tips: [
+      'Esta tag ainda não foi configurada. Use a aba Escrever para gravar o payload.',
+      'Payload mínimo: { "type": "device", "id": "seu_id" }',
+      'Após gravar, aproxime novamente para confirmar a leitura.',
+    ],
+  },
+  timeout: {
+    title:   'Timeout de leitura',
+    code:    'NfcException: TIMEOUT',
+    detail: [
+      { k:'tipo',     v:'Tempo esgotado',       c:'re' },
+      { k:'limite',   v:'10 segundos',           c:'am' },
+      { k:'fase',     v:'Aguardando tag',        c:'mu' },
+      { k:'sessão',   v:'NfcManager encerrada',  c:'mu' },
+    ],
+    tips: [
+      'O timeout ocorre quando nenhuma tag é detectada dentro do tempo limite.',
+      'Verifique se a tag está dentro do alcance (até 4 cm do sensor NFC).',
+      'O sensor NFC fica na parte traseira do celular — geralmente no centro ou topo.',
+    ],
+  },
+};
+
+function simError(type) {
+  clearTimeout(scanTmr);
+  var err = nfcErrors[type];
+  if (!err) return;
+
+  document.getElementById('err-title').textContent = err.title;
+  document.getElementById('err-code').textContent  = err.code;
+
+  document.getElementById('err-detail').innerHTML = err.detail.map(function(r) {
+    return '<div class="err-row">'
+      + '<span class="err-row-key">' + r.k + '</span>'
+      + '<span class="err-row-val ' + r.c + '">' + r.v + '</span>'
+      + '</div>';
+  }).join('');
+
+  document.getElementById('err-tips').innerHTML = err.tips.map(function(t, i) {
+    return '<div class="err-tip">'
+      + '<span class="err-tip-num">0' + (i + 1) + '</span>'
+      + '<span class="err-tip-text">' + t + '</span>'
+      + '</div>';
+  }).join('');
+
+  setNfcState('error');
+  pushHist({ icon:'📡', cat:'nfc', title: err.title.toUpperCase(), meta: err.code, ok: false });
+  toast('❌ ' + err.title);
+}
+
+var mocks = [
+  {version:1, type:'action',    action:'open_screen',    screen:'history'},
+  {version:1, type:'equipment', id:'device_auth_01',       label:'Access Control Hub'},
+  {version:1, type:'action',    action:'register_event', event:'checkin'},
+  {version:1, type:'user',      id:'usr_a1b2c3',         role:'admin'},
+];
+var mIdx = 0;
+
+function doRead() {
+  var p = mocks[mIdx % mocks.length]; mIdx++;
+  document.getElementById('rjson').innerHTML = fmtJ(p);
+  var ch = document.getElementById('rchip');
+  ch.textContent = 'SUCESSO'; ch.className = 'rchip ok';
+  nfcHasRead = true;
+  setNfcState('done');
+  pushHist({icon:'📡', cat:'nfc',
+    title: (p.action||p.type||'NFC_READ').toUpperCase(),
+    meta:  p.id ? 'id: '+p.id : p.screen ? 'screen: '+p.screen : 'payload lido', ok:true});
+  toast('✅ Tag lida com sucesso');
+}
+
+// Inicia o estado correto ao entrar na tela
+setNfcState('empty');
+
+function fmtJ(o) {
+  return Object.entries(o).map(function(e) {
+    var v = e[1];
+    var vs = typeof v==='string' ? '<span class="js">"'+v+'"</span>' : '<span class="jn">'+v+'</span>';
+    return '<span class="jk">"'+e[0]+'"</span>: '+vs;
+  }).join(',\n');
+}
+
+// ── NFC tabs / write ─────────────────────────────────────
+function ntab(t) {
+  document.querySelectorAll('.ntab').forEach(function(b,i) {
+    b.classList.toggle('on', (i===0)===(t==='read'));
+  });
+  document.getElementById('tab-r').style.display = t==='read'  ? 'block' : 'none';
+  document.getElementById('tab-w').style.display = t==='write' ? 'block' : 'none';
+}
+function setType(el, t) {
+  document.querySelectorAll('.tch').forEach(function(c) { c.classList.remove('on'); });
+  el.classList.add('on');
+  var m = {
+    text:'Olá! Esta é uma tag NFC simples.',
+    url:'https://nfc-lab.dev/tag/001',
+    json:'{\n  "version": 1,\n  "type": "action",\n  "action": "open_screen",\n  "screen": "history"\n}',
+    wifi:'{\n  "ssid": "MinhaRede",\n  "password": "****",\n  "type": "WPA2"\n}'
+  };
+  document.getElementById('wcont').value = m[t]||'';
+}
+
+// ── history ──────────────────────────────────────────────
+var hdata = [
+  {icon:'📡',cat:'nfc',   title:'OPEN_SCREEN',    meta:'action → history',      time:'09:41',ok:true},
+  {icon:'📡',cat:'nfc',   title:'EQUIPMENT',      meta:'id: device_auth_01',      time:'09:38',ok:true},
+  {icon:'🔵',cat:'ble',   title:'ESP32_LAB',      meta:'connect → RSSI -42dBm', time:'09:30',ok:true},
+  {icon:'☁️',cat:'api',   title:'SUPABASE QUERY', meta:'device_auth_01 → 200 OK', time:'09:29',ok:true},
+  {icon:'📡',cat:'nfc',   title:'REGISTER_EVENT', meta:'action → checkin',      time:'09:22',ok:true},
+  {icon:'🖨', cat:'print', title:'IMPRESSÃO',      meta:'auth receipt device_auth', time:'09:20',ok:true},
+  {icon:'📡',cat:'nfc',   title:'OPEN_SCREEN',    meta:'action → unlock_door',      time:'09:10',ok:true},
+  {icon:'📡',cat:'nfc',   title:'LEITURA NFC',    meta:'payload inválido',       time:'09:05',ok:false},
+  {icon:'🔵',cat:'ble',   title:'SENSOR_TEMP_01', meta:'read → 23.4°C',         time:'08:55',ok:true},
+  {icon:'☁️',cat:'api',   title:'API TIMEOUT',    meta:'sensor_node → 504',     time:'08:50',ok:false},
+  {icon:'📡',cat:'nfc',   title:'EQUIPMENT',      meta:'id: sensor_node_02',    time:'08:40',ok:true},
+  {icon:'🖨', cat:'print', title:'IMPRESSÃO',      meta:'auth receipt sensor_node',     time:'08:38',ok:true},
+  {icon:'🔌',cat:'native',title:'BATTERY LEVEL',  meta:'channel → 87%',         time:'08:20',ok:true},
+  {icon:'🔵',cat:'ble',   title:'BLE_PRINTER',    meta:'connect → RSSI -71dBm', time:'08:10',ok:true},
+  {icon:'☁️',cat:'api',   title:'SUPABASE QUERY', meta:'usr_a1b2c3 → 200 OK',   time:'08:05',ok:true},
+  {icon:'🔌',cat:'native',title:'DEVICE INFO',    meta:'channel → SDK v34',     time:'08:00',ok:true},
+];
+
+function renderH(data) {
+  document.getElementById('hlist').innerHTML = data.map(function(h) {
+    var ic  = h.ok ? h.cat : 'err';
+    var dot = h.ok ? 'ok' : 'fl';
+    var tt  = h.title.replace(/'/g,'') + ' — ' + h.meta.replace(/'/g,'').replace(/→/g,'to');
+    return '<div class="hi" onclick="toast(\''+tt+'\')">'
+      +'<div class="hic '+ic+'">'+h.icon+'</div>'
+      +'<div class="hbd"><div class="htl">'+h.title+'</div><div class="hmt">'+h.meta+'</div></div>'
+      +'<div class="hrg"><div class="htm">'+h.time+'</div><div class="hdot '+dot+'"></div></div>'
+      +'</div>';
+  }).join('');
+}
+
+function pushHist(e) {
+  var n = new Date();
+  e.time = n.getHours().toString().padStart(2,'0')+':'+n.getMinutes().toString().padStart(2,'0');
+  hdata.unshift(e);
+  document.getElementById('hbdg').textContent = hdata.length + ' EVENTOS';
+  renderH(hdata);
+}
+
+function filt(el, cat) {
+  document.querySelectorAll('.fch').forEach(function(c) { c.classList.remove('on'); });
+  el.classList.add('on');
+  var d = cat==='todos' ? hdata
+        : cat==='err'   ? hdata.filter(function(h){return !h.ok;})
+        : hdata.filter(function(h){return h.cat===cat;});
+  renderH(d);
+}
+
+// ── BLE ──────────────────────────────────────────────────
+var devs = [
+  {icon:'🔌',name:'ESP32_LAB',     addr:'AC:67:B2:3F:11:EA',rssi:-42,sig:'s4',on:true},
+  {icon:'📱',name:'SENSOR_TEMP_01',addr:'F0:18:98:AB:7C:22',rssi:-58,sig:'s3',on:false},
+  {icon:'📱',name:'BLE_PRINTER',   addr:'12:34:56:78:9A:BC',rssi:-71,sig:'s2',on:false},
+  {icon:'📱',name:'UNKNOWN_DEV',   addr:'00:11:22:33:44:55',rssi:-86,sig:'s1',on:false},
+];
+function renderD() {
+  document.getElementById('dlist').innerHTML = devs.map(function(d,i) {
+    var rc = d.rssi>-60?'s':d.rssi>-75?'m':'w';
+    return '<div class="di '+(d.on?'cn':'')+'" onclick="connDev('+i+')">'
+      +'<div class="dic">'+d.icon+'</div>'
+      +'<div class="dbd"><div class="dn">'+d.name+'</div><div class="da">'+d.addr+'</div>'+(d.on?'<span class="dbdg">CONECTADO</span>':'')+'</div>'
+      +'<div class="drg"><div class="drs '+rc+'">'+d.rssi+' dBm</div>'
+      +'<div class="sigb '+d.sig+'"><span></span><span></span><span></span><span></span></div></div>'
+      +'</div>';
+  }).join('');
+}
+function connDev(i) {
+  var d=devs[i];
+  if (d.on) { d.on=false; toast('🔌 '+d.name+' — desconectado'); pushHist({icon:'🔵',cat:'ble',title:d.name,meta:'disconnect',ok:true}); }
+  else { devs.forEach(function(x){x.on=false;}); d.on=true; toast('✅ '+d.name+' — conectado'); pushHist({icon:'🔵',cat:'ble',title:d.name,meta:'connect → RSSI '+d.rssi+'dBm',ok:true}); }
+  renderD();
+}
+var bleOn=true;
+function toggleBle(btn) {
+  bleOn=!bleOn; btn.textContent=bleOn?'PARAR':'INICIAR';
+  document.getElementById('ble-badge').textContent=bleOn?'SCANNING':'PARADO';
+  toast(bleOn?'🔍 Scan iniciado':'⏹ Scan parado');
+}
+
+// ── backend ──────────────────────────────────────────────
+var apiMocks = [
+  {id:'device_auth_01',   name:'Access Control Hub',    muscle:'Security Zone A', last_weight:80, next_weight:85, reps:12},
+  {id:'sensor_node_02', name:'Temperature Sensor',  muscle:'Server Room',   last_weight:60, next_weight:65, reps:10},
+  {id:'gateway_03',   name:'Main Gateway',  muscle:'Lobby',    last_weight:50, next_weight:55, reps:12},
+];
+var aIdx=0, apiRunning=false;
+function simApi() {
+  if (apiRunning) return;
+  apiRunning=true;
+  var c3=document.getElementById('fc3'),c4=document.getElementById('fc4'),c5=document.getElementById('fc5');
+  var s3=document.getElementById('fs3'),s4=document.getElementById('fs4'),s5=document.getElementById('fs5');
+  c3.textContent='CONSULTANDO'; c3.className='fc run'; s3.classList.add('dn');
+  toast('📡 Tag lida — consultando API...');
+  setTimeout(function() {
+    c3.textContent='OK'; c3.className='fc ok';
+    c4.textContent='EXIBINDO'; c4.className='fc run'; s4.classList.add('dn');
+    var r=apiMocks[aIdx%apiMocks.length]; aIdx++;
+    document.getElementById('apires').innerHTML=fmtJ(r);
+    pushHist({icon:'☁️',cat:'api',title:'SUPABASE QUERY',meta:r.id+' → 200 OK',ok:true});
+    setTimeout(function() {
+      c4.textContent='OK'; c4.className='fc ok';
+      c5.textContent='OK'; c5.className='fc ok'; s5.classList.add('dn');
+      toast('✅ Dados exibidos e histórico salvo');
+      setTimeout(function() {
+        [c3,c4,c5].forEach(function(c){c.textContent='AGUARDANDO';c.className='fc wait';});
+        [s3,s4,s5].forEach(function(s){s.classList.remove('dn');});
+        apiRunning=false;
+      }, 3000);
+    }, 900);
+  }, 1400);
+}
+
+// ── native ───────────────────────────────────────────────
+var batVals=[87,91,73,65,100,42,55], bIdx=0;
+function callNative() {
+  var el=document.getElementById('batval');
+  el.style.opacity='.3';
+  toast('🔌 Chamando hw_lab/device...');
+  setTimeout(function() {
+    var v=batVals[bIdx%batVals.length]; bIdx++;
+    el.textContent=v+'%';
+    el.style.opacity='1';
+    el.style.color=v>60?'var(--gr)':v>30?'var(--am)':'var(--re)';
+    pushHist({icon:'🔌',cat:'native',title:'BATTERY LEVEL',meta:'channel → '+v+'%',ok:true});
+    toast('✅ Retorno nativo: '+v+'%');
+  }, 900);
+}
+
+// ── Actions (N3) ─────────────────────────────────────────
+var actionMocks = [
+  {action:'open_screen',    screen:'history',     type:'action'},
+  {action:'register_event', event:'checkin',      type:'action'},
+  {action:'call_api',       id:'device_auth_01',    type:'equipment'},
+  {action:'print_receipt',  id:'sensor_node_02',  type:'equipment'},
+];
+var actIdx = 0;
+
+var actionDesc = {
+  open_screen:    'Navegando para → ',
+  register_event: 'Evento registrado → ',
+  call_api:       'Consultando API → ',
+  print_receipt:  'Imprimindo comprovante → ',
+};
+
+function simAction(name) {
+  document.querySelectorAll('.action-row').forEach(function(r) {
+    r.classList.remove('on','running');
+    r.querySelector('.rchip').textContent = 'IDLE';
+    r.querySelector('.rchip').className = 'rchip idle';
+  });
+  var row = document.getElementById('act-' + name);
+  if (!row) return;
+  row.classList.add('running');
+  row.querySelector('.rchip').textContent = 'EXEC';
+  row.querySelector('.rchip').className = 'rchip run';
+
+  setTimeout(function() {
+    row.classList.remove('running');
+    row.classList.add('on');
+    row.querySelector('.rchip').textContent = 'OK';
+    row.querySelector('.rchip').className = 'rchip ok';
+    var detail = name === 'open_screen' ? 'history' : name === 'register_event' ? 'checkin' : name === 'call_api' ? 'device_auth_01' : 'comprovante';
+    toast('✅ ' + (actionDesc[name]||name) + detail);
+    pushHist({icon:'⚡', cat:'nfc', title:name.toUpperCase(), meta:'action executor → ok', ok:true});
+  }, 900);
+}
+
+function simNextAction() {
+  var mock = actionMocks[actIdx % actionMocks.length]; actIdx++;
+  var fields = [
+    {k:'version', v:'1',           color:'var(--am)'},
+    {k:'type',    v:mock.type,      color:'var(--cy)'},
+    {k:'action',  v:mock.action,    color:'var(--cy)'},
+    {k:'detail',  v:mock.screen||mock.event||mock.id||'—', color:'var(--cy)'},
+  ];
+  document.getElementById('parsed-fields').innerHTML = fields.map(function(f,i) {
+    var border = i < fields.length-1 ? 'border-bottom:1px solid var(--bd)' : '';
+    return '<div style="display:flex;justify-content:space-between;padding:6px 0;' + border + '">'
+      + '<span style="font-family:var(--mono);font-size:9px;color:var(--mu)">' + f.k + '</span>'
+      + '<span style="font-family:var(--mono);font-size:11px;font-weight:700;color:' + f.color + '">' + f.v + '</span>'
+      + '</div>';
+  }).join('');
+  simAction(mock.action);
+}
+
+function resetActions() {
+  document.querySelectorAll('.action-row').forEach(function(r) {
+    r.classList.remove('on','running');
+    r.querySelector('.rchip').textContent = 'IDLE';
+    r.querySelector('.rchip').className = 'rchip idle';
+  });
+  var first = document.getElementById('act-open_screen');
+  if (first) { first.classList.add('on'); first.querySelector('.rchip').textContent='ATIVO'; first.querySelector('.rchip').className='rchip ok'; }
+  toast('🔄 Actions resetadas');
+}
+
+// ── init ─────────────────────────────────────────────────
+renderH(hdata);
+renderD();
+</script>
+</body>
+</html>
