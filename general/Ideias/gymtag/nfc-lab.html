@@ -713,6 +713,11 @@ body{
   color:var(--re);
 }
 .sim-btn.sim-err:hover{background:var(--re-10);}
+.sim-btn.sim-ok{
+  background:var(--gr-04);border-color:var(--gr-20);
+  color:var(--gr);
+}
+.sim-btn.sim-ok:hover{background:var(--gr-10);}
 
 </style>
 </head>
@@ -767,9 +772,9 @@ body{
       </div>
 
       <div class="stats">
-        <div class="sb2"><div class="v">16</div><div class="l">Leituras</div></div>
+        <div class="sb2"><div class="v">20</div><div class="l">Leituras</div></div>
+        <div class="sb2"><div class="v">5</div><div class="l">Tag Types</div></div>
         <div class="sb2"><div class="v">4</div><div class="l">Devices</div></div>
-        <div class="sb2"><div class="v">3</div><div class="l">APIs</div></div>
       </div>
     </div>
 
@@ -964,8 +969,19 @@ body{
 
         </div>
 
-        <!-- toggle de simulação -->
-        <div style="padding:4px 0 16px;display:flex;gap:6px;flex-wrap:wrap">
+        <!-- toggle de simulação — sucesso por tipo -->
+        <div style="padding:8px 0 6px;display:flex;gap:6px;flex-wrap:wrap;align-items:center">
+          <span style="font-family:var(--mono);font-size:9px;color:var(--mu);letter-spacing:.1em;text-transform:uppercase;width:100%">// simular leitura com sucesso</span>
+          <button class="sim-btn sim-ok" onclick="simReadType('wifi')">📶 Wi-Fi WSC</button>
+          <button class="sim-btn sim-ok" onclick="simReadType('json')">{ } JSON</button>
+          <button class="sim-btn sim-ok" onclick="simReadType('text')">Aa Text UTF-8</button>
+          <button class="sim-btn sim-ok" onclick="simReadType('url_https')">🔗 HTTPS URL</button>
+          <button class="sim-btn sim-ok" onclick="simReadType('url_http')">🔗 HTTP URL</button>
+        </div>
+
+        <!-- toggle de simulação — erros e estados -->
+        <div style="padding:4px 0 16px;display:flex;gap:6px;flex-wrap:wrap;align-items:center">
+          <span style="font-family:var(--mono);font-size:9px;color:var(--mu);letter-spacing:.1em;text-transform:uppercase;width:100%">// simular estados e erros</span>
           <button class="sim-btn sim-err" onclick="simNfcUnavailable()">🚫 NFC inexistente</button>
           <button class="sim-btn" onclick="simNfcOff()">📵 NFC Off</button>
           <button class="sim-btn" onclick="simNfcEmpty()">🆕 Novo usuário</button>
@@ -998,10 +1014,11 @@ body{
         <div class="fg">
           <span class="flabel">// tipo de payload</span>
           <div class="tchips">
-            <div class="tch" onclick="setType(this,'text')">Texto</div>
-            <div class="tch" onclick="setType(this,'url')">URL</div>
-            <div class="tch on" onclick="setType(this,'json')">JSON</div>
-            <div class="tch" onclick="setType(this,'wifi')">Wi-Fi</div>
+            <div class="tch" onclick="setType(this,'text')">Aa Texto</div>
+            <div class="tch" onclick="setType(this,'url_https')">🔗 HTTPS</div>
+            <div class="tch" onclick="setType(this,'url_http')">🔗 HTTP</div>
+            <div class="tch on" onclick="setType(this,'json')">{ } JSON</div>
+            <div class="tch" onclick="setType(this,'wifi')">📶 Wi-Fi</div>
           </div>
         </div>
         <div class="fg">
@@ -1105,7 +1122,7 @@ body{
 
     <!-- HISTORY -->
     <div class="scr" id="s-hist">
-      <div class="hdr-sub"><button class="back-btn" onclick="goBack()">‹</button><h1>Histórico</h1><div class="badge pu" id="hbdg">16 EVENTOS</div></div>
+      <div class="hdr-sub"><button class="back-btn" onclick="goBack()">‹</button><h1>Histórico</h1><div class="badge pu" id="hbdg">20 EVENTOS</div></div>
       <div class="frow">
         <div class="fch on" onclick="filt(this,'todos')">Todos</div>
         <div class="fch" onclick="filt(this,'nfc')">NFC</div>
@@ -1550,21 +1567,61 @@ function simError(type) {
 }
 
 var mocks = [
+  // Media · application/json — payload de ação
   {version:1, type:'action',    action:'open_screen',    screen:'history',   _ndef:'json'},
+  // Well-Known · text/plain · UTF-8
+  {_ndef:'text', _raw:'Olá! Esta tag NFC identifica o equipamento Leg Press.\nÁrea: Musculação · Piso 2 · Estação 04.'},
+  // Well-Known · URI · https://
+  {_ndef:'url_https', _raw:'https://www.nfc-lab.dev/tag/equip_001'},
+  // Media · application/json — payload de equipamento
   {version:1, type:'equipment', id:'leg_press_01',       label:'Leg Press',  _ndef:'json'},
-  {version:1, type:'action',    action:'register_event', event:'checkin',    _ndef:'json'},
+  // Well-Known · URI · http://
+  {_ndef:'url_http',  _raw:'http://www.academia.local/equipamentos/bench_press_02'},
+  // Media · application/vnd.wfa.wsc — Wi-Fi Simple Config
+  {_ndef:'wifi', ssid:'Academia_NFC', password:'****', security:'WPA2', band:'2.4 GHz', hidden:false},
+  // Media · application/json — payload de usuário
   {version:1, type:'user',      id:'usr_a1b2c3',         role:'admin',       _ndef:'json'},
+  // Well-Known · text/plain · UTF-8 (segundo exemplo)
+  {_ndef:'text', _raw:'Supino Reto — Supino Reto\nCarga atual: 60 kg · Série: 3x10\nUso: Peitoral, Tríceps, Ombro'},
+  // Well-Known · URI · https:// (segundo exemplo)
+  {_ndef:'url_https', _raw:'https://www.nfc-lab.dev/api/v1/checkin?tag=nfc_007&ts=1716124800'},
+  // Media · application/vnd.wfa.wsc — segundo exemplo Wi-Fi
+  {_ndef:'wifi', ssid:'NFC_IoT_5G', password:'****', security:'WPA3', band:'5 GHz', hidden:false},
 ];
 var mIdx = 0;
 
 function doRead() {
   var p = mocks[mIdx % mocks.length]; mIdx++;
-  document.getElementById('rjson').innerHTML = fmtJ(p);
+  doReadWith(p);
+}
+
+function doReadWith(p) {
+  // monta exibição de acordo com o tipo NDEF
+  var rjsonEl = document.getElementById('rjson');
+  if (p._ndef === 'text') {
+    rjsonEl.innerHTML = '<span style="font-family:var(--mono);font-size:11px;color:var(--cy);line-height:1.8;white-space:pre-wrap">'
+      + escHtml(p._raw) + '</span>';
+  } else if (p._ndef === 'url_https' || p._ndef === 'url_http') {
+    var isHttps = p._ndef === 'url_https';
+    var scheme   = isHttps ? '<span class="js">https://</span>' : '<span class="am">http://</span>';
+    var rest     = escHtml(p._raw.replace(/^https?:\/\//,''));
+    rjsonEl.innerHTML = '<span class="jk">uri</span>: ' + scheme
+      + '<span style="color:var(--tx);font-size:10px">' + rest + '</span>';
+  } else if (p._ndef === 'wifi') {
+    var wfields = {ssid: p.ssid, security: p.security, password: p.password, band: p.band, hidden: p.hidden};
+    rjsonEl.innerHTML = fmtJ(wfields);
+  } else {
+    // JSON genérico — filtra chave interna _ndef
+    var clean = {}; Object.keys(p).forEach(function(k){ if(k!=='_ndef') clean[k]=p[k]; });
+    rjsonEl.innerHTML = fmtJ(clean);
+  }
+
   var ch = document.getElementById('rchip');
   ch.textContent = 'SUCESSO'; ch.className = 'rchip ok';
 
-  // atualiza card de tipo
-  var nm = wtypeMeta[p._ndef || 'json'];
+  // atualiza card de tipo de resultado
+  var ndType = p._ndef === 'url_https' || p._ndef === 'url_http' ? 'url' : p._ndef;
+  var nm = wtypeMeta[p._ndef] || wtypeMeta[ndType];
   if (nm) {
     var rc = document.getElementById('rtype-card');
     rc.className = 'wtype-card ' + nm.cls;
@@ -1575,12 +1632,42 @@ function doRead() {
     document.getElementById('rtype-badge').textContent = nm.badge;
   }
 
+  // histórico
+  var histMeta = p._raw ? p._raw.split('\n')[0].substring(0,40)
+               : p.ssid ? 'ssid: '+p.ssid+' · '+p.security
+               : (p.id ? 'id: '+p.id : p.screen ? 'screen: '+p.screen : 'payload lido');
+  var histTitle = p._ndef === 'text' ? 'TEXT/PLAIN'
+                : p._ndef === 'url_https' ? 'URI HTTPS'
+                : p._ndef === 'url_http'  ? 'URI HTTP'
+                : p._ndef === 'wifi'      ? 'WFA WSC'
+                : (p.action||p.type||'NFC_READ').toUpperCase();
+
   nfcHasRead = true;
   setNfcState('done');
-  pushHist({icon:'📡', cat:'nfc',
-    title: (p.action||p.type||'NFC_READ').toUpperCase(),
-    meta:  p.id ? 'id: '+p.id : p.screen ? 'screen: '+p.screen : 'payload lido', ok:true});
+  pushHist({icon:'📡', cat:'nfc', title: histTitle, meta: histMeta, ok:true});
   toast('✅ Tag lida com sucesso');
+}
+
+// Simulação de tipo específico pelo botão
+function simReadType(type) {
+  if (nfcCurrentState === 'off' || nfcCurrentState === 'unavailable') {
+    toast('⚠️ NFC indisponível — ative primeiro'); return;
+  }
+  var fixedMocks = {
+    wifi:      {_ndef:'wifi',      ssid:'Academia_NFC', password:'****', security:'WPA2', band:'2.4 GHz', hidden:false},
+    json:      {version:1, type:'action', action:'open_screen', screen:'history', _ndef:'json'},
+    text:      {_ndef:'text',      _raw:'Olá! Esta tag NFC identifica o equipamento.\nÁrea: Musculação · Piso 2 · Estação 04.'},
+    url_https: {_ndef:'url_https', _raw:'https://www.nfc-lab.dev/tag/equip_001'},
+    url_http:  {_ndef:'url_http',  _raw:'http://www.academia.local/equipamentos/leg_press_01'},
+  };
+  var p = fixedMocks[type]; if (!p) return;
+  clearTimeout(scanTmr);
+  setNfcState('scanning');
+  scanTmr = setTimeout(function() { doReadWith(p); }, 1400);
+}
+
+function escHtml(s) {
+  return s.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
 }
 
 // Inicia o estado correto ao entrar na tela
@@ -1606,24 +1693,40 @@ var wtypeMeta = {
   text: {
     cls:'t-text', badge:'TEXT',
     label:'Well-Known Type',
-    title:'UTF-8 (pt) : text/plain',
-    mime:'NDEF · TNF 0x01 · Well-Known',
+    title:'UTF-8 : text/plain',
+    mime:'NDEF · TNF 0x01 · Well-Known · RTD_TEXT',
     ico:'<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M14 2H6a2 2 0 00-2 2v16a2 2 0 002 2h12a2 2 0 002-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/><polyline points="10 9 9 9 8 9"/></svg>',
-    val:'Olá! Esta é uma tag NFC simples.',
+    val:'Olá! Esta tag NFC identifica o equipamento Leg Press.\nÁrea: Musculação · Piso 2 · Estação 04.',
   },
   url: {
     cls:'t-url', badge:'URI',
     label:'Well-Known Type',
-    title:'URI : https://',
-    mime:'NDEF · TNF 0x01 · Well-Known',
+    title:'URI : https://www.',
+    mime:'NDEF · TNF 0x01 · Well-Known · RTD_URI',
     ico:'<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M10 13a5 5 0 007.54.54l3-3a5 5 0 00-7.07-7.07l-1.72 1.71"/><path d="M14 11a5 5 0 00-7.54-.54l-3 3a5 5 0 007.07 7.07l1.71-1.71"/></svg>',
-    val:'https://nfc-lab.dev/tag/001',
+    val:'https://www.nfc-lab.dev/tag/equip_001',
+  },
+  url_https: {
+    cls:'t-url', badge:'URI',
+    label:'Well-Known Type',
+    title:'URI : https://www.',
+    mime:'NDEF · TNF 0x01 · Well-Known · RTD_URI · Prefixo 0x04',
+    ico:'<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M10 13a5 5 0 007.54.54l3-3a5 5 0 00-7.07-7.07l-1.72 1.71"/><path d="M14 11a5 5 0 00-7.54-.54l-3 3a5 5 0 007.07 7.07l1.71-1.71"/></svg>',
+    val:'https://www.nfc-lab.dev/tag/equip_001',
+  },
+  url_http: {
+    cls:'t-url', badge:'URI',
+    label:'Well-Known Type',
+    title:'URI : http://www.',
+    mime:'NDEF · TNF 0x01 · Well-Known · RTD_URI · Prefixo 0x03',
+    ico:'<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M10 13a5 5 0 007.54.54l3-3a5 5 0 00-7.07-7.07l-1.72 1.71"/><path d="M14 11a5 5 0 00-7.54-.54l-3 3a5 5 0 007.07 7.07l1.71-1.71"/></svg>',
+    val:'http://www.academia.local/equipamentos/leg_press_01',
   },
   json: {
     cls:'t-json', badge:'MEDIA',
     label:'Record Type',
     title:'Media : application/json',
-    mime:'NDEF · TNF 0x02 · Media',
+    mime:'NDEF · TNF 0x02 · Media · application/json',
     ico:'<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M20.24 12.24a6 6 0 00-8.49-8.49L5 10.5V19h8.5z"/><line x1="16" y1="8" x2="2" y2="22"/><line x1="17.5" y1="15" x2="9" y2="15"/></svg>',
     val:'{\n  "version": 1,\n  "type": "action",\n  "action": "open_screen",\n  "screen": "history"\n}',
   },
@@ -1633,7 +1736,7 @@ var wtypeMeta = {
     title:'Media : application/vnd.wfa.wsc',
     mime:'NDEF · TNF 0x02 · Media · Wi-Fi Simple Config',
     ico:'<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M5 12.55a11 11 0 0114.08 0"/><path d="M1.42 9a16 16 0 0121.16 0"/><path d="M8.53 16.11a6 6 0 016.95 0"/><line x1="12" y1="20" x2="12.01" y2="20" stroke-width="3" stroke-linecap="round"/></svg>',
-    val:'{\n  "ssid": "MinhaRede",\n  "password": "****",\n  "type": "WPA2"\n}',
+    val:'{\n  "ssid": "Academia_NFC",\n  "security": "WPA2",\n  "password": "****",\n  "band": "2.4 GHz"\n}',
   },
 };
 
@@ -1648,27 +1751,32 @@ function setType(el, t) {
   document.getElementById('wtype-title').textContent = m.title;
   document.getElementById('wtype-mime').textContent  = m.mime;
   document.getElementById('wtype-badge').textContent = m.badge;
+  // val para textarea — texto/url mostram raw, json/wifi mostram JSON
   document.getElementById('wcont').value = m.val;
 }
 
 // ── history ──────────────────────────────────────────────
 var hdata = [
-  {icon:'📡',cat:'nfc',   title:'OPEN_SCREEN',    meta:'action → history',      time:'09:41',ok:true},
-  {icon:'📡',cat:'nfc',   title:'EQUIPMENT',      meta:'id: leg_press_01',      time:'09:38',ok:true},
-  {icon:'🔵',cat:'ble',   title:'ESP32_LAB',      meta:'connect → RSSI -42dBm', time:'09:30',ok:true},
-  {icon:'☁️',cat:'api',   title:'SUPABASE QUERY', meta:'leg_press_01 → 200 OK', time:'09:29',ok:true},
-  {icon:'📡',cat:'nfc',   title:'REGISTER_EVENT', meta:'action → checkin',      time:'09:22',ok:true},
-  {icon:'🖨', cat:'print', title:'IMPRESSÃO',      meta:'comprovante leg_press', time:'09:20',ok:true},
-  {icon:'📡',cat:'nfc',   title:'OPEN_SCREEN',    meta:'action → workout',      time:'09:10',ok:true},
-  {icon:'📡',cat:'nfc',   title:'LEITURA NFC',    meta:'payload inválido',       time:'09:05',ok:false},
-  {icon:'🔵',cat:'ble',   title:'SENSOR_TEMP_01', meta:'read → 23.4°C',         time:'08:55',ok:true},
-  {icon:'☁️',cat:'api',   title:'API TIMEOUT',    meta:'bench_press → 504',     time:'08:50',ok:false},
-  {icon:'📡',cat:'nfc',   title:'EQUIPMENT',      meta:'id: bench_press_02',    time:'08:40',ok:true},
-  {icon:'🖨', cat:'print', title:'IMPRESSÃO',      meta:'comprovante bench',     time:'08:38',ok:true},
-  {icon:'🔌',cat:'native',title:'BATTERY LEVEL',  meta:'channel → 87%',         time:'08:20',ok:true},
-  {icon:'🔵',cat:'ble',   title:'BLE_PRINTER',    meta:'connect → RSSI -71dBm', time:'08:10',ok:true},
-  {icon:'☁️',cat:'api',   title:'SUPABASE QUERY', meta:'usr_a1b2c3 → 200 OK',   time:'08:05',ok:true},
-  {icon:'🔌',cat:'native',title:'DEVICE INFO',    meta:'channel → SDK v34',     time:'08:00',ok:true},
+  {icon:'📡',cat:'nfc',   title:'WFA WSC',         meta:'ssid: Academia_NFC · WPA2',          time:'09:41',ok:true},
+  {icon:'📡',cat:'nfc',   title:'URI HTTPS',        meta:'https://www.nfc-lab.dev/tag/001',    time:'09:39',ok:true},
+  {icon:'📡',cat:'nfc',   title:'URI HTTP',         meta:'http://www.academia.local/equip/01', time:'09:38',ok:true},
+  {icon:'📡',cat:'nfc',   title:'TEXT/PLAIN',       meta:'Olá! Esta tag NFC identifica o...',  time:'09:37',ok:true},
+  {icon:'📡',cat:'nfc',   title:'OPEN_SCREEN',      meta:'action → history',                   time:'09:36',ok:true},
+  {icon:'📡',cat:'nfc',   title:'EQUIPMENT',        meta:'id: leg_press_01',                   time:'09:33',ok:true},
+  {icon:'🔵',cat:'ble',   title:'ESP32_LAB',        meta:'connect → RSSI -42dBm',              time:'09:30',ok:true},
+  {icon:'☁️',cat:'api',   title:'SUPABASE QUERY',   meta:'leg_press_01 → 200 OK',              time:'09:29',ok:true},
+  {icon:'📡',cat:'nfc',   title:'REGISTER_EVENT',   meta:'action → checkin',                   time:'09:22',ok:true},
+  {icon:'🖨', cat:'print', title:'IMPRESSÃO',        meta:'comprovante leg_press',               time:'09:20',ok:true},
+  {icon:'📡',cat:'nfc',   title:'OPEN_SCREEN',      meta:'action → workout',                   time:'09:10',ok:true},
+  {icon:'📡',cat:'nfc',   title:'LEITURA NFC',      meta:'payload inválido',                   time:'09:05',ok:false},
+  {icon:'🔵',cat:'ble',   title:'SENSOR_TEMP_01',   meta:'read → 23.4°C',                      time:'08:55',ok:true},
+  {icon:'☁️',cat:'api',   title:'API TIMEOUT',      meta:'bench_press → 504',                  time:'08:50',ok:false},
+  {icon:'📡',cat:'nfc',   title:'EQUIPMENT',        meta:'id: bench_press_02',                 time:'08:40',ok:true},
+  {icon:'🖨', cat:'print', title:'IMPRESSÃO',        meta:'comprovante bench',                   time:'08:38',ok:true},
+  {icon:'🔌',cat:'native',title:'BATTERY LEVEL',    meta:'channel → 87%',                      time:'08:20',ok:true},
+  {icon:'🔵',cat:'ble',   title:'BLE_PRINTER',      meta:'connect → RSSI -71dBm',              time:'08:10',ok:true},
+  {icon:'☁️',cat:'api',   title:'SUPABASE QUERY',   meta:'usr_a1b2c3 → 200 OK',                time:'08:05',ok:true},
+  {icon:'🔌',cat:'native',title:'DEVICE INFO',      meta:'channel → SDK v34',                  time:'08:00',ok:true},
 ];
 
 function renderH(data) {
