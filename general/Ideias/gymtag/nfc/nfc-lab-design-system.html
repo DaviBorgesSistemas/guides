@@ -1,0 +1,1470 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>NFC Lab — Design System</title>
+<link href="https://fonts.googleapis.com/css2?family=Space+Mono:wght@400;700&family=Barlow+Condensed:wght@400;700;800&display=swap" rel="stylesheet">
+<style>
+/* ═══════════════════════════════════════════
+   TOKENS (dark — default)
+═══════════════════════════════════════════ */
+:root {
+  --bg:#07080d; --s1:#0e1018; --s2:#141720; --s3:#1a1f2e; --bd:#1e2230;
+  --cy:#00e5c8; --pu:#7b5cf0; --bl:#3b82f6; --am:#f59e0b; --re:#ef4444; --gr:#22c55e;
+  --tx:#e2e4ed; --mu:#525870;
+  --mono:'Space Mono',monospace;
+  --sans:'Barlow Condensed',sans-serif;
+  --grid-line:rgba(0,229,200,.03);
+
+  /* alpha — cyan */
+  --cy-03:rgba(0,229,200,.03); --cy-06:rgba(0,229,200,.06); --cy-10:rgba(0,229,200,.10);
+  --cy-12:rgba(0,229,200,.12); --cy-20:rgba(0,229,200,.20); --cy-25:rgba(0,229,200,.25);
+  --cy-30:rgba(0,229,200,.30); --cy-35:rgba(0,229,200,.35); --cy-40:rgba(0,229,200,.40); --cy-50:rgba(0,229,200,.50);
+  /* alpha — red */
+  --re-04:rgba(239,68,68,.04); --re-05:rgba(239,68,68,.05); --re-10:rgba(239,68,68,.10);
+  --re-12:rgba(239,68,68,.12); --re-20:rgba(239,68,68,.20); --re-25:rgba(239,68,68,.25); --re-30:rgba(239,68,68,.30);
+  /* alpha — green */
+  --gr-04:rgba(34,197,94,.04); --gr-10:rgba(34,197,94,.10); --gr-15:rgba(34,197,94,.15);
+  --gr-20:rgba(34,197,94,.20); --gr-25:rgba(34,197,94,.25); --gr-30:rgba(34,197,94,.30);
+  /* alpha — blue */
+  --bl-10:rgba(59,130,246,.10); --bl-25:rgba(59,130,246,.25); --bl-30:rgba(59,130,246,.30);
+  /* alpha — amber */
+  --am-03:rgba(245,158,11,.03); --am-05:rgba(245,158,11,.05); --am-10:rgba(245,158,11,.10);
+  --am-12:rgba(245,158,11,.12); --am-20:rgba(245,158,11,.20); --am-40:rgba(245,158,11,.40);
+  /* alpha — purple */
+  --pu-10:rgba(123,92,240,.10); --pu-20:rgba(123,92,240,.20);
+}
+
+[data-theme="light"] {
+  --bg:#EFF1F5; --s1:#FFFFFF; --s2:#F1F4F9; --s3:#E8EDF5; --bd:#D8DDE8;
+  --cy:#007A6E; --pu:#5B3FCE; --bl:#1D51C8; --am:#B86A00; --re:#C41D1D; --gr:#0F7A3A;
+  --tx:#0F172A; --mu:#64748B;
+  --grid-line:rgba(0,0,0,.04);
+  --cy-03:rgba(0,122,110,.03); --cy-06:rgba(0,122,110,.08); --cy-10:rgba(0,122,110,.12);
+  --cy-12:rgba(0,122,110,.14); --cy-20:rgba(0,122,110,.2); --cy-25:rgba(0,122,110,.25);
+  --cy-30:rgba(0,122,110,.3); --cy-35:rgba(0,122,110,.35); --cy-40:rgba(0,122,110,.4); --cy-50:rgba(0,122,110,.5);
+  --re-04:rgba(196,29,29,.04); --re-05:rgba(196,29,29,.06); --re-10:rgba(196,29,29,.1);
+  --re-12:rgba(196,29,29,.13); --re-20:rgba(196,29,29,.2); --re-25:rgba(196,29,29,.25); --re-30:rgba(196,29,29,.3);
+  --gr-04:rgba(15,122,58,.04); --gr-10:rgba(15,122,58,.1); --gr-15:rgba(15,122,58,.15);
+  --gr-20:rgba(15,122,58,.2); --gr-25:rgba(15,122,58,.25); --gr-30:rgba(15,122,58,.3);
+  --bl-10:rgba(29,81,200,.1); --bl-25:rgba(29,81,200,.25); --bl-30:rgba(29,81,200,.3);
+  --am-03:rgba(184,106,0,.03); --am-05:rgba(184,106,0,.06); --am-10:rgba(184,106,0,.1);
+  --am-12:rgba(184,106,0,.13); --am-20:rgba(184,106,0,.2); --am-40:rgba(184,106,0,.4);
+  --pu-10:rgba(91,63,206,.1); --pu-20:rgba(91,63,206,.2);
+}
+
+/* ═══════════════════════════════════════════
+   BASE
+═══════════════════════════════════════════ */
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+body {
+  background: var(--bg);
+  color: var(--tx);
+  font-family: var(--sans);
+  min-height: 100vh;
+  background-image:
+    linear-gradient(var(--grid-line) 1px, transparent 1px),
+    linear-gradient(90deg, var(--grid-line) 1px, transparent 1px);
+  background-size: 32px 32px;
+  transition: background .3s, color .3s;
+}
+
+/* ═══════════════════════════════════════════
+   LAYOUT
+═══════════════════════════════════════════ */
+.ds-wrap {
+  max-width: 960px;
+  margin: 0 auto;
+  padding: 64px 24px 120px;
+}
+
+/* ═══════════════════════════════════════════
+   THEME TOGGLE
+═══════════════════════════════════════════ */
+.theme-toggle {
+  position: fixed; top: 20px; right: 20px; z-index: 9999;
+  background: var(--s1); border: 1px solid var(--bd); border-radius: 50px;
+  padding: 7px 14px; display: flex; align-items: center; gap: 8px;
+  cursor: pointer; font-family: var(--mono); font-size: 10px;
+  color: var(--mu); letter-spacing: .08em;
+  transition: all .2s; box-shadow: 0 2px 8px rgba(0,0,0,.15);
+}
+.theme-toggle:hover { border-color: var(--cy); color: var(--cy); }
+.theme-toggle .dot {
+  width: 18px; height: 18px; border-radius: 50%;
+  background: var(--cy); display: flex; align-items: center;
+  justify-content: center; font-size: 10px; transition: background .3s;
+}
+
+/* ═══════════════════════════════════════════
+   DS HEADER
+═══════════════════════════════════════════ */
+.ds-masthead {
+  margin-bottom: 64px;
+  border-bottom: 1px solid var(--bd);
+  padding-bottom: 40px;
+}
+.ds-logo-row {
+  display: flex; align-items: center; gap: 16px; margin-bottom: 16px;
+}
+.ds-logo-icon {
+  width: 48px; height: 48px; border-radius: 14px;
+  background: var(--cy-10); border: 1px solid var(--cy-30);
+  display: flex; align-items: center; justify-content: center;
+  color: var(--cy); font-size: 22px;
+}
+.ds-logo-text { font-size: 40px; font-weight: 800; text-transform: uppercase; letter-spacing: -.01em; line-height: 1; }
+.ds-logo-text span { color: var(--cy); }
+.ds-tagline {
+  font-family: var(--mono); font-size: 11px; color: var(--mu);
+  letter-spacing: .12em; text-transform: uppercase;
+}
+.ds-meta-row {
+  display: flex; gap: 10px; flex-wrap: wrap; margin-top: 20px;
+}
+.ds-meta-chip {
+  font-family: var(--mono); font-size: 9px; color: var(--mu);
+  border: 1px solid var(--bd); border-radius: 6px;
+  padding: 5px 10px; letter-spacing: .1em;
+  background: var(--s2);
+}
+.ds-meta-chip strong { color: var(--cy); font-weight: 700; }
+
+/* ═══════════════════════════════════════════
+   SECTION
+═══════════════════════════════════════════ */
+.ds-section { margin-bottom: 64px; }
+.ds-section-label {
+  font-family: var(--mono); font-size: 9px; color: var(--cy);
+  letter-spacing: .2em; text-transform: uppercase;
+  margin-bottom: 6px;
+}
+.ds-section-title {
+  font-size: 28px; font-weight: 800; text-transform: uppercase;
+  letter-spacing: .01em; margin-bottom: 4px;
+}
+.ds-section-desc {
+  font-family: var(--mono); font-size: 10px; color: var(--mu);
+  margin-bottom: 28px; line-height: 1.7;
+}
+.ds-divider {
+  height: 1px; background: var(--bd); margin: 48px 0;
+}
+
+/* ═══════════════════════════════════════════
+   COMPONENT CANVAS
+═══════════════════════════════════════════ */
+.ds-canvas {
+  background: var(--s1); border: 1px solid var(--bd);
+  border-radius: 16px; padding: 28px; margin-bottom: 12px;
+}
+.ds-canvas-label {
+  font-family: var(--mono); font-size: 8px; color: var(--mu);
+  letter-spacing: .14em; text-transform: uppercase;
+  margin-top: 8px; margin-bottom: 20px;
+  display: flex; align-items: center; gap: 8px;
+}
+.ds-canvas-label::after {
+  content: ''; flex: 1; height: 1px; background: var(--bd);
+}
+.ds-row {
+  display: flex; align-items: center; gap: 12px; flex-wrap: wrap;
+}
+.ds-col { display: flex; flex-direction: column; gap: 10px; }
+.ds-grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+.ds-grid-3 { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 12px; }
+
+/* token label under swatch */
+.ds-token {
+  font-family: var(--mono); font-size: 8px; color: var(--mu);
+  margin-top: 6px; letter-spacing: .06em;
+}
+
+/* ═══════════════════════════════════════════
+   COLOR SWATCHES
+═══════════════════════════════════════════ */
+.swatch-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(100px, 1fr));
+  gap: 12px;
+}
+.swatch {
+  border-radius: 10px; overflow: hidden;
+  border: 1px solid var(--bd);
+}
+.swatch-color {
+  height: 56px;
+}
+.swatch-info {
+  background: var(--s2); padding: 8px 10px;
+}
+.swatch-name {
+  font-family: var(--mono); font-size: 8px; font-weight: 700;
+  color: var(--tx); letter-spacing: .06em;
+}
+.swatch-var {
+  font-family: var(--mono); font-size: 7px; color: var(--mu); margin-top: 2px;
+}
+
+.alpha-row {
+  display: flex; gap: 6px; align-items: flex-end; flex-wrap: wrap;
+}
+.alpha-chip {
+  border-radius: 6px; display: flex; flex-direction: column;
+  align-items: center; justify-content: flex-end;
+  padding-bottom: 6px; font-family: var(--mono); font-size: 7px; color: var(--tx);
+  letter-spacing: .04em;
+}
+
+/* ═══════════════════════════════════════════
+   TYPOGRAPHY SPECIMENS
+═══════════════════════════════════════════ */
+.type-specimen {
+  background: var(--s2); border: 1px solid var(--bd);
+  border-radius: 12px; padding: 20px; margin-bottom: 10px;
+}
+.type-tag {
+  font-family: var(--mono); font-size: 8px; color: var(--mu);
+  letter-spacing: .12em; margin-bottom: 10px; display: block;
+}
+
+/* ═══════════════════════════════════════════
+   ORIGINAL COMPONENTS (from nfc-lab.html)
+═══════════════════════════════════════════ */
+
+/* Badges */
+.badge {
+  font-family: var(--mono); font-size: 9px; color: var(--cy);
+  border: 1px solid color-mix(in srgb, var(--cy) 35%, transparent);
+  padding: 4px 8px; border-radius: 4px; letter-spacing: .1em;
+  background: color-mix(in srgb, var(--cy) 8%, transparent);
+}
+.badge.bl { color: var(--bl); border-color: color-mix(in srgb, var(--bl) 35%, transparent); background: color-mix(in srgb, var(--bl) 8%, transparent); }
+.badge.pu { color: var(--pu); border-color: color-mix(in srgb, var(--pu) 35%, transparent); background: color-mix(in srgb, var(--pu) 8%, transparent); }
+.badge.am { color: var(--am); border-color: color-mix(in srgb, var(--am) 35%, transparent); background: color-mix(in srgb, var(--am) 8%, transparent); }
+.badge.gr { color: var(--gr); border-color: color-mix(in srgb, var(--gr) 35%, transparent); background: color-mix(in srgb, var(--gr) 8%, transparent); }
+.badge.re { color: var(--re); border-color: color-mix(in srgb, var(--re) 35%, transparent); background: color-mix(in srgb, var(--re) 8%, transparent); }
+
+/* Status chips */
+.rchip { font-family: var(--mono); font-size: 9px; padding: 3px 8px; border-radius: 4px; letter-spacing: .06em; }
+.rchip.ok  { background: color-mix(in srgb, var(--gr) 12%, transparent); color: var(--gr); border: 1px solid color-mix(in srgb, var(--gr) 25%, transparent); }
+.rchip.err { background: color-mix(in srgb, var(--re) 12%, transparent); color: var(--re); border: 1px solid color-mix(in srgb, var(--re) 25%, transparent); }
+.rchip.idle{ background: var(--s2); color: var(--mu); border: 1px solid var(--bd); }
+.rchip.run { background: color-mix(in srgb, var(--am) 12%, transparent); color: var(--am); border: 1px solid color-mix(in srgb, var(--am) 25%, transparent); }
+
+/* Buttons */
+.btn { border: none; border-radius: 11px; cursor: pointer; font-family: var(--sans); font-weight: 800; letter-spacing: .08em; text-transform: uppercase; transition: opacity .2s; padding: 12px 20px; font-size: 13px; }
+.btn:active { opacity: .7; }
+.bp { background: var(--cy); color: var(--bg); }
+.bo { background: transparent; color: var(--tx); border: 1px solid var(--bd); }
+.br-danger { background: var(--re); color: #fff; }
+.br-green  { background: var(--gr); color: #fff; }
+.br-amber  { background: var(--am); color: #fff; }
+.btn.sm    { padding: 7px 14px; font-size: 11px; border-radius: 8px; }
+
+/* Card */
+.card { background: var(--s2); border: 1px solid var(--bd); border-radius: 14px; padding: 14px; }
+.crow { display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px; }
+.ctitle { font-family: var(--mono); font-size: 9px; color: var(--mu); letter-spacing: .12em; text-transform: uppercase; }
+
+/* Form elements */
+.flabel  { font-family: var(--mono); font-size: 9px; color: var(--mu); letter-spacing: .12em; text-transform: uppercase; margin-bottom: 6px; display: block; }
+.finput, .fselect, .ftarea {
+  width: 100%; background: var(--s2); border: 1px solid var(--bd);
+  border-radius: 10px; color: var(--tx); font-family: var(--mono); font-size: 11px;
+  padding: 10px 13px; outline: none; transition: border-color .2s; -webkit-appearance: none;
+}
+.finput:focus, .fselect:focus, .ftarea:focus { border-color: var(--cy-40); }
+.ftarea { resize: none; height: 80px; line-height: 1.6; }
+.fselect option { background: var(--s2); }
+
+/* Menu card */
+.mc {
+  background: var(--s2); border: 1px solid var(--bd); border-radius: 14px;
+  padding: 13px; cursor: pointer; transition: transform .15s, border-color .2s;
+  position: relative; overflow: hidden;
+}
+.mc:hover { transform: translateY(-1px); }
+.mc::after { content: ''; position: absolute; top: 0; right: 0; width: 50px; height: 50px; border-radius: 0 14px 0 50px; opacity: .07; }
+.mc.cy::after { background: var(--cy); } .mc.bl::after { background: var(--bl); }
+.mc.pu::after { background: var(--pu); } .mc.am::after { background: var(--am); }
+.mc.gr::after { background: var(--gr); } .mc.re::after { background: var(--re); }
+.mi { width: 32px; height: 32px; border-radius: 9px; display: flex; align-items: center; justify-content: center; font-size: 14px; margin-bottom: 9px; }
+.mc.cy .mi { background: var(--cy-10); } .mc.bl .mi { background: var(--bl-10); }
+.mc.pu .mi { background: var(--pu-10); } .mc.am .mi { background: var(--am-10); }
+.mc.gr .mi { background: var(--gr-10); } .mc.re .mi { background: var(--re-10); }
+.mc h3 { font-size: 12px; font-weight: 800; text-transform: uppercase; letter-spacing: .03em; margin-bottom: 2px; }
+.mc p  { font-family: var(--mono); font-size: 8px; color: var(--mu); line-height: 1.5; }
+.mlv { position: absolute; top: 10px; right: 10px; font-family: var(--mono); font-size: 8px; color: var(--cy); background: var(--s1); border: 1px solid var(--cy-25); border-radius: 4px; padding: 2px 5px; }
+
+/* Stats block */
+.sb2 { flex: 1; background: var(--s2); border: 1px solid var(--bd); border-radius: 12px; padding: 11px; text-align: center; }
+.sb2 .v { font-family: var(--mono); font-size: 22px; font-weight: 700; color: var(--cy); line-height: 1; margin-bottom: 3px; }
+.sb2 .l { font-size: 10px; color: var(--mu); text-transform: uppercase; letter-spacing: .08em; }
+
+/* History item */
+.hi { display: flex; align-items: center; gap: 11px; padding: 12px 0; border-bottom: 1px solid var(--bd); cursor: pointer; }
+.hi:last-child { border-bottom: none; }
+.hic { width: 38px; height: 38px; border-radius: 11px; display: flex; align-items: center; justify-content: center; font-size: 16px; flex-shrink: 0; }
+.hic.nfc    { background: var(--cy-10); } .hic.ble    { background: var(--bl-10); }
+.hic.api    { background: var(--gr-10); } .hic.native { background: var(--pu-10); }
+.hic.err    { background: var(--re-10); }
+.hbd { flex: 1; min-width: 0; }
+.htl { font-size: 13px; font-weight: 700; text-transform: uppercase; letter-spacing: .02em; }
+.hmt { font-family: var(--mono); font-size: 9px; color: var(--mu); margin-top: 2px; }
+.hrg { text-align: right; flex-shrink: 0; }
+.htm { font-family: var(--mono); font-size: 9px; color: var(--mu); margin-bottom: 5px; }
+.hdot { width: 7px; height: 7px; border-radius: 50%; margin-left: auto; }
+.hdot.ok { background: var(--gr); box-shadow: 0 0 5px var(--gr); } .hdot.fl { background: var(--re); }
+
+/* BLE device item */
+.di { background: var(--s2); border: 1px solid var(--bd); border-radius: 14px; padding: 12px 14px; display: flex; align-items: center; gap: 11px; cursor: pointer; transition: border-color .2s, transform .15s; }
+.di:hover { transform: translateY(-1px); border-color: var(--bl-25); }
+.di.cn { border-color: var(--gr-30); }
+.dic { width: 38px; height: 38px; border-radius: 11px; background: var(--bl-10); display: flex; align-items: center; justify-content: center; font-size: 17px; flex-shrink: 0; }
+.di.cn .dic { background: var(--gr-10); }
+.dbd { flex: 1; } .dn { font-size: 13px; font-weight: 700; text-transform: uppercase; } .da { font-family: var(--mono); font-size: 9px; color: var(--mu); margin-top: 1px; }
+.dbdg { font-family: var(--mono); font-size: 8px; color: var(--gr); background: var(--gr-10); border: 1px solid var(--gr-20); border-radius: 4px; padding: 2px 6px; margin-top: 3px; display: inline-block; }
+.drg { text-align: right; }
+.drs { font-family: var(--mono); font-size: 11px; font-weight: 700; margin-bottom: 4px; }
+.drs.s { color: var(--gr); } .drs.m { color: var(--am); } .drs.w { color: var(--re); }
+.sigb { display: flex; gap: 2px; justify-content: flex-end; align-items: flex-end; height: 12px; }
+.sigb span { width: 4px; border-radius: 1px; background: var(--bd); }
+.sigb span:nth-child(1){height:4px;} .sigb span:nth-child(2){height:7px;} .sigb span:nth-child(3){height:10px;} .sigb span:nth-child(4){height:12px;}
+.sigb.s4 span                          { background: var(--gr); }
+.sigb.s3 span:nth-child(-n+3)          { background: var(--am); }
+.sigb.s2 span:nth-child(-n+2)          { background: var(--am); }
+.sigb.s1 span:nth-child(1)             { background: var(--re); }
+
+/* Action row */
+.action-row { background: var(--s2); border: 1px solid var(--bd); border-radius: 13px; padding: 13px; display: flex; align-items: center; gap: 11px; cursor: pointer; transition: border-color .2s; }
+.action-row.on      { border-color: var(--cy-40); background: var(--cy-03); }
+.action-row.running { border-color: var(--am-40); background: var(--am-03); animation: pulse .8s ease infinite alternate; }
+@keyframes pulse { from{opacity:.85} to{opacity:1} }
+.act-ico  { font-size: 20px; flex-shrink: 0; }
+.act-body { flex: 1; }
+.act-name { font-size: 13px; font-weight: 800; text-transform: uppercase; letter-spacing: .03em; }
+.act-desc { font-family: var(--mono); font-size: 8px; color: var(--mu); margin-top: 3px; }
+
+/* Filter chips */
+.fch { background: var(--s2); border: 1px solid var(--bd); border-radius: 8px; padding: 6px 11px; font-family: var(--sans); font-size: 10px; font-weight: 700; letter-spacing: .07em; text-transform: uppercase; color: var(--mu); cursor: pointer; transition: all .2s; }
+.fch.on { background: var(--cy-06); border-color: var(--cy-35); color: var(--cy); }
+
+/* Tabs */
+.ntabs-wrap { background: var(--s2); border-radius: 12px; padding: 4px; display: inline-flex; gap: 4px; }
+.ntab { background: none; border: none; color: var(--mu); font-family: var(--sans); font-size: 12px; font-weight: 700; letter-spacing: .07em; text-transform: uppercase; padding: 8px 16px; border-radius: 8px; cursor: pointer; transition: all .2s; }
+.ntab.on { background: var(--s1); color: var(--cy); box-shadow: 0 1px 4px rgba(0,0,0,.4); }
+
+/* Flow step chip */
+.fc { font-family: var(--mono); font-size: 8px; padding: 2px 7px; border-radius: 4px; }
+.fc.ok   { background: var(--gr-10); color: var(--gr); }
+.fc.run  { background: var(--cy-10); color: var(--cy); }
+.fc.wait { background: var(--s1); color: var(--mu); border: 1px solid var(--bd); }
+.fc.err  { background: var(--re-10); color: var(--re); }
+
+/* Flow diagram */
+.fdiag { background: var(--s2); border: 1px solid var(--bd); border-radius: 14px; padding: 14px; }
+.fs { display: flex; align-items: center; gap: 10px; padding: 8px 0; border-bottom: 1px solid var(--bd); }
+.fs:last-child { border-bottom: none; }
+.fn { width: 24px; height: 24px; border-radius: 6px; background: var(--s1); border: 1px solid var(--bd); font-family: var(--mono); font-size: 10px; color: var(--mu); display: flex; align-items: center; justify-content: center; flex-shrink: 0; }
+.fs.dn .fn { background: var(--cy-10); color: var(--cy); border-color: var(--cy-30); }
+.ft { font-size: 12px; font-weight: 700; text-transform: uppercase; letter-spacing: .02em; flex: 1; }
+
+/* Code block */
+.cblk { background: var(--bg); border: 1px solid var(--bd); border-radius: 12px; overflow: hidden; }
+.cbhdr { background: var(--s2); padding: 8px 13px; display: flex; justify-content: space-between; align-items: center; border-bottom: 1px solid var(--bd); }
+.cbhdr span { font-family: var(--mono); font-size: 9px; color: var(--mu); }
+.ccp { background: none; border: none; cursor: pointer; font-family: var(--mono); font-size: 9px; color: var(--cy); letter-spacing: .06em; }
+.ccode { padding: 12px 13px; font-family: var(--mono); font-size: 10px; line-height: 1.75; color: var(--mu); overflow-x: auto; }
+.ccode .ck { color: var(--pu); } .ccode .cs { color: var(--cy); } .ccode .ct { color: var(--am); }
+
+/* NFC scan zone */
+.szone {
+  background: var(--s2); border: 1px solid var(--bd);
+  border-radius: 18px; padding: 26px 24px;
+  display: flex; flex-direction: column; align-items: center; gap: 13px;
+  cursor: pointer; transition: border-color .3s;
+}
+.szone.sc { border-color: var(--cy-50); }
+.sring {
+  width: 108px; height: 108px; border-radius: 50%; border: 1px solid var(--bd);
+  display: flex; align-items: center; justify-content: center; position: relative;
+  transition: border-color .3s, box-shadow .3s;
+}
+.szone.sc .sring { border-color: var(--cy-50); box-shadow: 0 0 20px var(--cy-10); }
+.sring::before, .sring::after { content: ''; position: absolute; border-radius: 50%; border: 1px solid var(--cy-20); }
+.szone.sc .sring::before { width: 140%; height: 140%; animation: rip 2s ease-out infinite; }
+.szone.sc .sring::after  { width: 185%; height: 185%; animation: rip 2s ease-out .55s infinite; }
+@keyframes rip { 0%{opacity:.5;transform:scale(.85);}100%{opacity:0;transform:scale(1.05);} }
+.sico { width: 44px; height: 44px; transition: color .3s; color: var(--cy); }
+.slbl { font-family: var(--mono); font-size: 10px; letter-spacing: .12em; text-transform: uppercase; color: var(--cy); }
+.shnt { font-family: var(--mono); font-size: 9px; color: var(--mu); }
+
+/* NFC OFF state */
+.nfc-off-box {
+  background: var(--re-04); border: 1px solid var(--re-20);
+  border-radius: 16px; padding: 22px 20px;
+  display: flex; flex-direction: column; align-items: center; gap: 10px; text-align: center;
+}
+.nfc-off-ico-wrap { width: 60px; height: 60px; border-radius: 50%; background: var(--re-10); border: 1px solid var(--re-20); display: flex; align-items: center; justify-content: center; color: var(--re); font-size: 22px; }
+.nfc-state-title { font-size: 15px; font-weight: 800; text-transform: uppercase; letter-spacing: .03em; color: var(--re); }
+.nfc-state-desc  { font-family: var(--mono); font-size: 10px; color: var(--mu); line-height: 1.7; }
+
+/* NFC error bar */
+.nfc-error-bar {
+  background: var(--re-05); border: 1px solid var(--re-25);
+  border-radius: 14px; padding: 12px 14px;
+  display: flex; align-items: center; justify-content: space-between; gap: 10px;
+}
+.nfc-error-bar-left { display: flex; align-items: center; gap: 10px; flex: 1; }
+.nfc-error-ico { width: 34px; height: 34px; border-radius: 50%; background: var(--re-12); border: 1px solid var(--re-30); display: flex; align-items: center; justify-content: center; color: var(--re); font-size: 14px; flex-shrink: 0; }
+.nfc-error-title { font-size: 13px; font-weight: 800; text-transform: uppercase; color: var(--re); letter-spacing: .02em; }
+.nfc-error-code  { font-family: var(--mono); font-size: 9px; color: var(--mu); margin-top: 2px; }
+.nfc-error-retry { flex-shrink: 0; background: var(--re-10); color: var(--re); border: 1px solid var(--re-25); border-radius: 8px; padding: 7px 11px; font-family: var(--sans); font-size: 11px; font-weight: 700; letter-spacing: .05em; text-transform: uppercase; cursor: pointer; }
+
+/* NFC success */
+.nfc-scan-result-zone {
+  background: var(--gr-04); border: 1px solid var(--gr-25);
+  border-radius: 14px; padding: 13px 16px;
+  display: flex; align-items: center; gap: 12px; cursor: pointer;
+}
+.nfc-result-ring { width: 38px; height: 38px; border-radius: 50%; background: var(--gr-15); border: 1.5px solid rgba(34,197,94,.4); display: flex; align-items: center; justify-content: center; color: var(--gr); font-size: 16px; flex-shrink: 0; }
+.nfc-result-label { font-size: 13px; font-weight: 800; text-transform: uppercase; color: var(--gr); letter-spacing: .03em; flex: 1; }
+.nfc-result-hint  { font-family: var(--mono); font-size: 9px; color: var(--mu); margin-top: 2px; }
+
+/* Tool item */
+.ti { background: var(--s2); border: 1px solid var(--bd); border-radius: 14px; padding: 15px; display: flex; align-items: center; gap: 13px; cursor: pointer; transition: border-color .2s, transform .15s; }
+.ti:hover { transform: translateY(-1px); }
+.tic { width: 42px; height: 42px; border-radius: 12px; display: flex; align-items: center; justify-content: center; font-size: 19px; flex-shrink: 0; }
+.ti.gr { border-color: var(--gr-20); } .ti.gr .tic { background: var(--gr-10); }
+.ti.am { border-color: var(--am-20); } .ti.am .tic { background: var(--am-10); }
+.ti.pu { border-color: var(--pu-20); } .ti.pu .tic { background: var(--pu-10); }
+.tib h3 { font-size: 14px; font-weight: 800; text-transform: uppercase; letter-spacing: .02em; margin-bottom: 3px; }
+.tib p  { font-family: var(--mono); font-size: 9px; color: var(--mu); line-height: 1.5; }
+
+/* progress bar */
+.ppill { background: var(--s2); border: 1px solid var(--bd); border-radius: 12px; padding: 12px 15px; }
+.ppill .pr { display: flex; justify-content: space-between; margin-bottom: 8px; }
+.ppill .pr span:first-child { font-family: var(--mono); font-size: 9px; color: var(--mu); }
+.ppill .pr span:last-child  { font-family: var(--mono); font-size: 11px; color: var(--cy); font-weight: 700; }
+.pbar  { height: 4px; background: var(--bd); border-radius: 99px; overflow: hidden; }
+.pfill { height: 100%; background: linear-gradient(90deg, var(--cy), var(--pu)); border-radius: 99px; width: 100%; animation: fill 1s ease .3s both; }
+@keyframes fill { from{width:0} }
+
+/* Nav bar */
+.nav-demo {
+  background: var(--s1); border: 1px solid var(--bd); border-radius: 14px;
+  padding: 8px 8px 10px;
+  display: flex; align-items: center; justify-content: space-around;
+}
+.nb { display: flex; flex-direction: column; align-items: center; gap: 3px; background: none; border: none; cursor: pointer; padding: 7px 10px; border-radius: 12px; color: var(--mu); font-family: var(--sans); font-size: 9px; font-weight: 700; letter-spacing: .07em; text-transform: uppercase; transition: color .2s; }
+.nb svg { width: 20px; height: 20px; }
+.nb.on { color: var(--cy); }
+
+/* Toast */
+.toast-demo {
+  background: var(--s2); border: 1px solid var(--cy); border-radius: 10px;
+  padding: 9px 16px; font-family: var(--mono); font-size: 11px; color: var(--cy);
+  white-space: nowrap; display: inline-block;
+}
+
+/* API status */
+.apist { background: var(--s2); border: 1px solid var(--bd); border-radius: 14px; padding: 13px 15px; display: flex; align-items: center; gap: 11px; }
+.apid  { width: 10px; height: 10px; border-radius: 50%; background: var(--gr); box-shadow: 0 0 7px var(--gr); flex-shrink: 0; }
+.apit  { flex: 1; } .apit .t { font-size: 13px; font-weight: 700; text-transform: uppercase; } .apit .s { font-family: var(--mono); font-size: 9px; color: var(--mu); margin-top: 2px; }
+.apil  { font-family: var(--mono); font-size: 12px; color: var(--gr); font-weight: 700; }
+
+/* BLE header */
+.blehdr { background: var(--s2); border: 1px solid var(--bd); border-radius: 14px; padding: 13px 15px; display: flex; align-items: center; gap: 11px; }
+.blepls { width: 38px; height: 38px; border-radius: 50%; background: var(--bl-10); display: flex; align-items: center; justify-content: center; color: var(--bl); font-size: 17px; flex-shrink: 0; position: relative; }
+.blepls::after { content: ''; position: absolute; inset: -5px; border-radius: 50%; border: 1px solid var(--bl-30); animation: bpls 2s ease-out infinite; }
+@keyframes bpls { 0%{transform:scale(1);opacity:.6;} 100%{transform:scale(1.5);opacity:0;} }
+.bleinfo { flex: 1; } .bleinfo .t { font-size: 14px; font-weight: 700; text-transform: uppercase; } .bleinfo .s { font-family: var(--mono); font-size: 9px; color: var(--mu); margin-top: 2px; }
+.bstop { background: var(--re-10); color: var(--re); border: 1px solid var(--re-20); border-radius: 8px; padding: 7px 12px; font-family: var(--sans); font-size: 11px; font-weight: 700; letter-spacing: .06em; text-transform: uppercase; cursor: pointer; }
+
+/* JSON viewer */
+.rjson { font-family: var(--mono); font-size: 10px; line-height: 1.75; color: var(--mu); }
+.rjson .jk { color: var(--pu); } .rjson .js { color: var(--cy); } .rjson .jn { color: var(--am); }
+
+/* err tip */
+.err-tip { display: flex; align-items: flex-start; gap: 8px; padding: 8px 10px; background: var(--am-05); border: 1px solid var(--am-12); border-radius: 8px; }
+.err-tip-num  { font-family: var(--mono); font-size: 9px; color: var(--am); background: var(--am-10); border-radius: 4px; padding: 2px 6px; flex-shrink: 0; margin-top: 1px; }
+.err-tip-text { font-family: var(--mono); font-size: 9px; color: var(--mu); line-height: 1.6; }
+
+/* slabel */
+.slabel { font-family: var(--mono); font-size: 9px; color: var(--mu); letter-spacing: .14em; text-transform: uppercase; margin-bottom: 10px; display: block; }
+
+/* spacing util */
+.mt8  { margin-top: 8px; }
+.mt12 { margin-top: 12px; }
+.mt16 { margin-top: 16px; }
+.gap8  { gap: 8px; }
+.gap12 { gap: 12px; }
+
+/* table */
+.ds-table { width: 100%; border-collapse: collapse; font-family: var(--mono); font-size: 10px; }
+.ds-table th { text-align: left; padding: 8px 12px; color: var(--mu); letter-spacing: .1em; text-transform: uppercase; font-size: 8px; border-bottom: 1px solid var(--bd); }
+.ds-table td { padding: 10px 12px; border-bottom: 1px solid color-mix(in srgb, var(--bd) 50%, transparent); vertical-align: top; color: var(--tx); }
+.ds-table tr:last-child td { border-bottom: none; }
+.ds-table .mono { font-family: var(--mono); color: var(--cy); font-size: 9px; }
+
+/* section nav */
+.ds-nav {
+  position: fixed; top: 0; left: 0; right: 0;
+  background: color-mix(in srgb, var(--bg) 85%, transparent);
+  backdrop-filter: blur(12px);
+  border-bottom: 1px solid var(--bd);
+  padding: 0 24px;
+  display: flex; align-items: center; gap: 0;
+  height: 48px; z-index: 100;
+  overflow-x: auto; scrollbar-width: none;
+}
+.ds-nav::-webkit-scrollbar { display: none; }
+.ds-nav-logo {
+  font-size: 14px; font-weight: 800; text-transform: uppercase;
+  letter-spacing: .05em; color: var(--cy); white-space: nowrap;
+  padding-right: 20px; border-right: 1px solid var(--bd); margin-right: 16px;
+  flex-shrink: 0;
+}
+.ds-nav a {
+  font-family: var(--mono); font-size: 9px; color: var(--mu); letter-spacing: .1em;
+  text-decoration: none; padding: 0 12px; white-space: nowrap; height: 48px;
+  display: flex; align-items: center; border-bottom: 2px solid transparent;
+  transition: color .2s, border-color .2s; text-transform: uppercase;
+  cursor: pointer; user-select: none;
+}
+.ds-nav a:hover { color: var(--cy); border-bottom-color: var(--cy-40); }
+.ds-nav a.active { color: var(--cy); border-bottom-color: var(--cy); }
+body { padding-top: 48px; }
+</style>
+</head>
+<body>
+
+<!-- NAV -->
+<nav class="ds-nav">
+  <span class="ds-nav-logo">NFC Lab DS</span>
+  <a onclick="document.getElementById('tokens').scrollIntoView({behavior:'smooth'})">Tokens</a>
+  <a onclick="document.getElementById('typography').scrollIntoView({behavior:'smooth'})">Typography</a>
+  <a onclick="document.getElementById('badges').scrollIntoView({behavior:'smooth'})">Badges</a>
+  <a onclick="document.getElementById('buttons').scrollIntoView({behavior:'smooth'})">Buttons</a>
+  <a onclick="document.getElementById('cards').scrollIntoView({behavior:'smooth'})">Cards</a>
+  <a onclick="document.getElementById('forms').scrollIntoView({behavior:'smooth'})">Forms</a>
+  <a onclick="document.getElementById('states').scrollIntoView({behavior:'smooth'})">NFC States</a>
+  <a onclick="document.getElementById('data').scrollIntoView({behavior:'smooth'})">Data</a>
+  <a onclick="document.getElementById('navigation').scrollIntoView({behavior:'smooth'})">Navigation</a>
+  <a onclick="document.getElementById('feedback').scrollIntoView({behavior:'smooth'})">Feedback</a>
+</nav>
+
+<!-- THEME TOGGLE -->
+<button class="theme-toggle" id="themeBtn">
+  <div class="dot" id="themeDot">🌙</div>
+  TEMA
+</button>
+
+<div class="ds-wrap">
+
+  <!-- MASTHEAD -->
+  <header class="ds-masthead">
+    <div class="ds-logo-row">
+      <div class="ds-logo-icon">
+        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <path d="M9 3H5a2 2 0 0 0-2 2v4m6-6h10a2 2 0 0 1 2 2v4M9 3v18m0 0h10a2 2 0 0 0 2-2v-4M9 21H5a2 2 0 0 1-2-2v-4m0 0h18"/>
+        </svg>
+      </div>
+      <div>
+        <div class="ds-logo-text">NFC <span>Lab</span></div>
+      </div>
+    </div>
+    <div class="ds-tagline">Design System v1.0 — Mobile App Prototype</div>
+    <div class="ds-meta-row">
+      <div class="ds-meta-chip"><strong>Fonts</strong> Space Mono · Barlow Condensed</div>
+      <div class="ds-meta-chip"><strong>Temas</strong> Dark · Light</div>
+      <div class="ds-meta-chip"><strong>Paleta</strong> Cyan · Purple · Blue · Amber · Red · Green</div>
+      <div class="ds-meta-chip"><strong>Grid</strong> 32px</div>
+      <div class="ds-meta-chip"><strong>Radius</strong> 4 · 8 · 10 · 11 · 12 · 14 · 16 · 18 · 44px</div>
+    </div>
+  </header>
+
+  <!-- ══ TOKENS ══ -->
+  <section class="ds-section" id="tokens">
+    <div class="ds-section-label">Fundação</div>
+    <div class="ds-section-title">Design Tokens</div>
+    <div class="ds-section-desc">Variáveis CSS que controlam cor, tipografia e espaçamento em todo o sistema. Suporte completo a dark/light mode via atributo data-theme.</div>
+
+    <div class="ds-canvas-label">Superfícies — Background Layers</div>
+    <div class="ds-canvas">
+      <div class="swatch-grid">
+        <div class="swatch">
+          <div class="swatch-color" style="background:var(--bg);border-bottom:1px solid var(--bd)"></div>
+          <div class="swatch-info"><div class="swatch-name">BG</div><div class="swatch-var">--bg · #07080d</div></div>
+        </div>
+        <div class="swatch">
+          <div class="swatch-color" style="background:var(--s1);border-bottom:1px solid var(--bd)"></div>
+          <div class="swatch-info"><div class="swatch-name">Surface 1</div><div class="swatch-var">--s1 · #0e1018</div></div>
+        </div>
+        <div class="swatch">
+          <div class="swatch-color" style="background:var(--s2);border-bottom:1px solid var(--bd)"></div>
+          <div class="swatch-info"><div class="swatch-name">Surface 2</div><div class="swatch-var">--s2 · #141720</div></div>
+        </div>
+        <div class="swatch">
+          <div class="swatch-color" style="background:var(--s3);border-bottom:1px solid var(--bd)"></div>
+          <div class="swatch-info"><div class="swatch-name">Surface 3</div><div class="swatch-var">--s3 · #1a1f2e</div></div>
+        </div>
+        <div class="swatch">
+          <div class="swatch-color" style="background:var(--bd);border-bottom:1px solid var(--bd)"></div>
+          <div class="swatch-info"><div class="swatch-name">Border</div><div class="swatch-var">--bd · #1e2230</div></div>
+        </div>
+        <div class="swatch">
+          <div class="swatch-color" style="background:var(--tx);border-bottom:1px solid var(--bd)"></div>
+          <div class="swatch-info"><div class="swatch-name">Text</div><div class="swatch-var">--tx · #e2e4ed</div></div>
+        </div>
+        <div class="swatch">
+          <div class="swatch-color" style="background:var(--mu);border-bottom:1px solid var(--bd)"></div>
+          <div class="swatch-info"><div class="swatch-name">Muted</div><div class="swatch-var">--mu · #525870</div></div>
+        </div>
+      </div>
+    </div>
+
+    <div class="ds-canvas-label">Cores de Acento</div>
+    <div class="ds-canvas">
+      <div class="swatch-grid">
+        <div class="swatch">
+          <div class="swatch-color" style="background:var(--cy)"></div>
+          <div class="swatch-info"><div class="swatch-name">Cyan</div><div class="swatch-var">--cy · Primary</div></div>
+        </div>
+        <div class="swatch">
+          <div class="swatch-color" style="background:var(--pu)"></div>
+          <div class="swatch-info"><div class="swatch-name">Purple</div><div class="swatch-var">--pu · Secondary</div></div>
+        </div>
+        <div class="swatch">
+          <div class="swatch-color" style="background:var(--bl)"></div>
+          <div class="swatch-info"><div class="swatch-name">Blue</div><div class="swatch-var">--bl · BLE</div></div>
+        </div>
+        <div class="swatch">
+          <div class="swatch-color" style="background:var(--am)"></div>
+          <div class="swatch-info"><div class="swatch-name">Amber</div><div class="swatch-var">--am · Warning</div></div>
+        </div>
+        <div class="swatch">
+          <div class="swatch-color" style="background:var(--re)"></div>
+          <div class="swatch-info"><div class="swatch-name">Red</div><div class="swatch-var">--re · Error</div></div>
+        </div>
+        <div class="swatch">
+          <div class="swatch-color" style="background:var(--gr)"></div>
+          <div class="swatch-info"><div class="swatch-name">Green</div><div class="swatch-var">--gr · Success</div></div>
+        </div>
+      </div>
+    </div>
+
+    <div class="ds-canvas-label">Alpha Variants — Cyan (exemplo)</div>
+    <div class="ds-canvas">
+      <div style="display:flex;gap:6px;flex-wrap:wrap;align-items:flex-end;">
+        <div style="text-align:center;">
+          <div style="width:52px;height:40px;border-radius:8px;background:var(--cy-03);border:1px solid var(--bd)"></div>
+          <div class="ds-token">03</div>
+        </div>
+        <div style="text-align:center;">
+          <div style="width:52px;height:40px;border-radius:8px;background:var(--cy-06);border:1px solid var(--bd)"></div>
+          <div class="ds-token">06</div>
+        </div>
+        <div style="text-align:center;">
+          <div style="width:52px;height:40px;border-radius:8px;background:var(--cy-10);border:1px solid var(--bd)"></div>
+          <div class="ds-token">10</div>
+        </div>
+        <div style="text-align:center;">
+          <div style="width:52px;height:40px;border-radius:8px;background:var(--cy-20);border:1px solid var(--bd)"></div>
+          <div class="ds-token">20</div>
+        </div>
+        <div style="text-align:center;">
+          <div style="width:52px;height:40px;border-radius:8px;background:var(--cy-25);border:1px solid var(--bd)"></div>
+          <div class="ds-token">25</div>
+        </div>
+        <div style="text-align:center;">
+          <div style="width:52px;height:40px;border-radius:8px;background:var(--cy-30);border:1px solid var(--bd)"></div>
+          <div class="ds-token">30</div>
+        </div>
+        <div style="text-align:center;">
+          <div style="width:52px;height:40px;border-radius:8px;background:var(--cy-35);border:1px solid var(--bd)"></div>
+          <div class="ds-token">35</div>
+        </div>
+        <div style="text-align:center;">
+          <div style="width:52px;height:40px;border-radius:8px;background:var(--cy-40);border:1px solid var(--bd)"></div>
+          <div class="ds-token">40</div>
+        </div>
+        <div style="text-align:center;">
+          <div style="width:52px;height:40px;border-radius:8px;background:var(--cy-50);border:1px solid var(--bd)"></div>
+          <div class="ds-token">50</div>
+        </div>
+      </div>
+      <div style="font-family:var(--mono);font-size:8px;color:var(--mu);margin-top:16px;letter-spacing:.08em">
+        Mesmo padrão para: --re-*, --gr-*, --bl-*, --am-*, --pu-*
+      </div>
+    </div>
+
+    <!-- Token reference table -->
+    <div class="ds-canvas-label">Referência completa de tokens</div>
+    <div class="ds-canvas" style="padding:0;overflow:hidden;">
+      <table class="ds-table">
+        <thead>
+          <tr>
+            <th>Token</th><th>Papel</th><th>Dark</th><th>Light</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr><td class="mono">--bg</td><td>Background principal</td><td>#07080d</td><td>#EFF1F5</td></tr>
+          <tr><td class="mono">--s1</td><td>Surface 1 (phone shell, nav)</td><td>#0e1018</td><td>#FFFFFF</td></tr>
+          <tr><td class="mono">--s2</td><td>Surface 2 (cards, inputs)</td><td>#141720</td><td>#F1F4F9</td></tr>
+          <tr><td class="mono">--s3</td><td>Surface 3 (hover, elevated)</td><td>#1a1f2e</td><td>#E8EDF5</td></tr>
+          <tr><td class="mono">--bd</td><td>Border padrão</td><td>#1e2230</td><td>#D8DDE8</td></tr>
+          <tr><td class="mono">--tx</td><td>Texto primário</td><td>#e2e4ed</td><td>#0F172A</td></tr>
+          <tr><td class="mono">--mu</td><td>Texto muted/secundário</td><td>#525870</td><td>#64748B</td></tr>
+          <tr><td class="mono">--cy</td><td>Cyan — cor primária / NFC</td><td>#00e5c8</td><td>#007A6E</td></tr>
+          <tr><td class="mono">--pu</td><td>Purple — gradiente / nativo</td><td>#7b5cf0</td><td>#5B3FCE</td></tr>
+          <tr><td class="mono">--bl</td><td>Blue — BLE</td><td>#3b82f6</td><td>#1D51C8</td></tr>
+          <tr><td class="mono">--am</td><td>Amber — warning / running</td><td>#f59e0b</td><td>#B86A00</td></tr>
+          <tr><td class="mono">--re</td><td>Red — erro / danger</td><td>#ef4444</td><td>#C41D1D</td></tr>
+          <tr><td class="mono">--gr</td><td>Green — sucesso / API</td><td>#22c55e</td><td>#0F7A3A</td></tr>
+          <tr><td class="mono">--mono</td><td>Fonte monospace</td><td colspan="2">'Space Mono', monospace</td></tr>
+          <tr><td class="mono">--sans</td><td>Fonte display</td><td colspan="2">'Barlow Condensed', sans-serif</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <div class="ds-divider"></div>
+
+  <!-- ══ TYPOGRAPHY ══ -->
+  <section class="ds-section" id="typography">
+    <div class="ds-section-label">Fundação</div>
+    <div class="ds-section-title">Typography</div>
+    <div class="ds-section-desc">Dois pares de fontes com papéis distintos. Barlow Condensed para headings e UI, Space Mono para dados, código e labels técnicas.</div>
+
+    <div class="ds-canvas-label">Barlow Condensed — Display / UI</div>
+    <div class="ds-canvas">
+      <div class="type-specimen">
+        <span class="type-tag">28px / 800 / uppercase — Screen title (hdr h1)</span>
+        <div style="font-family:var(--sans);font-size:28px;font-weight:800;text-transform:uppercase;line-height:1;">NFC Scanner</div>
+      </div>
+      <div class="type-specimen">
+        <span class="type-tag">24px / 800 / uppercase — Sub-screen title (hdr-sub h1)</span>
+        <div style="font-family:var(--sans);font-size:24px;font-weight:800;text-transform:uppercase;line-height:1;">Histórico</div>
+      </div>
+      <div class="type-specimen">
+        <span class="type-tag">19px / 700 — Welcome heading (htop h2)</span>
+        <div style="font-family:var(--sans);font-size:19px;font-weight:700;">Olá, <span style="color:var(--cy)">Lucas</span></div>
+      </div>
+      <div class="type-specimen">
+        <span class="type-tag">14px / 700 / uppercase — Card / device title</span>
+        <div style="font-family:var(--sans);font-size:14px;font-weight:700;text-transform:uppercase;letter-spacing:.02em;">ESP32_LAB</div>
+      </div>
+      <div class="type-specimen">
+        <span class="type-tag">13px / 800 / uppercase — Button / list title</span>
+        <div style="font-family:var(--sans);font-size:13px;font-weight:800;text-transform:uppercase;letter-spacing:.08em;">Simular Leitura</div>
+      </div>
+      <div class="type-specimen">
+        <span class="type-tag">12px / 800 / uppercase — Menu card title (mc h3)</span>
+        <div style="font-family:var(--sans);font-size:12px;font-weight:800;text-transform:uppercase;letter-spacing:.03em;">NFC Reader</div>
+      </div>
+      <div class="type-specimen">
+        <span class="type-tag">10px / 700 / uppercase — Nav label (nb)</span>
+        <div style="font-family:var(--sans);font-size:10px;font-weight:700;text-transform:uppercase;letter-spacing:.07em;color:var(--mu);">HOME</div>
+      </div>
+    </div>
+
+    <div class="ds-canvas-label">Space Mono — Data / Labels / Code</div>
+    <div class="ds-canvas">
+      <div class="type-specimen">
+        <span class="type-tag">22px / 700 — Stats value (sb2 .v)</span>
+        <div style="font-family:var(--mono);font-size:22px;font-weight:700;color:var(--cy);line-height:1;">247</div>
+      </div>
+      <div class="type-specimen">
+        <span class="type-tag">12px / 400 — Body / API label</span>
+        <div style="font-family:var(--mono);font-size:12px;color:var(--tx);">supabase.co · REST · v2</div>
+      </div>
+      <div class="type-specimen">
+        <span class="type-tag">11px / 700 — Signal dBm / input text</span>
+        <div style="font-family:var(--mono);font-size:11px;font-weight:700;color:var(--gr);">-42 dBm</div>
+      </div>
+      <div class="type-specimen">
+        <span class="type-tag">10px / 400 — Code / JSON / mono body</span>
+        <div style="font-family:var(--mono);font-size:10px;line-height:1.75;color:var(--mu);"><span style="color:var(--pu)">"action"</span>: <span style="color:var(--cy)">"open_screen"</span>,</div>
+      </div>
+      <div class="type-specimen">
+        <span class="type-tag">9px / 400 / uppercase / tracking .12em — Section label (slabel)</span>
+        <div style="font-family:var(--mono);font-size:9px;color:var(--mu);letter-spacing:.14em;text-transform:uppercase;">Dispositivos encontrados</div>
+      </div>
+      <div class="type-specimen">
+        <span class="type-tag">8px / 400 — micro labels, card subtitle, menu card description</span>
+        <div style="font-family:var(--mono);font-size:8px;color:var(--mu);line-height:1.5;">Leitura e escrita em tags NDEF</div>
+      </div>
+    </div>
+  </section>
+
+  <div class="ds-divider"></div>
+
+  <!-- ══ BADGES & CHIPS ══ -->
+  <section class="ds-section" id="badges">
+    <div class="ds-section-label">Átomos</div>
+    <div class="ds-section-title">Badges & Chips</div>
+    <div class="ds-section-desc">Indicadores visuais de status, categoria e contexto. Usados em cabeçalhos, listas e cards.</div>
+
+    <div class="ds-canvas-label">Badges — color-mix(in srgb, color 35%, transparent)</div>
+    <div class="ds-canvas">
+      <div class="ds-row">
+        <span class="badge">CYAN</span>
+        <span class="badge bl">BLUE</span>
+        <span class="badge pu">PURPLE</span>
+        <span class="badge am">AMBER</span>
+        <span class="badge gr">GREEN</span>
+        <span class="badge re">RED</span>
+      </div>
+      <div class="ds-row mt12">
+        <span class="badge">NFC READY</span>
+        <span class="badge bl">BLE SCANNING</span>
+        <span class="badge gr">API ONLINE</span>
+        <span class="badge am">3 EVENTOS</span>
+        <span class="badge re">ERRO</span>
+      </div>
+    </div>
+
+    <div class="ds-canvas-label">Status Chips (rchip) — flow diagram & action rows</div>
+    <div class="ds-canvas">
+      <div class="ds-row">
+        <span class="rchip ok">OK</span>
+        <span class="rchip err">ERRO</span>
+        <span class="rchip run">EXEC</span>
+        <span class="rchip idle">IDLE</span>
+        <span class="rchip run">AGUARDANDO</span>
+        <span class="rchip ok">ATIVO</span>
+      </div>
+    </div>
+
+    <div class="ds-canvas-label">Filter Chips — histórico</div>
+    <div class="ds-canvas">
+      <div class="ds-row">
+        <button class="fch on">Todos</button>
+        <button class="fch">NFC</button>
+        <button class="fch">BLE</button>
+        <button class="fch">API</button>
+        <button class="fch">Erros</button>
+      </div>
+    </div>
+
+    <div class="ds-canvas-label">Tabs — ntab</div>
+    <div class="ds-canvas">
+      <div class="ntabs-wrap">
+        <button class="ntab on">Leitura</button>
+        <button class="ntab">Escrita</button>
+        <button class="ntab">Actions</button>
+      </div>
+    </div>
+  </section>
+
+  <div class="ds-divider"></div>
+
+  <!-- ══ BUTTONS ══ -->
+  <section class="ds-section" id="buttons">
+    <div class="ds-section-label">Átomos</div>
+    <div class="ds-section-title">Buttons</div>
+    <div class="ds-section-desc">Três variantes principais. Sempre Barlow Condensed 800 em uppercase. Border-radius 11px padrão, 8px para variante SM.</div>
+
+    <div class="ds-canvas-label">Variantes principais</div>
+    <div class="ds-canvas">
+      <div class="ds-row">
+        <button class="btn bp">Simular Leitura</button>
+        <button class="btn bo">Cancelar</button>
+        <button class="btn br-danger">Parar</button>
+        <button class="btn br-green">Conectar</button>
+        <button class="btn br-amber">Imprimir</button>
+      </div>
+    </div>
+
+    <div class="ds-canvas-label">Tamanho SM (.btn.sm)</div>
+    <div class="ds-canvas">
+      <div class="ds-row">
+        <button class="btn bp sm">Iniciar</button>
+        <button class="btn bo sm">Cancelar</button>
+        <button class="btn br-danger sm">Parar</button>
+      </div>
+    </div>
+
+    <div class="ds-canvas-label">Uso contextual — ação NFC off</div>
+    <div class="ds-canvas">
+      <div style="display:flex;gap:8px;padding:0;">
+        <button class="btn bp" style="flex:1;">Simular Leitura</button>
+        <button class="btn bo">Limpar</button>
+      </div>
+    </div>
+  </section>
+
+  <div class="ds-divider"></div>
+
+  <!-- ══ CARDS ══ -->
+  <section class="ds-section" id="cards">
+    <div class="ds-section-label">Moléculas</div>
+    <div class="ds-section-title">Cards & Containers</div>
+    <div class="ds-section-desc">Containers semânticos para agrupar conteúdo relacionado. Variantes por cor indicam categoria ou estado.</div>
+
+    <div class="ds-canvas-label">Card genérico (.card)</div>
+    <div class="ds-canvas">
+      <div class="card">
+        <div class="crow">
+          <span class="ctitle">Tag UID</span>
+          <span class="badge gr">LIDA</span>
+        </div>
+        <div style="font-family:var(--mono);font-size:14px;font-weight:700;color:var(--cy);">04:A3:2F:88:12:BE</div>
+        <div style="font-family:var(--mono);font-size:9px;color:var(--mu);margin-top:4px;">MIFARE Classic 1K · 1024 bytes</div>
+      </div>
+    </div>
+
+    <div class="ds-canvas-label">Menu Cards (.mc) — 2-col grid</div>
+    <div class="ds-canvas">
+      <div class="ds-grid-2">
+        <div class="mc cy">
+          <span class="mlv">v1</span>
+          <div class="mi">📡</div>
+          <h3>NFC Reader</h3>
+          <p>Leitura e escrita em tags NDEF</p>
+        </div>
+        <div class="mc bl">
+          <div class="mi">🔵</div>
+          <h3>BLE Scan</h3>
+          <p>Dispositivos Bluetooth próximos</p>
+        </div>
+        <div class="mc gr">
+          <div class="mi">☁️</div>
+          <h3>Backend</h3>
+          <p>API REST + Supabase</p>
+        </div>
+        <div class="mc am">
+          <div class="mi">🖨️</div>
+          <h3>Impressora</h3>
+          <p>Térmica via BLE</p>
+        </div>
+        <div class="mc pu">
+          <div class="mi">🔌</div>
+          <h3>Native</h3>
+          <p>Canais Flutter → iOS/Android</p>
+        </div>
+        <div class="mc re">
+          <div class="mi">⚡</div>
+          <h3>Actions</h3>
+          <p>Executor de ações via NFC</p>
+        </div>
+      </div>
+    </div>
+
+    <div class="ds-canvas-label">Stats Block (.sb2)</div>
+    <div class="ds-canvas">
+      <div style="display:flex;gap:9px;">
+        <div class="sb2"><div class="v">247</div><div class="l">Tags Lidas</div></div>
+        <div class="sb2"><div class="v" style="color:var(--gr)">98%</div><div class="l">Sucesso</div></div>
+        <div class="sb2"><div class="v" style="color:var(--am)">12</div><div class="l">Erros</div></div>
+      </div>
+    </div>
+
+    <div class="ds-canvas-label">Progress Bar (.ppill)</div>
+    <div class="ds-canvas">
+      <div class="ppill">
+        <div class="pr">
+          <span>Plano NFC Lab Pro</span>
+          <span>Ativo</span>
+        </div>
+        <div class="pbar"><div class="pfill"></div></div>
+      </div>
+    </div>
+
+    <div class="ds-canvas-label">Tool Item (.ti) — variantes colored border</div>
+    <div class="ds-canvas">
+      <div style="display:flex;flex-direction:column;gap:8px;">
+        <div class="ti gr">
+          <div class="tic">🔍</div>
+          <div class="tib">
+            <h3>NDEF Inspector</h3>
+            <p>Inspeciona e decodifica payload NDEF</p>
+          </div>
+        </div>
+        <div class="ti am">
+          <div class="tic">✏️</div>
+          <div class="tib">
+            <h3>Tag Writer</h3>
+            <p>Escreve registros URL, Text ou JSON</p>
+          </div>
+        </div>
+        <div class="ti pu">
+          <div class="tic">📋</div>
+          <div class="tib">
+            <h3>Payload Builder</h3>
+            <p>Cria payloads customizados</p>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <div class="ds-divider"></div>
+
+  <!-- ══ FORMS ══ -->
+  <section class="ds-section" id="forms">
+    <div class="ds-section-label">Átomos</div>
+    <div class="ds-section-title">Form Elements</div>
+    <div class="ds-section-desc">Inputs, selects e textareas com estilo unificado. Focus state usa --cy-40. Font family Space Mono para consistência com dados técnicos.</div>
+
+    <div class="ds-canvas-label">Input, Select, Textarea</div>
+    <div class="ds-canvas">
+      <div style="display:flex;flex-direction:column;gap:14px;">
+        <div>
+          <label class="flabel">Tipo de Registro</label>
+          <select class="fselect">
+            <option>URL</option>
+            <option>TEXT</option>
+            <option>JSON</option>
+          </select>
+        </div>
+        <div>
+          <label class="flabel">URL ou Conteúdo</label>
+          <input class="finput" placeholder="https://exemplo.com" type="text">
+        </div>
+        <div>
+          <label class="flabel">Payload JSON</label>
+          <textarea class="ftarea" placeholder='{"action":"open_screen","screen":"history"}'></textarea>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <div class="ds-divider"></div>
+
+  <!-- ══ NFC STATES ══ -->
+  <section class="ds-section" id="states">
+    <div class="ds-section-label">Organismos</div>
+    <div class="ds-section-title">NFC States</div>
+    <div class="ds-section-desc">Máquina de estados da tela NFC: Off → Empty → Scanning → Done / Error. Cada estado tem cor, ícone e CTA próprios.</div>
+
+    <div class="ds-canvas-label">OFF — NFC desabilitado</div>
+    <div class="ds-canvas">
+      <div class="nfc-off-box">
+        <div class="nfc-off-ico-wrap">⛔</div>
+        <div class="nfc-state-title">NFC desabilitado</div>
+        <div class="nfc-state-desc">Habilite o NFC nas configurações do sistema para continuar.</div>
+      </div>
+    </div>
+
+    <div class="ds-canvas-label">SCANNING — antena ativa</div>
+    <div class="ds-canvas">
+      <div class="szone sc">
+        <div class="sring">
+          <svg class="sico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
+            <path d="M9 3H5a2 2 0 0 0-2 2v4m6-6h10a2 2 0 0 1 2 2v4M9 3v18m0 0h10a2 2 0 0 0 2-2v-4M9 21H5a2 2 0 0 1-2-2v-4m0 0h18"/>
+          </svg>
+        </div>
+        <span class="slbl">AGUARDANDO TAG</span>
+        <span class="shnt">Aproxime a tag NFC do dispositivo</span>
+      </div>
+    </div>
+
+    <div class="ds-canvas-label">SUCCESS — tag lida</div>
+    <div class="ds-canvas">
+      <div class="nfc-scan-result-zone">
+        <div class="nfc-result-ring">✓</div>
+        <div>
+          <div class="nfc-result-label">Tag Detectada</div>
+          <div class="nfc-result-hint">04:A3:2F:88:12:BE · MIFARE Classic 1K</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="ds-canvas-label">ERROR — leitura falhou</div>
+    <div class="ds-canvas">
+      <div class="nfc-error-bar">
+        <div class="nfc-error-bar-left">
+          <div class="nfc-error-ico">✕</div>
+          <div>
+            <div class="nfc-error-title">Leitura Falhou</div>
+            <div class="nfc-error-code">ERR_NFC_IO · tag fora de alcance</div>
+          </div>
+        </div>
+        <button class="nfc-error-retry">↺ Retry</button>
+      </div>
+    </div>
+
+    <div class="ds-canvas-label">Error Tip — dica contextual amber</div>
+    <div class="ds-canvas">
+      <div class="err-tip">
+        <span class="err-tip-num">01</span>
+        <span class="err-tip-text">Certifique-se de que a tag não está danificada e que o NFC está ativo no dispositivo.</span>
+      </div>
+    </div>
+  </section>
+
+  <div class="ds-divider"></div>
+
+  <!-- ══ DATA ══ -->
+  <section class="ds-section" id="data">
+    <div class="ds-section-label">Organismos</div>
+    <div class="ds-section-title">Data Display</div>
+    <div class="ds-section-desc">Componentes para exibir dados técnicos: histórico, dispositivos BLE, flows de API, JSON e code blocks.</div>
+
+    <div class="ds-canvas-label">History Item (.hi)</div>
+    <div class="ds-canvas">
+      <div style="border-radius:12px;overflow:hidden;">
+        <div class="hi">
+          <div class="hic nfc">📡</div>
+          <div class="hbd">
+            <div class="htl">TAG_READ</div>
+            <div class="hmt">uid:04:A3:2F:88 · NDEF OK</div>
+          </div>
+          <div class="hrg">
+            <div class="htm">09:41</div>
+            <div class="hdot ok"></div>
+          </div>
+        </div>
+        <div class="hi">
+          <div class="hic ble">🔵</div>
+          <div class="hbd">
+            <div class="htl">ESP32_LAB</div>
+            <div class="hmt">connect → RSSI -42dBm</div>
+          </div>
+          <div class="hrg">
+            <div class="htm">09:38</div>
+            <div class="hdot ok"></div>
+          </div>
+        </div>
+        <div class="hi">
+          <div class="hic api">☁️</div>
+          <div class="hbd">
+            <div class="htl">SUPABASE QUERY</div>
+            <div class="hmt">leg_press_01 → 200 OK</div>
+          </div>
+          <div class="hrg">
+            <div class="htm">09:37</div>
+            <div class="hdot ok"></div>
+          </div>
+        </div>
+        <div class="hi">
+          <div class="hic err">❌</div>
+          <div class="hbd">
+            <div class="htl">LEITURA NFC</div>
+            <div class="hmt">ERR_NFC_IO · timeout</div>
+          </div>
+          <div class="hrg">
+            <div class="htm">09:33</div>
+            <div class="hdot fl"></div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="ds-canvas-label">BLE Device Item (.di)</div>
+    <div class="ds-canvas">
+      <div style="display:flex;flex-direction:column;gap:9px;">
+        <div class="di cn">
+          <div class="dic">🔌</div>
+          <div class="dbd">
+            <div class="dn">ESP32_LAB</div>
+            <div class="da">AC:67:B2:3F:11:EA</div>
+            <div class="dbdg">CONECTADO</div>
+          </div>
+          <div class="drg">
+            <div class="drs s">-42 dBm</div>
+            <div class="sigb s4"><span></span><span></span><span></span><span></span></div>
+          </div>
+        </div>
+        <div class="di">
+          <div class="dic">📱</div>
+          <div class="dbd">
+            <div class="dn">SENSOR_TEMP_01</div>
+            <div class="da">F0:18:98:AB:7C:22</div>
+          </div>
+          <div class="drg">
+            <div class="drs m">-58 dBm</div>
+            <div class="sigb s3"><span></span><span></span><span></span><span></span></div>
+          </div>
+        </div>
+        <div class="di">
+          <div class="dic">📱</div>
+          <div class="dbd">
+            <div class="dn">UNKNOWN_DEV</div>
+            <div class="da">00:11:22:33:44:55</div>
+          </div>
+          <div class="drg">
+            <div class="drs w">-86 dBm</div>
+            <div class="sigb s1"><span></span><span></span><span></span><span></span></div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="ds-canvas-label">Signal Bar (.sigb) — 4 níveis</div>
+    <div class="ds-canvas">
+      <div class="ds-row" style="gap:24px;align-items:flex-end;">
+        <div style="text-align:center;">
+          <div class="sigb s4" style="justify-content:center;"><span></span><span></span><span></span><span></span></div>
+          <div class="ds-token">S4 · Forte</div>
+        </div>
+        <div style="text-align:center;">
+          <div class="sigb s3" style="justify-content:center;"><span></span><span></span><span></span><span></span></div>
+          <div class="ds-token">S3 · Bom</div>
+        </div>
+        <div style="text-align:center;">
+          <div class="sigb s2" style="justify-content:center;"><span></span><span></span><span></span><span></span></div>
+          <div class="ds-token">S2 · Fraco</div>
+        </div>
+        <div style="text-align:center;">
+          <div class="sigb s1" style="justify-content:center;"><span></span><span></span><span></span><span></span></div>
+          <div class="ds-token">S1 · Muito fraco</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="ds-canvas-label">Flow Diagram (.fdiag) — steps de processo</div>
+    <div class="ds-canvas">
+      <div class="fdiag">
+        <div class="fs dn">
+          <div class="fn">1</div>
+          <div class="ft">NFC TAG READ</div>
+          <span class="fc ok">OK</span>
+        </div>
+        <div class="fs dn">
+          <div class="fn">2</div>
+          <div class="ft">PARSE NDEF</div>
+          <span class="fc ok">OK</span>
+        </div>
+        <div class="fs dn">
+          <div class="fn">3</div>
+          <div class="ft">SUPABASE QUERY</div>
+          <span class="fc run">EXEC</span>
+        </div>
+        <div class="fs">
+          <div class="fn">4</div>
+          <div class="ft">EXIBIR RESULTADO</div>
+          <span class="fc wait">AGUARDANDO</span>
+        </div>
+        <div class="fs">
+          <div class="fn">5</div>
+          <div class="ft">SALVAR HISTÓRICO</div>
+          <span class="fc wait">AGUARDANDO</span>
+        </div>
+      </div>
+    </div>
+
+    <div class="ds-canvas-label">Action Row (.action-row) — states</div>
+    <div class="ds-canvas">
+      <div style="display:flex;flex-direction:column;gap:8px;">
+        <div class="action-row on">
+          <span class="act-ico">🖥️</span>
+          <div class="act-body">
+            <div class="act-name">OPEN_SCREEN</div>
+            <div class="act-desc">action → screen: history</div>
+          </div>
+          <span class="rchip ok">ATIVO</span>
+        </div>
+        <div class="action-row running">
+          <span class="act-ico">📋</span>
+          <div class="act-body">
+            <div class="act-name">REGISTER_EVENT</div>
+            <div class="act-desc">action → event: checkin</div>
+          </div>
+          <span class="rchip run">EXEC</span>
+        </div>
+        <div class="action-row">
+          <span class="act-ico">☁️</span>
+          <div class="act-body">
+            <div class="act-name">CALL_API</div>
+            <div class="act-desc">equipment → id: leg_press_01</div>
+          </div>
+          <span class="rchip idle">IDLE</span>
+        </div>
+      </div>
+    </div>
+
+    <div class="ds-canvas-label">JSON Viewer (.rjson)</div>
+    <div class="ds-canvas">
+      <div class="card">
+        <div class="rjson">
+          {<br>
+          &nbsp;&nbsp;<span class="jk">"id"</span>: <span class="js">"leg_press_01"</span>,<br>
+          &nbsp;&nbsp;<span class="jk">"name"</span>: <span class="js">"Leg Press"</span>,<br>
+          &nbsp;&nbsp;<span class="jk">"last_weight"</span>: <span class="jn">80</span>,<br>
+          &nbsp;&nbsp;<span class="jk">"next_weight"</span>: <span class="jn">85</span>,<br>
+          &nbsp;&nbsp;<span class="jk">"reps"</span>: <span class="jn">12</span><br>
+          }
+        </div>
+      </div>
+    </div>
+
+    <div class="ds-canvas-label">Code Block (.cblk)</div>
+    <div class="ds-canvas">
+      <div class="cblk">
+        <div class="cbhdr">
+          <span>FLUTTER — method_channel.dart</span>
+          <button class="ccp">COPIAR</button>
+        </div>
+        <div class="ccode">
+          <span class="ck">final</span> channel = <span class="cs">MethodChannel</span>(<span class="ct">'hw_lab/device'</span>);<br>
+          <span class="ck">final</span> battery = <span class="ck">await</span> channel.<span class="cs">invokeMethod</span>(<span class="ct">'getBatteryLevel'</span>);
+        </div>
+      </div>
+    </div>
+
+    <div class="ds-canvas-label">API Status Header (.apist)</div>
+    <div class="ds-canvas">
+      <div class="apist">
+        <div class="apid"></div>
+        <div class="apit">
+          <div class="t">Supabase</div>
+          <div class="s">supabase.co · REST v2 · região sa-east-1</div>
+        </div>
+        <span class="apil">ONLINE</span>
+      </div>
+    </div>
+
+    <div class="ds-canvas-label">BLE Scanner Header (.blehdr)</div>
+    <div class="ds-canvas">
+      <div class="blehdr">
+        <div class="blepls">🔵</div>
+        <div class="bleinfo">
+          <div class="t">BLE Scanner</div>
+          <div class="s">4 dispositivos encontrados</div>
+        </div>
+        <button class="bstop">PARAR</button>
+      </div>
+    </div>
+  </section>
+
+  <div class="ds-divider"></div>
+
+  <!-- ══ NAVIGATION ══ -->
+  <section class="ds-section" id="navigation">
+    <div class="ds-section-label">Padrões</div>
+    <div class="ds-section-title">Navigation</div>
+    <div class="ds-section-desc">Bottom navigation bar com 5 itens. Ativo usa --cy, inativo --mu. Barlow Condensed 700 9px uppercase.</div>
+
+    <div class="ds-canvas-label">Bottom Nav (.nav / .nb)</div>
+    <div class="ds-canvas">
+      <div class="nav-demo">
+        <button class="nb on">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg>
+          Home
+        </button>
+        <button class="nb">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 3H5a2 2 0 0 0-2 2v4m6-6h10a2 2 0 0 1 2 2v4M9 3v18m0 0h10a2 2 0 0 0 2-2v-4M9 21H5a2 2 0 0 1-2-2v-4m0 0h18"/></svg>
+          NFC
+        </button>
+        <button class="nb">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+          BLE
+        </button>
+        <button class="nb">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/></svg>
+          Histórico
+        </button>
+        <button class="nb">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"/><path d="M19.07 4.93a10 10 0 0 1 0 14.14M4.93 4.93a10 10 0 0 0 0 14.14"/></svg>
+          Tools
+        </button>
+      </div>
+    </div>
+  </section>
+
+  <div class="ds-divider"></div>
+
+  <!-- ══ FEEDBACK ══ -->
+  <section class="ds-section" id="feedback">
+    <div class="ds-section-label">Padrões</div>
+    <div class="ds-section-title">Feedback & Motion</div>
+    <div class="ds-section-desc">Toast, animações e microinterações. Toasts aparecem acima do nav, expiram em 2.5s. Animações: rip (ondas NFC), bpls (BLE pulse), pulse (running state), fill (progress bar).</div>
+
+    <div class="ds-canvas-label">Toast</div>
+    <div class="ds-canvas">
+      <div style="display:flex;flex-direction:column;gap:8px;">
+        <div class="toast-demo">✅ Tag lida com sucesso — uid:04:A3:2F:88</div>
+        <div class="toast-demo" style="border-color:var(--re);color:var(--re);">❌ Erro de leitura — ERR_NFC_IO</div>
+        <div class="toast-demo" style="border-color:var(--am);color:var(--am);">📡 Tag lida — consultando API...</div>
+      </div>
+    </div>
+
+    <div class="ds-canvas-label">Animações CSS — referência</div>
+    <div class="ds-canvas" style="padding:0;overflow:hidden;">
+      <table class="ds-table">
+        <thead>
+          <tr><th>Nome</th><th>Uso</th><th>Duração</th><th>Easing</th></tr>
+        </thead>
+        <tbody>
+          <tr><td class="mono">@rip</td><td>Ondas NFC scan zone</td><td>2s</td><td>ease-out / infinite</td></tr>
+          <tr><td class="mono">@scanRip</td><td>3 ondas NFC scan box</td><td>2.2s</td><td>ease-out / infinite</td></tr>
+          <tr><td class="mono">@scanGlow</td><td>Brilho borda NFC scan box</td><td>2s alternate</td><td>ease-in-out / infinite</td></tr>
+          <tr><td class="mono">@bpls</td><td>Pulso BLE scanner header</td><td>2s</td><td>ease-out / infinite</td></tr>
+          <tr><td class="mono">@emptyPulse</td><td>Pulse NFC empty state</td><td>3s</td><td>ease-in-out / infinite</td></tr>
+          <tr><td class="mono">@pulse</td><td>Action row running state</td><td>0.8s alternate</td><td>ease / infinite</td></tr>
+          <tr><td class="mono">@fill</td><td>Progress bar entrada</td><td>1s delay .3s</td><td>ease / both</td></tr>
+          <tr><td class="mono">@errShake</td><td>NFC error bar shake</td><td>0.35s</td><td>ease</td></tr>
+          <tr><td class="mono">@dot</td><td>Scanning dots loading</td><td>1.2s</td><td>ease-in-out / infinite</td></tr>
+          <tr><td class="mono">screen transition</td><td>Slide-in entre telas</td><td>0.25s</td><td>ease / opacity + translateX</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <div class="ds-canvas-label">Spacing & Radius — referência</div>
+    <div class="ds-canvas" style="padding:0;overflow:hidden;">
+      <table class="ds-table">
+        <thead>
+          <tr><th>Valor</th><th>Uso</th></tr>
+        </thead>
+        <tbody>
+          <tr><td class="mono">4px</td><td>Badge / chip border-radius</td></tr>
+          <tr><td class="mono">6–8px</td><td>Micro elementos (fn, code tag, tip num)</td></tr>
+          <tr><td class="mono">9–10px</td><td>Input border-radius (.finput)</td></tr>
+          <tr><td class="mono">11px</td><td>Botão primário (.btn)</td></tr>
+          <tr><td class="mono">12px</td><td>Stat block, ppill, filter chip</td></tr>
+          <tr><td class="mono">13px</td><td>Action row</td></tr>
+          <tr><td class="mono">14px</td><td>Card genérico, di, fdiag, apist, prst</td></tr>
+          <tr><td class="mono">16px</td><td>NFC state boxes (off, empty)</td></tr>
+          <tr><td class="mono">18px</td><td>NFC scan zone (.szone)</td></tr>
+          <tr><td class="mono">44px</td><td>Phone shell border-radius</td></tr>
+          <tr><td class="mono">50%</td><td>Circular (status dot, BLE pulse, NFC ring)</td></tr>
+          <tr><td class="mono">24px</td><td>Padding lateral padrão</td></tr>
+          <tr><td class="mono">32px</td><td>Grid background-size</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+</div>
+
+<script>
+// ── Theme toggle ──────────────────────────────────────────
+var isDark = true;
+document.getElementById('themeBtn').addEventListener('click', function () {
+  isDark = !isDark;
+  if (isDark) {
+    document.documentElement.removeAttribute('data-theme');
+    document.getElementById('themeDot').textContent = '🌙';
+  } else {
+    document.documentElement.setAttribute('data-theme', 'light');
+    document.getElementById('themeDot').textContent = '☀️';
+  }
+});
+
+// ── Active nav highlight on scroll ───────────────────────
+var sections = ['tokens','typography','badges','buttons','cards','forms','states','data','navigation','feedback'];
+var navLinks = document.querySelectorAll('.ds-nav a[onclick]');
+
+function updateActive() {
+  var current = sections[0];
+  sections.forEach(function(id) {
+    var el = document.getElementById(id);
+    if (el && el.getBoundingClientRect().top <= 80) current = id;
+  });
+  navLinks.forEach(function(a) {
+    a.classList.toggle('active', a.getAttribute('onclick').indexOf("'" + current + "'") !== -1);
+  });
+}
+
+window.addEventListener('scroll', updateActive, {passive:true});
+document.addEventListener('scroll', updateActive, {passive:true});
+updateActive();
+</script>
+</body>
+</html>
