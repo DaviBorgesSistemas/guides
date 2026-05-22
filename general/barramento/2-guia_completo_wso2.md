@@ -9,27 +9,28 @@
 
 1. [Visão geral](#1-visão-geral)
 2. [O que é WSO2](#2-o-que-é-wso2)
-3. [Quando usar WSO2](#3-quando-usar-wso2)
-4. [Principais produtos WSO2](#4-principais-produtos-wso2)
-5. [Arquitetura do WSO2 API Manager](#5-arquitetura-do-wso2-api-manager)
-6. [Conceitos essenciais](#6-conceitos-essenciais)
-7. [Instalação local do WSO2 API Manager](#7-instalação-local-do-wso2-api-manager)
-8. [Instalação com Docker](#8-instalação-com-docker)
-9. [Instalação em Kubernetes](#9-instalação-em-kubernetes)
-10. [Como implementar uma API no WSO2 API Manager](#10-como-implementar-uma-api-no-wso2-api-manager)
-11. [Configuração do WSO2](#11-configuração-do-wso2)
-12. [Configurando segurança de APIs](#12-configurando-segurança-de-apis)
-13. [Padrões de implantação](#13-padrões-de-implantação)
-14. [Instalação do WSO2 Identity Server](#14-instalação-do-wso2-identity-server)
-15. [Instalação do WSO2 Integrator: MI](#15-instalação-do-wso2-integrator-mi)
-16. [Exemplo completo de arquitetura](#16-exemplo-completo-de-arquitetura)
-17. [CI/CD com WSO2](#17-cicd-com-wso2)
-18. [Observabilidade](#18-observabilidade)
-19. [Checklist de produção](#19-checklist-de-produção)
-20. [Erros comuns](#20-erros-comuns)
-21. [Roteiro recomendado de estudo](#21-roteiro-recomendado-de-estudo)
-22. [Resumo executivo](#22-resumo-executivo)
-23. [Links oficiais úteis](#23-links-oficiais-úteis)
+3. [Licenciamento e custo](#3-licenciamento-e-custo)
+4. [Quando usar WSO2](#4-quando-usar-wso2)
+5. [Principais produtos WSO2](#5-principais-produtos-wso2)
+6. [Arquitetura do WSO2 API Manager](#6-arquitetura-do-wso2-api-manager)
+7. [Conceitos essenciais](#7-conceitos-essenciais)
+8. [Instalação local do WSO2 API Manager](#8-instalação-local-do-wso2-api-manager)
+9. [Instalação com Docker](#9-instalação-com-docker)
+10. [Instalação em Kubernetes](#10-instalação-em-kubernetes)
+11. [Como implementar uma API no WSO2 API Manager](#11-como-implementar-uma-api-no-wso2-api-manager)
+12. [Configuração do WSO2](#12-configuração-do-wso2)
+13. [Configurando segurança de APIs](#13-configurando-segurança-de-apis)
+14. [Padrões de implantação](#14-padrões-de-implantação)
+15. [Instalação do WSO2 Identity Server](#15-instalação-do-wso2-identity-server)
+16. [Instalação do WSO2 Integrator: MI](#16-instalação-do-wso2-integrator-mi)
+17. [Exemplo completo de arquitetura](#17-exemplo-completo-de-arquitetura)
+18. [CI/CD com WSO2](#18-cicd-com-wso2)
+19. [Observabilidade](#19-observabilidade)
+20. [Checklist de produção](#20-checklist-de-produção)
+21. [Erros comuns](#21-erros-comuns)
+22. [Roteiro recomendado de estudo](#22-roteiro-recomendado-de-estudo)
+23. [Resumo executivo](#23-resumo-executivo)
+24. [Links oficiais úteis](#24-links-oficiais-úteis)
 
 ---
 
@@ -102,7 +103,70 @@ O **Micro Integrator** cuida da integração, transformação e orquestração e
 
 ---
 
-# 3. Quando usar WSO2
+# 3. Licenciamento e custo
+
+## 3.1 WSO2 é gratuito?
+
+**Sim.** Todos os produtos WSO2 são distribuídos sob licença **Apache 2.0** e podem ser usados em produção sem nenhum custo de licença.
+
+WSO2 **não tem divisão community vs. enterprise**: o produto open-source é idêntico ao produto enterprise em funcionalidades — não há feature bloqueada ou plano pago necessário para desbloquear recursos.
+
+```text
+Licença: Apache 2.0
+  - Pode usar livremente, inclusive em produção
+  - Pode modificar e redistribuir
+  - Não há cláusula "open core" que reserve features para assinantes
+  - O código-fonte está público no GitHub da WSO2
+```
+
+## 3.2 O que é a assinatura paga (WSO2 Subscription)?
+
+A assinatura não desbloqueia funcionalidades — ela fornece **serviços em torno do produto**:
+
+| O que é gratuito (Apache 2.0) | O que exige assinatura paga |
+|---|---|
+| WSO2 API Manager completo | Suporte comercial com SLA (24/7) |
+| WSO2 Identity Server completo | Patches de segurança antecipados |
+| WSO2 Micro Integrator completo | WSO2 Updates Tool (atualizações gerenciadas) |
+| Uso em produção sem limite de APIs ou usuários | Acesso ao portal de suporte oficial WSO2 |
+| Código-fonte e Docker images públicas | Consultoria e treinamento certificado |
+
+## 3.3 Implicações práticas para projetos
+
+```text
+Para laboratório / estudo:
+  - Baixe do GitHub ou Docker Hub, use gratuitamente sem restrição.
+
+Para produção pequena / média:
+  - Pode usar 100% open-source sem custo de licença.
+  - Patches de segurança precisam ser acompanhados manualmente (GitHub releases).
+  - Suporte depende da comunidade (Stack Overflow, fóruns WSO2).
+
+Para produção corporativa crítica:
+  - Assinatura recomendada para patches antecipados e suporte SLA.
+  - O custo é de serviço, não de produto.
+```
+
+## 3.4 Como obter os produtos gratuitamente
+
+```bash
+# Docker Hub — imagens oficiais gratuitas
+docker pull wso2/wso2am:4.3.0          # API Manager
+docker pull wso2/wso2is:7.0.0          # Identity Server
+docker pull wso2/wso2mi:4.3.0          # Micro Integrator
+
+# GitHub — código-fonte
+# https://github.com/wso2/product-apim
+# https://github.com/wso2/product-is
+# https://github.com/wso2/micro-integrator
+```
+
+> **Atenção:** As imagens no Docker Hub oficial (`wso2/`) são as versões open-source gratuitas.
+> As imagens em `docker.wso2.com` exigem conta WSO2 (assinatura).
+
+---
+
+# 4. Quando usar WSO2
 
 Use WSO2 quando você precisa de uma ou mais das capacidades abaixo.
 
@@ -189,7 +253,7 @@ WSO2 ajuda na governança de APIs com:
 
 ---
 
-# 4. Principais produtos WSO2
+# 5. Principais produtos WSO2
 
 ## 4.1 WSO2 API Manager
 
@@ -288,7 +352,7 @@ Ele pode ser usado com:
 
 ---
 
-# 5. Arquitetura do WSO2 API Manager
+# 6. Arquitetura do WSO2 API Manager
 
 Uma arquitetura completa do API Manager costuma ter estes componentes:
 
@@ -367,7 +431,7 @@ Arquitetura mais completa:
 
 ---
 
-# 6. Conceitos essenciais
+# 7. Conceitos essenciais
 
 ## 6.1 API
 
@@ -522,7 +586,7 @@ PUT /cartoes/{id}/limite -> cartao_alteracao
 
 ---
 
-# 7. Instalação local do WSO2 API Manager
+# 8. Instalação local do WSO2 API Manager
 
 ## 7.1 Pré-requisitos
 
@@ -605,7 +669,7 @@ Senha: admin
 
 ---
 
-# 8. Instalação com Docker
+# 9. Instalação com Docker
 
 Para laboratório rápido:
 
@@ -651,7 +715,7 @@ Você deve configurar:
 
 ---
 
-# 9. Instalação em Kubernetes
+# 10. Instalação em Kubernetes
 
 Para Kubernetes, a abordagem recomendada é via **Helm charts**.
 
@@ -705,7 +769,7 @@ Use Kubernetes quando a empresa precisa de:
 
 ---
 
-# 10. Como implementar uma API no WSO2 API Manager
+# 11. Como implementar uma API no WSO2 API Manager
 
 O ciclo básico é:
 
@@ -842,7 +906,7 @@ Quando a API é chamada:
 
 ---
 
-# 11. Configuração do WSO2
+# 12. Configuração do WSO2
 
 A configuração principal dos produtos WSO2 modernos costuma ficar no arquivo:
 
@@ -988,7 +1052,7 @@ Boas práticas:
 
 ---
 
-# 12. Configurando segurança de APIs
+# 13. Configurando segurança de APIs
 
 ## 12.1 OAuth2/JWT
 
@@ -1093,7 +1157,7 @@ Boas práticas:
 
 ---
 
-# 13. Padrões de implantação
+# 14. Padrões de implantação
 
 ## 13.1 All-in-One
 
@@ -1179,7 +1243,7 @@ Uso recomendado:
 
 ---
 
-# 14. Instalação do WSO2 Identity Server
+# 15. Instalação do WSO2 Identity Server
 
 ## 14.1 Instalação local
 
@@ -1294,7 +1358,7 @@ Aplicação usa access_token/id_token
 
 ---
 
-# 15. Instalação do WSO2 Integrator: MI
+# 16. Instalação do WSO2 Integrator: MI
 
 ## 15.1 Instalação local
 
@@ -1361,7 +1425,7 @@ Use MI quando precisar:
 
 ---
 
-# 16. Exemplo completo de arquitetura
+# 17. Exemplo completo de arquitetura
 
 Imagine uma API de consulta de cartão:
 
@@ -1435,7 +1499,7 @@ MI:
 
 ---
 
-# 17. CI/CD com WSO2
+# 18. CI/CD com WSO2
 
 Para API Manager, a ferramenta principal é o **API Controller**, conhecido como `apictl`.
 
@@ -1505,7 +1569,7 @@ Em uma esteira real:
 
 ---
 
-# 18. Observabilidade
+# 19. Observabilidade
 
 Você deve monitorar:
 
@@ -1557,7 +1621,7 @@ Você deve monitorar:
 
 ---
 
-# 19. Checklist de produção
+# 20. Checklist de produção
 
 ## 19.1 Infraestrutura
 
@@ -1640,7 +1704,7 @@ Você deve monitorar:
 
 ---
 
-# 20. Erros comuns
+# 21. Erros comuns
 
 ## 20.1 Subir em produção com H2
 
@@ -1688,7 +1752,7 @@ Logs podem expor tokens, CPF, dados pessoais ou informações internas.
 
 ---
 
-# 21. Roteiro recomendado de estudo
+# 22. Roteiro recomendado de estudo
 
 Para aprender e implementar, siga esta ordem:
 
@@ -1767,7 +1831,7 @@ Objetivo:
 
 ---
 
-# 22. Resumo executivo
+# 23. Resumo executivo
 
 WSO2 é uma plataforma forte para cenários empresariais em que você precisa:
 
@@ -1809,7 +1873,7 @@ Separação clara entre DEV/HML/PRD
 
 ---
 
-# 23. Links oficiais úteis
+# 24. Links oficiais úteis
 
 ## WSO2 API Manager
 

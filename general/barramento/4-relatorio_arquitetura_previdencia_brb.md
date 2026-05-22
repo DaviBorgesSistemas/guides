@@ -22,6 +22,7 @@
 13. [Integrações contempladas](#13-integrações-contempladas)
 14. [Alinhamento ao cronograma](#14-alinhamento-ao-cronograma)
 15. [Comparativo com WSO2](#15-comparativo-com-wso2)
+    - 15.1 [É possível usar WSO2 gratuitamente?](#151-é-possível-usar-wso2-gratuitamente)
 16. [Riscos e mitigações](#16-riscos-e-mitigações)
 17. [Checklist de escopo](#17-checklist-de-escopo)
 
@@ -1043,12 +1044,46 @@ WSO2 foi considerado e descartado para este projeto. Razões:
 | Perfil de legado | Ideal para SOAP/mainframe/JMS | Não se aplica ao projeto |
 | Perfil de APIs REST | Possível, mas excessivo | Natural |
 | SQL Server | Possível, não nativo | Total — driver `mssql` npm |
-| Open-source real | OSS com pressão para suporte pago | 100% open-source sem pressão |
+| Open-source real | Apache 2.0 gratuito; patches antecipados e suporte exigem assinatura paga | 100% open-source sem pressão de assinatura |
 | Profissionais no mercado | Escasso | Amplo (Node.js + Kong + Keycloak) |
 | LGPD / mascaramento | Configuração XML | Código Node.js flexível |
 | Customização de orquestração | Via XML Synapse | Via código Node.js direto |
 
 **Conclusão:** WSO2 seria a escolha certa se o projeto tivesse sistemas legados SOAP, mainframe ou filas JMS/MQ. O projeto da Previdência BRB é REST-first com SQL Server — Kong + Keycloak + Node.js entrega o mesmo resultado com menor complexidade, menor custo e maior velocidade.
+
+## 15.1 É possível usar WSO2 gratuitamente?
+
+**Sim.** Todos os produtos WSO2 são licenciados sob **Apache 2.0** e podem ser usados em produção sem nenhum custo de licença.
+
+WSO2 **não tem divisão community vs. enterprise**: o produto open-source é o mesmo produto enterprise — todas as funcionalidades estão disponíveis gratuitamente.
+
+| O que é gratuito | O que é pago (Subscription) |
+|---|---|
+| WSO2 API Manager completo | Suporte comercial SLA (24/7) |
+| WSO2 Identity Server completo | Patches de segurança antecipados |
+| WSO2 Micro Integrator completo | Atualizações gerenciadas (WSO2 Updates) |
+| Uso em produção, sem limite de APIs ou usuários | Consultoria e treinamento oficial |
+| Código-fonte público no GitHub | Acesso ao portal de suporte WSO2 |
+
+```text
+Resumo:
+  - Licença: Apache 2.0 — pode usar, modificar e distribuir livremente
+  - Funcionalidades: 100% disponíveis sem assinatura
+  - O que a assinatura paga adiciona: suporte, patches antecipados, SLA
+  - Sem cláusula "open core" que bloqueia features avançadas
+```
+
+### Por que o comparativo da tabela acima menciona "pressão para suporte pago"?
+
+O modelo de negócio da WSO2 é baseado em vender suporte e serviços em torno do produto open-source. Na prática, para uso em produção corporativa, a pressão existe na forma de:
+
+- **Patches de segurança**: versões sem assinatura recebem patches com atraso ou precisam aplicar manualmente a partir do GitHub
+- **WSO2 Updates Tool**: a ferramenta de update automatizado exige conta/assinatura
+- **Documentação e suporte**: o suporte oficial é pago; a comunidade existe mas é menor que Kong ou Keycloak
+
+### Impacto no projeto Previdência BRB
+
+Mesmo sendo gratuito, WSO2 continuaria sendo a escolha errada para este projeto, pelos motivos técnicos já listados (SOAP/JMS, peso JVM, curva de aprendizado, velocidade de entrega). A questão de custo de licença é irrelevante — a decisão é técnica e de prazo, não financeira.
 
 ---
 
