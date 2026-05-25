@@ -80,66 +80,66 @@ guides/
 
 ### Flutter
 
-| Guia | Descrição |
-|------|-----------|
-| **Architecture** | MVVM Google-style, Clean Architecture, Provider vs Riverpod, modularização feature-oriented. |
-| **Modular** | Monorepo com/sem Melos, lazy loading manual, arquitetura enterprise e escala. |
-| **Automated Testing** | Testes unitários, widget, integração, golden tests e Firebase Test Lab. |
-| **CI/CD** | Guia completo de automação com GitHub Actions e GitLab CI para builds e deploys. |
-| **Melos** | Gestão centralizada de múltiplos pacotes, versionamento automático e publicação. |
-| **Mason** | Templates reutilizáveis (bricks), hooks e geração de código padronizado. |
-| **Mason + Melos** | Orquestrando geração de código em estruturas monorepo. |
-| **Flavors** | Configuração de múltiplos ambientes (dev, staging, prod) no Android e iOS. |
-| **Login + Modular** | Fluxo completo de autenticação com Flutter Modular, guards e injeção de dependência. |
-| **Scripts** | Automação com `rps`, organização de comandos customizados no pubspec. |
-| **Security** | Armazenamento seguro, criptografia AES-256, SSL Pinning e compliance LGPD. |
-| **Spotify** | Integração técnica com SDK, leitura de tokens e controle de reprodução. |
-| **Firebase** | Configuração completa do Firebase no Flutter via FlutterFire CLI: Auth por e-mail/senha, recuperação de senha, verificação de e-mail, `StreamBuilder` com `authStateChanges`, Firestore para perfil do usuário, multi-flavors (dev/prod), App Check, Crashlytics, Analytics e CI/CD com GitHub Actions. |
+| Guia                  | Descrição                                                                                                                                                                                                                                                                                               |
+| --------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| **Architecture**      | MVVM Google-style, Clean Architecture, Provider vs Riverpod, modularização feature-oriented.                                                                                                                                                                                                            |
+| **Modular**           | Monorepo com/sem Melos, lazy loading manual, arquitetura enterprise e escala.                                                                                                                                                                                                                           |
+| **Automated Testing** | Testes unitários, widget, integração, golden tests e Firebase Test Lab.                                                                                                                                                                                                                                 |
+| **CI/CD**             | Guia completo de automação com GitHub Actions e GitLab CI para builds e deploys.                                                                                                                                                                                                                        |
+| **Melos**             | Gestão centralizada de múltiplos pacotes, versionamento automático e publicação.                                                                                                                                                                                                                        |
+| **Mason**             | Templates reutilizáveis (bricks), hooks e geração de código padronizado.                                                                                                                                                                                                                                |
+| **Mason + Melos**     | Orquestrando geração de código em estruturas monorepo.                                                                                                                                                                                                                                                  |
+| **Flavors**           | Configuração de múltiplos ambientes (dev, staging, prod) no Android e iOS.                                                                                                                                                                                                                              |
+| **Login + Modular**   | Fluxo completo de autenticação com Flutter Modular, guards e injeção de dependência.                                                                                                                                                                                                                    |
+| **Scripts**           | Automação com `rps`, organização de comandos customizados no pubspec.                                                                                                                                                                                                                                   |
+| **Security**          | Armazenamento seguro, criptografia AES-256, SSL Pinning e compliance LGPD.                                                                                                                                                                                                                              |
+| **Spotify**           | Integração técnica com SDK, leitura de tokens e controle de reprodução.                                                                                                                                                                                                                                 |
+| **Firebase**          | Configuração completa do Firebase no Flutter via FlutterFire CLI: Auth por e-mail/senha, recuperação de senha, verificação de e-mail, `StreamBuilder` com `authStateChanges`, Firestore para perfil do usuário, multi-flavors (dev/prod), App Check, Crashlytics, Analytics e CI/CD com GitHub Actions. |
 
 ### Backend
 
-| Guia | Descrição |
-|------|-----------|
-| **Go** | Guia de Go para desenvolvimento backend. |
+| Guia         | Descrição                                                             |
+| ------------ | --------------------------------------------------------------------- |
+| **Go**       | Guia de Go para desenvolvimento backend.                              |
 | **Security** | Segurança para ERP/CRM em Golang: SOLID, criptografia, LGPD e testes. |
 
 ### Docker
 
-| Guia | Descrição |
-|------|-----------|
-| **01 — Conceitos** | O que são containers, VMs, Docker Engine (dockerd, containerd, runc) e Docker Hub. |
-| **02 — Imagens** | Estrutura de layers, OverlayFS, Copy-on-Write e comandos `docker image *`. |
-| **03 — Containers** | Ciclo de vida completo: `run`, `start`, `stop`, `pause`, `exec`, `logs`, `stats`. |
-| **04 — Redes** | Drivers de rede (bridge, host, overlay, macvlan, ipvlan) e testes com curl. |
-| **05 — Volumes** | Volumes gerenciados, bind mounts, persistência e `docker volume *`. |
-| **06 — Macvlan/Trunk** | Macvlan 802.1Q trunk bridge mode: VLANs, sub-interfaces (`eth0.10`), isolamento por VLAN, limitações do host e persistência via systemd-networkd. |
-| **07 — Automação de Infra** | Ansible com a role `geerlingguy.docker` para provisionar Docker em múltiplos servidores; simulação de topologias complexas com GNS3 + containers Docker como nós de rede. |
-| **08 — Armazenamento** | Armazenamento avançado no Docker. |
-| **09 — Mount e Entrypoint** | Bind mounts, volumes e configuração de entrypoint em containers. |
-| **10 — Volume Local + Nginx** | Servindo arquivos estáticos via volume local com Nginx. |
-| **12 Factor** | Os 12 fatores para construção de aplicações cloud-native. |
-| **Novos Conceitos** | Rascunho de conceitos Docker em estudo (em construção). |
+| Guia                          | Descrição                                                                                                                                                                 |
+| ----------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| **01 — Conceitos**            | O que são containers, VMs, Docker Engine (dockerd, containerd, runc) e Docker Hub.                                                                                        |
+| **02 — Imagens**              | Estrutura de layers, OverlayFS, Copy-on-Write e comandos `docker image *`.                                                                                                |
+| **03 — Containers**           | Ciclo de vida completo: `run`, `start`, `stop`, `pause`, `exec`, `logs`, `stats`.                                                                                         |
+| **04 — Redes**                | Drivers de rede (bridge, host, overlay, macvlan, ipvlan) e testes com curl.                                                                                               |
+| **05 — Volumes**              | Volumes gerenciados, bind mounts, persistência e `docker volume *`.                                                                                                       |
+| **06 — Macvlan/Trunk**        | Macvlan 802.1Q trunk bridge mode: VLANs, sub-interfaces (`eth0.10`), isolamento por VLAN, limitações do host e persistência via systemd-networkd.                         |
+| **07 — Automação de Infra**   | Ansible com a role `geerlingguy.docker` para provisionar Docker em múltiplos servidores; simulação de topologias complexas com GNS3 + containers Docker como nós de rede. |
+| **08 — Armazenamento**        | Armazenamento avançado no Docker.                                                                                                                                         |
+| **09 — Mount e Entrypoint**   | Bind mounts, volumes e configuração de entrypoint em containers.                                                                                                          |
+| **10 — Volume Local + Nginx** | Servindo arquivos estáticos via volume local com Nginx.                                                                                                                   |
+| **12 Factor**                 | Os 12 fatores para construção de aplicações cloud-native.                                                                                                                 |
+| **Novos Conceitos**           | Rascunho de conceitos Docker em estudo (em construção).                                                                                                                   |
 
 ### Geral
 
-| Guia | Descrição |
-|------|-----------|
-| **Claude** | Diretrizes de arquitetura para assistente de IA: ERP/CRM com Go + Flutter, Clean Architecture, LGPD. |
-| **Cláusulas de Guarda** | Uso de *Premature Return* para código limpo. |
-| **DevOps** | Guia completo: CI/CD, infra como código, observabilidade, containers e cultura DevOps. |
-| **RabbitMQ / Kafka / ActiveMQ** | Comparativo de message brokers: casos de uso, garantias e trade-offs. |
-| **Firebase Hosting** | Deploy de projeto React + TypeScript (Vite) no Firebase Hosting. |
-| **Image Prompts** | Prompts detalhados para geração de personagens com IA. |
+| Guia                            | Descrição                                                                                            |
+| ------------------------------- | ---------------------------------------------------------------------------------------------------- |
+| **Claude**                      | Diretrizes de arquitetura para assistente de IA: ERP/CRM com Go + Flutter, Clean Architecture, LGPD. |
+| **Cláusulas de Guarda**         | Uso de _Premature Return_ para código limpo.                                                         |
+| **DevOps**                      | Guia completo: CI/CD, infra como código, observabilidade, containers e cultura DevOps.               |
+| **RabbitMQ / Kafka / ActiveMQ** | Comparativo de message brokers: casos de uso, garantias e trade-offs.                                |
+| **Firebase Hosting**            | Deploy de projeto React + TypeScript (Vite) no Firebase Hosting.                                     |
+| **Image Prompts**               | Prompts detalhados para geração de personagens com IA.                                               |
 
 ### Ideias & Protótipos
 
-| Arquivo | Descrição |
-|---------|-----------|
-| **Ideias apps** | Trilha de apps Flutter para prática técnica e construção de portfólio sênior. |
-| **Offline-first** | Arquitetura SaaS offline-first: estratégias de sync, resolução de conflitos e UX sem rede. |
-| **Proto — Aurora Site v1/v2** | Protótipo de site institucional da Aurora Motores em duas versões; inclui assets de logo. |
-| **Proto — Ecclesia Site** | Protótipo de site da Ecclesia Popularis (HTML/CSS/JS) com lore em markdown embutido. |
-| **Proto — Fit Calculator** | Calculadora fitness com 8 ferramentas independentes: IMC, idade biológica, gravidez, gasto calórico, consumo calórico, conversor de unidades, velocidade e avaliação física. |
+| Arquivo                       | Descrição                                                                                                                                                                    |
+| ----------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| **Ideias apps**               | Trilha de apps Flutter para prática técnica e construção de portfólio sênior.                                                                                                |
+| **Offline-first**             | Arquitetura SaaS offline-first: estratégias de sync, resolução de conflitos e UX sem rede.                                                                                   |
+| **Proto — Aurora Site v1/v2** | Protótipo de site institucional da Aurora Motores em duas versões; inclui assets de logo.                                                                                    |
+| **Proto — Ecclesia Site**     | Protótipo de site da Ecclesia Popularis (HTML/CSS/JS) com lore em markdown embutido.                                                                                         |
+| **Proto — Fit Calculator**    | Calculadora fitness com 8 ferramentas independentes: IMC, idade biológica, gravidez, gasto calórico, consumo calórico, conversor de unidades, velocidade e avaliação física. |
 
 ## Tecnologias & Ferramentas
 
@@ -156,3 +156,5 @@ guides/
 ## Licença
 
 Uso pessoal, educacional e profissional. Sinta-se à vontade para adaptar para seu fluxo de trabalho.
+
+<!-- docker run -it -p 9443:9443 -p 8243:8243 --name wso2am wso2/wso2am -->
