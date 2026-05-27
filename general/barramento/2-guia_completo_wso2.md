@@ -16,8 +16,7 @@
 7. [Conceitos essenciais](#7-conceitos-essenciais)
 8. [Instalação local do WSO2 API Manager](#8-instalação-local-do-wso2-api-manager)
 9. [Instalação com Docker](#9-instalação-com-docker)
-10. [Instalação em Kubernetes](#10-instalação-em-kubernetes)
-11. [Como implementar uma API no WSO2 API Manager](#11-como-implementar-uma-api-no-wso2-api-manager)
+10. [Como implementar uma API no WSO2 API Manager](#10-como-implementar-uma-api-no-wso2-api-manager)
 12. [Configuração do WSO2](#12-configuração-do-wso2)
 13. [Configurando segurança de APIs](#13-configurando-segurança-de-apis)
 14. [Padrões de implantação](#14-padrões-de-implantação)
@@ -715,61 +714,7 @@ Você deve configurar:
 
 ---
 
-# 10. Instalação em Kubernetes
-
-Para Kubernetes, a abordagem recomendada é via **Helm charts**.
-
-Fluxo típico:
-
-```bash
-helm repo add wso2 https://helm.wso2.com
-helm repo update
-```
-
-Depois você escolhe o chart conforme o padrão desejado:
-
-- All-in-One.
-- All-in-One HA.
-- Simple scalable.
-- Distributed.
-- Fully distributed.
-- Com Identity Server como Key Manager.
-
-## 9.1 Componentes comuns em Kubernetes
-
-Uma implantação em Kubernetes pode envolver:
-
-- Deployments.
-- StatefulSets, quando aplicável.
-- Services.
-- Ingress.
-- Gateway API.
-- ConfigMaps.
-- Secrets.
-- Persistent Volumes.
-- Horizontal Pod Autoscaler.
-- Jobs de inicialização.
-- Cert-manager.
-- Observabilidade.
-- Service mesh, se adotado pela empresa.
-
-## 9.2 Quando usar Kubernetes
-
-Use Kubernetes quando a empresa precisa de:
-
-- Alta disponibilidade.
-- Escalabilidade horizontal.
-- Separação de componentes.
-- Padronização de deploy.
-- Automação.
-- Observabilidade.
-- Gestão de configuração por ambiente.
-- Integração com GitOps.
-- Resiliência operacional.
-
----
-
-# 11. Como implementar uma API no WSO2 API Manager
+# 10. Como implementar uma API no WSO2 API Manager
 
 O ciclo básico é:
 

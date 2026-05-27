@@ -1810,103 +1810,6 @@ username = "$env{APIM_USERNAME}"
 password = "$env{APIM_PASSWORD}"
 ```
 
-## 16.3 Kubernetes — deploy do MI
-
-`mi-deployment.yaml`:
-
-```yaml
-apiVersion: apps/v1
-kind: Deployment
-metadata:
-  name: wso2-mi
-  namespace: integrations
-spec:
-  replicas: 3
-  selector:
-    matchLabels:
-      app: wso2-mi
-  template:
-    metadata:
-      labels:
-        app: wso2-mi
-    spec:
-      containers:
-        - name: wso2-mi
-          image: wso2/wso2mi:4.3.0
-          ports:
-            - containerPort: 8290
-            - containerPort: 8253
-          env:
-            - name: JAVA_OPTS
-              value: "-Xms512m -Xmx1024m"
-          envFrom:
-            - secretRef:
-                name: mi-secrets
-          volumeMounts:
-            - name: mi-config
-              mountPath: /home/wso2carbon/wso2mi-4.3.0/conf/deployment.toml
-              subPath: deployment.toml
-            - name: mi-artifacts
-              mountPath: /home/wso2carbon/wso2mi-4.3.0/repository/deployment/server/carbonapps
-          readinessProbe:
-            httpGet:
-              path: /healthz
-              port: 9154
-              scheme: HTTPS
-            initialDelaySeconds: 30
-            periodSeconds: 10
-          livenessProbe:
-            httpGet:
-              path: /healthz
-              port: 9154
-              scheme: HTTPS
-            initialDelaySeconds: 60
-            periodSeconds: 30
-      volumes:
-        - name: mi-config
-          configMap:
-            name: mi-deployment-toml
-        - name: mi-artifacts
-          persistentVolumeClaim:
-            claimName: mi-artifacts-pvc
----
-apiVersion: v1
-kind: Service
-metadata:
-  name: wso2-mi-service
-  namespace: integrations
-spec:
-  selector:
-    app: wso2-mi
-  ports:
-    - name: http
-      port: 8290
-      targetPort: 8290
-    - name: https
-      port: 8253
-      targetPort: 8253
----
-apiVersion: autoscaling/v2
-kind: HorizontalPodAutoscaler
-metadata:
-  name: wso2-mi-hpa
-  namespace: integrations
-spec:
-  scaleTargetRef:
-    apiVersion: apps/v1
-    kind: Deployment
-    name: wso2-mi
-  minReplicas: 2
-  maxReplicas: 8
-  metrics:
-    - type: Resource
-      resource:
-        name: cpu
-        target:
-          type: Utilization
-          averageUtilization: 70
-```
-
 ---
 
 # 17. CI/CD para integrações WSO2
@@ -2127,7 +2030,6 @@ Equipe de operações notificada via Alertmanager
 [ ] Hostname corporativo configurado (não localhost)
 [ ] Separação de ambientes: DEV / HML / PRD
 [ ] Health checks configurados
-[ ] Autoscaling configurado (se Kubernetes)
 ```
 
 ### Segurança
