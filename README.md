@@ -7,7 +7,7 @@ Repositório pessoal de guias, documentações e materiais de estudo para desenv
 ```text
 guides/
 ├── backend/
-│   ├── security-php.md                               # Segurança exaustiva para PHP backend
+│   ├── Security.md                                   # Segurança exaustiva para PHP backend
 │   ├── golang/
 │   │   ├── go.md                                     # Guia de Go para backend
 │   │   └── security-golang.md                        # Segurança em Golang: OWASP Top 10, boas práticas
@@ -51,23 +51,21 @@ guides/
     ├── erp-crm-nodejs.md                             # Diretrizes de desenvolvimento para sistema ERP/CRM em Node.js
     ├── ideias-saas.md                                # 10 ideias de Micro-SaaS com análise completa e roadmap
     ├── mensageria_assincrona_kafka.md                # Arquitetura de mensageria assíncrona: Kafka, eventos, DLQ
-    ├── barramento/                                   # ESB — Barramento de Serviço Corporativo
-    │   ├── 1-guia_barramento_servico_corporativo_esb.md  # Guia estruturado de ESB
-    │   ├── 2-guia_completo_wso2.md                       # Guia completo do WSO2
-    │   ├── 3-esb_com_wso2_implementacao.md               # Implementação de ESB com WSO2
-    │   └── 4-relatorio_arquitetura_previdencia_brb.md    # Relatório de arquitetura: Previdência BRB
+    ├── barramento/                                   # API Gateway e integração corporativa com WSO2
+    │   ├── 1-guia_completo_wso2.md                   # Guia completo do WSO2: APIM, Identity Server e MI
+    │   └── 2-relatorio_arquitetura_previdencia_brb.md# Relatório de arquitetura: Barramento da Previdência BRB
     ├── character_prompt/                             # Prompts fotorrealistas para geração de personagens com IA
-    │   ├── template.md          # Template base para criação de novos personagens
-    │   ├── aiko.md              # Aiko Himemiya von Eisenberg — nobre de herança japonesa e alemã
-    │   ├── ashly_winters.md     # Ashley Valentina Winters — jovem gótica latina e nadadora competitiva
-    │   ├── catalina.md          # Catalina Aurora De Lucca Finnegan — herança sul-americana e europeia
-    │   ├── devon_heru_ostonda.md# Devon Heru Ostonda — personagem masculino
-    │   ├── irrsa.md             # Irrsa Nael Ashvael — mulher de beleza perturbadora e presença marcante
-    │   ├── maris_velaris.md     # Maris Adriana Velaris — beleza luminosa e graça mediterrânea
-    │   ├── mary_morstan.md      # Mary Morstan — personagem feminina
-    │   ├── rena.md              # Rena — personagem feminina
-    │   ├── theodora_helen.md    # Theodora Helena Kraus-Papadakis — presença de gravidade e autoridade silenciosa
-    │   └── tiffany.md           # Tiffany Moira Callaghan di Belladonna — etérea, herança irlandesa e italiana
+    │   ├── template.md              # Template base para criação de novos personagens
+    │   ├── aiko.md                  # Aiko Himemiya von Eisenberg — nobre de herança japonesa e alemã
+    │   ├── ashly_winters.md         # Ashley Valentina Winters — jovem gótica latina e nadadora competitiva
+    │   ├── catalina.md              # Catalina Aurora De Lucca Finnegan — herança sul-americana e europeia
+    │   ├── devon_heru_ostonda.md    # Devon Heru Ostonda — personagem masculino
+    │   ├── irrsa.md                 # Irrsa Nael Ashvael — mulher de beleza perturbadora e presença marcante
+    │   ├── maris_velaris.md         # Maris Adriana Velaris — beleza luminosa e graça mediterrânea
+    │   ├── mary_morstan.md          # Mary Morstan — personagem feminina
+    │   ├── rena.md                  # Rena — personagem feminina
+    │   ├── theodora_helen.md        # Theodora Helena Kraus-Papadakis — presença de gravidade e autoridade silenciosa
+    │   └── tiffany.md               # Tiffany Moira Callaghan di Belladonna — etérea, herança irlandesa e italiana
     ├── Ideias/
     │   ├── Ideias apps.md                            # Trilha de apps Flutter para portfólio sênior
     │   ├── ideias app first offline.md               # Arquitetura SaaS offline-first: sync, conflitos e UX
@@ -92,7 +90,7 @@ guides/
         ├── flutter_ble_nfc_roadmap.md                # Flutter + BLE/NFC: engenheiro de sistemas móveis/IoT
         ├── golang.md                                 # Roadmap de Golang
         ├── nodejs.md                                 # Roadmap de Node.js
-        └── reactjs.md                               # Roadmap de React.js
+        └── reactjs.md                                # Roadmap de React.js
 ```
 
 ## Conteúdo Detalhado
@@ -154,14 +152,12 @@ guides/
 | **Mensageria / Kafka**       | Arquitetura assíncrona com Kafka: eventos, pub/sub, idempotência, retry, DLQ e observabilidade.      |
 | **Character Prompts**        | Prompts fotorrealistas para geração de personagens com IA (template + 10 personagens).               |
 
-### ESB / Barramento
+### Barramento / API Gateway
 
 | Guia                            | Descrição                                                                                    |
 | ------------------------------- | -------------------------------------------------------------------------------------------- |
-| **ESB — Conceitos**             | Guia estruturado de Barramento de Serviço Corporativo.                                       |
-| **WSO2 — Guia Completo**        | Instalação, configuração e uso do WSO2 API Manager.                                          |
-| **WSO2 — Implementação ESB**    | Implementação prática de ESB com WSO2.                                                       |
-| **Arquitetura Previdência BRB** | Relatório de arquitetura de integração para o sistema de Previdência do BRB.                 |
+| **WSO2 — Guia Completo**        | Instalação, configuração, conceitos e uso do WSO2 API Manager, Identity Server e MI.         |
+| **Arquitetura Previdência BRB** | Relatório de arquitetura de barramento de APIs para o sistema de Previdência do BRB (Kong + Keycloak + Node.js). |
 
 ### Roadmaps
 
@@ -189,14 +185,14 @@ guides/
 ## Tecnologias & Ferramentas
 
 - **Linguagens**: Dart, Go, JavaScript, TypeScript, PHP, SQL
-- **Frameworks**: Flutter, React, Node.js/Express
+- **Frameworks**: Flutter, React, Node.js/Express/Fastify
 - **Gerência de Estado**: Provider, Riverpod, Bloc, ChangeNotifier
-- **Banco de Dados**: PostgreSQL, SQLite, Hive, Drift, Supabase
+- **Banco de Dados**: PostgreSQL, SQLite, Hive, Drift, Supabase, SQL Server
 - **DevOps**: Docker, GitHub Actions, GitLab CI, Fastlane, Melos, Ansible
 - **Mensageria**: Kafka, RabbitMQ, ActiveMQ
 - **Cloud**: Firebase, AWS, Azure
 - **IoT/Hardware**: ESP32, NFC, BLE
-- **ESB/Integração**: WSO2 API Manager
+- **API Gateway / Integração**: WSO2 API Manager, Kong OSS, Keycloak
 - **Code Gen**: Mason, Bricks
 - **Paradigmas**: Clean Architecture, SOLID, DDD, Offline-first, 12-Factor App
 
