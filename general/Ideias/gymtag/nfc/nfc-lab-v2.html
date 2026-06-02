@@ -711,6 +711,166 @@ body{
   color:var(--gr);
 }
 .sim-btn.sim-ok:hover{background:rgba(16,185,129,.15);border-color:rgba(16,185,129,.4);}
+
+/* ══ ERASE TAG ══ */
+.erase-divider{
+  margin:20px 24px 16px;
+  display:flex;align-items:center;gap:12px;
+}
+.erase-divider-line{flex:1;height:1px;background:rgba(239,68,68,.2);}
+.erase-divider-label{
+  font-family:var(--sans);font-size:10px;font-weight:600;color:var(--re);
+  letter-spacing:.1em;text-transform:uppercase;opacity:.8;
+}
+
+.erase-card{
+  margin:0 24px 16px;
+  background:rgba(239,68,68,.04);
+  border:1px solid rgba(239,68,68,.2);
+  border-radius:20px;padding:16px;
+  transition:border-color .2s;
+}
+.erase-card-top{display:flex;align-items:center;gap:12px;margin-bottom:12px;}
+.erase-card-ico{
+  width:40px;height:40px;border-radius:12px;flex-shrink:0;
+  background:rgba(239,68,68,.12);border:1px solid rgba(239,68,68,.3);
+  display:flex;align-items:center;justify-content:center;color:var(--re);
+}
+.erase-card-title{font-family:var(--disp);font-size:15px;font-weight:700;color:var(--re);}
+.erase-card-desc{font-family:var(--sans);font-size:12px;color:var(--mu);margin-top:2px;line-height:1.4;}
+.erase-card-action{margin-left:auto;flex-shrink:0;}
+
+.erase-warn{
+  display:flex;align-items:flex-start;gap:10px;
+  background:rgba(245,158,11,.05);border:1px solid rgba(245,158,11,.2);
+  border-radius:12px;padding:12px;
+  font-family:var(--sans);font-size:12px;color:var(--mu);line-height:1.5;
+}
+.erase-warn-ico{color:var(--am);font-size:14px;flex-shrink:0;margin-top:1px;}
+
+/* Modal confirmação */
+.erase-modal-overlay{
+  position:absolute;inset:0;
+  background:rgba(0,0,0,.5);
+  backdrop-filter:blur(8px);
+  z-index:200;
+  display:none;align-items:flex-end;justify-content:center;
+  padding-bottom:88px;
+}
+.erase-modal-overlay.visible{display:flex;}
+.erase-modal{
+  width:calc(100% - 32px);
+  background:var(--s1);
+  border:1px solid rgba(239,68,68,.4);
+  border-radius:24px;
+  padding:24px 20px 20px;
+  animation:modalUp .25s cubic-bezier(.2,.8,.4,1);
+}
+@keyframes modalUp{
+  from{opacity:0;transform:translateY(24px);}
+  to{opacity:1;transform:translateY(0);}
+}
+.erase-modal-ico{
+  width:48px;height:48px;border-radius:14px;
+  background:rgba(239,68,68,.12);border:1px solid rgba(239,68,68,.3);
+  display:flex;align-items:center;justify-content:center;
+  color:var(--re);margin-bottom:16px;
+}
+.erase-modal-title{
+  font-family:var(--disp);font-size:20px;font-weight:700;
+  color:var(--re);margin-bottom:8px;
+}
+.erase-modal-desc{
+  font-family:var(--sans);font-size:13px;color:var(--mu);
+  line-height:1.7;margin-bottom:16px;
+}
+.erase-modal-desc strong{color:var(--tx);}
+.erase-modal-row{display:flex;gap:10px;}
+.erase-modal-row .btn{font-size:13px;padding:14px 20px;}
+.erase-modal-warn{
+  display:flex;align-items:flex-start;gap:10px;
+  background:rgba(245,158,11,.06);border:1px solid rgba(245,158,11,.2);
+  border-radius:12px;padding:12px;margin-bottom:16px;
+  font-family:var(--sans);font-size:12px;color:var(--mu);line-height:1.5;
+}
+.erase-modal-warn-ico{color:var(--am);flex-shrink:0;margin-top:1px;}
+
+/* Scanning state — erase */
+.erase-scanning{
+  margin:0 24px 16px;
+  background:rgba(239,68,68,.04);
+  border:1px solid rgba(239,68,68,.2);
+  border-radius:24px;padding:32px 24px 24px;
+  display:none;flex-direction:column;align-items:center;gap:20px;text-align:center;
+  animation:eraseGlow 2s ease-in-out infinite alternate;
+}
+.erase-scanning.visible{display:flex;}
+@keyframes eraseGlow{
+  from{border-color:rgba(239,68,68,.15);box-shadow:none;}
+  to{border-color:rgba(239,68,68,.5);box-shadow:0 0 24px rgba(239,68,68,.1);}
+}
+.erase-scan-ring-wrap{
+  width:100px;height:100px;position:relative;
+  display:flex;align-items:center;justify-content:center;
+}
+.erase-scan-ring{
+  position:absolute;border-radius:50%;
+  border:2px solid rgba(239,68,68,.5);
+  animation:eraseScanRip 2s ease-out infinite;
+}
+.erase-scan-ring.r1{width:100%;height:100%;animation-delay:0s;}
+.erase-scan-ring.r2{width:145%;height:145%;animation-delay:.6s;border-color:rgba(239,68,68,.3);}
+.erase-scan-ring.r3{width:190%;height:190%;animation-delay:1.2s;border-color:rgba(239,68,68,.15);}
+@keyframes eraseScanRip{
+  0%{opacity:.8;transform:scale(.7);}
+  100%{opacity:0;transform:scale(1);}
+}
+.erase-scan-core{
+  width:56px;height:56px;border-radius:50%;
+  background:rgba(239,68,68,.15);border:2px solid rgba(239,68,68,.5);
+  display:flex;align-items:center;justify-content:center;
+  color:var(--re);z-index:2;position:relative;
+  box-shadow:0 0 20px rgba(239,68,68,.3);
+}
+.erase-scan-label{
+  font-family:var(--sans);font-size:13px;color:var(--re);
+  letter-spacing:.15em;text-transform:uppercase;font-weight:700;
+}
+.erase-scan-hint{font-family:var(--sans);font-size:12px;color:var(--mu);}
+.erase-scan-dots{display:flex;gap:6px;align-items:center;}
+.erase-scan-dots span{
+  width:6px;height:6px;border-radius:50%;background:var(--re);opacity:.3;
+  animation:dot 1.2s ease-in-out infinite;
+}
+.erase-scan-dots span:nth-child(2){animation-delay:.2s;}
+.erase-scan-dots span:nth-child(3){animation-delay:.4s;}
+.erase-cancel-btn{
+  background:none;border:1px solid rgba(239,68,68,.3);border-radius:100px;
+  padding:8px 20px;font-family:var(--sans);font-size:12px;font-weight:600;
+  color:var(--re);cursor:pointer;transition:all .2s;
+}
+.erase-cancel-btn:hover{background:rgba(239,68,68,.08);}
+.erase-cancel-btn:active{transform:scale(0.95);}
+
+/* Resultado da limpeza */
+.erase-result{
+  margin:0 24px 16px;
+  border-radius:20px;padding:20px 24px;
+  display:none;align-items:center;gap:16px;backdrop-filter:blur(10px);
+}
+.erase-result.visible{display:flex;}
+.erase-result.ok{background:rgba(16,185,129,.05);border:1px solid rgba(16,185,129,.4);}
+.erase-result.err{background:rgba(239,68,68,.05);border:1px solid rgba(239,68,68,.4);}
+.erase-result-ring{
+  width:44px;height:44px;border-radius:50%;flex-shrink:0;
+  display:flex;align-items:center;justify-content:center;
+}
+.erase-result.ok .erase-result-ring{background:rgba(16,185,129,.15);border:2px solid rgba(16,185,129,.4);color:var(--gr);}
+.erase-result.err .erase-result-ring{background:rgba(239,68,68,.15);border:2px solid rgba(239,68,68,.4);color:var(--re);}
+.erase-result-label{font-family:var(--disp);font-size:15px;font-weight:700;flex:1;}
+.erase-result.ok .erase-result-label{color:var(--gr);}
+.erase-result.err .erase-result-label{color:var(--re);}
+.erase-result-hint{font-family:var(--sans);font-size:11px;color:var(--mu);margin-top:4px;}
 </style>
 </head>
 <body>
@@ -1023,12 +1183,84 @@ body{
           <textarea class="ftarea" id="wcont">{\n  "version": 1,\n  "type": "action",\n  "action": "open_screen",\n  "screen": "history"\n}</textarea>
         </div>
         <div class="br" style="margin-bottom:16px">
-          <button class="btn bp" onclick="toast('✅ Tag gravada com sucesso')">Gravar Tag</button>
+          <button class="btn bp" onclick="simWrite()">Gravar Tag</button>
           <button class="btn bo" onclick="document.getElementById('wcont').value=''">Limpar</button>
         </div>
+
+        <!-- ─── DIVISOR ZONA DE PERIGO ─── -->
+        <div class="erase-divider">
+          <div class="erase-divider-line"></div>
+          <div class="erase-divider-label">zona de perigo</div>
+          <div class="erase-divider-line"></div>
+        </div>
+
+        <!-- Card de ação — Limpar Tag -->
+        <div class="erase-card" id="erase-card">
+          <div class="erase-card-top">
+            <div class="erase-card-ico">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <polyline points="3 6 5 6 21 6"/>
+                <path d="M19 6l-1 14a2 2 0 01-2 2H8a2 2 0 01-2-2L5 6"/>
+                <path d="M10 11v6M14 11v6"/>
+                <path d="M9 6V4h6v2"/>
+              </svg>
+            </div>
+            <div>
+              <div class="erase-card-title">Limpar Tag</div>
+              <div class="erase-card-desc">Apaga todo o conteúdo NDEF da tag</div>
+            </div>
+            <div class="erase-card-action">
+              <button class="btn bo" style="border-color:rgba(239,68,68,.3);color:var(--re);padding:10px 16px;font-size:13px;border-radius:100px;" onclick="showEraseConfirm()">Limpar</button>
+            </div>
+          </div>
+          <div class="erase-warn">
+            <span class="erase-warn-ico">⚠️</span>
+            <span>Esta ação apaga permanentemente todo o conteúdo NDEF. A tag voltará ao estado de fábrica.</span>
+          </div>
+        </div>
+
+        <!-- Scanning state — erase -->
+        <div class="erase-scanning" id="erase-scanning">
+          <div class="erase-scan-ring-wrap">
+            <div class="erase-scan-ring r1"></div>
+            <div class="erase-scan-ring r2"></div>
+            <div class="erase-scan-ring r3"></div>
+            <div class="erase-scan-core">
+              <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <polyline points="3 6 5 6 21 6"/>
+                <path d="M19 6l-1 14a2 2 0 01-2 2H8a2 2 0 01-2-2L5 6"/>
+                <path d="M10 11v6M14 11v6"/>
+              </svg>
+            </div>
+          </div>
+          <div class="erase-scan-label" id="erase-scan-label">AGUARDANDO TAG</div>
+          <div class="erase-scan-dots"><span></span><span></span><span></span></div>
+          <div class="erase-scan-hint" id="erase-scan-hint">Aproxime a tag NFC para apagar</div>
+          <button class="erase-cancel-btn" onclick="cancelErase()">Cancelar</button>
+        </div>
+
+        <!-- Resultado da limpeza -->
+        <div class="erase-result" id="erase-result">
+          <div class="erase-result-ring" id="erase-result-ring">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="20 6 9 17 4 12"/></svg>
+          </div>
+          <div>
+            <div class="erase-result-label" id="erase-result-label">Tag limpa</div>
+            <div class="erase-result-hint" id="erase-result-hint">NDEF apagado · tag pronta para gravação</div>
+          </div>
+        </div>
+
+        <!-- Sim buttons de escrita -->
+        <div style="padding:12px 24px 20px;display:flex;gap:8px;flex-wrap:wrap;align-items:center">
+          <span style="font-family:var(--sans);font-size:11px;font-weight:600;color:var(--mu);letter-spacing:.05em;text-transform:uppercase;width:100%">// simular gravação</span>
+          <button class="sim-btn sim-ok" onclick="simWriteOk()">✅ Gravação OK</button>
+          <button class="sim-btn sim-err" onclick="simWriteErr()">⚠️ Erro de gravação</button>
+          <button class="sim-btn sim-ok" onclick="simEraseOk()">🗑️ Limpeza OK</button>
+          <button class="sim-btn sim-err" onclick="simEraseErr()">⚠️ Erro de limpeza</button>
+        </div>
+
       </div>
     </div>
-
 
     <!-- ACTIONS (N3) -->
     <div class="scr" id="s-actions">
@@ -1112,7 +1344,11 @@ body{
       </div>
 
       <div class="br" style="margin-bottom:16px">
-        <button class="btn bp" onclick="simNextAction()">Simular próxima tag</button>
+        <button class="btn bp" style="flex:2" onclick="nav('nfc',1);setTimeout(function(){ntab('read');startScanState();},120)">
+          <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" style="display:inline;vertical-align:middle;margin-right:5px"><circle cx="12" cy="12" r="3"/><path d="M6.34 6.34A8 8 0 1017.66 17.66M9.17 9.17A4 4 0 1014.83 14.83"/></svg>
+          Escanear tag
+        </button>
+        <button class="btn bo" onclick="simNextAction()">Próxima</button>
         <button class="btn bo" onclick="resetActions()">Reset</button>
       </div>
     </div>
@@ -1310,6 +1546,35 @@ body{
   </nav>
 
   <div class="toast" id="tst"></div>
+
+  <!-- Modal — confirmação de limpeza de tag -->
+  <div class="erase-modal-overlay" id="erase-modal-overlay" onclick="handleOverlayClick(event)">
+    <div class="erase-modal">
+      <div class="erase-modal-ico">
+        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <polyline points="3 6 5 6 21 6"/>
+          <path d="M19 6l-1 14a2 2 0 01-2 2H8a2 2 0 01-2-2L5 6"/>
+          <path d="M10 11v6M14 11v6"/>
+          <path d="M9 6V4h6v2"/>
+        </svg>
+      </div>
+      <div class="erase-modal-title">Limpar tag?</div>
+      <div class="erase-modal-desc">
+        Todo o conteúdo NDEF será <strong>apagado permanentemente.</strong><br>
+        A tag voltará ao estado de fábrica — vazia e regravável.<br>
+        Esta ação não pode ser desfeita.
+      </div>
+      <div class="erase-modal-warn">
+        <span class="erase-modal-warn-ico">⚠️</span>
+        <span>Certifique-se de que a tag não está bloqueada. Tags com proteção de escrita não podem ser apagadas.</span>
+      </div>
+      <div class="erase-modal-row">
+        <button class="btn bo" style="flex:1" onclick="cancelEraseConfirm()">Cancelar</button>
+        <button class="btn" style="flex:2;background:var(--re);color:#fff;border-radius:100px;" onclick="startErase()">Limpar tag</button>
+      </div>
+    </div>
+  </div>
+
 </div>
 </div><!-- /phone-wrap -->
 
@@ -1672,7 +1937,125 @@ function ntab(t) {
   });
   document.getElementById('tab-r').style.display = t==='read'  ? 'block' : 'none';
   document.getElementById('tab-w').style.display = t==='write' ? 'block' : 'none';
+  if (t === 'write') resetEraseUI();
 }
+
+// ── Write sim ────────────────────────────────────────────
+var writeTmr = null;
+function simWrite() {
+  if (nfcCurrentState === 'off' || nfcCurrentState === 'unavailable') {
+    toast('⚠️ NFC indisponível — ative primeiro'); return;
+  }
+  toast('📡 Aguardando tag para gravação...');
+  clearTimeout(writeTmr);
+  writeTmr = setTimeout(function() {
+    toast('✅ Tag gravada com sucesso');
+    pushHist({icon:'📡', cat:'nfc', title:'NFC WRITE', meta:'payload gravado · NDEF OK', ok:true});
+  }, 1400);
+}
+function simWriteOk() {
+  toast('✅ Tag gravada com sucesso');
+  pushHist({icon:'📡', cat:'nfc', title:'NFC WRITE', meta:'payload gravado · NDEF OK', ok:true});
+}
+function simWriteErr() {
+  toast('❌ Erro de gravação — TAG_NOT_WRITABLE');
+  pushHist({icon:'📡', cat:'nfc', title:'NFC WRITE', meta:'TAG_NOT_WRITABLE', ok:false});
+}
+
+// ── Erase flow ───────────────────────────────────────────
+var eraseTmr = null;
+var erasePhase = 'idle';
+
+function resetEraseUI() {
+  erasePhase = 'idle';
+  clearTimeout(eraseTmr);
+  document.getElementById('erase-modal-overlay').classList.remove('visible');
+  setVisible('erase-scanning', false);
+  var r = document.getElementById('erase-result');
+  r.classList.remove('visible','ok','err');
+}
+
+function setVisible(id, show) {
+  var el = document.getElementById(id);
+  if (!el) return;
+  if (show) el.classList.add('visible');
+  else       el.classList.remove('visible');
+}
+
+function showEraseConfirm() {
+  if (nfcCurrentState === 'off' || nfcCurrentState === 'unavailable') {
+    toast('⚠️ NFC indisponível — ative primeiro'); return;
+  }
+  erasePhase = 'confirm';
+  document.getElementById('erase-modal-overlay').classList.add('visible');
+}
+
+function cancelEraseConfirm() {
+  document.getElementById('erase-modal-overlay').classList.remove('visible');
+  erasePhase = 'idle';
+}
+
+function handleOverlayClick(e) {
+  if (e.target === document.getElementById('erase-modal-overlay')) {
+    cancelEraseConfirm();
+  }
+}
+
+function startErase() {
+  document.getElementById('erase-modal-overlay').classList.remove('visible');
+  erasePhase = 'scanning';
+  var sc = document.getElementById('erase-scanning');
+  sc.classList.add('visible');
+  document.getElementById('erase-scan-label').textContent = 'AGUARDANDO TAG';
+  document.getElementById('erase-scan-hint').textContent  = 'Aproxime a tag NFC para apagar';
+
+  eraseTmr = setTimeout(function() {
+    document.getElementById('erase-scan-label').textContent = 'APAGANDO...';
+    document.getElementById('erase-scan-hint').textContent  = 'Não remova a tag';
+    eraseTmr = setTimeout(function() {
+      finishErase(true);
+    }, 900);
+  }, 1400);
+}
+
+function cancelErase() {
+  clearTimeout(eraseTmr);
+  resetEraseUI();
+  toast('⏹ Limpeza cancelada');
+}
+
+function finishErase(ok) {
+  erasePhase = ok ? 'done' : 'error';
+  clearTimeout(eraseTmr);
+  setVisible('erase-scanning', false);
+
+  var r = document.getElementById('erase-result');
+  r.classList.add('visible');
+  r.classList.add(ok ? 'ok' : 'err');
+
+  var ring = document.getElementById('erase-result-ring');
+  ring.innerHTML = ok
+    ? '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="20 6 9 17 4 12"/></svg>'
+    : '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>';
+
+  document.getElementById('erase-result-label').textContent = ok ? 'Tag limpa com sucesso' : 'Falha na limpeza';
+  document.getElementById('erase-result-hint').textContent  = ok
+    ? 'NDEF apagado · tag pronta para gravação'
+    : 'TAG_LOCKED ou fora de alcance · tente novamente';
+
+  if (ok) {
+    toast('🗑️ Tag limpa com sucesso');
+    pushHist({icon:'📡', cat:'nfc', title:'NFC ERASE', meta:'NDEF apagado · tag vazia', ok:true});
+  } else {
+    toast('❌ Falha na limpeza — TAG_LOCKED');
+    pushHist({icon:'📡', cat:'nfc', title:'NFC ERASE', meta:'TAG_LOCKED · operação cancelada', ok:false});
+  }
+
+  eraseTmr = setTimeout(function() { resetEraseUI(); }, 4000);
+}
+
+function simEraseOk()  { resetEraseUI(); setTimeout(function(){ finishErase(true);  }, 100); }
+function simEraseErr() { resetEraseUI(); setTimeout(function(){ finishErase(false); }, 100); }
 
 var wtypeMeta = {
   text: {
