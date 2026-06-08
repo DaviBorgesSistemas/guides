@@ -63,20 +63,47 @@ Icon(Icons.check_circle)
 
 ---
 
-## 2. Dependência recomendada
+## 2. Fontes locais via pubspec.yaml
 
-Para usar as fontes do Google Fonts no Flutter:
+As fontes são embutidas como assets locais (sem dependência de `google_fonts` e sem requisição de rede em runtime). Os arquivos `.ttf` ficam em `assets/fonts/` e são declarados em `pubspec.yaml`:
 
-```bash
-flutter pub add google_fonts
+```yaml
+flutter:
+  fonts:
+    - family: DM Sans
+      fonts:
+        - asset: assets/fonts/DM_Sans/DMSans-Regular.ttf
+        - asset: assets/fonts/DM_Sans/DMSans-Medium.ttf
+          weight: 500
+        - asset: assets/fonts/DM_Sans/DMSans-SemiBold.ttf
+          weight: 600
+        - asset: assets/fonts/DM_Sans/DMSans-Bold.ttf
+          weight: 700
+        - asset: assets/fonts/DM_Sans/DMSans-ExtraBold.ttf
+          weight: 800
+        - asset: assets/fonts/DM_Sans/DMSans-Italic.ttf
+          style: italic
+    - family: JetBrains Mono
+      fonts:
+        - asset: assets/fonts/JetBrains_Mono/JetBrainsMono-Regular.ttf
+        - asset: assets/fonts/JetBrains_Mono/JetBrainsMono-Medium.ttf
+          weight: 500
+        - asset: assets/fonts/JetBrains_Mono/JetBrainsMono-SemiBold.ttf
+          weight: 600
+        - asset: assets/fonts/JetBrains_Mono/JetBrainsMono-Bold.ttf
+          weight: 700
+        - asset: assets/fonts/JetBrains_Mono/JetBrainsMono-Italic.ttf
+          style: italic
 ```
 
-Depois, use:
+Depois, use diretamente pelo nome da família:
 
 ```dart
-GoogleFonts.dmSans()
-GoogleFonts.jetBrainsMono()
+TextStyle(fontFamily: 'DM Sans')
+TextStyle(fontFamily: 'JetBrains Mono')
 ```
+
+> Mantenha em `assets/fonts/` apenas os pesos efetivamente usados pelo design system (Regular, Medium, SemiBold, Bold, ExtraBold/—, Italic) — variantes ópticas (`_18pt`/`_24pt`/`_36pt`) e pesos extras (Black, ExtraLight, Light, Thin) não são necessários e devem ser removidos para reduzir o tamanho do app.
 
 ---
 
@@ -550,72 +577,85 @@ abstract final class AppGradients {
 // lib/core/design_system/theme/app_text_styles.dart
 
 import 'package:flutter/material.dart';
-import 'package:google_fonts/google_fonts.dart';
 
 abstract final class AppTextStyles {
-  static TextStyle get display => GoogleFonts.dmSans(
+  static const String _uiFamily = 'DM Sans';
+  static const String _monoFamily = 'JetBrains Mono';
+
+  static TextStyle get display => const TextStyle(
+        fontFamily: _uiFamily,
         fontSize: 28,
         fontWeight: FontWeight.w700,
         letterSpacing: -0.28,
         height: 1.1,
       );
 
-  static TextStyle get header => GoogleFonts.dmSans(
+  static TextStyle get header => const TextStyle(
+        fontFamily: _uiFamily,
         fontSize: 26,
         fontWeight: FontWeight.w700,
         letterSpacing: -0.52,
         height: 1.1,
       );
 
-  static TextStyle get headerSub => GoogleFonts.dmSans(
+  static TextStyle get headerSub => const TextStyle(
+        fontFamily: _uiFamily,
         fontSize: 22,
         fontWeight: FontWeight.w700,
         letterSpacing: -0.22,
         height: 1.1,
       );
 
-  static TextStyle get title => GoogleFonts.dmSans(
+  static TextStyle get title => const TextStyle(
+        fontFamily: _uiFamily,
         fontSize: 20,
         fontWeight: FontWeight.w600,
         letterSpacing: -0.2,
       );
 
-  static TextStyle get cardTitle => GoogleFonts.dmSans(
+  static TextStyle get cardTitle => const TextStyle(
+        fontFamily: _uiFamily,
         fontSize: 14,
         fontWeight: FontWeight.w600,
         letterSpacing: 0.14,
       );
 
-  static TextStyle get body => GoogleFonts.dmSans(
+  static TextStyle get body => const TextStyle(
+        fontFamily: _uiFamily,
         fontSize: 13,
         fontWeight: FontWeight.w400,
         height: 1.5,
       );
 
-  static TextStyle get caption => GoogleFonts.dmSans(
+  static TextStyle get caption => const TextStyle(
+        fontFamily: _uiFamily,
         fontSize: 11,
         fontWeight: FontWeight.w400,
       );
 
-  static TextStyle get button => GoogleFonts.dmSans(
+  static TextStyle get button => const TextStyle(
+        fontFamily: _uiFamily,
         fontSize: 14,
         fontWeight: FontWeight.w600,
         letterSpacing: 0.14,
       );
 
-  static TextStyle get monoLabel => GoogleFonts.jetBrainsMono(
+  static TextStyle get monoLabel => const TextStyle(
+        fontFamily: _monoFamily,
         fontSize: 10,
         fontWeight: FontWeight.w500,
         letterSpacing: 1,
       );
 
-  static TextStyle get monoBadge => GoogleFonts.jetBrainsMono(
+  static TextStyle get monoBadge => const TextStyle(
+        fontFamily: _monoFamily,
         fontSize: 10,
         fontWeight: FontWeight.w500,
         letterSpacing: 0.6,
       );
 
-  static TextStyle get monoCode => GoogleFonts.jetBrainsMono(
+  static TextStyle get monoCode => const TextStyle(
+        fontFamily: _monoFamily,
         fontSize: 11,
         fontWeight: FontWeight.w400,
         height: 1.8,
@@ -631,7 +671,6 @@ abstract final class AppTextStyles {
 // lib/core/design_system/theme/app_theme.dart
 
 import 'package:flutter/material.dart';
-import 'package:google_fonts/google_fonts.dart';
 
 import 'app_colors.dart';
 import 'app_radius.dart';
@@ -645,7 +684,7 @@ abstract final class AppTheme {
       useMaterial3: true,
       brightness: Brightness.light,
       scaffoldBackgroundColor: colors.bg,
-      fontFamily: GoogleFonts.dmSans().fontFamily,
+      fontFamily: 'DM Sans',
       colorScheme: ColorScheme.light(
         primary: colors.primary,
         onPrimary: colors.primaryContent,
@@ -711,7 +750,7 @@ abstract final class AppTheme {
       useMaterial3: true,
       brightness: Brightness.dark,
       scaffoldBackgroundColor: colors.bg,
-      fontFamily: GoogleFonts.dmSans().fontFamily,
+      fontFamily: 'DM Sans',
       colorScheme: ColorScheme.dark(
         primary: colors.primary,
         onPrimary: colors.primaryContent,
@@ -1197,7 +1236,7 @@ class HomePage extends StatelessWidget {
 Para montar o projeto sem bagunçar, implemente nesta ordem:
 
 1. Criar a estrutura de pastas.
-2. Instalar `google_fonts`.
+2. Declarar as fontes locais (`DM Sans`, `JetBrains Mono`) em `pubspec.yaml`.
 3. Criar `AppColors`.
 4. Criar `AppSpacing`.
 5. Criar `AppRadius`.
