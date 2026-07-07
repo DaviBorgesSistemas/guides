@@ -454,12 +454,29 @@ body{
 @keyframes dot{0%,100%{opacity:.2;transform:scale(.8);}50%{opacity:1;transform:scale(1.2);}}
 
 /* NFC States */
+.nfc-off-box{background:var(--error-container);border-radius:var(--r-lg);padding:28px 24px;display:flex;flex-direction:column;align-items:center;gap:14px;text-align:center;}
+.nfc-off-box .nfc-state-title,.nfc-off-box .nfc-state-desc{color:var(--on-error-container);}
+.nfc-off-ico-wrap{width:64px;height:64px;border-radius:50%;background:rgba(255,255,255,.5);display:flex;align-items:center;justify-content:center;color:var(--error);}
+.nfc-off-action{background:var(--error);color:var(--error-c);box-shadow:var(--elev1);}
+
+.nfc-unavailable-box{background:var(--s2);border-radius:var(--r-lg);padding:24px 20px;border:1px solid var(--bd);display:flex;flex-direction:column;align-items:center;gap:12px;text-align:center;}
+.nfc-unavailable-ico-wrap{width:64px;height:64px;border-radius:50%;background:var(--s3);border:1px solid var(--bd);display:flex;align-items:center;justify-content:center;color:var(--on-surface-v);}
+.nfc-unavailable-title{font-size:16px;font-weight:600;color:var(--on-surface-v);}
+.nfc-unavailable-desc{font-size:13px;color:var(--on-surface-v);line-height:1.7;opacity:.8;}
+.nfc-unavailable-code{display:flex;align-items:center;gap:8px;background:var(--s1);border:1px solid var(--bd);border-radius:var(--r-xs);padding:8px 12px;}
+.nfc-unavailable-code-dot{width:6px;height:6px;border-radius:50%;background:var(--on-surface-v);opacity:.4;flex-shrink:0;}
+.nfc-unavailable-code-text{font-family:var(--mono);font-size:10px;color:var(--on-surface-v);letter-spacing:.04em;}
+.nfc-unavailable-code-text span{color:var(--error);}
+.nfc-unavailable-chips{display:flex;gap:6px;flex-wrap:wrap;justify-content:center;}
+.nfc-unavailable-chip{font-family:var(--mono);font-size:9px;font-weight:600;letter-spacing:.06em;padding:4px 10px;border-radius:var(--r-xl);background:var(--s3);color:var(--on-surface-v);border:1px solid var(--bd);}
+
 .nfc-empty-box{background:var(--primary-container);border-radius:var(--r-lg);padding:32px 28px;display:flex;flex-direction:column;align-items:center;gap:14px;text-align:center;}
 .nfc-empty-ico{width:64px;height:64px;border-radius:50%;background:rgba(255,255,255,.5);display:flex;align-items:center;justify-content:center;color:var(--primary);position:relative;}
 .nfc-empty-pulse{position:absolute;inset:-10px;border-radius:50%;border:1.5px dashed rgba(26,111,212,.35);animation:emptyPulse 3s ease-in-out infinite;}
 @keyframes emptyPulse{0%,100%{opacity:.3;transform:scale(1);}50%{opacity:.9;transform:scale(1.05);}}
 .nfc-state-title{font-size:16px;font-weight:600;color:var(--on-primary-container);}
 .nfc-state-desc{font-size:13px;color:var(--on-primary-container);opacity:.8;line-height:1.6;}
+.nfc-state-hint{font-size:11px;color:var(--on-surface-v);opacity:.7;}
 .nfc-state-action{display:flex;align-items:center;gap:8px;border:none;border-radius:var(--r-xl);cursor:pointer;font-family:var(--font);font-weight:500;font-size:14px;padding:12px 24px;background:var(--primary);color:var(--primary-c);box-shadow:var(--elev1);}
 
 .nfc-result-zone{background:var(--success-container);border-radius:var(--r-md);padding:16px 18px;display:flex;align-items:center;gap:12px;cursor:pointer;box-shadow:var(--elev1);}
@@ -472,6 +489,19 @@ body{
 .nfc-error-title{font-size:13px;font-weight:600;color:var(--on-error-container);}
 .nfc-error-code{font-family:var(--mono);font-size:10px;color:var(--on-error-container);opacity:.7;margin-top:2px;}
 .nfc-error-retry{background:var(--error);color:var(--error-c);border:none;border-radius:var(--r-xl);padding:8px 14px;font-family:var(--font);font-size:12px;font-weight:500;cursor:pointer;}
+
+/* Error Diagnostic */
+.err-row{display:flex;justify-content:space-between;align-items:center;padding:8px 0;border-bottom:1px solid var(--bd);}
+.err-row:last-child{border-bottom:none;}
+.err-row-key{font-family:var(--mono);font-size:10px;color:var(--on-surface-v);}
+.err-row-val{font-family:var(--mono);font-size:11px;font-weight:600;}
+.err-row-val.re{color:var(--error);}
+.err-row-val.am{color:var(--warning);}
+.err-row-val.mu{color:var(--on-surface-v);}
+.err-tip{display:flex;align-items:flex-start;gap:8px;padding:10px;background:var(--warning-container);border-radius:var(--r-sm);margin-bottom:6px;border:1px solid rgba(180,83,9,.1);}
+.err-tip:last-child{margin-bottom:0;}
+.err-tip-num{font-family:var(--mono);font-size:10px;font-weight:600;color:var(--on-warning-container);background:rgba(0,0,0,.1);border-radius:6px;padding:2px 6px;flex-shrink:0;margin-top:1px;}
+.err-tip-text{font-size:12px;color:var(--on-warning-container);line-height:1.6;}
 
 /* BLE Device */
 .di{background:var(--s1);border-radius:var(--r-lg);padding:14px;display:flex;align-items:center;gap:12px;cursor:pointer;box-shadow:var(--elev1);transition:box-shadow .2s,transform .15s;}
@@ -841,6 +871,36 @@ var STORIES = [
   },
 
   // ── NFC STATES ──────────────────────────────────────────────
+  { group:'NfcStates', id:'nfc-unavailable', name:'Unavailable', icon:'nfc',
+    controls:[],
+    render:function(c){
+      return '<div class="nfc-unavailable-box" style="width:300px">'
+        +'<div class="nfc-unavailable-ico-wrap">'+mi('nfc','28px')+'</div>'
+        +'<div class="nfc-unavailable-title">NFC não disponível</div>'
+        +'<div class="nfc-unavailable-desc">Este dispositivo não possui hardware NFC.<br>Leitura e gravação de tags não são suportadas.</div>'
+        +'<div class="nfc-unavailable-code">'
+        +'<div class="nfc-unavailable-code-dot"></div>'
+        +'<div class="nfc-unavailable-code-text">NfcManager.isAvailable() → <span>false</span></div>'
+        +'</div>'
+        +'<div class="nfc-unavailable-chips">'
+        +'<div class="nfc-unavailable-chip">SEM CHIP NFC</div>'
+        +'<div class="nfc-unavailable-chip">READ BLOQUEADO</div>'
+        +'<div class="nfc-unavailable-chip">WRITE BLOQUEADO</div>'
+        +'</div></div>';
+    }
+  },
+  { group:'NfcStates', id:'nfc-off', name:'Off', icon:'nfc',
+    controls:[],
+    render:function(c){
+      return '<div class="nfc-off-box" style="width:300px">'
+        +'<div class="nfc-off-ico-wrap">'+mi('nfc','28px')+'</div>'
+        +'<div class="nfc-state-title">NFC desativado</div>'
+        +'<div class="nfc-state-desc">Ative o NFC nas configurações do dispositivo para continuar.</div>'
+        +'<button class="nfc-state-action nfc-off-action" onclick="logAction(\'tap\',\'Abrir Configurações\')">'+mi('settings','16px')+'Abrir Configurações</button>'
+        +'<div class="nfc-state-hint">Configurações → Conexões → NFC</div>'
+        +'</div>';
+    }
+  },
   { group:'NfcStates', id:'nfc-scanning', name:'Scanning', icon:'nfc',
     controls:[
       {name:'label', type:'text', default:'Aguardando tag'},
@@ -901,6 +961,93 @@ var STORIES = [
         +'</div>'
         +'<button class="nfc-error-retry" onclick="logAction(\'retry\',\''+c.error+'\')">Tentar</button>'
         +'</div></div>';
+    }
+  },
+
+  // ── ERROR DIAGNOSTIC ─────────────────────────────────────────
+  { group:'ErrorDiagnostic', id:'errdiag-detail', name:'Detail', icon:'fact_check',
+    controls:[
+      {name:'type', type:'select', default:'timeout', options:['timeout','tag_lost','not_ndef','empty_tag','invalid_json']},
+    ],
+    render:function(c){
+      var data={
+        timeout:[
+          {k:'tipo',v:'Tempo esgotado',c:'re'},
+          {k:'limite',v:'10 segundos',c:'am'},
+          {k:'fase',v:'Aguardando tag',c:'mu'},
+          {k:'sessão',v:'NfcManager encerrada',c:'mu'},
+        ],
+        tag_lost:[
+          {k:'tipo',v:'Conexão interrompida',c:'re'},
+          {k:'fase',v:'Durante leitura NDEF',c:'am'},
+          {k:'duração',v:'< 200ms de contato',c:'mu'},
+          {k:'código OS',v:'android.nfc.TagLostException',c:'mu'},
+        ],
+        not_ndef:[
+          {k:'tipo',v:'Formato não suportado',c:'re'},
+          {k:'detectado',v:'ISO 15693 / FeliCa',c:'am'},
+          {k:'esperado',v:'NDEF (ISO 14443-A/B)',c:'mu'},
+          {k:'tech',v:'Ndef.from(tag) == null',c:'mu'},
+        ],
+        empty_tag:[
+          {k:'tipo',v:'Sem dados gravados',c:'re'},
+          {k:'records',v:'0 registros NDEF',c:'am'},
+          {k:'capacidade',v:'504 bytes disponíveis',c:'mu'},
+          {k:'ação',v:'Gravar payload via app',c:'mu'},
+        ],
+        invalid_json:[
+          {k:'tipo',v:'JSON malformado',c:'re'},
+          {k:'recebido',v:'"type":"eqp","id":',c:'am'},
+          {k:'esperado',v:'JSON completo e válido',c:'mu'},
+          {k:'campo',v:'NfcPayload.fromJson()',c:'mu'},
+        ],
+      };
+      var rows=data[c.type].map(function(r){
+        return '<div class="err-row"><span class="err-row-key">'+r.k+'</span><span class="err-row-val '+r.c+'">'+r.v+'</span></div>';
+      }).join('');
+      return '<div class="card" style="width:320px">'
+        +'<div class="crow"><span class="ctitle">Diagnóstico</span><span class="rchip err">FALHA</span></div>'
+        +'<div>'+rows+'</div></div>';
+    }
+  },
+  { group:'ErrorDiagnostic', id:'errdiag-tips', name:'Tips', icon:'lightbulb',
+    controls:[
+      {name:'type', type:'select', default:'timeout', options:['timeout','tag_lost','not_ndef','empty_tag','invalid_json']},
+    ],
+    render:function(c){
+      var tips={
+        timeout:[
+          'O timeout ocorre quando nenhuma tag é detectada dentro do tempo limite.',
+          'Verifique se a tag está dentro do alcance (até 4 cm do sensor NFC).',
+          'O sensor NFC fica na parte traseira do celular — geralmente no centro ou topo.',
+        ],
+        tag_lost:[
+          'Mantenha o celular parado e encostado na tag por pelo menos 1 segundo.',
+          'Evite mover o celular assim que o scanning começar.',
+          'Chips NTAG215 têm alcance de até 4 cm — fique mais próximo.',
+        ],
+        not_ndef:[
+          'Use tags do tipo NTAG213, NTAG215 ou NTAG216 — são as mais compatíveis com NDEF.',
+          'Cartões MIFARE Classic precisam ser formatados para NDEF antes do uso.',
+          'Confira a embalagem da tag: deve indicar "NDEF" ou "NFC Type 2".',
+        ],
+        empty_tag:[
+          'Esta tag ainda não foi configurada. Use a aba Escrever para gravar o payload.',
+          'Payload mínimo: { "type": "equipment", "id": "seu_id" }',
+          'Após gravar, aproxime novamente para confirmar a leitura.',
+        ],
+        invalid_json:[
+          'Verifique se o JSON na tag está completo — sem vírgulas extras ou chaves faltando.',
+          'Use o app no modo Escrever para regravar a tag com o payload correto.',
+          'Teste com { "type": "equipment", "id": "maquina_01" } como mínimo válido.',
+        ],
+      };
+      var items=tips[c.type].map(function(t,i){
+        return '<div class="err-tip"><span class="err-tip-num">0'+(i+1)+'</span><span class="err-tip-text">'+t+'</span></div>';
+      }).join('');
+      return '<div class="card" style="width:320px">'
+        +'<div class="crow" style="margin-bottom:8px"><span class="ctitle">Como resolver</span>'+mi('lightbulb','18px','var(--warning)')+'</div>'
+        +'<div>'+items+'</div></div>';
     }
   },
 
