@@ -117,6 +117,44 @@ Ela pode ser usada para:
 - Centralizar configurações globais.
 - Evitar valores fixos espalhados no código.
 
+Exemplo de `env.ts`:
+
+```ts
+// src/config/env.ts
+
+import "dotenv/config";
+
+function getEnv(key: string, defaultValue?: string): string {
+  const value = process.env[key] ?? defaultValue;
+
+  if (!value) {
+    throw new Error(`Variável de ambiente ${key} não definida.`);
+  }
+
+  return value;
+}
+
+export const env = {
+  PORT: Number(getEnv("PORT", "3333")),
+  DATABASE_URL: getEnv("DATABASE_URL"),
+  JWT_SECRET: getEnv("JWT_SECRET"),
+  JWT_EXPIRES_IN: getEnv("JWT_EXPIRES_IN", "1d"),
+};
+```
+
+Exemplo de `auth.ts`:
+
+```ts
+// src/config/auth.ts
+
+import { env } from "./env";
+
+export const authConfig = {
+  secret: env.JWT_SECRET,
+  expiresIn: env.JWT_EXPIRES_IN,
+};
+```
+
 ---
 
 ## 2.2 `src/modules`
@@ -334,6 +372,18 @@ export interface CreateUserDTO {
 }
 ```
 
+Exemplo de DTO de atualização, com campos opcionais:
+
+```ts
+// update-user.dto.ts
+
+export interface UpdateUserDTO {
+  name?: string;
+  email?: string;
+  password?: string;
+}
+```
+
 Responsabilidades:
 
 - Padronizar entrada de dados.
@@ -359,6 +409,24 @@ export const createUserSchema = z.object({
   email: z.string().email(),
   password: z.string().min(6),
 });
+```
+
+Uso do schema na rota, junto com o `validate.middleware.ts` (ver seção 4.7):
+
+```ts
+// user.routes.ts
+
+import { Router } from "express";
+import { UserController } from "./controllers/user.controller";
+import { validate } from "../../shared/middlewares/validate.middleware";
+import { createUserSchema } from "./validators/user.validator";
+
+const userRoutes = Router();
+const userController = new UserController();
+
+userRoutes.post("/", validate(createUserSchema), userController.create);
+
+export { userRoutes };
 ```
 
 Responsabilidades:
@@ -405,6 +473,63 @@ export function authMiddleware(
     return response.status(401).json({
       message: "Token inválido.",
     });
+  }
+}
+```
+
+Exemplo de middleware de validação com Zod:
+
+```ts
+// validate.middleware.ts
+
+import { Request, Response, NextFunction } from "express";
+import { ZodSchema } from "zod";
+
+export function validate(schema: ZodSchema) {
+  return (request: Request, response: Response, next: NextFunction) => {
+    const result = schema.safeParse(request.body);
+
+    if (!result.success) {
+      return response.status(400).json({
+        message: "Dados inválidos.",
+        errors: result.error.flatten().fieldErrors,
+      });
+    }
+
+    request.body = result.data;
+    return next();
+  };
+}
+```
+
+Exemplo de middleware de log de requisições:
+
+```ts
+// requestLogger.middleware.ts
+
+import { Request, Response, NextFunction } from "express";
+
+export function requestLogger(
+  request: Request,
+  response: Response,
+  next: NextFunction,
+) {
+  console.log(`[${request.method}] ${request.url}`);
+  return next();
+}
+```
+
+Exemplo de extensão de tipos do Express, usada pelo `auth.middleware.ts` ao atribuir `request.user`:
+
+```ts
+// src/shared/types/express.d.ts
+
+declare namespace Express {
+  export interface Request {
+    user?: {
+      id: string;
+      email: string;
+    };
   }
 }
 ```

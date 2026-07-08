@@ -7,60 +7,59 @@ Repositório pessoal de guias, documentações e materiais de estudo para desenv
 ```text
 guides/
 ├── backend/
-│   ├── security-php-exhaustive.md                    # Segurança exaustiva para PHP backend
-│   ├── security-php.md                               # Segurança em APIs REST com PHP + MySQL
-│   ├── architecture-php.md                           # Arquitetura PHP
 │   ├── golang/
 │   │   ├── go.md                                     # Guia de Go para backend
 │   │   └── security-golang.md                        # Segurança em Golang: OWASP Top 10, boas práticas
-│   └── nodejs/
-│       ├── arquitetura-backend.md                    # Arquitetura modular e escalável em Node.js + TypeScript
-│       └── seguranca-nodejs.md                       # Segurança exaustiva para Node.js
+│   ├── nodejs/
+│   │   ├── arquitetura-backend.md                     # Arquitetura modular e escalável em Node.js + TypeScript
+│   │   └── seguranca-nodejs.md                        # Segurança exaustiva para Node.js
+│   └── php/
+│       ├── architecture-php.md                        # Arquitetura PHP
+│       └── security-php.md                            # Segurança em APIs REST com PHP + MySQL
+├── barramento/
+│   └── wso2.md                                        # API Gateway e integração corporativa com WSO2
 ├── flutter/
-│   ├── 1-animacao.md                                 # Guia completo de animações no Flutter
-│   ├── 2-login_flutter_modular.md                    # Login como módulo reutilizável com Flutter Modular
-│   ├── architecture.md                               # MVVM Google-style, Clean Architecture, Provider vs Riverpod
-│   ├── automated-testing.md                          # Unit, Widget, Integration e Golden tests
-│   ├── ci-cd.md                                      # Pipeline completo (GitHub Actions/GitLab CI + Fastlane)
-│   ├── firebase.md                                   # Firebase no Flutter: Auth, Firestore, FlutterFire CLI,
-│   │                                                 #   multi-flavors, App Check, Crashlytics e CI/CD
-│   ├── flavors.md                                    # Ambientes dev/staging/prod no Android e iOS
-│   ├── kite.md                                       # Kite Framework: guia aplicado para quem nunca fez um framework
-│   ├── mason-melos.md                                # Orquestrando geração de código em estruturas monorepo
-│   ├── mason.md                                      # Bricks, hooks e geração de código padronizado
-│   ├── melos.md                                      # Gestão centralizada de pacotes e versionamento automático
-│   ├── modular.md                                    # Modularização enterprise, lazy loading e Micro-frontends
-│   ├── optimistic-ui.md                              # Optimistic UI: atualizações imediatas antes da confirmação
-│   ├── scripts.md                                    # Automação de tarefas com rps e pubspec customizado
-│   ├── security.md                                   # Armazenamento seguro, AES-256, SSL Pinning e LGPD
-│   └── spotify.md                                    # Integração com Spotify SDK: tokens e controle de reprodução
+│   ├── animacao.md                                    # Guia completo de animações no Flutter
+│   ├── architecture.md                                # MVVM Google-style, Clean Architecture, Provider vs Riverpod
+│   ├── automated-testing.md                           # Unit, Widget, Integration e Golden tests
+│   ├── ci-cd.md                                       # Pipeline completo (GitHub Actions/GitLab CI + Fastlane)
+│   ├── firebase.md                                    # Firebase no Flutter: Auth, Firestore, FlutterFire CLI,
+│   │                                                  #   multi-flavors, App Check, Crashlytics e CI/CD
+│   ├── flavors.md                                     # Ambientes dev/staging/prod no Android e iOS
+│   ├── kite.md                                        # Kite Framework: guia aplicado para quem nunca fez um framework
+│   ├── login-flutter-modular.md                       # Login como módulo reutilizável com Flutter Modular
+│   ├── mason-melos.md                                 # Orquestrando geração de código em estruturas monorepo
+│   ├── mason.md                                       # Bricks, hooks e geração de código padronizado
+│   ├── melos.md                                       # Gestão centralizada de pacotes e versionamento automático
+│   ├── modular.md                                     # Modularização enterprise, lazy loading e Micro-frontends
+│   ├── optimistic-ui.md                               # Optimistic UI: atualizações imediatas antes da confirmação
+│   ├── scripts.md                                     # Automação de tarefas com rps e pubspec customizado
+│   ├── security.md                                    # Armazenamento seguro, AES-256, SSL Pinning e LGPD
+│   ├── spotify.md                                     # Integração com Spotify SDK: tokens e controle de reprodução
+│   └── theming.md                                     # Sistema de temas: ThemeExtension, dark mode e design tokens
 ├── docker/
-│   ├── 01_conceitos.md                               # O que são containers, VMs, Docker Engine e Docker Hub
-│   ├── 02_imagens.md                                 # Layers, OverlayFS, Copy-on-Write e comandos docker image
-│   ├── 03_containers.md                              # Ciclo de vida completo: run, stop, exec, logs, stats
-│   ├── 04_redes.md                                   # Drivers bridge/host/overlay/macvlan e testes com curl
-│   ├── 05_volumes.md                                 # Volumes gerenciados, bind mounts e docker volume *
-│   ├── 06_macvlan_trunk.md                           # Macvlan 802.1Q trunk: múltiplas VLANs em um único link
-│   ├── 07_automacao_infra.md                         # Ansible + role geerlingguy.docker; simulação com GNS3
-│   ├── 08_armazenamento.md                           # Armazenamento avançado no Docker
-│   ├── 09_mount_e_entrypoint.md                      # Bind mounts, volumes e configuração de entrypoint
-│   ├── 10_volume_local_nginx.md                      # Volume local com Nginx: servindo arquivos estáticos
-│   └── 12factor.md                                   # Os 12 fatores para construção de apps cloud-native
-├── general/
-│   ├── mensageria_assincrona_kafka.md                # Arquitetura de mensageria assíncrona: Kafka, eventos, DLQ
-│   └── barramento/                                   # API Gateway e integração corporativa com WSO2
-│       ├── 1-guia_completo_wso2.md                   # Guia completo do WSO2: APIM, Identity Server e MI
-│       └── 2-relatorio_arquitetura_previdencia_brb.md# Relatório de arquitetura: Barramento da Previdência BRB
+│   ├── 01_conceitos.md                                # O que são containers, VMs, Docker Engine e Docker Hub
+│   ├── 02_imagens.md                                  # Layers, OverlayFS, Copy-on-Write e comandos docker image
+│   ├── 03_containers.md                               # Ciclo de vida completo: run, stop, exec, logs, stats
+│   ├── 04_redes.md                                    # Drivers bridge/host/overlay/macvlan e testes com curl
+│   ├── 05_volumes.md                                  # Volumes gerenciados, bind mounts e docker volume *
+│   ├── 06_macvlan_trunk.md                            # Macvlan 802.1Q trunk: múltiplas VLANs em um único link
+│   ├── 07_automacao_infra.md                          # Ansible + role geerlingguy.docker; simulação com GNS3
+│   ├── 08_armazenamento.md                            # Armazenamento avançado no Docker
+│   ├── 09_mount_e_entrypoint.md                       # Bind mounts, volumes e configuração de entrypoint
+│   ├── 10_volume_local_nginx.md                       # Volume local com Nginx: servindo arquivos estáticos
+│   └── 12factor.md                                    # Os 12 fatores para construção de apps cloud-native
 ├── roadmaps/
-│   ├── flutter.md                                    # Flutter: do zero ao nível avançado
-│   ├── flutter-ble-nfc.md                            # Flutter + BLE/NFC: engenheiro de sistemas móveis/IoT
-│   ├── golang.md                                     # Roadmap de Golang
-│   ├── nodejs.md                                     # Roadmap de Node.js
-│   └── reactjs.md                                    # Roadmap de React.js
+│   ├── flutter.md                                     # Flutter: do zero ao nível avançado
+│   ├── flutter-ble-nfc.md                             # Flutter + BLE/NFC: engenheiro de sistemas móveis/IoT
+│   ├── golang.md                                      # Roadmap de Golang
+│   ├── nodejs.md                                      # Roadmap de Node.js
+│   └── reactjs.md                                     # Roadmap de React.js
 ├── characters/
-│   └── character_prompt/                             # Prompts fotorrealistas para geração de personagens com IA
-│       ├── template.md              # Template base para criação de novos personagens
+│   └── character_prompt/                              # Prompts fotorrealistas para geração de personagens com IA
+│       ├── template.md                                # Template base para criação de novos personagens
 │       ├── aiko.md
+│       ├── aria_voss.md
 │       ├── ashly_winters.md
 │       ├── catalina.md
 │       ├── devon_heru_ostonda.md
@@ -71,23 +70,32 @@ guides/
 │       ├── theodora_helen.md
 │       └── tiffany.md
 └── projects/
-    ├── ideias-apps.md                                # Trilha de apps Flutter para portfólio sênior
-    ├── ideias-offline-first.md                       # Arquitetura SaaS offline-first: sync, conflitos e UX
-    ├── ideias-saas.md                                # 10 ideias de Micro-SaaS com análise e roadmap
-    ├── erp-crm-nodejs.md                             # Diretrizes de desenvolvimento para ERP/CRM em Node.js
-    ├── gymtag/                                       # GymTag — app de academia com NFC
+    ├── ideias-apps.md                                 # Trilha de apps Flutter para portfólio sênior
+    ├── ideias-offline-first.md                        # Arquitetura SaaS offline-first: sync, conflitos e UX
+    ├── ideias-saas.md                                 # 10 ideias de Micro-SaaS com análise e roadmap
+    ├── erp-crm-nodejs.md                               # Diretrizes de desenvolvimento para ERP/CRM em Node.js
+    ├── x-system-design-system.html                    # X System — Design System (tokens, componentes)
+    ├── x-system-storybook.html                        # X System — Storybook de componentes
+    ├── gymtag/                                        # GymTag — app de academia com NFC
     │   ├── gymtag.md
-    │   ├── flutter_hardcore_nfc_v2.md
-    │   └── ESP32_Flutter_NFC_Guia_Completo.md
-    ├── cafe/                                         # Imaji — protótipos do app de café
+    │   ├── gymtag.html
+    │   └── flutter_hardcore_nfc_v2.md (ver nfc/)
+    ├── cafe/                                          # Imaji — protótipos do app de café
     │   ├── imaji-customer-app.html
     │   └── imaji-dashboard.html
-    ├── nfc/                                          # Design system NFC (variantes blue/normal)
-    └── proto/                                        # Protótipos HTML/CSS/JS
-        ├── aurora_site/                              # Site institucional da Aurora Motores (v1 e v2)
-        ├── ecclesia_site/                            # Site da Ecclesia Popularis
-        ├── fit_calculator/                           # Calculadora fitness modular (8 ferramentas)
-        └── carro_financiamento.html
+    ├── nfc/                                            # Design system e labs de NFC (variantes blue/normal)
+    │   ├── arquitetura_flutter_nfc_lab.md
+    │   ├── flutter_hardcore_nfc_v2.md
+    │   ├── ESP32_Flutter_NFC_Guia_Completo.md
+    │   ├── blue/                                       # NFC Lab · Blue
+    │   └── normal/                                     # NFC Lab v3
+    └── proto/                                          # Protótipos HTML/CSS/JS
+        ├── aurora_site/                                 # Site institucional da Aurora Motores (v1 e v2)
+        ├── ecclesia_site/                                # Site da Ecclesia Popularis
+        ├── fit_calculator/                               # Calculadora fitness modular (8 ferramentas)
+        ├── carro_financiamento.html                      # Simulador de financiamento de veículo
+        ├── contador-jogos.html                           # Contador de pontos para jogos de tabuleiro
+        └── guia-ia.html                                  # Guia de estudos — stack de IA moderno
 ```
 
 ## Conteúdo Detalhado
@@ -112,6 +120,7 @@ guides/
 | **Spotify** | Integração técnica com SDK, leitura de tokens e controle de reprodução. |
 | **Firebase** | Configuração completa do Firebase no Flutter via FlutterFire CLI: Auth, Firestore, multi-flavors, App Check, Crashlytics, Analytics e CI/CD. |
 | **Optimistic UI** | Atualizações imediatas na UI antes da confirmação do servidor: padrões e rollback. |
+| **Theming** | Sistema de temas com ThemeExtension, dark mode e design tokens. |
 
 ### Backend
 
@@ -119,6 +128,7 @@ guides/
 | --- | --- |
 | **Go** | Guia de Go para desenvolvimento backend. |
 | **Security (Golang)** | Segurança para backend em Golang: OWASP Top 10, boas práticas Go 1.22+. |
+| **Architecture (PHP)** | Arquitetura de aplicações PHP. |
 | **Security PHP** | Guia unificado: Composer, sessão, CSRF, XSS, JWT, HTTPS, headers, testes e monitoramento. |
 | **Arquitetura (Node.js)** | Arquitetura modular e escalável em Node.js + TypeScript com DDD e Clean Arch. |
 | **Security (Node.js)** | Segurança exaustiva para Node.js: dependências, OWASP, headers, rate limit. |
@@ -139,13 +149,11 @@ guides/
 | **10 — Volume Local + Nginx** | Servindo arquivos estáticos via volume local com Nginx. |
 | **12 Factor** | Os 12 fatores para construção de aplicações cloud-native. |
 
-### Geral
+### Barramento / Integração
 
 | Guia | Descrição |
 | --- | --- |
-| **Mensageria / Kafka** | Arquitetura assíncrona com Kafka: eventos, pub/sub, idempotência, retry, DLQ e observabilidade. |
-| **WSO2 — Guia Completo** | Instalação, configuração, conceitos e uso do WSO2 API Manager, Identity Server e MI. |
-| **Arquitetura Previdência BRB** | Relatório de arquitetura de barramento de APIs para o sistema de Previdência do BRB (Kong + Keycloak + Node.js). |
+| **WSO2** | Instalação, configuração, conceitos e uso do WSO2 API Manager, Identity Server e MI. |
 
 ### Roadmaps
 
@@ -165,12 +173,19 @@ guides/
 | **Offline-first** | Arquitetura SaaS offline-first: estratégias de sync, resolução de conflitos e UX sem rede. |
 | **Micro-SaaS** | 10 ideias de Micro-SaaS com análise de problema, monetização, stack, riscos e roadmap. |
 | **ERP/CRM (Node.js)** | Diretrizes de desenvolvimento para sistema ERP/CRM completo em Node.js. |
+| **X System — Design System** | Design system com tokens, componentes e variantes de tema. |
+| **X System — Storybook** | Storybook de componentes do X System. |
 | **GymTag** | App de academia com NFC: usuário aproxima o celular da máquina e registra a série. |
+| **NFC — Arquitetura Flutter NFC Lab** | Arquitetura do laboratório Flutter para testes de NFC. |
 | **Flutter + NFC v2** | Guia hardcore Flutter + NFC v2: implementação avançada com hardware real. |
 | **ESP32 + Flutter + NFC** | Guia completo de ESP32-WROOM-32 + Flutter + NFC + BLE + Supabase, do firmware ao app. |
+| **NFC Lab · Blue / v3** | Protótipos de design system NFC em variantes de tema (blue e normal). |
 | **Proto — Aurora Site v1/v2** | Protótipo de site institucional da Aurora Motores em duas versões. |
 | **Proto — Ecclesia Site** | Protótipo de site da Ecclesia Popularis (HTML/CSS/JS) com lore em markdown. |
 | **Proto — Fit Calculator** | Calculadora fitness com 8 ferramentas independentes. |
+| **Proto — Financiamento de Carro** | Simulador de financiamento de veículo. |
+| **Proto — Contador de Jogos** | Contador de pontos para jogos de tabuleiro. |
+| **Proto — Guia de IA** | Guia de estudos sobre a stack de IA moderna. |
 
 ### Characters
 
