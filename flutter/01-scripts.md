@@ -11,7 +11,7 @@
 - [7. Scripts para qualquer comando do sistema](#7-scripts-para-qualquer-comando-do-sistema)
 - [8. Comparação de abordagens](#8-comparação-de-abordagens)
 - [9. Quando não usar scripts](#9-quando-não-usar-scripts)
-- [10. Exemplo real: scripts Dart/PowerShell para projetos multi-flavor](#10-exemplo-real-scripts-dartpowershell-para-projetos-multi-flavor)
+- [10. Quando o script vira um programa: geração de arquivos por flavor](#10-quando-o-script-vira-um-programa-geração-de-arquivos-por-flavor)
 
 ---
 
@@ -217,6 +217,15 @@ scripts:
   firebase:deploy: firebase deploy --only hosting
 ```
 
+Um uso comum desse tipo de script é injetar valores dinâmicos no `pubspec.yaml` antes do build e depois restaurá-lo, para não deixar o arquivo versionado sujo com valores gerados. Um par `pre_build`/`post_build` (em PowerShell ou shell) típico:
+
+```yaml
+scripts:
+  build:prod: pwsh scripts/pre_build.ps1 && flutter build appbundle --release && pwsh scripts/post_build.ps1
+```
+
+Onde `pre_build.ps1` lê a versão de um `build_settings.yaml`, substitui um placeholder no `pubspec.yaml` e faz backup do conteúdo original; `post_build.ps1` restaura esse backup ao final. Esse padrão é comum em builds de CI que precisam de versionamento dinâmico sem alterar o arquivo que fica no git.
+
 ---
 
 ## 8. Comparação de abordagens
@@ -245,56 +254,3 @@ Use scripts quando o projeto tiver:
 - Necessidade de onboarding rápido de novos membros
 
 ---
-
-## 10. Exemplo real: scripts Dart/PowerShell para projetos multi-flavor
-
-Quando o projeto tem **múltiplos apps (flavors) de white-label**, os aliases do `rps` não são suficientes: é preciso gerar arquivos (Kotlin, xcconfig, ícones) a partir de configuração por flavor. Nesses casos, o `pubspec.yaml` chama scripts `.dart` que fazem o trabalho pesado. Exemplo de estrutura (pasta `scripts/`):
-
-```
-scripts/
-├── android_setup.dart          # gera MainActivity.kt, build.gradle e copia google-services.json do flavor
-├── ios_setup.dart               # gera xcconfig, project.yml, copia plist e roda xcodegen
-├── create-app.dart              # cria um novo flavor a partir de um flavor base (copia apps_configs/*)
-├── generate_icons_android.dart  # gera ícones de launcher e notificação (múltiplas densidades)
-├── generate_icons_ios.dart      # gera ícones de launcher iOS
-├── pre_build.ps1                # injeta build_version no pubspec.yaml antes do build
-├── post_build.ps1               # restaura o pubspec.yaml original após o build
-├── templates/
-│   └── MainActivity.kt.template # templates com placeholder __NAMESPACE__
-├── MainApplication.kt.template
-├── NotificationActivity.kt.template
-└── SecureCallActivity.kt.template
-```
-
-### Ideia central
-
-Cada flavor tem uma pasta em `apps_configs/<flavor>/` com um `app_config.yaml` (nome do app, `application_id`, keystore, etc.) e assets (ícones, `google-services.json`, `GoogleService-Info.plist`). Os scripts leem esse YAML e:
-
-1. Substituem placeholders (`__NAMESPACE__`, `{{buildConfig}}`) em arquivos `.template`
-2. Geram os arquivos nativos finais (`MainActivity.kt`, `build.gradle`, `.xcconfig`, `project.yml`)
-3. Copiam assets específicos do flavor para dentro de `android/` e `ios/`
-
-Ligando isso ao `pubspec.yaml`:
-
-```yaml
-scripts:
-  setup:android: dart run scripts/android_setup.dart
-  setup:ios: dart run scripts/ios_setup.dart
-  new:flavor: dart run scripts/create-app.dart
-```
-
-Uso:
-
-```bash
-rps setup:android brbcard
-rps setup:ios brbcard
-rps new:flavor novoapp
-```
-
-### Build com versionamento dinâmico (PowerShell)
-
-`pre_build.ps1` lê `build_version` de `build_settings.yaml`, substitui o placeholder `${BUILDNAMEVERSION}` no `pubspec.yaml`, faz backup do original (`pubspec_original.yaml`) e escreve a versão final. `post_build.ps1` restaura o `pubspec.yaml` original ao final, para não deixar o arquivo versionado com valores gerados. Esse par pre/post é o padrão para builds em CI que precisam injetar valores dinâmicos sem sujar o histórico do git.
-
-### Quando adotar essa abordagem
-
-Vale a pena montar scripts assim quando o projeto for **white-label** (múltiplos apps com o mesmo código-base, mudando apenas branding/configuração) — um único `rps setup:android <flavor>` substitui dezenas de passos manuais (editar `build.gradle`, regenerar ícones, copiar arquivos do Firebase) que seriam repetidos a cada novo app ou a cada configuração de ambiente.
