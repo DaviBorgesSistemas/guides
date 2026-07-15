@@ -389,6 +389,44 @@ NfcActionExecutor.execute(action)
 | 4      | Ação JSON — registrar     | External Type com JSON      |
 | 5      | Experimentos livres       | Qualquer                    |
 
+**Conteúdo exato de cada cartão:**
+
+**Cartão 1 — Teste básico (Text Record NDEF)**
+
+Registro NDEF Well-Known tipo `T` (texto puro). Serve só para validar que a gravação/leitura funciona.
+
+```
+Hello NFC Lab
+```
+
+**Cartão 2 — Deep link (URI Record NDEF)**
+
+Registro NDEF Well-Known tipo `U` (URI).
+
+```
+https://devicehub.app/nivel/2
+```
+
+**Cartão 3 — Ação JSON: navegar (External Type com JSON)**
+
+Payload consumido pelo `NfcPayloadParser`, com `action: "open_screen"`. O campo `screen` aceita qualquer rota válida de `Nivel` (`base`, `nfc`, `actions`, `history`, `ble`, `backend`, `print`, `native`).
+
+```json
+{"version": 1,"type": "action","action": "open_screen","screen": "history","params": {}}
+```
+
+**Cartão 4 — Ação JSON: registrar (External Type com JSON)**
+
+Mesmo formato, com `action: "register_event"`. Salva um evento no histórico local via `HistoryService.saveEvent`.
+
+```json
+{"version": 1,"type": "action","action": "register_event","params": {"label": "Check-in balcão","category": "checkin"}}
+```
+
+**Cartão 5 — Experimentos livres**
+
+Qualquer conteúdo — texto, URI ou JSON propositalmente malformado, para testar os estados de erro do parser (`ParseFailure` quando falta `action` ou `version` é inválida).
+
 ### Recomendações de tag por caso de uso
 
 | Caso de uso                  | Tag recomendada | Motivo                          |
