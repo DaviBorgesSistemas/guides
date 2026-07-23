@@ -1,29 +1,33 @@
 # ESP32 + Flutter + NFC — Guia Completo
 
 > **Hardware:** ESP32-WROOM-32 · Chip D0WDQ6 · CP2102  
-> **Firmware:** ESP-IDF v6.0  
+> **Firmware:** Arduino IDE (framework Arduino para ESP32)  
 > **App:** Flutter + NFC + BLE + Supabase  
 > **Objetivo:** do zero ao produto IoT real — firmware, app e integração completa
+
+> 💡 **Decisão de caminho:** este guia usa a **Arduino IDE** como ferramenta principal de firmware — mais simples de instalar e iterar. O caminho profissional com **VS Code + ESP-IDF** fica documentado como alternativa avançada na [Parte 1B](#parte-1b--avançado-opcional-vs-code--esp-idf), para quando fizer sentido migrar.
 
 ---
 
 ## Índice
 
-**Parte 1 — ESP32: Hardware e Firmware**
+**Parte 1 — ESP32: Hardware e Firmware (Arduino IDE)**
 1. [O que você vai precisar](#1-o-que-você-vai-precisar)
 2. [Conexão física da placa ao PC](#2-conexão-física-da-placa-ao-pc)
 3. [Verificar reconhecimento da placa](#3-verificar-reconhecimento-da-placa)
 4. [Instalar o Driver CP2102](#4-instalar-o-driver-cp2102)
-5. [Instalar o VS Code](#5-instalar-o-vs-code)
-6. [Instalar a extensão ESP-IDF no VS Code](#6-instalar-a-extensão-esp-idf-no-vs-code)
-7. [Configurar o ESP-IDF](#7-configurar-o-esp-idf-setup-completo)
-8. [Criar o projeto Blink](#8-criar-o-projeto-blink)
-9. [Entender o código Blink](#9-entender-o-código-blink)
-10. [Compilar o projeto](#10-compilar-o-projeto)
-11. [Gravar na placa (Flash)](#11-gravar-na-placa-flash)
-12. [Monitorar a saída serial](#12-monitorar-a-saída-serial)
-13. [Resultado esperado](#13-resultado-esperado)
-14. [Problemas comuns e soluções](#14-problemas-comuns-e-soluções)
+5. [Instalar e configurar a Arduino IDE](#5-instalar-e-configurar-a-arduino-ide)
+6. [Testar com o Blink](#6-testar-com-o-blink)
+7. [Confirmar no Monitor Serial](#7-confirmar-no-monitor-serial)
+8. [Resultado esperado](#8-resultado-esperado)
+9. [Problemas comuns e soluções](#9-problemas-comuns-e-soluções)
+
+**Parte 1B — Avançado (opcional): VS Code + ESP-IDF**
+10. [Quando vale migrar para ESP-IDF](#10-quando-vale-migrar-para-esp-idf)
+11. [Instalar o VS Code](#11-instalar-o-vs-code)
+12. [Instalar a extensão ESP-IDF no VS Code](#12-instalar-a-extensão-esp-idf-no-vs-code)
+13. [Configurar o ESP-IDF](#13-configurar-o-esp-idf-setup-completo)
+14. [Criar e gravar o projeto Blink (ESP-IDF)](#14-criar-e-gravar-o-projeto-blink-esp-idf)
 
 **Parte 2 — ESP32 como Dispositivo BLE**
 15. [ESP32 como servidor BLE para Flutter](#15-esp32-como-servidor-ble-para-flutter)
@@ -36,11 +40,11 @@
 20. [Hardware necessário](#20-hardware-necessário)
 21. [Nível 1 — Base Flutter para hardware](#21-nível-1--base-flutter-para-hardware)
 22. [Nível 2 — NFC Playground](#22-nível-2--nfc-playground)
-23. [Nível 3 — NFC com JSON tipado e ações](#23-nível-3--nfc-com-json-tipado-e-ações)
-24. [Nível 4 — Histórico local com Hive](#24-nível-4--histórico-local-com-hive)
-25. [Nível 5 — Bluetooth BLE com ESP32](#25-nível-5--bluetooth-ble-com-esp32)
-26. [Nível 6 — NFC + Backend](#26-nível-6--nfc--backend)
-27. [Nível 7 — NFC + Impressora Térmica](#27-nível-7--nfc--impressora-térmica)
+23. [Nível 3 — Bluetooth BLE com ESP32](#23-nível-3--bluetooth-ble-com-esp32)
+24. [Nível 4 — NFC + Backend](#24-nível-4--nfc--backend)
+25. [Nível 5 — NFC + Impressora Térmica](#25-nível-5--nfc--impressora-térmica)
+26. [Nível 6 — NFC com JSON tipado e ações](#26-nível-6--nfc-com-json-tipado-e-ações)
+27. [Nível 7 — Histórico local com Hive](#27-nível-7--histórico-local-com-hive)
 28. [Nível 8 — Platform Channel](#28-nível-8--platform-channel)
 29. [Projetos sugeridos](#29-projetos-sugeridos)
 30. [Cuidados e erros comuns](#30-cuidados-e-erros-comuns)
@@ -66,6 +70,73 @@
 | Conexão à internet | Para baixar ESP-IDF e dependências (~1 GB) |
 
 > ⚠️ **Atenção ao cabo:** Muitos cabos Micro-USB vendem como "cabo de carga" e não possuem os fios de dados (D+ e D−). Se a placa não aparecer no sistema após conectar, troque o cabo primeiro.
+
+### 1.1 Especificações reais da sua placa (lidas via sketch de diagnóstico)
+
+| Item | Valor |
+|------|-------|
+| Modelo do chip (Arduino API) | **ESP32-D0WD-V3** |
+| Revisão do chip | 301 (v3.0) |
+| Núcleos | 2 (dual-core) |
+| Frequência CPU | 240 MHz |
+| Frequência XTAL | 40 MHz |
+| Wi-Fi | Sim |
+| Bluetooth Classic | Sim |
+| BLE | Sim |
+| Flash embutida | Não — flash externa (SPI) |
+| PSRAM | Não possui (0 bytes) |
+| Chip ID (eFuse MAC) | `8CC1E2D8CBB0` |
+| SDK version | v5.5.5 |
+| Arduino core version | 3.3.11 |
+| Temperatura interna (no momento da leitura) | 38.9 °C |
+
+> 💡 **D0WD-V3 vs D0WDQ6:** o guia no topo cita "Chip D0WDQ6" como referência genérica de ESP32-WROOM-32, mas a leitura real via `ESP.getChipModel()` mostrou **ESP32-D0WD-V3** — é a revisão 3 do mesmo chip (mais recente, com correções de silício em relação à v0/v1). Sem PSRAM embutida, então não use bibliotecas que dependem de PSRAM.
+
+**Armazenamento (Flash 4 MB) — tabela de partições:**
+
+| Partição | Tipo/Sub | Offset | Tamanho |
+|----------|----------|--------|---------|
+| `nvs` | 1/2 | `0x009000` | 20 KB |
+| `otadata` | 1/0 | `0x00E000` | 8 KB |
+| `app0` | 0/16 | `0x010000` | 1280 KB |
+| `app1` | 0/17 | `0x150000` | 1280 KB |
+| `spiffs` | 1/130 | `0x290000` | 1408 KB |
+| `coredump` | 1/3 | `0x3F0000` | 64 KB |
+
+> 💡 Esquema com **duas partições de app** (`app0`/`app1`) — indica suporte a **OTA (Over-The-Air update)** de fábrica. Espaço livre para sketch/OTA: ~1280 KB por slot.
+
+**RAM (heap):**
+
+| Métrica | Valor |
+|---------|-------|
+| Heap total | 370.216 bytes (~361 KB) |
+| Heap livre (no momento da leitura) | 323.440 bytes (~316 KB) |
+| Menor heap livre já registrado | 291.712 bytes |
+| Maior bloco alocável | 110.580 bytes |
+
+> ⚠️ **Sem PSRAM:** buffers grandes (ex.: imagens, payloads NFC muito grandes, filas BLE extensas) precisam caber nesse heap de ~316 KB livres. Para os projetos deste guia (BLE simples + NFC + JSON pequeno) é mais do que suficiente — só vale monitorar se migrar para algo com processamento pesado.
+
+**Sketch de diagnóstico usado (referência, caso queira rodar de novo ou em outra placa):**
+
+```cpp
+void setup() {
+  Serial.begin(115200);
+  delay(1000);
+
+  Serial.println("\n===== INFORMAÇÕES DO CHIP =====");
+  Serial.printf("Modelo (Arduino API): %s\n", ESP.getChipModel());
+  Serial.printf("Revisão do chip: %d\n", ESP.getChipRevision());
+  Serial.printf("Núcleos (cores): %d\n", ESP.getChipCores());
+  Serial.printf("Frequência CPU: %d MHz\n", ESP.getCpuFreqMHz());
+  Serial.printf("Chip ID (eFuse MAC): %012llX\n", ESP.getEfuseMac());
+  Serial.printf("Tamanho da Flash: %d bytes\n", ESP.getFlashChipSize());
+  Serial.printf("Heap livre: %d bytes\n", ESP.getFreeHeap());
+  Serial.printf("SDK version: %s\n", ESP.getSdkVersion());
+  Serial.printf("Temperatura interna: %.1f °C\n", temperatureRead());
+}
+
+void loop() {}
+```
 
 ---
 
@@ -130,10 +201,25 @@ Sua placa usa o chip **CP2102** da Silicon Labs.
 
 ### Windows 10/11
 
-1. Acesse: https://www.silabs.com/developers/usb-to-uart-bridge-vcp-drivers
-2. Baixe **"CP210x Windows Drivers"**
-3. Execute `CP210xVCPInstaller_x64.exe` e siga o assistente
-4. Desconecte e reconecte o cabo USB
+> ⚠️ **O link antigo `silabs.com/developers/...` mudou e hoje dá erro 404.** Use o link atual abaixo.
+
+1. Acesse: https://www.silabs.com/software-and-tools/usb-to-uart-bridge-vcp-drivers
+2. Na aba **"Downloads"**, baixe **"CP210x Windows Drivers"** (ou "CP210x Universal Windows Driver")
+3. Extraia o `.zip` e execute `CP210xVCPInstaller_x64.exe` **como Administrador**
+4. Siga o assistente até finalizar
+5. Desconecte e reconecte o cabo USB
+
+### ⚠️ Se o driver aparecer com um ícone de alerta amarelo (triângulo) no Gerenciador de Dispositivos
+
+Isso significa que o Windows detectou o chip, mas o driver não está funcionando corretamente. Resolva assim:
+
+1. Clique com botão direito no dispositivo com o alerta → **"Desinstalar dispositivo"**
+2. Marque **"Excluir o software do driver para este dispositivo"** (se aparecer essa opção) e confirme
+3. Desconecte o cabo USB
+4. Reinstale o driver seguindo os passos acima (de preferência reiniciando o PC depois)
+5. Reconecte o cabo e confira no Gerenciador de Dispositivos: deve aparecer **"Silicon Labs CP210x USB to UART Bridge (COM X)"** sem nenhum ícone de alerta
+
+> 💡 **Portas extras "Serial Padrão por link Bluetooth" (ex: COM3, COM5):** são portas virtuais do Bluetooth do próprio Windows — não têm relação com o ESP32. Ignore-as; a porta que importa é a que mostra explicitamente **"Silicon Labs CP210x"**.
 
 ### Linux (Ubuntu/Debian)
 
@@ -150,7 +236,178 @@ macOS Ventura (13+) já inclui o driver nativamente. Para versões anteriores, b
 
 ---
 
-## 5. Instalar o VS Code
+## 5. Instalar e configurar a Arduino IDE
+
+### 5.1 Instalar o Arduino IDE
+
+1. Acesse https://www.arduino.cc/en/software
+2. Baixe e instale a versão para o seu sistema operacional
+3. Abra o Arduino IDE
+
+### 5.2 Adicionar o Board Manager URL do ESP32
+
+1. Vá em **Arquivo → Preferências** (`Ctrl+,`)
+2. Na aba **Settings**, **role a janela para baixo** até o campo **"Additional boards manager URLs"** (às vezes fica cortado — role ou maximize a janela)
+3. Cole a URL abaixo:
+
+```
+https://raw.githubusercontent.com/espressif/arduino-esp32/gh-pages/package_esp32_index.json
+```
+
+4. Clique em **OK**
+
+### 5.3 Instalar o pacote da placa ESP32
+
+1. Abra o **Gerenciador de Placas** (ícone de placas na barra lateral esquerda, ou `Ferramentas → Placa → Gerenciador de Placas`)
+2. Busque por `esp32`
+3. Vão aparecer **dois pacotes parecidos** — instale o certo:
+
+| Pacote | O que é | Instalar? |
+|--------|---------|-----------|
+| **esp32** por *Espressif Systems* | Pacote oficial do fabricante do chip; inclui ESP32 Dev Board, ESP32-C3, ESP32-C5 etc. | ✅ **Sim, é este** |
+| Arduino ESP32 Boards por *Arduino* | Distribuição alternativa, focada só no Arduino Nano ESP32 | ❌ Não precisa |
+
+4. Clique em **Instalar** no pacote **"esp32 por Espressif Systems"** e aguarde (pode levar alguns minutos, baixa bastante coisa)
+
+### 5.4 Selecionar a placa e a porta
+
+1. Clique no seletor de placa no topo (onde aparece "Select Board" ou "Unknown")
+2. Clique em **"Select other board and port..."**
+3. Em **BOARDS**, busque e selecione: **`ESP32 Dev Module`**
+4. Em **PORTS**, selecione a porta com **"Silicon Labs CP210x"** / **"CP210x USB to UART Bridge"** (ex: COM6) — não confunda com as portas "Serial Padrão por link Bluetooth"
+5. Clique **OK**
+
+Na barra superior deve aparecer algo como **"ESP32 Dev Module" — COM6**, sem mais "Unknown".
+
+---
+
+## 6. Testar com o Blink
+
+1. Vá em **Arquivo → Exemplos → 01.Basics → Blink**
+2. **Importante:** o exemplo padrão usa `LED_BUILTIN`, que **não existe** nessa placa e vai gerar o erro `'LED_BUILTIN' was not declared in this scope`. Substitua todo o código por este, usando o **GPIO 2** (pino do LED onboard na maioria das ESP32-WROOM-32):
+
+```cpp
+void setup() {
+  Serial.begin(115200);
+  pinMode(2, OUTPUT);
+}
+
+void loop() {
+  digitalWrite(2, HIGH);
+  Serial.println("LED ON");
+  delay(1000);
+  digitalWrite(2, LOW);
+  Serial.println("LED OFF");
+  delay(1000);
+}
+```
+
+3. Clique em **Upload** (seta →, no topo)
+4. Acompanhe a saída — no final deve aparecer:
+
+```
+Wrote ... bytes ... 
+Hash of data verified.
+Hard resetting via RTS pin...
+```
+
+> ⚠️ **Se travar em "Connecting..." durante o upload:** segure o botão **BOOT** na placa, pressione e solte **EN**, depois solte **BOOT**.
+
+> 💡 **Muitas placas ESP32 clone não têm um LED extra no GPIO 2** — só o LED vermelho de power. O **LED vermelho que pisca durante o upload/serial** é apenas o **LED de atividade TX/RX** (tráfego de dados), não é o LED do seu código. Isso é normal — não indica erro. Para confirmar que o firmware está mesmo rodando, use o Monitor Serial abaixo.
+
+---
+
+## 7. Confirmar no Monitor Serial
+
+1. Abra o **Monitor Serial** (ícone de lupa no canto superior direito, ou `Ctrl+Shift+M`)
+2. No canto inferior direito do monitor, **configure o baud rate para `115200`** — se ficar em `9600` (padrão) enquanto o código usa `Serial.begin(115200)`, o texto aparece corrompido (ex: `������`)
+3. Deve aparecer, alternando a cada segundo:
+
+```
+LED ON
+LED OFF
+LED ON
+LED OFF
+```
+
+Se isso aparecer certinho, o firmware está rodando perfeitamente — mesmo sem LED físico piscando na placa.
+
+---
+
+## 8. Resultado esperado
+
+| O que observar | O que deve acontecer |
+|----------------|----------------------|
+| LED onboard (GPIO2) | Pisca em intervalos de 1 segundo |
+| Monitor serial | Alterna entre "LED ON" e "LED OFF" |
+| Placa | Não esquenta, não reinicia sozinha |
+
+```
+          1s           1s           1s
+LED:  ▓▓▓▓▓░░░░░▓▓▓▓▓░░░░░▓▓▓▓▓░░░░░
+       LIGADO  DESLIGADO  ...
+```
+
+---
+
+## 9. Problemas comuns e soluções
+
+### ❌ Placa não aparece no sistema
+
+| Causa | Solução |
+|-------|---------|
+| Cabo sem dados | Trocar por cabo Micro-USB com dados |
+| Driver não instalado | Instalar CP210x driver (passo 4) |
+| Porta USB com problema | Tentar outra porta USB do PC |
+
+### ❌ Upload trava em "Connecting..."
+
+| Causa | Solução |
+|-------|---------|
+| Modo normal ativo | Segurar BOOT, pressionar EN, soltar BOOT |
+| Porta COM errada | Verificar Gerenciador de Dispositivos |
+
+### ❌ Arduino IDE mostra "Unknown" na porta / "NO BOARDS FOUND"
+
+| Causa | Solução |
+|-------|---------|
+| Pacote da placa ESP32 não instalado | Ver seção [5.3](#53-instalar-o-pacote-da-placa-esp32) — instalar **"esp32 by Espressif Systems"** pelo Gerenciador de Placas |
+| Board Manager URL não configurada | Ver seção [5.2](#52-adicionar-o-board-manager-url-do-esp32) — adicionar a URL nas Preferências |
+
+### ❌ Erro `'LED_BUILTIN' was not declared in this scope`
+
+O exemplo Blink padrão do Arduino usa uma constante que não existe nessa placa. Troque `LED_BUILTIN` por `2` (GPIO 2) no código — veja o exemplo completo na seção [6](#6-testar-com-o-blink).
+
+### ❌ LED vermelho pisca durante o upload, mas nenhum LED pisca depois
+
+O LED vermelho durante o upload é só o **LED de atividade TX/RX** (tráfego serial), não o LED do seu código. Muitas placas clone não têm LED extra no GPIO 2 — isso é normal. Confirme que o firmware está rodando pelo **Monitor Serial** (seção 7) em vez de depender de um LED físico.
+
+### ❌ Monitor Serial mostra caracteres estranhos (ex: `������`)
+
+| Causa | Solução |
+|-------|---------|
+| Baud rate do monitor diferente do `Serial.begin()` no código | Ajustar o seletor de baud rate no canto inferior direito do Monitor Serial para bater com o valor do código (ex: `115200`) |
+
+### ❌ Link do driver CP2102 dá erro 404
+
+A Silicon Labs mudou a URL. Use: https://www.silabs.com/software-and-tools/usb-to-uart-bridge-vcp-drivers (aba "Downloads")
+
+---
+
+# PARTE 1B — Avançado (opcional): VS Code + ESP-IDF
+
+> 💡 Esta parte documenta o caminho profissional com **ESP-IDF nativo**, útil se no futuro você precisar de controle mais fino (FreeRTOS avançado, componentes ESP-IDF específicos, builds de produção). **Não é necessária** para seguir o restante deste guia — todo o resto assume Arduino IDE.
+
+## 10. Quando vale migrar para ESP-IDF
+
+| Situação | Vale migrar? |
+|----------|---------------|
+| Projeto pessoal, protótipo, MVP | Não — Arduino IDE resolve |
+| Precisa de bibliotecas Arduino (BLE, sensores comuns) | Não — Arduino IDE já cobre |
+| Precisa de controle fino de FreeRTOS, partições, componentes nativos | Sim |
+| Vai construir produto comercial com firmware complexo | Considere migrar mais adiante |
+
+## 11. Instalar o VS Code
 
 1. Acesse https://code.visualstudio.com
 2. Baixe a versão para seu sistema operacional
@@ -158,7 +415,7 @@ macOS Ventura (13+) já inclui o driver nativamente. Para versões anteriores, b
 
 ---
 
-## 6. Instalar a extensão ESP-IDF no VS Code
+## 12. Instalar a extensão ESP-IDF no VS Code
 
 1. Clique no ícone de **Extensões** (`Ctrl+Shift+X`)
 2. Busque: `ESP-IDF`
@@ -169,29 +426,84 @@ Após instalar, aparecerá um ícone da Espressif na barra lateral esquerda.
 
 ---
 
-## 7. Configurar o ESP-IDF (setup completo)
+## 13. Configurar o ESP-IDF (setup completo)
 
 > ⏱️ Esta etapa leva de 10 a 30 minutos dependendo da internet.
 
-### Abrir o setup
+> ⚠️ **Atualização (versões mais recentes da extensão):** o fluxo antigo — abrir o comando `ESP-IDF: Configure ESP-IDF Extension` de dentro do VSCode — não é mais o caminho principal. Hoje a extensão delega essa configuração para um programa separado, o **EIM (ESP-IDF Installation Manager)**, que roda fora do VSCode.
 
-1. `Ctrl+Shift+P` → `ESP-IDF: Configure ESP-IDF Extension`
+### Caminho atual: EIM GUI (standalone)
 
-### Configurações (modo Express)
+Isso normalmente é disparado automaticamente pela extensão (ela abre o EIM sozinha na primeira configuração), mas também pode ser executado manualmente. No Windows, o executável fica em algo como:
 
-Escolha **"EXPRESS"** e configure:
+```
+C:\Users\<usuário>\.espressif\eim_gui\eim-gui-windows-x64.exe
+```
 
-| Campo | Valor |
-|-------|-------|
-| Select ESP-IDF version | **v6.0 (release version)** |
-| ESP-IDF container directory | Deixe o padrão |
-| ESP-IDF Tools directory | Deixe o padrão |
+Rodando pelo terminal (foi o que aconteceu no nosso caso — o VSCode/extensão chamou isso por trás dos panos):
 
-Clique em **"Install"** e aguarde a mensagem **"ESP-IDF Tools have been set up successfully"**.
+```
+PS C:\Users\<usuário>\.espressif\eim_gui> & 'C:\Users\<usuário>\.espressif\eim_gui\eim-gui-windows-x64.exe' gui --idf-features ide
+Running GUI...
+```
+
+Isso abre uma janela própria (fora do VSCode) que baixa e configura o ESP-IDF, toolchain, Python env e drivers necessários. Aguarde a instalação terminar.
+
+> 💡 Se quiser reabrir esse instalador manualmente mais tarde (por exemplo, para trocar de versão do ESP-IDF ou reparar a instalação), use dentro do próprio painel da extensão: **Advanced → "Open ESP-IDF Installation Manager"**.
+
+### Resultado esperado: painel ESP-IDF Explorer completo
+
+Quando o EIM termina com sucesso, o ícone da extensão (chama 🔥) na barra lateral do VSCode passa a mostrar o painel **ESP-IDF: EXPLORER** com todos os comandos disponíveis e habilitados (checkbox verde), por exemplo:
+
+```
+ESP-IDF: EXPLORER
+└── COMMANDS
+    ├── Select Current Project workspace folder
+    ├── Select current ESP-IDF version
+    ├── Select Flash Method
+    ├── Select Port to Use (COM, tty, usbserial)
+    ├── Select Monitor Port to Use
+    ├── Select Project Configuration
+    ├── Set Espressif Device Target (IDF_TARGET)
+    ├── SDK Configuration Editor (menuconfig)
+    ├── Full Clean
+    ├── Build Project
+    ├── Flash Device
+    ├── Monitor Device
+    ├── Launch Debug
+    ├── Build, Flash and Monitor
+    ├── Open ESP-IDF Terminal
+    ├── Execute Custom Task
+    ├── Start/Stop QEMU Server
+    ├── OpenOCD Server
+    ├── OpenOCD Adaptor (serial & location)
+    └── Advanced
+        ├── Open ESP-IDF Installation Manager
+        ├── New Project Wizard
+        ├── ESP-IDF Size
+        ├── Erase Flash
+        ├── Doctor Command
+        ├── Install ESP-ADF
+        ├── Project Configuration editor
+        ├── Add .vscode subdirectory files
+        ├── Add .devcontainer subdirectory files
+        ├── Create ESP-IDF Component
+        ├── Flash with JTAG
+        ├── Flash with UART
+        ├── Flash with DFU
+        ├── Launch Websocket server and IDF Monitor
+        └── Classic Menuconfig
+```
+
+Esse painel completo, com todos os itens marcados, é o sinal de que a instalação foi reconhecida corretamente — **não é mais necessário rodar "Configure ESP-IDF Extension" manualmente** se esse painel já aparece assim.
+
+### Se algo der errado
+
+Use **Advanced → "Doctor Command"** primeiro — ele roda um diagnóstico e aponta o que está faltando ou quebrado (toolchain, Python, variáveis de ambiente, etc.) antes de tentar reinstalar tudo do zero.
 
 ### Verificar instalação
 
-Na barra inferior do VS Code deve aparecer:
+Na barra inferior do VS Code deve aparecer algo como:
 
 ```
 ESP-IDF v6.0  |  esp32  |  COM3 (ou /dev/ttyUSB0)
@@ -199,7 +511,9 @@ ESP-IDF v6.0  |  esp32  |  COM3 (ou /dev/ttyUSB0)
 
 ---
 
-## 8. Criar o projeto Blink
+## 14. Criar e gravar o projeto Blink (ESP-IDF)
+
+### Criar o projeto
 
 1. `Ctrl+Shift+P` → `ESP-IDF: Show Examples Projects`
 2. Selecione **"Use current ESP-IDF"**
@@ -219,9 +533,7 @@ blink/
     └── blink_example_main.c
 ```
 
----
-
-## 9. Entender o código Blink
+### Entender o código Blink
 
 ```c
 #include <stdio.h>
@@ -284,41 +596,37 @@ void app_main(void)
 
 > 💡 Verifique o GPIO configurado em: `Ctrl+Shift+P` → `ESP-IDF: SDK Configuration Editor` → "Blink LED GPIO number"
 
----
+### Compilar o projeto
 
-## 10. Compilar o projeto
-
-### Pelo VS Code
+**Pelo VS Code**
 
 1. Confirme que o target na barra inferior está como **`esp32`**
 2. `Ctrl+Shift+P` → `ESP-IDF: Build your project` (ou clique no ícone 🔨)
 
-### Pelo terminal
+**Pelo terminal**
 
 ```bash
 idf.py set-target esp32
 idf.py build
 ```
 
-### Saída esperada
+Saída esperada:
 
 ```
 Project build complete. To flash, run:
   idf.py -p (PORT) flash
 ```
 
----
+### Gravar na placa (Flash)
 
-## 11. Gravar na placa (Flash)
-
-### Selecionar a porta serial
+**Selecionar a porta serial**
 
 Clique na porta serial na barra inferior do VS Code:
 - Windows: `COM3`, `COM4`...
 - Linux: `/dev/ttyUSB0`
 - macOS: `/dev/cu.usbserial-0001`
 
-### Gravar
+**Gravar**
 
 `Ctrl+Shift+P` → `ESP-IDF: Flash your project` (ou clique no ícone ⚡)
 
@@ -328,7 +636,7 @@ idf.py -p COM3 flash        # Windows
 idf.py -p /dev/ttyUSB0 flash # Linux/macOS
 ```
 
-### Saída esperada
+Saída esperada:
 
 ```
 Connecting........_____
@@ -338,15 +646,9 @@ Hash of data verified.
 Hard resetting via RTS pin...
 ```
 
-### Se travar em "Connecting..."
+> ⚠️ Se travar em "Connecting...": segure **BOOT** na placa, pressione e solte **EN**, depois solte **BOOT**.
 
-1. Segure **BOOT** na placa
-2. Pressione e solte **EN**
-3. Solte **BOOT**
-
----
-
-## 12. Monitorar a saída serial
+### Monitorar a saída serial
 
 ```bash
 idf.py -p COM3 monitor
@@ -355,7 +657,7 @@ idf.py -p COM3 monitor
 idf.py -p COM3 flash monitor
 ```
 
-### Saída esperada
+Saída esperada:
 
 ```
 I (XXX) example: Configurando LED no GPIO2!
@@ -366,59 +668,14 @@ I (XXX) example: Acendendo o LED!
 
 > Para sair do monitor: `Ctrl+]`
 
----
-
-## 13. Resultado esperado
-
-| O que observar | O que deve acontecer |
-|----------------|----------------------|
-| LED onboard (GPIO2) | Pisca em intervalos de 1 segundo |
-| Monitor serial | Alterna entre "Acendendo" e "Apagando" |
-| Placa | Não esquenta, não reinicia sozinha |
-
-```
-          1s           1s           1s
-LED:  ▓▓▓▓▓░░░░░▓▓▓▓▓░░░░░▓▓▓▓▓░░░░░
-       LIGADO  DESLIGADO  ...
-```
-
----
-
-## 14. Problemas comuns e soluções
-
-### ❌ Placa não aparece no sistema
+### Problemas comuns (ESP-IDF)
 
 | Causa | Solução |
 |-------|---------|
-| Cabo sem dados | Trocar por cabo Micro-USB com dados |
-| Driver não instalado | Instalar CP210x driver (passo 4) |
-| Porta USB com problema | Tentar outra porta USB do PC |
-
-### ❌ Flash trava em "Connecting..."
-
-| Causa | Solução |
-|-------|---------|
-| Modo normal ativo | Segurar BOOT, pressionar EN, soltar BOOT |
-| Porta COM errada | Verificar Gerenciador de Dispositivos |
-| Velocidade errada | Tentar `idf.py -p COM3 -b 115200 flash` |
-
-### ❌ LED não pisca após flash
-
-| Causa | Solução |
-|-------|---------|
-| GPIO errado | Verificar `CONFIG_BLINK_GPIO` no menuconfig |
-| LED no GPIO4 | Mudar para 4 no menuconfig |
-| Placa não reiniciou | Pressionar botão EN |
-
-### ❌ Build falha com erro de CMake
-
-`Ctrl+Shift+P` → `ESP-IDF: Configure ESP-IDF Extension` → refaça o setup.
-
-### ❌ Monitor mostra caracteres estranhos
-
-```bash
-idf.py -p COM3 -b 115200 monitor
-```
+| Flash trava em "Connecting..." | Segurar BOOT, pressionar EN, soltar BOOT |
+| LED não pisca após flash | Verificar `CONFIG_BLINK_GPIO` no menuconfig |
+| Build falha com erro de CMake | `Ctrl+Shift+P` → `ESP-IDF: Configure ESP-IDF Extension` → refazer o setup |
+| Monitor mostra caracteres estranhos | `idf.py -p COM3 -b 115200 monitor` |
 
 ---
 
@@ -448,48 +705,10 @@ Esta é a **ponte entre o firmware e o app Flutter**. O ESP32 fica no campo como
 └─────────────────┘                      └─────────────────┘
 ```
 
-### Firmware: ESP32 como servidor BLE (ESP-IDF)
-
-```c
-#include <stdio.h>
-#include "freertos/FreeRTOS.h"
-#include "freertos/task.h"
-#include "esp_log.h"
-#include "nvs_flash.h"
-#include "esp_bt.h"
-#include "esp_gap_ble_api.h"
-#include "esp_gatts_api.h"
-#include "esp_bt_defs.h"
-#include "esp_gatt_common_api.h"
-
-// UUIDs devem coincidir com o app Flutter
-#define SERVICE_UUID    0xABCD
-#define CHAR_UUID_READ  0x0001
-#define CHAR_UUID_WRITE 0x0002
-
-static const char *TAG = "BLE_SERVER";
-
-// Tarefa que envia dados simulados de sensor pelo BLE
-void sensor_task(void *pvParameters) {
-    while (1) {
-        int sensor_value = 25 + (esp_random() % 10); // temperatura simulada
-        ESP_LOGI(TAG, "Sensor: %d°C", sensor_value);
-        // Aqui você atualizaria a Characteristic com o valor
-        vTaskDelay(pdMS_TO_TICKS(1000));
-    }
-}
-
-void app_main(void) {
-    nvs_flash_init();
-    // Inicialização BLE — veja exemplo completo em:
-    // esp-idf/examples/bluetooth/bluedroid/ble/gatt_server
-    xTaskCreate(sensor_task, "sensor", 2048, NULL, 5, NULL);
-}
-```
-
-### Firmware: versão Arduino Framework (mais simples para começar)
+### Firmware: ESP32 como servidor BLE (Arduino IDE)
 
 ```cpp
+#include <Arduino.h>
 #include <BLEDevice.h>
 #include <BLEServer.h>
 #include <BLEUtils.h>
@@ -515,14 +734,17 @@ class ServerCallbacks : public BLEServerCallbacks {
 };
 
 class WriteCallbacks : public BLECharacteristicCallbacks {
-  void onWrite(BLECharacteristic *c) {
-    String value = c->getValue().c_str();
+  void onWrite(BLECharacteristic *c) override {
+    String value = c->getValue();
+
     Serial.print("Comando recebido do Flutter: ");
     Serial.println(value);
 
-    // Exemplos de comando
-    if (value == "LED_ON")  digitalWrite(2, HIGH);
-    if (value == "LED_OFF") digitalWrite(2, LOW);
+    if (value == "LED_ON") {
+      digitalWrite(2, HIGH);
+    } else if (value == "LED_OFF") {
+      digitalWrite(2, LOW);
+    }
   }
 };
 
@@ -562,6 +784,69 @@ void loop() {
   delay(1000);
 }
 ```
+
+> 💡 **Versão ESP-IDF (avançado):** se você migrar para o toolchain ESP-IDF nativo (Parte 1B), o equivalente usa `esp_gatts_api.h` / `esp_gap_ble_api.h` diretamente — veja o exemplo `esp-idf/examples/bluetooth/bluedroid/ble/gatt_server` na documentação oficial da Espressif.
+
+### Explicação do programa, passo a passo
+
+Esse firmware transforma o ESP32 em um **servidor BLE (GATT server)**: ele anuncia sua presença via Bluetooth, aceita conexão do app Flutter e troca dados com ele através de uma "característica" (characteristic).
+
+**1. Bibliotecas BLE (linhas 645-648)**
+
+`BLEDevice`, `BLEServer`, `BLEUtils` e `BLE2902` fazem parte da stack BLE do ESP32 (via ESP32 BLE Arduino). Elas expõem a API do protocolo GATT (Generic Attribute Profile), que é o padrão usado por dispositivos BLE para organizar dados em **serviços** e **características**.
+
+**2. UUIDs (linhas 651-652)**
+
+- `SERVICE_UUID` identifica o **serviço BLE** (um "pacote" de funcionalidades).
+- `CHARACTERISTIC_UUID` identifica a **característica** dentro desse serviço — é o "canal" por onde os dados realmente trafegam (leitura, escrita, notificação).
+
+Esses UUIDs precisam ser **idênticos** no código Flutter, pois é assim que o app localiza o serviço/característica corretos ao escanear dispositivos BLE próximos.
+
+**3. Variáveis globais (linhas 654-655)**
+
+- `pCharacteristic`: ponteiro para a característica, usado depois no `loop()` para enviar dados.
+- `deviceConnected`: flag booleana que controla se há um cliente (o app Flutter) conectado no momento.
+
+**4. `ServerCallbacks` (linhas 657-667)**
+
+Classe que reage a eventos de conexão:
+- `onConnect`: disparado quando o Flutter conecta → marca `deviceConnected = true`.
+- `onDisconnect`: disparado quando o Flutter desconecta → marca `deviceConnected = false` e **reinicia o advertising** (sem isso, o ESP32 pararia de ser visível para novas conexões).
+
+**5. `WriteCallbacks` (linhas 669-682)**
+
+Classe que reage a **escritas** feitas pelo app na característica. Sempre que o Flutter envia um comando (ex.: `"LED_ON"` ou `"LED_OFF"`), o método `onWrite` é chamado automaticamente e o ESP32 liga/desliga o LED do GPIO2 de acordo com o valor recebido. É aqui que, na prática, você adicionaria outros comandos (abrir relé, mover motor, etc.).
+
+**6. `setup()` (linhas 684-708)** — configuração inicial, executada uma vez:
+1. Inicia a serial e define o pino do LED como saída.
+2. `BLEDevice::init("ESP32-NFC-Lab")` — inicializa o rádio BLE com o nome que aparecerá para o celular ao escanear.
+3. Cria o servidor BLE e associa os `ServerCallbacks`.
+4. Cria o serviço (`SERVICE_UUID`) e, dentro dele, a característica (`CHARACTERISTIC_UUID`) com três propriedades:
+   - `PROPERTY_READ` — o app pode ler o valor atual.
+   - `PROPERTY_WRITE` — o app pode escrever comandos (aciona o `WriteCallbacks`).
+   - `PROPERTY_NOTIFY` — o ESP32 pode empurrar atualizações para o app sem que ele precise ficar perguntando (polling).
+5. `addDescriptor(new BLE2902())` — adiciona o descritor padrão exigido para que a notificação (`NOTIFY`) funcione corretamente no protocolo BLE.
+6. Inicia o serviço e o advertising (o "sinal de rádio" que faz o ESP32 aparecer na lista de dispositivos BLE do celular).
+
+**7. `loop()` (linhas 710-718)** — executado continuamente:
+- Se houver um cliente conectado (`deviceConnected == true`), gera um valor simulado de sensor (`sensor:` + número aleatório entre 200 e 350), escreve esse valor na característica e chama `notify()` para **empurrar** o dado ao Flutter em tempo real.
+- Aguarda 1 segundo (`delay(1000)`) antes de repetir — ou seja, envia uma "leitura" por segundo.
+
+**Resumo do fluxo de comunicação:**
+
+```
+Flutter escaneia BLE → encontra "ESP32-NFC-Lab" → conecta
+        ↓                                              ↓
+  onConnect() no ESP32                    Flutter escreve "LED_ON"
+        ↓                                              ↓
+deviceConnected = true                       onWrite() aciona o LED
+        ↓
+loop() começa a enviar notify() com dados do sensor a cada 1s
+        ↓
+Flutter recebe as notificações e atualiza a UI em tempo real
+```
+
+Em produção, o valor simulado (`random(200, 350)`) seria substituído pela leitura real de um sensor (ex.: temperatura via I2C), e o comando recebido no `WriteCallbacks` poderia acionar relés, motores ou qualquer atuador conectado aos GPIOs do ESP32.
 
 ### Pinos importantes para projetos com BLE + sensores
 
@@ -843,6 +1128,15 @@ NfcActionExecutor.execute(action)
 | 4 | Ação JSON — registrar | External Type com JSON |
 | 5 | Experimentos livres | Qualquer |
 
+### Recomendações de tag por caso de uso
+
+| Caso de uso | Tag recomendada | Motivo |
+|-------------|------------------|--------|
+| Identificação de equipamento | NTAG213 | Barata, 144 bytes é suficiente |
+| Payload JSON com campos extra | NTAG215 | 504 bytes, margem confortável |
+| Controle de acesso | Mifare Classic | Suporte a autenticação nativa |
+| Adesivo em superfície metálica | NFC com ferrite | Funciona sobre metal |
+
 ---
 
 ## 21. Nível 1 — Base Flutter para hardware
@@ -1003,6 +1297,18 @@ class NfcService {
     );
   }
 
+  Future<void> writeUri(Uri uri) async {
+    await NfcManager.instance.startSession(
+      alertMessageIos: 'Aproxime a tag para gravar.',
+      onDiscovered: (tag) async {
+        final ndef = Ndef.from(tag);
+        if (ndef == null || !ndef.isWritable) throw Exception('Tag não suporta escrita NDEF.');
+        await ndef.write(NdefMessage([NdefRecord.createUri(uri)]));
+        await stopReading(alertMessageIos: 'URL gravada.');
+      },
+    );
+  }
+
   Future<void> stopReading({String? alertMessageIos, String? errorMessageIos}) async {
     try {
       await NfcManager.instance.stopSession(
@@ -1014,9 +1320,498 @@ class NfcService {
 }
 ```
 
+> ⚠️ **Tags com lock bit ativado:** nem todas as tags NFC permitem regravação. Tags com o *lock bit* ativado (comum em tags pré-gravadas ou "read-only") vão falhar em `ndef.write()` mesmo que `ndef.isWritable` retorne `true` antes da trava ser aplicada em produção — teste a regravação antes de distribuir tags em produção.
+
+**Tela NFC com estados distintos:**
+
+```dart
+class NfcPlaygroundPage extends StatefulWidget {
+  const NfcPlaygroundPage({super.key});
+
+  @override
+  State<NfcPlaygroundPage> createState() => _NfcPlaygroundPageState();
+}
+
+class _NfcPlaygroundPageState extends State<NfcPlaygroundPage> {
+  final _nfcService = NfcService();
+  NfcState _state = NfcState.idle();
+
+  Future<void> _startReading() async {
+    final available = await _nfcService.isAvailable();
+    if (!available) {
+      setState(() => _state = NfcState.error('NFC não disponível.'));
+      return;
+    }
+    setState(() => _state = NfcState.scanning());
+    await _nfcService.startReading(
+      onTagRead: (payload) => setState(() => _state = NfcState.done(payload)),
+      onError: (err) => setState(() => _state = NfcState.error(err)),
+    );
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return Scaffold(
+      appBar: AppBar(title: const Text('NFC Playground')),
+      body: Padding(
+        padding: const EdgeInsets.all(16),
+        child: Column(
+          children: [
+            _buildStateWidget(),
+            const SizedBox(height: 24),
+            if (_state.session != NfcSessionState.scanning)
+              ElevatedButton(
+                onPressed: _startReading,
+                child: const Text('Ler tag NFC'),
+              ),
+          ],
+        ),
+      ),
+    );
+  }
+
+  Widget _buildStateWidget() {
+    return switch (_state.session) {
+      NfcSessionState.idle => const Text('Aguardando leitura NFC...'),
+      NfcSessionState.scanning => const Text('Aproxime a tag NFC...'),
+      NfcSessionState.done => Text('Payload: ${_state.payload}'),
+      NfcSessionState.error => Text(
+          'Erro: ${_state.errorMessage}',
+          style: const TextStyle(color: Colors.red),
+        ),
+    };
+  }
+}
+```
+
 ---
 
-## 23. Nível 3 — NFC com JSON tipado e ações
+## 23. Nível 3 — Bluetooth BLE com ESP32
+
+**Modelo de dispositivo BLE (indicador de sinal):**
+
+```dart
+import 'package:flutter_blue_plus/flutter_blue_plus.dart';
+
+enum SignalStrength { strong, medium, weak, veryWeak }
+
+class BleDeviceModel {
+  final BluetoothDevice device;
+  final int rssi;
+  final bool isConnected;
+
+  const BleDeviceModel({
+    required this.device,
+    required this.rssi,
+    required this.isConnected,
+  });
+
+  String get displayName =>
+      device.platformName.isNotEmpty ? device.platformName : 'Dispositivo sem nome';
+
+  SignalStrength get signal {
+    if (rssi > -60) return SignalStrength.strong;
+    if (rssi > -75) return SignalStrength.medium;
+    if (rssi > -90) return SignalStrength.weak;
+    return SignalStrength.veryWeak;
+  }
+}
+```
+
+**Serviço BLE com reconexão e streams:**
+
+```dart
+import 'dart:async';
+import 'package:flutter_blue_plus/flutter_blue_plus.dart';
+
+class BleService {
+  final Map<String, StreamSubscription> _subscriptions = {};
+
+  Stream<List<ScanResult>> get scanResults => FlutterBluePlus.scanResults;
+  Stream<bool> get isScanning => FlutterBluePlus.isScanning;
+
+  Future<void> startScan({Duration timeout = const Duration(seconds: 5)}) =>
+      FlutterBluePlus.startScan(timeout: timeout);
+
+  Future<void> stopScan() => FlutterBluePlus.stopScan();
+
+  Future<void> connect(BluetoothDevice device) async {
+    await device.connect(autoConnect: false);
+    _subscriptions[device.remoteId.str] = device.connectionState.listen((state) {
+      if (state == BluetoothConnectionState.disconnected) {
+        Future.delayed(const Duration(seconds: 3), () {
+          if (device.isDisconnected) device.connect(autoConnect: false);
+        });
+      }
+    });
+  }
+
+  Future<void> disconnect(BluetoothDevice device) async {
+    _subscriptions[device.remoteId.str]?.cancel();
+    _subscriptions.remove(device.remoteId.str);
+    await device.disconnect();
+  }
+
+  Future<List<BluetoothService>> discoverServices(BluetoothDevice device) =>
+      device.discoverServices();
+
+  Future<String> readCharacteristic(BluetoothCharacteristic c) async {
+    final bytes = await c.read();
+    return String.fromCharCodes(bytes);
+  }
+
+  Future<void> writeCharacteristic(BluetoothCharacteristic c, String data) async {
+    await c.write(data.codeUnits);
+  }
+
+  Future<void> writeCommand({required String deviceId, required String command}) async {
+    final device = FlutterBluePlus.connectedDevices
+        .firstWhere((d) => d.remoteId.str == deviceId);
+    final services = await device.discoverServices();
+    for (final service in services) {
+      for (final char in service.characteristics) {
+        if (char.properties.write) {
+          await char.write(command.codeUnits);
+          return;
+        }
+      }
+    }
+    throw Exception('Nenhuma Characteristic gravável encontrada.');
+  }
+
+  Stream<String> notificationsStream(BluetoothCharacteristic c) async* {
+    await c.setNotifyValue(true);
+    await for (final bytes in c.onValueReceived) {
+      yield String.fromCharCodes(bytes);
+    }
+  }
+
+  void dispose() {
+    for (final sub in _subscriptions.values) { sub.cancel(); }
+    _subscriptions.clear();
+  }
+}
+```
+
+**Tela de scan com indicador de sinal:**
+
+```dart
+class BleScanPage extends StatefulWidget {
+  const BleScanPage({super.key});
+
+  @override
+  State<BleScanPage> createState() => _BleScanPageState();
+}
+
+class _BleScanPageState extends State<BleScanPage> {
+  final _ble = BleService();
+
+  @override
+  void initState() {
+    super.initState();
+    _ble.startScan();
+  }
+
+  @override
+  void dispose() {
+    _ble.stopScan();
+    _ble.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return Scaffold(
+      appBar: AppBar(title: const Text('BLE Scanner')),
+      body: StreamBuilder<List<ScanResult>>(
+        stream: _ble.scanResults,
+        builder: (context, snapshot) {
+          final results = snapshot.data ?? [];
+          return ListView.builder(
+            itemCount: results.length,
+            itemBuilder: (context, index) {
+              final r = results[index];
+              final model = BleDeviceModel(
+                device: r.device,
+                rssi: r.rssi,
+                isConnected: r.device.isConnected,
+              );
+              return ListTile(
+                leading: Icon(
+                  Icons.bluetooth,
+                  color: model.isConnected ? Colors.green : Colors.blue,
+                ),
+                title: Text(model.displayName),
+                subtitle: Text('RSSI: ${model.rssi} dBm · ${model.signal.name}'),
+                trailing: model.isConnected
+                    ? const Icon(Icons.check_circle, color: Colors.green)
+                    : null,
+                onTap: () => _ble.connect(r.device),
+              );
+            },
+          );
+        },
+      ),
+    );
+  }
+}
+```
+
+**Fluxo completo NFC → BLE → ESP32:**
+
+```
+1. Usuário aproxima tag NFC do celular
+2. NfcService lê payload JSON da tag
+3. NfcPayloadParser interpreta: action = "ble_command"
+4. NfcActionExecutor chama BleService.writeCommand()
+5. BleService encontra o ESP32 já conectado
+6. Envia string "LED_ON" para a Characteristic do ESP32
+7. ESP32 recebe via onWrite() e acende o LED
+8. ESP32 envia confirmação via notify()
+9. Flutter recebe via notificationsStream()
+10. HistoryService.saveEvent() registra a operação
+```
+
+---
+
+## 24. Nível 4 — NFC + Backend
+
+**Modelo de equipamento (caso GymTag):**
+
+```dart
+class Equipment {
+  final String id;
+  final String name;
+  final String type;
+  final String description;
+  final String? videoUrl;
+  final List<String> muscleGroups;
+
+  const Equipment({
+    required this.id,
+    required this.name,
+    required this.type,
+    required this.description,
+    this.videoUrl,
+    required this.muscleGroups,
+  });
+
+  factory Equipment.fromJson(Map<String, dynamic> json) => Equipment(
+        id: json['id'] as String,
+        name: json['name'] as String,
+        type: json['type'] as String,
+        description: json['description'] as String,
+        videoUrl: json['video_url'] as String?,
+        muscleGroups: List<String>.from(json['muscle_groups'] as List),
+      );
+}
+```
+
+**Repository com cache offline:**
+
+```dart
+class EquipmentRepository {
+  final SupabaseClient _supabase;
+  static const _cacheBox = 'equipment_cache';
+
+  EquipmentRepository(this._supabase);
+
+  Future<Map<String, dynamic>> getById(String id) async {
+    try {
+      final response = await _supabase
+          .from('equipments').select().eq('id', id).single();
+      await _saveToCache(id, response);
+      return response;
+    } catch (_) {
+      final cached = await _loadFromCache(id);
+      if (cached != null) return cached;
+      rethrow;
+    }
+  }
+
+  Future<void> _saveToCache(String id, Map<String, dynamic> data) async =>
+      (await Hive.openBox(_cacheBox)).put(id, data);
+
+  Future<Map<String, dynamic>?> _loadFromCache(String id) async =>
+      (await Hive.openBox(_cacheBox)).get(id) as Map<String, dynamic>?;
+}
+```
+
+**Fluxo técnico:**
+
+```
+Tag NFC lida → App extrai { type, id }
+    ↓
+Repository.getById(type, id)
+    ├── Tenta fetch no Supabase → salva no cache Hive
+    └── Falha → carrega do cache Hive
+    ↓
+App exibe dados reais
+    ↓
+HistoryService.saveEvent(success/failure)
+```
+
+---
+
+## 25. Nível 5 — NFC + Impressora Térmica
+
+**Builder de comprovante ESC/POS:**
+
+```dart
+class EscPosBuilder {
+  final List<int> _buffer = [];
+
+  EscPosBuilder init()         { _buffer.addAll([0x1B, 0x40]); return this; }
+  EscPosBuilder center()       { _buffer.addAll([0x1B, 0x61, 0x01]); return this; }
+  EscPosBuilder left()         { _buffer.addAll([0x1B, 0x61, 0x00]); return this; }
+  EscPosBuilder bold(bool on)  { _buffer.addAll([0x1B, 0x45, on ? 0x01 : 0x00]); return this; }
+  EscPosBuilder doubleSize(bool on) { _buffer.addAll([0x1D, 0x21, on ? 0x11 : 0x00]); return this; }
+  EscPosBuilder text(String l) { _buffer.addAll('$l\n'.codeUnits); return this; }
+  EscPosBuilder divider()      { _buffer.addAll('${'─' * 32}\n'.codeUnits); return this; }
+  EscPosBuilder cut()          { _buffer.addAll([0x1D, 0x56, 0x42, 0x00]); return this; }
+
+  EscPosBuilder row(String label, String value) {
+    final space = 32 - label.length - value.length;
+    return text('$label${space > 0 ? ' ' * space : ' '}$value');
+  }
+
+  List<int> build() => List.unmodifiable(_buffer);
+}
+```
+
+**Serviço de impressora:**
+
+```dart
+import 'package:flutter_blue_plus/flutter_blue_plus.dart';
+
+class PrinterService {
+  BluetoothDevice? _device;
+
+  Future<void> connect(BluetoothDevice device) async {
+    await device.connect();
+    _device = device;
+  }
+
+  Future<void> printNfcReceipt({
+    required String type,
+    required String id,
+    required String name,
+    required bool success,
+  }) async {
+    final now = DateTime.now();
+    final bytes = EscPosBuilder()
+        .init()
+        .center()
+        .bold(true)
+        .doubleSize(true)
+        .text('NFC LAB')
+        .doubleSize(false)
+        .bold(false)
+        .divider()
+        .left()
+        .row('Tipo:', type)
+        .row('ID:', id)
+        .row('Nome:', name)
+        .row('Status:', success ? 'OK' : 'FALHA')
+        .divider()
+        .row('Data:', '${now.day}/${now.month}/${now.year}')
+        .row('Hora:', '${now.hour}:${now.minute.toString().padLeft(2, '0')}')
+        .divider()
+        .center()
+        .text('Powered by GymTag')
+        .text('')
+        .cut()
+        .build();
+
+    await _sendBytes(bytes);
+  }
+
+  Future<void> printFromTemplate({
+    required String template,
+    required Map<String, dynamic> data,
+  }) async {
+    // Implementar templates customizados
+  }
+
+  Future<void> _sendBytes(List<int> bytes) async {
+    if (_device == null) throw Exception('Impressora não conectada.');
+    final services = await _device!.discoverServices();
+    for (final service in services) {
+      for (final char in service.characteristics) {
+        if (char.properties.write || char.properties.writeWithoutResponse) {
+          await char.write(bytes, withoutResponse: char.properties.writeWithoutResponse);
+          return;
+        }
+      }
+    }
+    throw Exception('Nenhuma Characteristic de escrita encontrada.');
+  }
+}
+```
+
+**Preview de comprovante na tela:**
+
+```dart
+class ReceiptPreview extends StatelessWidget {
+  final String type;
+  final String id;
+  final String name;
+  final bool success;
+
+  const ReceiptPreview({
+    super.key,
+    required this.type,
+    required this.id,
+    required this.name,
+    required this.success,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      color: Colors.white,
+      padding: const EdgeInsets.all(16),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.center,
+        children: [
+          const Text('NFC LAB',
+              style: TextStyle(fontFamily: 'Courier', fontWeight: FontWeight.bold, fontSize: 18, color: Colors.black)),
+          const Divider(color: Colors.black45),
+          _row('Tipo:', type),
+          _row('ID:', id),
+          _row('Nome:', name),
+          _row('Status:', success ? 'OK' : 'FALHA'),
+          const Divider(color: Colors.black45),
+          Text(
+            DateTime.now().toString().substring(0, 16),
+            style: const TextStyle(fontFamily: 'Courier', fontSize: 11, color: Colors.black54),
+          ),
+        ],
+      ),
+    );
+  }
+
+  Widget _row(String label, String value) => Row(
+        mainAxisAlignment: MainAxisAlignment.spaceBetween,
+        children: [
+          Text(label, style: const TextStyle(fontFamily: 'Courier', color: Colors.black)),
+          Text(value, style: const TextStyle(fontFamily: 'Courier', color: Colors.black)),
+        ],
+      );
+}
+```
+
+**Fluxo completo:**
+
+```
+Ler NFC → Interpretar ação → Buscar dados (Supabase) →
+Salvar histórico (Hive) → Montar comprovante (EscPosBuilder) →
+Enviar para impressora Bluetooth
+```
+
+---
+
+## 26. Nível 6 — NFC com JSON tipado e ações
 
 **Payload na tag:**
 
@@ -1138,7 +1933,7 @@ class NfcActionExecutor {
 
 ---
 
-## 24. Nível 4 — Histórico local com Hive
+## 27. Nível 7 — Histórico local com Hive
 
 **Modelo com TypeAdapter:**
 
@@ -1212,169 +2007,78 @@ void main() async {
 }
 ```
 
----
-
-## 25. Nível 5 — Bluetooth BLE com ESP32
-
-**Serviço BLE com reconexão e streams:**
+**Tela de histórico com filtros:**
 
 ```dart
-import 'dart:async';
-import 'package:flutter_blue_plus/flutter_blue_plus.dart';
+class HistoryPage extends StatefulWidget {
+  const HistoryPage({super.key});
 
-class BleService {
-  final Map<String, StreamSubscription> _subscriptions = {};
+  @override
+  State<HistoryPage> createState() => _HistoryPageState();
+}
 
-  Stream<List<ScanResult>> get scanResults => FlutterBluePlus.scanResults;
+class _HistoryPageState extends State<HistoryPage> {
+  final _service = HistoryService();
+  final List<String> _filters = ['todos', 'nfc', 'ble', 'api', 'print'];
+  String _activeFilter = 'todos';
+  List<HistoryItem> _items = [];
 
-  Future<void> startScan({Duration timeout = const Duration(seconds: 5)}) =>
-      FlutterBluePlus.startScan(timeout: timeout);
-
-  Future<void> stopScan() => FlutterBluePlus.stopScan();
-
-  Future<void> connect(BluetoothDevice device) async {
-    await device.connect(autoConnect: false);
-    _subscriptions[device.remoteId.str] = device.connectionState.listen((state) {
-      if (state == BluetoothConnectionState.disconnected) {
-        Future.delayed(const Duration(seconds: 3), () {
-          if (device.isDisconnected) device.connect(autoConnect: false);
-        });
-      }
-    });
+  @override
+  void initState() {
+    super.initState();
+    _load();
   }
 
-  Future<void> disconnect(BluetoothDevice device) async {
-    _subscriptions[device.remoteId.str]?.cancel();
-    _subscriptions.remove(device.remoteId.str);
-    await device.disconnect();
+  Future<void> _load() async {
+    final items = _activeFilter == 'todos'
+        ? await _service.getAll()
+        : await _service.getBySource(_activeFilter);
+    setState(() => _items = items);
   }
 
-  Future<void> writeCommand({required String deviceId, required String command}) async {
-    final device = FlutterBluePlus.connectedDevices
-        .firstWhere((d) => d.remoteId.str == deviceId);
-    final services = await device.discoverServices();
-    for (final service in services) {
-      for (final char in service.characteristics) {
-        if (char.properties.write) {
-          await char.write(command.codeUnits);
-          return;
-        }
-      }
-    }
-    throw Exception('Nenhuma Characteristic gravável encontrada.');
-  }
-
-  Stream<String> notificationsStream(BluetoothCharacteristic c) async* {
-    await c.setNotifyValue(true);
-    await for (final bytes in c.onValueReceived) {
-      yield String.fromCharCodes(bytes);
-    }
-  }
-
-  void dispose() {
-    for (final sub in _subscriptions.values) { sub.cancel(); }
-    _subscriptions.clear();
+  @override
+  Widget build(BuildContext context) {
+    return Scaffold(
+      appBar: AppBar(title: const Text('Histórico')),
+      body: Column(
+        children: [
+          SingleChildScrollView(
+            scrollDirection: Axis.horizontal,
+            child: Row(
+              children: _filters.map((f) {
+                return Padding(
+                  padding: const EdgeInsets.all(4),
+                  child: FilterChip(
+                    label: Text(f),
+                    selected: _activeFilter == f,
+                    onSelected: (_) {
+                      setState(() => _activeFilter = f);
+                      _load();
+                    },
+                  ),
+                );
+              }).toList(),
+            ),
+          ),
+          Expanded(
+            child: ListView.builder(
+              itemCount: _items.length,
+              itemBuilder: (context, i) {
+                final item = _items[i];
+                return ListTile(
+                  leading: Icon(item.success ? Icons.check_circle : Icons.error,
+                      color: item.success ? Colors.green : Colors.red),
+                  title: Text(item.action),
+                  subtitle: Text('${item.source} · ${item.createdAt}'),
+                );
+              },
+            ),
+          ),
+        ],
+      ),
+    );
   }
 }
-```
-
-**Fluxo completo NFC → BLE → ESP32:**
-
-```
-1. Usuário aproxima tag NFC do celular
-2. NfcService lê payload JSON da tag
-3. NfcPayloadParser interpreta: action = "ble_command"
-4. NfcActionExecutor chama BleService.writeCommand()
-5. BleService encontra o ESP32 já conectado
-6. Envia string "LED_ON" para a Characteristic do ESP32
-7. ESP32 recebe via onWrite() e acende o LED
-8. ESP32 envia confirmação via notify()
-9. Flutter recebe via notificationsStream()
-10. HistoryService.saveEvent() registra a operação
-```
-
----
-
-## 26. Nível 6 — NFC + Backend
-
-**Repository com cache offline:**
-
-```dart
-class EquipmentRepository {
-  final SupabaseClient _supabase;
-  static const _cacheBox = 'equipment_cache';
-
-  EquipmentRepository(this._supabase);
-
-  Future<Map<String, dynamic>> getById(String id) async {
-    try {
-      final response = await _supabase
-          .from('equipments').select().eq('id', id).single();
-      await _saveToCache(id, response);
-      return response;
-    } catch (_) {
-      final cached = await _loadFromCache(id);
-      if (cached != null) return cached;
-      rethrow;
-    }
-  }
-
-  Future<void> _saveToCache(String id, Map<String, dynamic> data) async =>
-      (await Hive.openBox(_cacheBox)).put(id, data);
-
-  Future<Map<String, dynamic>?> _loadFromCache(String id) async =>
-      (await Hive.openBox(_cacheBox)).get(id) as Map<String, dynamic>?;
-}
-```
-
-**Fluxo técnico:**
-
-```
-Tag NFC lida → App extrai { type, id }
-    ↓
-Repository.getById(type, id)
-    ├── Tenta fetch no Supabase → salva no cache Hive
-    └── Falha → carrega do cache Hive
-    ↓
-App exibe dados reais
-    ↓
-HistoryService.saveEvent(success/failure)
-```
-
----
-
-## 27. Nível 7 — NFC + Impressora Térmica
-
-**Builder de comprovante ESC/POS:**
-
-```dart
-class EscPosBuilder {
-  final List<int> _buffer = [];
-
-  EscPosBuilder init()         { _buffer.addAll([0x1B, 0x40]); return this; }
-  EscPosBuilder center()       { _buffer.addAll([0x1B, 0x61, 0x01]); return this; }
-  EscPosBuilder left()         { _buffer.addAll([0x1B, 0x61, 0x00]); return this; }
-  EscPosBuilder bold(bool on)  { _buffer.addAll([0x1B, 0x45, on ? 0x01 : 0x00]); return this; }
-  EscPosBuilder doubleSize(bool on) { _buffer.addAll([0x1D, 0x21, on ? 0x11 : 0x00]); return this; }
-  EscPosBuilder text(String l) { _buffer.addAll('$l\n'.codeUnits); return this; }
-  EscPosBuilder divider()      { _buffer.addAll('${'─' * 32}\n'.codeUnits); return this; }
-  EscPosBuilder cut()          { _buffer.addAll([0x1D, 0x56, 0x42, 0x00]); return this; }
-
-  EscPosBuilder row(String label, String value) {
-    final space = 32 - label.length - value.length;
-    return text('$label${space > 0 ? ' ' * space : ' '}$value');
-  }
-
-  List<int> build() => List.unmodifiable(_buffer);
-}
-```
-
-**Fluxo completo:**
-
-```
-Ler NFC → Interpretar ação → Buscar dados (Supabase) →
-Salvar histórico (Hive) → Montar comprovante (EscPosBuilder) →
-Enviar para impressora Bluetooth
 ```
 
 ---
@@ -1559,8 +2263,8 @@ create table checkins (
 ### ESP32 — Firmware
 
 - [ ] Driver CP2102 instalado e placa reconhecida
-- [ ] VS Code + extensão ESP-IDF configurados
-- [ ] `set-target esp32` executado
+- [ ] Arduino IDE instalada, com Board Manager do ESP32 configurado
+- [ ] Placa `ESP32 Dev Module` e porta selecionadas
 - [ ] Projeto Blink compilado e gravado
 - [ ] LED piscando e monitor serial funcionando
 - [ ] Firmware BLE como servidor implementado
@@ -1648,9 +2352,9 @@ create table checkins (
 
 | Dia | Tarefa |
 |-----|--------|
-| 1 | Instalar driver CP2102, VS Code e extensão ESP-IDF |
-| 2 | Configurar ESP-IDF v6.0, criar projeto Blink, gravar e testar |
-| 3 | Estudar FreeRTOS: criar duas tasks concorrentes |
+| 1 | Instalar driver CP2102 e Arduino IDE, configurar Board Manager do ESP32 |
+| 2 | Gravar projeto Blink, testar LED e Monitor Serial |
+| 3 | Estudar tasks com FreeRTOS via Arduino (`xTaskCreate`) |
 | 4 | Estudar GPIO: botão + LED com interrupção |
 | 5 | Estudar I2C: conectar sensor BME280, ler temperatura |
 | 6 | Implementar firmware BLE como servidor |
@@ -1762,4 +2466,4 @@ create table checkins (
 
 ---
 
-*Guia unificado — ESP32-WROOM-32 · Chip D0WDQ6 · CP2102 · ESP-IDF v6.0 · Flutter + NFC + BLE*
+*Guia unificado — ESP32-WROOM-32 · Chip D0WDQ6 · CP2102 · Arduino IDE (ESP-IDF opcional/avançado) · Flutter + NFC + BLE*
