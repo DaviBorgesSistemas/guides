@@ -155,7 +155,12 @@ Os Saiya partiram para **Sadala**, planeta de gravidade altíssima e florestas d
 |:---|:---|
 | Rosto | Traços afiados, expressão orgulhosa mesmo em repouso |
 | Olhos | Negros, intensos, raramente demonstram medo |
-| Corpo | Atlético e ágil, menos massa muscular bruta que os homens, mais velocidade |
+| Corpo | Atlético e ágil, menos massa muscular bruta que os homens, mais velocidade — definição visível mesmo em repouso, sem gordura de reserva |
+| Seios | Taça A a C — pequenos a médios, firmes, funcionais mais que ornamentais, quase nunca acentuados por vestimenta |
+| Cintura/Quadril | Cintura estreita e marcada por músculos abdominais aparentes, quadril proporcional — build de guerreira, não de curvas |
+| Pernas | Fortes, musculosas, coxas densas — construídas para impulso e chutes de alto impacto |
+| Glúteos | Firmes e atléticos, resultado direto do treino de combate, não de seleção estética |
+| Pele | Tons que variam de bronzeado a moreno-escuro, marcada por cicatrizes de batalha exibidas sem constrangimento — sinal de honra, não de vergonha |
 | Cauda | Idêntica à dos homens — símbolo de status quando exibida enrolada na cintura |
 | Cabelos | Pretos, geralmente longos ou em cristas — cortados apenas em luto ou punição |
 
@@ -397,7 +402,11 @@ Os Cereali se estabeleceram em um planeta de **atmosfera fina e desertos abertos
 |:---|:---|
 | Rosto | Traços marcantes, muito próximos aos de Humanas-terráqueas |
 | Olhos | Olho esquerdo em tons de âmbar ou verde-oliva; olho direito evoluído, vermelho-profundo, idêntico em função ao dos homens |
-| Corpo | Atlético e resistente, constituição adaptada ao trabalho de campo e à longa distância |
+| Corpo | Atlético e resistente, constituição adaptada ao trabalho de campo e à longa distância — mais robustez que esbelteza |
+| Seios | Taça B a D — cheios, funcionais, associados culturalmente à fartura e fertilidade valorizadas pelo clã |
+| Cintura/Quadril | Cintura marcada mas não estreita, quadril largo — build voltada à resistência e à maternidade, não à velocidade |
+| Pernas | Longas e firmes, adaptadas a longas caminhadas e jornadas de caravana pelo deserto |
+| Glúteos | Cheios e arredondados, moldados pelo trabalho constante em fazendas verticais e trajetos a pé |
 | Pele | Acobreada, com leve brilho — reflexo parcial da radiação solar absorvida |
 | Cabelos | Verdes, longos e trançados, usados como identificação de clã e status familiar |
 
@@ -665,8 +674,12 @@ Os Tsufuru seguiram para um planeta **gelado e rico em minérios**, e mais tarde
 |:---|:---|
 | Rosto | Traços delicados, expressão calma e observadora |
 | Olhos | Igualmente grandes, com maior sensibilidade cromática que os homens |
-| Corpo | Esguio, baixa massa muscular, resistência física reduzida |
-| Pele | Pálida, sensível à luz solar direta |
+| Corpo | Esguio, baixa massa muscular, resistência física reduzida — build compacta, priorizando eficiência energética sobre força |
+| Seios | Taça A a B — pequenos, proporcionais à baixa estatura, sem relevância cultural ou social atribuída à raça |
+| Cintura/Quadril | Cintura fina, quadril discreto — silhueta retilínea, sem curvas acentuadas |
+| Pernas | Curtas e finas, proporcionais à estatura reduzida, com pouca massa muscular |
+| Glúteos | Pequenos e discretos, sem função ou destaque físico relevante |
+| Pele | Pálida, quase translúcida em alguns clãs, sensível à luz solar direta |
 | Cabelos | Finos e claros, geralmente mantidos curtos por praticidade em laboratório |
 
 #### O Temperamento das Mulheres Tsufurujins
