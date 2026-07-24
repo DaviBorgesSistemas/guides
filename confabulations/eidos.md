@@ -9,10 +9,19 @@
   - [Tsufuru — Futuros Tsufurujins](#tsufuru--futuros-tsufurujins)
   - [Cereali — Futuros Cerealianos](#cereali--futuros-cerealianos)
 - [A Guerra e a Queda de Eidara](#a-guerra-e-a-queda-de-eidara)
+  - [Fase 1 — A Ruptura](#fase-1--a-ruptura-anos-050-de-guerra)
+  - [Fase 2 — A Escalada](#fase-2--a-escalada-anos-50300-de-guerra)
+  - [Fase 3 — A Guerra Total](#fase-3--a-guerra-total-anos-300900-de-guerra)
+  - [Fase 4 — O Impasse e a Separação](#fase-4--o-impasse-e-a-separação-anos-9001000-de-guerra)
 - [O Destino das Facções](#o-destino-das-facções)
   - [Saiya → Saiyajins](#saiya--saiyajins-1) (dossiê completo: física, planeta, sociedade, técnicas)
   - [Cereali → Cerealianos](#cereali--cerealianos-1) (dossiê completo)
+    - [A Quase-Extinção — Era 733](#a-quase-extinção--era-733)
+    - [O Retorno — O Cofre de Sementes de Chia](#o-retorno--o-cofre-de-sementes-de-chia-era-792)
   - [Tsufuru → Tsufurujins](#tsufuru--tsufurujins-1) (dossiê completo)
+    - [A Guerra Saiyajin-Tsufurujin](#a-guerra-saiyajin-tsufurujin)
+    - [Sobreviventes](#sobreviventes)
+    - [O Retorno — O Arquivo de Zarbuto](#o-retorno--o-arquivo-de-zarbuto-era-790)
   - [Washi → Washijins](#washi--washijins-1) (dossiê completo + Aetherius)
 - [Linha do Tempo — De Eidara ao Amanhecer do Dragon Ball](#linha-do-tempo--de-eidara-ao-amanhecer-do-dragon-ball)
 - [Estado atual da história](#estado-atual-da-história)
@@ -263,7 +272,7 @@ Os Saiya partiram para **Sadala**, planeta de gravidade altíssima e florestas d
 
 | Aspecto | Descrição |
 |:---|:---|
-| QI médio | Mediano — inteligência tática de combate, pouco voltada à ciência abstrata |
+| QI médio | ≈95 — inteligência tática de combate, pouco voltada à ciência abstrata |
 | Memória | Boa para técnicas de luta e hierarquias sociais |
 | Processamento em combate | Excepcional — leitura de padrões de luta em tempo real |
 | Criatividade | Voltada a estratégias de batalha, não a artes |
@@ -508,7 +517,7 @@ Os Cereali se estabeleceram em um planeta de **atmosfera fina e desertos abertos
 
 | Aspecto | Descrição |
 |:---|:---|
-| QI médio | Bom, especialmente voltado a lógica prática e cálculo econômico |
+| QI médio | ≈110 — bom, especialmente voltado a lógica prática e cálculo econômico |
 | Memória | Excelente para números, rotas e acordos comerciais |
 | Processamento | Rápido em decisões de custo-benefício, mais lento em abstrações teóricas |
 | Criatividade | Voltada à inovação agrícola e à engenharia de irrigação |
@@ -600,7 +609,7 @@ O que nem Granolah nem os demais sobreviventes sabiam: o Império Freeza havia o
 
 Ignorando a verdadeira origem do massacre, Granolah cresceu como caçador de recompensas a serviço dos próprios Heeters, direcionando seu ódio contra Freeza e os Saiyajins. Ao saber da ressurreição de Freeza, usou as **Esferas do Dragão Cerealianas** para desejar tornar-se o mortal mais forte do Universo 7 — desejo que, como custo, reduziu drasticamente sua longevidade a apenas três anos restantes de vida. Sem que soubesse, os Heeters manipulavam sua sede de vingança como parte de um plano maior de dominação universal, armando um confronto de três lados entre Freeza, Granolah, Goku e Vegeta.
 
-Sem Granolah, a raça cerealiana está fadada à extinção completa na **Era 784**.
+Sem Granolah, a raça cerealiana parecia fadada à extinção completa na **Era 784** — até a descoberta do **Cofre de Sementes de Chia**.
 
 **Cerealianos Notáveis**
 
@@ -609,6 +618,14 @@ Sem Granolah, a raça cerealiana está fadada à extinção completa na **Era 78
 | **Granolah** | Ex-caçador de recompensas a serviço dos Heeters, único sobrevivente conhecido da raça após o ataque Saiyajin; tornou-se temporariamente o mortal mais forte do Universo 7 |
 | **Flayk** | Poderoso guerreiro cerealiano, morto durante a invasão — destruiu a lua de Cereal para reverter os Saiyajins transformados |
 | **Muezli** | Mãe de Granolah, sobreviveu ao ataque inicial graças a Bardock, mas foi morta depois pelo Heeter Elec |
+
+#### O Retorno — O Cofre de Sementes de Chia (Era 792)
+
+Anos depois da Era 733, uma equipe de resgate namekuseijin retornando a Cereal para recuperar relíquias do Clã do Dragão — orientada por **Monaito**, o único outro sobrevivente do ataque — encontra, soterrado sob os escombros de um dos antigos portos de caravana, um bunker que os Cerealianos jamais haviam mencionado a ninguém fora do próprio povo: o **Cofre de Sementes de Chia**, um arquivo genético planetário construído séculos antes da invasão. Fiéis à própria filosofia de abundância e aposta estatística — "quanto mais existirem, maior a chance da mutação certa surgir" —, os Cerealianos haviam preservado, como seguro civilizacional, amostras de DNA catalogadas de milhares de indivíduos de todos os clãs, guardadas em cápsulas de estase hidropônica alimentadas por energia geotérmica residual, à prova até mesmo do colapso ecológico total do planeta.
+
+O cofre sobrevivera intacto ao ataque Saiyajin simplesmente porque ninguém de fora da raça sabia de sua existência — nem os Heeters, nem Freeza, nem os próprios Saiyajins que arrasaram a superfície em busca de riqueza visível, não de sementes. Monaito, reconhecendo o valor do achado, contata Granolah, que testemunha a reversão parcial do desejo que lhe custara a longevidade: as Esferas do Dragão Cerealianas, restauradas após anos de descanso, são usadas uma segunda vez — não para poder, mas para devolver a Granolah os anos perdidos em troca de autorizar a reativação do cofre. Sob supervisão namekuseijin e cerealiana (a própria genética de Granolah servindo de controle viável), o processo de germinação populacional é reiniciado em Cereal.
+
+A reconstrução é lenta — gerações inteiras de cultivo controlado antes que a raça volte a se sustentar por conta própria — mas, pela primeira vez desde a Era 733, os Cerealianos deixam de ser uma nota de rodapé sobre extinção e voltam a ser, ainda que timidamente, um povo com futuro.
 
 ### Tsufuru → Tsufurujins
 
@@ -765,7 +782,7 @@ Os Tsufuru seguiram para um planeta **gelado e rico em minérios**, e mais tarde
 
 | Aspecto | Descrição |
 |:---|:---|
-| QI médio | Muito elevado — segunda maior média conhecida, atrás apenas dos Washijins |
+| QI médio | ≈145 — muito elevado, segunda maior média conhecida, atrás apenas dos Washijins |
 | Memória | Excelente para dados técnicos e históricos |
 | Processamento | Metódico, mais lento que o instinto de combate Saiyajin, mais preciso |
 | Criatividade | Voltada à inovação técnica, menos às artes expressivas |
@@ -846,6 +863,34 @@ Os Tsufurujins historicamente não mantinham clãs guerreiros — sua defesa dep
 **"Transformações" — Ausência Notável**
 
 Diferente das outras três raças, os Tsufurujins não desenvolveram nenhuma forma de transformação biológica ou explosão de poder. Sua resposta evolutiva a ameaças sempre foi tecnológica, nunca corporal — uma escolha filosófica que, no fim, não foi suficiente para salvá-los da conquista Saiyajin.
+
+#### A Guerra Saiyajin-Tsufurujin
+
+Quando os Saiya chegaram a Plant/Sadala, os Tsufurujins — dóceis, sem tradição de clãs guerreiros e sem histórico de conflito interno desde a fragmentação de Eidos — permitiram que se estabelecessem no planeta, cedendo-lhes as regiões mais áridas enquanto mantinham para si as cidades subterrâneas e as terras mais ricas em minério. Por gerações, as duas raças coexistiram lado a lado: os Tsufurujins forneciam tecnologia (entre ela os primeiros protótipos de scouter, criados originalmente para detectar predadores e desastres geológicos, não para medir poder de combate), enquanto os Saiya prestavam proteção física contra a fauna hostil da superfície — uma troca que, para os Tsufurujins, parecia equilibrada, mas que os Saiya, à medida que cresciam em número e força, passaram a enxergar como submissão indigna.
+
+A tensão se rompeu quando um Saiya de ambição e inteligência incomuns para o padrão da própria raça — o mesmo que se tornaria conhecido como **Rei Vegeta** — uniu as tribos dispersas sob um único comando e declarou guerra aberta, com a intenção explícita de exterminar os Tsufurujins e tomar Plant por completo. Mesmo em menor número, os Saiya tinham a vantagem da força bruta; os Tsufurujins, pegos de surpresa por uma raça que sempre haviam tratado como hóspede, equilibraram o conflito com sua tecnologia — escudos de campo de força, drones de defesa automatizados e armamento energético produzido em massa. Por um tempo, o conflito chegou a um impasse.
+
+O impasse durou até a noite em que os Saiya, sob a luz cheia de uma das luas de Plant, se transformaram em **Oozaru** pela primeira vez em massa. Os Tsufurujins, sem qualquer defesa contra criaturas daquela escala e ferocidade, foram praticamente exterminados em uma única noite — suas cidades subterrâneas invadidas e destruídas, seus laboratórios e arquivos de pesquisa saqueados ou reduzidos a escombros. Os Saiya recolheram apenas a tecnologia que lhes interessava, entre ela os scouters aperfeiçoados, e ergueram sua nova sociedade sobre as ruínas da civilização Tsufurujin, coroando **Rei Vegeta** e rebatizando o planeta em sua homenagem.
+
+#### Sobreviventes
+
+Poucos Tsufurujins escaparam ao massacre daquela noite — o suficiente para que a raça não fosse tecnicamente apagada por completo, mas não o bastante para reconstruir qualquer coisa que se assemelhasse à civilização perdida.
+
+| Nome | Descrição |
+|:---|:---|
+| **Dr. Raichi** | Cientista tsufurujin que sobreviveu ao ataque inicial escondido em um dos laboratórios subterrâneos mais profundos; passou o resto da vida obcecado em desenvolver uma arma capaz de derrotar os Saiyajins, mesmo sem sucesso em vida |
+| **Zarbuto** | Um dos poucos engenheiros tsufurujins a fugir do planeta antes da queda final, levando consigo fragmentos de tecnologia e conhecimento genético da raça |
+| **Último Rei Tsufurujin** | Liderança final da civilização antes de sua queda; sua informação genética seria, muito mais tarde, tudo o que restaria como "arquivo vivo" da raça |
+
+A tecnologia e o conhecimento genético tsufurujin, mesmo dizimados, deixariam ecos muito além da queda de Plant — de armas concebidas para vingança a experimentos biológicos que carregariam, séculos depois, o próprio DNA do último Rei Tsufurujin.
+
+#### O Retorno — O Arquivo de Zarbuto (Era 790)
+
+Zarbuto não fugiu de Plant vazio: levou consigo uma **Cápsula de Estase Genética**, a mesma tecnologia que os Tsufurujins haviam desenvolvido (sem sucesso, em meio à guerra) na tentativa de preservar amostras de toda a população antes do fim. A cápsula de Zarbuto era pequena — não continha milhões de perfis genéticos como o projeto original pretendia, mas guardava, entre outras dezenas, a assinatura completa do **último Rei Tsufurujin**, junto a fragmentos avançados de engenharia genética que ele próprio ajudara a projetar. Zarbuto passou o resto da vida em fuga, escondendo a cápsula em uma série de postos avançados cada vez mais remotos, longe de qualquer rota conhecida do Império Freeza ou dos Saiyajins — convencido de que entregá-la a qualquer força maior, ainda que benevolente, seria repetir o erro que custara a extinção do seu povo: confiar demais na proteção alheia.
+
+A cápsula só reaparece gerações depois, na **Era 790**, quando uma expedição de saqueadores independentes invade o último posto avançado de Zarbuto (havia muito abandonado e sem guardiões) em busca de tecnologia antiga para revender no mercado negro. Sem compreender o que haviam encontrado, os saqueadores tentam vender a cápsula como "relíquia biotecnológica não identificada" — até que ela chama a atenção de compradores capazes de reconhecer a assinatura genética tsufurujin: pesquisadores independentes, remanescentes de impérios em decadência ou curiosos da própria diáspora de Plant, dependendo de quem a história decidir colocar no caminho certo.
+
+Diferente do Cofre cerealiano, reativado por consenso e comunidade, o retorno tsufurujin nasce de um artefato disperso e sem guardião — fiel à própria natureza da raça, cujo maior temor coletivo sempre foi "a perda de conhecimento, não a morte individual". A reconstrução, se ocorrer, não seria populacional e agrícola como a cerealiana, mas laboratorial: poucos indivíduos recriados a partir do arquivo genético do último Rei, criados e educados por quem quer que controle a cápsula — o que abre a possibilidade de um retorno tsufurujin moralmente ambíguo, dependendo de cair em mãos que honrem o legado científico da raça ou que o explorem como arma ou experimento.
 
 ### Washi → Washijins
 
@@ -934,7 +979,7 @@ A evolução Washijin não foi um acidente genético — foi uma convergência f
 
 | Comparação | Tsufurujins | Washijins |
 |:---|:---|:---|
-| QI médio | ⭐⭐⭐⭐ | ⭐⭐⭐⭐⭐ |
+| QI médio | ≈145 | ≈180 |
 | Tecnologia | Robótica, automação | Biotecnologia, manipulação de energia viva, cristais de poder |
 | Ciência | Física, engenharia | Física, biologia, genética, astrofísica |
 | Medicina | Avançada | Praticamente imortais (regeneração + cristais de cura) |
@@ -1142,7 +1187,7 @@ A beleza em Aetherius é uma adaptação social e espiritual:
 
 | Aspecto | Descrição |
 |:---|:---|
-| QI médio | Extremamente elevado — superior a qualquer raça conhecida |
+| QI médio | ≈180 — extremamente elevado, superior a qualquer raça conhecida |
 | Memória | Fotográfica — capazes de recordar tudo que veem ou ouvem |
 | Processamento | Rápido — tomam decisões em frações de segundo |
 | Criatividade | Altamente desenvolvida — artes, música, poesia e arquitetura |
@@ -1334,9 +1379,9 @@ Os Washijins de caráter heroico são escolhidos há milênios para serem guardi
 | **−60.000** | Primeiras manifestações registradas da transformação em **Grande Macaco** entre os Saiya sob lua cheia — o traço que definirá os futuros Saiyajins. |
 | **−50.000** | Os **Washijins** completam sua "Era de Ouro": fundam o **Conselho dos Anciãos**, mapeiam os **12 planetas do Sistema Aetheriano** e criam a **Bolha Dimensional**, isolando Aetherius do resto do universo — em parte por filosofia, em parte como cicatriz da Guerra das Quatro Facções, ainda viva na memória cultural washijin. |
 | **−50.000 a −10.000** | Os Washijins vivem **50 mil anos sem guerras internas**, desenvolvendo os **Guardiões Regionais**, que passam a proteger discretamente setores do universo — inclusive, sem que percebam, regiões próximas à futura Terra e ao futuro sistema de Vegeta. |
-| **−10.000** | Tensão crescente entre Tsufurujins e Saiyajins em Plant/Sadala pelo controle dos recursos do planeta. |
-| **−8.000** | **Guerra Saiyajin-Tsufurujin.** Os Saiyajins, favorecidos por força bruta e resistência, dizimam a população Tsufurujin e tomam o planeta à força. |
-| **−7.500** | Plant é rebatizado de **Vegeta**, em homenagem à linhagem real que assume o trono. Nasce o **Reino Saiyajin**, com o Rei Vegeta como título hereditário. Os poucos Tsufurujins sobreviventes se dispersam ou vivem escravizados. |
+| **−10.000** | Tensão crescente entre Tsufurujins e Saiyajins em Plant/Sadala pelo controle dos recursos do planeta, apesar de gerações de troca (tecnologia tsufurujin por proteção saiyajin). |
+| **−8.000** | **Guerra Saiyajin-Tsufurujin.** Um Saiya de ambição incomum une as tribos dispersas sob um único comando e declara guerra aberta contra os Tsufurujins. O conflito chega a um impasse, equilibrado pela tecnologia tsufurujin (escudos, drones, armamento energético). |
+| **−7.500** | **A Noite dos Oozaru.** Sob lua cheia, os Saiya se transformam em massa em Grandes Macacos pela primeira vez e exterminam a civilização Tsufurujin em uma única noite. Os Saiyajins saqueiam a tecnologia tsufurujin (entre ela os primeiros scouters, originalmente sensores de predadores e desastres) e erguem sua sociedade sobre as ruínas. Plant é rebatizado de **Vegeta**, em homenagem à linhagem real que assume o trono; nasce o **Reino Saiyajin**. Poucos Tsufurujins sobrevivem — entre eles Dr. Raichi e o engenheiro Zarbuto — dispersos ou escondidos. |
 | **−7.000 a −1.000** | Os Saiyajins consolidam sua cultura guerreira: clãs, castas de poder (classe baixa, elite, realeza) e a prática de conquistar e "purgar" outros planetas para revenda — atraindo, com o tempo, a atenção de forças cósmicas maiores. |
 | **−1.000** | O **Império Freeza** (Cold Force), liderado pela dinastia de **King Cold**, identifica o potencial militar dos Saiyajins e propõe uma aliança — na prática, uma subjugação disfarçada. Os Saiyajins tornam-se um "exército de aluguel" a serviço de Freeza. |
 | **−800** | Os **Cerealianos**, prósperos e mercantis, tornam-se uma das principais rotas comerciais de alimentos e recursos brutos da região da galáxia — cruzando comercialmente, sem saber, com rotas de purga dos Saiyajins. Coexistem pacificamente em **Cereal** com uma tribo de Namekuseijins vinda de outra dimensão. |
