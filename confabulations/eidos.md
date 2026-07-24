@@ -1179,7 +1179,14 @@ Os Washijins não apenas evoluíram — eles escolheram evoluir.
 | Regeneração | Avançada — curam feridas em horas (com auxílio de cristais) |
 | Células Zenkai | Presente — cada recuperação de ferimento quase-fatal eleva o teto de poder, potencializada pela absorção de energia ambiente durante a cura |
 | Longevidade | Extremamente alta — devido à simbiose com os cristais |
+| Ritmo de envelhecimento | Normal até os 20 anos; a partir daí, o corpo envelhece apenas 1 ano a cada 5 anos vividos — a simbiose com os cristais de Aether desacelera drasticamente o processo assim que a maturidade é atingida |
 | Transformação | Baseada em foco e harmonia com o ambiente |
+
+**Fórmula de Idade Aparente (IA) a partir da Idade Real (IR), para IR ≥ 20:**
+
+$$IA = \frac{IR - 20}{5} + 20$$
+
+*Exemplo: um Washijin com 100 anos de idade real (IR) aparenta ((100−20)/5)+20 = 36 anos (IA).*
 
 #### Por que Eles São Considerados "Belos"?
 
