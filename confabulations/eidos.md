@@ -1177,6 +1177,7 @@ Os Washijins não apenas evoluíram — eles escolheram evoluir.
 | Ossos | Ocos com treliça interna — leves e resistentes |
 | Metabolismo | Eficiente — usam energia ambiente para sustentar voo |
 | Regeneração | Avançada — curam feridas em horas (com auxílio de cristais) |
+| Células Zenkai | Presente — cada recuperação de ferimento quase-fatal eleva o teto de poder, potencializada pela absorção de energia ambiente durante a cura |
 | Longevidade | Extremamente alta — devido à simbiose com os cristais |
 | Transformação | Baseada em foco e harmonia com o ambiente |
 
@@ -1330,6 +1331,7 @@ Os Washijins de caráter heroico são escolhidos há milênios para serem guardi
 | Olhar de Águia | Visão de 360° com percepção de calor, luz e energia |
 | Absorção de energia | Absorvem energia do ambiente para se fortalecer |
 | Regeneração | Curam feridas rapidamente |
+| Zenkai | Cada recuperação de um ferimento quase-fatal eleva o teto de poder — a absorção de energia ambiente acelera e amplifica o salto |
 | Longevidade | Vivem milhares de anos |
 
 **Técnicas de Combate**
