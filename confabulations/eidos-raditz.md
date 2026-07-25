@@ -235,3 +235,127 @@ O início de Dragon Ball Z estava próximo.
 ---
 
 ### Fim do Capítulo 8
+
+## Capítulo 8 — O Reencontro na Casa do Kame (Continuação — A Apresentação dos Produtos)
+
+O sol ainda brilhava sobre a praia quando Harper se levantou, um sorriso travesso nos lábios. Ela viu o olhar maravilhado de Bulma e Lunch com os collants novos — e sabia que era a hora de mostrar mais.
+
+— **Aliás, Bulma** — disse Harper, caminhando até a nave e abrindo um compartimento lateral. — **O collant é só o começo. Serve para lutar, sim, mas também para o dia a dia. E a gente tem outros tipos de roupas.**
+
+Ela puxou uma pequena maleta e a abriu, revelando uma coleção de peças dobradas com cuidado.
+
+— **Temos esses sutiãs, por exemplo** — ela ergueu uma peça delicada, de tecido fino e resistente. — **Eles fazem mágica. Se usar diariamente, eles evitam que os amiguinhos queridos caiam com o tempo. Sustentação perfeita sem perder o conforto.**
+
+Bulma arregalou os olhos, pegando a peça com dedos trêmulos.
+
+— **Isso é... é de um tecido que respira? E a sustentação parece incrível!**
+
+— **Tecido de alta densidade com microfibras de suporte integradas** — explicou Halia, com a calma de quem já fez essa apresentação centenas de vezes. — **Ele se adapta ao corpo, não o contrário.**
+
+Harper continuou, puxando outras peças da maleta.
+
+— **Temos vestidos, conjuntos de treino, roupas de dormir, e até uma linha de tecnologia para a pele. Cremes, loções e óleos feitos com extratos naturais e compostos que a gente desenvolveu na fábrica.**
+
+Ela ergueu um pequeno frasco de vidro fosco, com um líquido perolado no interior.
+
+— **Esse, por exemplo, é um hidratante que regenera a pele em até 72 horas. Testamos em condições extremas. Funciona.**
+
+Bulma pegou o frasco, examinou-o contra a luz, e seu olhar científico se acendeu.
+
+— **Vocês têm uma linha de cosméticos também?!**
+
+— **A Maison Aetherius é completa** — respondeu Harper, com orgulho. — **Roupas, acessórios, cuidados com a pele, e até uma pequena linha de produtos para cabelo. A gente não faz nada pela metade.**
+
+Bulma ficou em silêncio por um instante, processando a informação. Depois, explodiu:
+
+— **Vocês duas são um império! Uma fábrica de tecidos, uma Maison de roupas, produtos de beleza, estufa de Senzu... O que mais vocês têm que eu não sei?**
+
+Harper e Halia trocaram um olhar rápido.
+
+— **Nada de mais** — disse Harper, com um sorriso doce. — **Só uma nave espacial que vira pulseira. Mas essa a gente não vende.**
+
+Bulma piscou.
+
+— **...Uma nave espacial que vira pulseira.**
+
+— **É para emergências** — completou Halia, com a maior naturalidade do mundo. — **Não usamos com frequência.**
+
+Bulma abriu a boca, fechou, abriu de novo, e finalmente soltou:
+
+— **Eu preciso visitar a fábrica de vocês. Urgentemente. Como amiga, como cientista e como cliente.**
+
+— **A visita está marcada** — respondeu Harper. — **Depois que a gente resolver o que está vindo.**
+
+Bulma franziu a testa.
+
+— **O que está vindo?**
+
+Harper olhou para o horizonte, onde uma pequena mancha no céu começava a crescer — quase invisível, mas inconfundível para seus olhos treinados.
+
+— **Algo que não é da Terra. E não veio para fazer amigos.**
+
+---
+
+### A Chegada de Raditz
+
+O grupo inteiro se virou para o céu no mesmo instante. Uma nave espacial — pequena, esférica, com uma tecnologia que nenhum deles reconhecia — descia em alta velocidade em direção à ilha.
+
+Goku, que estava com Gohan no colo, apertou o filho contra o peito.
+
+— **O que é aquilo?**
+
+— **Não sei** — respondeu Piccolo, que havia se aproximado silenciosamente. — **Mas não é amigo.**
+
+A nave aterrissou na areia, a poucos metros deles, com um estrondo que fez a terra tremer. A porta se abriu com um silvo hidráulico, e uma figura emergiu — alta, musculosa, com cabelos negros espetados e uma armadura de batalha.
+
+**Raditz**.
+
+Seus olhos percorreram o grupo com desprezo, parando em Goku.
+
+— **Então você é Kakarotto. O irmão mais novo que foi enviado para a Terra quando criança. Você parece... fraco.**
+
+Goku franziu a testa.
+
+— **Kakarotto? Quem é você?**
+
+Raditz riu — uma risada fria e cruel.
+
+— **Eu sou Raditz. Seu irmão. E vim buscar você para o que você realmente é: um guerreiro Saiyajin.**
+
+O vento soprou, e ninguém se moveu.
+
+Halia e Harper, imóveis como estátuas, trocaram um olhar rápido — uma comunicação silenciosa que só gêmeas compartilham.
+
+*É agora?*, perguntou o olhar de Harper.
+
+*Não. Ainda não*, respondeu o de Halia. *Deixa eles verem. Deixa ele subestimar.*
+
+*E se ele machucar Goku?*
+
+*Então a gente age.*
+
+### Fichas de Personagens — Início de Dragon Ball Z (Corrigido)
+
+#### Homens
+
+| Nome | Idade | Altura | Ki (Exibido) | Ki (Real) | Observações |
+|:---|:---:|:---:|:---:|:---:|:---|
+| **Goku** | 23 | 178 cm | ~416 | ~416 | Com peso do treino. |
+| **Gohan** | 4 | 100 cm | ~1 | ~1 (adormecido: ~1.307) | Explode quando enfurecido. |
+| **Kuririn** | 24 | 155 cm | ~206 | ~206 | Continua treinando. |
+| **Tenshinhan** | 27 | 180 cm | ~250 | ~250 | Mais forte que Kuririn. |
+| **Yamcha** | 25 | 175 cm | ~177 | ~177 | O mais fraco. |
+| **Piccolo Jr.** | ~8 | 185 cm | ~408 | ~408 | Equilibrado com Goku. |
+| **Raditz** | — | — | — | **~1.200** | Saiyajin, irmão de Goku. |
+
+#### Mulheres
+
+| Nome | Idade | Altura | Ki (Exibido) | Ki (Real) | Observações |
+|:---|:---:|:---:|:---:|:---:|:---|
+| **Bulma** | 26 | 158 cm | ~5 | ~5 | Humana. Collant azul-escuro. |
+| **Chi-Chi** | 26 | 163 cm | ~10 | ~10 | Humana. Mãe dedicada. |
+| **Lunch (azul/loira)** | ~27 | 160 cm | ~8 / ~15 | ~8 / ~15 | Humana. Collant rosa-claro. |
+| **Halia** | 23 | 181 cm | **~500** (contido) | **~2.800** | Washijin. Esconde poder. Collant azul-acinzentado + saia. |
+| **Harper** | 23 | 179 cm | **~500** (contido) | **~2.600** | Washijin. Esconde poder. Collant turquesa + saia. |
+
+---
