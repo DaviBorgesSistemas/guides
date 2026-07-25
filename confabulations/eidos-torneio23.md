@@ -1,0 +1,41 @@
+## Fichas de Personagens — 23º Torneio de Artes Marciais (Atualizado)
+
+*Três anos se passaram desde o 22º Torneio. Halia e Harper treinaram com Goku no Templo do Céu sob a tutela de Kami-sama e Sr. Popo. Agora, com 18 anos, elas retornam para o 23º Torneio de Artes Marciais — o torneio onde Goku se atrasou, Piccolo Jr. surge como "Ma Junior", e o destino da Terra está em jogo.*
+
+*Valores de ki são estimativas de nível de poder para referência de força relativa.*
+
+---
+
+### Homens — 23º Torneio
+
+| Nome | Idade | Altura | Ki (Exibido) | Ki (Real/Contido) | Cor olhos | Cor pele | Cor cabelo | Estilo cabelo | Estilo roupa | Descrição roupa |
+|:---|:---:|:---:|:---:|:---:|:---|:---|:---|:---|:---|:---|
+| **Goku** | 18 | 175 cm | ~910 | ~910 (não esconde) | Negros | Bronzeada | Preto | Espetado, indomável, cresce em pontas | Gi de treino tradicional | Gi laranja (Escola Tartaruga), faixa azul na cintura, camisa azul por baixo, munhequeiras e botas azuis — agora mais largo nos ombros, refletindo o amadurecimento físico |
+| **Kuririn** | 19 | 153 cm | ~500 | ~500 | Negros, pequenos e atentos | Morena-clara | — (careca, seis pontos rituais na testa) | Careca | Gi de monge-lutador | Gi laranja e azul (Escola Tartaruga), colar com peso de treino, botas curtas — mais confiante, postura de veterano |
+| **Tenshinhan** | 22 | 180 cm | ~700 | ~700 | Negros, terceiro olho na testa | Pele clara, tom marfim | Preto | Curto, levemente espetado | Traje da Escola da Grua | Gi amarelo-mostarda sem mangas, faixa azul-marinho, calça larga preta, botas simples — expressão mais serena, menos arrogante |
+| **Yamcha** | 20 | 175 cm | ~400 | ~400 | Negros | Bronzeada, marcada por cicatrizes de deserto | Preto | Longo, preso em rabo baixo, franja caída | Traje de lutador nômade | Gi cinza-esverdeado desbotado pelo sol, faixa vermelha na cintura, calça larga, sem mangas — agora com um corte mais limpo, tentando impressionar Bulma |
+| **Ma Junior (Piccolo Jr.)** | ~3 (físico adulto) | 180 cm | ~850 | ~850 | Amarelos (brancos com íris negra) | Verde-escuro | Nenhum (cabeça com antenas) | — (cabeça lisa, antenas) | Traje de guerreiro Namekuseijin | Manto roxo escuro com capuz, faixa amarela na cintura, botas roxas, braçadeiras brancas — postura ameaçadora e calculista |
+| **Shen (Kami-sama disfarçado)** | ~500 (IA ~50) | 170 cm | ~750 | ~750 | Castanhos (disfarçados) | Clara, envelhecida | Grisalho (peruca) | Careca com peruca grisalha, bigode e barba falsos | Disfarce de velho guerreiro | Gi branco e azul, faixa preta, chapéu de palha, óculos escuros — dissimulação perfeita |
+
+---
+
+### Mulheres — 23º Torneio
+
+| Nome | Idade | Altura | Ki (Exibido) | Ki (Real/Contido) | Cor olhos | Cor pele | Cor cabelo | Estilo cabelo | Estilo roupa | Descrição roupa | Busto | Cintura (cm) | Quadril (cm) | Lábios | **Observações** |
+|:---|:---:|:---:|:---:|:---:|:---|:---|:---|:---|:---|:---|:---:|:---:|:---:|:---|:---|
+| **Bulma** | 21 | 158 cm | ~5 | ~5 | Azuis | Clara, levemente rosada | Azul | Curto, na altura do queixo, com franja | Casual/aventureiro | Jaqueta ou blusa justa, shorts ou saia curta, botas de cano médio | 85B | 56 | 85 | Cheios, rosados | Agora mais madura, ainda fascinada por Goku e pela tecnologia das Esferas |
+| **Chi-Chi** | 21 | 163 cm | ~10 (exibido: ~130 no ringue) | ~10 (sem treino de luta há anos) | Castanhos / Pretos | Clara (pêssego) | Preto / Azul-escuro | Longo, preso em coque alto com tiara | Tradicional / Marcial | Armadura de guerreira estilo antigo chinês, capacete com plumas, faixa vermelha — lutou e venceu uma luta antes de ser eliminada, mas muito fraca para os níveis atuais | 86C | 58 | 88 | Cheios, cor natural, franzidos de determinação | Aparece no torneio para cobrar a promessa de casamento de Goku — luta com garra, mas claramente despreparada para o nível dos participantes principais |
+| **Lunch (azul)** | ~22 | 160 cm | ~8 | ~8 | Azuis, doces | Clara | Azul | Longo, ondulado, solto | Vestido leve, feminino | Vestido rosa claro ou azul-claro, laço na cintura, sapatos delicados | 90C | 58 | 89 | Cheios, suaves | Acompanha o grupo como espectadora, alternando entre a versão doce e a violenta |
+| **Lunch (loira)** | ~22 | 160 cm | ~15 | ~15 | Azuis, afiados | Clara | Loiro | Igual ao azul, mas mais bagunçado | Traje prático de pistoleira | Colete de couro, calça justa, cartucheira na cintura, botas altas | 90C | 58 | 89 | Cheios, curvados num semi-sorriso permanente | Acompanha o grupo como espectadora, pronta para atirar em qualquer um que olhe torto para seus amigos |
+| **Halia** | 18 (IR) | 180 cm | ~300 (contido) | ~6.500 (verdadeiro) | Azul-acinzentado | Dourado-claro, brilho perolado mais intenso | Castanho-escuro, quase preto-azeviche | Longo, liso, preso em rabo alto ou trança justa — mais sofisticado, com mechas que brilham sob a luz | Uniforme de Combate Washijin (Corpo Inteiro — Versão 23º Torneio) | Macacão justo de corpo inteiro em tecido maleável de alta densidade, mangas longas ajustadas com punhos reforçados, luvas de combate até o antebraço, botas cano alto até o joelho com sola reforçada, cinto largo. Costas com abertura energética automática para asas. Emblema da Águia-Harpia Dourada bordado no peito. Tecido azul-acinzentado profundo com acabamentos prateados — **agora com detalhes em dourado nas costuras**, refletindo seu amadurecimento e a nova confiança adquirida no treino com Kami-sama. | 98D | 63 | 99 | Cheios, formato sério, levemente arqueados | **Aprendizado ultrarrápido** — dominou técnicas divinas de Kami-sama em meses. **Nunca usa asas em público** — voa exclusivamente com ki para não levantar suspeitas. **Postura de líder** — agora, com 18 anos e treinamento celestial, sua presença é ainda mais imponente; adversários a subestimam por sua beleza, mas os mais experientes (como Tenshinhan e Piccolo) sentem que há algo imensamente poderoso escondido sob aquela calma. |
+| **Harper** | 18 (IR) | 178 cm | ~300 (contido) | ~6.200 (verdadeiro) | Azul-turquesa (mais vívido, quase cintilante) | Pêssego-dourado, brilho perolado mais intenso | Castanho-claro, quase dourado sob sol — agora com mechas naturais que refletem luz dourada | Longo, ondulado, solto ou meio preso, mechas soltas emolduram o rosto — cabelo mais volumoso, com brilho saudável | Uniforme de Combate Washijin (Corpo Inteiro — Versão 23º Torneio) | Macacão justo de corpo inteiro em tecido maleável de alta densidade, mangas longas ajustadas com punhos reforçados, luvas de combate até o antebraço, botas cano alto até o joelho com sola reforçada, cinto largo. Costas com abertura energética automática para asas. Emblema da Águia-Harpia Dourada bordado no peito. Tecido turquesa vibrante com acabamentos dourados-perolados — **agora com detalhes em prata nas costuras**, equilibrando a cor vibrante com elegância, refletindo sua doçura e maturidade. | 96D | 62 | 98 | Cheios, formato suave, sempre à beira de um sorriso | **Aprendizado ultrarrápido** — absorveu técnicas de combate divino como uma esponja, impressionando até mesmo o Sr. Popo. **Nunca usa asas em público** — mantém o segredo mesmo sob pressão. **Doçura desarmante** — sua beleza e gentileza a fazem ser subestimada por todos, exceto por Goku (que sente que ela é forte) e Piccolo (que desconfia que há algo sobrenatural nela). |
+
+---
+
+### Descrição do Novo Uniforme (Atualizado para o 23º Torneio)
+
+Após três anos de treino no Templo do Céu, o uniforme de combate Washijin de Halia e Harper recebeu pequenas melhorias, mantendo o design original mas com acabamentos mais refinados:
+
+> *"O macacão justo de corpo inteiro, em tecido maleável de alta densidade, agora tem costuras reforçadas com fios metálicos que brilham sob a luz — dourado para Halia, prateado para Harper. As luvas se estendem até o cotovelo, com proteções articuladas. As botas têm solado com aderência energética, permitindo maior estabilidade em voo e combate. O cinto, mais largo, tem uma fivela que esconde um compartimento para itens pequenos (como Senzu). Nas costas, a costura selada por energia continua pronta para abrir automaticamente para a extensão das asas, mas agora com um sistema de vedação dupla para evitar até mesmo a menor fresta. O emblema da Águia-Harpia Dourada, bordado no peito, é maior e mais detalhado, com fios que refletem a luz como penas verdadeiras."*
+
+---
