@@ -171,10 +171,10 @@ O restante dos competidores reagiu como reagia qualquer multidão de lutadores d
 
 *Estado dos personagens no momento do 22º Torneio de Artes Marciais (Halia e Harper com 15 anos). Valores de ki são estimativas de nível de poder para referência de força relativa.*
 
-### Homens
+#### Homens
 
 | Nome | Idade | Altura | Ki | Cor olhos | Cor pele | Cor cabelo | Estilo cabelo | Estilo roupa | Descrição roupa |
-|---|---|---|---|---|---|---|---|---|---|
+|:---|:---:|:---:|:---:|:---|:---|:---|:---|:---|:---|
 | **Goku** | 15 | 150 cm | ~140 | Negros | Bronzeada | Preto | Espetado, indomável, cresce em pontas | Gi de treino tradicional | Gi laranja (herdado da Escola Tartaruga), faixa azul na cintura, camisa azul por baixo, munhequeiras e botas azuis |
 | **Mestre Kame (Jackie Chun)** | ~319 (IA ~50) | 145 cm | ~140 (disfarçado, contido) | Castanho-escuros, ocultos por óculos escuros | Bronzeada, enrugada pela idade | Careca, com bigode e barba brancos | — (careca) | Disfarce de lutador misterioso | Gi branco, capa vermelha curta, máscara branca cobrindo o rosto, óculos escuros, turbante |
 | **Yamcha** | 17 | 175 cm | ~70 | Negros | Bronzeada, marcada por cicatrizes de deserto | Preto | Longo, preso em rabo baixo, franja caída | Traje de lutador nômade | Gi cinza-esverdeado desbotado pelo sol, faixa vermelha na cintura, calça larga, sem mangas |
@@ -183,16 +183,23 @@ O restante dos competidores reagiu como reagia qualquer multidão de lutadores d
 | **Chaoz** | 15 | 130 cm | ~145 | Negros, grandes e redondos | Pele muito pálida, quase branca | Preto | Topete alto e pontudo, característico | Traje da Escola da Grua (versão infantil) | Gi amarelo-mostarda idêntico ao de Tenshinhan, porém menor, faixa azul, sem mangas |
 | **Mestre Tsuru** | ~76 | 170 cm | ~220 (contido, raramente exibido por completo) | Amarelados, penetrantes | Pele clara, envelhecida | Grisalho | Longo, preso, sobrancelhas grossas e caídas | Vestes de mestre da Escola da Grua | Robe cinza-escuro longo, faixa preta, chapéu cônico tradicional, bengala |
 
-### Mulheres
+#### Mulheres
 
 | Nome | Idade | Altura | Ki | Cor olhos | Cor pele | Cor cabelo | Estilo cabelo | Estilo roupa | Descrição roupa | Busto | Cintura (cm) | Quadril (cm) | Lábios |
-|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
+|:---|:---:|:---:|:---:|:---|:---|:---|:---|:---|:---|:---|:---:|:---:|:---|
 | **Bulma** | 18 | 158 cm | ~5 | Azuis | Clara, levemente rosada | Azul | Curto, na altura do queixo, com franja | Casual/aventureiro | Jaqueta ou blusa justa, shorts ou saia curta, botas de cano médio | 85B | 56 | 85 | Cheios, rosados |
 | **Chichi** | 18 | 163 cm | ~10 | Castanhos / Pretos | Clara (pêssego) | Preto / Azul-escuro | Longo, preso em coque alto com tiara ou rabo de cavalo | Tradicional / Marcial | Vestido chinês ou traje de luta com mangas largas, faixa vermelha na cintura | 86C | 58 | 88 | Cheios, cor natural, normalmente franzidos ou sérios |
 | **Lunch (azul)** | ~19 | 160 cm | ~8 | Azuis, doces | Clara | Azul | Longo, ondulado, solto | Vestido leve, feminino | Vestido rosa claro ou azul-claro, laço na cintura, sapatos delicados | 90C | 58 | 89 | Cheios, suaves |
 | **Lunch (loira)** | ~19 | 160 cm | ~15 (mais agressiva) | Azuis, afiados | Clara | Loiro | Igual ao azul, mas mais bagunçado | Traje prático de pistoleira | Colete de couro, calça justa, cartucheira na cintura, botas altas | 90C | 58 | 89 | Cheios, curvados num semi-sorriso permanente |
-| **Halia** | 15 (IR) | 178 cm | ~1.900 | Azul-acinzentado | Dourado-claro, brilho perolado | Castanho-escuro, quase preto-azeviche | Longo, liso, preso em rabo alto ou trança justa — prático para combate | Traje de luta Washijin | Corte justo estilo Chichi, mangas curtas, cinto marcado na cintura, tecido azul-acinzentado profundo | 96C-D | 64 | 98 | Cheios, formato sério, levemente arqueados |
-| **Harper** | 15 (IR) | 176 cm | ~1.850 | Azul-turquesa | Pêssego-dourado, brilho perolado | Castanho-claro, quase dourado sob sol | Longo, ondulado, solto ou meio preso, mechas soltas emolduram o rosto | Traje de luta Washijin | Corte justo estilo Chichi, mangas curtas, cinto marcado na cintura, tecido turquesa vibrante | 94C-D | 63 | 97 | Cheios, formato suave, sempre à beira de um sorriso |
+| **Halia** | 15 (IR) | 178 cm | ~1.900 | Azul-acinzentado | Dourado-claro, brilho perolado | Castanho-escuro, quase preto-azeviche | Longo, liso, preso em rabo alto ou trança justa | Uniforme de Combate Washijin (Corpo Inteiro) | Macacão justo de combate de corpo inteiro em tecido maleável de alta densidade, mangas longas ajustadas com punhos, luvas de combate até o antebraço, botas cano alto até o joelho com sola reforçada, cinto largo de couro sintético com fivela. Costas com abertura energética automática para extensão das asas. Emblema da Águia-Harpia Dourada bordado no peito. Tecido azul-acinzentado profundo com acabamentos prateados. | 96C-D | 64 | 98 | Cheios, formato sério, levemente arqueados |
+| **Harper** | 15 (IR) | 176 cm | ~1.850 | Azul-turquesa | Pêssego-dourado, brilho perolado | Castanho-claro, quase dourado sob sol | Longo, ondulado, solto ou meio preso, mechas soltas emolduram o rosto | Uniforme de Combate Washijin (Corpo Inteiro) | Macacão justo de combate de corpo inteiro em tecido maleável de alta densidade, mangas longas ajustadas com punhos, luvas de combate até o antebraço, botas cano alto até o joelho com sola reforçada, cinto largo de couro sintético com fivela. Costas com abertura energética automática para extensão das asas. Emblema da Águia-Harpia Dourada bordado no peito. Tecido turquesa vibrante com acabamentos dourados-perolados. | 94C-D | 63 | 97 | Cheios, formato suave, sempre à beira de um sorriso |
 
+---
+
+### Descrição Padrão do Uniforme de Combate Washijin
+
+A partir de agora, sempre que o traje de combate Washijin for mencionado, ele segue este padrão:
+
+> *"Um macacão justo de corpo inteiro, de tecido maleável e resistente, que se molda à silhueta como uma segunda pele — mangas compridas ajustadas ao pulso, luvas que se estendem até o meio do antebraço, botas de cano alto que sobem até o joelho, e um cinto largo na cintura que estrutura o caimento. O ombro tem uma linha levemente acentuada. Nas costas, uma costura selada por energia se abre automaticamente quando as asas são manifestadas, sem rasgar ou comprometer a vestimenta. Sobre o peito, bordado em fios metálicos, o emblema da Águia-Harpia Dourada."*
 
 *Nota: Halia e Harper têm 15 anos de Idade Real (IR) — ainda dentro da faixa de envelhecimento normal Washijin (antes dos 20 anos), portanto Idade Aparente (IA) = Idade Real nesse ponto da história. Mestre Kame e Mestre Tsuru já ultrapassaram os 20 anos há muito tempo — suas idades reais (IR) são calculadas a partir da fórmula de envelhecimento Washijin em [eidos.md](eidos.md), aparentando cerca de 50–55 anos apesar da idade real elevada.*
