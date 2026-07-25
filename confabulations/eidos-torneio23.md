@@ -425,17 +425,3 @@ O 23º Torneio havia acabado.
 Uma nova era começava.
 
 ---
-
-### Oitavas — Halia vs. Homem-Tigre II
-
-— **Você vai sentir o gosto do fracasso, garota bonita.**
-
-Halia não respondeu. O Homem-Tigre atacou — e em cinco segundos estava fora do ringue.
-
-— **Vencedora: Halia!**
-
-Piccolo Jr., observando do canto, estreitou os olhos.
-
-*Ela usou força suficiente para derrubá-lo, mas nenhuma a mais. Como se tivesse calculado exatamente o necessário. Como se estivesse segurando.*
-
----
