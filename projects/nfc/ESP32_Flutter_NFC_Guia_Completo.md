@@ -1,4 +1,4 @@
-# ESP32 + Flutter + NFC — Guia Completo
+﻿# ESP32 + Flutter + NFC — Guia Completo
 
 > **Hardware:** ESP32-WROOM-32 · Chip D0WDQ6 · CP2102  
 > **Firmware:** Arduino IDE (framework Arduino para ESP32)  
@@ -32,27 +32,30 @@
 **Parte 2 — ESP32 como Dispositivo BLE**
 15. [ESP32 como servidor BLE para Flutter](#15-esp32-como-servidor-ble-para-flutter)
 
+**Parte 2B — ESP32 com Wi-Fi**
+16. [ESP32 como servidor Wi-Fi (HTTP REST)](#16-esp32-como-servidor-wi-fi-http-rest)
+
 **Parte 3 — Flutter + NFC + BLE**
-16. [Visão geral do app](#16-visão-geral-do-app)
-17. [Conceitos e tecnologias](#17-conceitos-e-tecnologias)
-18. [Arquitetura recomendada](#18-arquitetura-recomendada)
-19. [Stack recomendada](#19-stack-recomendada)
-20. [Hardware necessário](#20-hardware-necessário)
-21. [Nível 1 — Base Flutter para hardware](#21-nível-1--base-flutter-para-hardware)
-22. [Nível 2 — NFC Playground](#22-nível-2--nfc-playground)
-23. [Nível 3 — Bluetooth BLE com ESP32](#23-nível-3--bluetooth-ble-com-esp32)
-24. [Nível 4 — NFC + Backend](#24-nível-4--nfc--backend)
-25. [Nível 5 — NFC + Impressora Térmica](#25-nível-5--nfc--impressora-térmica)
-26. [Nível 6 — NFC com JSON tipado e ações](#26-nível-6--nfc-com-json-tipado-e-ações)
-27. [Nível 7 — Histórico local com Hive](#27-nível-7--histórico-local-com-hive)
-28. [Nível 8 — Platform Channel](#28-nível-8--platform-channel)
-29. [Projetos sugeridos](#29-projetos-sugeridos)
-30. [Cuidados e erros comuns](#30-cuidados-e-erros-comuns)
-31. [Checklist completo](#31-checklist-completo)
+17. [Visão geral do app](#17-visão-geral-do-app)
+18. [Conceitos e tecnologias](#18-conceitos-e-tecnologias)
+19. [Arquitetura recomendada](#19-arquitetura-recomendada)
+20. [Stack recomendada](#20-stack-recomendada)
+21. [Hardware necessário](#21-hardware-necessário)
+22. [Nível 1 — Base Flutter para hardware](#22-nível-1--base-flutter-para-hardware)
+23. [Nível 2 — NFC Playground](#23-nível-2--nfc-playground)
+24. [Nível 3 — Bluetooth BLE com ESP32](#24-nível-3--bluetooth-ble-com-esp32)
+25. [Nível 4 — NFC + Backend](#25-nível-4--nfc--backend)
+26. [Nível 5 — NFC + Impressora Térmica](#26-nível-5--nfc--impressora-térmica)
+27. [Nível 6 — NFC com JSON tipado e ações](#27-nível-6--nfc-com-json-tipado-e-ações)
+28. [Nível 7 — Histórico local com Hive](#28-nível-7--histórico-local-com-hive)
+29. [Nível 8 — Platform Channel](#29-nível-8--platform-channel)
+30. [Projetos sugeridos](#30-projetos-sugeridos)
+31. [Cuidados e erros comuns](#31-cuidados-e-erros-comuns)
+32. [Checklist completo](#32-checklist-completo)
 
 **Parte 4 — Estudo e Carreira**
-32. [Plano de estudo diário](#32-plano-de-estudo-diário)
-33. [Onde estudar sobre sua placa](#33-onde-estudar-sobre-sua-placa)
+33. [Plano de estudo diário](#33-plano-de-estudo-diário)
+34. [Onde estudar sobre sua placa](#34-onde-estudar-sobre-sua-placa)
 
 ---
 
@@ -439,6 +442,12 @@ Isso normalmente é disparado automaticamente pela extensão (ela abre o EIM soz
 ```
 C:\Users\<usuário>\.espressif\eim_gui\eim-gui-windows-x64.exe
 ```
+
+> ⚠️ **Se essa pasta/arquivo não existir** (erro `CommandNotFoundException` no PowerShell), o EIM ainda não foi instalado nessa máquina — a extensão só cria essa pasta na primeira configuração bem-sucedida. Baixe o instalador manualmente:
+>
+> - **Página oficial de downloads:** https://dl.espressif.com/dl/eim/
+> - Baixe o instalador **`.msi`** para Windows e execute-o. Ele instala o EIM (não o ESP-IDF em si — isso o EIM baixa depois, na primeira execução).
+> - Instaladores offline (todas as versões/plataformas) ficam em: https://dl.espressif.com/dl/eim/?tab=offline
 
 Rodando pelo terminal (foi o que aconteceu no nosso caso — o VSCode/extensão chamou isso por trás dos panos):
 
@@ -861,11 +870,141 @@ Em produção, o valor simulado (`random(200, 350)`) seria substituído pela lei
 
 ---
 
+# PARTE 2B — ESP32 com Wi-Fi
+
+---
+
+## 16. ESP32 como servidor Wi-Fi (HTTP REST)
+
+O ESP32-WROOM-32 tem rádio Wi-Fi 802.11 b/g/n embutido (confirmado nas specs da seção [1.1](#1-o-que-você-vai-precisar) — `CHIP_FEATURE_WIFI_BGN`), além do BLE. Os dois rádios compartilham a mesma antena mas podem ser usados de forma independente ou simultânea (Wi-Fi + BT coexistem via time-sharing gerenciado pelo SDK).
+
+### Quando usar Wi-Fi em vez de (ou além de) BLE
+
+| Critério | BLE | Wi-Fi |
+|----------|-----|-------|
+| Alcance | ~10–30 m | Alcance do roteador (casa/escritório inteiro) |
+| Consumo de energia | Muito baixo | Mais alto |
+| Throughput | Baixo (poucos KB/s) | Alto (Mbps) |
+| Requer roteador/rede | Não — conexão direta celular↔ESP32 | Sim (modo Station) — ou o próprio ESP32 vira o roteador (modo AP) |
+| Acesso de qualquer lugar (fora de casa) | Não | Sim, se a rede tiver acesso à internet e portas expostas/VPN |
+| Protocolo típico no app Flutter | `flutter_blue_plus` (GATT) | `http`/`dio` (REST) ou `web_socket_channel` |
+| Bom para | Setup inicial, proximidade, campo (sem rede) | Automação doméstica, várias telas acessando o mesmo device, integração com Supabase direto do ESP32 |
+
+> 💡 **Não é "um ou outro":** um padrão comum é usar **BLE para provisionar** as credenciais Wi-Fi (o celular manda SSID/senha por BLE na primeira configuração) e depois o ESP32 conectar na rede e passar a responder por **Wi-Fi** no dia a dia. Fica fora do escopo deste guia introdutório, mas é o próximo passo natural depois de dominar os dois exemplos separados.
+
+### Firmware: ESP32 como servidor HTTP (Arduino IDE)
+
+Usa a biblioteca `WebServer` (nativa do core ESP32, sem instalar nada extra). O ESP32 conecta na sua rede Wi-Fi (modo **Station**) e expõe endpoints HTTP equivalentes aos comandos BLE do exemplo anterior.
+
+```cpp
+#include <WiFi.h>
+#include <WebServer.h>
+
+const char *ssid = "SEU_WIFI_AQUI";
+const char *senha = "SUA_SENHA_AQUI";
+
+WebServer server(80);
+
+void handleLedOn() {
+  digitalWrite(2, HIGH);
+  server.send(200, "application/json", "{\"status\":\"led_on\"}");
+}
+
+void handleLedOff() {
+  digitalWrite(2, LOW);
+  server.send(200, "application/json", "{\"status\":\"led_off\"}");
+}
+
+void handleSensor() {
+  String json = "{\"sensor\":" + String(random(200, 350)) + "}";
+  server.send(200, "application/json", json);
+}
+
+void setup() {
+  Serial.begin(115200);
+  pinMode(2, OUTPUT);
+
+  WiFi.begin(ssid, senha);
+  Serial.print("Conectando ao Wi-Fi");
+  while (WiFi.status() != WL_CONNECTED) {
+    delay(500);
+    Serial.print(".");
+  }
+  Serial.println("\nConectado!");
+  Serial.print("IP do ESP32: ");
+  Serial.println(WiFi.localIP()); // ex: 192.168.0.42 — use este IP no Flutter
+
+  server.on("/led/on", handleLedOn);
+  server.on("/led/off", handleLedOff);
+  server.on("/sensor", handleSensor);
+  server.begin();
+  Serial.println("Servidor HTTP ativo.");
+}
+
+void loop() {
+  server.handleClient();
+}
+```
+
+> ⚠️ **IP dinâmico:** por padrão o roteador atribui o IP via DHCP, e ele pode mudar após reiniciar o ESP32 ou o roteador. Para um IP estável, configure **IP reservado (DHCP reservation)** nas configurações do roteador para o MAC do ESP32 (o mesmo MAC mostrado por `WiFi.macAddress()` na seção [1.1](#1-o-que-você-vai-precisar)), ou use `WiFi.config(...)` no firmware para fixar um IP estático na rede local.
+
+### Chamando os endpoints a partir do Flutter
+
+```dart
+import 'package:http/http.dart' as http;
+import 'dart:convert';
+
+class EspHttpService {
+  final String baseUrl; // ex: 'http://192.168.0.42'
+
+  EspHttpService(this.baseUrl);
+
+  Future<void> ligarLed() => http.get(Uri.parse('$baseUrl/led/on'));
+  Future<void> desligarLed() => http.get(Uri.parse('$baseUrl/led/off'));
+
+  Future<int> lerSensor() async {
+    final res = await http.get(Uri.parse('$baseUrl/sensor'));
+    final data = jsonDecode(res.body) as Map<String, dynamic>;
+    return data['sensor'] as int;
+  }
+}
+```
+
+```yaml
+# pubspec.yaml
+dependencies:
+  http: ^1.2.2
+```
+
+> ⚠️ **Mesma rede obrigatória:** celular e ESP32 precisam estar na **mesma rede Wi-Fi** (mesmo SSID) para o app alcançar o IP local do ESP32 diretamente. Em redes com "isolamento de cliente" (AP isolation — comum em Wi-Fi de convidados) isso não funciona.
+
+### Testando sem o app (pelo navegador ou terminal)
+
+Com o ESP32 conectado e o IP anotado no Monitor Serial:
+
+```bash
+curl http://192.168.0.42/sensor
+# {"sensor":287}
+```
+
+Ou abra `http://192.168.0.42/led/on` direto no navegador do celular/PC na mesma rede.
+
+### Problemas comuns (Wi-Fi)
+
+| Causa | Solução |
+|-------|---------|
+| `WiFi.status()` nunca fica `WL_CONNECTED` | Conferir SSID/senha; ESP32 só suporta **2.4 GHz** — redes só-5GHz não funcionam |
+| App não alcança o ESP32 | Confirmar que celular e ESP32 estão na mesma rede; testar `curl`/navegador primeiro |
+| IP muda depois de reiniciar | Configurar reserva de IP (DHCP) no roteador pelo MAC do ESP32 |
+| Funciona no PC mas não no celular | Checar isolamento de cliente (AP isolation) no roteador/rede de convidados |
+
+---
+
 # PARTE 3 — Flutter + NFC + BLE
 
 ---
 
-## 16. Visão geral do app
+## 17. Visão geral do app
 
 **Objetivo:** sair do Flutter básico e evoluir para integração real com hardware e sistema operacional, com foco em **NFC**, **Bluetooth BLE com ESP32**, **impressora térmica**, **Platform Channels** e **Isolates**.
 
@@ -885,7 +1024,7 @@ Em produção, o valor simulado (`random(200, 350)`) seria substituído pela lei
 
 ---
 
-## 17. Conceitos e tecnologias
+## 18. Conceitos e tecnologias
 
 ### NFC
 
@@ -1025,7 +1164,7 @@ List<NfcAction> _parseInBackground(String rawJson) {
 
 ---
 
-## 18. Arquitetura recomendada
+## 19. Arquitetura recomendada
 
 ### Estrutura de pastas
 
@@ -1090,7 +1229,7 @@ NfcActionExecutor.execute(action)
 
 ---
 
-## 19. Stack recomendada
+## 20. Stack recomendada
 
 | Tecnologia | Pacote | Versão |
 |------------|--------|--------|
@@ -1105,7 +1244,7 @@ NfcActionExecutor.execute(action)
 
 ---
 
-## 20. Hardware necessário
+## 21. Hardware necessário
 
 | Item | Por quê | Custo estimado |
 |------|---------|----------------|
@@ -1139,7 +1278,7 @@ NfcActionExecutor.execute(action)
 
 ---
 
-## 21. Nível 1 — Base Flutter para hardware
+## 22. Nível 1 — Base Flutter para hardware
 
 ```bash
 flutter create flutter_hardware_lab
@@ -1197,7 +1336,7 @@ class PermissionService {
 
 ---
 
-## 22. Nível 2 — NFC Playground
+## 23. Nível 2 — NFC Playground
 
 ```yaml
 dependencies:
@@ -1386,7 +1525,7 @@ class _NfcPlaygroundPageState extends State<NfcPlaygroundPage> {
 
 ---
 
-## 23. Nível 3 — Bluetooth BLE com ESP32
+## 24. Nível 3 — Bluetooth BLE com ESP32
 
 **Modelo de dispositivo BLE (indicador de sinal):**
 
@@ -1574,7 +1713,7 @@ class _BleScanPageState extends State<BleScanPage> {
 
 ---
 
-## 24. Nível 4 — NFC + Backend
+## 25. Nível 4 — NFC + Backend
 
 **Modelo de equipamento (caso GymTag):**
 
@@ -1653,7 +1792,7 @@ HistoryService.saveEvent(success/failure)
 
 ---
 
-## 25. Nível 5 — NFC + Impressora Térmica
+## 26. Nível 5 — NFC + Impressora Térmica
 
 **Builder de comprovante ESC/POS:**
 
@@ -1811,7 +1950,7 @@ Enviar para impressora Bluetooth
 
 ---
 
-## 26. Nível 6 — NFC com JSON tipado e ações
+## 27. Nível 6 — NFC com JSON tipado e ações
 
 **Payload na tag:**
 
@@ -1933,7 +2072,7 @@ class NfcActionExecutor {
 
 ---
 
-## 27. Nível 7 — Histórico local com Hive
+## 28. Nível 7 — Histórico local com Hive
 
 **Modelo com TypeAdapter:**
 
@@ -2083,7 +2222,7 @@ class _HistoryPageState extends State<HistoryPage> {
 
 ---
 
-## 28. Nível 8 — Platform Channel
+## 29. Nível 8 — Platform Channel
 
 **Dart:**
 
@@ -2156,7 +2295,7 @@ class MainActivity : FlutterActivity() {
 
 ---
 
-## 29. Projetos sugeridos
+## 30. Projetos sugeridos
 
 | Nível | Projeto | Tecnologias |
 |-------|---------|-------------|
@@ -2209,7 +2348,7 @@ create table checkins (
 
 ---
 
-## 30. Cuidados e erros comuns
+## 31. Cuidados e erros comuns
 
 ### Cuidados gerais
 
@@ -2258,7 +2397,7 @@ create table checkins (
 
 ---
 
-## 31. Checklist completo
+## 32. Checklist completo
 
 ### ESP32 — Firmware
 
@@ -2346,7 +2485,7 @@ create table checkins (
 
 ---
 
-## 32. Plano de estudo diário
+## 33. Plano de estudo diário
 
 ### Semana 1 — ESP32 Base + Blink
 
@@ -2412,7 +2551,7 @@ create table checkins (
 
 ---
 
-## 33. Onde estudar sobre sua placa
+## 34. Onde estudar sobre sua placa
 
 > ⚠️ **Importante:** Sua placa é um clone compatível com o ESP32-WROOM-32, mas o chip interno **ESP32-D0WDQ6 é idêntico ao original**. Todo tutorial feito para ESP32-WROOM-32 funciona 100% na sua placa.
 
