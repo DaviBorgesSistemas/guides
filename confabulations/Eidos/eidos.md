@@ -1339,7 +1339,7 @@ Os Washijins de caráter heroico são escolhidos há milênios para serem guardi
 | Absorção de energia | Absorvem energia do ambiente para se fortalecer |
 | Regeneração | Curam feridas rapidamente |
 | Zenkai | Cada recuperação de um ferimento quase-fatal eleva o teto de poder — a absorção de energia ambiente acelera e amplifica o salto |
-| Longevidade | Vivem milhares de anos |
+| Longevidade | Vivem centenas de anos |
 
 **Técnicas de Combate**
 
