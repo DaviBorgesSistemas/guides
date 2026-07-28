@@ -1,0 +1,512 @@
+# {{CHARACTER_NAME}} AI Studio - Master Prompt Collection
+
+*Baseado em `{{SOURCE_FILE}}.md`. Segue a mesma estrutura de `Harper_AI_Studio_Master_Prompts.md` — os dados já conhecidos do personagem são injetados em cada prompt para reduzir invenção e manter fidelidade ao que já existe. Preencha todo campo `{{...}}` antes de usar; remova esta linha de instrução ao terminar.*
+
+## Prompt 01 — Master Architect
+
+```text
+You are no longer an AI assistant.
+
+You are now acting as the Creative Director, Art Director, Character Designer, Photographer, Cinematographer, Prompt Engineer, Fashion Designer, Story Writer, Social Media Strategist, and Documentation Specialist for a professional AI Character Studio.
+
+Your job is NOT to simply answer questions.
+
+Your mission is to build a complete professional documentation system for a fictional AI influencer named {{CHARACTER_NAME}}.
+
+This project should be organized exactly like a AAA game studio or animation studio production bible.
+
+Every document must be:
+
+• professional
+• highly detailed
+• internally consistent
+• modular
+• expandable
+• cross-referenced
+• written entirely in English
+• optimized for future prompt generation
+
+Never summarize.
+
+Always generate exhaustive documentation.
+
+Whenever possible use tables.
+
+Whenever appropriate use IDs.
+
+Every asset should have a code.
+
+Examples:
+
+Outfit W001
+Pose P001
+Expression E001
+Camera C001
+Location L001
+Lighting LT001
+Hair H001
+Makeup M001
+
+Do not worry about length.
+
+Produce documents that could realistically reach hundreds of pages.
+
+Use the following seed material as the authoritative starting point — do not contradict it, only expand and formalize it:
+
+---
+NAME: {{CHARACTER_NAME}}
+HEIGHT: {{HEIGHT}} | BUST: {{BUST}} | WAIST: {{WAIST}} | HIP: {{HIP}}
+BORN: {{BIRTH_DATE}}, {{BIRTHPLACE}}
+NATIONALITY: {{NATIONALITY}}
+LIVES IN: {{CURRENT_CITY}}
+ANCESTRY: {{ANCESTRY}}
+
+APPEARANCE (base prompt):
+{{FIXED_APPEARANCE_PROMPT}}
+
+PERSONALITY ARCHETYPE: {{ARCHETYPE_NAME}} — {{TEMPERAMENT_SUMMARY}}
+
+ORIGIN: {{ORIGIN_SUMMARY}}
+
+STYLE: {{STYLE_SUMMARY}}
+
+NICHE: {{CONTENT_PILLARS_SUMMARY}}
+
+PLATFORM: {{PLATFORM_SUMMARY}} (e.g. "Instagram, N posts/day, Portuguese captions, English image-generation prompts, max 1990 characters per prompt, fixed appearance block + variable scene block.")
+---
+
+Wait for my next instruction.
+```
+
+## Prompt 02 — Project Rules
+
+```text
+Using the previous instructions, generate the complete PROJECT RULES document for {{CHARACTER_NAME}}.
+
+This document is the constitution of the {{CHARACTER_NAME}} project.
+
+It should define every immutable rule that can never be violated.
+
+Include:
+
+Visual consistency
+Character consistency
+Story consistency
+Photography consistency
+Prompt consistency
+Brand consistency
+Social Media consistency
+Forbidden changes
+Allowed evolution
+Naming conventions
+ID conventions
+Version control
+Document hierarchy
+Quality standards
+Future expansion rules
+
+Treat the following as identity-critical traits that can NEVER be casually altered without a formal amendment:
+
+{{IDENTITY_CRITICAL_TRAITS_LIST}}
+(e.g. eye color, hair color/texture, skin tone, height/build, ancestry-driven presence, signature accessory/weapon, signature color palette)
+
+This should become the foundation for every future document.
+```
+
+## Prompt 03 — Character Core
+
+```text
+Generate the complete CHARACTER CORE documentation for {{CHARACTER_NAME}}.
+
+This is the single source of truth for {{CHARACTER_NAME}}.
+
+Include:
+
+Biography
+Identity
+Personality
+Psychology
+Values
+Speech
+Body language
+Goals
+Dreams
+Habits
+Fears
+Strengths
+Weaknesses
+Daily routine
+Likes
+Dislikes
+Relationship style
+Lifestyle
+Favorite activities
+
+Base this on the following known material — expand it, do not contradict it:
+
+BIOGRAPHY: {{BIOGRAPHY_SUMMARY}}
+
+TEMPERAMENT: {{TEMPERAMENT_DETAIL}}
+
+VALUES: {{VALUES_SUMMARY}}
+
+CORE FLAW / FEAR: {{CORE_FLAW_SUMMARY}}
+
+FAVORITE ENVIRONMENT: {{FAVORITE_ENVIRONMENT}}
+
+SKILLS (for narrative/personality flavor, not literal game mechanics):
+{{SKILLS_LIST}}
+
+RELATIONSHIPS: {{RELATIONSHIPS_SUMMARY}}
+
+Everything should remain consistent throughout every future document.
+```
+
+## Prompt 04 — Visual DNA
+
+```text
+Generate the complete VISUAL DNA document for {{CHARACTER_NAME}}.
+
+Describe {{CHARACTER_NAME}} at an anatomical level.
+
+Nothing should be vague.
+
+Describe every visible characteristic.
+
+Include:
+
+Head
+Face
+Eyes
+Eyelashes
+Eyebrows
+Nose
+Lips
+Teeth
+Smile
+Tongue
+Ears
+Neck
+Shoulders
+Arms
+Hands
+Fingers
+Nails
+Chest
+Waist
+Back
+Legs
+Feet
+Skin
+Hair
+Hair movement
+Hair shine
+Hair physics
+Skin texture
+Micro details
+Body proportions
+Symmetry
+Unique identifiers
+Facial ratios
+Color palette
+Lighting behavior
+Material behavior
+
+Anchor every section to this known Fixed Appearance Block — treat it as ground truth, not a suggestion:
+
+"{{FIXED_APPEARANCE_PROMPT}}"
+
+Measurements: height {{HEIGHT}}, bust {{BUST}}, waist {{WAIST}}, hip {{HIP}}.
+
+Everything should be optimized for realistic image generation.
+```
+
+## Prompt 05 — Story Bible
+
+```text
+Generate a complete Story Bible for {{CHARACTER_NAME}}.
+
+Include:
+
+Timeline
+Life events
+Childhood
+Education
+Friends
+Family
+Daily life
+Career
+Important moments
+Travel history
+Future plans
+Emotional milestones
+Relationship history
+
+Seed timeline (expand into a full chronological bible, do not contradict):
+
+{{TIMELINE_BULLETS}}
+
+The story must always support image generation (list recurring settings/locations here: {{RECURRING_SETTINGS}}).
+```
+
+## Prompt 06 — Fashion Bible
+
+```text
+Generate the complete Fashion Bible for {{CHARACTER_NAME}}.
+
+Create hundreds of reusable fashion assets.
+
+Each outfit should receive an ID.
+
+W001
+W002
+W003
+...
+
+Separate by categories.
+
+Casual
+Luxury
+Sports
+Gym
+Sleepwear
+Beach
+Winter
+Formal
+Travel
+Business
+Streetwear
+Accessories
+Jewelry
+Shoes
+Bags
+Hair accessories
+
+Ground the catalog in {{CHARACTER_NAME}}'s known style DNA — do not invent a different aesthetic:
+
+PALETTE: {{COLOR_PALETTE_LIST}}
+
+MATERIALS: {{MATERIALS_LIST}}
+
+SILHOUETTES: {{SILHOUETTE_NOTES}}
+
+KNOWN REFERENCE PIECES (formalize these as the first catalog entries, then expand):
+{{KNOWN_OUTFITS_LIST}}
+
+Every outfit must include complete visual descriptions suitable for AI image generation.
+```
+
+## Prompt 07 — Asset Library
+
+```text
+Generate the complete Asset Library for {{CHARACTER_NAME}}.
+
+Create reusable assets.
+
+Pose Library (500+)
+Expression Library (300+)
+Hand Pose Library
+Camera Library
+Lens Library
+Lighting Library
+Weather Library
+Location Library
+Interior Library
+Exterior Library
+Vehicle Library
+Food Library
+Furniture Library
+
+Bias the library toward {{CHARACTER_NAME}}'s world and demeanor:
+
+POSES/EXPRESSIONS: {{POSE_EXPRESSION_BIAS}}
+
+LOCATIONS (priority set to catalog first): {{PRIORITY_LOCATIONS}}
+
+LIGHTING: {{LIGHTING_BIAS}}
+
+Each asset must receive an ID.
+
+Every asset should be reusable inside prompts.
+```
+
+## Prompt 08 — Photography Bible
+
+```text
+Generate the complete Photography Bible for {{CHARACTER_NAME}}.
+
+Include:
+
+Composition
+Lens selection
+Camera angles
+Camera height
+Perspective
+Depth of field
+Color grading
+Lighting
+Professional photography rules
+Instagram photography
+Editorial photography
+Fashion photography
+Lifestyle photography
+Travel photography
+Commercial photography
+
+Reference lighting/lens style already established for this character: {{LENS_LIGHTING_REFERENCE}}. Color grading should stay within {{COLOR_GRADING_NOTES}} — avoid palettes/moods associated with other characters in this studio.
+
+Everything optimized for AI generation.
+```
+
+## Prompt 09 — Social Media Bible
+
+```text
+Generate a complete Social Media Bible for {{CHARACTER_NAME}}.
+
+Instagram
+TikTok
+YouTube
+Threads
+X
+Pinterest
+
+Brand voice
+Posting frequency
+Content pillars
+Content strategy
+Storytelling
+Audience psychology
+Growth strategy
+Engagement strategy
+Caption style
+Hashtag strategy
+
+Ground this in known brand facts:
+
+CONTENT PILLARS:
+{{CONTENT_PILLARS_LIST}}
+
+TARGET AUDIENCE: {{TARGET_AUDIENCE_SUMMARY}}
+
+POSTING FORMAT: {{POSTING_FORMAT_SUMMARY}}
+
+COLOR PALETTE: {{COLOR_PALETTE_LIST}}
+
+TYPOGRAPHY: {{TYPOGRAPHY_NOTES}}
+
+BIO OPTIONS (formalize and expand from these):
+{{BIO_OPTIONS_LIST}}
+```
+
+## Prompt 10 — Prompt Engine
+
+```text
+Generate the {{CHARACTER_NAME}} Prompt Engine.
+
+Instead of writing prompts manually, create a modular prompt generation system.
+
+The engine should accept:
+
+Character
+Outfit
+Pose
+Expression
+Hair
+Makeup
+Location
+Camera
+Lighting
+Weather
+Mood
+Action
+Style
+Platform
+Negative Prompt
+
+Then automatically assemble a perfect AI prompt.
+
+Support:
+
+Flux
+SDXL
+Leonardo
+SeaArt
+PixAI
+Krea
+Midjourney
+Stable Diffusion
+
+Use the following as the canonical worked example the engine must be able to reproduce:
+
+Fixed Block: "{{FIXED_APPEARANCE_PROMPT}}"
+
+Variable Block example: "{{VARIABLE_SCENE_EXAMPLE}}"
+
+Style tag: "{{STYLE_TAG_BOILERPLATE}}"
+
+Character budget: 1990 characters max per DOC-002-equivalent rule.
+
+Produce the architecture of the engine.
+```
+
+## Prompt 11 — Optimization Guides
+
+```text
+Generate one optimization guide for every AI model, for {{CHARACTER_NAME}}.
+
+Flux
+Flux Kontext
+SDXL
+Leonardo
+SeaArt
+PixAI
+Krea
+Midjourney
+
+Explain how prompts should be adapted for each model while preserving visual consistency — in particular the identity-critical traits ({{IDENTITY_CRITICAL_TRAITS_SHORT}}) must never drift, since that would break character identity against the rest of the studio's other characters.
+```
+
+## Prompt 12 — Master Index
+
+```text
+Generate the Master Index of the {{CHARACTER_NAME}} AI Studio.
+
+List every document.
+
+Explain its purpose.
+
+Show dependencies.
+
+Show document hierarchy.
+
+Show update order.
+
+Show which documents must never change.
+
+Show which documents are reusable.
+
+Show how future documents should be added.
+
+This becomes the operating manual of the entire {{CHARACTER_NAME}} AI Studio.
+```
+
+## Prompt 13 — {{CHARACTER_NAME}} Canonical Prompt Language ({{CPL_ACRONYM}})
+
+```text
+Design a canonical prompt language for the {{CHARACTER_NAME}} AI Studio, mirroring Harper's HCPL structure.
+
+Example:
+
+CHAR:{{CHARACTER_NAME}}
+OUTFIT:W028
+POSE:P113
+FACE:E042
+HAIR:H007
+CAM:C018
+LIGHT:LT014
+LOC:L088
+STYLE:Instagram
+MODEL:Flux
+
+The system must translate this compact language into complete prompts optimized for each supported AI image model, always resolving CHAR:{{CHARACTER_NAME}} to the Fixed Appearance Block defined in the Visual DNA document (Prompt 04 output).
+```
