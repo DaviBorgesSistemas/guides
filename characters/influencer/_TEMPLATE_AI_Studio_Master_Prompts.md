@@ -487,6 +487,8 @@ Show which documents are reusable.
 
 Show how future documents should be added.
 
+Include DOC-014 (Content Calendar) in the document list, dependency chain, hierarchy diagram, and update order (last, after the Prompt Engine) if it has already been generated at the time this index is produced; otherwise flag it as a known open item to register once created.
+
 This becomes the operating manual of the entire {{CHARACTER_NAME}} AI Studio.
 ```
 
@@ -509,4 +511,39 @@ STYLE:Instagram
 MODEL:Flux
 
 The system must translate this compact language into complete prompts optimized for each supported AI image model, always resolving CHAR:{{CHARACTER_NAME}} to the Fixed Appearance Block defined in the Visual DNA document (Prompt 04 output).
+```
+
+## Prompt 14 — Content Calendar
+
+```text
+Generate the Content Calendar document for {{CHARACTER_NAME}}.
+
+This is a chronological log — one dated entry per generated post/photo — that lets anyone query "what's the photo for date X?" and get back the exact prompt used.
+
+Assign it Document ID DOC-014, Codename "The Daily Log", Status EVOLVING — living catalog, following the same header format (Document ID / Codename / Status / Depends on / Governs) used by every other document in this studio.
+
+Each entry must follow this format:
+
+### YYYY-MM-DD — [Content Pillar]
+- **Asset IDs:** Wxxx + Pxxx + Exxx + Cxxx + LTxxx + Lxxx (when known, per the Prompt Engine's ID-traceability rule)
+- **Prompt (EN):** full assembled prompt (Fixed Appearance Block + variable scene block, per the Prompt Engine)
+- **Legenda (PT):** caption text, per the Social Media Bible caption style
+- **Status:** rascunho | gerado | publicado
+
+Rules:
+
+- Every entry must map to a Content Pillar defined in the Social Media Bible.
+- Prompts logged here must stay within the {{CHARACTER_NAME}} project's character-budget limit (1990 characters).
+- This document is NOT auto-populated — an entry is added only when a post/photo is actually drafted or generated, whether by the user or by the assistant on request.
+- Never invent a past entry that wasn't actually generated; an empty or missing date means no photo exists for that day.
+
+Seed the document with:
+
+FILE LOCATION: inside the bible folder alongside every other numbered document (e.g. `characters/influencer/{{CHARACTER_NAME}}/bible/14 — Content Calendar.md`) — this is a first-class studio document, not a loose file outside the bible.
+
+DEPENDS ON: Project Rules (character budget, caption language), Visual DNA (appearance), Fashion Bible (outfit IDs, when referenced), Photography Bible (genre/technical rules), Social Media Bible (pillars/captions), Prompt Engine (assembly)
+
+GOVERNS: Nothing downstream — this is the terminal, dated record of what the Prompt Engine has actually produced for publication.
+
+After generating this document, also update the Master Index (Prompt 12 output) to register DOC-014 if it has not been registered yet.
 ```

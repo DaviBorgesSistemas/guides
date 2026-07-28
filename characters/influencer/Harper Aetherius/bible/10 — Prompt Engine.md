@@ -4,7 +4,7 @@
 **Codename:** The Assembly Line
 **Status:** EVOLVING (living system — new slot values appended as new assets are catalogued)
 **Depends on:** DOC-002 (Project Rules — 1990-char limit, English requirement), DOC-004 (Visual DNA — Fixed Appearance Block), DOC-006 (Fashion Bible — Wxxx), DOC-007 (Asset Library — Pxxx/Exxx/HPxxx/Cxxx/LNxxx/LTxxx/WXxxx/Lxxx), DOC-008 (Photography Bible — genre rules), DOC-009 (Social Media Bible — Platform slot)
-**Governs:** All future image-generation prompt production; DOC-013 (HCPL) is the compact notation layer built on top of this engine.
+**Governs:** All future image-generation prompt production; DOC-013 (HCPL) is the compact notation layer built on top of this engine; DOC-014 (Content Calendar) logs the dated, finalized output of this engine once a prompt is approved for a post.
 
 ---
 

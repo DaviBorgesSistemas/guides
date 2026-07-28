@@ -4,7 +4,7 @@
 **Codename:** The Platform Playbook
 **Status:** EVOLVING
 **Depends on:** DOC-001 (Master Architect), DOC-002 (Project Rules), DOC-003 (Character Core — Speech, Section 6), DOC-005 (Story Bible), DOC-006 (Fashion Bible), DOC-008 (Photography Bible)
-**Governs:** DOC-010 (Prompt Engine — Platform slot), all future caption/content-calendar work
+**Governs:** DOC-010 (Prompt Engine — Platform slot), DOC-014 (Content Calendar — every logged entry's Pillar and caption must follow this document's rules)
 
 ---
 
@@ -177,12 +177,13 @@ Harper's content storytelling draws directly from DOC-005 (Story Bible) and DOC-
 - Every image accompanying a post must follow the correct genre rules from DOC-008 (typically Instagram genre, Section 10, for feed content).
 - Story-driven captions must remain consistent with DOC-005 (Story Bible) canon.
 - Outfit call-outs in captions should reference the correct Wxxx asset from DOC-006 where traceability matters (e.g., product-tagged Commercial content).
+- Every published or drafted post must be logged as a dated entry in DOC-014 (Content Calendar), tagged with its Content Pillar (Section 3) — this is how "what's the photo for date X?" queries get answered.
 
 ---
 
 ## 13. Amendment Log
 
-_No amendments have been made to this document. This is the original, ratified version._
+_2026-07-28: Section 12 updated to reference DOC-014 (Content Calendar) as the logging destination for published/drafted posts._
 
 ---
 

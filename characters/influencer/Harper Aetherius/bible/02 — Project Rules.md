@@ -13,7 +13,7 @@
 
 This is the constitution of the Harper project. It defines every immutable rule that can never be violated by any future document, prompt, artist, generator, or contributor to the Harper AI Studio.
 
-Every subsequent document (Character Core, Visual DNA, Story Bible, Fashion Bible, Asset Library, Photography Bible, Social Media Bible, Prompt Engine, Optimization Guides, Master Index, HCPL) is **subordinate** to this document. Where any conflict exists between this document and any other, **this document wins**, without exception, until formally amended under the Version Control procedure defined in Section 10.
+Every subsequent document (Character Core, Visual DNA, Story Bible, Fashion Bible, Asset Library, Photography Bible, Social Media Bible, Prompt Engine, Optimization Guides, Master Index, HCPL, Content Calendar) is **subordinate** to this document. Where any conflict exists between this document and any other, **this document wins**, without exception, until formally amended under the Version Control procedure defined in Section 10.
 
 ---
 
@@ -183,6 +183,7 @@ DOC-001  Master Architect (mission & persona)              [ROOT — IMMUTABLE]
                      └── DOC-011  Optimization Guides            [EVOLVING]
    └── DOC-012  Master Index (operating manual)              [STABLE]
    └── DOC-013  Harper Canonical Prompt Language (HCPL)      [STABLE]
+   └── DOC-014  Content Calendar                             [EVOLVING — living catalog]
 ```
 
 Every document below DOC-002 must remain internally consistent with everything above it in the hierarchy. Conflicts always resolve upward.

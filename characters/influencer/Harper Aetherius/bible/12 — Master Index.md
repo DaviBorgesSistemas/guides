@@ -3,7 +3,7 @@
 **Document ID:** DOC-012
 **Codename:** The Operating Manual
 **Status:** STABLE
-**Depends on:** Every document in the studio (DOC-001–DOC-011, DOC-013)
+**Depends on:** Every document in the studio (DOC-001–DOC-011, DOC-013–DOC-014)
 **Governs:** Nothing directly generates from this document, but it is the required entry point for understanding how every other document fits together.
 
 ---
@@ -31,6 +31,7 @@ This is the operating manual of the entire Harper AI Studio. It lists every docu
 | DOC-011 | `11 — Optimization Guides` | Per-model deep-dive tuning guidance for 8 generation platforms, extending DOC-010's adapters with model-specific quirks and consistency safeguards. |
 | DOC-012 | `12 — Master Index` | This document — the operating manual tying the entire studio together. |
 | DOC-013 | `13 — Harper Canonical Prompt Language (HCPL)` | Compact notation layer for expressing a full prompt as a short, ID-based string built on top of DOC-010. |
+| DOC-014 | `14 — Content Calendar` | Chronological, dated log of every post/photo actually generated — Fixed Part + Variable Part prompt, caption, pillar, and status — answers "what's the photo for date X?" |
 
 ---
 
@@ -50,6 +51,7 @@ DOC-010  → DOC-002, DOC-004, DOC-006, DOC-007, DOC-008, DOC-009
 DOC-011  → DOC-002, DOC-004, DOC-010
 DOC-012  → all of the above (index only, no content dependency)
 DOC-013  → DOC-002, DOC-004, DOC-006, DOC-007, DOC-010
+DOC-014  → DOC-002, DOC-004, DOC-006, DOC-008, DOC-009, DOC-010
 ```
 
 **Reading rule:** No document may be fully understood in isolation from what it depends on above it. When in doubt about a rule's origin, trace upward through this chain.
@@ -74,6 +76,7 @@ DOC-001  Master Architect (mission & persona)              [ROOT — IMMUTABLE]
                      └── DOC-011  Optimization Guides            [EVOLVING]
    └── DOC-012  Master Index                                 [STABLE]
    └── DOC-013  Harper Canonical Prompt Language (HCPL)      [STABLE]
+   └── DOC-014  Content Calendar                             [EVOLVING — living catalog]
 ```
 
 Conflicts always resolve upward toward the root.
@@ -93,6 +96,7 @@ When the studio needs to revise or extend its documentation, changes must propag
 7. **DOC-010, DOC-011** — Prompt Engine and Optimization Guides update last among the working documents, since they consume everything above them.
 8. **DOC-012 (this document)** — updated immediately whenever any document is added, renamed, or has its dependency list change.
 9. **DOC-013 (HCPL)** — updated whenever DOC-010's slot structure changes, since HCPL's notation is a direct compression of DOC-010's architecture.
+10. **DOC-014 (Content Calendar)** — updated last, after a post's prompt has been finalized and validated by DOC-010 — this document only records what has already been assembled, never drives upstream decisions.
 
 **Rule UO-001:** Never update a downstream document (e.g., DOC-010) to work around an inconsistency in an upstream document (e.g., DOC-004) — fix the upstream document first, per DOC-002's Document Hierarchy.
 
@@ -117,6 +121,7 @@ All appearance-critical fields within DOC-004, and all Forbidden Changes listed 
 | DOC-007 | Asset catalog | New Pxxx / Exxx / HPxxx / Cxxx / LNxxx / LTxxx / WXxxx / Lxxx / INxxx / EXxxx / Vxxx / Fxxx / FNxxx entries appended with next sequential ID. |
 | DOC-005 | Story timeline | New SA-xxx (Story Arc) and IM-xxx (Important Moment) entries appended, never inserted out of chronological order. |
 | DOC-010 | Prompt engine | New platform adapters or slot value ranges appended as new generation platforms or asset categories are adopted. |
+| DOC-014 | Content calendar | New dated entries appended chronologically as posts/photos are drafted or generated, per Rule CAL-001. |
 
 These four documents are expected to be the most frequently edited in the studio's ongoing operation. All other documents are comparatively static reference material.
 
@@ -152,12 +157,13 @@ Per DOC-002 Section 15 (Future Expansion Rules):
 | Tune a prompt for a specific AI model | DOC-011 |
 | Get the big picture / find any document | DOC-012 (this document) |
 | Write or read a compact ID-based prompt string | DOC-013 |
+| Find what was posted on a specific date, or log a new post | DOC-014 |
 
 ---
 
 ## 9. Amendment Log
 
-_No amendments have been made to this document. This is the original, ratified version._
+_2026-07-28: Registered DOC-014 (Content Calendar) — added to Section 1 document list, Section 2 dependency chain, Section 3 hierarchy diagram, Section 4 update order (step 10), Section 6 living catalogs, and Section 8 quick navigation._
 
 ---
 
