@@ -58,5 +58,5 @@ Registro cronológico dos posts/fotos gerados para Harper Aetherius, um por entr
 
 ## 4. Amendment Log
 
-_2026-07-28: Documento criado como conteúdo solto em `content_calendar.md`; promovido a DOC-014 e movido para a bible._
+_2026-07-28: Documento criado como conteúdo solto em `content_calendar.md`; promovido a DOC-014 e movido para a library._
 _2026-07-29: Formato de entrada (Section 1) e Cross-Reference Notes (Section 3) atualizados para incluir o campo Comentário (PT/IG), per DOC-009 Section 9A._

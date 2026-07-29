@@ -544,7 +544,7 @@ Rules:
 
 Seed the document with:
 
-FILE LOCATION: inside the bible folder alongside every other numbered document (e.g. `characters/influencer/{{CHARACTER_NAME}}/bible/14 — Content Calendar.md`) — this is a first-class studio document, not a loose file outside the bible.
+FILE LOCATION: inside the library folder alongside every other numbered document (e.g. `characters/influencer/{{CHARACTER_NAME}}/library/14 — Content Calendar.md`) — this is a first-class studio document, not a loose file outside the library.
 
 DEPENDS ON: Project Rules (character budget, caption language), Visual DNA (appearance), Fashion Bible (outfit IDs, when referenced), Photography Bible (genre/technical rules), Social Media Bible (pillars/captions/pinned comment style), Prompt Engine (assembly)
 
@@ -577,7 +577,7 @@ Rules:
 
 Seed the document with:
 
-FILE LOCATION: inside the bible folder alongside every other numbered document (e.g. `characters/influencer/{{CHARACTER_NAME}}/bible/15 — Prompt History.md`) — this is a first-class studio document, not a loose file outside the bible.
+FILE LOCATION: inside the library folder alongside every other numbered document (e.g. `characters/influencer/{{CHARACTER_NAME}}/library/15 — Prompt History.md`) — this is a first-class studio document, not a loose file outside the library.
 
 DEPENDS ON: Project Rules (character budget), Visual DNA (Fixed Appearance Block), Prompt Engine (assembly)
 
@@ -611,7 +611,7 @@ Rules:
 
 Seed the document with:
 
-FILE LOCATION: inside the bible folder alongside every other numbered document (e.g. `characters/influencer/{{CHARACTER_NAME}}/bible/16 — Style Variants.md`) — this is a first-class studio document, not a loose file outside the bible.
+FILE LOCATION: inside the library folder alongside every other numbered document (e.g. `characters/influencer/{{CHARACTER_NAME}}/library/16 — Style Variants.md`) — this is a first-class studio document, not a loose file outside the library.
 
 DEPENDS ON: Project Rules (non-default Style declaration rule), Visual DNA (Fixed Appearance Block, identity-critical traits), Prompt History (DOC-015 — source prompts being adapted)
 

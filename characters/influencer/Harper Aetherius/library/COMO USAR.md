@@ -1,12 +1,12 @@
 # HARPER AI STUDIO — COMO USAR (Guia Rápido)
 
-Este arquivo não é um documento oficial da bible (não tem DOC-ID) — é só um atalho de consulta pra você não precisar perguntar toda vez. Os documentos reais estão listados em `12 — Master Index.md`.
+Este arquivo não é um documento oficial da library (não tem DOC-ID) — é só um atalho de consulta pra você não precisar perguntar toda vez. Os documentos reais estão listados em `12 — Master Index.md`.
 
 ---
 
 ## O fluxo básico
 
-Você só precisa **descrever o que quer**, em português, com o máximo de detalhe que fizer sentido. Eu resolvo isso para os catálogos da bible (roupa, pose, expressão, câmera, luz, local) e monto o prompt final, já formatado pra plataforma de geração que você escolher (Flux, SDXL, Leonardo, SeaArt, PixAI, Krea, Midjourney, Stable Diffusion).
+Você só precisa **descrever o que quer**, em português, com o máximo de detalhe que fizer sentido. Eu resolvo isso para os catálogos da library (roupa, pose, expressão, câmera, luz, local) e monto o prompt final, já formatado pra plataforma de geração que você escolher (Flux, SDXL, Leonardo, SeaArt, PixAI, Krea, Midjourney, Stable Diffusion).
 
 Quanto mais você especificar, mais fiel fica; o que não for especificado, eu preencho seguindo o cânone (aparência fixa da Harper, valores default de cada slot).
 
@@ -31,6 +31,11 @@ Quanto mais você especificar, mais fiel fica; o que não for especificado, eu p
 
 **Comparando plataformas:**
 > "Monta esse mesmo prompt em 3 versões: Flux, SDXL e Midjourney"
+
+**Pedindo a foto do dia:**
+> "Gera a foto de hoje da Harper"
+
+Nesse caso eu monto o prompt (pilar, roupa, pose, cenário etc.), já com **legenda em português** e **comentário fixado do Instagram** (per `09 — Social Media Bible.md`, Section 9A), e registro tudo como uma entrada nova em `14 — Content Calendar.md` na data de hoje.
 
 **Usando o catálogo direto (se já souber os IDs):**
 > "W012 + P045-b + E003-1 + L009 + C001 + LT004, estilo Krea"
@@ -79,10 +84,10 @@ Isso é opcional — só uma forma compacta de fazer o mesmo pedido acima em tex
 
 ## Histórico de prompts
 
-Todo prompt gerado (aprovado, teste, ou descartado) fica registrado em `15 — Prompt History.md`, com data e uma breve descrição de uma linha. Se um prompt virar post de fato, ele também entra em `14 — Content Calendar.md` com pilar, legenda e status de publicação.
+Todo prompt gerado (aprovado, teste, ou descartado) fica registrado em `15 — Prompt History.md`, com data e uma breve descrição de uma linha. Se um prompt virar post de fato, ele também entra em `14 — Content Calendar.md` com pilar, legenda, comentário fixado do Instagram e status de publicação.
 
 ---
 
 ## Resumo
 
-Não precisa decorar nada disso. Só chegue e peça, em português, do jeito que vier à cabeça — cena, roupa, vibe, plataforma — e eu cuido do resto seguindo as regras da bible.
+Não precisa decorar nada disso. Só chegue e peça, em português, do jeito que vier à cabeça — cena, roupa, vibe, plataforma — e eu cuido do resto seguindo as regras da library.
