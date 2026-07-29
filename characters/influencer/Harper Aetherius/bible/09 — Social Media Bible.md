@@ -143,6 +143,29 @@ Harper's content storytelling draws directly from DOC-005 (Story Bible) and DOC-
 
 ---
 
+## 9A. Pinned Comment Style (Author's Own Comment)
+
+Além da legenda, cada post de foto do dia (DOC-014) deve vir acompanhado de um **comentário do Instagram** — um comentário curto que a própria Harper deixaria no post, como se fosse o primeiro comentário fixado por ela mesma (prática comum de influencer: legenda enxuta + comentário próprio logo em seguida, com um detalhe extra, uma provocação, ou um convite mais direto à interação).
+
+| Attribute | Guidance |
+| --- | --- |
+| **Language** | Português, mesma regra da legenda (DOC-002 Rule SM-002). |
+| **Length** | Mais curto que a legenda — uma frase ou duas, tom de bastidor/espontâneo. |
+| **Purpose** | Não repete a legenda — adiciona algo (uma piada interna, um detalhe da cena, uma pergunta direta aos seguidores), reforçando Pillar 3 (Conexão & Comunidade). |
+| **Emoji usage** | Igual à legenda — genuíno, do conjunto assinatura ☀️💛🦅💫. |
+| **Voice check** | Mesmo teste da legenda (Section 9) — deve soar como Harper comentando no próprio post, não como texto de marketing. |
+
+**Example pinned comments:**
+
+- *Pillar 1 (Fashion):* "Gente, esse dourado bateu diferente no sol de hoje 😍"
+- *Pillar 2 (Movimento):* "Ainda ofegante escrevendo isso aqui 💛"
+- *Pillar 3 (Comunidade):* "Alguém mais tá com vontade de sol assim hoje? Conta pra mim 🦅"
+- *Pillar 4 (Lifestyle):* "Esse foi o momento mais tranquilo do meu dia, juro 💫"
+
+**Rule PC9A-001:** Todo post logado em DOC-014 deve incluir tanto a Legenda (PT) quanto o Comentário (PT/IG) — ambos passam pelo mesmo Voice Consistency Check (Section 1).
+
+---
+
 ## 10. Hashtag Strategy
 
 | Tier | Purpose | Example Pattern |
@@ -173,7 +196,7 @@ Harper's content storytelling draws directly from DOC-005 (Story Bible) and DOC-
 
 ## 12. Cross-Reference Notes
 
-- Every caption and reply must remain consistent with DOC-003 Section 6 (Speech) and DOC-002 Section 7 (Social Media Consistency).
+- Every caption, pinned comment (Section 9A), and reply must remain consistent with DOC-003 Section 6 (Speech) and DOC-002 Section 7 (Social Media Consistency).
 - Every image accompanying a post must follow the correct genre rules from DOC-008 (typically Instagram genre, Section 10, for feed content).
 - Story-driven captions must remain consistent with DOC-005 (Story Bible) canon.
 - Outfit call-outs in captions should reference the correct Wxxx asset from DOC-006 where traceability matters (e.g., product-tagged Commercial content).
@@ -184,6 +207,7 @@ Harper's content storytelling draws directly from DOC-005 (Story Bible) and DOC-
 ## 13. Amendment Log
 
 _2026-07-28: Section 12 updated to reference DOC-014 (Content Calendar) as the logging destination for published/drafted posts._
+_2026-07-29: Added Section 9A (Pinned Comment Style) — every daily post now also requires an author's-own pinned Instagram comment alongside the caption, per Rule PC9A-001._
 
 ---
 

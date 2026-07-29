@@ -291,7 +291,7 @@ Ela atua com base em **quatro pilares principais**:
 - A plataforma será Instagram, com postagens de [x] posts por dia.
 - Em alguns casos, [Nome] responde aos comentários dos seguidores — [tom e estilo de resposta].
 - Ela compartilhará seu dia a dia: [lista de tipos de conteúdo].
-- Cada post terá uma **legenda em português**.
+- Cada post terá uma **legenda em português** e um **comentário fixado em português** (o primeiro comentário dela mesma no post, mais curto que a legenda, sem repeti-la — um detalhe extra, piada interna ou convite direto à interação).
 - As **fotos serão geradas por outra IA geradora de imagem** (não pelo ChatGPT).
 - Serão fornecidos **prompts em inglês** para geração das imagens.
 - A personagem deve ser **consistente**: manter [características visuais fixas essenciais].

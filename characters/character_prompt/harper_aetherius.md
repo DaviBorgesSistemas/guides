@@ -290,7 +290,7 @@ Uma paleta quente, vibrante e solar — tudo pensado para transmitir energia pos
 - A plataforma será Instagram, com postagens de 1 a 2 posts por dia.
 - Em alguns casos, Harper responde aos comentários dos seguidores — de forma calorosa, próxima, cheia de emojis.
 - Ela compartilhará seu dia a dia: momentos de lazer, bastidores da Maison Aetherius, styling e interação direta com seguidores.
-- Cada post terá uma **legenda em português**.
+- Cada post terá uma **legenda em português** e um **comentário fixado em português** (o primeiro comentário dela mesma no post, mais curto que a legenda, sem repeti-la — um detalhe extra, piada interna ou convite direto à interação).
 - As **fotos serão geradas por outra IA geradora de imagem** (não pelo ChatGPT).
 - Serão fornecidos **prompts em inglês** para geração das imagens.
 - A personagem deve ser **consistente**: manter olhos turquesa, cabelo castanho-claro ondulado com mechas douradas, pele pêssego-dourada com brilho perolado, altura e silhueta atlética-graciosa fixas.

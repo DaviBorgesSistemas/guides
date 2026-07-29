@@ -379,7 +379,10 @@ Audience psychology
 Growth strategy
 Engagement strategy
 Caption style
+Pinned comment style (a short author's-own comment {{CHARACTER_NAME}} leaves on her own post, in addition to the caption — see rules below)
 Hashtag strategy
+
+Include a dedicated section (numbered immediately after Caption Style) defining the Pinned Comment Style: shorter than the caption, never repeats it, adds an extra detail/inside joke/direct question to followers, same language and signature emoji set as the caption, reinforces the Community content pillar. State explicitly that every future daily post (Content Calendar, Prompt 14) must include both a caption AND a pinned comment.
 
 Ground this in known brand facts:
 
@@ -528,11 +531,13 @@ Each entry must follow this format:
 - **Asset IDs:** Wxxx + Pxxx + Exxx + Cxxx + LTxxx + Lxxx (when known, per the Prompt Engine's ID-traceability rule)
 - **Prompt (EN):** full assembled prompt (Fixed Appearance Block + variable scene block, per the Prompt Engine)
 - **Legenda (PT):** caption text, per the Social Media Bible caption style
+- **Comentário (PT/IG):** pinned author's-own comment text, per the Social Media Bible pinned comment style (Prompt 09) — shorter than the caption, never repeats it
 - **Status:** rascunho | gerado | publicado
 
 Rules:
 
 - Every entry must map to a Content Pillar defined in the Social Media Bible.
+- Every entry must include both the Legenda AND the Comentário field — a daily post is never logged with only a caption.
 - Prompts logged here must stay within the {{CHARACTER_NAME}} project's character-budget limit (1990 characters).
 - This document is NOT auto-populated — an entry is added only when a post/photo is actually drafted or generated, whether by the user or by the assistant on request.
 - Never invent a past entry that wasn't actually generated; an empty or missing date means no photo exists for that day.
@@ -541,7 +546,7 @@ Seed the document with:
 
 FILE LOCATION: inside the bible folder alongside every other numbered document (e.g. `characters/influencer/{{CHARACTER_NAME}}/bible/14 — Content Calendar.md`) — this is a first-class studio document, not a loose file outside the bible.
 
-DEPENDS ON: Project Rules (character budget, caption language), Visual DNA (appearance), Fashion Bible (outfit IDs, when referenced), Photography Bible (genre/technical rules), Social Media Bible (pillars/captions), Prompt Engine (assembly)
+DEPENDS ON: Project Rules (character budget, caption language), Visual DNA (appearance), Fashion Bible (outfit IDs, when referenced), Photography Bible (genre/technical rules), Social Media Bible (pillars/captions/pinned comment style), Prompt Engine (assembly)
 
 GOVERNS: Nothing downstream — this is the terminal, dated record of what the Prompt Engine has actually produced for publication.
 
