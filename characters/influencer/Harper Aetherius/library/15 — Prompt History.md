@@ -60,6 +60,14 @@ Every entry in this document follows this exact structure, per the generation br
 
 ---
 
+### 2026-07-29 — Instagram profile shot, signature beach boardwalk (revision of 2026-07-29 — Instagram profile shot, signature beach boardwalk — aspect ratio corrected to 1:1 for profile photo use)
+
+**Prompt:** "Photorealistic portrait of Harper Aetherius, a radiant and warm young woman, 1.79m tall, athletic and graceful. Peach-golden pearlescent skin, soft radiant face with rounded cheeks, gentle jawline. Long, wavy light brown hair with golden highlights, usually loose. Vivid turquoise eyes, warm and expressive, easy natural smile. Wearing a fitted vibrant turquoise vest with gold buttons over a white long-sleeve blouse, flowing knee-length turquoise skirt with gold trim, white medium-heel pumps. Standing on a sunlit beach boardwalk at golden hour, ocean blurred behind her, playful relaxed pose, hair moving in the breeze, genuine laughing smile. Soft warm cinematic lighting, shallow depth of field, square 1:1 composition, subject centered for profile crop. (realistic style, turquoise eyes, wavy light brown hair with golden highlights, peach-golden skin, tall graceful build) (masterpiece, best quality, official art, highly detailed, beautiful and aesthetic:1.2)"
+**Negative prompt:** "deformed hands, extra fingers, blurry face, asymmetrical eyes, wrong eye color, gray eyes, blue eyes only, brown eyes, dark brown hair, black hair, straight sleek hair, cold pale skin, short stature, petite build, heavy severe makeup, cartoon, anime, low quality, watermark, text, signature, stiff posture, rigid stance, closed-off body language, severe expression, blank neutral expression as default, emotionless stare, cold detachment" (NEG-05)
+**HCPL:** `CHAR:Harper / OUTFIT:W001 / POSE:P080 / FACE:E091 / LOC:L001 / LIGHT:LT014 / STYLE:Instagram / MODEL:Flux / NEG:NEG-05 / ASPECT:1:1`
+
+---
+
 ## 4. Relationship to DOC-014 (Content Calendar)
 
 | Aspect | DOC-014 (Content Calendar) | DOC-015 (this document) |

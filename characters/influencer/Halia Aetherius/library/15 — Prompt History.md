@@ -60,6 +60,14 @@ Every entry in this document follows this exact structure, per the generation br
 
 ---
 
+### 2026-07-29 — Instagram profile shot, signature rooftop streetwear (revision of 2026-07-29 — Instagram profile shot, signature rooftop streetwear — aspect ratio corrected to 1:1 for profile photo use)
+
+**Prompt:** "Photorealistic portrait of Halia Aetherius, a composed and striking young woman, 1.81m tall, athletic and statuesque build, broad shoulders, narrow waist, long toned legs. Golden-tan pearlescent skin, sharp elegant face, high cheekbones, strong symmetrical jawline. Long, sleek dark brown hair nearly black, in a tight high ponytail, loose strands framing the face. Striking gray-blue eyes, calculating and intense, naturally arched dark brows. Straight refined nose, full lips in a composed serious line, faint hint of a smile. Impeccable upright posture, quiet authority. Wearing an oversized deep grayish-blue windbreaker jacket over a black cropped top, wide-leg cargo pants with a silver side stripe, chunky white sneakers, small golden Harpy Eagle emblem embroidered on the chest. Standing on an urban rooftop at golden hour, city skyline blurred behind her, confident relaxed pose, one hand in pocket, wind moving her hair slightly. Soft cinematic lighting, shallow depth of field, square 1:1 composition, subject centered for profile crop. (realistic style, gray-blue eyes, dark brown hair, golden-tan skin, tall athletic build) (masterpiece, best quality, official art, highly detailed, beautiful and aesthetic:1.2)"
+**Negative prompt:** "deformed hands, extra fingers, blurry face, asymmetrical eyes, wrong eye color, blonde hair, red hair, green eyes, brown eyes, short stature, petite build, heavy makeup, cartoon, anime, low quality, watermark, text, signature, slouching, hunched posture, casual sloppy stance, wide open grin, exaggerated smile, theatrical expression" (NEG-05)
+**HACPL:** `CHAR:Halia / OUTFIT:W025 / POSE:P100 / LOC:L001 / LIGHT:LT014 / STYLE:Instagram / MODEL:Flux / NEG:NEG-05 / ASPECT:1:1`
+
+---
+
 ## 4. Relationship to DOC-014 (Content Calendar)
 
 | Aspect | DOC-014 (Content Calendar) | DOC-015 (this document) |
