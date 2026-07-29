@@ -57,6 +57,16 @@ Registro cronológico e informal de **todo** prompt de imagem gerado para Harper
 
 **Nota de continuidade:** Story Bible (DOC-005) documenta SA-006 (22º Torneio) com idade 17, não 18 — idade 18 está catalogada como SA-007 (23º Torneio, uniforme branco futurista). Mesma decisão do Project Owner aplicada aqui: imagem avulsa, cânone do DOC-005 não alterado; o qipao ainda não tem ID formal em DOC-006 (só o calçado SH012 já está catalogado, ligado a SA-005/SA-006).
 
+### 2026-07-28 — Editorial de corpo inteiro, voando rente ao chão, 23º Torneio (Budokai), sozinha
+
+**Assets:** SA-007-variant *(ad hoc — traje ainda não tem ID formal em DOC-006)* + E070 (Focused Flight / Volatus Tacitus) + C002 (Full-Body Editorial) + LN002 (50mm Prime) + LT001 (Golden Hour Backlight) + WX006 (Golden Dust Haze) + L004 (Tournament Arena, Outdoor)
+
+**Prompt:** Photorealistic full-body editorial photo of Harper Aetherius, an 18-year-old competitor, a radiant and warm young woman, 1.79m tall, athletic and graceful build with softer shoulders, narrow waist, long toned legs. Peach-golden pearlescent skin with fine realistic texture, soft radiant face, rounded cheeks, gentle jawline, full lips. Vivid turquoise almond-shaped eyes, calm-intense forward gaze, soft natural brows. Long, wavy light brown hair with natural golden highlights, drifting gently in motion. Wearing a sleek futuristic white-and-light-gray full-body hero suit: high closed white collar at the base of the neck; a light-gray bust panel with a distinct V-shaped cutout at the center, a circular white emblem centered on the chest bearing a stylized "G"-like symbol bisected by a vertical line; below the panel, a fitted light-gray bodice extending downward that splits into two independent asymmetric side-skirt panels, floating slightly outward and revealing the legs beneath; white sleeves reaching the wrists, each wrist banded with a light-gray horizontal cuff; skin-tight white leggings; light-gray knee-high boots reaching mid-calf. Hovering silently a few centimeters above the ground, alone in the center of the tournament ring, weightless calm poise, hair and the floating skirt panels drifting gently with the lift. Dusty open-air tournament arena, wooden stands blurred in the background, warm golden dust haze in the air, golden hour backlight rim-lighting through her hair. Full-body editorial framing, 50mm lens, moderate depth of field, high-contrast editorial color grade. (realistic style, turquoise eyes, wavy light brown hair with golden highlights, peach-golden pearlescent skin) (masterpiece, best quality, official art, highly detailed, beautiful and aesthetic:1.2)
+
+**Negative prompt:** deformed hands, extra fingers, missing fingers, fused fingers, mutated hands, cross-eyed, blurry face, distorted proportions, plastic skin, over-smoothed skin, cold/pale skin tone, incorrect eye color, flat lighting, low detail, extra limbs, disfigured, floating/unclear physics on the levitation, watermark, text artifact, bad anatomy, unnatural symmetry, oversaturated, washed out colors
+
+**Nota de continuidade:** Idade e torneio batem com o cânone (SA-007, 23º Torneio, 18 anos, uniforme branco futurista) — sem conflito. Traje ainda ad hoc, sem ID formal em DOC-006.
+
 ### 2026-07-28 — Editorial de estúdio para o perfil do Instagram, estilo realista, tom confiante
 
 **Assets:** W016 (Aetherius Signature Gown) + P012 (Hand-on-Hip Confident) + E050 (Grounded Confidence) + C001 (Portrait Standard) + LN003 (85mm Portrait Prime) + LT003 (Studio Softbox Key) + IN001 (Maison Aetherius Atelier)
@@ -72,9 +82,12 @@ Registro cronológico e informal de **todo** prompt de imagem gerado para Harper
 - Este documento não substitui o DOC-014 — é um superset informal. Todo prompt que virar post oficial deve ser referenciado (Rule PH-002), mas nem todo prompt aqui vira post.
 - Prompts logados aqui ainda devem respeitar o limite de 1990 caracteres (DOC-002 Rule PR-003) e a Validation Layer do Prompt Engine (DOC-010 Section 7), mesmo quando não catalogados formalmente por Asset ID.
 - Não é necessário mapear um Content Pillar ou catalogar Asset IDs para logar uma entrada aqui — essa é a diferença deliberada em relação ao DOC-014.
+- Revisões de um prompt já logado aqui em um Style (DOC-002 Rule PC-004) não-padrão (anime/illustrated/etc.) são registradas no DOC-016 (Style Variants), não duplicadas neste documento — ver DOC-016 Section 2 para o log dessas revisões.
 
 ---
 
 ## 4. Amendment Log
 
 _2026-07-28: Documento criado como DOC-015, registrado no Master Index (DOC-012) e na hierarquia do DOC-002 Section 13, por solicitação do Project Owner._
+
+_2026-07-28: As 5 revisões em estilo Akira Toriyama (Style slot não-padrão) foram movidas para o novo DOC-016 (Style Variants), por solicitação do Project Owner, para manter este documento restrito ao Style baseline fotorrealista (DOC-002 Rule PC-004)._

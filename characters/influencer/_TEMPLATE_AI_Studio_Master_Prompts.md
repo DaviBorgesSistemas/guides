@@ -487,7 +487,7 @@ Show which documents are reusable.
 
 Show how future documents should be added.
 
-Include DOC-014 (Content Calendar) and DOC-015 (Prompt History) in the document list, dependency chain, hierarchy diagram, and update order (last, after the Prompt Engine) if they have already been generated at the time this index is produced; otherwise flag whichever is missing as a known open item to register once created.
+Include DOC-014 (Content Calendar), DOC-015 (Prompt History), and DOC-016 (Style Variants) in the document list, dependency chain, hierarchy diagram, and update order (last, after the Prompt Engine) if they have already been generated at the time this index is produced; otherwise flag whichever is missing as a known open item to register once created.
 
 This becomes the operating manual of the entire {{CHARACTER_NAME}} AI Studio.
 ```
@@ -579,4 +579,38 @@ DEPENDS ON: Project Rules (character budget), Visual DNA (Fixed Appearance Block
 GOVERNS: Nothing downstream — this is a terminal, append-only record, independent of publication status.
 
 After generating this document, also update the Master Index (Prompt 12 output) to register DOC-015 if it has not been registered yet.
+```
+
+## Prompt 16 — Style Variants
+
+```text
+Generate the Style Variants document for {{CHARACTER_NAME}}.
+
+This is an append-only log of re-renderings of prompts already logged in the Prompt History (DOC-015), whenever such a re-rendering swaps the Style slot (Prompt Engine, DOC-010) away from the project's default (per the project's Rule equivalent to PC-004 — photorealistic-by-default, non-default styles like illustrated/anime/artist-referenced must be explicit) — for example, an anime-style or specific-artist-style version of a prompt that already exists in DOC-015. This keeps DOC-015 restricted to the photorealistic baseline and avoids duplicating the same scene in two places for two different purposes.
+
+Assign it Document ID DOC-016, Codename "The Alternate Canvas", Status EVOLVING — living catalog, following the same header format (Document ID / Codename / Status / Depends on / Governs) used by every other document in this studio.
+
+Each entry must follow this format:
+
+### YYYY-MM-DD — [one-line description] (revision: [style name], Style slot per Rule PC-004-equivalent)
+*(Revision of the YYYY-MM-DD — "[original description]" entry, per DOC-015's append-only rule.)*
+**Prompt:** full prompt text, exactly as generated
+**Negative prompt:** ...
+
+Rules:
+
+- Every entry here must explicitly cite the DOC-015 source entry (date + description) it derives from — no entry in this document originates a scene from scratch.
+- Swapping the Style slot must never violate the project's Forbidden Changes (identity-critical traits — eyes, hair, skin tone, height/proportions, signature palette — remain constant regardless of render style).
+- Never edit or delete a logged entry — only append, exactly like DOC-015's rule.
+- Continuity notes (age/canon conflicts, "ad hoc" warnings) already flagged on the original DOC-015 entry remain valid here and should be cited, not restated in full.
+
+Seed the document with:
+
+FILE LOCATION: inside the bible folder alongside every other numbered document (e.g. `characters/influencer/{{CHARACTER_NAME}}/bible/16 — Style Variants.md`) — this is a first-class studio document, not a loose file outside the bible.
+
+DEPENDS ON: Project Rules (non-default Style declaration rule), Visual DNA (Fixed Appearance Block, identity-critical traits), Prompt History (DOC-015 — source prompts being adapted)
+
+GOVERNS: Nothing downstream — this is a terminal, append-only record of style re-renderings.
+
+After generating this document, also update the Master Index (Prompt 12 output) to register DOC-016 if it has not been registered yet.
 ```
