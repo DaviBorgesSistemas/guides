@@ -1,0 +1,93 @@
+# DOC-015 — Prompt History
+
+**Document ID:** DOC-015
+**Codename:** *The Session Log*
+**Status:** EVOLVING — living catalog; append-only, never edited or deleted
+**Depends on:** DOC-002 (Project Rules — character budget PRC-02), DOC-004 (Visual DNA — Fixed Appearance Block), DOC-010 (Prompt Engine — assembly)
+**Governs:** Nothing downstream — this is a terminal, append-only record, independent of publication status
+
+---
+
+## 0. Purpose
+
+This is the append-only, informal log of **every** prompt actually generated for Harper Aetherius — tests, variations, discards, and finals alike, not only the ones that become an official post. It is a strict superset of the Content Calendar (DOC-014): every prompt assembled and delivered gets an entry here; only prompts subsequently approved for publication also get a corresponding DOC-014 entry.
+
+Where DOC-014 is the curated, dated publication record with full pillar/asset-ID rigor, this document is the raw session history — closer to a lab notebook than a published catalog. It exists so that no generated prompt is ever lost, even the ones that were rejected, superseded, or never intended for public use.
+
+---
+
+## 1. Entry Format
+
+Every entry in this document follows this exact structure, per the generation brief:
+
+```
+### YYYY-MM-DD — [one-line free-text description]
+**Prompt:** full prompt text, exactly as generated
+```
+
+### 1.1 Field Definitions
+
+| Field | Definition |
+| --- | --- |
+| Date | The date the prompt was actually generated/assembled |
+| One-line description | A short, free-text label distinguishing this entry from others on the same or nearby dates — not a formal title, just enough to identify it at a glance (e.g., "beach boardwalk laughing test," "business portrait, second attempt at pose") |
+| Prompt | The complete prompt text, exactly as generated and delivered — verbatim, not paraphrased or cleaned up after the fact |
+
+---
+
+## 2. Governing Rules
+
+| ID | Rule |
+| --- | --- |
+| PH-RULE-01 | An entry is added every time a complete prompt is assembled and delivered, regardless of whether it is ever approved, discarded, or only a test variation |
+| PH-RULE-02 | If an entry is later formalized as a Content Calendar post, the entry is cross-referenced with the DOC-014 date, in the form "See DOC-014: YYYY-MM-DD" |
+| PH-RULE-03 | Entries are **never edited or deleted** — only appended. A revised prompt is logged as a new entry that references the entry it revises (e.g., "revision of 2026-07-20 — beach boardwalk laughing test") |
+| PH-RULE-04 | Entries here are **not** required to map to a Content Pillar (DOC-009 §3) or to cite formal Asset IDs (DOC-006/DOC-007) — that rigor belongs to DOC-014, not this document; a Prompt History entry may be as informal as a single freeform sentence used to test model behavior |
+| PH-RULE-05 | Prompts logged here must still respect the project's 1990-character budget (DOC-002 PRC-02) and must still pass the Prompt Engine's Validation Layer (DOC-010 §7) — informality of the log format does not exempt the underlying prompt from those constraints |
+| PH-RULE-06 | This document is **not auto-populated** — an entry reflects an actual generation event, not a planned or hypothetical one, mirroring DOC-014's CC-RULE-04/05 discipline even though this document's own bar for inclusion (any delivered prompt, not just published ones) is lower |
+| PH-RULE-07 | Entries are appended in chronological order by date; multiple entries on the same date are ordered by generation sequence within that date |
+| PH-RULE-08 | An entry that is a revision of an earlier entry does not remove or supersede the original — both remain in the log permanently, connected only by the cross-reference note in PH-RULE-03 |
+
+---
+
+## 3. Log
+
+*No entries currently exist. This document has just been created and no prompt has yet been assembled and delivered for Harper Aetherius within this studio's active session history. Per PH-RULE-01 and PH-RULE-06, this section remains empty until an entry is added following an actual prompt-generation event.*
+
+*When the first entry is added, it should replace this note and follow the exact format specified in §1.*
+
+---
+
+## 4. Relationship to DOC-014 (Content Calendar)
+
+| Aspect | DOC-014 (Content Calendar) | DOC-015 (this document) |
+| --- | --- | --- |
+| Scope | Only prompts approved for publication | Every prompt ever generated, approved or not |
+| Entry trigger | A post is drafted or generated for the calendar | A complete prompt is assembled and delivered, for any reason |
+| Required rigor | Content Pillar mapping, formal Asset IDs, caption + pinned comment | None of the above required — free-text description only |
+| Editability | Existing entries may be corrected in place (DOC-014 CC-RULE-06) | Entries are never edited or deleted — only appended (PH-RULE-03) |
+| Relationship | Every DOC-014 entry has a corresponding DOC-015 entry | Not every DOC-015 entry has a corresponding DOC-014 entry — most will not |
+
+In short: **DOC-015 ⊇ DOC-014** at all times. If a prompt exists in DOC-014, it must also exist (in its originating form) in DOC-015. The reverse is not required.
+
+---
+
+## 5. Relationship to DOC-016 (Style Variants)
+
+Once DOC-016 exists (currently an open item per DOC-012 §9), any re-rendering of a DOC-015 entry that swaps the Style slot away from the project's photorealistic default (DOC-002 PC-01) is logged in DOC-016 rather than as a new DOC-015 entry, per DOC-016's own scope rules — this keeps DOC-015 restricted to the photorealistic baseline and avoids duplicating the same scene in two places for two different purposes. DOC-016 entries will cross-reference their originating DOC-015 entry by date, the same convention used for DOC-014 cross-references (§2, PH-RULE-02).
+
+---
+
+## 6. Compliance Statement
+
+This document has been checked against DOC-002 (Project Rules), DOC-004 (Visual DNA), and DOC-010 (Prompt Engine) in full:
+
+- Header format matches the Document ID / Codename / Status / Depends on / Governs pattern used by every other document in this studio.
+- Entry format matches the exact structure specified in the generation brief.
+- All five governing rules from the generation brief (append on every generation, cross-reference DOC-014 when formalized, never edit/delete, no pillar/Asset-ID requirement, character budget + Validation Layer still apply) are captured as PH-RULE-01 through PH-RULE-05.
+- Per PH-RULE-06, no historical entry has been fabricated — the Log (§3) is honestly empty because no prompt has actually been generated yet, stated explicitly rather than silently left blank, mirroring DOC-014's same honesty discipline.
+- File is located at `characters/influencer/Harper Aetherius/library/15 — Prompt History.md`, alongside every other numbered studio document, per the brief's explicit file-location instruction.
+- Depends On and Governs fields match the brief's explicit specification exactly.
+- The relationship to DOC-014 (§4) and the forward-looking relationship to DOC-016 (§5) are documented for future clarity, without prematurely defining DOC-016's own content ahead of its actual generation.
+
+**End of DOC-015 — Prompt History v1.0**
