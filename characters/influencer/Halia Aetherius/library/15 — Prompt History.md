@@ -68,6 +68,14 @@ Every entry in this document follows this exact structure, per the generation br
 
 ---
 
+### 2026-07-29 — Budokai 21 tournament ring, solo, orange/navy martial arts uniform
+
+**Prompt:** "Photorealistic portrait of Halia Aetherius, a composed and striking young woman, 1.81m tall, athletic and statuesque build, broad shoulders, narrow waist, long toned legs. Golden-tan pearlescent skin, sharp elegant face, high cheekbones, strong symmetrical jawline. Long, sleek dark brown hair nearly black, in a tight high ponytail, loose strands framing the face. Striking gray-blue eyes, calculating and intense, naturally arched dark brows. Straight refined nose, full lips in a composed serious line, faint hint of a smile. Impeccable upright posture, quiet authority. Wearing a martial arts uniform: dark navy short-sleeved undershirt with a wide round U-neck, vibrant orange short-sleeved outer tunic with a deep V-neck front and back that is loosely fitted through the chest and cinched at the waist, wide dark navy obi sash wrapped firmly around the waist, vibrant orange balloon-style harem pants gathered and tapered at the ankles tucked into her boots, dark navy fitted wristbands on both wrists, dark navy mid-calf martial arts boots with red trim along the seams and soles and a yellow cord tied at the front of each boot. Standing alone in the center of an outdoor tournament ring at the 21st Budokai Tenkaichi, sunlit dusty stone platform, empty ring around her, blurred stadium crowd and banners in the distance, confident ready martial arts stance. (realistic style, gray-blue eyes, dark brown hair, golden-tan skin, tall athletic build) (masterpiece, best quality, official art, highly detailed, beautiful and aesthetic:1.2)"
+**Negative prompt:** "deformed hands, extra fingers, blurry face, asymmetrical eyes, wrong eye color, blonde hair, red hair, green eyes, brown eyes, short stature, petite build, heavy makeup, cartoon, anime, low quality, watermark, text, signature, slouching, hunched posture, casual sloppy stance, wide open grin, exaggerated smile, theatrical expression, other characters, second person" (NEG-05)
+**HACPL:** `CHAR:Halia / OUTFIT:W026 / POSE:P101 / LOC:L002 / LIGHT:LT001 / STYLE:Photorealistic / MODEL:Flux / NEG:NEG-05`
+
+---
+
 ## 4. Relationship to DOC-014 (Content Calendar)
 
 | Aspect | DOC-014 (Content Calendar) | DOC-015 (this document) |
