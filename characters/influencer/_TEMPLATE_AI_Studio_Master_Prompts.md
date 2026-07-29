@@ -487,7 +487,7 @@ Show which documents are reusable.
 
 Show how future documents should be added.
 
-Include DOC-014 (Content Calendar) in the document list, dependency chain, hierarchy diagram, and update order (last, after the Prompt Engine) if it has already been generated at the time this index is produced; otherwise flag it as a known open item to register once created.
+Include DOC-014 (Content Calendar) and DOC-015 (Prompt History) in the document list, dependency chain, hierarchy diagram, and update order (last, after the Prompt Engine) if they have already been generated at the time this index is produced; otherwise flag whichever is missing as a known open item to register once created.
 
 This becomes the operating manual of the entire {{CHARACTER_NAME}} AI Studio.
 ```
@@ -546,4 +546,37 @@ DEPENDS ON: Project Rules (character budget, caption language), Visual DNA (appe
 GOVERNS: Nothing downstream — this is the terminal, dated record of what the Prompt Engine has actually produced for publication.
 
 After generating this document, also update the Master Index (Prompt 12 output) to register DOC-014 if it has not been registered yet.
+```
+
+## Prompt 15 — Prompt History
+
+```text
+Generate the Prompt History document for {{CHARACTER_NAME}}.
+
+This is an append-only, informal log of EVERY prompt actually generated for {{CHARACTER_NAME}} — tests, variations, discards, and finals alike — not only the ones that become an official post. It is a superset of the Content Calendar (DOC-014): every prompt generated gets an entry here, but only prompts approved for publication also get a DOC-014 entry.
+
+Assign it Document ID DOC-015, Codename "The Session Log", Status EVOLVING — living catalog, following the same header format (Document ID / Codename / Status / Depends on / Governs) used by every other document in this studio.
+
+Each entry must follow this format:
+
+### YYYY-MM-DD — [one-line free-text description]
+**Prompt:** full prompt text, exactly as generated
+
+Rules:
+
+- An entry is added every time a complete prompt is assembled and delivered, regardless of whether it is ever approved, discarded, or only a test variation.
+- If an entry is later formalized as a Content Calendar post, cross-reference the DOC-014 date (e.g. "See DOC-014: YYYY-MM-DD").
+- Never edit or delete a logged entry — only append. A revised prompt is logged as a new entry referencing the one it revises.
+- Entries here are NOT required to map to a Content Pillar or to cite formal Asset IDs — that rigor is DOC-014's job, not this document's.
+- Prompts logged here must still respect the project's character-budget limit (1990 characters) and the Prompt Engine's Validation Layer.
+
+Seed the document with:
+
+FILE LOCATION: inside the bible folder alongside every other numbered document (e.g. `characters/influencer/{{CHARACTER_NAME}}/bible/15 — Prompt History.md`) — this is a first-class studio document, not a loose file outside the bible.
+
+DEPENDS ON: Project Rules (character budget), Visual DNA (Fixed Appearance Block), Prompt Engine (assembly)
+
+GOVERNS: Nothing downstream — this is a terminal, append-only record, independent of publication status.
+
+After generating this document, also update the Master Index (Prompt 12 output) to register DOC-015 if it has not been registered yet.
 ```

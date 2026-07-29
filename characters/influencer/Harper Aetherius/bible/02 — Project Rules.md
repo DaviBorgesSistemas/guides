@@ -184,6 +184,7 @@ DOC-001  Master Architect (mission & persona)              [ROOT — IMMUTABLE]
    └── DOC-012  Master Index (operating manual)              [STABLE]
    └── DOC-013  Harper Canonical Prompt Language (HCPL)      [STABLE]
    └── DOC-014  Content Calendar                             [EVOLVING — living catalog]
+   └── DOC-015  Prompt History                               [EVOLVING — living catalog]
 ```
 
 Every document below DOC-002 must remain internally consistent with everything above it in the hierarchy. Conflicts always resolve upward.
@@ -215,7 +216,7 @@ Every document below DOC-002 must remain internally consistent with everything a
 
 ## 16. Amendment Log
 
-_No amendments have been made to this document. This is the original, ratified version._
+_2026-07-28: Section 13 (Document Hierarchy) amended to register DOC-015 (Prompt History) under the root, per explicit Project Owner request to add a running log of generated prompts with brief descriptions._
 
 ---
 

@@ -77,6 +77,12 @@ Isso é opcional — só uma forma compacta de fazer o mesmo pedido acima em tex
 
 ---
 
+## Histórico de prompts
+
+Todo prompt gerado (aprovado, teste, ou descartado) fica registrado em `15 — Prompt History.md`, com data e uma breve descrição de uma linha. Se um prompt virar post de fato, ele também entra em `14 — Content Calendar.md` com pilar, legenda e status de publicação.
+
+---
+
 ## Resumo
 
 Não precisa decorar nada disso. Só chegue e peça, em português, do jeito que vier à cabeça — cena, roupa, vibe, plataforma — e eu cuido do resto seguindo as regras da bible.
