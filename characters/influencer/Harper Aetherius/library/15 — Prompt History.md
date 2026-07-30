@@ -84,6 +84,14 @@ Every entry in this document follows this exact structure, per the generation br
 
 ---
 
+### 2026-07-30 — Poolside golden hour, signature turquoise bikini, warm confident
+
+**Prompt:** "Photorealistic portrait of Harper Aetherius, 1.79m tall, athletic and graceful, peach-golden pearlescent skin with a warm natural glow, soft radiant face with rounded cheeks, vivid turquoise eyes, easy genuine smile, long wavy light brown hair with golden highlights, loose and slightly damp from the pool. Wearing a vibrant turquoise bikini (her signature color, #2FBFB0), playful minimalist cut, small golden Harpy Eagle charm on the hip strap. Standing poolside at golden hour, relaxed open posture, one hand brushing hair back, warm genuine laughing smile, sunlight sparkling on the water behind her, soft warm cinematic lighting, shallow depth of field. (realistic style, turquoise eyes, wavy light brown hair, peach-golden skin, tall graceful build, poolside) (masterpiece, best quality, official art, highly detailed, beautiful and aesthetic:1.2)"
+**Negative prompt:** "deformed hands, extra fingers, blurry face, asymmetrical eyes, wrong eye color, gray eyes, blue eyes only, brown eyes, dark brown hair, black hair, straight sleek hair, cold pale skin, short stature, petite build, heavy severe makeup, cartoon, anime, low quality, watermark, text, signature, stiff posture, sexualized pose, exaggerated provocative expression" (NEG-05)
+**HCPL:** `CHAR:Harper / OUTFIT:uncatalogued (signature turquoise bikini) / POSE:uncatalogued (poolside, standing, warm) / LOC:uncatalogued (poolside, golden hour) / LIGHT:golden hour / STYLE:Photorealistic / MODEL:Flux / NEG:NEG-05`
+
+---
+
 ## 4. Relationship to DOC-014 (Content Calendar)
 
 | Aspect | DOC-014 (Content Calendar) | DOC-015 (this document) |

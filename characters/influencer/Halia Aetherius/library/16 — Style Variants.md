@@ -107,6 +107,18 @@ The generation brief refers to "Rule PC-004-equivalent" as the governing non-def
 
 ---
 
+### 2026-07-30 — Poolside golden hour, signature grayish-blue bikini, Akira Toriyama interpretation (revision: Akira Toriyama manga/anime style, Style slot per Rule PC-01/PC-04)
+*(Revision of the 2026-07-30 — "Poolside golden hour, signature grayish-blue bikini, calm confident" entry, per DOC-015's append-only rule.)*
+**Prompt:** "Akira Toriyama style illustration of Halia Aetherius, a composed and striking young woman, 1.81m tall, athletic and statuesque, golden-tan pearlescent skin with clean cel-shaded highlights, sharp elegant face with high cheekbones, strong jawline, striking gray-blue eyes with bold clean linework, calm composed expression. Long, sleek dark brown hair nearly black, worn down with a slight wave, rendered with dynamic flowing linework. Wearing a deep grayish-blue bikini (her signature color), minimalist cut, small golden Harpy Eagle charm on the hip strap. Standing poolside at golden hour, impeccable upright posture, arms relaxed at her sides, calm composed gaze toward the horizon, water rendered in flat stylized golden-hour color reflecting behind her. (Akira Toriyama style, Dragon Ball anime aesthetic, clean bold linework, cel-shaded, vibrant flat colors, gray-blue eyes, dark brown hair, golden-tan skin, tall athletic build) (masterpiece, best quality, official art, highly detailed)"
+**Negative prompt:** "photorealistic, 3d render, western comic style, heavy crosshatching, muted desaturated colors, blonde hair, red hair, green eyes, brown eyes, short stature, deformed hands, extra fingers, low quality, watermark, text, signature, sexualized pose, exaggerated provocative expression"
+
+### 2026-07-30 — Poolside golden hour, signature grayish-blue bikini, DC Comics New 52 interpretation (revision: DC Comics New 52 house style, Style slot per Rule PC-01/PC-04)
+*(Revision of the 2026-07-30 — "Poolside golden hour, signature grayish-blue bikini, calm confident" entry, per DOC-015's append-only rule.)*
+**Prompt:** "DC Comics New 52 style comic book illustration of Halia Aetherius, a composed and striking young woman, 1.81m tall, athletic and statuesque, heroic comic-book proportions. Golden-tan pearlescent skin with bold inked shading, sharp elegant face, high cheekbones, strong jawline, striking gray-blue eyes with sharp comic linework, naturally arched dark brows, calm composed expression. Long, sleek dark brown hair nearly black, worn down with a slight wave, dynamic inked hair strands. Wearing a deep grayish-blue bikini (her signature color), minimalist cut, small golden Harpy Eagle charm on the hip strap. Standing poolside at golden hour, impeccable upright heroic posture, arms relaxed at her sides, calm composed gaze toward the horizon, water rendered in dramatic high-contrast comic coloring reflecting behind her. (DC Comics New 52 style, bold ink outlines, dramatic cel-shaded comic coloring, heroic anatomy, gray-blue eyes, dark brown hair, golden-tan skin, tall athletic build) (masterpiece, best quality, official comic art, highly detailed)"
+**Negative prompt:** "photorealistic, 3d render, anime style, soft pastel colors, flat shoujo shading, blonde hair, red hair, green eyes, brown eyes, short stature, deformed hands, extra fingers, low quality, watermark, text, signature, sexualized pose, exaggerated provocative expression"
+
+---
+
 ## 4. Worked Example (Illustrative Only — Not a Real Entry)
 
 To clarify the expected format once real entries exist, here is a fully worked but explicitly hypothetical example, shown for format reference only and **not counted as a logged entry** in §3:

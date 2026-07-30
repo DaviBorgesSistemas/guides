@@ -84,6 +84,14 @@ Every entry in this document follows this exact structure, per the generation br
 
 ---
 
+### 2026-07-30 — Poolside golden hour, signature grayish-blue bikini, calm confident
+
+**Prompt:** "Photorealistic portrait of Halia Aetherius, 1.81m tall, athletic and statuesque, golden-tan pearlescent skin with a subtle natural shimmer, sharp elegant face with high cheekbones, strong jawline, striking gray-blue eyes, calm composed expression, long sleek dark brown hair nearly black, worn down with a slight wave from the humidity. Wearing a deep grayish-blue bikini (her signature color, #3B4A5A), minimalist cut, small golden Harpy Eagle charm on the hip strap. Standing poolside at golden hour, impeccable upright posture, arms relaxed at her sides, calm and composed gaze toward the horizon, water reflecting warm light, soft cinematic lighting, shallow depth of field. (realistic style, gray-blue eyes, dark brown hair, golden-tan skin, tall athletic build, poolside) (masterpiece, best quality, official art, highly detailed, beautiful and aesthetic:1.2)"
+**Negative prompt:** "deformed hands, extra fingers, blurry face, asymmetrical eyes, wrong eye color, blonde hair, red hair, green eyes, brown eyes, short stature, petite build, heavy makeup, cartoon, anime, low quality, watermark, text, signature, slouching, hunched posture, sexualized pose, exaggerated smile, provocative expression" (NEG-05)
+**HACPL:** `CHAR:Halia / OUTFIT:uncatalogued (signature grayish-blue bikini) / POSE:uncatalogued (poolside, standing, calm) / LOC:uncatalogued (poolside, golden hour) / LIGHT:golden hour / STYLE:Photorealistic / MODEL:Flux / NEG:NEG-05`
+
+---
+
 ## 4. Relationship to DOC-014 (Content Calendar)
 
 | Aspect | DOC-014 (Content Calendar) | DOC-015 (this document) |
