@@ -492,7 +492,7 @@ A porta da primeira se abriu primeiro. Nappa saiu de dentro dela com um estrondo
 
 Da segunda nave, mais devagar, mais deliberado, saiu Vegeta. Baixo comparado a Nappa, mas cada centímetro dele carregava um tipo de autoridade que não precisava de altura para se impor — o cabelo em pico, os braços cruzados, os olhos varrendo o grupo inteiro num único movimento de desprezo calculado, como quem avalia gado antes do abate.
 
-— **Então é aqui** — disse Vegeta, a voz baixa, quase entediada. — **O planeta que meu irmão idiota morreu tentando invadir sozinho.**
+— **Então é aqui** — disse Vegeta, a voz baixa, quase entediada. — **O planeta que o idiota do Raditz morreu tentando invadir sozinho.**
 
 Nenhum dos dois ergueu a mão ao scouter de imediato — não precisavam. Vegeta encontrou Goku com o olhar em menos de um segundo.
 
@@ -516,7 +516,7 @@ Nappa, ao lado dele, também levou a mão ao próprio scouter, os olhos arregala
 
 — **Vegeta, o scouter deve estar quebrado, isso é impos—**
 
-— **Não está quebrado** — cortou Vegeta, a voz agora sem qualquer traço de tédio, cada palavra pesada e lenta. — **Foi isso que o idiota do meu irmão tentou dizer antes de morrer.**
+— **Não está quebrado** — cortou Vegeta, a voz agora sem qualquer traço de tédio, cada palavra pesada e lenta. — **Foi isso que o idiota do Raditz tentou dizer antes de morrer.**
 
 Halia inclinou levemente a cabeça, um sorriso pequeno e nada intimidado se formando no canto da boca — o mesmo tipo de sorriso calculista que reservava a qualquer problema novo que valesse a pena resolver.
 
