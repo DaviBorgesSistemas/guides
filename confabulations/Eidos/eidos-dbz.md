@@ -581,3 +581,305 @@ Vegeta, imóvel, olhou para Nappa caído no chão, depois de volta para as duas 
 — **Interessante** — foi tudo o que ele disse, a voz baixa, quase um murmúrio só para si mesmo. — **Muito interessante.**
 
 E, no campo destruído, com dois Saiyajins recém-chegados, seis Saibamen brotando raiva do chão, e um grupo de terráqueos e dois Washijins prontos para a briga da vida deles, ninguém — nem mesmo Vegeta, príncipe de um povo inteiro — sabia ainda o quanto aquele dia estava prestes a sair do controle de todo mundo.
+
+---
+
+## Capítulo 14 — Seis Contra Muitos
+
+— **Já que ninguém quer brigar de verdade** — disse Nappa, se levantando e sacudindo a poeira da armadura, o mau humor de ter sido derrubado ainda visível no rosto — **os Saibamen resolvem isso por mim.**
+
+Ele estalou os dedos de novo. As seis criaturas verdes avançaram, cada uma emitindo um ki entre 1.200 e 1.500 — nada perto do que Halia e Harper tinham exibido, mas o suficiente para preocupar qualquer terráqueo ali.
+
+— **Cada um pega o seu** — disse Tenshinhan, caindo em posição de combate, os olhos calculando distâncias e ângulos. — **Ninguém luta sozinho contra mais de um. Combinado?**
+
+— **Combinado** — respondeu Kuririn, ainda sem muita certeza na voz.
+
+Yamcha, no entanto, já tinha dado um passo à frente, o sorriso confiante de sempre no rosto.
+
+— **Relaxa. Eu pego o meu sozinho. Depois de um ano treinando com Kami-sama, um bicho verde de laboratório não vai—**
+
+— **Yamcha, espera** — cortou Kuririn, a voz mais tensa do que o normal. — **A gente não sabe do que essas coisas são capazes.**
+
+Mas Yamcha já tinha avançado, e o Saibaman mais próximo veio ao encontro dele com uma velocidade surpreendente para uma criatura recém-nascida. O combate foi rápido, quase parelho — socos, chutes, um lampejo de ki de cada lado — até Yamcha conseguir cravar um golpe final certeiro no peito da criatura, que cambaleou, os olhos vazios piscando uma última vez.
+
+— **Viu só?** — disse Yamcha, virando-se para o grupo com um sorriso vitorioso.
+
+Foi Piccolo quem gritou primeiro.
+
+— **Yamcha, SAI DAÍ!**
+
+Tarde demais. O corpo do Saibaman já derrotado começou a inchar, brilhando por dentro como um vulcão prestes a explodir — e explodiu, levando Yamcha junto numa bola de fogo e fumaça que arremessou pedaços de terra a dezenas de metros de distância.
+
+O silêncio que se seguiu doeu mais do que qualquer grito.
+
+— **YAMCHA!** — Kuririn correu até o que restava da cratera, encontrando o amigo caído, imóvel, ferido gravemente mas ainda respirando, por pouco.
+
+Nappa gargalhou, o som ecoando pelo campo destruído.
+
+— **Ah, é assim que essas coisinhas funcionam! Esqueci de avisar — explodem quando morrem. Detalhezinho.**
+
+Piccolo, os punhos cerrados com tanta força que os nós dos dedos racharam a própria pele verde, avançou um passo — mas foi Halia quem ergueu a mão, sem sair do lugar, o vento ao redor dela e de Harper baixando de intensidade, de volta a algo mais controlado.
+
+— **Ele vai viver** — disse ela, sem tirar os olhos de Nappa e Vegeta, a voz firme o bastante para acalmar sem soar fria. — **Bulma, leva ele pra longe daqui e chama a ambulância aérea. Agora.**
+
+Bulma, já correndo naquela direção com Chi-Chi, mal conseguiu assentir, o rosto pálido.
+
+— **Os outros cinco não vão explodir do mesmo jeito se a gente souber o que fazer** — continuou Halia, agora se dirigindo ao resto do grupo. — **Terminem rápido, terminem longe de vocês mesmos, e não parem para comemorar antes de terem certeza que acabou.**
+
+Foi Tenshinhan quem organizou o resto: ele e Chaoz contra dois Saibamen ao mesmo tempo, usando a diferença de reflexos treinada ao longo de anos para nunca deixar as duas criaturas atacarem juntas; Kuririn contra o terceiro, mais cauteloso agora, arremessando o próprio Saibaman para bem longe do grupo antes de finalizá-lo com um Kienzan certeiro, a explosão inofensiva a metros de distância; e Piccolo, sozinho, contra os dois últimos, destruindo ambos quase ao mesmo tempo com dois disparos de ki cortante, cada corpo explodindo alto no ar antes que os pedaços chegassem perto de qualquer um.
+
+Sobrava um Saibaman — o sexto, que tinha ido direto na direção de Halia e Harper, como se algum instinto primitivo o avisasse que ali estava o verdadeiro perigo do campo.
+
+As duas trocaram um olhar — o mesmo de sempre.
+
+— **Esse é meu** — disse Harper, um brilho de diversão genuína no rosto, como se aquilo fosse mais brincadeira do que ameaça.
+
+Ela não usou nem um décimo do que tinha. Deixou o Saibaman avançar, desviou de dois golpes com o mínimo de esforço, quase dançando ao redor da criatura só para testá-la, até finalmente segurá-la pelo pescoço com uma mão só, erguendo-a no ar.
+
+— **Desculpa, bonitinho** — disse ela, sem malícia nenhuma na voz — **mas eu realmente preciso que você não exploda perto de ninguém.**
+
+Ela arremessou o Saibaman para cima, alto, muito alto — um pontinho verde sumindo céu adentro — antes que ele explodisse a centenas de metros de altura, um clarão distante e inofensivo se dissipando sem sequer abalar a poeira do campo.
+
+Goku, que até então tinha ficado parado observando tudo com atenção, os punhos cerrados mas esperando o momento certo de agir, finalmente deu um passo à frente, colocando-se ao lado de Piccolo, de frente para Vegeta e Nappa.
+
+— **Seis Saibamen, e vocês ainda não perderam nem um de verdade** — disse Vegeta, o desprezo de antes agora misturado com um respeito relutante, quase incomodado por precisar sentir aquilo. — **Nada mau, para um bando de terráqueos.**
+
+— **Isso foi só pra ver do que a gente é capaz sem se esforçar** — disse Goku, a postura tranquila mas o olhar duro, sério do jeito que só ficava quando o assunto era proteger alguém. — **Se vocês vieram atrás de briga de verdade, ainda não viram nada.**
+
+Nappa estalou o pescoço, o sorriso cruel de volta ao rosto, todo o mau humor de antes esquecido diante da perspectiva de finalmente lutar de verdade.
+
+— **Então que ótimo. Porque eu não vim até aqui pra ficar assistindo bicho de laboratório fazer o trabalho sujo por mim.**
+
+Ele deu um passo à frente — e, pela primeira vez desde que pousara na Terra, seu ki começou a subir de verdade, o chão tremendo sob o próprio peso da própria força que ele finalmente decidia mostrar.
+
+— **Eu cuido dele** — disse Harper, dando um passo à frente antes que qualquer outro homem do grupo pudesse se oferecer, um sorriso brincalhão brotando no rosto, completamente deslocado do tamanho da ameaça à sua frente.
+
+— **Harper...** — Halia arqueou uma sobrancelha, o tom mais de aviso divertido do que de real preocupação.
+
+— **Relaxa** — respondeu a irmã, sem tirar os olhos de Nappa. — **Vou só brincar um pouco antes.**
+
+Nappa riu, um som grosso e cheio de desdém.
+
+— **Brincar? Vem, mulherzinha. Vamos ver quanto tempo dura a brincadeira.**
+
+Ele avançou primeiro, um soco carregado de ki que teria derrubado uma montanha — e Harper simplesmente não estava mais lá quando o punho chegou. Reapareceu atrás dele, um dedo cutucando de leve as costas da armadura.
+
+— **Aqui atrás, bonitão.**
+
+Nappa girou o corpo com um rugido, atacando de novo, e de novo errando por uma fração de segundo, Harper sempre um passo à frente, sempre rindo baixinho, tratando cada investida dele como uma piada particular só sua.
+
+— **Fica parada!** — berrou Nappa, a frustração começando a rachar a confiança de sempre.
+
+— **Ai, mas você é fofo quando fica bravo** — disse ela, aparecendo de repente bem perto do rosto dele, tão perto que o hálito de Nappa quase embaçou a distância entre os dois. Antes que ele conseguisse reagir, ela se ergueu na ponta dos pés e depositou um beijo rápido, provocador, na bochecha dele. — **Quase.**
+
+Nappa congelou por um segundo inteiro, o rosto vermelho de raiva e — por incrível que pareça — um quase imperceptível traço de constrangimento, antes de explodir num grito e disparar um feixe de ki carregado direto contra ela.
+
+Harper apenas inclinou a cabeça de lado, deixando o feixe passar raspando pelos fios de cabelo, e revidou com um tapa displicente na lateral do rosto dele — um tapa leve, quase gentil, mas forte o bastante para virar o rosto de Nappa de lado e arrancar um gemido genuíno de dor.
+
+— **Isso já é mais sério** — disse ela, ainda sorrindo, mas o tom finalmente perdendo qualquer resquício de brincadeira. — **Agora sim a gente pode conversar direito.**
+
+Vegeta observava tudo de braços cruzados, a mandíbula cada vez mais tensa a cada segundo que se passava.
+
+— **Nappa** — chamou ele, a voz seca, cortante. — **Para de se fazer de idiota e acaba com ela logo.**
+
+— **Estou tentando, Vegeta!** — rugiu Nappa, atacando de novo, dessa vez com uma sequência inteira de socos e chutes carregados de ki, cada golpe rasgando o ar com um estrondo.
+
+Harper aparou o primeiro com um antebraço, desviou do segundo, e segurou o terceiro punho no ar com uma mão só, parando o golpe seco, como se tivesse pego uma bola sendo arremessada com força.
+
+— **Você é forte** — disse ela, o tom quase de elogio sincero, o sorriso brincalhão finalmente dando lugar a algo mais avaliativo. — **De verdade. Só que forte não é a mesma coisa que bom.**
+
+Ela apertou a mão em volta do punho dele, o suficiente para arrancar uma careta de dor de Nappa, e o empurrou para trás com força — não o bastante para machucar de verdade, mas o bastante para deixar bem claro qual dos dois estava, de fato, no controle daquela luta.
+
+Vegeta desviou os braços cruzados, o desprezo de antes agora completamente substituído por uma irritação fria, quase pessoal.
+
+— **Chega** — disse ele, dando um passo à frente pela primeira vez desde que pousara. — **Se o Nappa não consegue nem acertar uma mulher que está claramente se divertindo à custa dele, então eu mesmo resolvo isso.**
+
+Harper virou-se para ele, soltando o punho de Nappa como quem larga um brinquedo sem graça, e lançou um beijo no ar na direção de Vegeta, os dedos tocando os próprios lábios antes de abrirem em sua direção.
+
+— **Calma, príncipezinho lindo** — disse ela, o sorriso todo dentes, todo provocação. — **Vai ter a sua vez. Se quiser, ganha até um beijo.**
+
+O silêncio que se seguiu durou só um instante, mas pareceu esticar para sempre.
+
+Nappa, ainda ajoelhado no chão segurando o próprio pulso latejante, foi o primeiro a quebrar — uma gargalhada abafada escapando antes que conseguisse se controlar, imediatamente sufocada ao perceber o olhar que Vegeta lançou na direção dele.
+
+O rosto de Vegeta, por sua vez, não tinha absolutamente nada de engraçado.
+
+— **Príncipezinho** — repetiu ele, a palavra saindo como veneno entre os dentes, cada sílaba pesada o bastante para rachar pedra. — **Você acabou de me chamar de príncipezinho.**
+
+— **Chamei, chamei** — confirmou Harper, sem nenhum sinal de recuo, cruzando os braços com a mesma displicência de sempre. — **E olha que eu ainda fui gentil.**
+
+Halia, um pouco atrás, deixou escapar uma risada curta, rápida, imediatamente disfarçada atrás da própria mão — mas não rápida o bastante para passar despercebida.
+
+— **Vegeta** — chamou Nappa, ainda tentando recuperar o próprio orgulho, se levantando devagar. — **Deixa que eu—**
+
+— **Cala a boca, Nappa** — cortou Vegeta, sem sequer olhar para ele, os olhos fixos apenas em Harper, o próprio ki começando a subir, devagar no início, depois cada vez mais rápido, o vento ao redor dele ganhando força suficiente para rasgar pedaços de terra do chão destruído. — **Essa aqui é minha.**
+
+O cabelo em pico de Vegeta tremeu com a própria pressão do ki subindo, uma aura branco-azulada começando a se formar ao redor de todo o corpo dele, cortando o ar com um som agudo, quase um assobio.
+
+— **Você vai aprender** — disse ele, a voz baixa, cada palavra carregada de um desprezo que já não tinha nada de entediado — **que existe uma diferença bem grande entre brincar com o Nappa e brincar comigo.**
+
+Harper inclinou a cabeça de lado, o sorriso não desaparecendo nem por um segundo, mas os olhos afiando, o mesmo tipo de cálculo frio que a irmã reservava para adversários que valiam a pena.
+
+— **Ótimo** — disse ela, estalando o pescoço de leve, os pés se firmando no chão pela primeira vez desde que a luta tinha começado. — **Porque brincadeira de criança já estava ficando chato mesmo.**
+
+E, sem mais nenhuma palavra, Vegeta desapareceu do lugar onde estava — um borrão branco-azulado cortando o ar direto na direção dela.
+
+Harper nem se mexeu dos próprios pés. Ergueu uma mão, quase entediada, e segurou o punho de Vegeta a centímetros do próprio rosto, parando o golpe seco no ar, o impacto sozinho arrancando uma cratera nova no chão ao redor dos dois pés dela.
+
+— **Espera aí, gostoso** — disse ela, o tom leve, quase de quem está resolvendo um imprevisto qualquer no meio do dia. — **Deixa eu só acabar com o careca aqui, e aí a gente vai para o que interessa.**
+
+Vegeta arregalou os olhos, tanto pela força que segurava o próprio punho quanto pelo absurdo da frase, mas antes que conseguisse responder qualquer coisa, Harper já tinha soltado o punho dele e desaparecido — reaparecendo diante de Nappa, que mal tinha terminado de se levantar do chão.
+
+— **Acho, aliás** — continuou ela, agora olhando por cima do ombro na direção de Vegeta, como quem faz um comentário qualquer no meio de outra tarefa — **que você deveria se resolver com alguém da sua própria raça. Não é, maninho? Goku?**
+
+Nappa mal teve tempo de erguer os braços em defesa. Harper se aproximou dele rápido demais para os olhos conseguirem acompanhar, ergueu-se na ponta dos pés como tinha feito antes, e depositou um selinho rápido, quase gentil, nos lábios dele.
+
+O sorriso de Nappa durou meio segundo — confuso, hesitante, sem saber se aquilo era vitória ou armadilha.
+
+Foi a última expressão que ele fez.
+
+A mão de Harper atravessou o peito dele com um som seco, abafado, quase silencioso perto da escala da luta até então — limpo, cirúrgico, sem nenhuma fúria por trás do movimento, como se fosse apenas mais um gesto qualquer do dia. Os olhos de Nappa se arregalaram, sem entender direito o que tinha acontecido, antes do corpo dele desabar para trás, sem vida, no chão destruído.
+
+Harper puxou a mão de volta, devagar, sem pressa nenhuma, e tirou de dentro da própria manga um pequeno lenço branco, limpando os próprios dedos com cuidado, quase distraída, como quem limpa um resíduo de comida depois de uma refeição qualquer.
+
+— **Pronto** — disse ela, guardando o lenço de volta na manga, o tom ainda leve, ainda displicente, como se o corpo caído atrás dela fosse só um detalhe qualquer do cenário. — **Agora sim.**
+
+---
+
+## Capítulo 15 — Sangue da Mesma Raça
+
+Vegeta olhou para o corpo de Nappa caído no chão por um longo momento — e o que se formou no rosto dele não foi luto. Foi cálculo, frio e rápido, a mesma engrenagem que nunca parava de girar por trás daqueles olhos.
+
+— **Ele sempre foi fraco demais para o próprio orgulho** — disse Vegeta, por fim, a voz sem nenhum tremor, quase um veredito judicial mais do que um lamento. — **Devia ter morrido assim há anos, numa purga qualquer. Pelo menos morreu tentando alguma coisa que valia a pena.**
+
+Harper ergueu uma sobrancelha, genuinamente surpresa com a frieza da resposta.
+
+— **Nossa. Vocês Saiyajins são uma raça e tanto para lidar com luto.**
+
+— **Não somos uma raça de luto** — corrigiu Vegeta, os olhos deslizando dela para Goku, parado ao lado de Piccolo, o corpo já tenso, esperando. — **Somos uma raça de guerreiros. E você** — ele apontou o queixo na direção de Harper — **acabou de me poupar o trabalho de resolver isso com ele mais tarde, de qualquer forma. Ele já tinha falhado demais para o meu gosto.**
+
+Um silêncio pesado caiu sobre o campo — o tipo de silêncio que só existe entre duas pessoas prestes a decidir se vão ou não se matar.
+
+— **Mas você estava certa em uma coisa** — continuou Vegeta, dando um passo na direção de Goku, ignorando completamente Harper agora, como se ela já tivesse cumprido o próprio papel na cena e deixado de importar. — **Isso aqui é entre Saiyajins.**
+
+Goku deu um passo à frente também, encontrando os olhos de Vegeta sem desviar.
+
+— **Eu não sou como você** — disse ele, a voz calma, mas com um peso que não estava ali antes. — **Não vim para conquistar nada. Só quero proteger esse planeta.**
+
+— **Isso é porque você não se lembra do que realmente é** — respondeu Vegeta, um sorriso lento se formando, cheio de dentes, cheio de desprezo. — **Um Saiyajin de sangue puro, criado por macacos fracos e sentimentais que te fizeram esquecer sua própria natureza. Mas o sangue não esquece, Kakarotto. E eu vou provar isso agora, arrancando ele de dentro de você, gota por gota, se for preciso.**
+
+O ki de Vegeta subiu de novo, mais rápido dessa vez, a aura branco-azulada envolvendo todo o corpo dele, o vento ao redor virando um pequeno furacão que arrancou o que restava de vegetação próxima.
+
+Goku fechou os olhos por um instante — e quando os abriu de novo, o próprio ki dele começou a subir também, uma aura dourada e branca tomando forma ao redor do corpo, o chão rachando sob os próprios pés.
+
+— **Então vamos ver** — disse Goku, a postura de combate se firmando, o rosto sério como poucas vezes o grupo já tinha visto. — **Quem realmente é mais forte.**
+
+Halia colocou uma mão no ombro de Harper, puxando-a gentilmente para trás, para perto do resto do grupo.
+
+— **Agora é a vez dele** — sussurrou ela. — **Deixa o Goku provar o que é dele para provar.**
+
+E, no meio do campo destruído, cercados por um grupo que mal ousava respirar, Vegeta e Goku avançaram um contra o outro pela primeira vez — dois Saiyajins, dois destinos completamente diferentes, prestes a colidir.
+
+O primeiro choque de punhos ecoou como um trovão, a onda de choque sozinha o suficiente para derrubar Kuririn e Chaoz de onde estavam parados. Vegeta e Goku trocaram golpes numa velocidade que a maioria dos olhos ali presentes já não conseguia acompanhar direito — só flashes de luz dourada e branco-azulada colidindo, se afastando, colidindo de novo.
+
+No início, pareciam parelhos. Goku, com o Kaio-ken aprendido no planeta do Kaio-sama, conseguia igualar cada golpe de Vegeta, cada rajada de ki respondida por outra igual. Mas, aos poucos, Vegeta começou a rir — um som baixo, cada vez mais confiante.
+
+— **Vejo que aprendeu alguns truques por aí** — disse ele, desviando de um chute e revidando com um soco que jogou Goku para trás, arrastando-o pelo chão por metros. — **Mas truque não é a mesma coisa que ter o poder de verdade, Kakarotto.**
+
+Goku se levantou, limpando o sangue do canto da boca, a respiração já mais pesada do que gostaria de admitir.
+
+— **Kaio-ken, vezes três!**
+
+A aura dourada ao redor dele queimou mais forte, mais vermelha nas bordas, e ele avançou com uma velocidade nova, conseguindo, finalmente, acertar Vegeta em cheio no rosto, arrancando um grunhido genuíno de dor do príncipe pela primeira vez.
+
+Mas o preço veio rápido. O corpo de Goku começou a tremer sob a própria técnica, o esforço de sustentar aquele multiplicador cobrando um preço que ele não tinha mais treino suficiente para pagar por muito tempo.
+
+Vegeta percebeu, e o sorriso dele se alargou ainda mais.
+
+— **Ah. Aí está o problema.** — Ele avançou de novo, dessa vez sem dar nenhuma folga, encaixando um joelho no estômago de Goku que o fez cuspir sangue, seguido de um chute que o lançou contra uma das rochas próximas, rachando-a ao meio com o impacto. — **Você aprendeu a pegar emprestado um poder que não sabe manter. Eu nasci com o meu.**
+
+Goku tentou se levantar, mas as pernas cederam, um joelho no chão, o corpo inteiro gritando de dor e exaustão.
+
+— **GOKU!** — gritou Kuririn, dando um passo à frente, contido apenas pelo braço de Tenshinhan.
+
+Vegeta caminhou até ele, devagar, savoreando cada segundo, e ergueu a mão, uma pequena esfera de ki se formando na palma.
+
+— **Foi divertido, Kakarotto. De verdade. Mas acabou.**
+
+Foi então que ele parou — não por piedade, mas por cálculo. Em vez de disparar, fechou o punho, apagando a esfera, e ergueu os olhos para o céu, onde o sol da tarde já começava a descer no horizonte, o crepúsculo tingindo tudo de laranja.
+
+— **Na verdade** — disse ele, um brilho perverso substituindo o desprezo de sempre — **acho que vou fazer isso de um jeito bem mais... memorável.**
+
+Ele ergueu a mão acima da própria cabeça, e uma pequena esfera de ki amarelo-pálida começou a crescer entre os dedos, brilhando cada vez mais forte.
+
+— **Uma pequena invenção nossa** — continuou ele, o tom quase professoral, cruel em sua displicência. — **Já que esse planeta insiste em não ter uma lua cheia decente para nos ajudar.**
+
+Halia, atrás do grupo, sentiu o sangue gelar antes mesmo de entender completamente o que estava vendo.
+
+— **Ele vai criar uma lua artificial** — disse ela, a voz cortando o ar, todo o resto da leveza de minutos atrás desaparecida. — **Vegeta é um Saiyajin de sangue puro. Se ele ainda tiver cauda escondida sob essa armadura...**
+
+— **...ele vai virar um Grande Macaco** — completou Harper, o mesmo horror se formando no rosto dela.
+
+A esfera na mão de Vegeta terminou de se formar — um pequeno sol artificial, pálido e redondo — e ele a arremessou para cima, alto, onde explodiu numa luz branco-amarelada que banhou todo o campo, imitando, quase perfeitamente, o brilho de uma lua cheia.
+
+— **NÃO!** — Piccolo já estava correndo na direção de Vegeta, tarde demais.
+
+O corpo de Vegeta começou a se contorcer, os ossos estalando, o tamanho dele crescendo em segundos numa proporção absurda, pelos escuros brotando por toda a pele, o rosto se alongando numa focinho bestial, até que, onde antes estava o príncipe dos Saiyajins, agora se erguia um Grande Macaco de dezenas de metros de altura, os olhos vermelhos e vazios de qualquer razão, um rugido ensurdecedor sacudindo o campo inteiro.
+
+O impacto do primeiro golpe daquela criatura jogou Piccolo longe como um brinquedo, e Goku, ainda caído, mal teve tempo de erguer os braços antes do pé gigantesco vir na direção dele, prestes a esmagá-lo.
+
+Foi nesse exato instante que Halia se moveu.
+
+Ela apareceu entre o pé do Oozaru e o corpo caído de Goku num piscar de olhos, os dois braços erguidos acima da própria cabeça, segurando o impacto inteiro daquele pisão — o chão rachando num raio de metros ao redor dela, as próprias pernas afundando na terra até os joelhos com a força do golpe, mas sem ceder nem um centímetro além disso.
+
+— **Não** — disse ela, a voz baixa, mas carregando um peso que fez até o rugido do Grande Macaco vacilar por um segundo. — **Hoje não.**
+
+Ela ergueu o rosto para a lua artificial ainda brilhando no céu, o mesmo brilho pálido banhando o próprio rosto dela agora — e sorriu, um sorriso lento, quase ávido.
+
+— **Já que a oportunidade está aí** — murmurou ela, mais para si mesma do que para qualquer um — **seria falta de educação não aproveitar.**
+
+— **Halia—** começou Harper, um misto de aviso e curiosidade na voz.
+
+— **Fica com o grupo** — respondeu a irmã, sem desviar os olhos do Oozaru à sua frente. — **Essa aqui eu quero sentir de verdade.**
+
+O corpo de Halia começou a brilhar por dentro, uma luz dourada pulsando sob a pele como se algo ancestral, adormecido havia gerações, finalmente tivesse encontrado permissão para acordar. As roupas dela se ajustaram, tecidas para resistir ao que vinha a seguir, enquanto o próprio corpo crescia — não em espasmos dolorosos como o de Vegeta, mas numa transformação quase graciosa, controlada, cada centímetro de crescimento acompanhado por um brilho de penas douradas brotando ao longo dos braços, que se abriam em asas imensas, energizadas, cortando o ar com um som que lembrava trovão distante.
+
+Em segundos, onde antes estava uma mulher, agora se erguia uma águia colossal — maior até que o próprio Grande Macaco, penas douradas e branco-acinzentadas cobrindo um corpo de proporções mitológicas, os olhos brilhando num dourado intenso, puro instinto e poder condensados numa única forma.
+
+O grito que ela soltou não foi de fera descontrolada — foi quase musical, um som agudo e poderoso que rachou o próprio céu artificial iluminado, e que fez o Oozaru recuar meio passo pela primeira vez desde que se erguera.
+
+Harper observou tudo da margem do campo, os braços cruzados, um sorriso torto no rosto.
+
+— **Ela ia querer mesmo** — disse ela para ninguém em particular, decidindo, com total tranquilidade, permanecer como estava. Podia fazer o mesmo, sabia que podia — mas aquele tipo de exibição toda a irmã já estava cobrindo sozinha, e Harper preferia guardar as próprias surpresas para quando fossem realmente necessárias.
+
+A águia gigante avançou, garras energizadas raspando fagulhas do próprio ar, e colidiu em cheio contra o Grande Macaco, os dois titãs travando um combate que sacudia o horizonte inteiro, cada golpe ecoando como um trovo distante sobre o campo já em ruínas.
+
+O Oozaru era força bruta pura — os 25 mil de ki que Vegeta escondia em sua forma original multiplicados dez vezes pela transformação, alcançando algo perto de 250 mil, um número que teria feito qualquer um ali presente empalidecer só de imaginar. Mas Halia, com seus 40 mil de base, saltara para 400 mil na própria transformação — e a diferença, ali no meio do combate, ficou clara desde o primeiro choque de garras.
+
+Cada golpe que o Oozaru desferia, ela aparava ou desviava com uma precisão quase insultante; cada investida dela, por outro lado, arrancava pedaços inteiros de pelo e carne da criatura, que rugia de dor e fúria crescente, cada vez mais desesperada, cada vez mais incapaz de acompanhar a velocidade da própria oponente.
+
+Foi um combate curto, apesar da escala monumental — Halia terminou prensando o Oozaru contra o que restava de uma colina próxima, as garras dela fechadas ao redor do pescoço bestial, apertando o suficiente para imobilizar sem esmagar.
+
+— **Já chega** — disse ela, a voz saindo estranhamente clara mesmo naquela forma, quase humana em meio ao rugido. — **Você perdeu. E eu não vou matar você hoje.**
+
+Com um movimento rápido, ela ergueu a outra garra energizada e cortou o ar diante dos olhos do Oozaru, um disco de ki fino o suficiente para não tocar a pele, mas certeiro o bastante para atravessar a esfera de luz artificial que ainda pairava no céu, apagando-a como se fosse apenas uma vela.
+
+Sem a luz da lua artificial, o corpo do Oozaru começou a encolher quase imediatamente, os pelos escuros recuando, os ossos voltando ao próprio tamanho, até que restasse apenas Vegeta, de volta à forma original, caído de joelhos no chão, ofegante, o corpo inteiro coberto de arranhões profundos.
+
+No mesmo instante, o brilho dourado ao redor de Halia também começou a se apagar, o corpo colossal encolhendo de volta, as penas recuando para dentro da pele, até que ela também estivesse de pé no chão, na própria forma de sempre — a única diferença sendo que a roupa branca da Aetherius, tecida do mesmo material do Bicho da Seda Washijin, tinha se esticado junto com ela durante toda a transformação, e agora voltava a se ajustar perfeitamente ao corpo dela, sem um rasgo sequer, como se nada tivesse acontecido.
+
+Vegeta ergueu os olhos para ela, ainda ajoelhado, o orgulho de sempre atropelado pela dor e pelo choque de ter sido derrotado com tanta facilidade.
+
+— **Por que** — ele cuspiu a pergunta entre dentes, mais confuso do que humilhado — **você não terminou o serviço?**
+
+— **Porque eu não mato quem já perdeu** — respondeu Halia, simplesmente, sem nenhuma arrogância na voz, só um cansaço calmo de quem tinha feito o que precisava e nada além disso. — **E porque, no fundo, acho que você ainda tem alguma coisa para provar para si mesmo antes de morrer de verdade. Então vai. Foge, cura essas feridas, e pensa bem antes de voltar.**
+
+Vegeta ficou parado por um segundo, incrédulo, antes que o próprio corpo tomasse a decisão por ele — cambaleando até a nave ainda intacta, entrando aos trancos, e decolando poucos segundos depois, riscando o céu crepuscular para longe da Terra sem uma palavra a mais.
+
+O campo inteiro ficou em silêncio, só o vento e a poeira assentando devagar sobre os destroços da luta.
+
+Foi Harper quem quebrou o silêncio primeiro, caminhando até a irmã com um sorriso torto.
+
+— **Deixou ele fugir, foi?**
+
+— **Deixei** — confirmou Halia, sacudindo um pouco de poeira do próprio ombro, a voz voltando ao tom leve de sempre. — **Por enquanto, pelo menos.**
