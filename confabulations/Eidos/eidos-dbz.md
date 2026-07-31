@@ -506,17 +506,21 @@ Vegeta riu — um som curto, seco, sem humor nenhum de verdade dentro dele.
 
 Foi só então que o olhar dele deslizou, displicente, até Halia e Harper, paradas um pouco atrás do grupo, lado a lado como sempre. Ergueu a mão ao scouter pela primeira vez, mais por costume do que por real interesse.
 
-Os números começaram a subir. E continuaram subindo.
+Os números pararam em **1.500**. Para as duas, os mais baixos entre todo o grupo — e ainda assim, altos demais para serem apenas duas fêmeas terráqueas comuns.
 
-O sorriso de Vegeta escorregou do rosto, devagar, como gelo derretendo.
+O sorriso de Vegeta não desapareceu, mas ficou mais fino, mais calculado.
 
-— **...O quê?**
+— **Curioso.**
 
-Nappa, ao lado dele, também levou a mão ao próprio scouter, os olhos arregalando quando os dígitos passaram de mil, depois de dez mil, sem sinal de parar.
+Nappa, ao lado dele, também levou a mão ao próprio scouter, e riu ao ver o número.
 
-— **Vegeta, o scouter deve estar quebrado, isso é impos—**
+— **Mil e quinhentos? Isso não é nem metade do careca ali. Nem vale a pena perder tempo com isso, Vegeta.**
 
-— **Não está quebrado** — cortou Vegeta, a voz agora sem qualquer traço de tédio, cada palavra pesada e lenta. — **Foi isso que o idiota do Raditz tentou dizer antes de morrer.**
+— **Não** — disse Vegeta, devagar, sem tirar os olhos das duas. — **Não é o número que me incomoda.**
+
+Havia algo no jeito como as duas se portavam — nenhum traço de medo, nenhuma hesitação, nenhum dos sinais que ele já tinha aprendido a reconhecer em qualquer criatura fraca prestes a implorar pela própria vida — que não batia com um número tão baixo. Vegeta era um guerreiro havia décadas; sabia reconhecer instinto de combate quando via um, e aquelas duas tinham instinto de sobra.
+
+— **O idiota do Raditz disse algo sobre duas mulheres antes de morrer** — murmurou ele, mais para si mesmo do que para Nappa. — **E o scouter dele bateu o próprio limite tentando explicar essas duas.**
 
 Halia inclinou levemente a cabeça, um sorriso pequeno e nada intimidado se formando no canto da boca — o mesmo tipo de sorriso calculista que reservava a qualquer problema novo que valesse a pena resolver.
 
