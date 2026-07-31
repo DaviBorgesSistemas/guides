@@ -51,7 +51,7 @@ Raditz ergueu a mão até o dispositivo verde preso sobre o olho esquerdo — um
 
 — **140... 130... patético** — murmurou, os olhos passando por Goku e Kuririn como quem descarta lixo. Parou em Piccolo por um instante a mais. — **Esse aí é mais interessante. Uma raça que não reconheço. Ainda assim, fraco.**
 
-Seu olhar deslizou, por fim, até Halia e Harper. O scouter piscou um número baixo, quase risível — **~500** — e Raditz nem se deu ao trabalho de disfarçar o desprezo.
+Seu olhar deslizou, por fim, até Halia e Harper. O scouter piscou um número baixo, quase risível — **~1.500** — e Raditz nem se deu ao trabalho de disfarçar o desprezo.
 
 — **E vocês duas, o que são? Enfeites?** — riu, sem esperar resposta, já se voltando de novo para Goku. — **De qualquer forma, nenhum de vocês me interessa. Só você, Kakarotto.**
 
@@ -126,8 +126,8 @@ Halia não respondeu — nem precisava. As duas sabiam, sem trocar mais uma pala
 | **Bulma** | 26 | 158 cm | ~5 | ~5 | Humana. Collant azul-escuro. |
 | **Chi-Chi** | 26 | 163 cm | ~10 | ~10 | Humana. Mãe dedicada. |
 | **Lunch (azul/loira)** | ~27 | 160 cm | ~8 / ~15 | ~8 / ~15 | Humana. Collant rosa-claro. |
-| **Halia** | 23 | 181 cm | **~500** (contido) | **~15.000** | Washijin. Esconde poder. Uniforme branco Aetherius, painel azul-acinzentado profundo + dourado. |
-| **Harper** | 23 | 179 cm | **~500** (contido) | **~14.000** | Washijin. Esconde poder. Uniforme branco Aetherius, painel turquesa + dourado. |
+| **Halia** | 23 | 181 cm | **~1.500** (contido) | **~40.000** | Washijin. Domínio absurdo sobre o próprio ki — consegue suprimir um poder de 40 mil até parecer 1.500. Uniforme branco Aetherius, painel azul-acinzentado profundo + dourado. |
+| **Harper** | 23 | 179 cm | **~1.500** (contido) | **~38.000** | Washijin. Mesmo domínio de supressão da irmã. Uniforme branco Aetherius, painel turquesa + dourado. |
 
 ---
 
@@ -179,7 +179,7 @@ Raditz gargalhou, um som seco e cruel.
 
 Um vento começou a soprar ao redor das duas — de início suave, depois cada vez mais forte, levantando poeira e pequenas pedras do chão. O scouter de Raditz disparou um bipe agudo, os números saltando descontroladamente diante de seus olhos. Halia e Harper não estavam nem perto do limite — apenas haviam deixado, pela primeira vez em anos, uma fração real do que eram escapar pela superfície.
 
-— **Impossível** — murmurou Raditz, os olhos arregalados, o scouter piscando um número que parava perto de **3.000** antes de travar, incapaz de processar a velocidade da subida. — **Isso não pode estar certo. Vocês são... terráqueas!**
+— **Impossível** — murmurou Raditz, os olhos arregalados, o scouter piscando um número que parava perto de **8.000** antes de travar, incapaz de processar a velocidade da subida. — **Isso não pode estar certo. Vocês são... terráqueas!**
 
 — **Não** — disse Halia, um sorriso frio se formando. — **Mas essa também não é a pergunta mais importante agora.**
 
@@ -225,19 +225,107 @@ Halia baixou a mão, o brilho de ki ao redor dos dedos se apagando devagar. Harp
 
 ---
 
+### Interlúdio — A Última Transmissão
+
+A milhões de quilômetros da Terra, dentro de uma nave de transporte Saiyajin que cruzava o vácuo a caminho de um planeta qualquer a ser purgado, um pequeno painel acendeu sozinho.
+
+Nappa, recostado numa cadeira grande demais até para seu próprio corpo musculoso, franziu a testa ao ouvir o bipe.
+
+— **Vegeta. O scouter do Raditz.**
+
+Vegeta, parado diante da janela panorâmica, os braços cruzados, não se virou de imediato.
+
+— **Ele está com problema para capturar um bando de vermes fracos num planeta de quinta categoria. Não me interessa.**
+
+— **Não é isso** — insistiu Nappa, já mexendo nos controles. — **É uma transmissão de dados automática. O scouter dele registrou um pico de energia antes de perder o sinal. Um pico bem grande. E... espera.**
+
+O painel projetou, em letras verdes, uma sequência de números e um pequeno trecho de áudio recuperado — fragmentado, cortado, mas o suficiente. A voz gravada de Raditz, arquivada nos segundos finais antes de o scouter parar de transmitir, repetia partes soltas do que ele havia dito na praia: *"...esferas... sete esferas... realizam qualquer desejo..."* e, mais adiante, entre estática, *"...Kakarotto vivo... duas mulheres... não são terráqueas... impossível..."*
+
+Vegeta virou-se, devagar, os olhos estreitos.
+
+— **Repete isso.**
+
+Nappa repetiu. Os dois ouviram em silêncio, a mesma frase quebrada ecoando pela cabine: *sete esferas... qualquer desejo... impossível...*
+
+— **Esferas que realizam desejos** — murmurou Vegeta, um sorriso lento se formando no canto da boca, o tipo de sorriso que nunca trazia boas notícias para quem estivesse por perto. — **Você sabe o que isso significa, Nappa?**
+
+— **Que o Raditz encontrou um bando de terráqueos supersticiosos contando lenda de fazenda?** — Nappa coçou a cabeça, sem entender o entusiasmo do príncipe.
+
+— **Significa** — Vegeta cruzou os braços novamente, os olhos fixos no painel — **que existe, nesse planeta insignificante, uma tecnologia capaz de conceder qualquer desejo a quem reunir sete pedras. Qualquer desejo, Nappa. Inclusive** — ele fez uma pausa, saboreando a própria ideia — **vida eterna.**
+
+Nappa parou, processando devagar, até seus olhos se arregalarem.
+
+— **Imortalidade.**
+
+— **Imortalidade** — repetiu Vegeta. — **E com ela, tempo de sobra para arrancar Freeza do próprio trono, sem pressa e sem erro.**
+
+— **E o resto? As tais mulheres que o scouter não conseguiu explicar?**
+
+Vegeta deu de ombros, como se aquilo fosse a parte menos interessante do relatório.
+
+— **Um erro de leitura. Ou uma raça qualquer que ninguém catalogou ainda. Não muda nada — se são fortes o bastante para ter incomodado o Raditz, serão fortes o bastante para morrer como qualquer um.** — Ele se virou de vez para Nappa, o sorriso agora aberto, cruel. — **Mude a rota. Esqueça o planeta que estávamos indo purgar. Vamos à Terra.**
+
+— **E o Kakarotto?**
+
+— **Se ainda estiver vivo, e se tiver perdido a memória como parece** — disse Vegeta, caminhando de volta à cadeira de comando — **vai ser fácil. Se resistir... bem, um Saiyajin fraco o bastante para esquecer quem é não merece o nome de qualquer forma.**
+
+A nave alterou o curso, uma luz vermelha piscando no painel de navegação: destino recalculado, tempo estimado de viagem — um ano terráqueo.
+
+Nenhum dos dois sabia, ainda, que aquele mesmo ano seria usado do outro lado da galáxia para preparar exatamente a recepção que os aguardava.
+
+---
+
 ## Capítulo 11 — O Chamado
 
 Nos dias que se seguiram, Halia e Harper finalmente contaram tudo — mas não só com palavras.
 
-Levaram o grupo até a nave, ainda escondida perto da Ilha Kame, e mostraram, pela primeira vez, o que realmente guardavam ali dentro: os compartimentos de armazenamento com o tecido técnico de Aetherius em rolos inteiros, as máquinas de costura automatizadas que produziam cada peça da Maison, os frascos e compostos dos cremes e óleos que vendiam sob outro nome, e um pequeno holograma tridimensional — o mapa estelar de Aetherius, girando devagar no ar, projetado a partir de um cristal do tamanho de uma unha.
+Não foi até nenhuma nave escondida na mata que levaram o grupo, e sim de barco — insistiram nisso, "por respeito ao lugar", disse Halia sem explicar mais — até uma ilha vizinha à Ilha Kame, pequena, aparentemente deserta, coberta de vegetação fechada demais para qualquer um notar algo além de mato e pedra.
 
-— **Essa é a nossa fábrica de verdade** — explicou Harper, deixando os dedos de Bulma tocarem o holograma, fascinada. — **A Maison Aetherius não é só uma marca de roupa. É literalmente tecnologia da nossa raça, disfarçada de moda terráquea.**
+— **Bem-vindos à nossa casa** — anunciou Harper, afastando um emaranhado de folhas para revelar uma construção simples na superfície: uma casa de madeira e vidro, confortável, mas nada que entregasse o que havia por baixo dela.
 
-Bulma, boquiaberta, girava ao redor da nave como uma criança em uma loja de brinquedos, fazendo perguntas mais rápido do que qualquer um conseguia responder.
+Foi só quando Halia pressionou a palma da mão contra uma pedra específica, de aparência idêntica a qualquer outra na ilha, que o chão se abriu com um silvo suave, revelando uma escotilha e, logo abaixo, um elevador estreito, forrado de um material metálico que nenhum deles reconhecia.
 
-Halia contou o resto: a Guerra das Quatro Facções, a origem Washijin, a fuga do planeta natal ainda bebês, os anos disfarçadas em trapos de vilarejo, o Ritual do Cristal aos dez anos. E, por fim, a parte que doía mais dizer em voz alta:
+— **Desçam com a gente** — disse Halia, entrando primeiro. — **É um pouco mais longe do que parece.**
 
-— **Tentamos, por anos, manter contato com Aetherius através do sistema de comunicação da nave** — disse ela, a voz mantendo a calma de sempre, mas com algo mais pesado por trás. — **Nada. Nenhuma resposta. O isolamento pós-guerra deve ter cortado qualquer rota de comunicação que ainda existisse, ou pior. Não sabemos se ainda existe alguém lá para responder.**
+"Um pouco mais longe" acabou sendo alguns milhares de metros abaixo da superfície da ilha. Quando as portas do elevador se abriram de novo, o grupo inteiro ficou em silêncio diante do que se estendia à frente: um complexo subterrâneo enorme, iluminado por luz artificial branco-azulada, dividido em setores que pareciam se estender por quilômetros de túneis e salões escavados na própria rocha do planeta.
+
+— **Isso é...** — Bulma mal conseguia formar a frase.
+
+— **A nossa fábrica de verdade** — completou Harper, o mesmo orgulho de sempre na voz. — **Tudo o que vocês já viram da Maison lá em cima é só a vitrine.**
+
+Passaram por setores inteiros dedicados à tecelagem — rolos e mais rolos do tecido técnico de Aetherius sendo produzidos por máquinas automatizadas — até chegarem a um salão diferente, mais quente, mais úmido, cheio de estruturas em forma de colmeia empilhadas até o teto.
+
+— **Isso aqui é o nosso segredo mais bem guardado** — disse Halia, parando diante de uma das colmeias, de onde um som suave de tecelagem contínua escapava. — **O Bicho da Seda Washijin. Trouxemos os primeiros exemplares ainda ovos, escondidos junto ao resto do arquivo da nave.**
+
+Um pequeno inseto prateado, do tamanho de um punho fechado, ergueu a cabeça de dentro da colmeia, fiando um fio quase invisível a olho nu.
+
+— **A seda que ele produz é mais forte que qualquer liga metálica que vocês conhecem na Terra** — continuou Halia, deixando Bulma tocar, com cuidado, um fio já processado, brilhante e macio como seda comum ao toque. — **Resistente como o que vocês chamariam de mithril ou vibranium, se tivessem histórias parecidas por aqui. E, ao mesmo tempo, maleável o bastante para virar roupa, cortina, ou o forro de uma armadura.**
+
+Seguiram adiante, por setores de pesquisa que pareciam saídos de décadas à frente de qualquer laboratório terráqueo: protótipos de dispositivos de comunicação do tamanho de uma mão, telas finas como papel, pequenos veículos suspensos por um campo de energia silencioso, testados num túnel próprio.
+
+— **Isso é... um carro que voa?** — perguntou Yamcha, boquiaberto.
+
+— **Um dos protótipos** — respondeu Harper, dando de ombros como se fosse a coisa mais natural do mundo. — **A gente desenvolve tecnologia própria aqui embaixo há anos. Nada disso ainda foi lançado lá em cima — ainda estamos decidindo o quanto a Terra está pronta para receber de uma vez.**
+
+— **E isso tudo tem nome** — acrescentou Halia, projetando, a partir de um pequeno cristal, três símbolos que flutuaram no ar entre eles. — **Owl Cosméticos cuida de maquiagem e cuidados com a pele. Real Harpy Maison é a linha de roupas — de luxo, casual, streetwear, esportiva, íntima, e claro, os trajes de combate como os que vocês já viram a gente vestir em torneio. E IolarTech é onde fica toda a tecnologia e eletrônicos, incluindo o que vocês acabaram de ver.**
+
+Bulma girava a cabeça entre um setor e outro, fazendo perguntas mais rápido do que qualquer um conseguia responder.
+
+Foi então que Goku, olhando para o próprio pulso, lembrou de uma dúvida antiga.
+
+— **Espera. Achei que a nave de vocês era essa pulseira que vocês usam. Isso aqui é tudo... diferente?**
+
+Halia ergueu o próprio pulso, mostrando a pulseira metálica de sempre.
+
+— **Essa pulseira ainda vira nave, sim — mas não é mais a mesma que nos trouxe pra cá. Aquela primeira, a que veio com a gente ainda bebês, está guardada com segurança, aqui embaixo, junto com o resto do arquivo original.** — Ela apertou de leve o metal no pulso. — **A que a gente carrega hoje é bem maior. Praticamente uma casa de verdade, comprimida no tamanho de uma joia. A gente construiu ela aqui, com o tempo, quando percebemos que precisaríamos de mais espaço do que a nave original um dia teve.**
+
+Bulma, boquiaberta, girava ao redor do complexo como uma criança em uma loja de brinquedos.
+
+Halia contou o resto — e, dessa vez, não guardou nada. Contou sobre a Raça Eidos e o planeta Eidara, sobre a Guerra das Quatro Facções que dividiu um só povo em quatro, sobre a fuga que separou Washi, Saiya, Tsufuru e Cereali para sempre, e sobre a origem Washijin em Aetherius — o Ritual do Cristal, os anos disfarçadas em trapos de vilarejo, a Bolha Dimensional que isolara seu povo do resto do universo. Mas também contou, pela primeira vez, o que sabia sobre a outra facção irmã que tinha acabado de bater à porta deles: os Saiyajins. Falou do planeta Plant, rebatizado de Vegeta depois que os próprios Saiyajins exterminaram os Tsufurujins numa única noite sob lua cheia; falou da cultura guerreira que se formou sobre aquelas ruínas, das castas de poder, do hábito de conquistar e "purgar" planetas para revenda; e falou, por fim, do Império Freeza — a força que havia subjugado os Saiyajins gerações atrás, transformando um povo inteiro de guerreiros orgulhosos em exército de aluguel de um tirano ainda mais poderoso do que qualquer um ali seria capaz de imaginar.
+
+— **Então os que estão vindo pra cá** — concluiu ela, a voz mais pesada do que o normal — **não são só fortes. Provavelmente respondem a alguém ainda pior. E é bom todo mundo entender isso antes de subestimar o tamanho real do problema.**
+
+— **Tentamos, por anos, manter contato com Aetherius através do sistema de comunicação da nave original** — continuou ela, a voz mantendo a calma de sempre, mas com algo mais pesado por trás. — **Nada. Nenhuma resposta. O isolamento pós-guerra deve ter cortado qualquer rota de comunicação que ainda existisse, ou pior. Não sabemos se ainda existe alguém lá para responder.**
 
 — **Por isso decidimos parar de tentar** — completou Harper, mais leve, mas sem menos verdade na voz. — **Esse é o nosso mundo agora. A Terra. E é isso que a gente pretende defender, custe o que custar.**
 
@@ -251,9 +339,9 @@ Fecharam os olhos. O chão começou a tremer. O vento, que estava calmo até ent
 
 Quando o vento parou, Halia e Harper voltaram a se apresentar como sempre — calmas, contidas, com aquele sorriso e aquela seriedade de sempre estampados no rosto — como se nada tivesse acontecido.
 
-— **Quinze mil** — disse Halia, simplesmente. — **É esse o meu limite, por enquanto.**
+— **Quarenta mil** — disse Halia, simplesmente. — **É esse o nosso teto, por enquanto. Passamos anos aprendendo a esconder isso atrás de um número perto de mil e quinhentos. Imagina o trabalho.**
 
-— **Catorze mil, no meu caso** — completou Harper, com um sorriso torto. — **Ela sempre foi um pouquinho mais forte. Nunca deixa eu esquecer disso.**
+— **Trinta e oito mil, no meu caso** — completou Harper, com um sorriso torto. — **Ela sempre foi um pouquinho mais forte. Nunca deixa eu esquecer disso.**
 
 Ninguém falou nada por um bom tempo depois disso.
 
@@ -301,13 +389,35 @@ Enquanto Goku, Halia e Harper desapareciam rumo ao Planeta do Kaio-sama — os t
 
 Kuririn, Tenshinhan, Yamcha e Chaoz subiram até o Templo Sagrado para treinar sob a supervisão de Kami-sama e Mr. Popo. Um ano não era muito tempo, mas a Câmara do Tempo e da Espera — como Kami-sama chamava aquele espaço peculiar dentro do templo, onde uma hora lá fora equivalia a um dia inteiro de treino — prometia acelerar o processo o quanto fosse fisicamente possível.
 
+Piccolo, por sua vez, não subiu com eles.
+
+— **O garoto vem comigo** — anunciou ele, parado diante de Chi-Chi, os braços cruzados, sem espaço para negociação na voz.
+
+Chi-Chi deu um passo à frente, colocando-se entre Piccolo e Gohan quase por instinto.
+
+— **Nem pensar. Ele tem quatro anos!**
+
+— **E vai ter que enfrentar Saiyajins mais fortes que o Raditz antes dos cinco, se ninguém fizer nada** — rebateu Piccolo, sem levantar a voz, o que de alguma forma tornava tudo mais assustador. — **O poder dele já passou do de Kuririn quando ele estava dormindo, com quatro anos de idade, sem treino nenhum. Imagine o que ele pode se tornar com um ano de treino de verdade. Você pode ficar com raiva de mim depois. Agora, deixa eu levar ele.**
+
+Foi Halia quem, antes de partir para o Planeta do Kaio-sama, resolveu a discussão — parando ao lado de Chi-Chi, a mão gentil sobre o ombro dela.
+
+— **Ele vai ficar bem** — disse ela, com a mesma calma de sempre. — **Piccolo é duro, mas não deixaria nada de ruim acontecer com o filho do Goku. E, para ser sincera... o Gohan vai precisar disso. Todos nós vamos precisar dele forte.**
+
+Chi-Chi, com os olhos marejados mas o queixo erguido, acabou cedendo — não por convencimento total, mas porque, no fundo, sabia que era verdade.
+
+— **Se ele voltar com um arranhão sequer, Piccolo, eu vou atrás de você até o fim do universo.**
+
+— **Justo** — foi tudo o que Piccolo respondeu, já erguendo Gohan pelo colarinho da roupa e decolando em direção às montanhas mais distantes e inóspitas que conhecia — longe de qualquer templo, qualquer conforto, qualquer companhia além da dele mesmo.
+
+O ano que se seguiu foi duro demais para uma criança de quatro anos: Piccolo o abandonou sozinho no meio do deserto para que aprendesse a sobreviver por conta própria, exigiu que ele quebrasse rochas do tamanho de casas, e nunca — nem uma vez — suavizou o tom de voz por pena. Gohan chorou nas primeiras semanas até não ter mais lágrimas, e depois, aos poucos, parou de chorar e começou a lutar — não porque deixara de ser uma criança assustada, mas porque tinha decidido, à sua própria maneira silenciosa, que não queria ser fraco quando a hora chegasse.
+
 O que ninguém esperava — muito menos Kuririn — foi Lunch, Chi-Chi e Bulma aparecerem na base do templo, malas prontas, decididas a subir também.
 
 — **Vocês três... o quê?** — Kuririn quase engasgou com a própria saliva.
 
 — **Ah, não vem com essa cara de espanto** — respondeu Bulma, ajeitando os óculos de sol na cabeça, os braços cruzados. — **Vocês acham que eu vou ficar sentada em casa esperando vocês voltarem, enquanto Saiyajins de verdade estão vindo para cá? Nem pensar. Quero, no mínimo, saber me defender.**
 
-— **E eu não vou deixar meu Goku ir treinar num planeta lá longe e eu ficar aqui, indefesa, cuidando da casa** — declarou Chi-Chi, com o mesmo tom decidido que usava para qualquer discussão sobre o marido. — **Se o mundo vai acabar, eu quero pelo menos poder dar um soco em alguém antes.**
+— **E eu não vou deixar meu Goku ir treinar num planeta lá longe, meu filho sumir com um homem verde e mal-humorado, e eu ficar aqui, indefesa, cuidando da casa** — declarou Chi-Chi, com o mesmo tom decidido que usava para qualquer discussão sobre o marido, a voz ainda um pouco embargada ao mencionar Gohan. — **Se o mundo vai acabar, eu quero pelo menos poder dar um soco em alguém antes. E estar forte o bastante para ir buscar meu filho, se o Piccolo exagerar.**
 
 Lunch (na versão azul, timidamente) ergueu a mão.
 
@@ -319,7 +429,8 @@ Kami-sama, observando a cena do alto da escadaria com um leve sorriso — coisa 
 
 — **Ótimo** — respondeu Chi-Chi, arregaçando as mangas. — **Odiaria que fosse fácil.**
 
-E assim, enquanto num planeta distante Goku, Halia e Harper corriam sob os gritos animados (e nada sutis) de um Kaio-sama entediado havia milênios, na Terra um grupo bem mais inesperado começava sua própria jornada de treinamento — provando, cada um à sua maneira, que ninguém ali pretendia ficar parado esperando o fim do mundo chegar.
+E assim, enquanto num planeta distante Goku, Halia e Harper corriam sob os gritos animados (e nada sutis) de um Kaio-sama entediado havia milênios, num deserto isolado um garoto de quatro anos aprendia sozinho a sobreviver ao lado do namekuseijin mais durão do universo, e no Templo Sagrado um grupo bem mais inesperado começava sua própria jornada de treinamento — provando, cada um à sua maneira, que ninguém ali pretendia ficar parado esperando o fim do mundo chegar.
+
 
 ---
 
@@ -329,22 +440,140 @@ E assim, enquanto num planeta distante Goku, Halia e Harper corriam sob os grito
 
 | Nome | Ki (Exibido) | Ki (Real) | Observações |
 |:---|:---:|:---:|:---|
-| **Goku** | ~8.500 | ~8.500 | Treino com o Kaio-sama. Aprendeu o Kaio-ken. |
+| **Goku** | ~5.000 | ~8.500 | Treino com o Kaio-sama. Aprendeu o Kaio-ken. Controle de ki bem inferior ao das gêmeas — não consegue suprimir tão bem quanto elas. |
 | **Piccolo** | ~3.200 | ~3.200 | Treino na Câmara do Tempo e da Espera com Kami-sama. |
 | **Kuririn** | ~1.400 | ~1.400 | Superou o nível que Raditz tinha. |
 | **Tenshinhan** | ~1.500 | ~1.500 | O humano mais forte do grupo, agora. |
 | **Yamcha** | ~1.000 | ~1.000 | Progresso sólido, ainda o mais fraco dos homens. |
 | **Chaoz** | ~650 | ~650 | Pequeno, mas nunca desiste. |
-| **Gohan** | ~5 | ~5 (adormecido: ~2.000) | Não treinou formalmente — poder latente cresceu sozinho. |
+| **Gohan** | ~1.500 | ~1.500 (adormecido: ~2.800) | Um ano de treino brutal e solitário com Piccolo no deserto. |
 
 #### Mulheres
 
 | Nome | Ki (Exibido) | Ki (Real) | Observações |
 |:---|:---:|:---:|:---|
-| **Halia** | ~40.000 | ~40.000 | Não vê mais motivo para esconder o poder. |
-| **Harper** | ~38.000 | ~38.000 | Idem — sem mais segredos a esconder. |
-| **Chi-Chi** | ~60 | ~60 | Aprendeu o básico de defesa pessoal com Kami-sama. |
-| **Bulma** | ~40 | ~40 | Mais forte do que gostaria de admitir que precisava ser. |
-| **Lunch (azul/loira)** | ~45 / ~70 | ~45 / ~70 | Surpreendeu a todos com a evolução. |
+| **Halia** | ~1.500 | ~40.000 | Continua suprimindo o poder por hábito e discrição, mesmo sem mais segredo nenhum entre o grupo. |
+| **Harper** | ~1.450 | ~38.000 | Idem — controle de ki tão refinado quanto o da irmã. |
+| **Chi-Chi** | ~500 | ~500 | Treinar todo santo dia ao lado de Kuririn e Tenshinhan não deixou espaço pra ficar para trás — se superou de um jeito que nem ela mesma esperava. |
+| **Bulma** | ~350 | ~350 | Nunca imaginou que sairia da Câmara com esse tipo de poder no corpo — o ritmo pesado do templo puxou até ela muito além do previsto. |
+| **Lunch (azul/loira)** | ~400 / ~600 | ~400 / ~600 | A versão loira, mais agressiva por natureza, absorveu o treino pesado como ninguém — chegando perto do nível do próprio Chaoz. |
 
 *Nota: os valores de Halia e Harper deixaram de ser "contidos" — depois da revelação para o grupo, elas passaram a treinar e lutar sem esconder o próprio poder.*
+
+---
+
+## Capítulo 13 — Duas Naves no Céu
+
+O dia chegou do jeito que todo mundo, secretamente, esperava que não chegasse: um céu azul, sem nuvem nenhuma, como se o planeta inteiro estivesse fingindo que aquele não era o dia em que tudo poderia acabar.
+
+Halia sentiu primeiro — os olhos fechados, o corpo ainda parado na postura de meditação que Kaio-sama lhe ensinara a manter mesmo em movimento. Um ano de treino tinha lhe dado isso, entre outras coisas: a capacidade de sentir ki a distâncias que antes exigiriam o scouter de um inimigo.
+
+— **Chegaram** — disse ela, abrindo os olhos.
+
+Harper, sentada ao lado dela na grama do campo onde haviam decidido esperar, ergueu o rosto para o céu, como se pudesse ver as naves só de olhar com força suficiente.
+
+— **Dois pontos. Grandes. Rápidos.**
+
+Goku, alguns metros à frente, também sentiu — o rosto sério, mas sem medo, mais parecido com empolgação contida do que com pavor.
+
+— **É a hora.**
+
+O resto do grupo já estava reunido havia horas: Kuririn, Tenshinhan, Yamcha, Chaoz, Piccolo, Gohan agarrado à perna do pai sem querer largar, e um pouco mais afastadas, Chi-Chi, Bulma e Lunch, que tinham insistido em vir apesar de todos os avisos de que aquilo não era lugar para quem não pudesse revidar um soco daquele calibre.
+
+O ano de treino tinha deixado marca nas três, e não só no ki. Nenhuma das três chegara ao Templo Sagrado com corpo de lutadora — mas um ano inteiro de exercícios pesados ao lado de Kuririn e Tenshinhan tinha esculpido um físico mais definido, mais curvilíneo, os braços e as pernas visivelmente mais firmes do que há doze meses. Chi-Chi, principalmente, parecia outra pessoa quando cruzava os braços daquele jeito decidido, os músculos do antebraço se destacando sob a manga curta.
+
+As três também não tinham vindo com a roupa de sempre. Kami-sama, nos últimos meses de treino, tinha ajudado cada uma a montar um traje de combate próprio — uma mistura clara entre o estilo de luta terráqueo, com faixas na cintura e cortes largos para não travar o movimento, e detalhes evidentemente inspirados no que Halia e Harper usavam: painéis assimétricos, botas altas presas por fivela, punhos reforçados. Bulma vestia o seu em azul e branco, ajustado ao corpo mas sem perder a liberdade de movimento; Chi-Chi optara por um contraste forte de amarelo e roxo, quase agressivo de tão vibrante; e Lunch — sempre pronta para uma boa entrada — usava o dela em verde e amarelo, as cores quase brilhando ao sol da tarde.
+
+— **Bonito, né?** — disse Bulma, notando o olhar de Goku sobre o próprio traje, girando de leve para mostrar o corte. — **Kami-sama disse que, se a gente ia brigar, pelo menos que brigasse com estilo.**
+
+As duas cápsulas de pouso — pequenas, esféricas, idênticas à de Raditz um ano antes, mas maiores — riscaram o céu como dois meteoros gêmeos, cada vez mais próximas, até pousarem a poucos metros de distância uma da outra, levantando uma nuvem de poeira e destruindo um bom pedaço do campo.
+
+A porta da primeira se abriu primeiro. Nappa saiu de dentro dela com um estrondo só de pisar no chão — um homem enorme, careca, os músculos quase transbordando da armadura, um sorriso largo e cruel já estampado no rosto antes mesmo de olhar para qualquer um.
+
+Da segunda nave, mais devagar, mais deliberado, saiu Vegeta. Baixo comparado a Nappa, mas cada centímetro dele carregava um tipo de autoridade que não precisava de altura para se impor — o cabelo em pico, os braços cruzados, os olhos varrendo o grupo inteiro num único movimento de desprezo calculado, como quem avalia gado antes do abate.
+
+— **Então é aqui** — disse Vegeta, a voz baixa, quase entediada. — **O planeta que meu irmão idiota morreu tentando invadir sozinho.**
+
+Nenhum dos dois ergueu a mão ao scouter de imediato — não precisavam. Vegeta encontrou Goku com o olhar em menos de um segundo.
+
+— **Kakarotto.**
+
+— **Meu nome é Goku** — respondeu ele, dando um passo à frente, o corpo já tenso, pronto. — **E eu não vou com vocês. Nem deixar vocês machucarem ninguém aqui.**
+
+Vegeta riu — um som curto, seco, sem humor nenhum de verdade dentro dele.
+
+— **Você não tem escolha, Kakarotto. Nenhum de vocês tem.**
+
+Foi só então que o olhar dele deslizou, displicente, até Halia e Harper, paradas um pouco atrás do grupo, lado a lado como sempre. Ergueu a mão ao scouter pela primeira vez, mais por costume do que por real interesse.
+
+Os números começaram a subir. E continuaram subindo.
+
+O sorriso de Vegeta escorregou do rosto, devagar, como gelo derretendo.
+
+— **...O quê?**
+
+Nappa, ao lado dele, também levou a mão ao próprio scouter, os olhos arregalando quando os dígitos passaram de mil, depois de dez mil, sem sinal de parar.
+
+— **Vegeta, o scouter deve estar quebrado, isso é impos—**
+
+— **Não está quebrado** — cortou Vegeta, a voz agora sem qualquer traço de tédio, cada palavra pesada e lenta. — **Foi isso que o idiota do meu irmão tentou dizer antes de morrer.**
+
+Halia inclinou levemente a cabeça, um sorriso pequeno e nada intimidado se formando no canto da boca — o mesmo tipo de sorriso calculista que reservava a qualquer problema novo que valesse a pena resolver.
+
+— **Boa tarde** — disse ela, simplesmente. — **Vocês devem ser os amigos do Raditz.**
+
+— **Irmãos** — corrigiu Harper, os braços cruzados, o tom leve mas os olhos duros. — **Ele deixou bem claro que era irmão do Goku. Vocês são os próximos da fila, então?**
+
+Vegeta baixou a mão do scouter devagar, os olhos ainda fixos nas duas, recalculando — não o número, mas o próprio plano que trouxera até ali.
+
+— **Quem. São. Vocês.**
+
+— **Isso** — respondeu Halia, dando um passo à frente, o vento já começando a se levantar ao redor dela mesmo sem esforço — **é uma pergunta longa demais para responder antes de saber se vocês vieram para conversar ou para morrer tentando o contrário.**
+
+Nappa, recuperando a compostura mais rápido que o príncipe, gargalhou — um som alto, forçado, tentando reafirmar o controle da cena.
+
+— **Não interessa quem são essas duas, Vegeta. Duas fêmeas terráqueas com um número engraçado no scouter não mudam nada. Deixa que eu cuido disso enquanto você resolve o assunto do Kakarotto.**
+
+Ele estalou os dedos, e no chão ao redor das duas naves, pequenas sementes plantadas na terra — trazidas na cápsula de Nappa — começaram a tremer, brotando em velocidade impossível: seis criaturas verdes, magras, com garras afiadas e olhos vazios, surgiram do solo em segundos, cada uma emitindo um ki nada desprezível.
+
+— **Saibamen** — murmurou Piccolo, reconhecendo a ameaça mesmo sem nunca tê-la visto antes, só pelo instinto de batalha. — **Guerreiros descartáveis. Cuidado.**
+
+— **Seis contra... quantos vocês são, mesmo?** — Nappa contou o grupo com o dedo, rindo. — **Um jogo justo, eu diria.**
+
+Vegeta, ainda sem tirar os olhos de Halia e Harper, ergueu uma mão, interrompendo Nappa antes que ele avançasse.
+
+— **Espera.**
+
+— **O quê?**
+
+— **Disse para esperar** — repetiu Vegeta, os olhos estreitos, calculistas, o mesmo tipo de cálculo frio que Halia fazia questão de reconhecer em qualquer adversário que valesse a pena. — **Alguma coisa aqui não bate. Duas fêmeas de um planeta de quinta categoria não deveriam ter esse tipo de poder. A menos que...**
+
+Ele parou, os olhos se estreitando ainda mais, algo entre suspeita e um interesse genuíno, quase científico, brilhando por trás do desprezo de sempre.
+
+— **...a menos que vocês não sejam daqui.**
+
+Halia e Harper trocaram o olhar de sempre — rápido, silencioso, do jeito que só gêmeas conseguem.
+
+*Ele percebeu*, disse o olhar de Harper.
+
+*Rápido demais para o gosto dele*, respondeu o de Halia, sem desfazer o sorriso calmo virado para Vegeta.
+
+— **Muito perceptivo, para alguém que ainda não fez nem uma pergunta direito** — disse Halia, em voz alta, finalmente. — **Mas antes de contarmos qualquer coisa sobre nós... vocês vieram atrás de esferas que realizam desejos, não foi? Foi isso que o Raditz disse antes de morrer, certo?**
+
+O silêncio que se seguiu foi resposta o bastante.
+
+— **Então deixa eu adiantar uma coisa** — continuou ela, o vento ao redor dela e de Harper crescendo, arrancando poeira do campo destruído pelas naves. — **Vocês não vão colocar as mãos nelas. Nem no planeta. Nem no Goku, nem no filho dele, nem em ninguém aqui.**
+
+Nappa gargalhou de novo, mas dessa vez havia algo mais tenso escondido atrás do riso.
+
+— **Escuta aqui essa aí, Vegeta. Depois de anos purgando planeta atrás de planeta, agora uma dupla de terráqueas metidas acha que pode dar ordem para nó—**
+
+Ele não terminou a frase. Harper já não estava mais parada ao lado da irmã — um borrão de movimento, e o punho dela parou a centímetros do rosto de Nappa, o vento do soco sozinho o suficiente para arrancá-lo dos próprios pés e jogá-lo alguns metros para trás, caído sentado no meio dos Saibamen recém-nascidos, que recuaram um passo, hesitantes pela primeira vez desde que tinham brotado do chão.
+
+— **Rude** — disse Harper, sacudindo a mão de leve, o sorriso doce de sempre no rosto, como se tivesse apenas espantado uma mosca. — **E olha que eu nem estava falando com você.**
+
+Vegeta, imóvel, olhou para Nappa caído no chão, depois de volta para as duas gêmeas — e, pela primeira vez desde que pousara na Terra, o desprezo em seu rosto deu lugar a algo mais frio, mais perigoso: cálculo puro.
+
+— **Interessante** — foi tudo o que ele disse, a voz baixa, quase um murmúrio só para si mesmo. — **Muito interessante.**
+
+E, no campo destruído, com dois Saiyajins recém-chegados, seis Saibamen brotando raiva do chão, e um grupo de terráqueos e dois Washijins prontos para a briga da vida deles, ninguém — nem mesmo Vegeta, príncipe de um povo inteiro — sabia ainda o quanto aquele dia estava prestes a sair do controle de todo mundo.
