@@ -1,6 +1,6 @@
 # Como Usar as Libraries de Personagem
 
-Guia prático de uso do sistema de documentos que existe em `characters/influencer/{Nome Personagem}/library/`. Cada personagem (Halia Aetherius, Harper Aetherius, ...) tem seu próprio conjunto de 16 documentos numerados (DOC-001 a DOC-016) que juntos formam um "estúdio de IA" completo: quem a personagem é, qual sua aparência fixa, seu guarda-roupa, suas poses, sua fotografia de referência, e o motor que monta tudo isso em um prompt final pronto para gerar imagem.
+Guia prático de uso do sistema de documentos que existe em `characters/influencer/{Nome Personagem}/library/`. Cada personagem (Halia Aetherius, Harper Aetherius, ...) tem seu próprio conjunto de 17 documentos numerados (DOC-001 a DOC-017) que juntos formam um "estúdio de IA" completo: quem a personagem é, qual sua aparência fixa, seu guarda-roupa, suas poses, sua fotografia de referência, e o motor que monta tudo isso em um prompt final pronto para gerar imagem.
 
 Este documento não substitui nenhum dos 16 — ele explica **como navegar e operar** esse conjunto.
 
@@ -25,6 +25,7 @@ Este documento não substitui nenhum dos 16 — ele explica **como navegar e ope
 | 14 | Content Calendar | Log só dos posts publicados/oficiais. |
 | 15 | Prompt History | Log de **todo** prompt gerado, aprovado ou não. |
 | 16 | Style Variants | Log de versões em estilo não-fotorrealista (anime, aquarela...) de cenas já existentes no 15. |
+| 17 | Sisters Together | Log de cenas com Halia e Harper juntas na mesma imagem. Arquivo compartilhado, idêntico nas duas pastas. |
 
 Regra prática: **04, 06, 07, 08 e 10 são os documentos que você realmente usa toda vez que quer gerar uma imagem.** Os demais são contexto, catálogo de apoio ou log.
 
@@ -49,6 +50,21 @@ O prompt final passa por uma camada de validação (limite de caracteres, presen
 ---
 
 ## 3. Abordagens de uso — do mais simples ao mais avançado
+
+### Abordagem Z — "Qual o post de hoje?" (rotina diária)
+
+O jeito mais rápido de operar o dia a dia: você só dá a data e o nome da personagem, e a criatividade da cena (roupa, pose, local) fica por conta de quem monta o prompt.
+
+> "Hoje é 03 de agosto de 2026, qual post temos hoje para Halia?"
+
+**O que se faz automaticamente, sem precisar pedir de novo cada vez:**
+1. Decide a cena do dia (livre, respeitando docs 04/06/07 e o calendário/pilares do doc 09).
+2. Monta o prompt completo **em inglês**.
+3. Escreve a legenda de Instagram **em português**, no tom de voz da personagem (doc 09).
+4. Usa **estilo fotorrealista por padrão** — só muda se você pedir explicitamente ("em estilo anime", "estilo HQ/New 52").
+5. Já registra sozinho no doc 14 (Content Calendar, com legenda) e no doc 15 (Prompt History) — e no doc 16 também, se o estilo pedido não for o padrão. Você não precisa confirmar isso a cada vez.
+
+Peça uma personagem por vez ("qual post para Halia", depois "qual post para Harper") — cada uma tem seu próprio calendário e log, isolados. Se quiser as duas juntas na mesma cena, peça isso explicitamente (ver Abordagem H).
 
 ### Abordagem A — Pedido em linguagem natural (a mais comum)
 
@@ -133,6 +149,14 @@ O mesmo Bloco Fixo+Variável+Estilo pode ser pedido para até 8 modelos diferent
 
 Cada adaptador tem particularidades (doc 10 §6): Midjourney usa `--no` e `--style raw --stylize`; PixAI precisa reforçar "photorealistic" porque o modelo tende a anime por padrão; Flux e Krea preferem prosa com pouco peso explícito.
 
+### Abordagem H — As duas irmãs juntas na mesma imagem
+
+Halia e Harper são gêmeas canônicas. Quando você quer as duas na mesma cena (não uma de cada vez), isso vai para o doc 17 (Sisters Together) — um documento compartilhado, arquivado de forma idêntica nas pastas das duas.
+
+> "Quero uma cena com Halia e Harper juntas na piscina."
+
+Regras: cada entrada do doc 17 recombina um cenário que **já existe** solo para as duas no doc 15/16 de cada uma (ou é criado do zero, se novo); os traços de identidade de cada irmã continuam distintos e obrigatórios (Halia fria/gray-blue, Harper quente/turquesa) — a cena não pode misturar ou uniformizar as duas; o prompt negativo remove a exclusão de "segunda pessoa" (aqui ela é intencional).
+
 ---
 
 ## 4. Ciclo de vida de um prompt (o que acontece com o log)
@@ -169,7 +193,10 @@ Sim, como texto livre — mas o ideal é que, se for reutilizável, seja depois 
 Só depois que a cena já existir em fotorrealismo no doc 15 — aí sim, peça a variação (Abordagem F), que vai para o doc 16.
 
 **"Onde vejo o que já foi gerado antes?"**
-Doc 15 (tudo) e doc 14 (só o que foi publicado).
+Doc 15 (tudo), doc 14 (só o que foi publicado), doc 17 (cenas com as duas irmãs juntas).
+
+**"Como peço o post do dia sem precisar explicar tudo de novo?"**
+"Hoje é [data], qual post temos hoje para [Halia/Harper]?" — ver Abordagem Z. Volta com prompt em inglês + legenda em português, já registrado nos docs certos.
 
 **"Por onde eu começo se nunca usei esse sistema?"**
 Doc 12 (Master Index) tem uma ordem de leitura recomendada — mas para só *gerar imagens*, o mínimo é entender este guia + dar uma olhada nos catálogos dos docs 06 e 07.
@@ -178,4 +205,6 @@ Doc 12 (Master Index) tem uma ordem de leitura recomendada — mas para só *ger
 
 ## 6. Nota sobre personagens diferentes
 
-Cada personagem tem seu próprio conjunto de 16 documentos e catálogos — os IDs (`W025`, `P100` etc.) **não são intercambiáveis entre personagens**. Um `W025` da Halia não é o mesmo outfit que um `W025` da Harper. A notação compacta também é por personagem (HACPL para Halia, HCPL para Harper) e cada uma resolve exclusivamente para o catálogo da própria personagem.
+Cada personagem tem seu próprio conjunto de 17 documentos e catálogos — os IDs (`W025`, `P100` etc.) **não são intercambiáveis entre personagens**. Um `W025` da Halia não é o mesmo outfit que um `W025` da Harper. A notação compacta também é por personagem (HACPL para Halia, HCPL para Harper) e cada uma resolve exclusivamente para o catálogo da própria personagem.
+
+A única exceção é o doc 17 (Sisters Together): esse arquivo é intencionalmente compartilhado e idêntico nas duas pastas, porque descreve cenas com as duas ao mesmo tempo — não é um catálogo por personagem como os demais.

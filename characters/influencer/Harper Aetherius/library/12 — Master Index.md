@@ -36,8 +36,9 @@ Per DOC-002 DH-05, this index is subordinate to the actual dependency structure 
 | DOC-014 | Content Calendar | *The Daily Log* | EVOLVING |
 | DOC-015 | Prompt History | *The Session Log* | EVOLVING |
 | DOC-016 | Style Variants | *The Alternate Canvas* | EVOLVING |
+| DOC-017 | Sisters Together | *The Twin Frame* | EVOLVING |
 
-**All 16 planned documents (DOC-001 through DOC-016) now exist.** The Harper Aetherius AI Studio's core document set is complete; §9 (Known Open Items) is retained below as an empty/historical section per §0's living-index discipline, and future documents beyond DOC-016 are added per §8's procedure.
+**All 17 documents (DOC-001 through DOC-017) now exist.** The Harper Aetherius AI Studio's core document set is complete; §9 (Known Open Items) is retained below as an empty/historical section per §0's living-index discipline, and future documents beyond DOC-017 are added per §8's procedure.
 
 ---
 
@@ -61,6 +62,7 @@ Per DOC-002 DH-05, this index is subordinate to the actual dependency structure 
 | DOC-014 | The chronological, queryable log of every post/photo actually drafted or generated for publication — one dated entry per post, with full prompt, caption, and pinned comment, answering "what's the photo for date X?" |
 | DOC-015 | The append-only, informal superset log of every prompt actually generated for Harper Aetherius — tests, variations, discards, and finals alike, not only the ones that become an official DOC-014 post. |
 | DOC-016 | The append-only log of non-default-Style re-renderings (anime, illustrated, artist-referenced) of scenes already logged in DOC-015 — every entry cites its DOC-015 source and preserves all Identity-Critical Traits regardless of render style. |
+| DOC-017 | The append-only, cross-character log of scenes depicting Harper together with her twin sister Halia in the same frame — filed identically in both sisters' library folders, recombining scenarios already logged solo in each character's own DOC-015/DOC-016, while preserving both sisters' Identity-Critical Traits distinctly. |
 
 ---
 
@@ -86,6 +88,7 @@ Full "depends on" relationships as declared in each document's own header, conso
 | DOC-014 | DOC-002, DOC-004, DOC-006, DOC-008, DOC-009, DOC-010 |
 | DOC-015 | DOC-002, DOC-004, DOC-010 |
 | DOC-016 | DOC-002, DOC-004, DOC-015 |
+| DOC-017 | DOC-002, DOC-004, DOC-015, DOC-016 (plus Halia's equivalent documents, per its cross-character nature) |
 
 ---
 
@@ -135,9 +138,16 @@ DOC-002 (Project Rules) ─── THE CONSTITUTION — governs everything below
     │    (Content         (Prompt         (Style
     │     Calendar)        History)        Variants)
     │   ✅ GENERATED     ✅ GENERATED     ✅ GENERATED
+    │                        │               │
+    │                        └───────┬───────┘
+    │                                ▼
+    │                          DOC-017 (Sisters
+    │                           Together — shared
+    │                           with Halia's studio)
+    │                          ✅ GENERATED
 ```
 
-**All 16 documents are now generated and registered — the studio's core document set is complete.**
+**All 17 documents are now generated and registered — the studio's core document set is complete.**
 
 ---
 
@@ -162,8 +172,9 @@ The order in which documents should be revisited if an upstream change requires 
 | 13 | DOC-014 | Content Calendar — intended terminal, updated only by adding new dated entries, never by propagation logic itself |
 | 14 | DOC-015 | Prompt History — terminal, updated only by adding new entries, never by propagation logic itself |
 | 15 | DOC-016 | Style Variants — terminal, same append-only logic, and itself depends on DOC-015 |
+| 16 | DOC-017 | Sisters Together — terminal, same append-only logic, depends on both DOC-015 and DOC-016, and shared identically with Halia's studio |
 
-**This matches the brief's explicit instruction: DOC-014, DOC-015, and DOC-016 are placed last in the update order, after the Prompt Engine (DOC-010) and its direct dependents.**
+**This matches the brief's explicit instruction: DOC-014, DOC-015, and DOC-016 are placed last in the update order, after the Prompt Engine (DOC-010) and its direct dependents. DOC-017 was added after the fact, following the same terminal placement principle.**
 
 ---
 
@@ -197,6 +208,7 @@ Per each document's own Status field and DOC-002's amendment rules, the followin
 | DOC-014 | A living, one-entry-per-post chronological log — new dated entries appended only when a post/photo is actually drafted or generated, per DOC-014's own CC-RULE-04 |
 | DOC-015 | Append-only superset log of every prompt ever generated — never edited or deleted, only added to, per DOC-015's own PH-RULE-03 |
 | DOC-016 | Append-only log of Style re-renderings of existing DOC-015 entries — never edited or deleted, only added to, per DOC-016's own SV-RULE-03 |
+| DOC-017 | Append-only log of shared scenes with Halia — never edited or deleted, only added to, per DOC-017's own ST-RULE-02; filed identically in both sisters' library folders |
 
 **Every asset cataloged in DOC-006 and DOC-007 is individually reusable across unlimited future prompts** — this is the entire point of assigning permanent IDs (DOC-002 IDC-01). An asset, once catalogued, never needs to be redescribed from scratch; it is cited by ID (DOC-002 PRC-04).
 
@@ -218,11 +230,9 @@ Per DOC-002 §18 (Future Expansion Rules), the following procedure applies to an
 
 ## 9. Known Open Items
 
-None. DOC-013 (HCPL), DOC-014 (Content Calendar), DOC-015 (Prompt History), and DOC-016 (Style Variants) — every document previously listed here as an open item — have now been generated and are fully registered in §1–§7 above. All 16 planned documents in the studio's original generation sequence exist.
+None. DOC-013 (HCPL), DOC-014 (Content Calendar), DOC-015 (Prompt History), DOC-016 (Style Variants), and DOC-017 (Sisters Together) — every document previously listed here as an open item — have now been generated and are fully registered in §1–§7 above. All 17 documents in the studio's document set exist.
 
-This section is retained, empty, as the designated location for any future open item — per §8, a new document beyond DOC-016 may be noted here as "anticipated but not yet generated" between the time it is first referenced by another document and the time it is actually produced and registered.
-
-DOC-014 (Content Calendar) and DOC-015 (Prompt History) both exist and are ready to receive entries per their own governing rules, though both remain honestly empty until a prompt/post is actually drafted or generated (per DOC-014 §3, DOC-015 §3). DOC-016 (Style Variants) is similarly ready but cannot receive an entry until at least one DOC-015 source entry exists to derive a variant from, per DOC-016's own SV-RULE-06.
+This section is retained, empty, as the designated location for any future open item — per §8, a new document beyond DOC-017 may be noted here as "anticipated but not yet generated" between the time it is first referenced by another document and the time it is actually produced and registered.
 
 ---
 
@@ -237,7 +247,7 @@ A condensed, practical version of §5 for anyone (human or AI) new to this studi
 5. Read DOC-008 (Photography Bible) and DOC-009 (Social Media Bible) before producing any actual content or captions.
 6. Read DOC-010 (Prompt Engine), DOC-011 (Optimization Guides), and DOC-013 (HCPL, optional shorthand) before generating any image.
 7. Check this document (DOC-012) whenever unsure where something belongs or whether a document already exists for a given need.
-8. Log every generated prompt — test, discard, or final — in DOC-015 (Prompt History); log only published posts in DOC-014 (Content Calendar); log any non-default-Style re-rendering in DOC-016 (Style Variants) — no generated content is "official" until logged.
+8. Log every generated prompt — test, discard, or final — in DOC-015 (Prompt History); log only published posts in DOC-014 (Content Calendar); log any non-default-Style re-rendering in DOC-016 (Style Variants); log any scene shared with Halia in DOC-017 (Sisters Together) — no generated content is "official" until logged.
 
 ---
 
@@ -245,8 +255,8 @@ A condensed, practical version of §5 for anyone (human or AI) new to this studi
 
 This document has been checked against DOC-002 (Project Rules) in full:
 
-- Every document in the studio's planned set (DOC-001 through DOC-016) is listed with purpose, dependencies, and status, per DOC-002 QS-03/QS-04 — all 16 now exist and are fully registered.
-- The full hierarchy is diagrammed per DOC-002 DH-06's established structure, including DOC-013, DOC-014, DOC-015, and DOC-016 in their generated, registered positions.
+- Every document in the studio's document set (DOC-001 through DOC-017) is listed with purpose, dependencies, and status, per DOC-002 QS-03/QS-04 — all 17 now exist and are fully registered.
+- The full hierarchy is diagrammed per DOC-002 DH-06's established structure, including DOC-013, DOC-014, DOC-015, DOC-016, and DOC-017 in their generated, registered positions.
 - Update order explicitly places DOC-014, DOC-015, and DOC-016 last, after the Prompt Engine and its direct dependents, per the explicit brief instruction.
 - §9 (Known Open Items) is retained as an empty, designated section for future use rather than deleted, since new documents beyond DOC-016 will continue to be added to this studio over time per §8.
 - This index states its own subordinate relationship to the actual document structure (§0, per DH-05) — it is a map, not an authority.
