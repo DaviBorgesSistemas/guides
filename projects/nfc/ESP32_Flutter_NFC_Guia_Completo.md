@@ -1696,21 +1696,6 @@ class _BleScanPageState extends State<BleScanPage> {
 }
 ```
 
-**Fluxo completo NFC → BLE → ESP32:**
-
-```
-1. Usuário aproxima tag NFC do celular
-2. NfcService lê payload JSON da tag
-3. NfcPayloadParser interpreta: action = "ble_command"
-4. NfcActionExecutor chama BleService.writeCommand()
-5. BleService encontra o ESP32 já conectado
-6. Envia string "LED_ON" para a Characteristic do ESP32
-7. ESP32 recebe via onWrite() e acende o LED
-8. ESP32 envia confirmação via notify()
-9. Flutter recebe via notificationsStream()
-10. HistoryService.saveEvent() registra a operação
-```
-
 ---
 
 ## 25. Nível 4 — NFC + Backend
@@ -2291,6 +2276,21 @@ class MainActivity : FlutterActivity() {
             })
     }
 }
+```
+
+**Fluxo completo NFC → BLE → ESP32:**
+
+```
+1. Usuário aproxima tag NFC do celular
+2. NfcService lê payload JSON da tag
+3. NfcPayloadParser interpreta: action = "ble_command"
+4. NfcActionExecutor chama BleService.writeCommand()
+5. BleService encontra o ESP32 já conectado
+6. Envia string "LED_ON" para a Characteristic do ESP32
+7. ESP32 recebe via onWrite() e acende o LED
+8. ESP32 envia confirmação via notify()
+9. Flutter recebe via notificationsStream()
+10. HistoryService.saveEvent() registra a operação
 ```
 
 ---
