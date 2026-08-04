@@ -777,6 +777,10 @@ body{
   transition:background .15s;
 }
 .bstop:hover{background:rgba(255,255,255,.3);}
+.blehdr.warn{
+  background:linear-gradient(135deg,var(--warning) 0%,var(--warning) 55%,rgba(0,0,0,.18) 100%);
+  box-shadow:0 4px 16px rgba(180,83,9,.3);
+}
 .dlist{display:flex;flex-direction:column;gap:8px;padding:0 16px;}
 .di{
   background:var(--s1);border-radius:var(--r-lg);padding:14px;
@@ -1635,26 +1639,75 @@ body{
         </div>
       </div>
 
-      <!-- NORMAL (scan + lista) -->
-      <div class="nfc-state" id="ble-state-normal">
-        <div class="blehdr">
-          <div class="blepls"><span class="mi-icon" style="font-size:20px">sensors</span></div>
-          <div class="bleinfo">
-            <div class="t">Escaneando...</div>
-            <div class="s">4 dispositivos encontrados</div>
+      <!-- NORMAL (escaneamento) -->
+      <div id="ble-state-normal">
+
+        <!-- NUNCA ESCANEADO -->
+        <div class="nfc-state" id="ble-scan-idle">
+          <div class="blehdr">
+            <div class="blepls"><span class="mi-icon" style="font-size:20px">bluetooth_searching</span></div>
+            <div class="bleinfo">
+              <div class="t">Nenhum dispositivo escaneado</div>
+              <div class="s">Toque para procurar por perto</div>
+            </div>
+            <button class="bstop" onclick="startBleScan()">Iniciar</button>
           </div>
-          <button class="bstop" onclick="toggleBle(this)">Parar</button>
         </div>
-        <div class="dlist" id="dlist"></div>
+
+        <!-- ESCANEANDO -->
+        <div class="nfc-state" id="ble-scan-scanning" style="display:none">
+          <div class="blehdr">
+            <div class="blepls"><span class="mi-icon" style="font-size:20px">sensors</span></div>
+            <div class="bleinfo">
+              <div class="t">Escaneando...</div>
+              <div class="s">Procurando dispositivos por perto</div>
+            </div>
+            <button class="bstop" onclick="stopBleScan()">Parar</button>
+          </div>
+        </div>
+
+        <!-- ENCONTRADOS -->
+        <div class="nfc-state" id="ble-scan-found" style="display:none">
+          <div class="blehdr">
+            <div class="blepls"><span class="mi-icon" style="font-size:20px">bluetooth</span></div>
+            <div class="bleinfo">
+              <div class="t">Busca concluída</div>
+              <div class="s" id="ble-found-count">4 dispositivos encontrados</div>
+            </div>
+            <button class="bstop" onclick="startBleScan()">Buscar</button>
+          </div>
+          <div class="dlist" id="dlist"></div>
+        </div>
+
+        <!-- NENHUM ENCONTRADO -->
+        <div class="nfc-state" id="ble-scan-empty" style="display:none">
+          <div class="blehdr warn">
+            <div class="blepls"><span class="mi-icon" style="font-size:20px">bluetooth_disabled</span></div>
+            <div class="bleinfo">
+              <div class="t">Nenhum dispositivo encontrado</div>
+              <div class="s">Verifique se o ESP32 está ligado</div>
+            </div>
+            <button class="bstop" onclick="startBleScan()">Buscar</button>
+          </div>
+        </div>
+
       </div>
 
       <!-- SIM BUTTONS BLE -->
-      <div style="padding:0 16px 16px">
+      <div style="padding:0 16px 4px">
         <div class="sim-group">
-          <span class="sim-label">Simular estados do Bluetooth</span>
+          <span class="sim-label">Simular hardware Bluetooth</span>
           <button class="sim-btn sim-err" onclick="simBleUnavailable()">BLE inexistente</button>
           <button class="sim-btn" onclick="simBleOff()">BLE Off</button>
-          <button class="sim-btn sim-ok" onclick="simBleOn()">Voltar ao normal</button>
+          <button class="sim-btn sim-ok" onclick="simBleOn()">BLE ligado</button>
+        </div>
+      </div>
+      <div style="padding:0 16px 16px">
+        <div class="sim-group">
+          <span class="sim-label">Simular resultado da busca</span>
+          <button class="sim-btn" onclick="setBleScanState('idle')">Nunca buscou</button>
+          <button class="sim-btn sim-ok" onclick="startBleScan(false)">Com dispositivos</button>
+          <button class="sim-btn sim-err" onclick="startBleScan(true)">Sem dispositivos</button>
         </div>
       </div>
     </div>
@@ -2596,41 +2649,85 @@ function connDev(i) {
   }
   renderD();
 }
-var bleOn = true;
-var bleCurrentState = 'normal';
+var bleCurrentState = 'normal';   // hardware: unavailable | off | normal
+var bleScanState    = 'idle';     // busca: idle | scanning | found | empty
+var blePrevScanState = 'idle';
+var bleScanTimer = null;
+
 function setBleState(state) {
   bleCurrentState = state;
   ['unavailable','off','normal'].forEach(function(s) {
     var el = document.getElementById('ble-state-' + s);
     if (el) el.style.display = s === state ? 'block' : 'none';
   });
-  var badge = document.getElementById('ble-badge');
-  var map = { unavailable:'INDISPONÍVEL', off:'DESATIVADO', normal: bleOn ? 'SCANNING' : 'PARADO' };
-  var cls = { unavailable:'re', off:'re', normal:'bl' };
-  if (badge) { badge.textContent = map[state]; badge.className = 'badge ' + (cls[state]||'').trim(); }
+  if (state === 'normal') {
+    clearTimeout(bleScanTimer);
+    setBleScanState('idle');
+  }
+  updateBleBadge();
 }
+
+function updateBleBadge() {
+  var badge = document.getElementById('ble-badge');
+  if (!badge) return;
+  if (bleCurrentState === 'unavailable') { badge.textContent = 'INDISPONÍVEL'; badge.className = 'badge re'; return; }
+  if (bleCurrentState === 'off') { badge.textContent = 'DESATIVADO'; badge.className = 'badge re'; return; }
+  var map = { idle:'PRONTO', scanning:'ESCANEANDO', found:'ENCONTRADOS', empty:'0 ENCONTRADOS' };
+  var cls = { idle:'', scanning:'bl', found:'gr', empty:'' };
+  badge.textContent = map[bleScanState];
+  badge.className = 'badge ' + (cls[bleScanState] || '').trim();
+}
+
+function setBleScanState(state) {
+  bleScanState = state;
+  ['idle','scanning','found','empty'].forEach(function(s) {
+    var el = document.getElementById('ble-scan-' + s);
+    if (el) el.style.display = s === state ? 'block' : 'none';
+  });
+  updateBleBadge();
+}
+
+function startBleScan(forceEmpty) {
+  if (bleCurrentState !== 'normal') return;
+  clearTimeout(bleScanTimer);
+  blePrevScanState = bleScanState;
+  setBleScanState('scanning');
+  bleScanTimer = setTimeout(function() { finishBleScan(!!forceEmpty); }, 2200);
+}
+
+function stopBleScan() {
+  clearTimeout(bleScanTimer);
+  setBleScanState(blePrevScanState === 'scanning' ? 'idle' : blePrevScanState);
+  toast('⏹ Busca cancelada');
+}
+
+function finishBleScan(empty) {
+  if (empty) {
+    setBleScanState('empty');
+    toast('🔍 Nenhum dispositivo encontrado');
+  } else {
+    renderD();
+    var count = devs.length;
+    var countEl = document.getElementById('ble-found-count');
+    if (countEl) countEl.textContent = count + (count === 1 ? ' dispositivo encontrado' : ' dispositivos encontrados');
+    setBleScanState('found');
+    toast('✅ Busca concluída — ' + count + ' encontrados');
+  }
+}
+
 function simBleUnavailable() {
   setBleState('unavailable');
   pushHist({icon:'🚫', cat:'ble', title:'BLE INDISPONÍVEL', meta:'FlutterBluePlus.isSupported → false', ok:false});
   toast('🚫 Este dispositivo não possui Bluetooth');
 }
 function simBleOff() {
+  clearTimeout(bleScanTimer);
   setBleState('off');
   toast('📴 Bluetooth desativado no dispositivo');
 }
 function simBleOn() {
-  bleOn = true;
   setBleState('normal');
-  var btn = document.querySelector('#ble-state-normal .bstop');
-  if (btn) btn.textContent = 'Parar';
   toast('✅ Bluetooth ativado');
-}
-function toggleBle(btn) {
-  if (bleCurrentState !== 'normal') return;
-  bleOn = !bleOn;
-  btn.textContent = bleOn ? 'Parar' : 'Iniciar';
-  document.getElementById('ble-badge').textContent = bleOn ? 'SCANNING' : 'PARADO';
-  toast(bleOn ? '🔍 Scan iniciado' : '⏹ Scan parado');
 }
 
 // ── BACKEND ──────────────────────────────────────────────
