@@ -1055,7 +1055,7 @@ body{
           <span class="mlv">N2</span><div class="mi"><span class="mi-icon" style="font-size:20px;color:var(--primary)">nfc</span></div><h3>NFC</h3><p>Read / Write<br>NDEF tags</p>
         </div>
         <div class="mc bl" onclick="nav('ble',3)">
-          <span class="mlv">N3</span><div class="mi"><span class="mi-icon" style="font-size:20px;color:var(--info)">bluetooth</span></div><h3>BLE</h3><p>ESP32<br>Scanner</p>
+          <span class="mlv">N3</span><div class="mi"><span class="mi-icon" style="font-size:20px;color:var(--info)">bluetooth</span></div><h3>BLE</h3><p>Scanner BLE<br>Dispositivos por perto</p>
         </div>
         <div class="mc gr" onclick="nav('tools',4)">
           <span class="mlv">N4</span><div class="mi"><span class="mi-icon" style="font-size:20px;color:var(--success)">cloud</span></div><h3>Backend</h3><p>NFC + API<br>Supabase</p>
@@ -1706,8 +1706,8 @@ body{
         <div class="sim-group">
           <span class="sim-label">Simular resultado da busca</span>
           <button class="sim-btn" onclick="setBleScanState('idle')">Nunca buscou</button>
-          <button class="sim-btn sim-ok" onclick="startBleScan(false)">Com dispositivos</button>
-          <button class="sim-btn sim-err" onclick="startBleScan(true)">Sem dispositivos</button>
+          <button class="sim-btn sim-ok" onclick="startBleScan('guaranteed')">Com dispositivos</button>
+          <button class="sim-btn sim-err" onclick="startBleScan('empty')">Sem dispositivos</button>
         </div>
       </div>
     </div>
@@ -2011,17 +2011,17 @@ body{
   <!-- ACTION CONFIRM MODAL -->
   <div class="erase-modal-overlay" id="action-confirm-overlay" onclick="handleActionOverlayClick(event)">
     <div class="erase-modal">
-      <div class="erase-modal-ico" style="background:var(--primary-container);color:var(--primary)">
+      <div class="erase-modal-ico" id="action-confirm-ico" style="background:var(--primary-container);color:var(--primary)">
         <span class="mi-icon" id="action-confirm-icon-glyph" style="font-size:22px">explore</span>
       </div>
-      <div class="erase-modal-title">Executar ação?</div>
+      <div class="erase-modal-title" id="action-confirm-title">Executar ação?</div>
       <div class="erase-modal-desc">
         A tag lida pede para executar <strong id="action-confirm-name">open_screen</strong>.<br>
         <span id="action-confirm-detail">Isso vai navegar para a tela "history".</span>
       </div>
       <div class="erase-modal-row">
         <button class="btn bo" style="flex:1" onclick="cancelActionConfirm()">Agora não</button>
-        <button class="btn bp" style="flex:2" onclick="confirmActionExecute()">Executar</button>
+        <button class="btn bp" style="flex:2" id="action-confirm-confirm-btn" onclick="confirmActionExecute()">Executar</button>
       </div>
     </div>
   </div>
@@ -2560,7 +2560,7 @@ var hdata = [
   {icon:'📡',cat:'nfc',   title:'TEXT/PLAIN',      meta:'Olá! Esta tag NFC identifica o...', time:'09:37',ok:true},
   {icon:'📡',cat:'nfc',   title:'OPEN_SCREEN',     meta:'action → history',                  time:'09:36',ok:true},
   {icon:'📡',cat:'nfc',   title:'EQUIPMENT',       meta:'id: leg_press_01',                  time:'09:33',ok:true},
-  {icon:'🔵',cat:'ble',   title:'ESP32_LAB',       meta:'connect → RSSI -42dBm',             time:'09:30',ok:true},
+  {icon:'🔵',cat:'ble',   title:'ESP32-NFC-Lab',  meta:'connect → RSSI -42dBm',             time:'09:30',ok:true},
   {icon:'☁️',cat:'api',   title:'SUPABASE QUERY',  meta:'leg_press_01 → 200 OK',             time:'09:29',ok:true},
   {icon:'📡',cat:'nfc',   title:'REGISTER_EVENT',  meta:'action → checkin',                  time:'09:22',ok:true},
   {icon:'🖨', cat:'print', title:'IMPRESSÃO',       meta:'comprovante leg_press',              time:'09:20',ok:true},
@@ -2618,12 +2618,54 @@ function filt(el, cat) {
 }
 
 // ── BLE ──────────────────────────────────────────────────
-var devs = [
-  {micon:'developer_board',name:'ESP32_LAB',     addr:'AC:67:B2:3F:11:EA',rssi:-42,sig:'s4',on:true},
-  {micon:'sensors',        name:'SENSOR_TEMP_01',addr:'F0:18:98:AB:7C:22',rssi:-58,sig:'s3',on:false},
-  {micon:'print',          name:'BLE_PRINTER',   addr:'12:34:56:78:9A:BC',rssi:-71,sig:'s2',on:false},
-  {micon:'device_unknown', name:'UNKNOWN_DEV',   addr:'00:11:22:33:44:55',rssi:-86,sig:'s1',on:false},
+var devicePool = [
+  {micon:'developer_board', name:'ESP32-NFC-Lab',    addr:'AC:67:B2:3F:11:EA'},
+  {micon:'sensors',         name:'SENSOR_TEMP_01',   addr:'F0:18:98:AB:7C:22'},
+  {micon:'print',           name:'BLE_PRINTER',      addr:'12:34:56:78:9A:BC'},
+  {micon:'device_unknown',  name:'UNKNOWN_DEV',      addr:'00:11:22:33:44:55'},
+  {micon:'headphones',      name:'Galaxy Buds Pro',  addr:'3C:5A:B4:9E:22:10'},
+  {micon:'smartphone',      name:'iPhone de Marcos', addr:'88:C6:26:1A:0B:44'},
+  {micon:'watch',           name:'Mi Band 7',        addr:'D4:36:39:AF:66:02'},
+  {micon:'speaker',         name:'JBL Flip 6',       addr:'5C:F3:70:12:9D:E8'},
 ];
+var devs = [];                          // resultado da última busca (varia a cada scan)
+var connectedDeviceName = 'ESP32-NFC-Lab'; // conexão persiste independente do que aparece na busca
+
+function sigFromRssi(rssi) {
+  if (rssi > -60) return 's4';
+  if (rssi > -75) return 's3';
+  if (rssi > -85) return 's2';
+  return 's1';
+}
+function shuffle(arr) {
+  for (var i = arr.length - 1; i > 0; i--) {
+    var j = Math.floor(Math.random() * (i + 1));
+    var t = arr[i]; arr[i] = arr[j]; arr[j] = t;
+  }
+  return arr;
+}
+
+// gera um resultado de busca orgânico: nem sempre os mesmos dispositivos, ESP32 não é garantido
+function generateScanResults(forceEsp32) {
+  var esp32 = devicePool.filter(function(d) { return d.name === 'ESP32-NFC-Lab'; })[0];
+  var others = shuffle(devicePool.filter(function(d) { return d.name !== 'ESP32-NFC-Lab'; }).slice());
+  var count = 2 + Math.floor(Math.random() * 3); // 2 a 4 outros dispositivos por perto
+  var chosen = others.slice(0, count);
+
+  // ESP32 aparece na maioria das buscas, mas não em todas — como num ambiente real
+  var includeEsp32 = forceEsp32 || Math.random() < 0.8 || connectedDeviceName === 'ESP32-NFC-Lab';
+  if (includeEsp32) chosen.unshift(esp32);
+
+  return shuffle(chosen).map(function(d) {
+    var rssi = -35 - Math.floor(Math.random() * 55); // -35 a -90 dBm
+    return {
+      micon: d.micon, name: d.name, addr: d.addr,
+      rssi: rssi, sig: sigFromRssi(rssi),
+      on: d.name === connectedDeviceName,
+    };
+  }).sort(function(a, b) { return b.rssi - a.rssi; }); // mais forte primeiro
+}
+
 function renderD() {
   document.getElementById('dlist').innerHTML = devs.map(function(d,i) {
     var rc = d.rssi>-60?'s':d.rssi>-75?'m':'w';
@@ -2637,16 +2679,16 @@ function renderD() {
 }
 function connDev(i) {
   var d = devs[i];
-  if (d.on) {
-    d.on = false;
+  if (connectedDeviceName === d.name) {
+    connectedDeviceName = null;
     toast('🔌 '+d.name+' — desconectado');
     pushHist({icon:'🔵',cat:'ble',title:d.name,meta:'disconnect',ok:true});
   } else {
-    devs.forEach(function(x){ x.on=false; });
-    d.on = true;
+    connectedDeviceName = d.name;
     toast('✅ '+d.name+' — conectado');
     pushHist({icon:'🔵',cat:'ble',title:d.name,meta:'connect → RSSI '+d.rssi+'dBm',ok:true});
   }
+  devs.forEach(function(x) { x.on = (x.name === connectedDeviceName); });
   renderD();
 }
 var bleCurrentState = 'normal';   // hardware: unavailable | off | normal
@@ -2687,12 +2729,12 @@ function setBleScanState(state) {
   updateBleBadge();
 }
 
-function startBleScan(forceEmpty) {
+function startBleScan(mode) {
   if (bleCurrentState !== 'normal') return;
   clearTimeout(bleScanTimer);
   blePrevScanState = bleScanState;
   setBleScanState('scanning');
-  bleScanTimer = setTimeout(function() { finishBleScan(!!forceEmpty); }, 2200);
+  bleScanTimer = setTimeout(function() { finishBleScan(mode); }, 2200);
 }
 
 function stopBleScan() {
@@ -2701,18 +2743,20 @@ function stopBleScan() {
   toast('⏹ Busca cancelada');
 }
 
-function finishBleScan(empty) {
-  if (empty) {
+function finishBleScan(mode) {
+  if (mode === 'empty') {
+    devs = [];
     setBleScanState('empty');
     toast('🔍 Nenhum dispositivo encontrado');
-  } else {
-    renderD();
-    var count = devs.length;
-    var countEl = document.getElementById('ble-found-count');
-    if (countEl) countEl.textContent = count + (count === 1 ? ' dispositivo encontrado' : ' dispositivos encontrados');
-    setBleScanState('found');
-    toast('✅ Busca concluída — ' + count + ' encontrados');
+    return;
   }
+  devs = generateScanResults(mode === 'guaranteed');
+  renderD();
+  var count = devs.length;
+  var countEl = document.getElementById('ble-found-count');
+  if (countEl) countEl.textContent = count + (count === 1 ? ' dispositivo encontrado' : ' dispositivos encontrados');
+  setBleScanState('found');
+  toast('✅ Busca concluída — ' + count + ' encontrados');
 }
 
 function simBleUnavailable() {
@@ -2947,19 +2991,44 @@ function triggerActionRow(action) {
   openActionConfirm(mock);
 }
 
+function isEsp32Connected() {
+  return connectedDeviceName === 'ESP32-NFC-Lab';
+}
+
+var actionConfirmMode = 'normal'; // 'normal' | 'blocked'
+
 function openActionConfirm(mock) {
+  if (mock.action === 'ble_command' && !isEsp32Connected()) {
+    pendingMock = mock;
+    actionConfirmMode = 'blocked';
+    document.getElementById('action-confirm-ico').style.background = 'var(--error-container)';
+    document.getElementById('action-confirm-ico').style.color = 'var(--error)';
+    document.getElementById('action-confirm-icon-glyph').textContent = 'bluetooth_disabled';
+    document.getElementById('action-confirm-title').textContent = 'ESP32 não conectado';
+    document.getElementById('action-confirm-name').textContent = 'ble_command';
+    document.getElementById('action-confirm-detail').innerHTML = 'Conecte o <strong>ESP32-NFC-Lab</strong> na tela Bluetooth antes de executar esse comando.';
+    document.getElementById('action-confirm-confirm-btn').textContent = 'Ir para Bluetooth';
+    document.getElementById('action-confirm-overlay').classList.add('on');
+    return;
+  }
   pendingMock = mock;
+  actionConfirmMode = 'normal';
   var meta = actionConfirmMeta[mock.action];
+  document.getElementById('action-confirm-ico').style.background = 'var(--primary-container)';
+  document.getElementById('action-confirm-ico').style.color = 'var(--primary)';
+  document.getElementById('action-confirm-title').textContent = 'Executar ação?';
   document.getElementById('action-confirm-name').textContent = mock.action;
   document.getElementById('action-confirm-detail').textContent = meta.text(mock.detailVal);
   document.getElementById('action-confirm-icon-glyph').textContent = meta.icon;
+  document.getElementById('action-confirm-confirm-btn').textContent = 'Executar';
   document.getElementById('action-confirm-overlay').classList.add('on');
 }
 
 function cancelActionConfirm() {
   document.getElementById('action-confirm-overlay').classList.remove('on');
-  if (pendingMock) toast('❌ Ação "' + pendingMock.action + '" cancelada');
+  if (actionConfirmMode === 'normal' && pendingMock) toast('❌ Ação "' + pendingMock.action + '" cancelada');
   pendingMock = null;
+  actionConfirmMode = 'normal';
 }
 
 function handleActionOverlayClick(e) {
@@ -2968,6 +3037,13 @@ function handleActionOverlayClick(e) {
 
 function confirmActionExecute() {
   document.getElementById('action-confirm-overlay').classList.remove('on');
+  if (actionConfirmMode === 'blocked') {
+    pendingMock = null;
+    actionConfirmMode = 'normal';
+    toast('🔵 Abrindo Bluetooth para conectar o ESP32...');
+    nav('ble', 3);
+    return;
+  }
   if (!pendingMock) return;
   runExecutedAction(pendingMock);
   pendingMock = null;

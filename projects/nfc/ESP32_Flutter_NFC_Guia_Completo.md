@@ -2399,20 +2399,17 @@ create table checkins (
 
 ## 32. Checklist completo
 
-### ESP32 — Firmware
+> 💡 **Ordem de dependência:** as fases abaixo seguem a ordem em que cada prática **pode de fato ser testada**. Um item só aparece numa fase quando tudo que ele precisa (hardware, serviço, tela) já foi implementado nas fases anteriores. Itens marcados com **⏳ requer** indicam explicitamente a dependência cruzada — não adianta tentar testá-los antes.
+
+### Fase 1 — ESP32: Firmware base (sem pré-requisitos)
 
 - [ ] Driver CP2102 instalado e placa reconhecida
 - [ ] Arduino IDE instalada, com Board Manager do ESP32 configurado
 - [ ] Placa `ESP32 Dev Module` e porta selecionadas
 - [ ] Projeto Blink compilado e gravado
 - [ ] LED piscando e monitor serial funcionando
-- [ ] Firmware BLE como servidor implementado
-- [ ] UUIDs de Service e Characteristic definidos
-- [ ] Callback `onWrite()` tratando comandos do Flutter
-- [ ] `notify()` enviando dados para o Flutter
-- [ ] Reconexão automática ao reiniciar advertising
 
-### Flutter Base
+### Fase 2 — Flutter: Base do app (sem pré-requisitos, pode rodar em paralelo à Fase 1)
 
 - [ ] StatefulWidget e StatelessWidget
 - [ ] Async/Await e Streams
@@ -2422,7 +2419,9 @@ create table checkins (
 - [ ] Separação entre data, domain e presentation
 - [ ] Navegação com go_router
 
-### NFC
+### Fase 3 — NFC isolado ⏳ *requer: Fase 2*
+
+Testável sozinho, sem ESP32 nem backend — só com tags físicas.
 
 - [ ] Validar disponibilidade NFC
 - [ ] Iniciar e encerrar sessão corretamente
@@ -2430,20 +2429,20 @@ create table checkins (
 - [ ] Extrair payload NDEF com tratamento de encoding
 - [ ] Escrever texto, URL e JSON na tag
 - [ ] Verificar `isWritable` antes de gravar
-- [ ] Interpretar payload com parser validado
-- [ ] Executar ação a partir da tag
 - [ ] Tratar todos os estados: idle, scanning, done, error
 - [ ] Versionar payload com campo `version`
 
-### Hive
+### Fase 4 — ESP32 como servidor BLE ⏳ *requer: Fase 1*
 
-- [ ] Inicializar Hive no main.dart
-- [ ] Criar TypeAdapter com `@HiveType` e `@HiveField`
-- [ ] Gerar adapter com build_runner
-- [ ] Registrar adapter antes de `runApp`
-- [ ] Salvar, listar, filtrar e atualizar eventos
+- [ ] Firmware BLE como servidor implementado
+- [ ] UUIDs de Service e Characteristic definidos
+- [ ] Callback `onWrite()` tratando comandos do Flutter
+- [ ] `notify()` enviando dados para o Flutter
+- [ ] Reconexão automática ao reiniciar advertising
 
-### Bluetooth BLE
+### Fase 5 — Bluetooth BLE no Flutter ⏳ *requer: Fase 2 (app) + Fase 4 (ESP32 ligado e advertising)*
+
+Sem o firmware da Fase 4 gravado e o ESP32 ligado, dá pra codar a tela mas não pra testar conexão real — só simulação.
 
 - [ ] Solicitar permissões (BLUETOOTH_SCAN, BLUETOOTH_CONNECT, LOCATION)
 - [ ] Fazer scan e listar dispositivos com RSSI
@@ -2455,7 +2454,17 @@ create table checkins (
 - [ ] Implementar reconexão automática
 - [ ] Cancelar subscriptions no dispose
 
-### Backend
+### Fase 6 — Hive / Histórico local ⏳ *requer: Fase 2*
+
+Pode ser feita em paralelo às Fases 3-5, sem depender delas.
+
+- [ ] Inicializar Hive no main.dart
+- [ ] Criar TypeAdapter com `@HiveType` e `@HiveField`
+- [ ] Gerar adapter com build_runner
+- [ ] Registrar adapter antes de `runApp`
+- [ ] Salvar, listar, filtrar e atualizar eventos
+
+### Fase 7 — Backend (Supabase) ⏳ *requer: Fase 6 (Hive, para o cache/fallback)*
 
 - [ ] Criar tabelas no Supabase
 - [ ] Consultar dados por ID da tag
@@ -2463,7 +2472,7 @@ create table checkins (
 - [ ] Tratar erro de rede com fallback para cache
 - [ ] Sincronizar eventos offline quando voltar internet
 
-### Impressora Térmica
+### Fase 8 — Impressora Térmica ⏳ *requer: Fase 5 (usa o mesmo transporte Bluetooth)*
 
 - [ ] Parear via Bluetooth
 - [ ] Implementar EscPosBuilder com formatação
@@ -2471,13 +2480,29 @@ create table checkins (
 - [ ] Criar preview visual do recibo na tela
 - [ ] Tratar falha de conexão e envio por chunks
 
-### Avançado
+### Fase 9 — NFC com JSON tipado e Executor de ações ⏳ *requer: Fase 3 (parser só faz sentido com NFC já lendo tag)*
+
+- [ ] Interpretar payload com parser validado (`NfcPayloadParser`)
+- [ ] Executar `open_screen` — ⏳ requer só a Fase 2 (go_router)
+- [ ] Executar `register_event` — ⏳ requer a Fase 6 (Hive)
+- [ ] Executar `api_call` — ⏳ requer a Fase 7 (Backend)
+- [ ] Executar `ble_command` — ⏳ requer a Fase 5 **com o ESP32 já conectado** (não só a tela pronta)
+- [ ] Executar `print_receipt` — ⏳ requer a Fase 8 (Impressora)
+
+> ⚠️ Repare que os 5 tipos de ação do executor não ficam todos testáveis ao mesmo tempo: dá pra validar `open_screen` assim que o Nível 1 (Base) estiver pronto, mas só faz sentido testar `ble_command` de ponta a ponta depois que a Fase 5 estiver com uma conexão BLE real e ativa — testar antes disso só simula, sem validar a integração de verdade.
+
+### Fase 10 — Avançado ⏳ *requer: todas as fases anteriores*
 
 - [ ] Usar `compute` para parsing pesado em background
 - [ ] Criar Isolate manual com SendPort/ReceivePort
 - [ ] Criar automação multi-etapa configurável
-- [ ] Implementar fluxo completo: NFC → BLE (ESP32) → API → impressão
-- [ ] Implementar fluxo offline-first completo
+- [ ] Implementar fluxo completo: NFC → BLE (ESP32) → API → impressão — ⏳ requer Fases 3, 5, 7 e 8 simultaneamente
+- [ ] Implementar fluxo offline-first completo — ⏳ requer Fase 7 (fallback de cache)
+
+### Fase 11 — Platform Channel (Nível 8) ⏳ *requer: Fase 2 — independente das demais, pode ser feita a qualquer momento após a base*
+
+- [ ] Criar MethodChannel (bateria + info do dispositivo)
+- [ ] Criar EventChannel para stream nativo contínuo
 
 ---
 
