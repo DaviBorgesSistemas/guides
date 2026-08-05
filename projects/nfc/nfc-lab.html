@@ -3,14 +3,504 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>NFC Lab · Neo-Brutalism</title>
+<title>NFC Lab · Blue</title>
 <link href="https://fonts.googleapis.com/css2?family=DM+Sans:ital,opsz,wght@0,9..40,400;0,9..40,500;0,9..40,600;0,9..40,700;0,9..40,800&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
 <link href="https://fonts.googleapis.com/icon?family=Material+Icons" rel="stylesheet">
 <style>
 *,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
 
-/* ── NEO-BRUTALISM THEME TOKENS ── */
+/* ── BLUE THEME TOKENS ── */
 :root{
+  --bg:#F0F6FF;
+  --s1:#FFFFFF;
+  --s2:#E8F1FD;
+  --s3:#D6E8FF;
+  --s4:#C2DCFF;
+  --bd:#C0D4EE;
+  --outline:#8AAFD4;
+
+  --primary:#1A6FD4;
+  --primary-c:#FFFFFF;
+  --primary-container:#D6E8FF;
+  --on-primary-container:#003A80;
+
+  --secondary:#0A52A8;
+  --secondary-c:#FFFFFF;
+  --secondary-container:#C2DCFF;
+  --on-secondary-container:#002F6E;
+
+  --tertiary:#0284C7;
+  --tertiary-c:#FFFFFF;
+  --tertiary-container:#BAE6FD;
+  --on-tertiary-container:#004A7A;
+
+  --error:#D4290A;
+  --error-c:#FFFFFF;
+  --error-container:#FFE4DE;
+  --on-error-container:#7A1400;
+
+  --success:#0A7A3A;
+  --success-c:#FFFFFF;
+  --success-container:#CCFCE6;
+  --on-success-container:#004020;
+
+  --warning:#B45309;
+  --warning-c:#FFFFFF;
+  --warning-container:#FEF3C7;
+  --on-warning-container:#6B3000;
+
+  --info:#0284C7;
+  --info-c:#FFFFFF;
+  --info-container:#BAE6FD;
+  --on-info-container:#004A7A;
+
+  --on-surface:#0A1929;
+  --on-surface-v:#3D5A7A;
+
+  --font:'DM Sans',sans-serif;
+  --mono:'JetBrains Mono',monospace;
+
+  --elev1:0 2px 8px rgba(26,111,212,.10),0 1px 3px rgba(0,0,0,.06);
+  --elev2:0 4px 16px rgba(26,111,212,.14),0 2px 6px rgba(0,0,0,.08);
+  --elev3:0 8px 32px rgba(26,111,212,.18),0 4px 12px rgba(0,0,0,.10);
+
+  --blue-grad:linear-gradient(135deg,#1A6FD4 0%,#0A52A8 50%,#0284C7 100%);
+  --blue-grad-soft:linear-gradient(135deg,#2480E8 0%,#1460C0 100%);
+  --blue-grad-light:linear-gradient(135deg,#E8F4FF 0%,#D0E8FF 100%);
+
+  --r-xs:10px;
+  --r-sm:14px;
+  --r-md:18px;
+  --r-lg:24px;
+  --r-xl:50px;
+}
+
+/* ── DARK THEME ── */
+[data-theme="dark"]{
+  --bg:#050D1A;
+  --s1:#0D1F35;
+  --s2:#122843;
+  --s3:#1A3355;
+  --s4:#213F6A;
+  --bd:#2A4F7A;
+  --outline:#4A7AAA;
+
+  --primary:#60AAFF;
+  --primary-c:#001A40;
+  --primary-container:#1A3F7A;
+  --on-primary-container:#AAD4FF;
+
+  --secondary:#4A90E8;
+  --secondary-c:#001230;
+  --secondary-container:#12305A;
+  --on-secondary-container:#90C4FF;
+
+  --tertiary:#38BFFF;
+  --tertiary-c:#001830;
+  --tertiary-container:#003A5A;
+  --on-tertiary-container:#7AD4FF;
+
+  --error:#FF8070;
+  --error-c:#3A0A00;
+  --error-container:#5A1A0A;
+  --on-error-container:#FFB0A8;
+
+  --success:#40E090;
+  --success-c:#002A14;
+  --success-container:#0A3A20;
+  --on-success-container:#80F0B8;
+
+  --warning:#FFBA40;
+  --warning-c:#2A1200;
+  --warning-container:#3A2200;
+  --on-warning-container:#FFD888;
+
+  --info:#38BFFF;
+  --info-c:#001830;
+  --info-container:#003A5A;
+  --on-info-container:#7AD4FF;
+
+  --on-surface:#D0E8FF;
+  --on-surface-v:#7AAAD0;
+
+  --blue-grad:linear-gradient(135deg,#1A4A8A 0%,#0A2A5A 50%,#0A3A6A 100%);
+  --blue-grad-soft:linear-gradient(135deg,#1A4A8A 0%,#0A3060 100%);
+  --blue-grad-light:linear-gradient(135deg,#0D1F35 0%,#122843 100%);
+
+  --elev1:0 2px 8px rgba(0,0,0,.3),0 1px 3px rgba(0,0,0,.2);
+  --elev2:0 4px 16px rgba(0,0,0,.4),0 2px 6px rgba(0,0,0,.25);
+  --elev3:0 8px 32px rgba(0,0,0,.5),0 4px 12px rgba(0,0,0,.3);
+}
+
+[data-theme="dark"] .phone::before{background:var(--bg);}
+[data-theme="dark"] .rbody{background:#1A1612;color:#B8B0A8;}
+[data-theme="dark"] .rtear{background:#1A1612;background-image:radial-gradient(circle at 8px 50%,var(--s1) 6px,#1A1612 6px);background-size:16px 100%;background-position:4px;}
+
+/* ── COLOR THEME: XSYSTEM ── */
+[data-color-theme="xsystem"]{
+  --bg:#F2F4F7;
+  --s1:#FFFFFF;
+  --s2:#E9ECF1;
+  --s3:#DCE1E8;
+  --s4:#CDD3DC;
+  --bd:#C7CCD4;
+  --outline:#9AA3B0;
+
+  --primary:#1C3D73;
+  --primary-c:#FFFFFF;
+  --primary-container:#D6E0F0;
+  --on-primary-container:#0A2147;
+
+  --secondary:#5C5F66;
+  --secondary-c:#FFFFFF;
+  --secondary-container:#E2E3E6;
+  --on-secondary-container:#33353A;
+
+  --tertiary:#E4AA2C;
+  --tertiary-c:#3A2400;
+  --tertiary-container:#FCEFD4;
+  --on-tertiary-container:#5C3D00;
+
+  --error:#D4290A;
+  --error-c:#FFFFFF;
+  --error-container:#FFE4DE;
+  --on-error-container:#7A1400;
+
+  --success:#0A7A3A;
+  --success-c:#FFFFFF;
+  --success-container:#CCFCE6;
+  --on-success-container:#004020;
+
+  --warning:#B45309;
+  --warning-c:#FFFFFF;
+  --warning-container:#FEF3C7;
+  --on-warning-container:#6B3000;
+
+  --info:#0284C7;
+  --info-c:#FFFFFF;
+  --info-container:#BAE6FD;
+  --on-info-container:#004A7A;
+
+  --on-surface:#1A1D23;
+  --on-surface-v:#5C636E;
+
+  --font:'DM Sans',sans-serif;
+  --mono:'JetBrains Mono',monospace;
+
+  --elev1:0 2px 8px rgba(28,61,115,.10),0 1px 3px rgba(0,0,0,.06);
+  --elev2:0 4px 16px rgba(28,61,115,.14),0 2px 6px rgba(0,0,0,.08);
+  --elev3:0 8px 32px rgba(28,61,115,.18),0 4px 12px rgba(0,0,0,.10);
+
+  --blue-grad:linear-gradient(135deg,#1C3D73 0%,#3A5A99 50%,#E4AA2C 100%);
+  --blue-grad-soft:linear-gradient(135deg,#3A5A99 0%,#27457A 100%);
+  --blue-grad-light:linear-gradient(135deg,#EDF1F7 0%,#DCE1E8 100%);
+
+  --r-xs:10px;
+  --r-sm:14px;
+  --r-md:18px;
+  --r-lg:24px;
+  --r-xl:50px;
+}
+[data-theme="dark"][data-color-theme="xsystem"]{
+  --bg:#14171C;
+  --s1:#1F232A;
+  --s2:#272C34;
+  --s3:#30353F;
+  --s4:#3A404B;
+  --bd:#454B57;
+  --outline:#7B828F;
+
+  --primary:#A9C2EE;
+  --primary-c:#0A2147;
+  --primary-container:#1F3A66;
+  --on-primary-container:#D6E0F0;
+
+  --secondary:#C5C8CD;
+  --secondary-c:#2C2E33;
+  --secondary-container:#44474D;
+  --on-secondary-container:#E2E3E6;
+
+  --tertiary:#F5C75A;
+  --tertiary-c:#3A2400;
+  --tertiary-container:#5C3D00;
+  --on-tertiary-container:#FCEFD4;
+
+  --error:#FF8070;
+  --error-c:#3A0A00;
+  --error-container:#5A1A0A;
+  --on-error-container:#FFB0A8;
+
+  --success:#40E090;
+  --success-c:#002A14;
+  --success-container:#0A3A20;
+  --on-success-container:#80F0B8;
+
+  --warning:#FFBA40;
+  --warning-c:#2A1200;
+  --warning-container:#3A2200;
+  --on-warning-container:#FFD888;
+
+  --info:#94CCFF;
+  --info-c:#00344C;
+  --info-container:#004C6D;
+  --on-info-container:#C9E6FF;
+
+  --on-surface:#E6E8EB;
+  --on-surface-v:#A8AFBC;
+
+  --blue-grad:linear-gradient(135deg,#1F3A66 0%,#16294A 50%,#7A5A12 100%);
+  --blue-grad-soft:linear-gradient(135deg,#274B82 0%,#16294A 100%);
+  --blue-grad-light:linear-gradient(135deg,#1F232A 0%,#272C34 100%);
+
+  --elev1:0 2px 8px rgba(0,0,0,.4),0 1px 3px rgba(0,0,0,.3);
+  --elev2:0 4px 16px rgba(0,0,0,.5),0 2px 6px rgba(0,0,0,.35);
+  --elev3:0 8px 32px rgba(0,0,0,.6),0 4px 12px rgba(0,0,0,.4);
+}
+
+/* ── COLOR THEME: CAPRI ── */
+[data-color-theme="capri"]{
+  --bg:#F8FAFC;
+  --s1:#FFFFFF;
+  --s2:#F1F5F9;
+  --s3:#E2E8F0;
+  --s4:#CBD5E1;
+  --bd:#E2E8F0;
+  --outline:#94A3B8;
+
+  --primary:#1E3A8A;
+  --primary-c:#FFFFFF;
+  --primary-container:#DBE4FB;
+  --on-primary-container:#1E3A8A;
+
+  --secondary:#475569;
+  --secondary-c:#FFFFFF;
+  --secondary-container:#F1F5F9;
+  --on-secondary-container:#334155;
+
+  --tertiary:#F97316;
+  --tertiary-c:#FFFFFF;
+  --tertiary-container:#FFEDD5;
+  --on-tertiary-container:#9A3412;
+
+  --error:#D4290A;
+  --error-c:#FFFFFF;
+  --error-container:#FFE4DE;
+  --on-error-container:#7A1400;
+
+  --success:#0A7A3A;
+  --success-c:#FFFFFF;
+  --success-container:#CCFCE6;
+  --on-success-container:#004020;
+
+  --warning:#B45309;
+  --warning-c:#FFFFFF;
+  --warning-container:#FEF3C7;
+  --on-warning-container:#6B3000;
+
+  --info:#0284C7;
+  --info-c:#FFFFFF;
+  --info-container:#BAE6FD;
+  --on-info-container:#004A7A;
+
+  --on-surface:#0F172A;
+  --on-surface-v:#475569;
+
+  --font:'DM Sans',sans-serif;
+  --mono:'JetBrains Mono',monospace;
+
+  --elev1:0 1px 3px rgba(0,0,0,.1);
+  --elev2:0 10px 25px -5px rgba(0,0,0,.1);
+  --elev3:0 20px 25px -5px rgba(0,0,0,.1);
+
+  --blue-grad:linear-gradient(135deg,#1E3A8A 0%,#3B82F6 50%,#F97316 100%);
+  --blue-grad-soft:linear-gradient(135deg,#3B82F6 0%,#1E3A8A 100%);
+  --blue-grad-light:linear-gradient(135deg,#EFF6FF 0%,#DBE4FB 100%);
+
+  --r-xs:10px;
+  --r-sm:14px;
+  --r-md:18px;
+  --r-lg:24px;
+  --r-xl:50px;
+}
+[data-theme="dark"][data-color-theme="capri"]{
+  --bg:#0F172A;
+  --s1:#1E293B;
+  --s2:#1E293B;
+  --s3:#334155;
+  --s4:#475569;
+  --bd:#334155;
+  --outline:#64748B;
+
+  --primary:#3B82F6;
+  --primary-c:#0A1530;
+  --primary-container:#1E3A8A;
+  --on-primary-container:#DBE4FB;
+
+  --secondary:#CBD5E1;
+  --secondary-c:#1E293B;
+  --secondary-container:#334155;
+  --on-secondary-container:#E2E8F0;
+
+  --tertiary:#FB923C;
+  --tertiary-c:#431407;
+  --tertiary-container:#7C2D12;
+  --on-tertiary-container:#FFEDD5;
+
+  --error:#FF8070;
+  --error-c:#3A0A00;
+  --error-container:#5A1A0A;
+  --on-error-container:#FFB0A8;
+
+  --success:#40E090;
+  --success-c:#002A14;
+  --success-container:#0A3A20;
+  --on-success-container:#80F0B8;
+
+  --warning:#FFBA40;
+  --warning-c:#2A1200;
+  --warning-container:#3A2200;
+  --on-warning-container:#FFD888;
+
+  --info:#94CCFF;
+  --info-c:#00344C;
+  --info-container:#004C6D;
+  --on-info-container:#C9E6FF;
+
+  --on-surface:#F8FAFC;
+  --on-surface-v:#CBD5E1;
+
+  --blue-grad:linear-gradient(135deg,#1E3A8A 0%,#1E293B 50%,#9A3412 100%);
+  --blue-grad-soft:linear-gradient(135deg,#1E3A8A 0%,#0F1D45 100%);
+  --blue-grad-light:linear-gradient(135deg,#1E293B 0%,#334155 100%);
+
+  --elev1:0 1px 3px rgba(0,0,0,.4);
+  --elev2:0 10px 25px -5px rgba(0,0,0,.5);
+  --elev3:0 20px 25px -5px rgba(0,0,0,.6);
+}
+
+/* ── COLOR THEME: MATERIAL ── */
+[data-color-theme="material"]{
+  --bg:#FEF7FF;
+  --s1:#FFFFFF;
+  --s2:#F3EDF7;
+  --s3:#ECE6F0;
+  --s4:#E6E0EA;
+  --bd:#CAC4D0;
+  --outline:#79747E;
+
+  --primary:#6750A4;
+  --primary-c:#FFFFFF;
+  --primary-container:#EADDFF;
+  --on-primary-container:#21005D;
+
+  --secondary:#625B71;
+  --secondary-c:#FFFFFF;
+  --secondary-container:#E8DEF8;
+  --on-secondary-container:#1D192B;
+
+  --tertiary:#7D5260;
+  --tertiary-c:#FFFFFF;
+  --tertiary-container:#FFD8E4;
+  --on-tertiary-container:#31111D;
+
+  --error:#B3261E;
+  --error-c:#FFFFFF;
+  --error-container:#F9DEDC;
+  --on-error-container:#410E0B;
+
+  --success:#386A20;
+  --success-c:#FFFFFF;
+  --success-container:#C3EFA5;
+  --on-success-container:#0A2000;
+
+  --warning:#7A5900;
+  --warning-c:#FFFFFF;
+  --warning-container:#FFDEA5;
+  --on-warning-container:#261900;
+
+  --info:#00639B;
+  --info-c:#FFFFFF;
+  --info-container:#C9E6FF;
+  --on-info-container:#001D35;
+
+  --on-surface:#1C1B1F;
+  --on-surface-v:#49454F;
+
+  --font:'DM Sans',sans-serif;
+  --mono:'JetBrains Mono',monospace;
+
+  --elev1:0 1px 2px rgba(0,0,0,.18),0 1px 3px rgba(0,0,0,.10);
+  --elev2:0 1px 3px 1px rgba(0,0,0,.12),0 2px 6px 2px rgba(0,0,0,.08);
+  --elev3:0 4px 8px 3px rgba(0,0,0,.10),0 1px 3px rgba(0,0,0,.15);
+
+  --blue-grad:linear-gradient(135deg,#6750A4 0%,#625B71 50%,#7D5260 100%);
+  --blue-grad-soft:linear-gradient(135deg,#7C66BC 0%,#5A4690 100%);
+  --blue-grad-light:linear-gradient(135deg,#F7F2FA 0%,#ECE6F0 100%);
+
+  --r-xs:10px;
+  --r-sm:14px;
+  --r-md:18px;
+  --r-lg:24px;
+  --r-xl:50px;
+}
+[data-theme="dark"][data-color-theme="material"]{
+  --bg:#1A1622;
+  --s1:#302C3A;
+  --s2:#3A3645;
+  --s3:#454050;
+  --s4:#504B5C;
+  --bd:#625D70;
+  --outline:#9E99A8;
+
+  --primary:#D0BCFF;
+  --primary-c:#381E72;
+  --primary-container:#4F378B;
+  --on-primary-container:#EADDFF;
+
+  --secondary:#CCC2DC;
+  --secondary-c:#332D41;
+  --secondary-container:#4A4458;
+  --on-secondary-container:#E8DEF8;
+
+  --tertiary:#EFB8C8;
+  --tertiary-c:#492532;
+  --tertiary-container:#633B48;
+  --on-tertiary-container:#FFD8E4;
+
+  --error:#F2B8B5;
+  --error-c:#601410;
+  --error-container:#8C1D18;
+  --on-error-container:#F9DEDC;
+
+  --success:#8DD67B;
+  --success-c:#0A3900;
+  --success-container:#1E5A07;
+  --on-success-container:#C3EFA5;
+
+  --warning:#FFBA3B;
+  --warning-c:#3F2E00;
+  --warning-container:#5C4200;
+  --on-warning-container:#FFDEA5;
+
+  --info:#94CCFF;
+  --info-c:#00344C;
+  --info-container:#004C6D;
+  --on-info-container:#C9E6FF;
+
+  --on-surface:#F5F1FA;
+  --on-surface-v:#C8C3D4;
+
+  --blue-grad:linear-gradient(135deg,#4F378B 0%,#332D41 50%,#633B48 100%);
+  --blue-grad-soft:linear-gradient(135deg,#5A4690 0%,#3A2E5C 100%);
+  --blue-grad-light:linear-gradient(135deg,#302C3A 0%,#3A3645 100%);
+
+  --elev1:0 1px 2px rgba(0,0,0,.4),0 1px 3px rgba(0,0,0,.3);
+  --elev2:0 1px 3px 1px rgba(0,0,0,.5),0 2px 6px 2px rgba(0,0,0,.4);
+  --elev3:0 4px 8px 3px rgba(0,0,0,.5),0 1px 3px rgba(0,0,0,.5);
+}
+
+/* ── COLOR THEME: NEOBRUTALISM ── */
+[data-color-theme="neobrutalism"]{
   --bg:#FFF4D6;
   --s1:#FFFFFF;
   --s2:#FFEB99;
@@ -74,10 +564,7 @@
   --r-lg:0px;
   --r-xl:0px;
 }
-
-
-/* ── DARK THEME ── */
-[data-theme="dark"]{
+[data-theme="dark"][data-color-theme="neobrutalism"]{
   --bg:#0A0A0A;
   --s1:#151515;
   --s2:#1F1F1F;
@@ -133,11 +620,6 @@
   --elev3:8px 8px 0 #FF5CC4;
 }
 
-
-[data-theme="dark"] .phone::before{background:var(--bg);}
-[data-theme="dark"] .rbody{background:#1A1612;color:#B8B0A8;}
-[data-theme="dark"] .rtear{background:#1A1612;background-image:radial-gradient(circle at 8px 50%,var(--s1) 6px,#1A1612 6px);background-size:16px 100%;background-position:4px;}
-
 .mi-icon{
   font-family:'Material Icons';font-style:normal;
   font-weight:normal;font-size:inherit;
@@ -159,7 +641,7 @@ body{
   width:375px;height:812px;
   background:var(--bg);
   border-radius:48px;
-  box-shadow:0 32px 80px rgba(0,0,0,.25),0 0 0 1px rgba(255,255,255,.5);
+  box-shadow:0 32px 80px rgba(26,111,212,.25),0 0 0 1px rgba(255,255,255,.5);
   position:relative;overflow:hidden;display:flex;flex-direction:column;
   color:var(--on-surface);
 }
@@ -299,6 +781,7 @@ body{
 .rchip.err{background:var(--error-container);color:var(--error);}
 .rchip.idle{background:var(--s3);color:var(--on-surface-v);}
 .rchip.run{background:var(--warning-container);color:var(--warning);}
+.rchip.warn{background:var(--warning-container);color:var(--warning);}
 
 /* ── JSON ── */
 .rjson{font-family:var(--mono);font-size:11px;line-height:1.8;color:var(--on-surface-v);}
@@ -314,8 +797,8 @@ body{
   padding:13px 24px;font-size:14px;
 }
 .btn:active{opacity:.85;transform:scale(.98);}
-.bp{background:var(--blue-grad);color:#fff;box-shadow:0 4px 16px rgba(0,0,0,.35);}
-.bp:hover{box-shadow:0 6px 22px rgba(0,0,0,.45);}
+.bp{background:var(--blue-grad);color:#fff;box-shadow:0 4px 16px rgba(26,111,212,.35);}
+.bp:hover{box-shadow:0 6px 22px rgba(26,111,212,.45);}
 .bo{background:var(--s1);color:var(--primary);border:1.5px solid var(--bd);box-shadow:var(--elev1);}
 .bo:hover{border-color:var(--primary);}
 .bt{background:var(--primary-container);color:var(--primary);border:none;}
@@ -334,7 +817,7 @@ body{
 }
 .finput:focus,.fselect:focus,.ftarea:focus{
   border-color:var(--primary);
-  box-shadow:0 0 0 3px rgba(0,0,0,.12);
+  box-shadow:0 0 0 3px rgba(26,111,212,.12);
 }
 .ftarea{resize:none;height:90px;line-height:1.6;}
 
@@ -427,7 +910,7 @@ body{
 }
 .ntab.on{
   background:var(--blue-grad);color:#fff;
-  box-shadow:0 3px 12px rgba(0,0,0,.3);
+  box-shadow:0 3px 12px rgba(26,111,212,.3);
 }
 
 .nfc-state{margin:0 16px 12px;}
@@ -468,14 +951,14 @@ body{
 }
 .nfc-empty-pulse{
   position:absolute;inset:-10px;border-radius:50%;
-  border:2px dashed rgba(0,0,0,.3);
+  border:2px dashed rgba(26,111,212,.3);
   animation:emptyPulse 3s ease-in-out infinite;
 }
 @keyframes emptyPulse{
   0%,100%{opacity:.3;transform:scale(1);}
   50%{opacity:1;transform:scale(1.06);}
 }
-.nfc-empty-action{background:var(--blue-grad);color:#fff;box-shadow:0 4px 16px rgba(0,0,0,.35);}
+.nfc-empty-action{background:var(--blue-grad);color:#fff;box-shadow:0 4px 16px rgba(26,111,212,.35);}
 
 .nfc-scan-box{
   background:var(--blue-grad);
@@ -484,7 +967,7 @@ body{
   text-align:center;cursor:pointer;
   animation:scanPulseBox 2s ease-in-out infinite alternate;
 }
-@keyframes scanPulseBox{from{box-shadow:0 4px 20px rgba(0,0,0,.3);}to{box-shadow:0 8px 36px rgba(0,0,0,.55);}}
+@keyframes scanPulseBox{from{box-shadow:0 4px 20px rgba(26,111,212,.3);}to{box-shadow:0 8px 36px rgba(26,111,212,.55);}}
 .nfc-scan-ring-wrap{width:96px;height:96px;position:relative;display:flex;align-items:center;justify-content:center;}
 .nfc-scan-ring{position:absolute;border-radius:50%;border:2px solid rgba(255,255,255,.3);animation:scanRip 2.2s ease-out infinite;}
 .nfc-scan-ring.r1{width:100%;height:100%;animation-delay:0s;}
@@ -615,7 +1098,7 @@ body{
 .wtype-mime{font-family:var(--mono);font-size:9px;color:var(--on-surface-v);margin-top:2px;opacity:.7;}
 .wtype-badge{font-family:var(--mono);font-size:9px;font-weight:600;padding:4px 10px;border-radius:var(--r-xl);flex-shrink:0;letter-spacing:.06em;}
 
-.wtype-card.t-text{background:var(--primary-container);border-color:rgba(0,0,0,.2);}
+.wtype-card.t-text{background:var(--primary-container);border-color:rgba(26,111,212,.2);}
 .wtype-card.t-text .wtype-ico{background:rgba(255,255,255,.6);color:var(--primary);}
 .wtype-card.t-text .wtype-label,.wtype-card.t-text .wtype-title{color:var(--on-primary-container);}
 .wtype-card.t-text .wtype-badge{background:rgba(255,255,255,.5);color:var(--on-primary-container);}
@@ -729,7 +1212,7 @@ body{
   font-size:12px;font-weight:600;color:var(--on-surface-v);
   cursor:pointer;transition:all .2s;white-space:nowrap;
 }
-.fch.on{background:var(--primary);border-color:var(--primary);color:#fff;box-shadow:0 3px 12px rgba(0,0,0,.3);}
+.fch.on{background:var(--primary);border-color:var(--primary);color:#fff;box-shadow:0 3px 12px rgba(26,111,212,.3);}
 .hlist{display:flex;flex-direction:column;gap:0;padding:0 16px;}
 .hi{
   display:flex;align-items:center;gap:10px;
@@ -779,6 +1262,10 @@ body{
   transition:background .15s;
 }
 .bstop:hover{background:rgba(255,255,255,.3);}
+.blehdr.warn{
+  background:linear-gradient(135deg,var(--warning) 0%,var(--warning) 55%,rgba(0,0,0,.18) 100%);
+  box-shadow:0 4px 16px rgba(0,0,0,.25);
+}
 .dlist{display:flex;flex-direction:column;gap:8px;padding:0 16px;}
 .di{
   background:var(--s1);border-radius:var(--r-lg);padding:14px;
@@ -846,7 +1333,7 @@ body{
   transition:box-shadow .2s,transform .15s,border-color .2s;
 }
 .action-row:hover{box-shadow:var(--elev2);transform:translateY(-1px);}
-.action-row.on{background:var(--primary-container);border-color:rgba(0,0,0,.3);}
+.action-row.on{background:var(--primary-container);border-color:rgba(26,111,212,.3);}
 .action-row.running{
   background:var(--warning-container);border-color:rgba(180,83,9,.2);
   animation:pulse .8s ease infinite alternate;
@@ -913,7 +1400,17 @@ body{
 .fc.wait{background:var(--s3);color:var(--on-surface-v);}
 .fc.run{background:var(--warning-container);color:var(--warning);}
 .fc.ok{background:var(--success-container);color:var(--success);}
+.fc.err{background:var(--error-container);color:var(--error);}
 .dn{display:none;}
+.theme-picker{display:flex;flex-wrap:wrap;gap:8px;padding:0 16px 16px;}
+.theme-swatch{
+  display:flex;align-items:center;gap:8px;padding:7px 14px 7px 7px;
+  border-radius:var(--r-xl);border:1.5px solid var(--bd);background:var(--s1);
+  cursor:pointer;font-family:var(--font);font-size:12px;font-weight:600;
+  color:var(--on-surface);transition:border-color .15s,background .15s,color .15s;
+}
+.theme-swatch-dot{width:18px;height:18px;border-radius:50%;background:var(--sw);flex-shrink:0;box-shadow:0 0 0 2px var(--s1) inset;}
+.theme-swatch.on{border-color:var(--primary);background:var(--primary-container);color:var(--on-primary-container);}
 
 /* ══ PRINTER ══ */
 .prst{
@@ -1053,12 +1550,12 @@ body{
           <span class="mlv">N2</span><div class="mi"><span class="mi-icon" style="font-size:20px;color:var(--primary)">nfc</span></div><h3>NFC</h3><p>Read / Write<br>NDEF tags</p>
         </div>
         <div class="mc bl" onclick="nav('ble',3)">
-          <span class="mlv">N3</span><div class="mi"><span class="mi-icon" style="font-size:20px;color:var(--info)">bluetooth</span></div><h3>BLE</h3><p>ESP32<br>Scanner</p>
+          <span class="mlv">N3</span><div class="mi"><span class="mi-icon" style="font-size:20px;color:var(--info)">bluetooth</span></div><h3>BLE</h3><p>Scanner BLE<br>Dispositivos por perto</p>
         </div>
-        <div class="mc gr" onclick="nav('tools',4)">
+        <div class="mc gr" onclick="nav('backend',4)">
           <span class="mlv">N4</span><div class="mi"><span class="mi-icon" style="font-size:20px;color:var(--success)">cloud</span></div><h3>Backend</h3><p>NFC + API<br>Supabase</p>
         </div>
-        <div class="mc am" onclick="nav('tools',4)">
+        <div class="mc am" onclick="nav('printer',4)">
           <span class="mlv">N5</span><div class="mi"><span class="mi-icon" style="font-size:20px;color:var(--warning)">print</span></div><h3>Impressora</h3><p>Térmica BT<br>Comprovante</p>
         </div>
         <div class="mc cy" onclick="nav('actions',1);resetActionsScreen()">
@@ -1067,7 +1564,7 @@ body{
         <div class="mc pu" onclick="nav('hist',2)">
           <span class="mlv">N7</span><div class="mi"><span class="mi-icon" style="font-size:20px;color:var(--secondary)">folder_open</span></div><h3>Histórico</h3><p>Hive local<br>16 eventos</p>
         </div>
-        <div class="mc re" onclick="nav('tools',4)">
+        <div class="mc re" onclick="nav('native',4)">
           <span class="mlv">N8</span><div class="mi"><span class="mi-icon" style="font-size:20px;color:var(--error)">power</span></div><h3>Nativo</h3><p>Platform<br>Channel</p>
         </div>
       </div>
@@ -1259,6 +1756,7 @@ body{
         <div style="padding:0 16px">
           <div class="sim-group">
             <span class="sim-label">Simular leitura com sucesso</span>
+            <button class="sim-btn sim-ok" onclick="simReadType('equipment')">{ } Equipment</button>
             <button class="sim-btn sim-ok" onclick="simReadType('wifi')">Wi-Fi WSC</button>
             <button class="sim-btn sim-ok" onclick="simReadType('json')">{ } JSON</button>
             <button class="sim-btn sim-ok" onclick="simReadType('text')">Aa Text UTF-8</button>
@@ -1595,15 +2093,119 @@ body{
         <h1>Bluetooth</h1>
         <div class="badge bl" id="ble-badge">SCANNING</div>
       </div>
-      <div class="blehdr">
-        <div class="blepls"><span class="mi-icon" style="font-size:20px">sensors</span></div>
-        <div class="bleinfo">
-          <div class="t">Escaneando...</div>
-          <div class="s">4 dispositivos encontrados</div>
+
+      <!-- UNAVAILABLE -->
+      <div class="nfc-state" id="ble-state-unavailable" style="display:none">
+        <div class="nfc-unavailable-box">
+          <div class="nfc-unavailable-ico-wrap">
+            <svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.4" opacity=".5">
+              <polyline points="6.5 6.5 17.5 17.5 12 23 12 1 17.5 6.5 6.5 17.5"/><line x1="3" y1="3" x2="21" y2="21" stroke-width="1.8"/>
+            </svg>
+          </div>
+          <div class="nfc-unavailable-title">Bluetooth não disponível</div>
+          <div class="nfc-unavailable-desc">Este dispositivo não possui hardware Bluetooth (BLE).<br>Conexão com o ESP32 não é suportada.</div>
+          <div class="nfc-unavailable-code">
+            <div class="nfc-unavailable-code-dot"></div>
+            <div class="nfc-unavailable-code-text">FlutterBluePlus.isSupported → <span>false</span></div>
+          </div>
+          <div class="nfc-unavailable-chips">
+            <div class="nfc-unavailable-chip">SEM CHIP BLE</div>
+            <div class="nfc-unavailable-chip">SCAN BLOQUEADO</div>
+            <div class="nfc-unavailable-chip">CONEXÃO BLOQUEADA</div>
+          </div>
         </div>
-        <button class="bstop" onclick="toggleBle(this)">Parar</button>
       </div>
-      <div class="dlist" id="dlist"></div>
+
+      <!-- OFF -->
+      <div class="nfc-state" id="ble-state-off" style="display:none">
+        <div class="nfc-off-box">
+          <div class="nfc-off-ico-wrap">
+            <svg width="36" height="36" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
+              <line x1="2" y1="2" x2="22" y2="22"/>
+              <polyline points="6.5 6.5 17.5 17.5 12 23 12 1 17.5 6.5 6.5 17.5" opacity=".6"/>
+            </svg>
+          </div>
+          <div class="nfc-state-title">Bluetooth desativado</div>
+          <div class="nfc-state-desc">Ative o Bluetooth nas configurações do dispositivo para escanear o ESP32.</div>
+          <button class="nfc-state-action nfc-off-action" onclick="simBleOn()">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M12 2v4M12 18v4M4.93 4.93l2.83 2.83M16.24 16.24l2.83 2.83M2 12h4M18 12h4M4.93 19.07l2.83-2.83M16.24 7.76l2.83-2.83"/></svg>
+            Abrir Configurações
+          </button>
+          <div class="nfc-state-hint">Configurações → Conexões → Bluetooth</div>
+        </div>
+      </div>
+
+      <!-- NORMAL (escaneamento) -->
+      <div id="ble-state-normal">
+
+        <!-- NUNCA ESCANEADO -->
+        <div class="nfc-state" id="ble-scan-idle">
+          <div class="blehdr">
+            <div class="blepls"><span class="mi-icon" style="font-size:20px">bluetooth_searching</span></div>
+            <div class="bleinfo">
+              <div class="t">Nenhum dispositivo escaneado</div>
+              <div class="s">Toque para procurar por perto</div>
+            </div>
+            <button class="bstop" onclick="startBleScan()">Iniciar</button>
+          </div>
+        </div>
+
+        <!-- ESCANEANDO -->
+        <div class="nfc-state" id="ble-scan-scanning" style="display:none">
+          <div class="blehdr">
+            <div class="blepls"><span class="mi-icon" style="font-size:20px">sensors</span></div>
+            <div class="bleinfo">
+              <div class="t">Escaneando...</div>
+              <div class="s">Procurando dispositivos por perto</div>
+            </div>
+            <button class="bstop" onclick="stopBleScan()">Parar</button>
+          </div>
+        </div>
+
+        <!-- ENCONTRADOS -->
+        <div class="nfc-state" id="ble-scan-found" style="display:none">
+          <div class="blehdr">
+            <div class="blepls"><span class="mi-icon" style="font-size:20px">bluetooth</span></div>
+            <div class="bleinfo">
+              <div class="t">Busca concluída</div>
+              <div class="s" id="ble-found-count">4 dispositivos encontrados</div>
+            </div>
+            <button class="bstop" onclick="startBleScan()">Buscar</button>
+          </div>
+          <div class="dlist" id="dlist"></div>
+        </div>
+
+        <!-- NENHUM ENCONTRADO -->
+        <div class="nfc-state" id="ble-scan-empty" style="display:none">
+          <div class="blehdr warn">
+            <div class="blepls"><span class="mi-icon" style="font-size:20px">bluetooth_disabled</span></div>
+            <div class="bleinfo">
+              <div class="t">Nenhum dispositivo encontrado</div>
+              <div class="s">Verifique se o ESP32 está ligado</div>
+            </div>
+            <button class="bstop" onclick="startBleScan()">Buscar</button>
+          </div>
+        </div>
+
+      </div>
+
+      <!-- SIM BUTTONS BLE -->
+      <div style="padding:0 16px 4px">
+        <div class="sim-group">
+          <span class="sim-label">Simular hardware Bluetooth</span>
+          <button class="sim-btn sim-err" onclick="simBleUnavailable()">BLE inexistente</button>
+          <button class="sim-btn" onclick="simBleOff()">BLE Off</button>
+          <button class="sim-btn sim-ok" onclick="simBleOn()">BLE ligado</button>
+        </div>
+      </div>
+      <div style="padding:0 16px 16px">
+        <div class="sim-group">
+          <span class="sim-label">Simular resultado da busca</span>
+          <button class="sim-btn" onclick="setBleScanState('idle')">Nunca buscou</button>
+          <button class="sim-btn sim-ok" onclick="startBleScan('guaranteed')">Com dispositivos</button>
+          <button class="sim-btn sim-err" onclick="startBleScan('empty')">Sem dispositivos</button>
+        </div>
+      </div>
     </div>
 
     <!-- ══════════════════════════════════════════════
@@ -1639,6 +2241,25 @@ body{
         <div class="tib"><h3>Wi-Fi HTTP</h3><p>ESP32 como servidor REST na rede local, sem BLE</p></div>
         <div class="badge" style="background:var(--tertiary-container);color:var(--on-tertiary-container)">HTTP</div>
       </div>
+
+      <div class="slabel">Aparência</div>
+      <div class="theme-picker">
+        <button class="theme-swatch on" data-theme-opt="blue" onclick="setColorTheme('blue')" style="--sw:#1A6FD4">
+          <span class="theme-swatch-dot"></span><span class="theme-swatch-label">Blue</span>
+        </button>
+        <button class="theme-swatch" data-theme-opt="xsystem" onclick="setColorTheme('xsystem')" style="--sw:#1C3D73">
+          <span class="theme-swatch-dot"></span><span class="theme-swatch-label">X-System</span>
+        </button>
+        <button class="theme-swatch" data-theme-opt="capri" onclick="setColorTheme('capri')" style="--sw:#1E3A8A">
+          <span class="theme-swatch-dot"></span><span class="theme-swatch-label">Capri</span>
+        </button>
+        <button class="theme-swatch" data-theme-opt="material" onclick="setColorTheme('material')" style="--sw:#6750A4">
+          <span class="theme-swatch-dot"></span><span class="theme-swatch-label">Material</span>
+        </button>
+        <button class="theme-swatch" data-theme-opt="neobrutalism" onclick="setColorTheme('neobrutalism')" style="--sw:#FF3EA5">
+          <span class="theme-swatch-dot"></span><span class="theme-swatch-label">Neo-Brutalism</span>
+        </button>
+      </div>
     </div>
 
     <!-- ══════════════════════════════════════════════
@@ -1651,7 +2272,7 @@ body{
         <div class="badge gr">Nível 4</div>
       </div>
       <div class="apist">
-        <div class="apid"></div>
+        <div class="apid"><span class="mi-icon" style="font-size:18px">cloud_done</span></div>
         <div class="apit">
           <div class="t">Supabase conectado</div>
           <div class="s">xyzabc.supabase.co/rest/v1</div>
@@ -1660,26 +2281,19 @@ body{
       </div>
       <div class="slabel">Fluxo técnico</div>
       <div class="fdiag">
-        <div class="fs dn"><div class="fn">1</div><div class="ft">Tag NFC lida</div><span class="fc ok">OK</span></div>
-        <div class="fs dn"><div class="fn">2</div><div class="ft">Extrair ID</div><span class="fc ok">OK</span></div>
+        <div class="fs" id="fs1"><div class="fn">1</div><div class="ft">Tag NFC lida</div><span class="fc wait" id="fc1">AGUARDANDO</span></div>
+        <div class="fs" id="fs2"><div class="fn">2</div><div class="ft">Extrair ID</div><span class="fc wait" id="fc2">AGUARDANDO</span></div>
         <div class="fs" id="fs3"><div class="fn">3</div><div class="ft">Consultar API</div><span class="fc wait" id="fc3">AGUARDANDO</span></div>
         <div class="fs" id="fs4"><div class="fn">4</div><div class="ft">Exibir dados</div><span class="fc wait" id="fc4">AGUARDANDO</span></div>
         <div class="fs" id="fs5"><div class="fn">5</div><div class="ft">Salvar histórico</div><span class="fc wait" id="fc5">AGUARDANDO</span></div>
       </div>
       <div class="card">
-        <div class="crow"><span class="ctitle">Resposta backend</span><span class="rchip ok" id="apichip">SUCESSO</span></div>
-        <div class="rjson" id="apires">
-<span class="jk">"id"</span>: <span class="js">"leg_press_01"</span>,
-<span class="jk">"name"</span>: <span class="js">"Leg Press"</span>,
-<span class="jk">"muscle"</span>: <span class="js">"Quadríceps"</span>,
-<span class="jk">"last_weight"</span>: <span class="jn">80</span>,
-<span class="jk">"next_weight"</span>: <span class="jn">85</span>,
-<span class="jk">"reps"</span>: <span class="jn">12</span>
-        </div>
+        <div class="crow"><span class="ctitle">Resposta backend</span><span class="rchip idle" id="apichip">—</span></div>
+        <div class="rjson" id="apires" style="color:var(--on-surface-v);font-style:italic;font-family:var(--font);font-size:12px">Nenhuma consulta ainda. Toque em "Simular Leitura NFC" ou leia uma tag de equipamento no Nível 2.</div>
       </div>
       <div class="br" style="margin-bottom:16px">
-        <button class="btn bp" onclick="simApi()">Simular Leitura NFC</button>
-        <button class="btn bo" onclick="toast('📴 Modo offline ativado')">Offline</button>
+        <button class="btn bp" onclick="runBackendQuery(null,false)">Simular Leitura NFC</button>
+        <button class="btn bo" onclick="runBackendQuery(null,true)">Offline</button>
       </div>
     </div>
 
@@ -1792,7 +2406,7 @@ body{
         <div class="badge" style="background:var(--tertiary-container);color:var(--on-tertiary-container)">Parte 2B</div>
       </div>
       <div class="apist">
-        <div class="apid"></div>
+        <div class="apid"><span class="mi-icon" style="font-size:18px">wifi</span></div>
         <div class="apit">
           <div class="t">ESP32 conectado (Station)</div>
           <div class="s" id="wifi-ip">http://192.168.0.42</div>
@@ -1905,17 +2519,17 @@ body{
   <!-- ACTION CONFIRM MODAL -->
   <div class="erase-modal-overlay" id="action-confirm-overlay" onclick="handleActionOverlayClick(event)">
     <div class="erase-modal">
-      <div class="erase-modal-ico" style="background:var(--primary-container);color:var(--primary)">
+      <div class="erase-modal-ico" id="action-confirm-ico" style="background:var(--primary-container);color:var(--primary)">
         <span class="mi-icon" id="action-confirm-icon-glyph" style="font-size:22px">explore</span>
       </div>
-      <div class="erase-modal-title">Executar ação?</div>
+      <div class="erase-modal-title" id="action-confirm-title">Executar ação?</div>
       <div class="erase-modal-desc">
         A tag lida pede para executar <strong id="action-confirm-name">open_screen</strong>.<br>
         <span id="action-confirm-detail">Isso vai navegar para a tela "history".</span>
       </div>
       <div class="erase-modal-row">
         <button class="btn bo" style="flex:1" onclick="cancelActionConfirm()">Agora não</button>
-        <button class="btn bp" style="flex:2" onclick="confirmActionExecute()">Executar</button>
+        <button class="btn bp" style="flex:2" id="action-confirm-confirm-btn" onclick="confirmActionExecute()">Executar</button>
       </div>
     </div>
   </div>
@@ -2222,13 +2836,24 @@ function doReadWith(p) {
   setNfcState('done');
   pushHist({icon:'📡', cat:'nfc', title: histTitle, meta: histMeta, ok:true});
   toast('✅ Tag lida com sucesso');
+
+  // payload com type:"equipment" → navegação condicional pro Backend (Nível 4)
+  if (p.type === 'equipment' && p.id) {
+    setTimeout(function() {
+      toast('🔗 payload "equipment" detectado → abrindo Backend');
+      nav('backend', 4);
+      runBackendQuery(p.id, false);
+    }, 1000);
+  }
 }
 
 function simReadType(type) {
   if (nfcCurrentState === 'off' || nfcCurrentState === 'unavailable') {
     toast('⚠️ NFC indisponível — ative primeiro'); return;
   }
+  var eq = apiMocks[eqTagIdx % apiMocks.length]; eqTagIdx++;
   var fixedMocks = {
+    equipment: {version:1, type:'equipment', id:eq.id, _ndef:'json'},
     wifi:      {_ndef:'wifi', ssid:'Academia_NFC', password:'****', security:'WPA2', band:'2.4 GHz', hidden:false},
     json:      {version:1, type:'action', action:'open_screen', screen:'history', _ndef:'json'},
     text:      {_ndef:'text', _raw:'Olá! Esta tag NFC identifica o equipamento.\nÁrea: Musculação · Piso 2 · Estação 04.'},
@@ -2240,6 +2865,7 @@ function simReadType(type) {
   setNfcState('scanning');
   scanTmr = setTimeout(function() { doReadWith(p); }, 1400);
 }
+var eqTagIdx = 0;
 
 function escHtml(s) {
   return s.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
@@ -2454,7 +3080,7 @@ var hdata = [
   {icon:'📡',cat:'nfc',   title:'TEXT/PLAIN',      meta:'Olá! Esta tag NFC identifica o...', time:'09:37',ok:true},
   {icon:'📡',cat:'nfc',   title:'OPEN_SCREEN',     meta:'action → history',                  time:'09:36',ok:true},
   {icon:'📡',cat:'nfc',   title:'EQUIPMENT',       meta:'id: leg_press_01',                  time:'09:33',ok:true},
-  {icon:'🔵',cat:'ble',   title:'ESP32_LAB',       meta:'connect → RSSI -42dBm',             time:'09:30',ok:true},
+  {icon:'🔵',cat:'ble',   title:'ESP32-NFC-Lab',  meta:'connect → RSSI -42dBm',             time:'09:30',ok:true},
   {icon:'☁️',cat:'api',   title:'SUPABASE QUERY',  meta:'leg_press_01 → 200 OK',             time:'09:29',ok:true},
   {icon:'📡',cat:'nfc',   title:'REGISTER_EVENT',  meta:'action → checkin',                  time:'09:22',ok:true},
   {icon:'🖨', cat:'print', title:'IMPRESSÃO',       meta:'comprovante leg_press',              time:'09:20',ok:true},
@@ -2512,12 +3138,54 @@ function filt(el, cat) {
 }
 
 // ── BLE ──────────────────────────────────────────────────
-var devs = [
-  {micon:'developer_board',name:'ESP32_LAB',     addr:'AC:67:B2:3F:11:EA',rssi:-42,sig:'s4',on:true},
-  {micon:'sensors',        name:'SENSOR_TEMP_01',addr:'F0:18:98:AB:7C:22',rssi:-58,sig:'s3',on:false},
-  {micon:'print',          name:'BLE_PRINTER',   addr:'12:34:56:78:9A:BC',rssi:-71,sig:'s2',on:false},
-  {micon:'device_unknown', name:'UNKNOWN_DEV',   addr:'00:11:22:33:44:55',rssi:-86,sig:'s1',on:false},
+var devicePool = [
+  {micon:'developer_board', name:'ESP32-NFC-Lab',    addr:'AC:67:B2:3F:11:EA'},
+  {micon:'sensors',         name:'SENSOR_TEMP_01',   addr:'F0:18:98:AB:7C:22'},
+  {micon:'print',           name:'BLE_PRINTER',      addr:'12:34:56:78:9A:BC'},
+  {micon:'device_unknown',  name:'UNKNOWN_DEV',      addr:'00:11:22:33:44:55'},
+  {micon:'headphones',      name:'Galaxy Buds Pro',  addr:'3C:5A:B4:9E:22:10'},
+  {micon:'smartphone',      name:'iPhone de Marcos', addr:'88:C6:26:1A:0B:44'},
+  {micon:'watch',           name:'Mi Band 7',        addr:'D4:36:39:AF:66:02'},
+  {micon:'speaker',         name:'JBL Flip 6',       addr:'5C:F3:70:12:9D:E8'},
 ];
+var devs = [];                          // resultado da última busca (varia a cada scan)
+var connectedDeviceName = 'ESP32-NFC-Lab'; // conexão persiste independente do que aparece na busca
+
+function sigFromRssi(rssi) {
+  if (rssi > -60) return 's4';
+  if (rssi > -75) return 's3';
+  if (rssi > -85) return 's2';
+  return 's1';
+}
+function shuffle(arr) {
+  for (var i = arr.length - 1; i > 0; i--) {
+    var j = Math.floor(Math.random() * (i + 1));
+    var t = arr[i]; arr[i] = arr[j]; arr[j] = t;
+  }
+  return arr;
+}
+
+// gera um resultado de busca orgânico: nem sempre os mesmos dispositivos, ESP32 não é garantido
+function generateScanResults(forceEsp32) {
+  var esp32 = devicePool.filter(function(d) { return d.name === 'ESP32-NFC-Lab'; })[0];
+  var others = shuffle(devicePool.filter(function(d) { return d.name !== 'ESP32-NFC-Lab'; }).slice());
+  var count = 2 + Math.floor(Math.random() * 3); // 2 a 4 outros dispositivos por perto
+  var chosen = others.slice(0, count);
+
+  // ESP32 aparece na maioria das buscas, mas não em todas — como num ambiente real
+  var includeEsp32 = forceEsp32 || Math.random() < 0.8 || connectedDeviceName === 'ESP32-NFC-Lab';
+  if (includeEsp32) chosen.unshift(esp32);
+
+  return shuffle(chosen).map(function(d) {
+    var rssi = -35 - Math.floor(Math.random() * 55); // -35 a -90 dBm
+    return {
+      micon: d.micon, name: d.name, addr: d.addr,
+      rssi: rssi, sig: sigFromRssi(rssi),
+      on: d.name === connectedDeviceName,
+    };
+  }).sort(function(a, b) { return b.rssi - a.rssi; }); // mais forte primeiro
+}
+
 function renderD() {
   document.getElementById('dlist').innerHTML = devs.map(function(d,i) {
     var rc = d.rssi>-60?'s':d.rssi>-75?'m':'w';
@@ -2531,24 +3199,99 @@ function renderD() {
 }
 function connDev(i) {
   var d = devs[i];
-  if (d.on) {
-    d.on = false;
+  if (connectedDeviceName === d.name) {
+    connectedDeviceName = null;
     toast('🔌 '+d.name+' — desconectado');
     pushHist({icon:'🔵',cat:'ble',title:d.name,meta:'disconnect',ok:true});
   } else {
-    devs.forEach(function(x){ x.on=false; });
-    d.on = true;
+    connectedDeviceName = d.name;
     toast('✅ '+d.name+' — conectado');
     pushHist({icon:'🔵',cat:'ble',title:d.name,meta:'connect → RSSI '+d.rssi+'dBm',ok:true});
   }
+  devs.forEach(function(x) { x.on = (x.name === connectedDeviceName); });
   renderD();
 }
-var bleOn = true;
-function toggleBle(btn) {
-  bleOn = !bleOn;
-  btn.textContent = bleOn ? 'Parar' : 'Iniciar';
-  document.getElementById('ble-badge').textContent = bleOn ? 'SCANNING' : 'PARADO';
-  toast(bleOn ? '🔍 Scan iniciado' : '⏹ Scan parado');
+var bleCurrentState = 'normal';   // hardware: unavailable | off | normal
+var bleScanState    = 'idle';     // busca: idle | scanning | found | empty
+var blePrevScanState = 'idle';
+var bleScanTimer = null;
+
+function setBleState(state) {
+  bleCurrentState = state;
+  ['unavailable','off','normal'].forEach(function(s) {
+    var el = document.getElementById('ble-state-' + s);
+    if (el) el.style.display = s === state ? 'block' : 'none';
+  });
+  if (state === 'normal') {
+    clearTimeout(bleScanTimer);
+    setBleScanState('idle');
+  }
+  updateBleBadge();
+}
+
+function updateBleBadge() {
+  var badge = document.getElementById('ble-badge');
+  if (!badge) return;
+  if (bleCurrentState === 'unavailable') { badge.textContent = 'INDISPONÍVEL'; badge.className = 'badge re'; return; }
+  if (bleCurrentState === 'off') { badge.textContent = 'DESATIVADO'; badge.className = 'badge re'; return; }
+  var map = { idle:'PRONTO', scanning:'ESCANEANDO', found:'ENCONTRADOS', empty:'0 ENCONTRADOS' };
+  var cls = { idle:'', scanning:'bl', found:'gr', empty:'' };
+  badge.textContent = map[bleScanState];
+  badge.className = 'badge ' + (cls[bleScanState] || '').trim();
+}
+
+function setBleScanState(state) {
+  bleScanState = state;
+  ['idle','scanning','found','empty'].forEach(function(s) {
+    var el = document.getElementById('ble-scan-' + s);
+    if (el) el.style.display = s === state ? 'block' : 'none';
+  });
+  updateBleBadge();
+}
+
+function startBleScan(mode) {
+  if (bleCurrentState !== 'normal') return;
+  clearTimeout(bleScanTimer);
+  blePrevScanState = bleScanState;
+  setBleScanState('scanning');
+  bleScanTimer = setTimeout(function() { finishBleScan(mode); }, 2200);
+}
+
+function stopBleScan() {
+  clearTimeout(bleScanTimer);
+  setBleScanState(blePrevScanState === 'scanning' ? 'idle' : blePrevScanState);
+  toast('⏹ Busca cancelada');
+}
+
+function finishBleScan(mode) {
+  if (mode === 'empty') {
+    devs = [];
+    setBleScanState('empty');
+    toast('🔍 Nenhum dispositivo encontrado');
+    return;
+  }
+  devs = generateScanResults(mode === 'guaranteed');
+  renderD();
+  var count = devs.length;
+  var countEl = document.getElementById('ble-found-count');
+  if (countEl) countEl.textContent = count + (count === 1 ? ' dispositivo encontrado' : ' dispositivos encontrados');
+  setBleScanState('found');
+  toast('✅ Busca concluída — ' + count + ' encontrados');
+}
+
+function simBleUnavailable() {
+  setBleState('unavailable');
+  pushHist({icon:'🚫', cat:'ble', title:'BLE INDISPONÍVEL', meta:'FlutterBluePlus.isSupported → false', ok:false});
+  toast('🚫 Este dispositivo não possui Bluetooth');
+}
+function simBleOff() {
+  clearTimeout(bleScanTimer);
+  setBleState('off');
+  toast('📴 Bluetooth desativado no dispositivo');
+}
+function simBleOn() {
+  setBleState('normal');
+  toast('✅ Bluetooth ativado');
 }
 
 // ── BACKEND ──────────────────────────────────────────────
@@ -2557,31 +3300,93 @@ var apiMocks = [
   {id:'bench_press_02', name:'Supino Reto', muscle:'Peitoral',   last_weight:60, next_weight:65, reps:10},
   {id:'pull_down_03',   name:'Puxada Alta', muscle:'Dorsais',    last_weight:50, next_weight:55, reps:12},
 ];
-var aIdx = 0, apiRunning = false;
-function simApi() {
-  if (apiRunning) return;
-  apiRunning = true;
-  var c3=document.getElementById('fc3'),c4=document.getElementById('fc4'),c5=document.getElementById('fc5');
-  var s3=document.getElementById('fs3'),s4=document.getElementById('fs4'),s5=document.getElementById('fs5');
-  c3.textContent='CONSULTANDO'; c3.className='fc run'; s3.classList.add('dn');
-  toast('📡 Tag lida — consultando API...');
+var aIdx = 0, backendRunning = false;
+
+function findEquipment(id) {
+  if (id) {
+    var found = apiMocks.filter(function(m) { return m.id === id; })[0];
+    if (found) return found;
+  }
+  var r = apiMocks[aIdx % apiMocks.length]; aIdx++;
+  return r;
+}
+
+function resetBackendSteps() {
+  ['1','2','3','4','5'].forEach(function(n) {
+    var c = document.getElementById('fc'+n);
+    if (c) { c.textContent = 'AGUARDANDO'; c.className = 'fc wait'; }
+    var s = document.getElementById('fs'+n);
+    if (s) s.classList.remove('ok');
+  });
+}
+
+function markStep(n, text, cls) {
+  var c = document.getElementById('fc'+n), s = document.getElementById('fs'+n);
+  if (c) { c.textContent = text; c.className = 'fc ' + cls; }
+  if (s) s.classList.toggle('ok', cls === 'ok');
+}
+
+// id: id do equipamento (ou null pra pegar o próximo mock em rotação) · offline: simula falha de rede → fallback pro cache Hive
+function runBackendQuery(id, offline) {
+  if (backendRunning) return;
+  backendRunning = true;
+  resetBackendSteps();
+
+  // passos 1-2 já aconteceram pra chegar até aqui (tag já foi lida em algum momento)
+  markStep(1, 'OK', 'ok');
+  markStep(2, 'OK', 'ok');
+  markStep(3, 'CONSULTANDO', 'run');
+  toast('📡 Consultando Supabase...');
+
   setTimeout(function() {
-    c3.textContent='OK'; c3.className='fc ok';
-    c4.textContent='EXIBINDO'; c4.className='fc run'; s4.classList.add('dn');
-    var r = apiMocks[aIdx % apiMocks.length]; aIdx++;
-    document.getElementById('apires').innerHTML = fmtJ(r);
-    pushHist({icon:'☁️',cat:'api',title:'SUPABASE QUERY',meta:r.id+' → 200 OK',ok:true});
-    setTimeout(function() {
-      c4.textContent='OK'; c4.className='fc ok';
-      c5.textContent='OK'; c5.className='fc ok'; s5.classList.add('dn');
-      toast('✅ Dados exibidos e histórico salvo');
+    if (offline) {
+      markStep(3, 'ERRO DE REDE', 'err');
+      toast('⚠️ Falha de conexão — buscando no cache Hive');
+      pushHist({icon:'☁️',cat:'api',title:'SUPABASE QUERY',meta:(id||'equipamento')+' → erro de rede',ok:false});
+
       setTimeout(function() {
-        [c3,c4,c5].forEach(function(c){ c.textContent='AGUARDANDO'; c.className='fc wait'; });
-        [s3,s4,s5].forEach(function(s){ s.classList.remove('dn'); });
-        apiRunning = false;
-      }, 3000);
-    }, 900);
+        markStep(4, 'CACHE HIVE', 'run');
+        var r = findEquipment(id);
+        document.getElementById('apires').innerHTML = fmtJ(r);
+        var chip = document.getElementById('apichip');
+        chip.textContent = 'CACHE OFFLINE'; chip.className = 'rchip warn';
+        pushHist({icon:'💾',cat:'api',title:'EQUIPMENT_CACHE',meta:r.id+' ← equipment_cache (Hive)',ok:true});
+
+        setTimeout(function() {
+          markStep(4, 'OK (CACHE)', 'ok');
+          markStep(5, 'OK', 'ok');
+          toast('✅ Dados exibidos a partir do cache offline');
+          finishBackendRun();
+        }, 900);
+      }, 1100);
+    } else {
+      markStep(3, 'OK', 'ok');
+      markStep(4, 'EXIBINDO', 'run');
+      var r = findEquipment(id);
+      document.getElementById('apires').innerHTML = fmtJ(r);
+      var chip = document.getElementById('apichip');
+      chip.textContent = 'SUCESSO'; chip.className = 'rchip ok';
+      pushHist({icon:'☁️',cat:'api',title:'SUPABASE QUERY',meta:r.id+' → 200 OK',ok:true});
+
+      setTimeout(function() {
+        markStep(4, 'OK', 'ok');
+        markStep(5, 'OK', 'ok');
+        toast('✅ Dados exibidos e histórico salvo');
+        finishBackendRun();
+      }, 900);
+    }
   }, 1400);
+}
+
+function finishBackendRun() {
+  setTimeout(function() {
+    resetBackendSteps();
+    document.getElementById('apichip').textContent = '—';
+    document.getElementById('apichip').className = 'rchip idle';
+    document.getElementById('apires').innerHTML = 'Nenhuma consulta ainda. Toque em "Simular Leitura NFC" ou leia uma tag de equipamento no Nível 2.';
+    document.getElementById('apires').style.cssText = 'color:var(--on-surface-v);font-style:italic;font-family:var(--font);font-size:12px';
+    backendRunning = false;
+  }, 3200);
 }
 
 // ── NATIVE ───────────────────────────────────────────────
@@ -2768,19 +3573,44 @@ function triggerActionRow(action) {
   openActionConfirm(mock);
 }
 
+function isEsp32Connected() {
+  return connectedDeviceName === 'ESP32-NFC-Lab';
+}
+
+var actionConfirmMode = 'normal'; // 'normal' | 'blocked'
+
 function openActionConfirm(mock) {
+  if (mock.action === 'ble_command' && !isEsp32Connected()) {
+    pendingMock = mock;
+    actionConfirmMode = 'blocked';
+    document.getElementById('action-confirm-ico').style.background = 'var(--error-container)';
+    document.getElementById('action-confirm-ico').style.color = 'var(--error)';
+    document.getElementById('action-confirm-icon-glyph').textContent = 'bluetooth_disabled';
+    document.getElementById('action-confirm-title').textContent = 'ESP32 não conectado';
+    document.getElementById('action-confirm-name').textContent = 'ble_command';
+    document.getElementById('action-confirm-detail').innerHTML = 'Conecte o <strong>ESP32-NFC-Lab</strong> na tela Bluetooth antes de executar esse comando.';
+    document.getElementById('action-confirm-confirm-btn').textContent = 'Ir para Bluetooth';
+    document.getElementById('action-confirm-overlay').classList.add('on');
+    return;
+  }
   pendingMock = mock;
+  actionConfirmMode = 'normal';
   var meta = actionConfirmMeta[mock.action];
+  document.getElementById('action-confirm-ico').style.background = 'var(--primary-container)';
+  document.getElementById('action-confirm-ico').style.color = 'var(--primary)';
+  document.getElementById('action-confirm-title').textContent = 'Executar ação?';
   document.getElementById('action-confirm-name').textContent = mock.action;
   document.getElementById('action-confirm-detail').textContent = meta.text(mock.detailVal);
   document.getElementById('action-confirm-icon-glyph').textContent = meta.icon;
+  document.getElementById('action-confirm-confirm-btn').textContent = 'Executar';
   document.getElementById('action-confirm-overlay').classList.add('on');
 }
 
 function cancelActionConfirm() {
   document.getElementById('action-confirm-overlay').classList.remove('on');
-  if (pendingMock) toast('❌ Ação "' + pendingMock.action + '" cancelada');
+  if (actionConfirmMode === 'normal' && pendingMock) toast('❌ Ação "' + pendingMock.action + '" cancelada');
   pendingMock = null;
+  actionConfirmMode = 'normal';
 }
 
 function handleActionOverlayClick(e) {
@@ -2789,6 +3619,13 @@ function handleActionOverlayClick(e) {
 
 function confirmActionExecute() {
   document.getElementById('action-confirm-overlay').classList.remove('on');
+  if (actionConfirmMode === 'blocked') {
+    pendingMock = null;
+    actionConfirmMode = 'normal';
+    toast('🔵 Abrindo Bluetooth para conectar o ESP32...');
+    nav('ble', 3);
+    return;
+  }
   if (!pendingMock) return;
   runExecutedAction(pendingMock);
   pendingMock = null;
@@ -2950,6 +3787,19 @@ function simWifi(endpoint) {
 
 // ── DARK MODE ────────────────────────────────────────────────
 var darkMode = false;
+var currentColorTheme = 'blue';
+function setColorTheme(theme) {
+  currentColorTheme = theme;
+  var phone = document.querySelector('.phone');
+  if (theme === 'blue') phone.removeAttribute('data-color-theme');
+  else phone.setAttribute('data-color-theme', theme);
+  document.querySelectorAll('.theme-swatch').forEach(function(el) {
+    el.classList.toggle('on', el.getAttribute('data-theme-opt') === theme);
+  });
+  toast('🎨 Tema alterado para ' + themeLabels[theme]);
+}
+var themeLabels = {blue:'Blue', xsystem:'X-System', capri:'Capri', material:'Material', neobrutalism:'Neo-Brutalism'};
+
 function toggleTheme() {
   darkMode = !darkMode;
   var phone = document.querySelector('.phone');
