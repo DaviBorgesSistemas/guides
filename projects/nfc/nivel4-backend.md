@@ -215,3 +215,65 @@ Ou seja, são **dois boxes com propósitos diferentes**:
 A tag lida no Nível 2 sempre gera **uma entrada em `history`**; só quando o `type` é
 `"equipment"` é que, além disso, dispara a navegação e (depois da consulta) mais uma
 entrada em `history` para o resultado da API, e um upsert em `equipment_cache`.
+
+---
+
+## Padrão do conteúdo da tag NFC — Nível 3 (BLE) vs Nível 4 (Backend)
+
+### Nível 3 — comando BLE para o ESP32
+
+Formato completo `NfcAction` (seção 27 do guia), com `type: "action"` e `action: "ble_command"`:
+
+```json
+{
+  "version": 1,
+  "type": "action",
+  "action": "ble_command",
+  "params": {
+    "deviceId": "ESP32-NFC-Lab",
+    "command": "LED_ON"
+  }
+}
+```
+
+- `deviceId` precisa bater com o nome anunciado no firmware (`BLEDevice::init("ESP32-NFC-Lab")`, seção 15).
+- `command` é a string que cai direto no `onWrite()` do ESP32 (ex.: `"LED_ON"` / `"LED_OFF"`).
+- O `NfcActionExecutor.execute` (seção 27) casa `action == 'ble_command'` e chama
+  `bleService.writeCommand(deviceId, command)`.
+
+### Nível 4 — consulta ao backend
+
+Aqui o guia descreve **dois formatos diferentes em seções diferentes**, e eles não batem:
+
+**Seções 18 e 25 (+ este documento)** usam um envelope leve, sem o wrapper `action`:
+
+```json
+{ "version": 1, "type": "equipment", "id": "leg_press_01" }
+```
+
+**Seção 27** (formato `NfcAction` genérico, o mesmo usado no Nível 3) usaria `action: "api_call"`:
+
+```json
+{
+  "version": 1,
+  "type": "action",
+  "action": "api_call",
+  "params": {
+    "endpoint": "equipments",
+    "id": "leg_press_01"
+  }
+}
+```
+
+### ⚠️ Inconsistência a resolver
+
+O Nível 4 foi especificado de duas formas no guia: a seção 18/25 antecipa um formato
+simplificado só para equipamento (`type: "equipment"`), enquanto a seção 27 generaliza tudo
+sob o envelope `NfcAction`/`action: "api_call"`. A seção "Opção A" deste documento já reconhece
+isso ao chamar `type: "equipment"` de "um recorte pequeno do `NfcAction` que o guia descreve
+completo só no Nível 6".
+
+**Ainda não decidido:** qual dos dois formatos vira o padrão real da tag no projeto — manter o
+envelope leve (`type: "equipment"`, mais simples de detectar no Nível 2 sem montar o executor
+genérico) ou já adotar o `NfcAction` completo (`type: "action"`, `action: "api_call"`, mais
+consistente com o Nível 3 e o Nível 6, mas exige o executor de ações pronto mais cedo).

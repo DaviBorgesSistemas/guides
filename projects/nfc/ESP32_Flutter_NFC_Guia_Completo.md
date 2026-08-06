@@ -49,13 +49,14 @@
 27. [Nível 6 — NFC com JSON tipado e ações](#27-nível-6--nfc-com-json-tipado-e-ações)
 28. [Nível 7 — Histórico local com Hive](#28-nível-7--histórico-local-com-hive)
 29. [Nível 8 — Platform Channel](#29-nível-8--platform-channel)
-30. [Projetos sugeridos](#30-projetos-sugeridos)
-31. [Cuidados e erros comuns](#31-cuidados-e-erros-comuns)
-32. [Checklist completo](#32-checklist-completo)
+30. [Estrutura de dados — Hive + Supabase](#30-estrutura-de-dados--hive--supabase)
+31. [Projetos sugeridos](#31-projetos-sugeridos)
+32. [Cuidados e erros comuns](#32-cuidados-e-erros-comuns)
+33. [Checklist completo](#33-checklist-completo)
 
 **Parte 4 — Estudo e Carreira**
-33. [Plano de estudo diário](#33-plano-de-estudo-diário)
-34. [Onde estudar sobre sua placa](#34-onde-estudar-sobre-sua-placa)
+34. [Plano de estudo diário](#34-plano-de-estudo-diário)
+35. [Onde estudar sobre sua placa](#35-onde-estudar-sobre-sua-placa)
 
 ---
 
@@ -1696,6 +1697,21 @@ class _BleScanPageState extends State<BleScanPage> {
 }
 ```
 
+**Fluxo completo NFC → BLE → ESP32:**
+
+```
+1. Usuário aproxima tag NFC do celular
+2. NfcService lê payload JSON da tag
+3. NfcPayloadParser interpreta: action = "ble_command"
+4. NfcActionExecutor chama BleService.writeCommand()
+5. BleService encontra o ESP32 já conectado
+6. Envia string "LED_ON" para a Characteristic do ESP32
+7. ESP32 recebe via onWrite() e acende o LED
+8. ESP32 envia confirmação via notify()
+9. Flutter recebe via notificationsStream()
+10. HistoryService.saveEvent() registra a operação
+```
+
 ---
 
 ## 25. Nível 4 — NFC + Backend
@@ -2069,7 +2085,7 @@ part 'history_item.g.dart';
 @HiveType(typeId: 0)
 class HistoryItem extends HiveObject {
   @HiveField(0) final String id;
-  @HiveField(1) final String source;    // 'nfc' | 'ble' | 'api' | 'print'
+  @HiveField(1) final String source;    // 'nfc' | 'ble' | 'api' | 'print' | 'native' | 'wifi'
   @HiveField(2) final String action;
   @HiveField(3) final String rawPayload;
   @HiveField(4) final DateTime createdAt;
@@ -2143,7 +2159,7 @@ class HistoryPage extends StatefulWidget {
 
 class _HistoryPageState extends State<HistoryPage> {
   final _service = HistoryService();
-  final List<String> _filters = ['todos', 'nfc', 'ble', 'api', 'print'];
+  final List<String> _filters = ['todos', 'nfc', 'ble', 'api', 'print', 'native', 'wifi'];
   String _activeFilter = 'todos';
   List<HistoryItem> _items = [];
 
@@ -2278,24 +2294,157 @@ class MainActivity : FlutterActivity() {
 }
 ```
 
-**Fluxo completo NFC → BLE → ESP32:**
+---
+
+## 30. Estrutura de dados — Hive + Supabase
+
+Esta seção reúne, num só lugar, tudo que é gravado localmente (Hive) e no backend (Supabase) — servindo de referência rápida para quando for implementar o `EquipmentRepository`, o `HistoryService` e as tabelas remotas.
+
+### Visão geral
 
 ```
-1. Usuário aproxima tag NFC do celular
-2. NfcService lê payload JSON da tag
-3. NfcPayloadParser interpreta: action = "ble_command"
-4. NfcActionExecutor chama BleService.writeCommand()
-5. BleService encontra o ESP32 já conectado
-6. Envia string "LED_ON" para a Characteristic do ESP32
-7. ESP32 recebe via onWrite() e acende o LED
-8. ESP32 envia confirmação via notify()
-9. Flutter recebe via notificationsStream()
-10. HistoryService.saveEvent() registra a operação
+┌─────────────────────────┐        ┌──────────────────────────┐
+│  Flutter App              │        │  Supabase (Postgres)       │
+│                            │        │                            │
+│  Hive: history             │───┐    │  equipments (catálogo)      │
+│  (log append-only)         │   │    │  equipment_progress (opc.)  │
+│                            │   │    │                            │
+│  Hive: equipment_cache     │◄──┼────┤  ← fallback offline         │
+│  (snapshot por id)         │   │    │                            │
+│                            │   │    └──────────────────────────┘
+│  Hive: settings            │   │
+│  (preferências locais)     │   │
+└─────────────────────────┘   └── EquipmentRepository.getById(id)
 ```
+
+### Hive — boxes locais
+
+#### 1. `history` — log de tudo (append-only)
+
+Toda vez que algo acontece no app (leu tag, conectou BLE, chamou API, imprimiu, leu bateria, chamou o ESP32 via Wi-Fi), grava uma entrada nova. Nunca sobrescreve, só acumula. Modelo já definido na seção 28 (`HistoryItem`):
+
+| Campo | Tipo | Exemplo |
+|---|---|---|
+| `id` | `String` (uuid) | `a1b2c3...` |
+| `source` | `String` | `'nfc' \| 'ble' \| 'api' \| 'print' \| 'native' \| 'wifi'` |
+| `action` | `String` | `'tag_read'`, `'connect'`, `'equipment_query'`, `'battery_level'` |
+| `rawPayload` | `String` | o JSON/texto decodificado, ou uma descrição curta |
+| `createdAt` | `DateTime` | `2026-08-06T14:13:00` |
+| `success` | `bool` | `true` / `false` |
+| `errorMessage` | `String?` | `null` ou `'TAG_NOT_WRITABLE'`, `'erro de rede'` |
+
+Exemplos reais por categoria:
+
+```
+{ source: 'nfc',    action: 'tag_read',        rawPayload: '{"type":"equipment","id":"leg_press_01"}', success: true }
+{ source: 'ble',    action: 'connect',         rawPayload: 'ESP32-NFC-Lab · RSSI -42dBm',              success: true }
+{ source: 'api',    action: 'equipment_query', rawPayload: 'leg_press_01 → 200 OK',                    success: true }
+{ source: 'api',    action: 'equipment_cache', rawPayload: 'leg_press_01 ← equipment_cache (Hive)',    success: true }
+{ source: 'print',  action: 'print_receipt',   rawPayload: 'comprovante leg_press_01',                 success: true }
+{ source: 'native', action: 'battery_level',   rawPayload: 'channel → 87%',                            success: true }
+{ source: 'wifi',   action: 'http_get',        rawPayload: 'GET /status → 200 OK',                     success: true }
+```
+
+#### 2. `equipment_cache` — snapshot por id (upsert)
+
+Não é log — é **estado atual**. Cada vez que o Backend consulta o Supabase com sucesso, sobrescreve a entrada daquele `id`. Usada só como fallback quando a rede cai (seção 25).
+
+| Campo | Tipo |
+|---|---|
+| chave do box | `id` do equipamento (`String`) |
+| valor | `Equipment` (json): `id, name, type, description, videoUrl, muscleGroups` |
+
+Diferença chave: `history` cresce pra sempre (é um diário); `equipment_cache` tem no máximo 1 entrada por equipamento (é uma foto do último estado conhecido).
+
+#### 3. `settings` — preferências do app (opcional)
+
+Não fazia parte de nenhum nível original, mas com o seletor de tema e o dark mode do app, faz sentido persistir a escolha entre sessões. Pode ser um `Box<dynamic>` genérico (`Hive.box('settings')`), sem precisar de `HiveType`/adapter, já que é só key-value solto:
+
+| Campo | Tipo | Exemplo |
+|---|---|---|
+| `colorTheme` | `String` | `'blue'`, `'xsystem'`, `'capri'`, `'material'`, `'neobrutalism'` |
+| `darkMode` | `bool` | `true` |
+
+### Supabase — tabelas remotas
+
+#### Tabela `equipments` (catálogo, leitura pública)
+
+Guarda os dados fixos de cada equipamento — o `id` é o mesmo valor gravado na tag NFC (`{ "type": "equipment", "id": "leg_press_01" }`).
+
+```sql
+create table equipments (
+  id text primary key,               -- ex: 'leg_press_01' (mesmo id da tag NFC)
+  name text not null,
+  type text not null,                -- categoria: 'musculação' | 'cardio' | 'livre' ...
+  description text,
+  video_url text,
+  muscle_groups text[] not null default '{}',
+  created_at timestamptz not null default now()
+);
+
+alter table equipments enable row level security;
+
+create policy "equipments são públicos para leitura"
+  on equipments for select
+  using (true);
+```
+
+> ⚠️ Repare que esse `type` (categoria do equipamento, ex. `'musculação'`) é diferente do `type` do payload da tag NFC (`"type": "equipment"`, o discriminador do envelope JSON — seção 27). São dois campos com o mesmo nome em contextos diferentes; vale não confundir os dois na hora de nomear variáveis no código.
+
+Seed de exemplo (os mesmos 3 mocks usados no protótipo `nfc-lab-blue.html`):
+
+```sql
+insert into equipments (id, name, type, description, muscle_groups) values
+  ('leg_press_01',   'Leg Press',   'musculação', 'Máquina de leg press 45°', array['Quadríceps','Glúteos']),
+  ('bench_press_02', 'Supino Reto', 'musculação', 'Banco com barra livre',    array['Peitoral','Tríceps']),
+  ('pull_down_03',   'Puxada Alta', 'musculação', 'Polia alta com pegador',   array['Dorsais','Bíceps']);
+```
+
+#### Tabela `equipment_progress` (opcional — Fase 2, por usuário)
+
+O protótipo simula `last_weight`, `next_weight` e `reps` como se fossem parte do próprio equipamento — mas na prática esses valores são **progresso de treino de cada usuário**, não uma característica fixa do equipamento. Faz mais sentido numa tabela separada, vinculada ao usuário autenticado:
+
+```sql
+create table equipment_progress (
+  id uuid primary key default gen_random_uuid(),
+  user_id uuid not null references auth.users(id) on delete cascade,
+  equipment_id text not null references equipments(id) on delete cascade,
+  last_weight numeric,
+  next_weight numeric,
+  reps integer,
+  updated_at timestamptz not null default now(),
+  unique (user_id, equipment_id)
+);
+
+alter table equipment_progress enable row level security;
+
+create policy "usuário só vê o próprio progresso"
+  on equipment_progress for select
+  using (auth.uid() = user_id);
+
+create policy "usuário só cria o próprio progresso"
+  on equipment_progress for insert
+  with check (auth.uid() = user_id);
+
+create policy "usuário só atualiza o próprio progresso"
+  on equipment_progress for update
+  using (auth.uid() = user_id);
+```
+
+### Duas formas de estruturar, e o que muda
+
+| | Fase 1 — Simples | Fase 2 — Com progresso por usuário |
+|---|---|---|
+| Tabelas | Só `equipments` (com `last_weight`/`next_weight`/`reps` embutidos) | `equipments` (catálogo) + `equipment_progress` (por usuário) |
+| Autenticação | Não precisa | Precisa (`auth.users`, RLS por `user_id`) |
+| Fidelidade ao protótipo mock | Idêntica — é exatamente o que `nfc-lab-blue.html` simula | Requer adaptar a tela Backend para também ler o progresso do usuário logado |
+| Esforço | Baixo | Médio — precisa de tela de login e políticas RLS por usuário |
+
+Recomendação: seguir o mesmo princípio das outras seções — implementar a Fase 1 primeiro (bate 100% com o mock e destrava a tela Backend), migrar para a Fase 2 depois, quando o app tiver autenticação de usuário.
 
 ---
 
-## 30. Projetos sugeridos
+## 31. Projetos sugeridos
 
 | Nível | Projeto | Tecnologias |
 |-------|---------|-------------|
@@ -2348,7 +2497,7 @@ create table checkins (
 
 ---
 
-## 31. Cuidados e erros comuns
+## 32. Cuidados e erros comuns
 
 ### Cuidados gerais
 
@@ -2397,7 +2546,7 @@ create table checkins (
 
 ---
 
-## 32. Checklist completo
+## 33. Checklist completo
 
 > 💡 **Ordem de dependência:** as fases abaixo seguem a ordem em que cada prática **pode de fato ser testada**. Um item só aparece numa fase quando tudo que ele precisa (hardware, serviço, tela) já foi implementado nas fases anteriores. Itens marcados com **⏳ requer** indicam explicitamente a dependência cruzada — não adianta tentar testá-los antes.
 
@@ -2510,7 +2659,7 @@ Pode ser feita em paralelo às Fases 3-5, sem depender delas.
 
 ---
 
-## 33. Plano de estudo diário
+## 34. Plano de estudo diário
 
 ### Semana 1 — ESP32 Base + Blink
 
@@ -2576,7 +2725,7 @@ Pode ser feita em paralelo às Fases 3-5, sem depender delas.
 
 ---
 
-## 34. Onde estudar sobre sua placa
+## 35. Onde estudar sobre sua placa
 
 > ⚠️ **Importante:** Sua placa é um clone compatível com o ESP32-WROOM-32, mas o chip interno **ESP32-D0WDQ6 é idêntico ao original**. Todo tutorial feito para ESP32-WROOM-32 funciona 100% na sua placa.
 
