@@ -13,8 +13,9 @@
 - [9. iOS: nome e ícone por flavor](#9-ios-nome-e-ícone-por-flavor)
 - [10. Comandos padronizados](#10-comandos-padronizados)
 - [11. Firebase por flavor](#11-firebase-por-flavor)
-- [12. Boas práticas](#12-boas-práticas)
-- [13. Checklist](#13-checklist)
+- [12. Theming por flavor](#12-theming-por-flavor)
+- [13. Boas práticas](#13-boas-práticas)
+- [14. Checklist](#14-checklist)
 
 ---
 
@@ -319,7 +320,115 @@ ios/GoogleService-Info-Prod.plist
 
 ---
 
-## 12. Boas práticas
+## 12. Theming por flavor
+
+Flavor e tema são **conceitos ortogonais**, do mesmo jeito que flavor e `buildType`:
+
+- **Flavor** → qual marca/ambiente é (define **quais** cores/assets existem)
+- **Light/Dark mode** → preferência do usuário/sistema (define **quando** cada variante é usada)
+
+Não misture os dois num só enum. O flavor escolhe a *paleta de marca*; o `Brightness` escolhe a *variante* dessa paleta.
+
+### 12.1 Modelo mental
+
+```
+Flavor (dev/hml/prod ou clienteA/clienteB)
+   → AppBranding (seedColor, logo, nome)
+        → ThemeData.light() / ThemeData.dark() gerados a partir do seed
+```
+
+### 12.2 Definir a marca por flavor
+
+```dart
+// lib/branding/app_branding.dart
+import 'package:flutter/material.dart';
+
+class AppBranding {
+  final Color seedColor;
+  final String logoAsset;
+
+  const AppBranding({required this.seedColor, required this.logoAsset});
+}
+
+const _brandings = {
+  AppEnv.dev: AppBranding(
+    seedColor: Colors.deepOrange, // cor de aviso: fácil de distinguir do prod
+    logoAsset: 'assets/logo_dev.png',
+  ),
+  AppEnv.hml: AppBranding(
+    seedColor: Colors.amber,
+    logoAsset: 'assets/logo_hml.png',
+  ),
+  AppEnv.prod: AppBranding(
+    seedColor: Colors.indigo,
+    logoAsset: 'assets/logo.png',
+  ),
+};
+
+AppBranding brandingFor(AppEnv env) => _brandings[env]!;
+```
+
+> Em builds white-label (cliente A / cliente B), o mapa usa um enum/identificador de cliente no lugar de `AppEnv`, mas a mecânica é a mesma.
+
+### 12.3 Gerar os temas claro/escuro a partir da marca
+
+```dart
+// lib/branding/app_theme.dart
+import 'package:flutter/material.dart';
+
+class AppTheme {
+  static ThemeData light(AppBranding branding) => ThemeData(
+        colorScheme: ColorScheme.fromSeed(
+          seedColor: branding.seedColor,
+          brightness: Brightness.light,
+        ),
+        useMaterial3: true,
+      );
+
+  static ThemeData dark(AppBranding branding) => ThemeData(
+        colorScheme: ColorScheme.fromSeed(
+          seedColor: branding.seedColor,
+          brightness: Brightness.dark,
+        ),
+        useMaterial3: true,
+      );
+}
+```
+
+### 12.4 Conectar em `main.dart`
+
+```dart
+void main() {
+  final branding = brandingFor(Env.config.env);
+
+  runApp(MyApp(branding: branding));
+}
+
+class MyApp extends StatelessWidget {
+  final AppBranding branding;
+  const MyApp({super.key, required this.branding});
+
+  @override
+  Widget build(BuildContext context) {
+    return MaterialApp(
+      theme: AppTheme.light(branding),
+      darkTheme: AppTheme.dark(branding),
+      themeMode: ThemeMode.system, // segue a preferência do usuário
+      home: const HomePage(),
+    );
+  }
+}
+```
+
+O flavor decide **qual** `seedColor`/logo entram no app no momento do build; o `ThemeMode` continua controlando light/dark normalmente em runtime, sem depender do flavor.
+
+### 12.5 Quando ir além de `ColorScheme.fromSeed`
+
+Se cada flavor precisa de tipografia, ícones customizados ou tokens de design totalmente distintos (não só cor), troque `AppBranding` por um objeto de tema completo por flavor em vez de gerar via seed — mas mantenha a mesma separação: **flavor escolhe o objeto, `Brightness` escolhe a variante dele**.
+
+---
+
+## 13. Boas práticas
 
 - **Flavor não é segurança.** Não guarde segredos sensíveis em `--dart-define`; eles ficam no binário compilado.
 - **Não confunda `buildType` com flavor.** `debug` / `release` é o tipo de build; `dev` / `prod` é o flavor. São dimensões ortogonais.
@@ -328,7 +437,7 @@ ios/GoogleService-Info-Prod.plist
 
 ---
 
-## 13. Checklist
+## 14. Checklist
 
 - [ ] App `dev` e `prod` instalam juntos no mesmo dispositivo
 - [ ] `applicationId` / `bundleId` diferentes por flavor
@@ -336,3 +445,5 @@ ios/GoogleService-Info-Prod.plist
 - [ ] Firebase com projeto separado por ambiente
 - [ ] Ícones e nomes distintos por flavor (Android e iOS)
 - [ ] CI consegue buildar cada flavor com os parâmetros corretos
+- [ ] Cada flavor carrega sua própria `AppBranding` (cor/logo)
+- [ ] Light/dark mode funciona igual em todos os flavors (`ThemeMode` não depende do flavor)
