@@ -29,6 +29,8 @@ Foi inspirado no **Lerna** (ecossistema JavaScript) e é mantido pela equipe da 
 - Facilitar versionamento semântico e publicação
 - Padronizar fluxos de desenvolvimento em times
 
+> **Não confundir com `rps`:** o Melos também usa uma chave `scripts:` no `pubspec.yaml` (seção `melos.scripts`) e roda comandos por alias curto, o que parece idêntico ao [`rps`](01-scripts.md). A diferença é o escopo: `rps` roda o comando em **um único projeto**; os scripts do Melos rodam (via `melos exec`) em **todos os packages do monorepo** de uma vez, com filtros por nome/dependência/diretório. Se o seu repositório tem só um app, sem `packages/` separados, você quer `rps`, não Melos — ver a comparação completa em [01-scripts.md, seção 2](01-scripts.md#2-rps-vs-melos-não-são-a-mesma-coisa).
+
 ---
 
 ## 2. Quando usar

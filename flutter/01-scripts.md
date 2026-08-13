@@ -3,15 +3,15 @@
 ## Índice
 
 - [1. O problema que os scripts resolvem](#1-o-problema-que-os-scripts-resolvem)
-- [2. Por que usar o pubspec.yaml](#2-por-que-usar-o-pubspecyaml)
-- [3. Ferramentas disponíveis](#3-ferramentas-disponíveis)
-- [4. Instalando e configurando o rps](#4-instalando-e-configurando-o-rps)
-- [5. Scripts comuns em projetos Flutter](#5-scripts-comuns-em-projetos-flutter)
-- [6. Scripts hierárquicos](#6-scripts-hierárquicos)
-- [7. Scripts para qualquer comando do sistema](#7-scripts-para-qualquer-comando-do-sistema)
-- [8. Comparação de abordagens](#8-comparação-de-abordagens)
-- [9. Quando não usar scripts](#9-quando-não-usar-scripts)
-- [10. Quando o script vira um programa: geração de arquivos por flavor](#10-quando-o-script-vira-um-programa-geração-de-arquivos-por-flavor)
+- [2. rps vs. Melos: não são a mesma coisa](#2-rps-vs-melos-não-são-a-mesma-coisa)
+- [3. Por que usar o pubspec.yaml](#3-por-que-usar-o-pubspecyaml)
+- [4. Ferramentas disponíveis](#4-ferramentas-disponíveis)
+- [5. Instalando e configurando o rps](#5-instalando-e-configurando-o-rps)
+- [6. Scripts comuns em projetos Flutter](#6-scripts-comuns-em-projetos-flutter)
+- [7. Scripts hierárquicos](#7-scripts-hierárquicos)
+- [8. Scripts para qualquer comando do sistema](#8-scripts-para-qualquer-comando-do-sistema)
+- [9. Comparação de abordagens](#9-comparação-de-abordagens)
+- [10. Quando não usar scripts](#10-quando-não-usar-scripts)
 
 ---
 
@@ -37,7 +37,29 @@ Scripts são **apelidos organizados para comandos de terminal**. Eles representa
 
 ---
 
-## 2. Por que usar o pubspec.yaml
+## 2. rps vs. Melos: não são a mesma coisa
+
+Os dois usam a mesma sintaxe superficial — uma chave `scripts:` no `pubspec.yaml` e um comando de terminal que roda um alias curto — e por isso é fácil achar que são intercambiáveis. Não são. Eles resolvem problemas diferentes e existem em escopos diferentes:
+
+| | **rps** | **Melos** |
+|---|---|---|
+| **Problema que resolve** | "Comandos Flutter são longos e difíceis de lembrar" | "Tenho vários packages Dart/Flutter num monorepo e preciso gerenciá-los juntos" |
+| **Escopo** | Um único projeto/app | Múltiplos packages (`apps/`, `packages/`) |
+| **Onde declara scripts** | `scripts:` na raiz do `pubspec.yaml` | `melos.scripts:` na raiz do `pubspec.yaml` do workspace |
+| **O que o comando faz** | Roda o comando associado, no projeto atual | Roda o comando em **cada package** do workspace (via `melos exec`), com filtros por nome/dependência/diretório |
+| **Recursos extras** | Nenhum além do alias | Bootstrap de dependências entre packages, versionamento semântico automático (Conventional Commits), publicação em lote no pub.dev |
+| **Precisa de monorepo?** | Não — é o caso comum, um app só | Sim — sem múltiplos packages, não há motivo para usar |
+
+Resumindo a diferença com uma analogia: `rps` é um **atalho de teclado** para comandos que você digitaria de qualquer forma. `melos` é uma **ferramenta de orquestração de monorepo** que, como parte do seu trabalho, também oferece um sistema de scripts — só que esses scripts rodam *por cima de vários packages*, não em um projeto isolado.
+
+Na prática:
+- App único, sem packages separados → **rps** (ver [seção 5](#5-instalando-e-configurando-o-rps) em diante)
+- Design system, `api_client`, `utils` como packages separados do app → **Melos** (ver [09-melos.md](09-melos.md)) — e dentro do Melos você pode inclusive ter scripts equivalentes aos do `rps` (`melos run gen`, `melos run test`), só que aplicados a todos os packages de uma vez
+- Alguns times usam os dois: `rps` dentro de cada package individual para comandos locais, e `melos` na raiz para orquestrar todos os packages juntos — não são mutuamente exclusivos, mas resolvem camadas diferentes do problema
+
+---
+
+## 3. Por que usar o pubspec.yaml
 
 O `pubspec.yaml` já é o centro do projeto Flutter: é versionado no git, compartilhado pelo time e conhecido por qualquer desenvolvedor Flutter. Centralizar scripts nele mantém tudo em um único lugar.
 
@@ -45,7 +67,7 @@ O `pubspec.yaml` já é o centro do projeto Flutter: é versionado no git, compa
 
 ---
 
-## 3. Ferramentas disponíveis
+## 4. Ferramentas disponíveis
 
 | Ferramenta | Características |
 |---|---|
@@ -60,7 +82,7 @@ Na prática, projetos maduros combinam mais de uma abordagem: `rps` para DX loca
 
 ---
 
-## 4. Instalando e configurando o rps
+## 5. Instalando e configurando o rps
 
 ### Instalar
 
@@ -137,7 +159,7 @@ rps test
 
 ---
 
-## 5. Scripts comuns em projetos Flutter
+## 6. Scripts comuns em projetos Flutter
 
 Exemplo de conjunto completo de scripts para um projeto Flutter:
 
@@ -168,7 +190,7 @@ scripts:
 
 ---
 
-## 6. Scripts hierárquicos
+## 7. Scripts hierárquicos
 
 Scripts podem ser organizados em hierarquia para agrupar variações relacionadas, como builds por flavor ou ambiente:
 
@@ -199,7 +221,7 @@ A hierarquia também serve como documentação: qualquer desenvolvedor que abrir
 
 ---
 
-## 7. Scripts para qualquer comando do sistema
+## 8. Scripts para qualquer comando do sistema
 
 Scripts não se limitam a comandos Flutter ou Dart. Qualquer comando de terminal é válido:
 
@@ -228,7 +250,7 @@ Onde `pre_build.ps1` lê a versão de um `build_settings.yaml`, substitui um pla
 
 ---
 
-## 8. Comparação de abordagens
+## 9. Comparação de abordagens
 
 | Solução | Melhor para | Limitações |
 |---|---|---|
@@ -239,7 +261,7 @@ Onde `pre_build.ps1` lê a versão de um `build_settings.yaml`, substitui um pla
 
 ---
 
-## 9. Quando não usar scripts
+## 10. Quando não usar scripts
 
 Scripts adicionam uma camada de convenção que exige padronização e manutenção. Evite em:
 
