@@ -22,21 +22,22 @@ guides/
 │   ├── 01-scripts.md                                  # Automação de tarefas com rps e pubspec customizado
 │   ├── 02-flavors.md                                  # Ambientes dev/staging/prod no Android e iOS
 │   ├── 03-theming.md                                  # Sistema de temas: ThemeExtension, dark mode e Material 3
-│   ├── 04-animacao.md                                 # Guia completo de animações no Flutter
-│   ├── 05-optimistic-ui.md                            # Optimistic UI: atualizações imediatas antes da confirmação
-│   ├── 06-architecture.md                             # MVVM Google-style, Clean Architecture, Provider vs Riverpod
-│   ├── 07-login-flutter-modular.md                    # Login como módulo reutilizável com Flutter Modular
-│   ├── 08-melos.md                                    # Gestão centralizada de pacotes e versionamento automático
-│   ├── 09-mason.md                                    # Bricks, hooks e geração de código padronizado
-│   ├── 10-mason-melos.md                              # Orquestrando geração de código em estruturas monorepo
-│   ├── 11-modular.md                                  # Modularização enterprise, lazy loading e Micro-frontends
-│   ├── 12-firebase.md                                 # Firebase no Flutter: Auth, Firestore, FlutterFire CLI,
+│   ├── 04-multi-theming.md                            # Múltiplos temas selecionáveis em runtime + flavors
+│   ├── 05-animacao.md                                 # Guia completo de animações no Flutter
+│   ├── 06-optimistic-ui.md                            # Optimistic UI: atualizações imediatas antes da confirmação
+│   ├── 07-architecture.md                             # MVVM Google-style, Clean Architecture, Provider vs Riverpod
+│   ├── 08-login-flutter-modular.md                    # Login como módulo reutilizável com Flutter Modular
+│   ├── 09-melos.md                                    # Gestão centralizada de pacotes e versionamento automático
+│   ├── 10-mason.md                                    # Bricks, hooks e geração de código padronizado
+│   ├── 11-mason-melos.md                              # Orquestrando geração de código em estruturas monorepo
+│   ├── 12-modular.md                                  # Modularização enterprise, lazy loading e Micro-frontends
+│   ├── 13-firebase.md                                 # Firebase no Flutter: Auth, Firestore, FlutterFire CLI,
 │   │                                                  #   multi-flavors, App Check, Crashlytics e CI/CD
-│   ├── 13-automated-testing.md                        # Unit, Widget, Integration e Golden tests
-│   ├── 14-ci-cd.md                                    # Pipeline completo (GitHub Actions/GitLab CI + Fastlane)
-│   ├── 15-security.md                                 # Armazenamento seguro, AES-256, SSL Pinning e LGPD
-│   ├── 16-spotify.md                                  # Integração com Spotify SDK: tokens e controle de reprodução
-│   └── 17-kite.md                                     # Kite Framework: guia aplicado para quem nunca fez um framework
+│   ├── 14-automated-testing.md                        # Unit, Widget, Integration e Golden tests
+│   ├── 15-ci-cd.md                                    # Pipeline completo (GitHub Actions/GitLab CI + Fastlane)
+│   ├── 16-security.md                                 # Armazenamento seguro, AES-256, SSL Pinning e LGPD
+│   ├── 17-spotify.md                                  # Integração com Spotify SDK: tokens e controle de reprodução
+│   └── 18-kite.md                                     # Kite Framework: guia aplicado para quem nunca fez um framework
 ├── docker/
 │   ├── 01_conceitos.md                                # O que são containers, VMs, Docker Engine e Docker Hub
 │   ├── 02_imagens.md                                  # Layers, OverlayFS, Copy-on-Write e comandos docker image
@@ -55,6 +56,10 @@ guides/
 │   ├── golang.md                                      # Roadmap de Golang
 │   ├── nodejs.md                                      # Roadmap de Node.js
 │   └── reactjs.md                                     # Roadmap de React.js
+├── prompts/
+│   ├── PROMPT_ANALISE_ARQUITETURAL.md                 # Prompt: análise arquitetural completa (fundamentos,
+│   │                                                  #   segurança, UX/DX, operações) com relatórios em docs/
+│   └── PROMPT_ANALISE_MONOREPO_MELOS.md               # Prompt: viabilidade de migração para monorepo com Melos
 └── projects/
     ├── TEMPLATE.md                                    # Template de documentação técnica para novos projetos
     ├── ideias-apps.md                                 # Trilha de apps Flutter para portfólio sênior
@@ -71,16 +76,13 @@ guides/
     ├── cafe/                                          # Imaji — protótipos do app de café
     │   ├── imaji-customer-app.html
     │   └── imaji-dashboard.html
-    ├── nfc/                                           # Design system e labs de NFC (variantes de tema)
+    ├── nfc/                                           # Guia ESP32+NFC, laboratório e backend
     │   ├── arquitetura_flutter_nfc_lab.md
     │   ├── ESP32_Flutter_NFC_Guia_Completo.md
+    │   ├── nivel4-backend.md
+    │   ├── nfc-lab.html
     │   ├── x-system-design-system.html
-    │   ├── x-system-storybook.html
-    │   ├── nfc-lab-blue.html
-    │   ├── nfc-lab-capri.html
-    │   ├── nfc-lab-material.html
-    │   ├── nfc-lab-neobrutalism.html
-    │   └── nfc-lab-xsystem.html
+    │   └── x-system-storybook.html
     └── proto/                                         # Protótipos HTML/CSS/JS
         ├── aurora_site/                                # Site institucional da Aurora Motores (v1 e v2)
         ├── ecclesia_site/                               # Site da Ecclesia Popularis
@@ -100,20 +102,21 @@ guides/
 | **01 — Scripts** | Automação com `rps`, organização de comandos customizados no pubspec. |
 | **02 — Flavors** | Configuração de múltiplos ambientes (dev, staging, prod) no Android e iOS. |
 | **03 — Theming** | Sistema de temas com ThemeExtension, dark mode e Material 3. |
-| **04 — Animação** | Guia completo de animações no Flutter: implícitas, explícitas, Hero, Lottie e mais. |
-| **05 — Optimistic UI** | Atualizações imediatas na UI antes da confirmação do servidor: padrões e rollback. |
-| **06 — Architecture** | MVVM Google-style, Clean Architecture, Provider vs Riverpod, modularização feature-oriented. |
-| **07 — Login + Modular** | Login como módulo reutilizável com Flutter Modular, guards e injeção de dependência. |
-| **08 — Melos** | Gestão centralizada de múltiplos pacotes, versionamento automático e publicação. |
-| **09 — Mason** | Templates reutilizáveis (bricks), hooks e geração de código padronizado. |
-| **10 — Mason + Melos** | Orquestrando geração de código em estruturas monorepo. |
-| **11 — Modular** | Monorepo com/sem Melos, lazy loading manual, arquitetura enterprise e escala. |
-| **12 — Firebase** | Configuração completa do Firebase no Flutter via FlutterFire CLI: Auth, Firestore, multi-flavors, App Check, Crashlytics, Analytics e CI/CD. |
-| **13 — Automated Testing** | Testes unitários, widget, integração, golden tests e Firebase Test Lab. |
-| **14 — CI/CD** | Guia completo de automação com GitHub Actions e GitLab CI para builds e deploys. |
-| **15 — Security** | Armazenamento seguro, criptografia AES-256, SSL Pinning e compliance LGPD. |
-| **16 — Spotify** | Integração técnica com SDK, leitura de tokens e controle de reprodução. |
-| **17 — Kite** | Kite Framework: construção de um framework do zero. |
+| **04 — Multi-theming** | Múltiplos temas selecionáveis pelo usuário em runtime (famílias de design) integrados a flavors. |
+| **05 — Animação** | Guia completo de animações no Flutter: implícitas, explícitas, Hero, Lottie e mais. |
+| **06 — Optimistic UI** | Atualizações imediatas na UI antes da confirmação do servidor: padrões e rollback. |
+| **07 — Architecture** | MVVM Google-style, Clean Architecture, Provider vs Riverpod, modularização feature-oriented. |
+| **08 — Login + Modular** | Login como módulo reutilizável com Flutter Modular, guards e injeção de dependência. |
+| **09 — Melos** | Gestão centralizada de múltiplos pacotes, versionamento automático e publicação. |
+| **10 — Mason** | Templates reutilizáveis (bricks), hooks e geração de código padronizado. |
+| **11 — Mason + Melos** | Orquestrando geração de código em estruturas monorepo. |
+| **12 — Modular** | Monorepo com/sem Melos, lazy loading manual, arquitetura enterprise e escala. |
+| **13 — Firebase** | Configuração completa do Firebase no Flutter via FlutterFire CLI: Auth, Firestore, multi-flavors, App Check, Crashlytics, Analytics e CI/CD. |
+| **14 — Automated Testing** | Testes unitários, widget, integração, golden tests e Firebase Test Lab. |
+| **15 — CI/CD** | Guia completo de automação com GitHub Actions e GitLab CI para builds e deploys. |
+| **16 — Security** | Armazenamento seguro, criptografia AES-256, SSL Pinning e compliance LGPD. |
+| **17 — Spotify** | Integração técnica com SDK, leitura de tokens e controle de reprodução. |
+| **18 — Kite** | Kite Framework: construção de um framework do zero. |
 
 ### Backend
 
@@ -148,6 +151,13 @@ guides/
 | --- | --- |
 | **WSO2** | Instalação, configuração, conceitos e uso do WSO2 API Manager, Identity Server e MI. |
 
+### Prompts
+
+| Prompt | Descrição |
+| --- | --- |
+| **Análise Arquitetural** | Prompt para atuar como arquiteto sênior e produzir uma análise arquitetural completa e crítica (fundamentos, segurança/compliance, UX/DX, operações), com relatórios versionados em `docs/`. |
+| **Análise Monorepo (Melos)** | Prompt para avaliar viabilidade, riscos, esforço e estratégia de migração de um projeto Flutter para monorepo com Melos, de forma 100% read-only. |
+
 ### Roadmaps
 
 | Guia | Descrição |
@@ -174,7 +184,8 @@ guides/
 | **Imaji (café)** | Protótipos do app de café: tela do cliente e dashboard. |
 | **NFC — Arquitetura Flutter NFC Lab** | Arquitetura do laboratório Flutter para testes de NFC. |
 | **ESP32 + Flutter + NFC** | Guia completo de ESP32-WROOM-32 + Flutter + NFC + BLE + Supabase, do firmware ao app. |
-| **NFC Lab — variantes** | Protótipos de design system NFC em múltiplos temas (blue, capri, material, neobrutalism, x-system). |
+| **NFC — Nível 4 (Backend)** | Integração NFC + API/Supabase: tag guarda só um ID leve, app resolve os dados reais com fallback em cache local (Hive). |
+| **NFC Lab** | Protótipo de design system do laboratório NFC. |
 | **Proto — Aurora Site v1/v2** | Protótipo de site institucional da Aurora Motores em duas versões. |
 | **Proto — Ecclesia Site** | Protótipo de site da Ecclesia Popularis (HTML/CSS/JS) com lore em markdown. |
 | **Proto — Fit Calculator** | Calculadora fitness com múltiplas ferramentas independentes. |
