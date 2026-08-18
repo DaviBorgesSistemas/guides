@@ -34,6 +34,7 @@
 
 **Parte 2B — ESP32 com Wi-Fi**
 16. [ESP32 como servidor Wi-Fi (HTTP REST)](#16-esp32-como-servidor-wi-fi-http-rest)
+16.1. [ESP32 com Wi-Fi + BLE simultâneos](#161-esp32-com-wi-fi--ble-simultâneos)
 
 **Parte 3 — Flutter + NFC + BLE**
 17. [Visão geral do app](#17-visão-geral-do-app)
@@ -46,6 +47,8 @@
 24. [Nível 3 — Bluetooth BLE com ESP32](#24-nível-3--bluetooth-ble-com-esp32)
 25. [Nível 4 — NFC + Backend](#25-nível-4--nfc--backend)
 26. [Nível 5 — NFC + Impressora Térmica](#26-nível-5--nfc--impressora-térmica)
+26.1. [Impressora térmica ESC/POS vs "cat printer" — qual comprar](#261-impressora-térmica-escpos-vs-cat-printer--qual-comprar)
+26.2. [Alternativa: adaptando o Nível 5 para uma cat printer](#262-alternativa-adaptando-o-nível-5-para-uma-cat-printer)
 27. [Nível 6 — NFC com JSON tipado e ações](#27-nível-6--nfc-com-json-tipado-e-ações)
 28. [Nível 7 — Histórico local com Hive](#28-nível-7--histórico-local-com-hive)
 29. [Nível 8 — Platform Channel](#29-nível-8--platform-channel)
@@ -1001,6 +1004,170 @@ Ou abra `http://192.168.0.42/led/on` direto no navegador do celular/PC na mesma 
 
 ---
 
+## 16.1 ESP32 com Wi-Fi + BLE simultâneos
+
+O ESP32 consegue rodar os dois rádios **ao mesmo tempo** no mesmo firmware (coexistência
+Wi-Fi + BT via time-sharing, gerenciada pelo SDK — mesma observação da seção 16). Isso é
+útil, por exemplo, para o cenário citado na seção 16: **BLE para provisionar** (o celular
+manda SSID/senha por BLE) e **Wi-Fi para o dia a dia** (REST com o backend), ou simplesmente
+para expor os dois caminhos ao mesmo tempo, como no exemplo abaixo.
+
+O firmware junta exatamente o servidor BLE da seção 15 com o servidor HTTP da seção 16,
+sem alterar nenhum dos dois — só inicializa ambos no `setup()` e processa ambos no `loop()`.
+
+```cpp
+#include <Arduino.h>
+#include <WiFi.h>
+#include <WebServer.h>
+#include <BLEDevice.h>
+#include <BLEServer.h>
+#include <BLEUtils.h>
+#include <BLE2902.h>
+
+// ---------- Wi-Fi ----------
+const char *ssid = "SEU_WIFI_AQUI";
+const char *senha = "SUA_SENHA_AQUI";
+WebServer server(80);
+
+// ---------- BLE ----------
+#define SERVICE_UUID        "12345678-1234-1234-1234-123456789abc"
+#define CHARACTERISTIC_UUID "87654321-4321-4321-4321-cba987654321"
+
+BLECharacteristic *pCharacteristic;
+bool deviceConnected = false;
+
+class ServerCallbacks : public BLEServerCallbacks {
+  void onConnect(BLEServer *server) {
+    deviceConnected = true;
+    Serial.println("Flutter conectado via BLE!");
+  }
+  void onDisconnect(BLEServer *server) {
+    deviceConnected = false;
+    Serial.println("Flutter desconectado do BLE.");
+    server->startAdvertising();
+  }
+};
+
+class WriteCallbacks : public BLECharacteristicCallbacks {
+  void onWrite(BLECharacteristic *c) override {
+    String value = c->getValue();
+    Serial.print("Comando recebido via BLE: ");
+    Serial.println(value);
+
+    if (value == "LED_ON") {
+      digitalWrite(2, HIGH);
+    } else if (value == "LED_OFF") {
+      digitalWrite(2, LOW);
+    }
+  }
+};
+
+// ---------- Handlers HTTP ----------
+void handleLedOn() {
+  digitalWrite(2, HIGH);
+  server.send(200, "application/json", "{\"status\":\"led_on\"}");
+}
+
+void handleLedOff() {
+  digitalWrite(2, LOW);
+  server.send(200, "application/json", "{\"status\":\"led_off\"}");
+}
+
+void handleSensor() {
+  String json = "{\"sensor\":" + String(random(200, 350)) + "}";
+  server.send(200, "application/json", json);
+}
+
+void setupWifi() {
+  WiFi.begin(ssid, senha);
+  Serial.print("Conectando ao Wi-Fi");
+  while (WiFi.status() != WL_CONNECTED) {
+    delay(500);
+    Serial.print(".");
+  }
+  Serial.println("\nConectado!");
+  Serial.print("IP do ESP32: ");
+  Serial.println(WiFi.localIP());
+
+  server.on("/led/on", handleLedOn);
+  server.on("/led/off", handleLedOff);
+  server.on("/sensor", handleSensor);
+  server.begin();
+  Serial.println("Servidor HTTP ativo.");
+}
+
+void setupBle() {
+  BLEDevice::init("ESP32-NFC-Lab");
+  BLEServer *pServer = BLEDevice::createServer();
+  pServer->setCallbacks(new ServerCallbacks());
+
+  BLEService *pService = pServer->createService(SERVICE_UUID);
+  pCharacteristic = pService->createCharacteristic(
+    CHARACTERISTIC_UUID,
+    BLECharacteristic::PROPERTY_READ   |
+    BLECharacteristic::PROPERTY_WRITE  |
+    BLECharacteristic::PROPERTY_NOTIFY
+  );
+  pCharacteristic->addDescriptor(new BLE2902());
+  pCharacteristic->setCallbacks(new WriteCallbacks());
+
+  pService->start();
+  BLEAdvertising *pAdvertising = BLEDevice::getAdvertising();
+  pAdvertising->addServiceUUID(SERVICE_UUID);
+  pAdvertising->start();
+
+  Serial.println("BLE ativo — aguardando Flutter...");
+}
+
+void setup() {
+  Serial.begin(115200);
+  pinMode(2, OUTPUT);
+
+  setupWifi();
+  setupBle();
+}
+
+void loop() {
+  server.handleClient(); // atende requisições HTTP
+
+  if (deviceConnected) { // envia notificação BLE, se houver cliente conectado
+    String sensorData = "sensor:" + String(random(200, 350));
+    pCharacteristic->setValue(sensorData.c_str());
+    pCharacteristic->notify();
+  }
+}
+```
+
+### O que muda em relação aos exemplos separados
+
+| Ponto | Detalhe |
+|-------|---------|
+| Inicialização | `setupWifi()` e `setupBle()` são chamados um depois do outro no `setup()` — a ordem não importa |
+| `loop()` | Precisa atender **os dois** a cada volta: `server.handleClient()` (Wi-Fi) e a checagem de `deviceConnected` (BLE) |
+| `delay(1000)` | Removido do `loop()` — travar o loop com `delay` atrasa o atendimento das requisições HTTP. Se quiser notificar por BLE a cada 1s sem travar o Wi-Fi, use `millis()` para controlar o intervalo (padrão "non-blocking delay") em vez de `delay()` |
+| Consumo de energia | Rodar Wi-Fi + BLE juntos consome mais energia que qualquer um sozinho — relevante só se o projeto for a bateria |
+| UUIDs / rotas | Idênticos aos exemplos das seções 15 e 16 — o app Flutter consegue falar com o mesmo ESP32 pelos dois caminhos (BLE e HTTP) ao mesmo tempo |
+
+> 💡 **Non-blocking delay para o `notify()` periódico**, caso quera manter o envio a cada 1s sem usar `delay()`:
+>
+> ```cpp
+> unsigned long lastNotify = 0;
+> const unsigned long NOTIFY_INTERVAL = 1000;
+>
+> void loop() {
+>   server.handleClient();
+>
+>   if (deviceConnected && millis() - lastNotify >= NOTIFY_INTERVAL) {
+>     lastNotify = millis();
+>     String sensorData = "sensor:" + String(random(200, 350));
+>     pCharacteristic->setValue(sensorData.c_str());
+>     pCharacteristic->notify();
+>   }
+> }
+> ```
+
+---
+
 # PARTE 3 — Flutter + NFC + BLE
 
 ---
@@ -1791,6 +1958,247 @@ App exibe dados reais
 HistoryService.saveEvent(success/failure)
 ```
 
+**Tela (`BackendPage`)** — reproduz o fluxo visual em 5 passos:
+1. Tag NFC lida (mock/real)
+2. Extrair ID
+3. Consultar API
+4. Exibir dados
+5. Salvar histórico
+
+Mais um card com "status da conexão" (latência) e outro com o JSON de resposta.
+
+### 25.1 Estado no projeto atual (`DeviceHub`)
+
+> 💡 Esta subseção documenta o estado real do código no momento em que este nível foi planejado — útil como checklist de partida, mas confira o código antes de assumir que ainda está assim.
+
+- `hive` + `hive_flutter` **já estão no `pubspec.yaml`** → cache local pronto para usar.
+- **`supabase_flutter` NÃO está no `pubspec.yaml`** → precisa ser adicionado, e é preciso um
+  projeto Supabase real (URL + anon key) para funcionar de verdade.
+- `BackendPage` atual (`lib/features/backend/backend_page.dart`) está vazia (só um `Scaffold` com `Container()`).
+- Padrão de arquitetura usado nos outros níveis (NFC, BLE): `Controller` com `ValueNotifier<Estado>`
+  + `Page` (StatefulWidget) que escuta via `ValueListenableBuilder`, com widgets de estado no
+  design system (`device_hub_ble_states.dart`, `device_hub_nfc_states.dart`).
+
+### 25.2 Mock primeiro, Supabase depois
+
+| | Simulação (mock) | Supabase real |
+|---|---|---|
+| Dependência nova | Nenhuma | `supabase_flutter` no pubspec |
+| Credenciais externas | Não precisa | Precisa criar projeto Supabase + tabela `equipments` + URL/anon key |
+| Fluxo visual (5 passos, JSON, latência) | Idêntico — dados mockados em memória, como no protótipo HTML (`simApi()`) | Idêntico — só que os dados vêm de verdade |
+| Cache Hive | Opcional (não essencial se já é mock) | Faz sentido de verdade — fallback real para quando a API cair |
+| Esforço | Baixo — só UI + Controller | Médio/alto — precisa configurar conta Supabase, tabela, políticas RLS, seed de dados |
+
+Dá pra fazer **em duas etapas**, reaproveitando 100% do trabalho:
+
+1. **Agora:** implementar o fluxo completo (`BackendController` + `BackendPage`) com dados
+   mockados (iguais aos 3 exemplos do protótipo: `leg_press_01`, `bench_press_02`, `pull_down_03`),
+   já estruturado atrás de um `EquipmentRepository` com uma interface abstrata.
+2. **Depois:** quando tiver o projeto Supabase criado, trocar só a implementação do
+   `EquipmentRepository` (de mock para `supabase_flutter` real) e ligar o cache Hive como fallback
+   — sem tocar na `BackendPage` nem no `Controller`.
+
+Isso segue o mesmo padrão dos outros níveis do guia (repository abstraído da UI) e evita bloquear
+a implementação da tela por causa de uma conta Supabase que ainda não existe.
+
+### 25.3 Ligando o Nível 2 (NFC) ao Nível 4 (Backend)
+
+#### Estado atual do código
+
+Hoje o `NfcController` (`lib/features/nfc/presentation/nfc_controller.dart`) e a `NfcPage`
+são **isolados**: ao ler uma tag, o resultado (`currentRecords`) fica só na memória do
+controller daquela tela. Não existe persistência nem navegação automática para outra tela
+depois da leitura. A `BackendPage` também não lê nada do Nível 2 hoje — está vazia.
+
+Ou seja: a integração ler no N2 → salvar → visualizar no N4 ainda não existe — é isso que
+falta desenhar/implementar.
+
+#### Como o guia resolve isso (seção 19 — Fluxo de dados NFC completo)
+
+```
+Tag aproximada
+    ↓
+NfcService.startSession()
+    ↓
+NfcPayloadParser.parse(rawBytes)
+    ↓
+NfcAction.fromJson(payload)
+    ↓
+NfcActionExecutor.execute(action)
+    ├── navigate    → go_router.push(screen)
+    ├── api_call    → Repository.getById(id)   ← é isto que liga N2 ao N4
+    ├── ble_command → BleService.write(command) → ESP32
+    ├── print       → PrinterService.print(receipt)
+    └── register    → HistoryService.save(event)
+```
+
+A tag NFC carrega um payload tipado (JSON leve, ex: `{ "type": "equipment", "id": "leg_press_01" }`).
+Depois de ler, um **executor de ação** decide o que fazer com esse payload — no caso do
+Nível 4, a ação é `api_call`, que aciona o `EquipmentRepository.getById(id)`.
+
+#### Fluxo de telas proposto
+
+```
+┌─────────────────────┐
+│   Nível 2 — NFC      │
+│   (NfcPage)          │
+│                       │
+│  1. Usuário aproxima  │
+│     a tag             │
+│  2. NfcController lê  │
+│     o payload NDEF    │
+│     { type, id }      │
+└──────────┬───────────┘
+           │ ao detectar payload do tipo "equipment"
+           │ (ex: botão "Consultar Backend" ou navegação automática)
+           ▼
+┌─────────────────────┐
+│  EquipmentRepository  │
+│  .getById(id)         │
+│                       │
+│  ├─ tenta Supabase    │──► salva resultado no Hive (equipment_cache)
+│  └─ falha → Hive      │
+└──────────┬───────────┘
+           │ resultado (Equipment) + registro de evento
+           ▼
+┌─────────────────────┐      ┌──────────────────────┐
+│  HistoryService       │      │  Nível 4 — Backend    │
+│  .saveEvent(...)      │      │  (BackendPage)         │
+│  (Hive: box history)  │      │                        │
+└───────────────────────┘      │  Exibe o fluxo técnico │
+                                │  (5 passos) + JSON do  │
+                                │  Equipment retornado    │
+                                └───────────────────────┘
+```
+
+#### Navegação condicional — só tags de equipamento redirecionam
+
+O app **não redireciona sempre**. Só tags com o payload no formato esperado disparam a
+navegação para o Nível 4. Qualquer outra tag (texto livre, URL, Wi-Fi, JSON sem esse formato)
+continua só sendo exibida na própria tela do Nível 2, como já funciona hoje.
+
+**1. Qual o "padrão correto" que identifica uma tag de equipamento**
+
+Hoje o `decodeNdefRecord` (`nfc_payload_parser.dart`) já devolve o payload decodificado como
+`String?` — inclusive quando é um JSON (`Text Record` cujo texto começa com `{`, ou `MIME
+Record application/json`). Falta uma camada que:
+
+1. Tente `jsonDecode` nesse `String?`.
+2. Valide um "envelope" mínimo — o mesmo formato que o guia usa nos exemplos (seção 18 e 25):
+
+```json
+{ "version": 1, "type": "equipment", "id": "leg_press_01" }
+```
+
+O **padrão de detecção** seria: `Map<String, dynamic>` válido, contendo as chaves
+`"type": "equipment"` e `"id"` (String não vazia). Esse é o contrato mínimo — dá pra estender
+depois com mais `type`s (ex.: `"action"`, do Nível 6) sem quebrar nada, porque cada `type`
+decide para onde o app navega:
+
+| `type` no JSON da tag | Reconhecido hoje? | Ação |
+|---|---|---|
+| `"equipment"` | Novo — a implementar | Navega para `BackendPage` com o `id` |
+| ausente / JSON inválido / texto puro / URL | Já tratado (fica na própria tela) | Só exibe o payload decodificado no Nível 2, sem navegar |
+
+Isso equivale a um recorte pequeno do `NfcAction`/`NfcActionExecutor` que o guia descreve
+completo só no Nível 6 — aqui adianta-se apenas o caso `type: "equipment"`, sem montar o
+executor genérico de ações ainda.
+
+**2. O redirecionamento**
+
+No `NfcController.startScanning()` (`nfc_controller.dart:113-126`), dentro do callback
+`onTagRead`, depois de `currentRecords = records; _setState(NfcState.scanned)`, entra uma
+checagem extra:
+
+```
+onTagRead: (records) {
+  ...
+  _setState(NfcState.scanned);
+
+  final equipmentId = tryExtractEquipmentId(records); // novo helper
+  if (equipmentId != null) {
+    // navega para o Nível 4 passando o id (ex: context.push('/backend?id=$equipmentId'))
+  }
+}
+```
+
+Como o `NfcController` não tem `BuildContext`, a navegação em si dispara a partir da
+`NfcPage` (que tem acesso ao `context` do `go_router`) — por exemplo expondo um
+`ValueNotifier<String?> equipmentIdToOpen` no controller, que a `NfcPage` escuta e usa pra
+navegar assim que muda.
+
+**3. O que grava no Hive — e quando**
+
+Toda tag lida deveria ser gravada? Sim, faz sentido gravar **todo evento de leitura**
+(sucesso ou erro) no histórico — é exatamente o propósito do Nível 7 (`HistoryService` /
+box `history`), e assim o Histórico (Nível 7, quando implementado) mostra tudo que passou
+pelo NFC, não só as tags de equipamento.
+
+| O que grava | Quando | Box Hive | Campos |
+|---|---|---|---|
+| Todo evento de leitura NFC | Sempre que uma tag é lida (com ou sem match de `equipment`) | `history` | `source: 'nfc'`, `action` (ex.: `'tag_read'`), `rawPayload` (string decodificada), `createdAt`, `success`, `errorMessage?` — schema já definido no guia, seção 28 |
+| Resposta do backend para um `id` de equipamento | Toda vez que `EquipmentRepository.getById(id)` responde com sucesso | `equipment_cache` | `id` → `Equipment` (json), é um **cache por id** (sobrescreve a última versão conhecida), não uma lista de eventos |
+| Evento de consulta ao backend (sucesso/falha da API) | Depois de tentar consultar Supabase, dentro do fluxo dos 5 passos do Nível 4 | `history` | `source: 'api'`, `action: 'equipment_query'`, `rawPayload` (o `id` ou o JSON retornado), `success` |
+
+Ou seja, são **dois boxes com propósitos diferentes**:
+- `history` → log de tudo que aconteceu (append-only, para a tela de Histórico).
+- `equipment_cache` → estado atual por `id` (upsert, só para fallback offline do Backend).
+
+A tag lida no Nível 2 sempre gera **uma entrada em `history`**; só quando o `type` é
+`"equipment"` é que, além disso, dispara a navegação e (depois da consulta) mais uma
+entrada em `history` para o resultado da API, e um upsert em `equipment_cache`.
+
+### 25.4 Formato da tag: Nível 3 (BLE) vs Nível 4 (Backend) — inconsistência a resolver
+
+**Nível 3 — comando BLE para o ESP32.** Formato completo `NfcAction` (seção 27 do guia),
+com `type: "action"` e `action: "ble_command"`:
+
+```json
+{
+  "version": 1,
+  "type": "action",
+  "action": "ble_command",
+  "params": {
+    "deviceId": "ESP32-NFC-Lab",
+    "command": "LED_ON"
+  }
+}
+```
+
+- `deviceId` precisa bater com o nome anunciado no firmware (`BLEDevice::init("ESP32-NFC-Lab")`, seção 15).
+- `command` é a string que cai direto no `onWrite()` do ESP32 (ex.: `"LED_ON"` / `"LED_OFF"`).
+- O `NfcActionExecutor.execute` (seção 27) casa `action == 'ble_command'` e chama
+  `bleService.writeCommand(deviceId, command)`.
+
+**Nível 4 — consulta ao backend.** O guia descreve **dois formatos diferentes em seções
+diferentes**, e eles não batem:
+
+Seções 18 e 25 usam um envelope leve, sem o wrapper `action`:
+
+```json
+{ "version": 1, "type": "equipment", "id": "leg_press_01" }
+```
+
+Seção 27 (formato `NfcAction` genérico, o mesmo usado no Nível 3) usaria `action: "api_call"`:
+
+```json
+{
+  "version": 1,
+  "type": "action",
+  "action": "api_call",
+  "params": {
+    "endpoint": "equipments",
+    "id": "leg_press_01"
+  }
+}
+```
+
+> ⚠️ **Ainda não decidido:** qual dos dois formatos vira o padrão real da tag no projeto —
+> manter o envelope leve (`type: "equipment"`, mais simples de detectar no Nível 2 sem montar
+> o executor genérico) ou já adotar o `NfcAction` completo (`type: "action"`,
+> `action: "api_call"`, mais consistente com o Nível 3 e o Nível 6, mas exige o executor de
+> ações pronto mais cedo).
+
 ---
 
 ## 26. Nível 5 — NFC + Impressora Térmica
@@ -1948,6 +2356,54 @@ Ler NFC → Interpretar ação → Buscar dados (Supabase) →
 Salvar histórico (Hive) → Montar comprovante (EscPosBuilder) →
 Enviar para impressora Bluetooth
 ```
+
+### 26.1 Impressora térmica ESC/POS vs "cat printer" — qual comprar
+
+Nem toda "mini impressora térmica Bluetooth" barata (tipo as vendidas como "impressora fofa",
+formato arredondado, para etiquetas/adesivos/fotos, marcas comuns: **Peripage, Phomemo, Munbyn
+mini, Catprinter**) fala o mesmo protocolo do `EscPosBuilder` acima.
+
+| | Impressora térmica **POS/recibo** (58mm) | "Cat printer" (Peripage/Phomemo/etc.) |
+|---|---|---|
+| Protocolo | **ESC/POS** padrão (o que este nível usa) | Proprietário do fabricante — **não** é ESC/POS |
+| Formato | Caixinha retangular, cara de "maquininha" | Redonda/compacta, geralmente colorida |
+| Papel | 58mm térmico comum (rolo de recibo) | Geralmente 57mm ou papel adesivo próprio |
+| Funciona com `EscPosBuilder` + `flutter_blue_plus` direto | ✅ Sim | ❌ Não — os bytes ESC/POS são ignorados/incompreendidos |
+| App oficial necessário para engenharia reversa | Não | Sim, geralmente (ex: PeriPage+, Phomemo) |
+
+**Se seu anúncio menciona** "etiquetas fotográficas", "adesivos", "impressora fofa", papel de
+57mm, ou pede um app específico do fabricante para funcionar → é uma cat printer, **não**
+ESC/POS. Se menciona "ESC/POS", "recibo", "POS 58mm", "impressora térmica de cupom" → é
+compatível com o código deste nível sem alterações.
+
+### 26.2 Alternativa: adaptando o Nível 5 para uma cat printer
+
+Se você já tem (ou prefere) uma cat printer, dá pra manter o mesmo fluxo do guia
+(ler NFC → montar comprovante → imprimir), só trocando a camada de baixo nível — o
+`EscPosBuilder`/`_sendBytes` são substituídos por um encoder compatível com o protocolo da
+impressora. A arquitetura (repository/service isolado da UI) continua igual.
+
+**O que muda:**
+
+| Peça do Nível 5 | Com impressora ESC/POS | Com cat printer |
+|---|---|---|
+| Encoder de comando | `EscPosBuilder` (bytes ESC/POS) | Encoder específico — normalmente converte o conteúdo em **imagem bitmap** (1-bit) e envia linha a linha, já que cat printers costumam imprimir gráfico, não texto ESC/POS |
+| Pacote Flutter | `flutter_blue_plus` puro (como já está) | Mesma base BLE, mas com protocolo próprio — pacotes da comunidade como [`flutter_thermal_printer`](https://pub.dev/packages/flutter_thermal_printer) ou [`cat_printer`/`catprinter`](https://pub.dev/packages?q=cat+printer) implementam esse protocolo por engenharia reversa (não oficiais do fabricante) |
+| Conteúdo enviado | Texto formatado (`row`, `bold`, `center`) | Geralmente precisa **renderizar o comprovante como imagem** (ex: usando um `Widget` renderizado para `Image` via `RepaintBoundary`) e converter para 1-bit antes de enviar |
+| `PrinterService._sendBytes` | Mantido como está | Troca o payload — em vez de bytes ESC/POS, envia os pacotes/linhas de imagem no formato que o pacote da cat printer exige |
+
+**Resumindo o esforço:** dá para reaproveitar `PrinterService`, `ReceiptPreview` (a tela de
+preview não muda) e o fluxo completo — só a implementação de "como transformar o comprovante
+em bytes que a impressora entende" muda de `EscPosBuilder` (texto ESC/POS) para um encoder de
+imagem bitmap específico do pacote de cat printer escolhido. Vale testar o pacote da comunidade
+com a impressora em mãos antes de investir tempo, porque a compatibilidade varia por modelo/
+firmware da impressora e nem todo pacote cobre todos os fabricantes.
+
+> 💡 **Recomendação:** se o objetivo é simplicidade e fidelidade ao guia, compre uma impressora
+> térmica ESC/POS 58mm de verdade (R$ 80–150, seção 21) — o caminho é direto e testado. Se você
+> já tem uma cat printer em mãos e quer aproveitar, é viável, mas espere mais fricção
+> (dependência de pacote não-oficial, possível incompatibilidade de firmware, comprovante
+> como imagem em vez de texto).
 
 ---
 
