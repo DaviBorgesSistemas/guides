@@ -830,21 +830,22 @@ jobs:
 ## PARTE 5 - PROMPT PARA GOOGLE STITCH (UI/UX)
 
 > Copie o bloco abaixo integralmente para o Google Stitch (ou Figma AI) para gerar as telas do Instagram Clone.
+>
+> **Nota**: a paleta e a tipografia abaixo refletem o design system "Vibrant Social System" já gerado no Google Stitch (26 telas produzidas — ver [STITCH.md](STITCH.md)), e não mais um ponto de partida hipotético. Use este prompt como referência para replicar/estender o design existente com consistência.
 
 ```
 Crie o design completo de um aplicativo mobile-first (com adaptação responsiva para tablet e web) chamado "Instagram Clone", inspirado visualmente no Instagram mas com identidade própria.
 
-IDENTIDADE VISUAL
+IDENTIDADE VISUAL (design system "Vibrant Social System", já gerado no Google Stitch)
 - Paleta de cores:
-  - Primária (ações, botões, links): #5B5BF0 (roxo-azulado vibrante)
-  - Secundária (gradiente de stories/destaque): gradiente de #F58529 → #DD2A7B → #8134AF → #515BD4
-  - Fundo claro: #FFFFFF · Fundo escuro: #121212
-  - Texto principal claro: #262626 · Texto principal escuro: #F5F5F5
-  - Texto secundário: #8E8E8E
-  - Erro: #ED4956 · Sucesso: #2ECC71
-- Tipografia: Google Fonts "Inter" para textos de UI (pesos 400/500/600/700); "Poppins" (peso 600/700) para títulos e branding.
+  - Primária (ações, botões, links): #413FD6 · container/variante de destaque: #5B5BF0
+  - Secundária: #575897
+  - Terciária (acentos, badges, elementos de marca): #8F4000
+  - Fundo claro: #FCF8FF
+  - Erro/Sucesso: sem token confirmado no Stitch — se necessário, usar valores convencionais (ex.: erro #ED4956, sucesso #2ECC71) apenas como fallback provisório, sujeitos a ajuste no próprio Stitch.
+- Tipografia: Google Fonts "Poppins" (pesos 600/700) para títulos e branding; "Inter" para textos de UI/corpo.
 - Espaçamento base: grid de 8px (paddings/margins múltiplos de 8: 8, 16, 24, 32).
-- Cantos arredondados: 12px para cards, 8px para botões, circular para avatares e stories.
+- Cantos arredondados: 16px para cards, 8px para botões, circular para avatares e stories.
 
 TELAS OBRIGATÓRIAS
 

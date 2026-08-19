@@ -35,14 +35,28 @@ App de pedidos de café — tela do cliente + dashboard.
 - Falta: documentação de arquitetura (usar [TEMPLATE.md](TEMPLATE.md) para gerar)
 - Por quê aqui: telas já prontas, domínio simples, bom para fechar mais um projeto completo rápido.
 
-## 5. Instagram Clone
+## 5. Contador de Jogos
+
+App de placar/contador de pontos para jogos de tabuleiro — Flutter + Hive, 100% offline (sem backend).
+
+- Já existe: [ARQUITETURA.md](contador-jogos/ARQUITETURA.md) (doc técnico completo, 4 sprints) + [STITCH.md](contador-jogos/STITCH.md) (19 telas geradas no Google Stitch, design "Tabletop Chronical") + protótipo antigo em [proto/contador-jogos.html](proto/contador-jogos.html)
+- Por quê aqui: escopo deliberadamente pequeno (sem API, sem auth, sem storage remoto) — 4 sprints é o caminho mais curto até "pronto" de todo o backlog. Doc e design já prontos, falta só implementar.
+
+## 6. Instagram Clone
 
 Rede social completa — Flutter + Golang, feed, stories, direct (WebSocket), notificações.
 
-- Já existe: [ARQUITETURA.md](instagram-clone-docs/ARQUITETURA.md) — doc completíssimo, 9 sprints prontas
-- Por quê por último entre os principais: maior escopo, mas é o que mais demonstra competência de sistema real (auth, tempo real, storage de mídia) para recrutador. Só vale a pena depois dos quatro anteriores, que têm caminho mais curto até "pronto".
+- Já existe: [ARQUITETURA.md](instagram-clone-docs/ARQUITETURA.md) — doc completíssimo, 9 sprints prontas, prompt de UI já alinhado com o design "Vibrant Social System" gerado no [Stitch](instagram-clone-docs/STITCH.md)
+- Por quê aqui entre os principais: maior escopo, mas é o que mais demonstra competência de sistema real (auth, tempo real, storage de mídia) para recrutador. Só vale a pena depois dos anteriores, que têm caminho mais curto até "pronto".
 
-## 6. Um Micro-SaaS (só depois de tudo acima)
+## 7. Music School Admin
+
+Dashboard administrativo para escola de música — Next.js + NestJS + PostgreSQL, RBAC (admin/instrutor/aluno/responsável), matrículas, turmas, pagamentos, presença, notificações em tempo real.
+
+- Já existe: [ARQUITETURA.md](music-school-admin/ARQUITETURA.md) (doc técnico completo, 11 sprints, schema com 14 tabelas) + [STITCH.md](music-school-admin/STITCH.md) (design "Melodic Enterprise" já gerado no Stitch)
+- Por quê por último: maior escopo de todo o backlog (RBAC multi-papel, tempo real, domínio administrativo denso) e stack ainda não usada em nenhum outro projeto (Next.js/NestJS em vez de Flutter/Go) — exige mais tempo de rampa. Só vale a pena atacar depois que os projetos com stack já dominada (Flutter) estiverem fechados.
+
+## 8. Um Micro-SaaS (só depois de tudo acima)
 
 Escolher **apenas um** de [ideias-saas.md](ideias-saas.md) para provar que consegue lançar algo do zero ao ar.
 
