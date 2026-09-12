@@ -188,6 +188,11 @@ if ($DryRun) {
 Write-Host "Chamando 'claude -p' (pode levar varios minutos)..."
 Write-Host ""
 
+# JSON inline como argumento sofre com um bug de quoting do PowerShell ao chamar
+# executaveis nativos (as aspas internas somem) - por isso gravamos em arquivo.
+$mcpConfigFile = Join-Path $EvidenceDir "mcp-config-empty.json"
+Set-Content -Path $mcpConfigFile -Value '{"mcpServers":{}}' -Encoding utf8
+
 $budgetArg = $MaxBudgetUsd.ToString([System.Globalization.CultureInfo]::InvariantCulture)
 $claudeArgs = @(
     "-p",
@@ -195,7 +200,7 @@ $claudeArgs = @(
     "--verbose",
     "--tools", "Read,Glob,Grep,Write",
     "--strict-mcp-config",
-    "--mcp-config", '{"mcpServers":{}}',
+    "--mcp-config", $mcpConfigFile,
     "--permission-mode", "acceptEdits",
     "--effort", $Effort,
     "--max-budget-usd", $budgetArg
