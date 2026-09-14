@@ -60,6 +60,9 @@ guides/
 │   ├── PROMPT_ANALISE_ARQUITETURAL.md                 # Prompt: análise arquitetural completa (fundamentos,
 │   │                                                  #   segurança, UX/DX, operações) com relatórios em docs/
 │   └── PROMPT_ANALISE_MONOREPO_MELOS.md               # Prompt: viabilidade de migração para monorepo com Melos
+├── scripts/
+│   └── analise-arquitetural.ps1                       # Roda PROMPT_ANALISE_ARQUITETURAL.md ponta a ponta:
+│                                                        #   coleta evidências reais e chama `claude -p` headless
 └── projects/
     ├── TEMPLATE.md                                    # Template de documentação técnica para novos projetos
     ├── ideias-apps.md                                 # Trilha de apps Flutter para portfólio sênior
