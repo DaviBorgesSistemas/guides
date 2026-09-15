@@ -1,0 +1,614 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Kunumi</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@500;600;700;800&family=Nunito:wght@400;600;700;800&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --bg:#FBF6EC;
+    --ink:#241C3D;
+    --ink-soft:#5B5470;
+    --kunumi:#6C4EE3;
+    --kunumi-2:#FF5D8F;
+    --ita-a:#2B2B2E; --ita-b:#C7C9CC;
+    --yande-a:#2E6FF2; --yande-b:#EAF1FF;
+    --mirim-a:#FF6F59; --mirim-b:#FFC94A; --mirim-c:#3AC7A0;
+    --taba-a:#8A5A3B; --taba-b:#EDE0C8;
+    --apara-a:#F2762E; --apara-b:#54595F;
+  }
+  *{box-sizing:border-box;margin:0;padding:0;}
+  html{scroll-behavior:smooth;}
+  body{background:var(--bg);color:var(--ink);font-family:'Nunito',sans-serif;font-size:17px;line-height:1.6;overflow-x:hidden;}
+  h1,h2,h3,h4,.display{font-family:'Baloo 2',sans-serif;font-weight:700;}
+  a{color:inherit;text-decoration:none;}
+  button{font:inherit;}
+  .wrap{max-width:1160px;margin:0 auto;padding:0 32px;}
+  @media (max-width:640px){.wrap{padding:0 20px;}}
+  img,svg{display:block;max-width:100%;}
+
+  header{position:fixed;top:0;left:0;right:0;z-index:60;background:rgba(251,246,236,0.9);backdrop-filter:blur(6px);border-bottom:3px solid var(--ink);}
+  .nav{max-width:1160px;margin:0 auto;padding:14px 32px;display:flex;justify-content:space-between;align-items:center;}
+  .logo{display:flex;align-items:center;gap:10px;font-size:1.4rem;}
+  .logo .k-badge{width:36px;height:36px;border-radius:11px;background:var(--kunumi);display:flex;align-items:center;justify-content:center;border:3px solid var(--ink);}
+  nav.links{display:flex;gap:24px;font-family:'Baloo 2';font-size:0.95rem;font-weight:600;}
+  @media (max-width:820px){nav.links{display:none;}}
+
+  .hero{min-height:100vh;display:flex;flex-direction:column;justify-content:center;padding-top:110px;position:relative;}
+  .blob{position:absolute;border-radius:50%;filter:blur(0px);z-index:0;}
+  .blob1{width:340px;height:340px;background:var(--kunumi-2);opacity:.18;top:8%;right:-6%;}
+  .blob2{width:220px;height:220px;background:var(--yande-a);opacity:.14;bottom:6%;right:18%;}
+  .hero-inner{position:relative;z-index:1;}
+  .hero .pill-row{display:flex;gap:10px;margin-bottom:26px;flex-wrap:wrap;}
+  .pill{font-family:'Baloo 2';font-size:0.82rem;font-weight:700;border:2.5px solid var(--ink);border-radius:100px;padding:6px 16px;background:#fff;}
+  .hero h1{font-size:clamp(2.7rem,7vw,5.4rem);line-height:0.98;max-width:820px;}
+  .hero h1 span{color:var(--kunumi);}
+  .hero p.tag{max-width:520px;margin-top:24px;font-size:1.15rem;color:var(--ink-soft);}
+  .cta-row{display:flex;gap:16px;margin-top:36px;flex-wrap:wrap;}
+  .btn{font-family:'Baloo 2';font-weight:700;font-size:0.95rem;padding:13px 26px;border-radius:100px;border:3px solid var(--ink);cursor:pointer;background:none;color:inherit;}
+  .btn-primary{background:var(--kunumi);color:#fff;}
+  .btn-ghost{background:#fff;color:var(--ink);}
+
+  section{padding:110px 0;position:relative;}
+  .section-head{max-width:640px;margin-bottom:52px;}
+  .kicker{font-family:'Baloo 2';font-weight:700;font-size:0.85rem;padding:4px 14px;border:2.5px solid var(--ink);border-radius:100px;display:inline-block;margin-bottom:16px;background:#fff;}
+  .section-head h2{font-size:clamp(1.9rem,4vw,2.6rem);line-height:1.1;}
+  .section-head p{margin-top:16px;color:var(--ink-soft);font-size:1.05rem;}
+
+  /* origem / subsolo */
+  .origin-grid{display:grid;grid-template-columns:1.1fr 0.9fr;gap:50px;align-items:start;}
+  @media (max-width:900px){.origin-grid{grid-template-columns:1fr;}}
+  .origin-grid p{margin-bottom:16px;color:var(--ink-soft);}
+  .origin-grid strong{color:var(--ink);}
+  .avo-card{background:var(--taba-b);border:3px solid var(--ink);border-radius:24px;padding:28px;}
+  .avo-card h4{margin-bottom:12px;}
+  .avo-card ul{list-style:none;margin-top:12px;}
+  .avo-card li{padding:7px 0;border-top:2px dashed rgba(36,28,61,0.25);font-weight:700;font-family:'Baloo 2';font-size:0.95rem;}
+  .avo-card li:first-child{border-top:none;}
+
+  /* fundadores */
+  .founders-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:18px;}
+  @media (max-width:900px){.founders-grid{grid-template-columns:repeat(2,1fr);}}
+  .founder-card{background:#fff;border:3px solid var(--ink);border-radius:20px;padding:22px;position:relative;}
+  .founder-card:nth-child(4n+1){transform:rotate(-1deg);}
+  .founder-card:nth-child(4n+2){transform:rotate(0.8deg);}
+  .founder-card:nth-child(4n+3){transform:rotate(-0.6deg);}
+  .founder-card:nth-child(4n+4){transform:rotate(1deg);}
+  .founder-card .dot{width:14px;height:14px;border-radius:50%;margin-bottom:12px;}
+  .founder-card h4{font-size:1.05rem;margin-bottom:4px;}
+  .founder-card .field{font-size:0.85rem;color:var(--ink-soft);font-weight:700;}
+  .founder-card .inst{font-size:0.85rem;margin-top:8px;font-family:'Baloo 2';font-weight:700;color:var(--kunumi);}
+
+  /* produtos - console/celular */
+  .prod-band{border:3px solid var(--ink);border-radius:28px;overflow:hidden;}
+  .prod-head{padding:30px 34px;display:flex;align-items:center;gap:18px;border-bottom:3px solid var(--ink);}
+  .prod-icon{width:54px;height:54px;border-radius:14px;border:3px solid var(--ink);flex:none;}
+  .prod-head h3{font-size:1.5rem;}
+  .prod-head .meaning{font-size:0.9rem;color:var(--ink-soft);font-style:italic;font-family:'Nunito';font-weight:600;}
+  .gen-list{display:grid;grid-template-columns:repeat(5,1fr);}
+  @media (max-width:900px){.gen-list{grid-template-columns:1fr 1fr;}}
+  .gen{padding:22px 18px;border-right:2px dashed rgba(36,28,61,0.2);border-bottom:none;text-align:left;background:none;border-left:none;border-top:none;cursor:pointer;transition:background .15s;}
+  .gen:last-child{border-right:none;}
+  .gen:hover{background:rgba(108,78,227,0.08);}
+  .gen .yr{font-family:'Baloo 2';font-weight:800;font-size:1.3rem;}
+  .gen .nm{font-weight:800;font-family:'Baloo 2';margin-top:2px;}
+  .gen .vs{font-size:0.82rem;color:var(--ink-soft);margin-top:8px;}
+  .gen .open-tag{font-size:0.76rem;font-family:'Baloo 2';font-weight:700;color:var(--kunumi);margin-top:10px;}
+
+  .specs-row{display:grid;grid-template-columns:repeat(4,1fr);gap:0;border-top:3px solid var(--ink);}
+  @media (max-width:760px){.specs-row{grid-template-columns:1fr 1fr;}}
+  .specs-row .spec{padding:20px 22px;border-right:2px dashed rgba(36,28,61,0.2);}
+  .specs-row .spec:last-child{border-right:none;}
+  .specs-row .spec .l{font-size:0.78rem;color:var(--ink-soft);font-weight:700;}
+  .specs-row .spec .v{font-family:'Baloo 2';font-weight:700;font-size:1.02rem;margin-top:4px;}
+
+  /* franquias */
+  .franchise-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:16px;}
+  @media (max-width:900px){.franchise-grid{grid-template-columns:1fr 1fr;}}
+  .franchise{border:3px solid var(--ink);border-radius:18px;padding:20px;background:#fff;}
+  .franchise h4{font-size:1.05rem;margin-bottom:8px;}
+  .franchise p{font-size:0.86rem;color:var(--ink-soft);}
+
+  /* subdivisões */
+  .sub-card{border:3px solid var(--ink);border-radius:26px;padding:38px;display:grid;grid-template-columns:auto 1fr;gap:28px;align-items:center;margin-bottom:24px;}
+  @media (max-width:760px){.sub-card{grid-template-columns:1fr;}}
+  .sub-icon{width:76px;height:76px;border-radius:20px;border:3px solid var(--ink);}
+  .sub-card h3{font-size:1.5rem;margin-bottom:6px;}
+  .sub-card .meaning{font-family:'Nunito';font-weight:700;font-size:0.85rem;color:var(--ink-soft);margin-bottom:10px;}
+  .sub-card p{color:var(--ink-soft);}
+
+  /* stats */
+  .stats-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:16px;}
+  @media (max-width:760px){.stats-grid{grid-template-columns:1fr 1fr;}}
+  .stat-card{border:3px solid var(--ink);border-radius:20px;padding:26px;text-align:center;background:#fff;}
+  .stat-card .n{font-family:'Baloo 2';font-size:1.9rem;font-weight:800;color:var(--kunumi);}
+  .stat-card .l{font-size:0.82rem;color:var(--ink-soft);margin-top:6px;font-weight:700;}
+
+  footer{background:var(--ink);color:#fff;padding:70px 0 30px;border-top:3px solid var(--ink);}
+  .foot-grid{display:grid;grid-template-columns:1.3fr 1fr 1fr 1fr;gap:36px;margin-bottom:56px;}
+  @media (max-width:800px){.foot-grid{grid-template-columns:1fr 1fr;}}
+  .foot-grid h5{font-family:'Baloo 2';color:var(--kunumi-2);font-size:0.9rem;margin-bottom:14px;}
+  .foot-grid ul{list-style:none;font-size:0.9rem;color:#D9D4E8;}
+  .foot-grid li{padding:5px 0;}
+  .foot-bottom{border-top:1px solid rgba(255,255,255,0.15);padding-top:22px;display:flex;justify-content:space-between;flex-wrap:wrap;gap:10px;font-size:0.82rem;color:#B9B3CE;font-family:'Baloo 2';font-weight:600;}
+  ::selection{background:var(--kunumi);color:#fff;}
+
+  /* ---- tela de detalhe do produto ---- */
+  .prod-detail{position:fixed;inset:0;z-index:100;background:var(--bg);overflow-y:auto;}
+  .detail-top{position:sticky;top:0;z-index:5;background:rgba(251,246,236,0.94);backdrop-filter:blur(6px);border-bottom:3px solid var(--ink);display:flex;align-items:center;justify-content:space-between;padding:16px 32px;}
+  .detail-top .back{font-family:'Baloo 2';font-weight:700;font-size:0.95rem;display:flex;align-items:center;gap:8px;background:#fff;border:2.5px solid var(--ink);border-radius:100px;color:var(--ink);cursor:pointer;padding:8px 18px;}
+  .detail-top .name{font-family:'Baloo 2';font-weight:800;font-size:1.05rem;}
+
+  .detail-hero{display:grid;grid-template-columns:1fr 1fr;gap:0;border-bottom:3px solid var(--ink);}
+  @media (max-width:900px){.detail-hero{grid-template-columns:1fr;}}
+  .detail-visual{padding:50px 42px;display:flex;flex-direction:column;justify-content:center;align-items:center;}
+  .detail-visual .view-img{width:100%;max-width:340px;}
+  .view-switch{display:flex;gap:10px;margin-top:26px;}
+  .view-switch button{font-family:'Baloo 2';font-size:0.85rem;font-weight:700;background:#fff;border:2.5px solid var(--ink);padding:8px 18px;border-radius:100px;cursor:pointer;}
+  .view-switch button.active{background:var(--kunumi);color:#fff;}
+  .detail-intro{padding:50px 42px;display:flex;flex-direction:column;justify-content:center;border-left:3px solid var(--ink);}
+  @media (max-width:900px){.detail-intro{border-left:none;border-top:3px solid var(--ink);}}
+  .detail-intro h2{font-size:clamp(1.9rem,4vw,2.5rem);margin-bottom:10px;}
+  .detail-intro .meaning{font-style:italic;color:var(--ink-soft);font-size:0.95rem;margin-bottom:18px;font-weight:600;}
+  .detail-intro .desc{color:var(--ink-soft);margin-bottom:24px;}
+  .detail-intro .badges{display:flex;gap:10px;flex-wrap:wrap;}
+  .badge{font-family:'Baloo 2';font-size:0.78rem;font-weight:700;border:2.5px solid var(--ink);padding:6px 14px;border-radius:100px;background:#fff;}
+
+  .detail-body{padding:60px 32px;max-width:1160px;margin:0 auto;}
+  .detail-cols{display:grid;grid-template-columns:1fr 1fr;gap:50px;}
+  @media (max-width:900px){.detail-cols{grid-template-columns:1fr;}}
+  .col-label{font-family:'Baloo 2';font-size:0.9rem;color:var(--kunumi);font-weight:800;margin-bottom:18px;}
+  .spec-table{width:100%;border-collapse:collapse;}
+  .spec-table tr{border-bottom:2px dashed rgba(36,28,61,0.2);}
+  .spec-table td{padding:13px 0;font-family:'Baloo 2';font-size:0.92rem;}
+  .spec-table td:first-child{color:var(--ink-soft);width:45%;font-weight:600;}
+  .spec-table td:last-child{font-weight:800;text-align:right;}
+  .highlights{list-style:none;}
+  .highlights li{padding:13px 0;border-bottom:2px dashed rgba(36,28,61,0.2);color:var(--ink-soft);font-size:0.95rem;padding-left:22px;position:relative;}
+  .highlights li::before{content:'';position:absolute;left:0;top:20px;width:9px;height:9px;background:var(--kunumi);border-radius:50%;}
+</style>
+</head>
+<body>
+
+<header>
+  <div class="nav">
+    <div class="logo">
+      <div class="k-badge">
+        <svg width="20" height="20" viewBox="0 0 20 20"><path d="M3 2v16M3 10l8-8M3 10l8 8" stroke="#fff" stroke-width="2.4" fill="none" stroke-linecap="round"/></svg>
+      </div>
+      <span>Kunumi</span>
+    </div>
+    <nav class="links">
+      <a href="#origem">O Subsolo</a>
+      <a href="#produtos">Ita &amp; Yandê</a>
+      <a href="#studios">Jogos</a>
+      <a href="#divisoes">Mirim, Taba, Apara</a>
+    </nav>
+  </div>
+</header>
+
+<section class="hero">
+  <div class="blob blob1"></div>
+  <div class="blob blob2"></div>
+  <div class="wrap hero-inner">
+    <div class="pill-row">
+      <span class="pill">fundada em 2000</span>
+      <span class="pill">por sete crianças</span>
+      <span class="pill">tupi: "menino, criança"</span>
+    </div>
+    <h1>A empresa de tecnologia que <span>começou no subsolo</span> de uma casa.</h1>
+    <p class="tag">Um console e um celular, lançados por adolescentes de 12 anos, competindo de igual para igual com PlayStation 2, Dreamcast e os aparelhos topo de linha do ano 2000. Vinte e cinco anos depois, ainda é assim que a Kunumi faz as coisas.</p>
+    <div class="cta-row">
+      <a href="#origem" class="btn btn-primary">Como tudo começou</a>
+      <a href="#produtos" class="btn btn-ghost">Ver Ita e Yandê</a>
+    </div>
+  </div>
+</section>
+
+<section id="origem">
+  <div class="wrap">
+    <div class="section-head">
+      <div class="kicker">Origem</div>
+      <h2>Uma sala cheia de videogames — e um avô com os esquemas de todos eles.</h2>
+    </div>
+    <div class="origin-grid">
+      <div>
+        <p>Em 1998, os filhos gêmeos de <strong>Rafael Cortez Marinho</strong> — um dos quatro fundadores da Ãgatu Motores do Brasil — completaram dez anos. De presente, o pai e o avô construíram no subsolo da casa da família uma sala reunindo praticamente todo videogame já lançado no mundo, sempre em dois exemplares: um para jogar, outro para abrir e estudar por dentro.</p>
+        <p>O avô de <strong>Gabriel</strong> e <strong>Beatriz</strong> havia passado por Dynavision, CCE, Nintendo, Sony e, em 1998, trabalhava na Nokia. Foi esse acervo técnico de décadas — consoles e celulares — que ele decidiu compartilhar com os netos.</p>
+        <p>O subsolo virou ponto de encontro dos filhos dos outros três fundadores da Ãgatu, formando um grupo de sete crianças que devorou o material entregue pelo avô com uma intensidade que surpreendeu os próprios pais.</p>
+      </div>
+      <div class="avo-card">
+        <h4>A carreira do avô</h4>
+        <ul>
+          <li>Dynavision</li>
+          <li>CCE</li>
+          <li>Nintendo</li>
+          <li>Sony</li>
+          <li>Nokia (1998–2000)</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section>
+  <div class="wrap">
+    <div class="section-head">
+      <div class="kicker">Os sete fundadores</div>
+      <h2>Crianças que viraram engenheiros, designers e executivos.</h2>
+      <p>Depois do lançamento de 2000, os sete voltaram aos estudos — cada um em uma universidade de ponta diferente, combinando engenharia e gestão.</p>
+    </div>
+    <div class="founders-grid">
+      <div class="founder-card"><div class="dot" style="background:var(--kunumi)"></div><h4>Gabriel Cortez Marinho</h4><div class="field">Ciência da computação e design de jogos</div><div class="inst">Stanford University</div></div>
+      <div class="founder-card"><div class="dot" style="background:var(--kunumi-2)"></div><h4>Beatriz Cortez Marinho</h4><div class="field">Administração de empresas</div><div class="inst">Harvard Business School</div></div>
+      <div class="founder-card"><div class="dot" style="background:var(--yande-a)"></div><h4>Lucas Almeida Guimarães</h4><div class="field">Engenharia eletrônica</div><div class="inst">Caltech</div></div>
+      <div class="founder-card"><div class="dot" style="background:var(--mirim-a)"></div><h4>Marina Almeida Guimarães</h4><div class="field">Design de jogos</div><div class="inst">DigiPen Institute of Technology</div></div>
+      <div class="founder-card"><div class="dot" style="background:var(--mirim-c)"></div><h4>Felipe Almeida Guimarães</h4><div class="field">Engenharia mecatrônica</div><div class="inst">Georgia Tech</div></div>
+      <div class="founder-card"><div class="dot" style="background:var(--taba-a)"></div><h4>André Ribeiro Castanheira</h4><div class="field">Administração e economia</div><div class="inst">London Business School</div></div>
+      <div class="founder-card"><div class="dot" style="background:var(--apara-a)"></div><h4>Camila Ribeiro Castanheira</h4><div class="field">Economia</div><div class="inst">London School of Economics</div></div>
+      <div class="founder-card" style="display:flex;align-items:center;justify-content:center;background:var(--kunumi);color:#fff;"><p style="font-family:'Baloo 2';font-weight:700;font-size:1rem;text-align:center;">Estágios em Apple, Samsung, Microsoft e Xiaomi completaram a formação do grupo.</p></div>
+    </div>
+  </div>
+</section>
+
+<section id="produtos" style="background:#fff;border-top:3px solid var(--ink);border-bottom:3px solid var(--ink);">
+  <div class="wrap">
+    <div class="section-head">
+      <div class="kicker">Lançamento de 2000</div>
+      <h2>Ita e Yandê: hardware nascido dentro de um quarto de brinquedos.</h2>
+      <p>Clique em qualquer geração para ver a ficha completa, com especificações e fotos ilustrativas.</p>
+    </div>
+
+    <div class="prod-band" style="margin-bottom:20px;">
+      <div class="prod-head" style="background:var(--ita-b);">
+        <div class="prod-icon" style="background:var(--ita-a);"></div>
+        <div>
+          <h3>Console Ita</h3>
+          <div class="meaning">tupi para "pedra" — o alicerce da empresa</div>
+        </div>
+      </div>
+      <div class="specs-row">
+        <div class="spec"><div class="l">Processador</div><div class="v">RISC 64-bit, 250 MHz</div></div>
+        <div class="spec"><div class="l">Memória RAM</div><div class="v">40 MB</div></div>
+        <div class="spec"><div class="l">Armazenamento</div><div class="v">Leitor de CD-ROM</div></div>
+        <div class="spec"><div class="l">Diferencial</div><div class="v">Modem 56k embutido</div></div>
+      </div>
+      <div class="gen-list" id="consoleGens"></div>
+    </div>
+
+    <div class="prod-band">
+      <div class="prod-head" style="background:var(--yande-b);">
+        <div class="prod-icon" style="background:var(--yande-a);"></div>
+        <div>
+          <h3>Celular Yandê</h3>
+          <div class="meaning">guarani para "nós" — conexão entre pessoas</div>
+        </div>
+      </div>
+      <div class="specs-row">
+        <div class="spec"><div class="l">Tela</div><div class="v">Monocromática retroiluminada</div></div>
+        <div class="spec"><div class="l">Bateria</div><div class="v">Até 5 dias em standby</div></div>
+        <div class="spec"><div class="l">Conectividade</div><div class="v">GSM, toques polifônicos</div></div>
+        <div class="spec"><div class="l">Design</div><div class="v">Capas intercambiáveis</div></div>
+      </div>
+      <div class="gen-list" id="phoneGens"></div>
+    </div>
+  </div>
+</section>
+
+<section id="studios">
+  <div class="wrap">
+    <div class="section-head">
+      <div class="kicker">Kunumi Studios</div>
+      <h2>As franquias que atravessam gerações de console.</h2>
+    </div>
+    <div class="franchise-grid">
+      <div class="franchise"><h4>Boitatá: Lenda do Cerrado</h4><p>Ação e aventura no folclore brasileiro, carro-chefe da Studios desde 2003.</p></div>
+      <div class="franchise"><h4>Jaguareté Racing</h4><p>Corrida em parceria com a Ãgatu — Jaguareté do Cerrado e Ãgatu Tupã como carros jogáveis.</p></div>
+      <div class="franchise"><h4>Peabiru: Trilhas</h4><p>Exploração e estratégia, referência à pista de testes da Ãgatu.</p></div>
+      <div class="franchise"><h4>Taba Digital</h4><p>Versões digitais dos jogos de tabuleiro da Taba, no console e no celular.</p></div>
+    </div>
+  </div>
+</section>
+
+<section id="divisoes" style="background:#fff;border-top:3px solid var(--ink);">
+  <div class="wrap">
+    <div class="section-head">
+      <div class="kicker">Subdivisões</div>
+      <h2>Além de consoles e celulares: colecionáveis, tabuleiro e impressão 3D.</h2>
+    </div>
+
+    <div class="sub-card" style="background:var(--mirim-b);">
+      <svg class="sub-icon" viewBox="0 0 76 76" style="background:#fff;"><circle cx="38" cy="26" r="10" fill="var(--mirim-a)"/><path d="M22 62l6-24h20l6 24" fill="var(--mirim-a)"/></svg>
+      <div>
+        <h3>Mirim</h3>
+        <div class="meaning">tupi: "pequeno" — fundada em 2005</div>
+        <p>Colecionáveis e licenciamento: action figures, estátuas e itens ligados aos jogos da Kunumi, além de franquias de anime e quadrinhos como DC Comics e Marvel. Hoje, um dos maiores licenciadores de colecionáveis da América Latina.</p>
+      </div>
+    </div>
+
+    <div class="sub-card" style="background:var(--taba-b);">
+      <svg class="sub-icon" viewBox="0 0 76 76" style="background:#fff;"><circle cx="38" cy="38" r="26" fill="none" stroke="var(--taba-a)" stroke-width="4"/><circle cx="38" cy="20" r="5" fill="var(--taba-a)"/><circle cx="56" cy="38" r="5" fill="var(--taba-a)"/><circle cx="38" cy="56" r="5" fill="var(--taba-a)"/><circle cx="20" cy="38" r="5" fill="var(--taba-a)"/></svg>
+      <div>
+        <h3>Taba</h3>
+        <div class="meaning">tupi: "aldeia, local de encontro" — fundada em 2005</div>
+        <p>Jogos de tabuleiro: produção própria de títulos autorais e distribuição de jogos internacionais no mercado brasileiro. Catálogo consolidado, incluindo versões digitais dentro do próprio Kunumi OS.</p>
+      </div>
+    </div>
+
+    <div class="sub-card" style="background:var(--apara-b);color:#fff;">
+      <svg class="sub-icon" viewBox="0 0 76 76" style="background:#fff;"><path d="M28 14h20l4 14-6 4v22H30V32l-6-4z" fill="var(--apara-a)"/></svg>
+      <div>
+        <h3>Apara</h3>
+        <div class="meaning">tupi: "aparar, moldar, dar forma" — fundada em 2010</div>
+        <p style="color:#E7E9EA;">Manufatura aditiva: action figures e dioramas sob encomenda em parceria com a Mirim, além de peças de reposição para jogos de tabuleiro descontinuados da Taba — um nicho hoje relevante entre colecionadores.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section style="background:var(--kunumi);color:#fff;">
+  <div class="wrap">
+    <div class="section-head">
+      <div class="kicker" style="background:#fff;color:var(--kunumi);">Kunumi em 2025</div>
+      <h2>Cinco divisões, capital fechado, sete fundadores no comando.</h2>
+    </div>
+    <div class="stats-grid">
+      <div class="stat-card"><div class="n">12 mil+</div><div class="l">funcionários no grupo</div></div>
+      <div class="stat-card"><div class="n">5</div><div class="l">divisões ativas</div></div>
+      <div class="stat-card"><div class="n">2000</div><div class="l">ano de fundação</div></div>
+      <div class="stat-card"><div class="n">25 anos</div><div class="l">competindo com Sony, Microsoft, Nintendo, Apple, Samsung e Xiaomi</div></div>
+    </div>
+  </div>
+</section>
+
+<footer>
+  <div class="wrap">
+    <div class="foot-grid">
+      <div>
+        <h5>Kunumi</h5>
+        <p style="color:#D9D4E8;max-width:300px;">Sede e Centro de Desenvolvimento de Jogos em São Paulo (SP). Hardware montado em Anápolis (GO), junto ao Complexo Industrial Ãgatu.</p>
+      </div>
+      <div>
+        <h5>Hardware</h5>
+        <ul><li>Console Ita</li><li>Celular Yandê</li><li>Kunumi OS</li></ul>
+      </div>
+      <div>
+        <h5>Jogos e cultura pop</h5>
+        <ul><li>Kunumi Studios</li><li>Mirim</li><li>Taba</li><li>Apara</li></ul>
+      </div>
+      <div>
+        <h5>Empresa</h5>
+        <ul><li>Os sete fundadores</li><li>Ligação com a Ãgatu</li><li>Imprensa</li></ul>
+      </div>
+    </div>
+    <div class="foot-bottom">
+      <span>© Kunumi — fundada em 2000, no subsolo de uma casa em Anápolis.</span>
+      <span>Capital fechado, sob controle dos sete fundadores.</span>
+    </div>
+  </div>
+</footer>
+
+<!-- tela de detalhe do produto -->
+<div class="prod-detail hidden" id="prodDetail" style="display:none;">
+  <div class="detail-top">
+    <button class="back" onclick="closeProduct()">← Voltar</button>
+    <div class="name" id="dTopName"></div>
+  </div>
+  <div class="detail-hero">
+    <div class="detail-visual">
+      <div class="view-img" id="dViewImg"></div>
+      <div class="view-switch" id="dViewSwitch">
+        <button data-v="frente" class="active">Frente</button>
+        <button data-v="verso">Verso</button>
+      </div>
+    </div>
+    <div class="detail-intro">
+      <div class="kicker" id="dKicker"></div>
+      <h2 id="dName"></h2>
+      <div class="meaning" id="dMeaning"></div>
+      <p class="desc" id="dDesc"></p>
+      <div class="badges" id="dBadges"></div>
+    </div>
+  </div>
+  <div class="detail-body">
+    <div class="detail-cols">
+      <div>
+        <div class="col-label">Especificações</div>
+        <table class="spec-table" id="dSpecs"></table>
+      </div>
+      <div>
+        <div class="col-label">Destaques</div>
+        <ul class="highlights" id="dHighlights"></ul>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+/* ---------- dados dos produtos ---------- */
+const PRODUCTS = [
+  {
+    id:'ita1', kind:'console', name:'Ita', year:'2000', kicker:'Console · 1ª geração', color:'#2E6FF2',
+    meaning:'tupi para "pedra" — o alicerce sobre o qual toda a Kunumi seria construída.',
+    desc:'O primeiro console de CD totalmente brasileiro, lançado por um grupo de adolescentes de 12 anos e tecnicamente competitivo com o que havia de mais avançado no mercado mundial em 2000.',
+    badges:['vs. PlayStation 2','vs. Dreamcast','vs. Xbox'],
+    specs:[['Processador','RISC 64-bit customizado, 250 MHz'],['Processador gráfico','Chip customizado com T&L por hardware'],['Memória RAM','40 MB'],['Armazenamento','Leitor de CD-ROM'],['Resolução de vídeo','Até 480p, saída de TV'],['Controles','Dois manetes analógicos duplos, slot de memória'],['Diferencial','Modem embutido de 56k para multiplayer online']],
+    highlights:['Modem embutido para multiplayer online — recurso incomum para consoles de 2000.','Herança direta da vivência dos fundadores com telefonia, via o avô então na Nokia.','Análises técnicas independentes confirmaram que era tecnicamente competitivo com a concorrência internacional.']
+  },
+  {
+    id:'ita2', kind:'console', name:'Ita X', year:'2006', kicker:'Console · 2ª geração', color:'#3AC7A0',
+    meaning:'Segunda geração do console-alicerce da marca, já com HD nativo.',
+    desc:'Chegada da Kunumi à era da alta definição, com loja digital própria — um passo à frente de parte da concorrência da época.',
+    badges:['vs. Xbox 360','vs. PlayStation 3','vs. Wii'],
+    specs:[['Ano','2006'],['Concorrentes diretos','Xbox 360, PlayStation 3, Wii'],['Destaque técnico','HD nativo, loja digital própria']],
+    highlights:['Primeira geração da linha Ita com suporte nativo a alta definição.','Loja digital própria, antecipando um modelo de distribuição que se tornaria padrão na indústria.','Base tecnológica para a entrada da Mirim e da Taba no mercado, um ano depois.']
+  },
+  {
+    id:'ita3', kind:'console', name:'Ita Nova', year:'2013', kicker:'Console · 3ª geração', color:'#9B5DE5',
+    meaning:'"Nova" geração, marcando a entrada da Kunumi na era do streaming de jogos.',
+    desc:'Terceira geração do console, competindo diretamente com PlayStation 4 e Xbox One, com streaming de jogos integrado nativamente.',
+    badges:['vs. PlayStation 4','vs. Xbox One'],
+    specs:[['Ano','2013'],['Concorrentes diretos','PlayStation 4, Xbox One'],['Destaque técnico','Streaming de jogos integrado']],
+    highlights:['Streaming de jogos integrado nativamente ao sistema, sem hardware adicional.','Lançado no mesmo ano em que a Ãgatu lançava o Ãgatu Suaçu, sedan com o primeiro Ãgatu OS embarcado.','Ampliou o catálogo cruzado com a franquia Boitatá: Lenda do Cerrado, já consolidada desde 2003.']
+  },
+  {
+    id:'ita4', kind:'console', name:'Ita Prime', year:'2020', kicker:'Console · 4ª geração', color:'#FF5D8F',
+    meaning:'"Prime", nome que também batiza a linha topo de celulares Yandê a partir de 2013.',
+    desc:'Quarta geração, com ray tracing e SSD ultrarrápido, concorrendo diretamente com PlayStation 5 e Xbox Series X.',
+    badges:['vs. PlayStation 5','vs. Xbox Series X'],
+    specs:[['Ano','2020'],['Concorrentes diretos','PlayStation 5, Xbox Series X'],['Destaque técnico','Ray tracing, SSD ultrarrápido']],
+    highlights:['SSD ultrarrápido, reduzindo drasticamente os tempos de carregamento em relação à geração anterior.','Suporte a ray tracing em tempo real, equiparando a Kunumi ao topo de linha global.','Lançado no mesmo ano do Ãgatu Jaguatirica e às vésperas do Jaguareté do Cerrado.']
+  },
+  {
+    id:'ita5', kind:'console', name:'Ita Prime II', year:'2025', kicker:'Console · 4ª geração (revisão)', color:'#FFC94A',
+    meaning:'Revisão de meio de geração do Ita Prime, com foco em inteligência artificial embarcada.',
+    desc:'Revisão do Ita Prime, concorrendo com o PlayStation 5 Pro e sucessores, com IA embarcada dedicada a upscaling gráfico.',
+    badges:['vs. PlayStation 5 Pro','IA embarcada'],
+    specs:[['Ano','2025'],['Concorrentes diretos','PlayStation 5 Pro e sucessores'],['Destaque técnico','IA embarcada para upscaling gráfico']],
+    highlights:['IA embarcada dedicada a upscaling gráfico em tempo real.','Lançado no mesmo ano da segunda geração do Yandê Prime 15 e do hipercarro Ãgatu Tupã.','Marco do ano de 2025 para a divisão de hardware da Kunumi.']
+  },
+  {
+    id:'yande1', kind:'phone', name:'Yandê', year:'2000', kicker:'Celular · 1ª geração', color:'#2E6FF2',
+    meaning:'guarani para "nós" — escolhido para comunicar a ideia de conexão entre pessoas.',
+    desc:'O primeiro celular totalmente brasileiro, lançado junto com o console Ita, notado pela imprensa como o primeiro aparelho nacional a competir tecnicamente com marcas internacionais consolidadas.',
+    badges:['Teclado físico','GSM','Robustez'],
+    specs:[['Tela','Monocromática, retroiluminada'],['Bateria','Até 5 dias em standby'],['Conectividade','Rede GSM, toques polifônicos'],['Recursos','Agenda, calculadora, rádio FM, jogo pré-instalado'],['Design','Capas intercambiáveis']],
+    highlights:['Jogo eletrônico pré-instalado — herança direta da divisão de games da própria Kunumi.','Elogiado pela imprensa especializada pela robustez do hardware e qualidade de construção.','Capas intercambiáveis, acompanhando a tendência de customização já popular na época.']
+  },
+  {
+    id:'yande2', kind:'phone', name:'Yandê Touch', year:'2008', kicker:'Celular · 2ª geração', color:'#1B4FD1',
+    meaning:'Segunda geração da linha Yandê, marcando a virada da marca para a era touchscreen.',
+    desc:'Primeiro aparelho da marca com tela sensível ao toque, acompanhando a popularização mundial dos smartphones.',
+    badges:['Primeiro touchscreen','2008'],
+    specs:[['Ano','2008'],['Perfil','Primeiro smartphone touchscreen da marca']],
+    highlights:['Marco de transição tecnológica da linha Yandê, do teclado físico para a tela sensível ao toque.','Lançado no mesmo ano em que a Ãgatu avançava sua estratégia de eletrificação urbana.','Abriu caminho para a integração mais profunda entre celular e console via Kunumi OS.']
+  },
+  {
+    id:'yande3', kind:'phone', name:'Yandê Prime', year:'2013', kicker:'Celular · 3ª geração', color:'#23344D',
+    meaning:'"Prime", linha topo de gama anual da marca — mesmo nome adotado depois pela linha Ita Prime.',
+    desc:'Linha topo de gama anual da Kunumi, com câmera avançada, consolidando a marca no segmento premium de smartphones.',
+    badges:['Topo de gama','Câmera avançada'],
+    specs:[['Ano','2013'],['Perfil','Linha topo de gama anual, com câmera avançada']],
+    highlights:['Primeira linha Yandê com atualização anual, ritmo que se mantém até hoje.','Câmera avançada como principal diferencial de marketing da geração.','Sincronização de saves e biblioteca de jogos com o console Ita via Kunumi OS.']
+  },
+  {
+    id:'yande4', kind:'phone', name:'Yandê Prime 15', year:'2025', kicker:'Celular · geração atual', color:'#6C4EE3',
+    meaning:'Décima quinta edição anual da linha Prime, flagship atual da marca.',
+    desc:'Flagship anual da Kunumi, concorrente direto de iPhone, Galaxy e da linha Xiaomi, e um dos marcos do ano de 2025 para a empresa.',
+    badges:['vs. iPhone','vs. Galaxy','vs. Xiaomi'],
+    specs:[['Ano','2025'],['Perfil','Flagship anual, concorrente direto de iPhone, Galaxy e linha Xiaomi']],
+    highlights:['Lançado no mesmo ano do console Ita Prime II, reforçando o ritmo conjunto de lançamentos da Kunumi Hardware.','Um dos dois marcos de 2025 citados no material institucional da empresa.','Mantém a integração completa com a Mirim e a Taba para compras dentro do próprio aparelho.']
+  }
+];
+
+/* ---------- ilustrações SVG ---------- */
+function consoleFrontSVG(color){
+  return `<svg viewBox="0 0 300 340" xmlns="http://www.w3.org/2000/svg">
+    <rect x="30" y="10" width="240" height="320" rx="26" fill="#1E1E22" stroke="#000" stroke-width="4"/>
+    <rect x="55" y="40" width="190" height="70" rx="10" fill="${color}" opacity="0.9"/>
+    <circle cx="150" cy="160" r="55" fill="none" stroke="${color}" stroke-width="6"/>
+    <circle cx="150" cy="160" r="18" fill="${color}"/>
+    <rect x="80" y="250" width="140" height="8" rx="4" fill="#3A3A40"/>
+    <rect x="80" y="266" width="140" height="8" rx="4" fill="#3A3A40"/>
+    <circle cx="248" cy="24" r="6" fill="${color}"/>
+  </svg>`;
+}
+function consoleBackSVG(color){
+  return `<svg viewBox="0 0 300 340" xmlns="http://www.w3.org/2000/svg">
+    <rect x="30" y="10" width="240" height="320" rx="26" fill="#151518" stroke="#000" stroke-width="4"/>
+    ${Array.from({length:6}).map((_,i)=>`<rect x="60" y="${40+i*14}" width="180" height="6" rx="3" fill="#2E2E33"/>`).join('')}
+    <rect x="60" y="250" width="60" height="26" rx="4" fill="${color}" opacity="0.7"/>
+    <rect x="130" y="250" width="60" height="26" rx="4" fill="#2E2E33"/>
+    <rect x="200" y="250" width="40" height="26" rx="4" fill="#2E2E33"/>
+  </svg>`;
+}
+function phoneFrontSVG(color, touch){
+  const keypad = touch ? '' : Array.from({length:9}).map((_,i)=>{
+    const x = 78 + (i%3)*50, y = 210 + Math.floor(i/3)*34;
+    return `<rect x="${x}" y="${y}" width="38" height="26" rx="6" fill="#2E2E33"/>`;
+  }).join('');
+  const screen = touch
+    ? `<rect x="42" y="34" width="216" height="272" rx="18" fill="${color}" opacity="0.92"/><circle cx="150" cy="52" r="4" fill="#0a0a0c"/>`
+    : `<rect x="60" y="34" width="180" height="120" rx="8" fill="${color}" opacity="0.85"/>`;
+  return `<svg viewBox="0 0 300 340" xmlns="http://www.w3.org/2000/svg">
+    <rect x="20" y="10" width="260" height="320" rx="34" fill="#101014" stroke="#000" stroke-width="4"/>
+    ${screen}
+    ${keypad}
+  </svg>`;
+}
+function phoneBackSVG(color, camera){
+  return `<svg viewBox="0 0 300 340" xmlns="http://www.w3.org/2000/svg">
+    <rect x="20" y="10" width="260" height="320" rx="34" fill="#17171B" stroke="#000" stroke-width="4"/>
+    ${camera ? `<rect x="46" y="36" width="90" height="90" rx="20" fill="#0d0d10"/>
+      <circle cx="78" cy="68" r="16" fill="${color}"/><circle cx="112" cy="68" r="12" fill="#2E2E33"/>
+      <circle cx="78" cy="102" r="10" fill="#2E2E33"/>` :
+      `<circle cx="80" cy="60" r="18" fill="${color}"/>`}
+    <path d="M150,300 Q150,270 180,270 L200,270" stroke="${color}" stroke-width="4" fill="none" opacity="0.5"/>
+  </svg>`;
+}
+function viewFor(p, v){
+  if(p.kind==='console') return v==='frente' ? consoleFrontSVG(p.color) : consoleBackSVG(p.color);
+  const isTouch = ['yande2','yande3','yande4'].includes(p.id);
+  return v==='frente' ? phoneFrontSVG(p.color, isTouch) : phoneBackSVG(p.color, isTouch);
+}
+
+/* ---------- render das gerações clicáveis ---------- */
+function buildGenList(containerId, kind){
+  const el = document.getElementById(containerId);
+  PRODUCTS.filter(p=>p.kind===kind).forEach(p=>{
+    const btn = document.createElement('button');
+    btn.className = 'gen';
+    btn.onclick = ()=>openProduct(p.id);
+    btn.innerHTML = `
+      <div class="yr">${p.year}</div>
+      <div class="nm">${p.name}</div>
+      <div class="vs">${p.badges[0]}${p.badges[1] ? ', ' + p.badges[1] : ''}</div>
+      <div class="open-tag">Ver ficha →</div>`;
+    el.appendChild(btn);
+  });
+}
+buildGenList('consoleGens','console');
+buildGenList('phoneGens','phone');
+
+/* ---------- tela de detalhe ---------- */
+let currentProduct = null;
+function openProduct(id){
+  const p = PRODUCTS.find(x=>x.id===id);
+  if(!p) return;
+  currentProduct = p;
+  document.getElementById('dTopName').textContent = p.name + ' — ' + p.year;
+  document.getElementById('dKicker').textContent = p.kicker;
+  document.getElementById('dName').textContent = p.name;
+  document.getElementById('dMeaning').textContent = p.meaning;
+  document.getElementById('dDesc').textContent = p.desc;
+  document.getElementById('dBadges').innerHTML = p.badges.map(b=>`<span class="badge">${b}</span>`).join('');
+  document.getElementById('dSpecs').innerHTML = p.specs.map(([l,v])=>`<tr><td>${l}</td><td>${v}</td></tr>`).join('');
+  document.getElementById('dHighlights').innerHTML = p.highlights.map(h=>`<li>${h}</li>`).join('');
+  document.querySelectorAll('#dViewSwitch button').forEach(b=>b.classList.toggle('active', b.dataset.v==='frente'));
+  document.getElementById('dViewImg').innerHTML = viewFor(p,'frente');
+  const panel = document.getElementById('prodDetail');
+  panel.style.display = 'block';
+  document.body.style.overflow = 'hidden';
+  panel.scrollTop = 0;
+}
+function closeProduct(){
+  document.getElementById('prodDetail').style.display = 'none';
+  document.body.style.overflow = '';
+}
+document.getElementById('dViewSwitch').addEventListener('click', e=>{
+  const btn = e.target.closest('button');
+  if(!btn || !currentProduct) return;
+  document.querySelectorAll('#dViewSwitch button').forEach(b=>b.classList.remove('active'));
+  btn.classList.add('active');
+  document.getElementById('dViewImg').innerHTML = viewFor(currentProduct, btn.dataset.v);
+});
+document.addEventListener('keydown', e=>{
+  if(e.key === 'Escape' && document.getElementById('prodDetail').style.display === 'block') closeProduct();
+});
+</script>
+
+</body>
+</html>
