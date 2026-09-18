@@ -250,6 +250,24 @@ Create a "Clear History?" confirmation dialog for a mobile app, opened from the 
 Create an "End Match" confirmation dialog for a mobile app, shown when the user taps "Finish Match" from the scoring screen, right before moving to Final Standings. Kraft surface, a checkered-flag or trophy icon at the top in Gold, title "Finish this match?" in Cinzel, body text: "Final scores will be saved to history and this match will be closed." A compact read-only mini-ranking preview inside the dialog (top 3 players with position number and score, in small Inter text) so the user can double check before confirming. Two side-by-side buttons: outlined "Keep Playing" (Wood) and filled primary "Finish & Save" (Gold background, dark text).
 ```
 
+### 16.7 Excluir Jogo Customizado
+
+```
+Create a "Delete Custom Game?" confirmation dialog for a mobile app, opened when the user swipes or long-presses a custom game card in the "My Games" section of Game Selection and chooses to delete it entirely (different from removing a single category while editing one, in section 1.6 — this deletes the whole game definition). Kraft surface, a trash/delete icon at the top in a red/error tone, title "Delete [Game Name]?" in Cinzel, body text in Inter: "This game's setup (categories, icon, and color) will be permanently deleted. Matches already saved in your history won't be affected." Two side-by-side buttons: outlined "Cancel" (Wood border and text) and filled destructive "Delete Game" (red/error background, white text).
+```
+
+### 16.8 Conexão Perdida (sincronização P2P)
+
+```
+Create a "Connection Lost" alert dialog for a mobile app, shown to a guest device when it loses its peer-to-peer connection to the host in the middle of a synced match (different from the "Match not found" error on the Join Match screen, section 18, which happens before ever connecting). Kraft surface, a broken-signal/disconnected-plug icon at the top in a muted amber tone, title "Connection Lost" in Cinzel, body text in Inter: "You've lost connection to [Host Name]'s match. You can keep playing on your own screen — we'll try to reconnect automatically." A small inline spinner next to a "Reconnecting..." label below the body text, animating while a reconnect attempt is in progress. Two side-by-side buttons: outlined "Play Offline" (Wood, dismisses the dialog and lets the guest keep scoring locally, shown alongside the offline indicator from section 4) and filled primary "Try Now" (game's identity color, forces an immediate reconnect attempt).
+```
+
+### 16.9 Falha ao Imprimir
+
+```
+Create a "Print Failed" alert dialog for a mobile app, shown on the Print Receipt screen (section 19) when sending data to an already-paired Bluetooth thermal printer fails (different from the "No printer connected" banner on that same screen, which covers the case of no printer paired at all — this covers a paired printer that failed mid-print, e.g. out of paper, out of range, or powered off). Kraft surface, a printer icon with a small red exclamation badge at the top, title "Couldn't Print" in Cinzel, body text in Inter: "Check that [Printer Name] is powered on, has paper, and is within range, then try again." Two side-by-side buttons: outlined "Save as Text Instead" (Wood, falls back to the no-printer text-save flow) and filled primary "Try Again" (game's identity color, retries the same print job).
+```
+
 ---
 
 ## 17. Sincronização Multi-Dispositivo — Código de Sala (Host)
