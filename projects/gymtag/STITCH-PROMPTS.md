@@ -57,3 +57,8 @@ SCREENS TO DESIGN:
 
 Design all 5 screens as a cohesive set sharing the same header style, spacing system, corner radius, accent color, and bottom navigation bar (4 tabs: Home, Scan, History, Devices) — the Receipt screen is reached from the Scan screen and is the one deliberate exception where paper/receipt styling and monospace type are used, framed within the app's clean light card system (e.g. the receipt sits inside a rounded card with soft shadow, like the rest of the app).
 ```
+
+---
+
+Uma segunda proposta, fiel ao protótipo `gymtag.html` existente (mesmas cores, fontes e componentes, sem novo estilo), está em [STITCH-PROMPTS-V2-FIEL.md](STITCH-PROMPTS-V2-FIEL.md).
+

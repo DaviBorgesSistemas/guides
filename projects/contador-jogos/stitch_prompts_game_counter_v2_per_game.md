@@ -149,5 +149,33 @@ This spreads the games across blue, red-violet, orange, cyan, magenta, green, an
 
 ---
 
+## 16. Modals & Dialogs
+
+> The screens above reference several quick actions ("quickly add a new player" on Match Setup and Player Management, ending a match, resetting scores, clearing history) that need their own dedicated modal/dialog design instead of relying on a generic system alert. Generate each of the following as an overlay dialog on top of a dimmed/blurred background, reusing the shared parchment/wood/Cinzel design system — dialogs are surface containers in Kraft `#ede4d0` with an 8px radius, a thin Wood `#3d2410` border, and a soft "wood block" drop shadow, centered on screen, max-width ~340px.
+
+### 16.1 Add Player (quick add)
+
+> Create an "Add Player" modal dialog for a mobile app, opened from the Match Setup screen or the Players screen FAB. Dialog title "New Player" in Cinzel over the Kraft surface. A single text input for the player's name, underline style (not full border), with a placeholder like "Player name." Below it, a horizontal row of 6 selectable color dots (the fixed PLAYER_COLORS palette) for the player's personal color, the selected dot shown with a ring/border. Two buttons at the bottom, right-aligned: a text-only "Cancel" button (Wood-colored text, no fill) and a filled "Add" primary button in Gold `#c8a040` with dark text. Keyboard-safe layout (dialog shifts up when the keyboard is open, in a mobile mock this just means placing the input high enough in the dialog).
+
+### 16.2 Edit / Remove Player
+
+> Create an "Edit Player" modal dialog for a mobile app, opened by tapping an existing player card on the Players screen. Same Kraft surface and structure as the Add Player dialog: title "Edit Player," name input pre-filled, the same 6-dot color selector with the player's current color pre-selected. Below the input, a secondary destructive action row: a text button "Remove Player" in an error/red tone, left-aligned, separated from the Cancel/Save buttons by a thin divider — tapping it should visually suggest a nested confirmation step (e.g. a small inline warning "This will remove [Name] from all future matches" that appears expanded once tapped, with a final red "Remove" button and a "Keep Player" button). Primary "Save" button in Gold on the right, "Cancel" text button next to it.
+
+### 16.3 Confirm Match Exit ("partida será perdida")
+
+> Create a "Leave Match?" confirmation dialog for a mobile app, shown when the player tries to go back to Game Selection while a match is in progress. Kraft surface, a warning icon (triangle with exclamation) in a muted amber tone at the top center, title "Leave Match?" in Cinzel, body text in Inter: "Your current progress hasn't been saved to history yet. If you leave now, this match will be lost." Two full-width stacked buttons at the bottom: a filled destructive "Leave Match" button in a red/error tone, and below it a text-only "Stay" button in Wood color (no fill), acting as the safer default/cancel action.
+
+### 16.4 Confirm Reset Score ("zerar pontos")
+
+> Create a "Reset Match?" confirmation dialog for a mobile app, shown when the user taps a "reset scores" action mid-match to zero out all current points and start over with the same players. Kraft surface, a refresh/reset icon at the top in the current game's identity color (shown here in Puerto Rico navy as an example), title "Reset Scores?" in Cinzel, body text: "All current scores for this match will be set back to zero. This can't be undone." Two side-by-side buttons at the bottom: an outlined "Cancel" button (Wood border and text) and a filled "Reset" button in the game's identity color with light text.
+
+### 16.5 Confirm Clear History
+
+> Create a "Clear History?" confirmation dialog for a mobile app, opened from the trash icon on the History screen's TopAppBar. Kraft surface, a trash/delete icon at the top in a red/error tone, title "Clear All History?" in Cinzel, body text: "This will permanently delete all [N] saved matches and can't be undone." Two side-by-side buttons: outlined "Cancel" (Wood) and filled destructive "Clear All" (red/error background, white text).
+
+### 16.6 End Match / Save Result
+
+> Create an "End Match" confirmation dialog for a mobile app, shown when the user taps "Finish Match" from the scoring screen, right before moving to Final Standings. Kraft surface, a checkered-flag or trophy icon at the top in Gold, title "Finish this match?" in Cinzel, body text: "Final scores will be saved to history and this match will be closed." A compact read-only mini-ranking preview inside the dialog (top 3 players with position number and score, in small Inter text) so the user can double check before confirming. Two side-by-side buttons: outlined "Keep Playing" (Wood) and filled primary "Finish & Save" (Gold background, dark text).
+
 ### Technical note
 Stitch only generates the look (static HTML/Tailwind). The actual logic for playing local audio across screens (storing the file, looping it, keeping it playing while navigating between screens) needs to be implemented afterward, outside of Stitch — ping me once the screens are ready and I'll build that part.
