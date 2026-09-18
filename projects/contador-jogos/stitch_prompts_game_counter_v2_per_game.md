@@ -2,6 +2,10 @@
 
 The previous palette leaned too hard on gold/olive across every game, so accents blurred together. Below is a wider, more separated palette (one game per region of the color wheel) plus a **full, standalone prompt per game** — no shared template with a `[COLOR]` placeholder this time.
 
+**v2.1 update — themed layouts, not just accent color:** each game's scoring screen (sections 4–10) now also has its **own structural composition** inspired by that game's real-world theme, not just a recolored version of the same card/stepper list — e.g. Puerto Rico reads as a harbor ledger with dock-berth player cards, Carcassonne as a map made of square tiles, Terraforming Mars and Nucleum as sci-fi/industrial HUD panels with gauges, Munchkin as an RPG character sheet. Identity colors are also used more generously now (full background washes and a faint game-specific background texture replacing the default parchment grain on these screens), not just a thin card border or badge. All 7 screens still share the same base type system (Cinzel/Inter), corner-radius language, and stepper/badge interaction pattern so they read as one app family — only composition, texture, and color intensity vary per game.
+
+**v2.2 update — custom games:** players can now create their own game entirely from the app (sections 1.5–1.7), choosing a name, icon, accent color, player count, and either free-form scoring categories (grouped into sections, each with its own icon) or the Level Track mode borrowed from Munchkin. Custom games appear in their own "My Games" section on Game Selection and get a generic-but-on-brand scoring screen — not a bespoke illustrated layout like the 7 built-in games, since the ruleset is unknown ahead of time.
+
 ## Updated color identity table
 
 | Game | Identity | Primary accent | Secondary/trim |
@@ -20,162 +24,255 @@ This spreads the games across blue, red-violet, orange, cyan, magenta, green, an
 
 ## 0. Master Prompt (project context)
 
-> I'm building a mobile app (not web) called **Game Counter** (project codename: Tabletop Chronical), a score counter for modern board games, supporting both group matches and solo matches. Every screen should follow the same design system across all future generations:
->
-> **Overall style:** Tactile & Skeuomorphic-lite. Combines Material Design 3 structure (surface containers, FABs, standard interaction patterns) with a "physical" board-game skin: kraft/parchment paper, deep shadows like wooden blocks, a subtle paper-grain texture (~3% opacity) over the whole UI.
->
-> **Base colors (shared shell):** parchment background `#f2e8cc`, elevated surfaces in kraft `#ede4d0`, near-black main text `#1e1b19`, neutral structural "Wood" `#3d2410` for borders/dividers/icons that aren't game-specific.
->
-> **Per-game identity colors (each game gets its own accent, deliberately spread across the color wheel so they never blend together):**
-> - Puerto Rico — deep colonial navy `#0a2540`, with brass `#b8860b` used only as a thin secondary trim
-> - Viticulture — wine cellar burgundy `#6b1029`, with muted gold `#c9a13b` only on grape/barrel icons
-> - Terraforming Mars — Martian rust orange `#c1440e`, with a small terraform-teal `#1f7a6c` accent reserved for greenery/oxygen elements
-> - Maracaibo — Caribbean turquoise `#0f8b8d`, with warm sand `#e0b354` accents
-> - Munchkin — neon dungeon magenta-purple `#9b1fb0`, against near-black `#2b2b2b` for contrast
-> - Carcassonne — medieval forest green `#37552c`, with terracotta roof-tile `#b5533c` accents
-> - Nucleum — industrial graphite `#232323` as the base, with a neon reactor-green glow `#39ff88` used only for active/highlighted values
->
-> These identity colors should be used generously (headers, borders, primary buttons, score numbers) on each game's own scoring screen, not just as a thin card trim — the goal is that each game's screen is instantly recognizable by color alone, even with the UI blurred.
->
-> **Typography:** Cinzel (serif, "epic") for all score numbers, game titles, and headlines — scores should feel "engraved." Inter for labels, body text, metadata, and instructional copy.
->
-> **Shapes:** softly rounded corners (4px on buttons/inputs, 8px on cards), never fully rounded — evoking slightly blunted cardboard game pieces.
->
-> **Header:** fixed top bar with a subtle "wood" texture pattern, centered uppercase title in Cinzel using that game's identity color, menu icon on the left, history icon on the right.
->
-> **Bottom navigation:** fixed bar with 3 items — Players, Scores, Leaderboard — with the active item highlighted in a gold pill.
->
-> **Format:** all screens at mobile viewport (~390x844px), single column, minimum 44–48px touch targets, respecting safe areas (notch/home indicator).
->
-> **Ambient audio feature (integrated across the whole app):** each game can have a **local ambient audio playlist**, imported from audio files on the user's own phone (not streaming, not an external link). While a match is in progress, a **fixed mini player** appears on scoring screens, styled in that game's identity color. There's a dedicated **"Ambient Playlist"** screen per game to import/manage tracks. The game selection screen shows a visual indicator on games that already have a playlist configured.
->
-> I'll send you one prompt per screen from now on, keeping this design system and each game's own identity color consistent.
+```
+I'm building a mobile app (not web) called **Game Counter** (project codename: Tabletop Chronical), a score counter for modern board games, supporting both group matches and solo matches. Every screen should follow the same design system across all future generations:
+
+ **Overall style:** Tactile & Skeuomorphic-lite. Combines Material Design 3 structure (surface containers, FABs, standard interaction patterns) with a "physical" board-game skin: kraft/parchment paper, deep shadows like wooden blocks, a subtle paper-grain texture (~3% opacity) over the whole UI.
+
+ **Base colors (shared shell):** parchment background `#f2e8cc`, elevated surfaces in kraft `#ede4d0`, near-black main text `#1e1b19`, neutral structural "Wood" `#3d2410` for borders/dividers/icons that aren't game-specific.
+
+ **Per-game identity colors (each game gets its own accent, deliberately spread across the color wheel so they never blend together):**
+ - Puerto Rico — deep colonial navy `#0a2540`, with brass `#b8860b` used only as a thin secondary trim
+ - Viticulture — wine cellar burgundy `#6b1029`, with muted gold `#c9a13b` only on grape/barrel icons
+ - Terraforming Mars — Martian rust orange `#c1440e`, with a small terraform-teal `#1f7a6c` accent reserved for greenery/oxygen elements
+ - Maracaibo — Caribbean turquoise `#0f8b8d`, with warm sand `#e0b354` accents
+ - Munchkin — neon dungeon magenta-purple `#9b1fb0`, against near-black `#2b2b2b` for contrast
+ - Carcassonne — medieval forest green `#37552c`, with terracotta roof-tile `#b5533c` accents
+ - Nucleum — industrial graphite `#232323` as the base, with a neon reactor-green glow `#39ff88` used only for active/highlighted values
+
+ These identity colors should be used generously (full background washes, headers, borders, primary buttons, score numbers) on each game's own scoring screen, not just as a thin card trim — the goal is that each game's screen is instantly recognizable by color alone, even with the UI blurred. Beyond color, each game's scoring screen also gets its **own structural layout** inspired by that game's real-world theme (e.g. a harbor ledger, a wine label, a mission-control HUD, a tile map, a character sheet) instead of reusing one generic card/stepper template for every game — see sections 4–10 for the specific composition of each.
+
+ **Typography:** Cinzel (serif, "epic") for all score numbers, game titles, and headlines — scores should feel "engraved." Inter for labels, body text, metadata, and instructional copy.
+
+ **Shapes:** softly rounded corners (4px on buttons/inputs, 8px on cards), never fully rounded — evoking slightly blunted cardboard game pieces.
+
+ **Header:** fixed top bar with a subtle "wood" texture pattern, centered uppercase title in Cinzel using that game's identity color, menu icon on the left, history icon on the right.
+
+ **Bottom navigation:** fixed bar with 3 items — Players, Scores, Leaderboard — with the active item highlighted in a gold pill.
+
+ **Format:** all screens at mobile viewport (~390x844px), single column, minimum 44–48px touch targets, respecting safe areas (notch/home indicator).
+
+ **Ambient audio feature (integrated across the whole app):** each game can have a **local ambient audio playlist**, imported from audio files on the user's own phone (not streaming, not an external link). While a match is in progress, a **fixed mini player** appears on scoring screens, styled in that game's identity color. There's a dedicated **"Ambient Playlist"** screen per game to import/manage tracks. The game selection screen shows a visual indicator on games that already have a playlist configured.
+
+I'll send you one prompt per screen from now on, keeping this design system and each game's own identity color consistent.
+```
 
 ---
 
 ## 0.5 App Icon / Logo
-
-> Design an app icon/logo for **Game Counter** (Tabletop Chronical), a board-game score-counter mobile app. Square format (1024x1024, safe-area centered so it crops well to a rounded-square app icon), flat/vector illustration style — no photo-realism, no gradients beyond subtle shading, must read clearly at small sizes (like a real home-screen icon). Background: solid deep Wood color `#3d2410` (or a very subtle wood-grain texture at low contrast), giving it a "carved wooden game box" feel rather than the light parchment used inside the app. Main subject, centered: a stylized quill or tally-counter icon combined with a single six-sided die, rendered in Gold `#c8a040` line-art with the die's pips as small parchment-colored `#f2e8cc` dots — symbolizing "counting scores for board games." Keep the mark simple enough to work as a monochrome favicon too. Typography (only if a wordmark version is requested separately, not inside the square icon itself): the app name set in Cinzel, gold on wood, for use on a splash screen or the app store listing page — not embedded in the icon itself, which should stay symbol-only. Provide the icon on a plain wood-colored background with no other UI chrome around it.
-
+```
+Design an app icon/logo for **Game Counter** (Tabletop Chronical), a board-game score-counter mobile app. Square format (1024x1024, safe-area centered so it crops well to a rounded-square app icon), flat/vector illustration style — no photo-realism, no gradients beyond subtle shading, must read clearly at small sizes (like a real home-screen icon). Background: solid deep Wood color `#3d2410` (or a very subtle wood-grain texture at low contrast), giving it a "carved wooden game box" feel rather than the light parchment used inside the app. Main subject, centered: a stylized quill or tally-counter icon combined with a single six-sided die, rendered in Gold `#c8a040` line-art with the die's pips as small parchment-colored `#f2e8cc` dots — symbolizing "counting scores for board games." Keep the mark simple enough to work as a monochrome favicon too. Typography (only if a wordmark version is requested separately, not inside the square icon itself): the app name set in Cinzel, gold on wood, for use on a splash screen or the app store listing page — not embedded in the icon itself, which should stay symbol-only. Provide the icon on a plain wood-colored background with no other UI chrome around it.
+```
 ---
 
 ## 1. Game Selection (home screen)
+```
+Create the "Game Selection" home screen for a mobile app. Toggle at the top to switch between "Group" and "Solo" mode (pill shape with active state highlighted). Below it, a vertical list of game cards, each using its own identity color as an 8px left border AND as the color of the game title text (not just a thin trim): Puerto Rico in navy `#0a2540`, Viticulture in wine burgundy `#6b1029`, Terraforming Mars in rust orange `#c1440e`, Maracaibo in turquoise `#0f8b8d`, Munchkin in neon magenta `#9b1fb0`, Carcassonne in forest green `#37552c`, Nucleum in graphite `#232323` with a neon green `#39ff88` score/badge accent. Each card: cover icon/image on the left, game name in Cinzel in its identity color, subtitle with player count and duration in Inter, "chevron_right" arrow on the right. Add a small translucent circular badge in the top-right corner of each card, with a headphones icon in that game's identity color, visible **only** on games that already have an ambient playlist configured (show this badge on 2–3 cards as an example); tapping the badge opens that game's "Ambient Playlist" screen without opening the full card. Below the catalog list, any user-created custom games appear in their own "My Games" section with a small "CUSTOM" label chip next to the game name (same card style, using that custom game's own chosen accent color from section 1.5). At the very bottom, two secondary rows: "+ Create Custom Game" (leads to screen 1.5) and "View match history."
+```
 
-> Create the "Game Selection" home screen for a mobile app. Toggle at the top to switch between "Group" and "Solo" mode (pill shape with active state highlighted). Below it, a vertical list of game cards, each using its own identity color as an 8px left border AND as the color of the game title text (not just a thin trim): Puerto Rico in navy `#0a2540`, Viticulture in wine burgundy `#6b1029`, Terraforming Mars in rust orange `#c1440e`, Maracaibo in turquoise `#0f8b8d`, Munchkin in neon magenta `#9b1fb0`, Carcassonne in forest green `#37552c`, Nucleum in graphite `#232323` with a neon green `#39ff88` score/badge accent. Each card: cover icon/image on the left, game name in Cinzel in its identity color, subtitle with player count and duration in Inter, "chevron_right" arrow on the right. Add a small translucent circular badge in the top-right corner of each card, with a headphones icon in that game's identity color, visible **only** on games that already have an ambient playlist configured (show this badge on 2–3 cards as an example); tapping the badge opens that game's "Ambient Playlist" screen without opening the full card. At the bottom of the list, a secondary "View match history" button. Fixed bottom navigation bar with Players / Scores / Leaderboard.
+---
+
+## 1.5 Create Custom Game
+
+```
+Create a "Create Custom Game" screen for a mobile app, opened from the "+ Create Custom Game" row on Game Selection, used to let the player define their own board game to track scores for — same purpose as the 7 built-in games (Puerto Rico, Viticulture, etc.), but fully user-configured. Neutral Wood/parchment palette with a small preview accent (the color the user is currently picking, see below) — no fixed game identity yet, since the user is creating one. TopAppBar with a back button, title "New Game," a "Save" text button on the right (disabled until the minimum required fields are filled). Content, top to bottom: a "Game Name" text input (underline style, like the app's other name inputs); an "Icon & Color" row — a horizontal scrollable set of ~12 simple emoji/icon options to represent the game (dice, castle, ship, sword, etc.) and, next to it, a row of selectable color swatches (8–10 options spanning the color wheel) so the custom game gets its own identity color and badge icon, the selected icon+color shown live in a small preview chip at the top of the section; a "Players" card with two number steppers side by side, "Min" and "Max"; a segmented control "Scoring Type" with two options — "Score Categories" (numeric categories with +/-, like Puerto Rico) and "Level Track" (a 1–10 level trail, like Munchkin) — the rest of the screen changes depending on this choice. When "Score Categories" is selected: a "Categories" card with a running list of added categories (each row: small icon, category name, section/group label, a drag handle to reorder, and a trash icon to remove) and a dashed "+ Add Category" row at the bottom, opening the modal in section 1.6. When "Level Track" is selected: a simpler card showing "Levels 1 to 10, first to reach 10 wins" as fixed copy (no further configuration needed, mirroring Munchkin's rules) with a small preview of the 10-pip track style. Full-width primary "Save Game" button at the bottom, using the user's chosen color as its background, disabled until Name + at least 2 categories (or Level Track selected) + valid Min/Max are set.
+```
+
+---
+
+## 1.6 Add / Edit Score Category (modal)
+
+```
+Create an "Add Category" modal dialog for a mobile app, opened from the "+ Add Category" row on the Create Custom Game screen (also reused for editing an existing category by tapping it). Kraft `#ede4d0` surface, 8px radius, thin Wood `#3d2410` border, soft "wood block" drop shadow, centered on screen, max-width ~340px, dimmed background behind it — matching the other modals in section 16. Dialog title "New Category" (or "Edit Category") in Cinzel. A "Category Name" text input (underline style), a "Section" text input below it with a small helper caption "Group categories together, e.g. \"Buildings\" or \"Bonuses\" — leave blank for no grouping," and a row of the same ~12 simple icon options as screen 1.5 to pick a small icon for this category (used next to its +/- row on the scoring screen). Two buttons at the bottom, right-aligned: a text-only "Cancel" button (Wood-colored, no fill) and a filled "Add" (or "Save") primary button in Gold `#c8a040` with dark text — when editing an existing category, a secondary "Remove Category" text button in an error/red tone appears left-aligned, mirroring the Edit Player dialog's destructive-action pattern (section 16.2).
+```
+
+---
+
+## 1.7 Custom Game — Scoring Screen (generic themed layout)
+
+```
+Create the scoring screen for a **user-created custom game** in a mobile app — unlike the 7 built-in games, this one has no bespoke illustrated layout (the user could create any game), so it uses a clean, flexible version of the shared parchment/wood/Cinzel design system, tinted in the accent color the user picked for this game in "Create Custom Game" (shown here as an example with a teal accent, but must clearly read as user-configurable, not a fixed brand color). TopAppBar with the custom game's name in Cinzel in its chosen accent color, and its chosen small icon next to the title. Right below the header, the fixed ambient audio mini player, tinted in the same accent color. If the game's Scoring Type is "Score Categories": a list of player cards, one per player, each with a header (player color dot, name, total score in a badge using the game's accent color) and a body listing that game's user-defined categories grouped by their section labels (falling back to a single ungrouped list if no sections were set), each row with the category's chosen icon, its name, and a -/+ stepper — visually this should look like a slightly simpler version of the built-in games' category lists (no illustrated theming), so it's clear this is the "generic but still on-brand" template applied to any custom ruleset. If the game's Scoring Type is "Level Track": reuse the same 10-pip level-trail layout as the Munchkin Level Tracker screen (section 8), but recolored in the custom game's own accent instead of Munchkin's fixed magenta, and without the dark dungeon-comic background texture (kept on the standard parchment shell instead, since this is a generic template, not Munchkin's specific theme).
+```
 
 ---
 
 ## 2. Match Setup
 
-> Create the "Match Setup" screen for a mobile app, opened after choosing a game on the previous screen. TopAppBar with a back button, game name in Cinzel using that game's own identity color (e.g. navy for Puerto Rico, magenta for Munchkin), history icon. Content: a "Number of Players" card with a stepper; a participating-players selection card (list with avatar, name, and player color dot, with a selection checkbox); an option to quickly add a new player. Full-width primary button at the bottom, "Start Match," using the game's identity color as its background, fixed above the safe area.
+```
+Create the "Match Setup" screen for a mobile app, opened after choosing a game on the previous screen. TopAppBar with a back button, game name in Cinzel using that game's own identity color (e.g. navy for Puerto Rico, magenta for Munchkin), history icon. Content: a "Number of Players" card with a stepper; a participating-players selection card (list with avatar, name, and player color dot, with a selection checkbox); an option to quickly add a new player. Below that, a "Each player on their own phone" toggle row (label on the left, switch on the right, switch accent in the game's identity color) with a small helper caption "Other players join with a room code" — when enabled, starting the match leads to the Room Code (host) screen instead of straight to scoring. Full-width primary button at the bottom, "Start Match," using the game's identity color as its background, fixed above the safe area.
+```
 
 ---
 
 ## 3. Player Management
 
-> Create the "Players" screen for a mobile app. This screen is game-agnostic, so use the neutral Wood/parchment palette (no single game's identity color dominates here). Search field at the top with a magnifying-glass icon and a Wood-colored bottom border. Vertical list of player cards, each with: a 4px colored side trim (player's own personal color, distinct from game colors), a circular avatar with a border in the player's color, name in Cinzel, and summarized stats in small uppercase Inter labels (matches played, wins). Floating action button (FAB) in the bottom-right corner to add a new player, in gold with an "elevated" shadow.
+```
+Create the "Players" screen for a mobile app. This screen is game-agnostic, so use the neutral Wood/parchment palette (no single game's identity color dominates here). Search field at the top with a magnifying-glass icon and a Wood-colored bottom border. Vertical list of player cards, each with: a 4px colored side trim (player's own personal color, distinct from game colors), a circular avatar with a border in the player's color, name in Cinzel, and summarized stats in small uppercase Inter labels (matches played, wins). Floating action button (FAB) in the bottom-right corner to add a new player, in gold with an "elevated" shadow.
+```
 
 ---
 
-## 4. Puerto Rico — Scoring Screen
+## 4. Puerto Rico — Scoring Screen ("Harbor Ledger" layout)
 
-> Create the Puerto Rico scoring screen for a mobile app, with a colonial navy-and-brass identity (`#0a2540` as the dominant accent, `#b8860b` brass used sparingly on icons and dividers) inside the shared parchment/wood/Cinzel design system. TopAppBar with "PUERTO RICO" in navy Cinzel, a small sailing-ship icon next to it. Right below the header, the **fixed ambient audio mini player** in navy tones (track name, play/pause/prev/next, thin progress bar, local-source icon). Below it, a list of player cards, one per player: header with player color dot, name in uppercase, total score in a navy badge with the number in Cinzel gold; a thin progress bar showing % relative to the leader; card body split into three sections — "Buildings" (icons: warehouse, palace), "Shipping" (icons: ship, colonist), and "Other" (icons: plantation, bonus/extra points) — each row with an icon, category name, and a -1/+1 control next to the current value.
-
----
-
-## 5. Viticulture — Scoring Screen
-
-> Create the Viticulture scoring screen for a mobile app, with a Tuscan wine-cellar identity (`#6b1029` deep burgundy as the dominant accent, muted gold `#c9a13b` only on grape/barrel icons) inside the shared parchment/wood/Cinzel design system. TopAppBar with "VITICULTURE" in burgundy Cinzel, a small grape-cluster icon next to it. Right below the header, the fixed ambient audio mini player in wine tones. "Active Player" card highlighted at the top, showing the player's name and total VP large in Cinzel on a burgundy background. Below it, a vertical list of category cards, each with a burgundy left border, an icon, and a -/+ stepper: "VP Track" (points marked on the main board), "Residence" (main dwelling structures), "Special Structures" (windmill, cellar, other upgrades), "Wine Order Cards" (fulfilled bottle orders), "Mama Bonus" (inherited passive abilities), "Papa Bonus" (starting resources / direct VP).
+```
+Create the Puerto Rico scoring screen for a mobile app, themed as a **colonial harbor ledger** — not a generic card list. Dominant navy `#0a2540` used generously as a full background wash (not just a thin accent), with brass `#b8860b` for structural lines and highlights, inside the shared Cinzel/Inter typography system. Background texture: a faint nautical-chart pattern (thin compass rose lines, longitude/latitude grid at ~4% opacity) instead of the default parchment grain, to set this screen apart the moment it opens. TopAppBar with "PUERTO RICO" in brass Cinzel over navy, a small sailing-ship icon next to it. Right below the header, the fixed ambient audio mini player in navy/brass tones. Below it, a list of player cards styled as **dock berths**: each card has a ship-wheel or anchor emblem on its left edge instead of a plain color dot, the player's name on a small brass nameplate, and the total score shown inside a **ship's porthole (circular badge)** in Cinzel gold, with a thin brass ring around it. Card body organized as three "cargo holds" side by side (not a plain vertical list): "Buildings" (warehouse/palace icons), "Shipping" (ship/colonist icons), "Other" (plantation/bonus icons) — each hold is its own small sub-card with a subtle inset shadow (like a ship's cargo compartment), containing rows with icon, category name, and a -1/+1 control styled like a brass ship's lever.
+```
 
 ---
 
-## 6. Terraforming Mars — Scoring Screen
+## 5. Viticulture — Scoring Screen ("Wine Label" layout)
 
-> Create the Terraforming Mars scoring screen for a mobile app, with a rust-and-terraform-teal identity (`#c1440e` Martian rust as the dominant accent, small teal `#1f7a6c` accents reserved for greenery/oxygen elements) inside the shared parchment/wood/Cinzel design system. TopAppBar with "TERRAFORMING MARS" in rust-orange Cinzel, a small planet/dome icon next to it. Right below the header, the fixed ambient audio mini player in rust-orange tones. Player summary card at the top showing name and Terraform Rating (TR) large in Cinzel. Below it, a grid of category cards (2 columns): "TR Track" (rust icon, current terraform rating), "Milestones" (trophy icon, claimed milestones), "Awards" (medal icon, funded awards), "Greeneries" (leaf icon, in teal accent, oxygen/plant tiles placed), "Cities" (building icon, cities placed and adjacent greeneries), "Cards & Bonuses" (card icon, end-game card VP and resource bonuses) — each with a -/+ stepper.
-
----
-
-## 7. Maracaibo — Scoring Screen
-
-> Create the Maracaibo scoring screen for a mobile app, with a Caribbean-teal identity (`#0f8b8d` turquoise as the dominant accent, warm sand `#e0b354` as a secondary accent) inside the shared parchment/wood/Cinzel design system. TopAppBar with "MARACAIBO" in turquoise Cinzel, a small compass-rose or galleon icon next to it. Right below the header, the fixed ambient audio mini player in turquoise tones. Horizontally scrollable row of player-selector pills at the top (active player highlighted in turquoise, others in a neutral sand outline). Below it, a grid of category cards: "Presence" (flag icon), "Alliances" (handshake icon), "Missions" (scroll icon), "Stories" (book icon), "Buildings" (hammer icon), "Gold" (coin icon), "VP Cards" (card icon), "Extras" (star icon) — each card with a turquoise left border, the current value in large Cinzel, and a -/+ stepper.
+```
+Create the Viticulture scoring screen for a mobile app, composed like a **hand-labeled wine bottle / cellar ledger**, not a generic stepper list. Dominant deep burgundy `#6b1029` as a full background wash, muted gold `#c9a13b` for engraved-looking borders and filigree details, inside the shared Cinzel/Inter system. Background texture: a very subtle wood-barrel grain (horizontal curved lines, low opacity) instead of the default parchment grain. TopAppBar styled like an oval wine label with "VITICULTURE" in elegant Cinzel and a small grape-cluster icon/vignette above the title. Right below the header, the fixed ambient audio mini player in wine tones. "Active Player" card at the top styled as an actual **wine label**: an oval/shield-shaped frame in gold, the player's name in small caps at the top of the label, and the total VP as a large vintage-style number in the center (like a "vintage year" on a real label), on a burgundy background with a thin gold double-border. Below it, category rows are laid out like **cellar shelf entries** — each a horizontal card with a small barrel or bottle-silhouette icon on the left, category name, and a -/+ stepper on the right, separated by thin gold horizontal rules (like shelf edges) rather than plain card gaps: "VP Track," "Residence," "Special Structures," "Wine Order Cards," "Mama Bonus," "Papa Bonus."
+```
 
 ---
 
-## 8. Munchkin — Level Tracker
+## 6. Terraforming Mars — Scoring Screen ("Mission Control HUD" layout)
 
-> Create the "Munchkin Level Tracker" screen for a mobile app, with a neon-dungeon identity (`#9b1fb0` magenta-purple as the dominant accent against near-black `#2b2b2b` card backgrounds for contrast, breaking from the light-parchment look on purpose to feel more like a dungeon-crawl comic) while keeping the same Cinzel/Inter typography and rounded-corner rules as the rest of the app. TopAppBar with "MUNCHKIN" in neon magenta Cinzel on a dark background, a small dragon or door icon next to it. Right below the header, the fixed ambient audio mini player in dark/neon-magenta tones. Active-player card in dark background with magenta border, showing the current level very large in Cinzel with a neon glow effect, and large "+ Level" / "- Level" buttons in magenta. Below it, an "Other Players" section: compact list of dark cards with a character-class icon/emoji, name, and a magenta-outlined badge showing the current level. Fixed bottom navigation bar matching the other screens, but with magenta as the active-item highlight on this screen only.
-
----
-
-## 9. Carcassonne — Scoring Screen
-
-> Create the Carcassonne scoring screen for a mobile app, with a medieval forest-and-terracotta identity (`#37552c` forest green as the dominant accent, terracotta roof-tile `#b5533c` as a secondary accent) inside the shared parchment/wood/Cinzel design system. TopAppBar with "CARCASSONNE" in forest-green Cinzel, a small castle/tower icon next to it. Right below the header, the fixed ambient audio mini player in forest-green tones. Active-player summary card with a forest-green left border showing name and total score large in Cinzel, with a small "+N this round" delta indicator. Below it, two grouped sections: "During the Game" (Cities — 2 pts per tile + shields, Roads — 1 pt per tile, Monasteries — 9 pts when complete, Gardens — abbey expansion) each with an icon, name, short scoring rule as a caption, and a -/+ stepper in forest green; and "End of Game" (Fields/Farmers, Trade goods, other end-game bonuses) styled with the terracotta accent to visually separate it from the "during game" section.
+```
+Create the Terraforming Mars scoring screen for a mobile app, composed as a **sci-fi mission-control HUD**, a deliberate departure from the parchment look elsewhere in the app (justified in-universe as "you've left Earth"). Dark near-black background (not parchment) with Martian rust `#c1440e` as the dominant structural color and glowing terraform-teal `#1f7a6c` reserved for greenery/oxygen readouts, inside the shared Cinzel/Inter system (Cinzel now rendered with a subtle rust-colored outer glow, like an instrument-panel readout). Background texture: a faint topographic contour-line pattern (like a Mars elevation map) at low opacity instead of parchment grain. TopAppBar styled like a HUD strip with "TERRAFORMING MARS" in glowing rust Cinzel, a small planet/dome icon next to it. Right below the header, the fixed ambient audio mini player in dark rust tones. Player summary at the top as a **circular gauge/dial** (like a real terraform-rating dial with tick marks around the edge) showing the current Terraform Rating (TR) as a big glowing number in the center, with a thin needle-style indicator. Below it, category tiles arranged as a **console grid of individual gauge panels** (2 columns, each panel with a distinct dark bezel and a small colored LED-style indicator dot next it its icon): "TR Track" (rust gauge), "Milestones" (trophy), "Awards" (medal), "Greeneries" (leaf icon glowing teal), "Cities" (building), "Cards & Bonuses" (card icon) — each panel with a -/+ stepper styled like a physical toggle switch.
+```
 
 ---
 
-## 10. Nucleum — Scoring Screen
+## 7. Maracaibo — Scoring Screen ("Voyage Map" layout)
 
-> Create the Nucleum scoring screen for a mobile app, with an industrial reactor-glow identity (`#232323` graphite as the dominant background/accent, neon reactor-green `#39ff88` glow reserved for active values and highlighted numbers) inside the shared parchment/wood/Cinzel design system — the header and score badges should feel like an industrial control panel against the parchment shell. TopAppBar with "NUCLEUM" in graphite Cinzel with a subtle neon-green glow, a small power-plant/gear icon next to it. Right below the header, the fixed ambient audio mini player in graphite/neon-green tones. Top card showing current turn player and total score, the score number glowing neon green on a dark badge. Below it, a bento-style grid of category cards, each dark with a graphite border and neon-green value: "Power Plants" (factory icon), "Transmission" (power-line icon), "Connected Cities" (city icon, shows a connection multiplier), "Uranium" (radioactive icon), "Technologies" (gear icon), "Contracts" (document icon, government and private contracts), "Empire Track" (crown icon), "Victory Tokens" (star icon), "Extras" (plus icon) — each with a -/+ stepper.
+```
+Create the Maracaibo scoring screen for a mobile app, composed as a **Caribbean voyage route map**, not a plain grid of cards. Dominant Caribbean turquoise `#0f8b8d` as a full background wash with warm sand `#e0b354` for coastline-style borders and dividers, inside the shared Cinzel/Inter system. Background texture: a faint old-map pattern (thin wave lines and a compass rose watermark) at low opacity instead of parchment grain. TopAppBar with "MARACAIBO" in sand-colored Cinzel over turquoise, a small compass-rose or galleon icon next to it. Right below the header, the fixed ambient audio mini player in turquoise tones. Horizontally scrollable row of player-selector pills styled as small **ship tokens on a route**, connected by a thin dashed "sailing line," active player highlighted with a filled sand-colored ship icon, others as turquoise outlines. Below it, category tiles arranged along a **vertical "port stop" timeline**: a sand-colored vertical line runs down the left edge connecting each category tile like ports of call on a route, each tile a small rounded "port" node with its icon (flag, handshake, scroll, book, hammer, coin, card, star for Presence/Alliances/Missions/Stories/Buildings/Gold/VP Cards/Extras), category name, current value in large Cinzel, and a -/+ stepper.
+```
+
+---
+
+## 8. Munchkin — Level Tracker ("Character Sheet" layout)
+
+```
+Create the "Munchkin Level Tracker" screen for a mobile app, composed as a **tabletop-RPG character sheet / dungeon comic poster**, with a neon-dungeon identity (`#9b1fb0` magenta-purple as the dominant background wash against near-black `#2b2b2b` panels, breaking from the light-parchment look on purpose) while keeping the shared Cinzel/Inter typography and rounded-corner rules. Background texture: a subtle cracked-stone dungeon-wall pattern at low opacity instead of parchment grain, plus a few small scattered comic-style ink splatter/claw-mark decorations in the corners. TopAppBar with "MUNCHKIN" in neon magenta Cinzel on a dark background with a jagged/torn bottom edge (like a ripped comic panel), a small dragon or door icon next to it. Right below the header, the fixed ambient audio mini player in dark/neon-magenta tones. Active-player card styled as a **character sheet card**: a dark parchment-like panel with a magenta border drawn like a hand-inked comic panel border, the current level shown very large in Cinzel with a neon glow inside a shield/crest shape (like a level badge on an RPG sheet), and large "+ Level" / "− Level" buttons styled like chunky dungeon-crawler UI buttons (thick beveled edges) in magenta. Below it, an "Other Players" section: a horizontal row of small "character token" cards (circular portrait frame with a class icon/emoji, name below, magenta-outlined level badge overlapping the bottom edge of the portrait like a game HUD).
+```
+
+---
+
+## 9. Carcassonne — Scoring Screen ("Territory Tile Map" layout)
+
+```
+Create the Carcassonne scoring screen for a mobile app, composed as a **map made of game tiles**, not a plain card list. Dominant medieval forest green `#37552c` as a full background wash with terracotta roof-tile `#b5533c` for borders and dividers, inside the shared Cinzel/Inter system. Background texture: a faint parchment-map pattern with hand-drawn-style thin road/river lines at low opacity. TopAppBar with "CARCASSONNE" in terracotta Cinzel over forest green, a small castle/tower icon next to it. Right below the header, the fixed ambient audio mini player in forest-green tones. Active-player summary styled as a small **castle banner** at the top (a shield/pennant shape) showing name and total score large in Cinzel, with a small "+N this round" delta indicator on a fluttering ribbon end. Below it, scoring categories are arranged as a **2×2 grid of square "tiles"** (mimicking actual Carcassonne game tiles — each with a thick beveled border like a physical cardboard tile and a tiny illustrated corner icon: a city wall silhouette for Cities, a road line for Roads, a little monastery roof for Monasteries, a fenced field for Gardens), each tile showing its scoring rule as a small caption and a -/+ stepper in forest green; a separate row below, visually distinct with a terracotta dashed border framing it like a "scroll" for "End of Game" bonuses (Fields/Farmers, Trade goods, other end-game bonuses).
+```
+
+---
+
+## 10. Nucleum — Scoring Screen ("Reactor Control Panel" layout)
+
+```
+Create the Nucleum scoring screen for a mobile app, composed as an **industrial reactor control panel**, a deliberate departure from parchment (justified in-universe: "you're inside the power plant"). Dark graphite `#232323` background used generously (panels, header, cards) with neon reactor-green `#39ff88` glow reserved for active values, gauge fills, and highlighted numbers, inside the shared Cinzel/Inter system (Cinzel rendered with a faint green glow, like backlit control-panel lettering). Background texture: a fine metal-diamond-plate or circuit-trace pattern at low opacity instead of parchment grain. TopAppBar styled like a riveted metal panel strip with "NUCLEUM" in glowing green Cinzel, a small power-plant/gear icon next to it. Right below the header, the fixed ambient audio mini player in graphite/neon-green tones. Top card showing current turn player and total score as a **circular reactor-core gauge** (concentric rings, the outer ring filling clockwise with neon green as score increases, the number glowing in the center). Below it, a **bento-style grid of individual gauge/meter panels**, each a dark riveted-metal tile with a graphite border and a small analog-style meter arc or vertical fill-bar behind its neon-green value: "Power Plants" (factory icon), "Transmission" (power-line icon), "Connected Cities" (city icon with a connection-multiplier readout), "Uranium" (radioactive icon), "Technologies" (gear icon), "Contracts" (document icon), "Empire Track" (crown icon), "Victory Tokens" (star icon), "Extras" (plus icon) — each panel with a -/+ stepper styled like a physical panel toggle.
+```
 
 ---
 
 ## 11. My Solo Score
 
-> Create the "My Solo Score" screen for a mobile app, for matches played alone. This screen uses the currently selected game's identity color (e.g. navy for a solo Puerto Rico game) applied to the score number and progress bar, on top of the shared parchment/wood/Cinzel shell. TopAppBar with the game name + "· SOLO", in that game's identity color. Mini player of ambient audio, fixed, right below the header, also tinted in the game's identity color. Centered main score card with the player's name, large total score number in Cinzel in the game's identity color, and a thin gradient bar at the bottom of the card. Below it, a list of scoring categories as individual cards, each with the category name, current value highlighted, and quick-adjust buttons (-5, -1, +1, +5) in a "tactile" style (inset shadow, like a physical button).
+```
+Create the "My Solo Score" screen for a mobile app, for matches played alone. This screen uses the currently selected game's identity color (e.g. navy for a solo Puerto Rico game) applied to the score number and progress bar, on top of the shared parchment/wood/Cinzel shell. TopAppBar with the game name + "· SOLO", in that game's identity color. Mini player of ambient audio, fixed, right below the header, also tinted in the game's identity color. Centered main score card with the player's name, large total score number in Cinzel in the game's identity color, and a thin gradient bar at the bottom of the card. Below it, a list of scoring categories as individual cards, each with the category name, current value highlighted, and quick-adjust buttons (-5, -1, +1, +5) in a "tactile" style (inset shadow, like a physical button).
+```
 
 ---
 
 ## 12. Solo Result (end of solo match)
 
-> Create the "Solo Result" screen for a mobile app, shown when finishing a solo match, tinted in that game's identity color for the score and accents. Standard TopAppBar. Centered header "Match Finished" in a label using the game's identity color, game name in Cinzel below it. Main score card with a decorative frame, large final number with a subtle glow in the game's identity color, and a short feedback line about the performance. Below it, a "Breakdown" card with a header in the game's identity color and a list of categories with their individual values. If an ambient playlist was playing during the match, show a mini player in a "wrapping up" state (no active progress bar, a button to pause/turn it off for good) at the bottom of the screen, above the main "Save to History" button.
+```
+Create the "Solo Result" screen for a mobile app, shown when finishing a solo match, tinted in that game's identity color for the score and accents. Standard TopAppBar. Centered header "Match Finished" in a label using the game's identity color, game name in Cinzel below it. Main score card with a decorative frame, large final number with a subtle glow in the game's identity color, and a short feedback line about the performance. Below it, a "Breakdown" card with a header in the game's identity color and a list of categories with their individual values. If an ambient playlist was playing during the match, show a mini player in a "wrapping up" state (no active progress bar, a button to pause/turn it off for good) at the bottom of the screen, above the main "Save to History" button.
+```
 
 ---
 
 ## 13. Final Standings (end of group match)
 
-> Create the "Final Standings" screen for a mobile app, shown at the end of a group match, tinted in the played game's identity color for headers and the winner's highlight. Standard TopAppBar. Sticky sub-header with "Final Standings" in Cinzel (game's identity color) and the match nickname/name in Inter below it. Ranking list of players from 1st to last place: 1st place card with a gold border and a crown, the rest numbered with the player's own personal color trim (not the game color, to avoid confusion); each card shows position, player color dot/bar, name, and final score highlighted in the game's identity color. Main "Save to History" button at the bottom.
+```
+Create the "Final Standings" screen for a mobile app, shown at the end of a group match, tinted in the played game's identity color for headers and the winner's highlight. Standard TopAppBar. Sticky sub-header with "Final Standings" in Cinzel (game's identity color) and the match nickname/name in Inter below it. Ranking list of players from 1st to last place: 1st place card with a gold border and a crown, the rest numbered with the player's own personal color trim (not the game color, to avoid confusion); each card shows position, player color dot/bar, name, and final score highlighted in the game's identity color. Main "Save to History" button at the bottom.
+```
 
 ---
 
 ## 14. Match History
 
-> Create the "History" screen for a mobile app. This is a cross-game screen, so keep it neutral (parchment/wood), using each past match's game identity color only as a small side trim per row, not as the dominant screen color. TopAppBar with a title and a "Clear" button (trash icon, error color) on the right. "Top Winners" section at the top: 3-column grid with the top 3 players by win count, gold/silver/bronze medals, name, and number of wins. Below it, a vertical list of past matches, each in a card with: game icon/emoji, side trim in that match's game identity color, game name, date and winner, with a tap effect to open the match detail.
+```
+Create the "History" screen for a mobile app. This is a cross-game screen, so keep it neutral (parchment/wood), using each past match's game identity color only as a small side trim per row, not as the dominant screen color. TopAppBar with a title and a "Clear" button (trash icon, error color) on the right. "Top Winners" section at the top: 3-column grid with the top 3 players by win count, gold/silver/bronze medals, name, and number of wins. Below it, a vertical list of past matches, each in a card with: game icon/emoji, side trim in that match's game identity color, game name, date and winner, with a tap effect to open the match detail.
+```
 
 ---
 
 ## 15. Ambient Playlist (per game)
 
-> Create the "Ambient Playlist" screen for a mobile app, opened from the headphones badge on the Game Selection screen or from a button on that game's scoring screen. The whole screen is tinted in that game's identity color (header, toggle accent, track trims), on top of the shared parchment/wood shell. TopAppBar with a back button, game name in Cinzel in that game's identity color. Right below the header, a settings toggle "Auto-play when match starts" (label on the left, switch on the right, switch accent in the game's identity color). Full-width "Import audio from device" button in the game's identity color (upload_file icon), with small text below reading "Files are saved only on this device." Vertical list of already-imported tracks, each in a card with a colored side trim in the game's identity color, music-note icon, file name, duration, an individual play/pause button, and a trash icon to remove it — all with comfortable touch targets. Fixed volume bar at the bottom, above the safe area, with a speaker icon and an edge-to-edge slider in the game's identity color. Empty state (no tracks yet): a simple centered illustration of a vinyl record or headphones with the text "No playlist yet — import a song from your phone to play during matches of [Game Name]."
+```
+Create the "Ambient Playlist" screen for a mobile app, opened from the headphones badge on the Game Selection screen or from a button on that game's scoring screen. The whole screen is tinted in that game's identity color (header, toggle accent, track trims), on top of the shared parchment/wood shell. TopAppBar with a back button, game name in Cinzel in that game's identity color. Right below the header, a settings toggle "Auto-play when match starts" (label on the left, switch on the right, switch accent in the game's identity color). Full-width "Import audio from device" button in the game's identity color (upload_file icon), with small text below reading "Files are saved only on this device." Vertical list of already-imported tracks, each in a card with a colored side trim in the game's identity color, music-note icon, file name, duration, an individual play/pause button, and a trash icon to remove it — all with comfortable touch targets. Fixed volume bar at the bottom, above the safe area, with a speaker icon and an edge-to-edge slider in the game's identity color. Empty state (no tracks yet): a simple centered illustration of a vinyl record or headphones with the text "No playlist yet — import a song from your phone to play during matches of [Game Name]."
+```
 
 ---
 
 ## 16. Modals & Dialogs
 
-> The screens above reference several quick actions ("quickly add a new player" on Match Setup and Player Management, ending a match, resetting scores, clearing history) that need their own dedicated modal/dialog design instead of relying on a generic system alert. Generate each of the following as an overlay dialog on top of a dimmed/blurred background, reusing the shared parchment/wood/Cinzel design system — dialogs are surface containers in Kraft `#ede4d0` with an 8px radius, a thin Wood `#3d2410` border, and a soft "wood block" drop shadow, centered on screen, max-width ~340px.
+```
+The screens above reference several quick actions ("quickly add a new player" on Match Setup and Player Management, ending a match, resetting scores, clearing history) that need their own dedicated modal/dialog design instead of relying on a generic system alert. Generate each of the following as an overlay dialog on top of a dimmed/blurred background, reusing the shared parchment/wood/Cinzel design system — dialogs are surface containers in Kraft `#ede4d0` with an 8px radius, a thin Wood `#3d2410` border, and a soft "wood block" drop shadow, centered on screen, max-width ~340px.
+```
 
 ### 16.1 Add Player (quick add)
 
-> Create an "Add Player" modal dialog for a mobile app, opened from the Match Setup screen or the Players screen FAB. Dialog title "New Player" in Cinzel over the Kraft surface. A single text input for the player's name, underline style (not full border), with a placeholder like "Player name." Below it, a horizontal row of 6 selectable color dots (the fixed PLAYER_COLORS palette) for the player's personal color, the selected dot shown with a ring/border. Two buttons at the bottom, right-aligned: a text-only "Cancel" button (Wood-colored text, no fill) and a filled "Add" primary button in Gold `#c8a040` with dark text. Keyboard-safe layout (dialog shifts up when the keyboard is open, in a mobile mock this just means placing the input high enough in the dialog).
+```
+Create an "Add Player" modal dialog for a mobile app, opened from the Match Setup screen or the Players screen FAB. Dialog title "New Player" in Cinzel over the Kraft surface. A single text input for the player's name, underline style (not full border), with a placeholder like "Player name." Below it, a horizontal row of 6 selectable color dots (the fixed PLAYER_COLORS palette) for the player's personal color, the selected dot shown with a ring/border. Two buttons at the bottom, right-aligned: a text-only "Cancel" button (Wood-colored text, no fill) and a filled "Add" primary button in Gold `#c8a040` with dark text. Keyboard-safe layout (dialog shifts up when the keyboard is open, in a mobile mock this just means placing the input high enough in the dialog).
+```
 
 ### 16.2 Edit / Remove Player
 
-> Create an "Edit Player" modal dialog for a mobile app, opened by tapping an existing player card on the Players screen. Same Kraft surface and structure as the Add Player dialog: title "Edit Player," name input pre-filled, the same 6-dot color selector with the player's current color pre-selected. Below the input, a secondary destructive action row: a text button "Remove Player" in an error/red tone, left-aligned, separated from the Cancel/Save buttons by a thin divider — tapping it should visually suggest a nested confirmation step (e.g. a small inline warning "This will remove [Name] from all future matches" that appears expanded once tapped, with a final red "Remove" button and a "Keep Player" button). Primary "Save" button in Gold on the right, "Cancel" text button next to it.
+```
+Create an "Edit Player" modal dialog for a mobile app, opened by tapping an existing player card on the Players screen. Same Kraft surface and structure as the Add Player dialog: title "Edit Player," name input pre-filled, the same 6-dot color selector with the player's current color pre-selected. Below the input, a secondary destructive action row: a text button "Remove Player" in an error/red tone, left-aligned, separated from the Cancel/Save buttons by a thin divider — tapping it should visually suggest a nested confirmation step (e.g. a small inline warning "This will remove [Name] from all future matches" that appears expanded once tapped, with a final red "Remove" button and a "Keep Player" button). Primary "Save" button in Gold on the right, "Cancel" text button next to it.
+```
 
 ### 16.3 Confirm Match Exit ("partida será perdida")
 
-> Create a "Leave Match?" confirmation dialog for a mobile app, shown when the player tries to go back to Game Selection while a match is in progress. Kraft surface, a warning icon (triangle with exclamation) in a muted amber tone at the top center, title "Leave Match?" in Cinzel, body text in Inter: "Your current progress hasn't been saved to history yet. If you leave now, this match will be lost." Two full-width stacked buttons at the bottom: a filled destructive "Leave Match" button in a red/error tone, and below it a text-only "Stay" button in Wood color (no fill), acting as the safer default/cancel action.
+```
+Create a "Leave Match?" confirmation dialog for a mobile app, shown when the player tries to go back to Game Selection while a match is in progress. Kraft surface, a warning icon (triangle with exclamation) in a muted amber tone at the top center, title "Leave Match?" in Cinzel, body text in Inter: "Your current progress hasn't been saved to history yet. If you leave now, this match will be lost." Two full-width stacked buttons at the bottom: a filled destructive "Leave Match" button in a red/error tone, and below it a text-only "Stay" button in Wood color (no fill), acting as the safer default/cancel action.
+```
 
 ### 16.4 Confirm Reset Score ("zerar pontos")
 
-> Create a "Reset Match?" confirmation dialog for a mobile app, shown when the user taps a "reset scores" action mid-match to zero out all current points and start over with the same players. Kraft surface, a refresh/reset icon at the top in the current game's identity color (shown here in Puerto Rico navy as an example), title "Reset Scores?" in Cinzel, body text: "All current scores for this match will be set back to zero. This can't be undone." Two side-by-side buttons at the bottom: an outlined "Cancel" button (Wood border and text) and a filled "Reset" button in the game's identity color with light text.
+```
+Create a "Reset Match?" confirmation dialog for a mobile app, shown when the user taps a "reset scores" action mid-match to zero out all current points and start over with the same players. Kraft surface, a refresh/reset icon at the top in the current game's identity color (shown here in Puerto Rico navy as an example), title "Reset Scores?" in Cinzel, body text: "All current scores for this match will be set back to zero. This can't be undone." Two side-by-side buttons at the bottom: an outlined "Cancel" button (Wood border and text) and a filled "Reset" button in the game's identity color with light text.
+```
 
 ### 16.5 Confirm Clear History
 
-> Create a "Clear History?" confirmation dialog for a mobile app, opened from the trash icon on the History screen's TopAppBar. Kraft surface, a trash/delete icon at the top in a red/error tone, title "Clear All History?" in Cinzel, body text: "This will permanently delete all [N] saved matches and can't be undone." Two side-by-side buttons: outlined "Cancel" (Wood) and filled destructive "Clear All" (red/error background, white text).
+```
+Create a "Clear History?" confirmation dialog for a mobile app, opened from the trash icon on the History screen's TopAppBar. Kraft surface, a trash/delete icon at the top in a red/error tone, title "Clear All History?" in Cinzel, body text: "This will permanently delete all [N] saved matches and can't be undone." Two side-by-side buttons: outlined "Cancel" (Wood) and filled destructive "Clear All" (red/error background, white text).
+```
 
 ### 16.6 End Match / Save Result
 
-> Create an "End Match" confirmation dialog for a mobile app, shown when the user taps "Finish Match" from the scoring screen, right before moving to Final Standings. Kraft surface, a checkered-flag or trophy icon at the top in Gold, title "Finish this match?" in Cinzel, body text: "Final scores will be saved to history and this match will be closed." A compact read-only mini-ranking preview inside the dialog (top 3 players with position number and score, in small Inter text) so the user can double check before confirming. Two side-by-side buttons: outlined "Keep Playing" (Wood) and filled primary "Finish & Save" (Gold background, dark text).
+```
+Create an "End Match" confirmation dialog for a mobile app, shown when the user taps "Finish Match" from the scoring screen, right before moving to Final Standings. Kraft surface, a checkered-flag or trophy icon at the top in Gold, title "Finish this match?" in Cinzel, body text: "Final scores will be saved to history and this match will be closed." A compact read-only mini-ranking preview inside the dialog (top 3 players with position number and score, in small Inter text) so the user can double check before confirming. Two side-by-side buttons: outlined "Keep Playing" (Wood) and filled primary "Finish & Save" (Gold background, dark text).
+```
+
+---
+
+## 17. Multi-Device Sync — Room Code (Host)
+
+```
+Create a "Share Match" screen for a mobile app, shown to the host right after Match Setup when the "Each player on their own phone" toggle was enabled — instead of jumping straight to scoring, the host waits here for the other players to join over local Bluetooth/Wi-Fi Direct. Tinted in the chosen game's identity color on top of the shared parchment/wood/Cinzel shell. TopAppBar with the game name in Cinzel. Centered "room code" card styled like a wax-seal stamp: a large 4-character code (e.g. "7K2P") in huge Cinzel, a small broadcasting/signal-wave icon beside it, on a Wood-colored card with a thick border. Helper text below in Inter: "Ask other players to open Game Counter and enter this code." Below that, a live "Connected Players" list: each row slides/fades in as a player joins, with a green pulsing dot, player color dot, and name — an empty placeholder row style ("Waiting for players...") shown when no one has joined yet. Full-width primary "Start Match" button at the bottom in the game's identity color, disabled/greyed out until at least one other player has joined (with a small caption clarifying the minimum), turning active once ready.
+```
+
+---
+
+## 18. Multi-Device Sync — Join Match (Guest)
+
+```
+Create a "Join Match" screen for a mobile app, opened when a player chooses to join someone else's match instead of starting their own. Neutral Wood/parchment palette (no single game's identity color, since the game isn't known yet at this point). TopAppBar with a back button, title "Join Match." Centered content: an instructional line in Inter ("Enter the code shown on the host's phone"), then a large 4-character code input styled like the app's other "notebook" inputs (underline segments, one per character, big Cinzel digits/letters as typed), auto-advancing focus between segments. Below it, a primary "Join" button in Gold, disabled until all 4 characters are filled. Three distinct states to design as variants: (1) idle/typing state as described; (2) "searching" state — button replaced by a centered pulsing radar/signal icon and the text "Looking for match..."; (3) error state — a small inline error banner above the input in a red/error tone reading "Match not found. Check the code and try again," with the input segments outlined in red.
+```
+
+---
+
+## 19. Print Receipt — Final Score Preview
+
+```
+Create a "Print Receipt" screen for a mobile app, opened from a "Print Score" button on the Final Standings or Solo Result screen, used to preview and send the final score to a Bluetooth thermal printer. TopAppBar with a back button, title "Receipt." Below the header, if no printer is paired yet, a dismissible banner in a muted amber tone with a Bluetooth icon: "No printer connected — tap to pair," spanning the width of the screen. Main content: a receipt card styled like real thermal paper — warm off-white background, a perforated/torn-edge strip pattern at the top and bottom (small repeating semi-circle cutouts against the page background) — but with the current game's identity color used for the receipt's title and dashed section dividers (e.g. rendered here in Puerto Rico navy as an example), everything else in monospace black text on the paper background: centered bold app name, the game's name in caps, match date, a dashed divider, then one row per player in final ranking order ("1. RAFAEL — 142 PTS", "2. JOANA — 118 PTS", ...), another dashed divider, and a small centered footer line "Printed via Game Counter." Below the receipt card, two full-width stacked buttons: a primary "Print" button in the game's identity color with a printer icon (showing a small centered spinner while sending data, per the microinteractions spec), and a secondary outlined "Save as Text" button as a no-printer fallback.
+```
 
 ### Technical note
-Stitch only generates the look (static HTML/Tailwind). The actual logic for playing local audio across screens (storing the file, looping it, keeping it playing while navigating between screens) needs to be implemented afterward, outside of Stitch — ping me once the screens are ready and I'll build that part.
+Stitch only generates the look (static HTML/Tailwind). The actual logic for playing local audio across screens (storing the file, looping it, keeping it playing while navigating between screens), the peer-to-peer sync between host and guest devices (screens 17–18), and sending data to the Bluetooth thermal printer (screen 19) needs to be implemented afterward, outside of Stitch — ping me once the screens are ready and I'll build those parts.

@@ -99,13 +99,28 @@ Este documento **não reinventa o domínio**: formaliza a migração desse prot�
 
 O template padrão do portfólio assume back-end + banco remoto + cache + auth. Nenhum desses componentes se justifica aqui:
 
-- **Sem conta/login**: não há necessidade de identidade entre dispositivos — cada jogador usa o app no seu próprio celular, ou um único celular é passado entre jogadores durante a partida (uso majoritário, como no protótipo HTML).
-- **Sem sincronização entre dispositivos**: foi cogitado (conforme sugerido no escopo) um modo "cada jogador vê o placar no próprio celular" via Bluetooth/Wi-Fi Direct (`nearby_connections` ou `flutter_p2p_connection`), mas essa é uma feature de **luxo, não essencial**: o padrão de uso observado no protótipo (um celular só, passado de mão em mão, ou cada jogador digitando sua própria pontuação em um app "Minha Pontuação" separado) já resolve o problema real sem exigir pareamento de dispositivos, que é uma fonte grande de bugs/complexidade em campo (mesas de jogo em lugares com Wi-Fi ruim, permissões de Bluetooth em Android 12+, etc.).
+- **Sem conta/login**: não há necessidade de identidade entre dispositivos além de uma sessão de partida efêmera — não existe cadastro, perfil remoto nem histórico entre aparelhos fora da partida em andamento.
+- **Sincronização entre dispositivos é local (P2P), não remota**: o app suporta o modo "cada jogador com o contador no próprio celular", sincronizado ao vivo via Bluetooth/Wi-Fi Direct (`nearby_connections`) entre os aparelhos na mesma sala — ver detalhes na seção 1.5.1. Isso continua sem exigir servidor: a sessão é efêmera (dura só a partida) e local à mesa de jogo.
 - **Sem cache/CDN/mídia**: não há upload de imagens de usuário nem conteúdo dinâmico — os ícones/temas dos jogos são assets estáticos empacotados no app.
 
-**Decisão**: nenhum back-end no MVP. Toda a "Parte 2" deste documento (normalmente API REST + banco remoto) foi substituída por modelagem de **dados locais (Hive)** e um fluxo de app puramente client-side.
+**Decisão**: nenhum back-end no MVP. Toda a "Parte 2" deste documento (normalmente API REST + banco remoto) foi substituída por modelagem de **dados locais (Hive)** e sincronização **P2P local** entre dispositivos da mesma partida, sem servidor.
 
-> ✅ **Gatilho real para reconsiderar**: se o produto evoluir para permitir que jogadores diferentes, em celulares diferentes, colaborem no mesmo placar em tempo real (ex.: em uma convenção de board games, cada jogador quer ver o placar sem passar o celular) — aí sim se justificaria uma sincronização **P2P local** (Bluetooth/Wi-Fi Direct via `nearby_connections`), não uma API remota, porque a sessão é efêmera (dura a partida) e local à mesma sala. Isso ficou documentado como *feature futura opcional* na Parte 4 (Sprint 5), fora do MVP.
+#### 1.5.1 Sincronização multi-device: P2P local (Bluetooth/Wi-Fi Direct)
+
+Cada jogador pode acompanhar e atualizar sua própria pontuação no próprio celular, com o placar consolidado visível a todos em tempo real — sem passar um único aparelho de mão em mão.
+
+| Critério | Decisão |
+|---|---|
+| Mecanismo | `nearby_connections` (plugin oficial-adjacent, usa Bluetooth + Wi-Fi Direct + BLE conforme disponibilidade, mesma tecnologia do Google Nearby) |
+| Topologia | Estrela: um dispositivo assume o papel de **host** (dono da partida, quem a criou em "Match Setup"); os demais entram como **guests** anunciando-se e conectando ao host |
+| Modelo de sincronização | O **host é a fonte da verdade** — mantém o `Partida` real no Hive. Guests enviam eventos de pontuação (`+1 categoria X`) para o host, que aplica a mudança e faz broadcast do estado atualizado da partida para todos os conectados. Evita conflito de escrita concorrente (last-write-wins implícito, resolvido sempre no host). |
+| Guest sem conexão de host | Continua funcionando localmente (otimista) e tenta reconectar; ao perder conexão, mostra um indicador de "offline — sincronizando..." sem travar a UI |
+| Fim da partida | Apenas o host persiste o `HistoricoEntry` final; ao encerrar, o host envia o resultado final consolidado para os guests exibirem a mesma tela de Final Standings |
+| Fallback | Se a sincronização P2P falhar ou não for usada, o app funciona exatamente como hoje (um único celular, passado entre jogadores, ou "Minha Pontuação" solo) — o P2P é aditivo, nunca obrigatório |
+
+**Por que isso NÃO se torna um back-end**: a "topologia estrela" citada acima é só uma escolha de papel entre pares (quem inicia a partida), não um servidor — não há nenhum processo rodando fora dos celulares dos próprios jogadores, nem persistência fora do dispositivo do host.
+
+> ⚠️ Riscos conhecidos e aceitos: permissões de Bluetooth/localização em Android 12+ exigem opt-in explícito do usuário; Wi-Fi/Bluetooth ruins em locais com muita interferência (convenções de board games, por exemplo) podem degradar a experiência — por isso o fallback local sempre precisa existir e ser o caminho padrão quando P2P não é ativado.
 
 ### 1.6 Distribuição e hospedagem
 
@@ -118,59 +133,73 @@ O template padrão do portfólio assume back-end + banco remoto + cache + auth. 
 | Hospedagem de front-end web | **Não aplicável** — sem versão web no MVP |
 | Analytics (opcional, leve) | Firebase Analytics/Crashlytics — apenas para saber quais jogos são mais usados e capturar crashes, sem PII |
 
+### 1.7 Impressão do placar final (impressora térmica)
+
+Ao encerrar uma partida (grupo ou solo), o usuário pode imprimir um comprovante físico do placar final numa impressora térmica portátil (mesmo padrão de hardware já usado no GymTag, outro app do portfólio: impressora Bluetooth 58mm).
+
+| Critério | Decisão |
+|---|---|
+| Conexão | Bluetooth Classic/BLE com a impressora térmica 58mm (SDK do fabricante, ex.: `esc_pos_bluetooth` ou SDK proprietário da impressora usada) |
+| Formato do conteúdo | Protocolo ESC/POS (texto + linhas + corte de papel), gerado a partir do `HistoricoEntry`/`ResultadoJogador` da partida encerrada |
+| Identidade visual do recibo | Ao contrário do GymTag (recibo genérico), aqui o recibo herda o **tema do jogo jogado** sempre que o hardware permitir (ex.: título do jogo em destaque, ordem de acabamento, pontuação por categoria) — na prática o ESC/POS só imprime em preto/branco, então a "identidade do jogo" se expressa em texto (nome do jogo em caixa alta, separadores diferentes por jogo) e não em cor real de tinta |
+| Pré-visualização na tela | Uma tela de "Recibo" no app mostra o preview do que será impresso, estilizado com a paleta/tema do jogo daquela partida (ver prompt Stitch, seção 17), antes de enviar para a impressora |
+| Fallback sem impressora pareada | Botão "Salvar como texto/PDF" gera o mesmo conteúdo sem depender de hardware — igual ao padrão já adotado no GymTag |
+| Escopo do MVP | Impressão do **placar final apenas** (Final Standings / Solo Result) — não há impressão de estado parcial durante a partida |
+
 ---
 
 ## PARTE 2 - Arquitetura do Sistema
 
 ### 2.1 Diagrama de Arquitetura (em texto/ASCII)
 
-Como não há back-end, o "diagrama de arquitetura" é inteiramente client-side:
+Como não há back-end, o "diagrama de arquitetura" é inteiramente client-side, com um dispositivo **host** e zero ou mais dispositivos **guest** conectados via P2P local durante uma partida:
 
 ```
-┌───────────────────────────────────────────────────────────────┐
-│                      DISPOSITIVO DO USUÁRIO                    │
-│                                                                 │
-│   ┌─────────────────────────────────────────────────────┐     │
-│   │                 Flutter App (Dart)                   │     │
-│   │                                                       │     │
-│   │  ┌───────────────┐   consome    ┌─────────────────┐  │     │
-│   │  │  Presentation  │◄────────────►│    Riverpod      │  │     │
-│   │  │ (Screens/Widgets) │  observa  │ (Providers/State) │  │     │
-│   │  └───────────────┘              └────────┬─────────┘  │     │
-│   │                                           │             │     │
-│   │                                    lê/escreve           │     │
-│   │                                           ▼             │     │
-│   │                                  ┌──────────────────┐  │     │
-│   │                                  │   Repositories    │  │     │
-│   │                                  │ (PartidaRepo,      │  │     │
-│   │                                  │  HistoricoRepo)    │  │     │
-│   │                                  └────────┬─────────┘  │     │
+┌───────────────────────────────────────────────────────────────┐    ┌───────────────────────────────────────┐
+│                DISPOSITIVO DO USUÁRIO (HOST)                    │    │      DISPOSITIVO GUEST (opcional)      │
+│                                                                 │    │                                         │
+│   ┌─────────────────────────────────────────────────────┐     │    │   ┌─────────────────────────────────┐   │
+│   │                 Flutter App (Dart)                   │     │    │   │        Flutter App (Dart)         │   │
+│   │                                                       │     │    │   │                                   │   │
+│   │  ┌───────────────┐   consome    ┌─────────────────┐  │     │    │   │  Presentation ◄──► Riverpod       │   │
+│   │  │  Presentation  │◄────────────►│    Riverpod      │  │     │    │   │  (envia eventos de pontuação,     │   │
+│   │  │ (Screens/Widgets) │  observa  │ (Providers/State) │  │     │    │   │   recebe estado consolidado)      │   │
+│   │  └───────────────┘              └────────┬─────────┘  │     │    │   └────────────────┬──────────────────┘   │
+│   │                                           │             │     │    │                    │  P2P (nearby_connections) │
+│   │                                    lê/escreve           │     │    │                    │  Bluetooth / Wi-Fi Direct  │
+│   │                                           ▼             │     │    └────────────────────┼──────────────────────────┘
+│   │                                  ┌──────────────────┐  │     │                          │
+│   │                                  │   Repositories    │  │     │                          │
+│   │                                  │ (PartidaRepo,      │  │◄────────────────────────────────┘
+│   │                                  │  HistoricoRepo)    │  │  eventos de pontuação dos guests →
+│   │                                  └────────┬─────────┘  │  ← broadcast do estado consolidado da partida
 │   │                                           │             │     │
 │   │                                           ▼             │     │
 │   │                          ┌─────────────────────────┐   │     │
 │   │                          │      Hive (local DB)     │   │     │
-│   │                          │  Boxes: partidas,         │   │     │
-│   │                          │  historico, config        │   │     │
-│   │                          └─────────────────────────┘   │     │
+│   │                          │  Boxes: partidas,         │   │     │      Apenas o HOST persiste o
+│   │                          │  historico, config        │   │     │      HistoricoEntry final e é a
+│   │                          └─────────────────────────┘   │     │      fonte de verdade da partida.
 │   │                                                        │     │
 │   │  ┌──────────────────────────────────────────────┐     │     │
 │   │  │  Catálogo de jogos (asset estático, JSON/Dart) │     │     │
 │   │  │  Puerto Rico, Viticulture, Terraforming Mars,  │     │     │
 │   │  │  Maracaibo, Munchkin, Carcassonne, Nucleum...  │     │     │
 │   │  └──────────────────────────────────────────────┘     │     │
-│   └─────────────────────────────────────────────────────┘     │
-│                                                                 │
-│   (Opcional / pós-MVP)                                          │
-│   ┌─────────────────────────────────────────────────────┐     │
-│   │  nearby_connections (Bluetooth/Wi-Fi Direct)          │     │
-│   │  — sincroniza placar entre celulares na mesma sala    │     │
+│   │                                                        │     │
+│   │  ┌──────────────────────────────────────────────┐     │     │
+│   │  │  Printer Service (ESC/POS via Bluetooth)       │     │     │
+│   │  │  — imprime o placar final numa impressora       │     │     │
+│   │  │    térmica 58mm ao encerrar a partida            │     │     │
+│   │  └──────────────────────────────────────────────┘     │     │
 │   └─────────────────────────────────────────────────────┘     │
 └───────────────────────────────────────────────────────────────┘
 
-              (sem servidor, sem API remota, sem internet)
+     (sem servidor, sem API remota, sem internet — P2P e impressora são
+      conexões diretas entre dispositivos próximos, não serviços de rede)
 ```
 
-Não existem camadas de rede, cache distribuído nem media storage — toda a "arquitetura" vive dentro do processo do app.
+Não existem camadas de rede remota, cache distribuído nem media storage — toda a "arquitetura" vive dentro dos processos dos apps dos jogadores presentes fisicamente na mesma partida.
 
 ### 2.2 Estrutura de Pastas Completa
 
@@ -195,13 +224,22 @@ lib/
 │       └── empty_state.dart     ← estado vazio ilustrado (histórico vazio, etc.)
 │
 ├── features/
-│   ├── catalog/                 ← catálogo de jogos disponíveis
+│   ├── catalog/                 ← catálogo de jogos disponíveis (embutidos + customizados)
 │   │   ├── data/
 │   │   │   └── games_catalog.dart   ← lista estática de GameDefinition (equivalente ao objeto GAMES do protótipo)
 │   │   ├── domain/
-│   │   │   └── game_definition.dart ← model: id, nome, categorias de pontuação, min/max jogadores, tema
+│   │   │   └── game_definition.dart ← model: id, nome, categorias de pontuação, min/max jogadores, tema, isCustom
 │   │   └── presentation/
-│   │       └── game_selection_screen.dart  ← tela inicial (grid de jogos + toggle grupo/solo)
+│   │       └── game_selection_screen.dart  ← tela inicial (grid de jogos + "Meus Jogos" + toggle grupo/solo)
+│   │
+│   ├── custom_games/              ← criação/edição de jogos definidos pelo próprio usuário
+│   │   ├── data/
+│   │   │   └── custom_games_repository.dart  ← CRUD da Box "jogos_customizados" no Hive
+│   │   ├── domain/
+│   │   │   └── custom_game_draft.dart        ← rascunho em edição (nome, ícone, cor, min/max, categorias/trilha)
+│   │   └── presentation/
+│   │       ├── create_custom_game_screen.dart
+│   │       └── add_category_dialog.dart      ← modal de adicionar/editar categoria de pontuação
 │   │
 │   ├── match_setup/              ← configuração de jogadores antes de iniciar
 │   │   ├── domain/
@@ -229,13 +267,30 @@ lib/
 │   │       ├── munchkin_setup_screen.dart
 │   │       └── munchkin_track_screen.dart  ← grid de "pips" de nível por jogador
 │   │
-│   └── history/                    ← histórico de partidas encerradas
+│   ├── history/                    ← histórico de partidas encerradas
+│   │   ├── data/
+│   │   │   └── historico_repository.dart  ← salva/lê/limpa Box "historico" (cap. 50 registros)
+│   │   ├── domain/
+│   │   │   └── historico_entry.dart
+│   │   └── presentation/
+│   │       └── history_screen.dart
+│   │
+│   ├── sync/                        ← sincronização P2P local entre dispositivos da partida
+│   │   ├── data/
+│   │   │   └── nearby_sync_service.dart   ← wrapper sobre nearby_connections (advertise/discover/connect)
+│   │   ├── domain/
+│   │   │   ├── sync_role.dart             ← enum { host, guest, none }
+│   │   │   └── score_event.dart           ← evento de pontuação trocado entre host/guests
+│   │   └── presentation/
+│   │       └── join_match_screen.dart     ← tela de "Entrar em Partida" (guest escaneia/insere código do host)
+│   │
+│   └── printing/                    ← impressão do placar final em impressora térmica
 │       ├── data/
-│       │   └── historico_repository.dart  ← salva/lê/limpa Box "historico" (cap. 50 registros)
+│       │   └── printer_service.dart       ← conexão Bluetooth + geração ESC/POS
 │       ├── domain/
-│       │   └── historico_entry.dart
+│       │   └── receipt_builder.dart       ← monta o conteúdo do recibo a partir do HistoricoEntry
 │       └── presentation/
-│           └── history_screen.dart
+│           └── print_preview_screen.dart  ← preview do recibo temático antes de imprimir
 │
 └── shared/
     └── models/
@@ -264,6 +319,8 @@ class Partida extends HiveObject {
   @HiveField(3) List<JogadorPartida> jogadores;
   @HiveField(4) DateTime iniciadaEm;
   @HiveField(5) bool isMunchkin;            // atalho para o modo especial de nível
+  @HiveField(6) String syncRole;            // "host" | "guest" | "none" (partida local, sem P2P)
+  @HiveField(7) String? syncCode;           // código curto exibido pelo host para guests entrarem (só quando syncRole == "host")
 }
 
 // ── Sub-objeto embutido (não é uma Box própria) ──
@@ -273,6 +330,7 @@ class JogadorPartida extends HiveObject {
   @HiveField(1) String corHex;              // uma das 6 cores da paleta PLAYER_COLORS
   @HiveField(2) Map<String, int> pontuacoesPorCategoria;  // categoriaId -> valor
   @HiveField(3) int? nivelMunchkin;         // 1-10, só usado quando isMunchkin == true
+  @HiveField(4) String? deviceId;           // identifica de qual dispositivo (host/guest) esse jogador é dono, quando syncRole != "none"
 }
 
 // ── Box: "historico" (lista, capada em 50 entradas mais recentes) ──
@@ -314,10 +372,11 @@ class GameDefinition {
   final String id;                  // "puerto-rico"
   final String title;
   final String emoji;
-  final String themeKey;            // referencia game_themes.dart
+  final String themeKey;            // referencia game_themes.dart — null/generic para jogos customizados
   final int minPlayers, maxPlayers;
-  final bool isMunchkinStyle;       // true só para "munchkin" (usa trilha de nível, não categorias)
+  final bool isMunchkinStyle;       // true para "munchkin" OU para um jogo customizado em modo "Trilha de Nível"
   final List<ScoreCategory> categories;  // vazio quando isMunchkinStyle == true
+  final bool isCustom;              // true quando criado pelo próprio usuário (vem da Box "jogos_customizados", não do catálogo estático)
 }
 
 class ScoreCategory {
@@ -328,9 +387,11 @@ class ScoreCategory {
 }
 ```
 
-**Catálogo inicial (MVP)** — os 7 jogos já prototipados: Puerto Rico, Viticulture, Terraforming Mars, Maracaibo, Munchkin (modo especial), Carcassonne, Nucleum. Adicionar um novo jogo ao app é uma mudança **puramente de dados** (nova entrada na lista + tema de cores), sem alterar lógica.
+**Catálogo inicial (MVP)** — os 7 jogos já prototipados: Puerto Rico, Viticulture, Terraforming Mars, Maracaibo, Munchkin (modo especial), Carcassonne, Nucleum. Adicionar um novo jogo **embutido** ao app é uma mudança puramente de dados (nova entrada na lista + tema de cores), sem alterar lógica.
 
-> 💡 Evolução natural pós-MVP: permitir que o próprio usuário crie um "jogo customizado" (nome + lista de categorias livres) direto no app, persistido como mais uma `GameDefinition` — mas dentro de uma Box Hive própria (`jogos_customizados`), separada do catálogo estático embutido no app.
+**Jogos customizados (parte do MVP, não mais pós-MVP)**: o próprio usuário pode criar um jogo direto no app — nome, ícone, cor de identidade, min/max de jogadores, e o tipo de pontuação: (a) **Categorias de Pontuação**, uma lista livre de `ScoreCategory` definidas pelo usuário (nome, ícone, seção opcional para agrupamento visual), cada uma com um controle -/+ numérico; ou (b) **Trilha de Nível**, reaproveitando exatamente a mesma mecânica do Munchkin (`isMunchkinStyle: true`, trilha de 1 a 10), sem parâmetros adicionais de configuração. Jogos customizados são persistidos numa Box Hive própria (`jogos_customizados`), **separada** do catálogo estático embutido no app — a lista exibida na Seleção de Jogo é a concatenação do catálogo estático com essa Box, mostrada numa seção "Meus Jogos" à parte. Diferente dos 7 jogos nativos, um jogo customizado não tem um layout de pontuação ilustrado sob medida (seção 1.7 do prompt Stitch): usa uma versão genérica do design system, tingida na cor escolhida pelo usuário, já que a regra do jogo não é conhecida de antemão.
+
+> ⚠️ Validação de domínio para jogos customizados (em `domain`, não no banco, mesmo padrão da seção 2.3): nome obrigatório; `minPlayers <= maxPlayers`, ambos ≥ 1; no modo "Categorias de Pontuação", pelo menos 2 categorias cadastradas antes de salvar; excluir um jogo customizado não apaga partidas já salvas no histórico que o referenciam (o `HistoricoEntry` guarda uma cópia do nome/tema no momento em que a partida foi jogada, não uma referência viva ao `GameDefinition`).
 
 ### 2.5 Fluxo Principal de Uso
 
@@ -345,22 +406,35 @@ Tela de Setup
    → modo grupo: escolhe número de jogadores (dentro de min/max do jogo) + nomeia cada um
    → modo solo: apenas digita o próprio nome
    → modo Munchkin: mesmo setup de grupo/solo, mas leva à trilha de nível em vez de categorias
+   → opcional: ativa "Cada jogador no seu celular" → esse dispositivo vira HOST, gera um código
+     curto de sala (syncCode) exibido em tela para os demais digitarem nos seus próprios celulares
    ↓
-Toca em "Começar Partida" → cria um registro `Partida` na Box "partida_ativa"
+(dispositivos GUEST, se houver) Tela "Entrar em Partida"
+   → jogador digita/escaneia o código do host → nearby_connections conecta ao host
+   → guest recebe o estado inicial da partida e passa a ver o mesmo placar em tempo real
+   ↓
+Toca em "Começar Partida" (no host) → cria um registro `Partida` na Box "partida_ativa"
    ↓
 Tela de Placar (loop principal, pode ficar aberta a partida inteira)
    → para cada jogador, lista de categorias de pontuação com [-] valor [+]
-   → cada toque atualiza `pontuacoesPorCategoria` no Hive e recalcula o total exibido
+   → sem sync: cada toque atualiza `pontuacoesPorCategoria` no Hive local e recalcula o total exibido
+   → com sync: guest envia o evento de pontuação ao host; host aplica no seu Hive e faz broadcast
+     do estado atualizado para todos os dispositivos conectados
    → (modo Munchkin: grid de "pips" de nível 1-10 por jogador, com botões subir/descer nível)
    ↓
-Tela de Ranking (aba paralela, sempre disponível)
+Tela de Ranking (aba paralela, sempre disponível, igual em host e guests quando sincronizado)
    → lista jogadores ordenados por pontuação total decrescente
    → 1º lugar destacado com coroa/borda dourada
    ↓
-Usuário volta para seleção de jogo (ação explícita "Nova Partida" ou botão voltar)
-   → app pergunta confirmação ("a partida atual será perdida?")
-   → ao confirmar: partida ativa é convertida em `HistoricoEntry` e persistida na Box "historico"
-   → Box "partida_ativa" é limpa
+Usuário encerra a partida (ação explícita "Finalizar Partida")
+   → host converte a partida ativa em `HistoricoEntry`, persiste na Box "historico" e envia o
+     resultado final consolidado para os guests exibirem a mesma tela de Final Standings
+   → Box "partida_ativa" é limpa (no host); guests encerram a sessão de sync
+   → opcional: usuário abre a tela de Recibo e imprime o placar final numa impressora térmica
+     Bluetooth (ou salva como texto/PDF, se não houver impressora pareada)
+   ↓
+Usuário volta para seleção de jogo (ação explícita "Nova Partida" ou botão voltar antes de finalizar)
+   → app pergunta confirmação ("a partida atual será perdida?") se a partida ainda não foi finalizada
    ↓
 (opcional, a qualquer momento) Tela de Histórico
    → lista as últimas partidas encerradas, com pódio resumido de cada uma
@@ -371,6 +445,8 @@ Usuário volta para seleção de jogo (ação explícita "Nova Partida" ou botã
 
 - **Modo Solo ("Minha Pontuação")**: mesmo motor de pontuação do modo grupo, mas com um único jogador e uma tela de resultado dedicada com número grande (estilo "score card" de jogo de cartas) e botão de compartilhar (gera texto formatado para enviar por WhatsApp/redes — só texto, sem imagem gerada no MVP).
 - **Modo Munchkin**: foge do padrão "categoria numérica" — em vez disso, cada jogador tem um "nível" de 1 a 10 (nível 10 = vitória), representado como uma trilha de células que se preenchem sequencialmente. Isso é modelado como um tipo de partida diferente (`isMunchkin: true`) com sua própria tela (`munchkin_track_screen.dart`), não reaproveitando o widget genérico de categorias.
+- **Sincronização multi-device (P2P)**: opcional em qualquer partida de grupo — o host é sempre quem criou a partida em "Match Setup" e é a única fonte de verdade (`syncRole: "host"`); guests (`syncRole: "guest"`) nunca persistem `HistoricoEntry` próprio, apenas espelham o estado recebido. Se a conexão P2P cair no meio da partida, o guest continua utilizável localmente (mostra indicador "offline — sincronizando...") e tenta reconectar; o host nunca trava esperando um guest.
+- **Impressão do placar final**: disponível em Final Standings (grupo) e Solo Result, sempre como ação opcional pós-encerramento — nunca bloqueia o fluxo de salvar no histórico, que acontece independentemente de o usuário imprimir ou não.
 - **Temas por jogo**: cada `GameDefinition` tem um `themeKey` que sobrescreve a paleta de cores do app inteiro enquanto aquela partida está ativa (ex.: Terraforming Mars usa tons industriais escuros, Carcassonne usa verde medieval) — o tema "Tabletop Chronical" padrão (wood/gold/parchment) é usado apenas na tela de seleção e no histórico.
 
 ---
@@ -448,7 +524,7 @@ Não há variáveis de ambiente sensíveis a gerenciar (`DATABASE_URL`, `JWT_SEC
 
 ## PARTE 4 - Roteiro de Desenvolvimento (Passo a Passo)
 
-Escopo pequeno o suficiente para **4 sprints de 7 dias**, sem necessidade de dividir front-end/back-end (só existe front-end).
+Escopo pequeno o suficiente para **6 sprints de 7 dias**, sem necessidade de dividir front-end/back-end (só existe front-end).
 
 ### Sprint 0 — Setup do projeto e fundação (7 dias)
 - Criar projeto Flutter, configurar lints (`flutter_lints`), estrutura de pastas (seção 2.2).
@@ -475,24 +551,42 @@ Escopo pequeno o suficiente para **4 sprints de 7 dias**, sem necessidade de div
 - **Arquivos-chave**: `partida.dart`, `jogador_partida.dart`, `partida_repository.dart`, `scoreboard_screen.dart`, `ranking_calculator.dart`, `ranking_screen.dart`.
 - **Critério de aceite**: partida completa jogável do início ao fim, com pontuação persistindo mesmo se o app for fechado e reaberto (Hive recupera `partida_ativa`).
 
-### Sprint 3 — Modo Munchkin + Histórico + Polimento (7 dias)
+### Sprint 3 — Modo Munchkin + Jogos Customizados + Histórico + Polimento (7 dias)
 - Implementar `munchkin_track_screen.dart` (trilha de nível 1-10, botões subir/descer).
+- Implementar `CustomGamesRepository` (Box "jogos_customizados") e `CreateCustomGameScreen` (nome, ícone, cor, min/max, categorias ou trilha de nível) + `AddCategoryDialog`.
+- Integrar jogos customizados na `GameSelectionScreen` (seção "Meus Jogos") e no motor de pontuação existente (reaproveita `ScoreboardScreen` para o modo categorias e `munchkin_track_screen.dart` para o modo trilha de nível).
 - Implementar `HistoricoRepository` (salvar ao encerrar partida, cap de 50 entradas, limpar histórico).
 - Implementar `HistoryScreen` (lista de partidas encerradas com pódio resumido).
 - Conectar o fluxo de "encerrar partida" → grava em histórico → limpa partida ativa → volta para seleção.
-- Testes unitários e de widget das telas críticas (Sprint 3.4 da seção de boas práticas).
-- **Arquivos-chave**: `munchkin_level_state.dart`, `munchkin_track_screen.dart`, `historico_repository.dart`, `historico_entry.dart`, `history_screen.dart`.
-- **Critério de aceite**: partida de Munchkin jogável de ponta a ponta; histórico reflete partidas de todos os modos (grupo/solo/Munchkin) corretamente.
+- Testes unitários e de widget das telas críticas (Sprint 3.4 da seção de boas práticas), incluindo validação de criação de jogo customizado (nome obrigatório, min ≤ max, mínimo de categorias).
+- **Arquivos-chave**: `munchkin_level_state.dart`, `munchkin_track_screen.dart`, `custom_games_repository.dart`, `custom_game_draft.dart`, `create_custom_game_screen.dart`, `add_category_dialog.dart`, `historico_repository.dart`, `historico_entry.dart`, `history_screen.dart`.
+- **Critério de aceite**: partida de Munchkin jogável de ponta a ponta; usuário consegue criar um jogo customizado (em ambos os modos de pontuação) e jogá-lo do início ao fim; histórico reflete partidas de todos os modos (grupo/solo/Munchkin/customizado) corretamente.
 
-### Sprint 4 — Testes E2E, Acessibilidade, Build e Publicação (7 dias)
-- Testes de integração (`integration_test`) cobrindo o fluxo completo (seleção → setup → pontuação → encerramento → histórico).
+### Sprint 4 — Sincronização P2P entre dispositivos (7 dias)
+- Integrar `nearby_connections`, implementar `NearbySyncService` (advertise no host, discover/connect no guest).
+- Modelar `ScoreEvent` e o protocolo de mensagens host↔guest (evento de pontuação → broadcast do estado consolidado).
+- Implementar `JoinMatchScreen` (guest insere/escaneia o código do host) e o toggle "Cada jogador no seu celular" no Match Setup (host).
+- Tratar reconexão/perda de conexão (indicador "offline — sincronizando..." no guest, sem travar o host).
+- Testes de integração do protocolo de sync com dois emuladores/dispositivos físicos.
+- **Arquivos-chave**: `nearby_sync_service.dart`, `sync_role.dart`, `score_event.dart`, `join_match_screen.dart`.
+- **Critério de aceite**: dois dispositivos físicos completam uma partida de grupo com o placar sincronizado em tempo real, host finalizando a partida para ambos.
+
+### Sprint 5 — Impressão térmica do placar final (7 dias)
+- Integrar SDK de impressão ESC/POS via Bluetooth (`printer_service.dart`), reaproveitando o padrão já usado no GymTag.
+- Implementar `receipt_builder.dart` (monta o conteúdo do recibo a partir do `HistoricoEntry`, com nome/ordem/pontuação por categoria).
+- Implementar `PrintPreviewScreen` com o recibo estilizado na identidade do jogo daquela partida (tema herdado do `GameDefinition`).
+- Implementar fallback "Salvar como texto/PDF" quando não há impressora pareada.
+- Adicionar a ação de imprimir/salvar em Final Standings e Solo Result.
+- **Arquivos-chave**: `printer_service.dart`, `receipt_builder.dart`, `print_preview_screen.dart`.
+- **Critério de aceite**: usuário consegue, a partir da tela de resultado final, imprimir o placar numa impressora térmica 58mm pareada ou salvar o mesmo conteúdo como arquivo quando não há impressora disponível.
+
+### Sprint 6 — Testes E2E, Acessibilidade, Build e Publicação (7 dias)
+- Testes de integração (`integration_test`) cobrindo o fluxo completo (seleção → setup → pontuação → encerramento → histórico), incluindo o caminho com sync P2P ativo.
 - Revisão de acessibilidade (tamanhos de toque ≥ 48dp nos botões de +/-, contraste nas telas escuras dos temas por jogo).
 - Ajustes finais de responsividade (telas grandes/tablets, mesmo que não seja o foco principal).
 - Configurar ícone do app, splash screen, `pubspec.yaml` final (versão, nome).
 - Build de release Android (`flutter build apk`/`appbundle`) e iOS (`flutter build ipa`), publicação em faixa de testes internos (Play Console / TestFlight).
-- **Critério de aceite**: build de release instalável, sem crashes nos fluxos principais, publicado em faixa de teste.
-
-> 💡 **Sprint 5 (opcional, pós-MVP)**: sincronização de placar entre celulares na mesma sala via `nearby_connections` (Bluetooth/Wi-Fi Direct) — cada jogador conectado vê o placar atualizado em tempo real no próprio aparelho, sem servidor. Só deve ser priorizada se o uso real mostrar que passar um único celular de mão em mão é de fato uma fricção para os usuários (hipótese a validar, não certeza).
+- **Critério de aceite**: build de release instalável, sem crashes nos fluxos principais (incluindo sync e impressão), publicado em faixa de teste.
 
 ---
 
@@ -536,7 +630,26 @@ TELAS OBRIGATÓRIAS (mobile, 375x812 como base, com variante tablet leve):
    - Grid vertical de cards de jogo — cada card com: thumbnail quadrada 52x52 arredondada
      do jogo (ou emoji como fallback), nome do jogo em Cinzel maiúsculo, subtítulo
      "N–M jogadores · categoria", borda esquerda colorida na cor-tema do jogo, seta ">"
-   - Botão secundário no rodapé: "📜 Ver histórico de partidas"
+   - Jogos criados pelo usuário aparecem numa seção separada "Meus Jogos", mesmo estilo
+     de card, com um pequeno chip "CUSTOM" ao lado do nome
+   - Dois botões secundários no rodapé: "➕ Criar Jogo" (leva à tela 1.1) e
+     "📜 Ver histórico de partidas"
+
+1.1. CRIAR JOGO CUSTOMIZADO
+   - Header com botão voltar, título "Novo Jogo", botão "Salvar" (desabilitado até os
+     campos mínimos serem preenchidos)
+   - Input "Nome do jogo" (estilo ficha de anotação, underline)
+   - Seletor de ícone (grade de ~12 emojis/ícones simples) + seletor de cor de
+     identidade (8-10 swatches cobrindo a roda de cores), com um chip de preview
+     mostrando ícone+cor escolhidos
+   - Card "Jogadores": dois steppers lado a lado, "Mín" e "Máx"
+   - Segmented control "Tipo de Pontuação": "Categorias" vs "Trilha de Nível"
+     (reaproveita a mecânica do Munchkin, 1-10, sem configuração adicional)
+   - Se "Categorias": card com lista de categorias já adicionadas (ícone, nome, seção,
+     alça de reordenar, ícone de lixeira) + linha tracejada "+ Adicionar Categoria"
+     (abre modal com nome, seção opcional e ícone da categoria)
+   - Botão primário "Salvar Jogo" no rodapé, na cor escolhida pelo usuário, desabilitado
+     até nome + mín/máx válidos + (mínimo 2 categorias OU Trilha de Nível selecionada)
 
 2. SETUP DE PARTIDA (modo grupo)
    - Header sticky com textura de madeira, botão voltar, título do jogo escolhido
@@ -551,6 +664,23 @@ TELAS OBRIGATÓRIAS (mobile, 375x812 como base, com variante tablet leve):
 3. SETUP DE PARTIDA (modo solo)
    - Mesma estrutura, mas com um único input de nome ("Seu nome")
 
+3.1. COMPARTILHAR PARTIDA — CÓDIGO DE SALA (host, quando "Cada jogador no seu celular" é ativado)
+   - Card central com o código curto da sala em Cinzel bem grande (ex. "7K2P"), estilo "selo/carimbo"
+     sobre fundo wood, com um ícone de broadcast/sinal ao lado
+   - Texto auxiliar em Inter: "Peça para os outros jogadores abrirem o app e digitarem este código"
+   - Lista abaixo mostrando os jogadores já conectados em tempo real (bolinha verde "conectado" +
+     nome), atualizando conforme cada guest entra
+   - Botão primário "Começar Partida" só habilita quando pelo menos os jogadores mínimos do jogo
+     estiverem conectados (ou permite iniciar só com o host, se preferir não esperar todos)
+
+3.2. ENTRAR EM PARTIDA — CÓDIGO DE SALA (guest)
+   - Header simples "Entrar em Partida"
+   - Campo grande de input do código (4 caracteres, estilo "ficha de anotação" como os demais
+     inputs do app), teclado numérico/alfanumérico
+   - Estado de "procurando..." com um ícone de radar/sinal pulsante enquanto tenta conectar ao host
+   - Estado de erro (código inválido/host não encontrado) com mensagem curta e botão "Tentar novamente"
+   - Ao conectar, transição automática para o Placar já sincronizado com o host
+
 4. PLACAR / PONTUAÇÃO (tela principal, modo grupo)
    - Um card por jogador: header do card com bolinha colorida + nome em Cinzel +
      badge de total (número grande em destaque, fundo wood escuro)
@@ -560,6 +690,8 @@ TELAS OBRIGATÓRIAS (mobile, 375x812 como base, com variante tablet leve):
      (botões circulares nas pontas, valor central com bordas grossas estilo "contador
      de placar físico")
    - Navegação inferior fixa (bottom nav) com 3 itens: Jogadores ⚙️ / Pontos 📊 / Placar 🏆
+   - Quando sincronizado via P2P: um pequeno indicador fixo no header (ícone de sinal + "N conectados"
+     no host; "sincronizado ✓" ou "offline — sincronizando..." no guest)
 
 5. PLACAR (modo solo)
    - Card único centralizado: nome do jogador pequeno no topo, número GIGANTE
@@ -570,6 +702,22 @@ TELAS OBRIGATÓRIAS (mobile, 375x812 como base, com variante tablet leve):
    - Lista de cards de ranking ordenados, 1º lugar com destaque visual (borda dourada,
      coroa 👑 flutuando no canto, sombra elevada), número da posição em Cinzel grande,
      nome do jogador, pontuação final grande à direita
+   - Botão secundário "🖨️ Imprimir Placar" abaixo da lista, leva à tela de Recibo/Impressão
+
+6.1. RECIBO / IMPRESSÃO DO PLACAR FINAL (preview antes de imprimir)
+   - Header com botão voltar e título "Recibo"
+   - Card central estilizado como um recibo de papel térmico (fundo levemente amarelado/off-white,
+     bordas com efeito "picotado" no topo e na base), mas usando a cor-tema do jogo jogado como
+     destaque nos títulos/divisórias impressas (ex. Puerto Rico com título e linhas em azul colonial,
+     Munchkin em roxo neon) — mesmo em preto/branco na impressão real, a tela de preview mostra a cor
+   - Conteúdo do recibo, em fonte monoespaçada dentro do card: nome do app centralizado, nome do jogo
+     em destaque, data/hora, lista de jogadores em ordem de colocação com pontuação final, linha
+     divisória tracejada, rodapé com "Impresso via Contador de Jogos"
+   - Dois botões no rodapé da tela: primário "🖨️ Imprimir" (cor-tema do jogo) que envia via Bluetooth
+     para a impressora térmica pareada, e secundário "Salvar como texto" para quando não há impressora
+     disponível
+   - Estado sem impressora pareada: banner discreto acima dos botões, "Nenhuma impressora conectada —
+     toque para parear" com um ícone de Bluetooth
 
 7. TRACKER DE NÍVEL — MUNCHKIN (modo especial, grupo)
    - Um card por jogador: header com nome + badge de nível atual (destaque dourado se
@@ -603,6 +751,12 @@ COMPONENTES REUTILIZÁVEIS ESPECÍFICOS DO DOMÍNIO
 - GameCard: card de jogo no grid de seleção, com borda esquerda colorida
 - RankCard: card de ranking com número de posição, medalha emoji (🥇🥈🥉) para top 3
 - TotalBadge: badge arredondado com número grande, usado como "placar físico"
+- SyncStatusBadge: indicador compacto de estado de sincronização P2P (conectado/N conectados/
+  offline-sincronizando), usado no header do Placar quando uma partida está em modo multi-device
+- RoomCodeCard: card de destaque com o código de sala em Cinzel grande, usado nas telas de
+  Compartilhar Partida (host) e Entrar em Partida (guest)
+- ReceiptPreview: card estilizado como recibo de papel térmico, com cor-tema do jogo aplicada
+  aos títulos/divisórias, usado na tela de Recibo/Impressão
 
 MICROINTERAÇÕES
 - Toque em [+]/[-]: pequena animação de escala (0.95→1) e mudança de cor de fundo por
@@ -612,6 +766,11 @@ MICROINTERAÇÕES
 - Troca de tema ao entrar em uma partida: transição suave de cor de fundo (~200ms)
 - 1º lugar no ranking: badge com leve pulso contínuo quando o jogo termina (nível 10
   no Munchkin ou "Encerrar Partida" nos demais)
+- Novo jogador conectando via P2P: linha "desliza + fade in" na lista de conectados da tela
+  de Compartilhar Partida (host)
+- Botão "Imprimir": mostra um pequeno spinner circular substituindo o ícone de impressora
+  enquanto envia os dados via Bluetooth, voltando ao ícone normal (ou um check ✓ momentâneo)
+  ao concluir
 
 RESPONSIVIDADE
 - Mobile (base, 360-430px): layout de coluna única, bottom nav fixa, cards full-width
@@ -623,4 +782,4 @@ RESPONSIVIDADE
 
 ---
 
-**Notas finais**: este documento cobre o MVP definido para "Contador de Jogos". Por ser um app pequeno e local por natureza, deliberadamente **não** contém seções de API REST, autenticação, cache distribuído, media storage ou Docker/backend deploy presentes no [template padrão](../TEMPLATE.md) — a ausência dessas seções é uma decisão de arquitetura documentada (Parte 1.5), não uma omissão.
+**Notas finais**: este documento cobre o MVP definido para "Contador de Jogos", que inclui sincronização P2P local entre dispositivos (seção 1.5.1) e impressão térmica do placar final (seção 1.7) como parte do escopo — não como "features de luxo" à parte. Por ser um app pequeno e local por natureza, deliberadamente **não** contém seções de API REST, autenticação, cache distribuído, media storage remoto ou Docker/backend deploy presentes no [template padrão](../TEMPLATE.md): mesmo com sync entre dispositivos, não existe nenhum servidor — a ausência dessas seções continua sendo uma decisão de arquitetura documentada (Parte 1.5), não uma omissão.
