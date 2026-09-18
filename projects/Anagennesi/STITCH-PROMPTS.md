@@ -114,6 +114,14 @@ Design the "Schedule" screen for a church app — the 2018 prototype only had an
 
 ---
 
+## 9.1 Bible (Bíblia)
+
+```
+Design a "Bible" reading screen for a church app — this existed only as a menu entry in the 2018 prototype's side drawer and was never actually designed. Top bar with a book/version selector (e.g. "NIV ▾") on one side and a search icon on the other. Below it, a compact reference selector row: three tappable fields for Book, Chapter, and Verse (e.g. "John · 3 · 16"), styled as small rounded chips rather than full dropdowns, so switching passages feels quick and light. Main content: the passage text in a warm, comfortable reading typography — larger line height and a slightly serif-leaning or elegant type treatment for the verse text itself (distinct from the app's regular UI body font, similar in spirit to the devotional's scripture styling in section 13), with verse numbers as small superscript-style markers, not large distracting numerals. A slim floating toolbar (or a bottom sheet on long-press of a verse) offers per-verse actions: Highlight (a small color-swatch picker in warm tones), Bookmark, Share, and "Add to Notes" (linking to the Notes item already present in Profile, section 5). A "Reading Plans" entry point near the top (icon + label) leads to a simple plan-browser screen: a list of plan cards (title, duration in days, a short description, and a progress bar for plans already in progress) with a "Start Plan" button on ones not yet joined.
+```
+
+---
+
 ## 10. Registrations (Inscrições)
 
 ```
