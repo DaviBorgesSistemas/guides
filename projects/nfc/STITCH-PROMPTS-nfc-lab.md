@@ -1,18 +1,30 @@
-# Prompts para Google Stitch — NFC Lab (tema Blue · Dark)
+# Prompts para Google Stitch — NFC Lab (tema Blue · Dark + Light)
 
 > Gerados a partir de `projects/nfc/nfc-lab.html` em 2026-09-21.
 > Cole um prompt de cada vez no Stitch (um por tela). Todos compartilham o mesmo bloco
-> **STYLE SYSTEM** para manter consistência visual entre as 13 telas/estados.
+> **STYLE SYSTEM** (dois disponíveis: Dark e Light) para manter consistência visual entre
+> as telas.
 > App: mobile, tela única (375×812, iPhone-like), status bar simulada, bottom navigation fixa.
+> Cada prompt já começa com **"MOBILE APP SCREEN — native phone UI..."** para evitar que o
+> Stitch renderize como janela de desktop/browser — não remova essa linha ao colar.
 >
-> Telas: 1) Home · 2-5) NFC (empty / scanning+result / error / write) · 6) Actions ·
-> 7) History · 8) BLE · 9) Tools · 10) Backend · 11) Printer · 12) Native · 13) Wi-Fi HTTP.
+> **Dois temas:** o arquivo traz um bloco **STYLE SYSTEM — DARK** e um **STYLE SYSTEM — LIGHT**
+> (ambos vêm do próprio `nfc-lab.html`, que já define os tokens `[data-theme="dark"]` e a
+> raiz `:root` clara). Ao colar um prompt de tela no Stitch, troque
+> `[Insert STYLE SYSTEM block above]` pelo bloco do tema que você quiser gerar naquela rodada
+> — dark e light usam exatamente a mesma estrutura de layout, só as cores mudam.
+>
+> Telas: 0) Design System · 1) Home · 2-5) NFC (empty / scanning+result / error / write) ·
+> 6) Actions · 7) History · 8) BLE · 9) Tools · 10) Backend · 11) Printer · 12) Native ·
+> 13) Wi-Fi HTTP · 14) Splash screen · 15) Ícone do app.
 
 ---
 
-## STYLE SYSTEM (repetido em todos os prompts)
+## STYLE SYSTEM — DARK (padrão)
 
 ```
+PLATFORM: Native Android/iOS mobile app screen. NOT a website, NOT a desktop app, NOT a browser window, NOT a landing page. Do not add a browser chrome, window title bar, desktop taskbar, or any cursor/mouse pointer. Portrait orientation only, 375x812px (iPhone-sized) viewport, content fills the entire frame edge to edge. If a device frame is shown, it must be a phone frame (rounded corners ~48px, notch/status bar at top) — never a laptop/monitor/tablet frame.
+
 STYLE SYSTEM — "NFC Lab", dark mode, blue theme:
 - Mobile app screen, 375x812px frame, rounded device corners, status bar at top (time left, signal/battery icons right).
 - Typography: 'DM Sans' for UI text (headings weight 700-800, body weight 400-600), 'JetBrains Mono' for all technical/code/data content (IDs, JSON, hex, timestamps, MAC addresses). Headings are tight, letter-spacing slightly negative (-0.01 to -0.02em).
@@ -42,10 +54,76 @@ STYLE SYSTEM — "NFC Lab", dark mode, blue theme:
 
 ---
 
+## STYLE SYSTEM — LIGHT
+
+```
+PLATFORM: Native Android/iOS mobile app screen. NOT a website, NOT a desktop app, NOT a browser window, NOT a landing page. Do not add a browser chrome, window title bar, desktop taskbar, or any cursor/mouse pointer. Portrait orientation only, 375x812px (iPhone-sized) viewport, content fills the entire frame edge to edge. If a device frame is shown, it must be a phone frame (rounded corners ~48px, notch/status bar at top) — never a laptop/monitor/tablet frame.
+
+STYLE SYSTEM — "NFC Lab", light mode, blue theme:
+- Mobile app screen, 375x812px frame, rounded device corners, status bar at top (time left, signal/battery icons right, dark icons on light background).
+- Typography: 'DM Sans' for UI text (headings weight 700-800, body weight 400-600), 'JetBrains Mono' for all technical/code/data content (IDs, JSON, hex, timestamps, MAC addresses). Headings are tight, letter-spacing slightly negative (-0.01 to -0.02em).
+- Color palette (light mode):
+  - Background: very light cool blue-white #F0F6FF
+  - Surface 1 (cards): pure white #FFFFFF
+  - Surface 2 (nested/inputs): #E8F1FD
+  - Surface 3: #D6E8FF
+  - Border: #C0D4EE (thin, 1px, subtle)
+  - Primary (brand/CTA/active): #1A6FD4 (strong blue)
+  - Secondary (purple accent... actually deep blue accent here): #0A52A8
+  - Tertiary (cyan accent, used for JSON numbers/BLE): #0284C7
+  - Success (green): #0A7A3A, on success-container text: same #0A7A3A, container bg: #CCFCE6
+  - Error (red): #D4290A, on error-container text: same #D4290A, container bg: #FFE4DE
+  - Warning (amber): #B45309, on warning-container text: same #B45309, container bg: #FEF3C7
+  - Info (blue): #0284C7, container bg: #BAE6FD
+  - Text primary: #0A1929 (near-black navy), text muted/secondary: #3D5A7A
+  - Primary gradient (used on hero cards, active status banners, active tab pills): 135deg from #1A6FD4 through #0A52A8 to #0284C7
+- Shape: large rounded corners on cards and containers (18-24px radius), pill-shaped buttons and badges/chips (fully rounded, ~50px radius), inputs with 14px radius.
+- Elevation: soft, mostly-blue-tinted shadows on white cards (card shadow: 0 2px 8px rgba(26,111,212,.10), 0 1px 3px rgba(0,0,0,.06)), thin 1px light-blue border on every card/surface — borders + soft blue-tinted shadow do the separation work, shadows are gentle, never harsh/black.
+- Buttons: primary button = full gradient fill, white text, pill-shaped, soft blue glow shadow; secondary/outline button = white surface background, 1.5px light-blue border, primary-colored text; tertiary/ghost = flat container-colored background (light blue tint), no border.
+- Badges/chips/status pills: small pill shape, monospace uppercase text, letter-spacing wide (~0.06-0.1em), colored via a light pastel "container" background + matching saturated foreground text (e.g. mint-green container bg + dark green text for success, light red container bg + dark red text for error).
+- Icons: simple line-style / Material Symbols outlined icons, circular or rounded-square icon wells with a light tinted pastel background matching the icon's semantic color (icon itself in the saturated version of that color).
+- Bottom navigation: fixed white bar, thin top border, 5 items (Home, NFC, History, BLE, Tools), icon + tiny uppercase label, active item shows filled rounded pill background in light-blue container color behind the icon and primary-blue icon+label; inactive items are muted slate gray.
+- Overall tone: same technical "dev console" / lab tool aesthetic as the dark theme, but airy and bright instead of moody — crisp white surfaces, soft blue accents, high legibility, still data-dense with monospace micro-labels like "// SECTION NAME" in muted uppercase, soft rounded friendly shapes (not brutalist/sharp).
+```
+
+---
+
+## 0) DESIGN SYSTEM (gerar primeiro, antes das telas)
+
+```
+MOBILE APP SCREEN — native phone UI, portrait orientation, NOT a website, NOT a desktop app, NOT inside a browser window. Design a "Design System" reference screen for "NFC Lab" app — a single scrollable catalog screen documenting the app's visual language (colors, typography, components), used internally by the team as a living style guide. This is the first screen to generate, establishing the palette and components every other screen in the app must reuse exactly.
+
+[Insert STYLE SYSTEM block above]
+
+Layout, top to bottom:
+1. Sub-header: back button, title "Design System", small pill badge on the right reading "v3.0.0".
+2. Small uppercase label "Cores" (Colors) followed by a grid of color swatches (2-3 per row), each swatch a rounded square filled with the color, with a small label below showing the color's role name and hex code in monospace:
+   - Background #050D1A, Surface 1 #0D1F35, Surface 2 #122843, Surface 3 #1A3355, Border #2A4F7A
+   - Primary #60AAFF, Secondary #4A90E8, Tertiary #38BFFF
+   - Success #40E090, Warning #FFBA40, Error #FF8070, Info #38BFFF
+   - Text Primary #D0E8FF, Text Muted #7AAAD0
+   Include one extra swatch showing the primary gradient (135deg, #1A4A8A → #0A2A5A → #0A3A6A) used on hero cards and status banners.
+3. Small uppercase label "Tipografia" (Typography) followed by a stacked list of text style samples, each showing the sample text plus a small monospace caption naming the style:
+   - "Aa Heading Bold 32px" — DM Sans Bold, large
+   - "Aa Heading Bold 22px" — DM Sans Bold, medium
+   - "Aa Body Regular 14px" — DM Sans Regular
+   - "Aa Body Medium 13px" — DM Sans Medium, muted color
+   - "Aa Label Uppercase 10px" — DM Sans SemiBold, wide letter-spacing, muted color, uppercase
+   - "0xAF3B monospace 12px" — JetBrains Mono Regular, used for IDs/JSON/timestamps/hex/MAC addresses
+4. Small uppercase label "Badges & Status Pills" followed by a wrapped row of small pill badges in each semantic color: "SUCESSO" (green), "FALHA" (red), "AGUARDANDO" (gray/idle), "EXECUTANDO" (amber), "INFO" (blue), "N1".."N8" level badges (blue outline pills).
+5. Small uppercase label "Botões" (Buttons) followed by 3 button examples stacked or in a row: a primary gradient pill button labeled "Ação Primária", a secondary outline pill button labeled "Ação Secundária", and a small flat tertiary/ghost pill button labeled "Ação Terciária".
+6. Small uppercase label "Cards & Superfícies" followed by 2-3 example card shapes side by side showing the corner-radius scale: a small card (14px radius), a medium card (18px radius), a large card (24px radius) — each just an empty rounded rectangle with the surface-1 fill, thin border, and soft shadow, labeled with its radius value below.
+7. Small uppercase label "Ícones" (Icons) followed by a row of 5-6 small circular/rounded-square icon wells, each with a tinted translucent background in a different semantic color (primary, secondary, info, success, warning, error) containing a simple line icon (nfc, bluetooth, cloud, print, folder, power) — same icon-well pattern used throughout the app.
+
+Fixed bottom navigation bar, 5 items (Home, NFC, Histórico, BLE, Ferramentas) — none active, Design System is a secondary reference screen reached from Home.
+```
+
+---
+
 ## 1) HOME
 
 ```
-Design a mobile app home screen for "NFC Lab", a Flutter learning/demo app that teaches NFC, BLE, backend and hardware integration through 8 progressive levels.
+MOBILE APP SCREEN — native phone UI, portrait orientation, NOT a website, NOT a desktop app, NOT inside a browser window. Design the home screen for "NFC Lab", a Flutter learning/demo app that teaches NFC, BLE, backend and hardware integration through 8 progressive levels.
 
 [Insert STYLE SYSTEM block above]
 
@@ -82,7 +160,7 @@ The Home item in the bottom nav is active/selected.
 ## 2) NFC — modo Ler (estado "aguardando leitura" / empty state)
 
 ```
-Design the "NFC" screen of "NFC Lab" app, in its default/empty read state (user opened NFC but hasn't scanned a tag yet).
+MOBILE APP SCREEN — native phone UI, portrait orientation, NOT a website, NOT a desktop app, NOT inside a browser window. Design the "NFC" screen of "NFC Lab" app, in its default/empty read state (user opened NFC but hasn't scanned a tag yet).
 
 [Insert STYLE SYSTEM block above]
 
@@ -106,7 +184,7 @@ Keep generous padding, centered empty-state illustration, and a clear visual hie
 ## 3) NFC — modo Ler (estado "escaneando" e "tag detectada")
 
 ```
-Design two states of the "NFC" screen read mode for "NFC Lab" app, shown as two variants of the same screen (scanning state, and success/result state after a tag is detected).
+MOBILE APP SCREEN — native phone UI, portrait orientation, NOT a website, NOT a desktop app, NOT inside a browser window. Design two states of the "NFC" screen read mode for "NFC Lab" app, shown as two variants of the same screen (scanning state, and success/result state after a tag is detected).
 
 [Insert STYLE SYSTEM block above]
 
@@ -134,7 +212,7 @@ Fixed bottom navigation bar, 5 items (Home, NFC active, Histórico, BLE, Ferrame
 ## 4) NFC — modo Ler (estado de erro)
 
 ```
-Design the "NFC" screen read mode in its error state for "NFC Lab" app — a failed tag read.
+MOBILE APP SCREEN — native phone UI, portrait orientation, NOT a website, NOT a desktop app, NOT inside a browser window. Design the "NFC" screen read mode in its error state for "NFC Lab" app — a failed tag read.
 
 [Insert STYLE SYSTEM block above]
 
@@ -154,7 +232,7 @@ Fixed bottom navigation bar, 5 items (Home, NFC active, Histórico, BLE, Ferrame
 ## 5) NFC — modo Escrever
 
 ```
-Design the "NFC" screen in "Escrever" (write) mode for "NFC Lab" app — composing and writing an NDEF payload to a tag, plus a danger-zone "erase tag" section.
+MOBILE APP SCREEN — native phone UI, portrait orientation, NOT a website, NOT a desktop app, NOT inside a browser window. Design the "NFC" screen in "Escrever" (write) mode for "NFC Lab" app — composing and writing an NDEF payload to a tag, plus a danger-zone "erase tag" section.
 
 [Insert STYLE SYSTEM block above]
 
@@ -183,7 +261,7 @@ Fixed bottom navigation bar, 5 items (Home, NFC active, Histórico, BLE, Ferrame
 ## 6) ACTIONS
 
 ```
-Design the "Actions" screen for "NFC Lab" app — a JSON payload parser and action-executor playground, showing what an NFC tag's JSON content can trigger inside the app.
+MOBILE APP SCREEN — native phone UI, portrait orientation, NOT a website, NOT a desktop app, NOT inside a browser window. Design the "Actions" screen for "NFC Lab" app — a JSON payload parser and action-executor playground, showing what an NFC tag's JSON content can trigger inside the app.
 
 [Insert STYLE SYSTEM block above]
 
@@ -214,7 +292,7 @@ Fixed bottom navigation bar, 5 items (Home, NFC, Histórico, BLE, Ferramentas) �
 ## 7) HISTORY
 
 ```
-Design the "Histórico" (History) screen for "NFC Lab" app — a log of all NFC/BLE/API/print events, filterable by type.
+MOBILE APP SCREEN — native phone UI, portrait orientation, NOT a website, NOT a desktop app, NOT inside a browser window. Design the "Histórico" (History) screen for "NFC Lab" app — a log of all NFC/BLE/API/print events, filterable by type.
 
 [Insert STYLE SYSTEM block above]
 
@@ -242,7 +320,7 @@ Fixed bottom navigation bar, 5 items (Home, NFC, Histórico active, BLE, Ferrame
 ## 8) BLE
 
 ```
-Design the "Bluetooth" screen for "NFC Lab" app — scanning for and listing nearby BLE devices (ESP32 boards), including hardware-unavailable and empty states.
+MOBILE APP SCREEN — native phone UI, portrait orientation, NOT a website, NOT a desktop app, NOT inside a browser window. Design the "Bluetooth" screen for "NFC Lab" app — scanning for and listing nearby BLE devices (ESP32 boards), including hardware-unavailable and empty states.
 
 [Insert STYLE SYSTEM block above]
 
@@ -262,7 +340,7 @@ Fixed bottom navigation bar, 5 items (Home, NFC, Histórico, BLE active, Ferrame
 ## 9) TOOLS
 
 ```
-Design the "Ferramentas" (Tools) screen for "NFC Lab" app — a menu linking to secondary feature screens (Backend, Printer, Native, Wi-Fi) plus an appearance/theme picker.
+MOBILE APP SCREEN — native phone UI, portrait orientation, NOT a website, NOT a desktop app, NOT inside a browser window. Design the "Ferramentas" (Tools) screen for "NFC Lab" app — a menu linking to secondary feature screens (Backend, Printer, Native, Wi-Fi) plus an appearance/theme picker.
 
 [Insert STYLE SYSTEM block above]
 
@@ -282,7 +360,7 @@ Fixed bottom navigation bar, 5 items (Home, NFC, Histórico, BLE, Ferramentas ac
 ## 10) BACKEND
 
 ```
-Design the "Backend" screen for "NFC Lab" app — showing an NFC tag lookup against a Supabase backend, with a connection status banner and a step-by-step technical pipeline diagram.
+MOBILE APP SCREEN — native phone UI, portrait orientation, NOT a website, NOT a desktop app, NOT inside a browser window. Design the "Backend" screen for "NFC Lab" app — showing an NFC tag lookup against a Supabase backend, with a connection status banner and a step-by-step technical pipeline diagram.
 
 [Insert STYLE SYSTEM block above]
 
@@ -302,7 +380,7 @@ Fixed bottom navigation bar, 5 items (Home, NFC, Histórico, BLE, Ferramentas) �
 ## 11) PRINTER
 
 ```
-Design the "Impressora" (Printer) screen for "NFC Lab" app — connecting to a Bluetooth thermal printer and previewing/printing an NFC-triggered receipt.
+MOBILE APP SCREEN — native phone UI, portrait orientation, NOT a website, NOT a desktop app, NOT inside a browser window. Design the "Impressora" (Printer) screen for "NFC Lab" app — connecting to a Bluetooth thermal printer and previewing/printing an NFC-triggered receipt.
 
 [Insert STYLE SYSTEM block above]
 
@@ -332,7 +410,7 @@ Fixed bottom navigation bar, 5 items (Home, NFC, Histórico, BLE, Ferramentas) �
 ## 12) NATIVE (Platform Channel)
 
 ```
-Design the "Channel" screen for "NFC Lab" app — a technical/educational screen showing how Flutter/Dart communicates with native Android code via a MethodChannel, ending with a live native result (battery level).
+MOBILE APP SCREEN — native phone UI, portrait orientation, NOT a website, NOT a desktop app, NOT inside a browser window. Design the "Channel" screen for "NFC Lab" app — a technical/educational screen showing how Flutter/Dart communicates with native Android code via a MethodChannel, ending with a live native result (battery level).
 
 [Insert STYLE SYSTEM block above]
 
@@ -356,7 +434,7 @@ Fixed bottom navigation bar, 5 items (Home, NFC, Histórico, BLE, Ferramentas) �
 ## 13) WI-FI HTTP
 
 ```
-Design the "Wi-Fi HTTP" screen for "NFC Lab" app — controlling an ESP32 board over local Wi-Fi via plain REST endpoints (no BLE), as an alternative integration path.
+MOBILE APP SCREEN — native phone UI, portrait orientation, NOT a website, NOT a desktop app, NOT inside a browser window. Design the "Wi-Fi HTTP" screen for "NFC Lab" app — controlling an ESP32 board over local Wi-Fi via plain REST endpoints (no BLE), as an alternative integration path.
 
 [Insert STYLE SYSTEM block above]
 
@@ -372,4 +450,44 @@ Layout, top to bottom:
 6. A response card titled "Resposta HTTP" with an idle "—" pill badge, containing placeholder JSON-style monospace text: "status": "aguardando requisição...".
 
 Fixed bottom navigation bar, 5 items (Home, NFC, Histórico, BLE, Ferramentas) — none active, Wi-Fi HTTP is reached via Tools.
+```
+
+---
+
+## 14) SPLASH SCREEN
+
+```
+MOBILE APP SCREEN — native phone UI, portrait orientation, NOT a website, NOT a desktop app, NOT inside a browser window. Design the splash/launch screen for "NFC Lab", a Flutter learning/demo app about NFC, BLE and hardware integration.
+
+STYLE SYSTEM — "NFC Lab", dark mode, blue theme:
+- Full-bleed 375x812px phone screen, no status bar, no navigation bar, no visible chrome of any kind — just the splash content centered on the background.
+- Background: solid near-black navy #050D1A, optionally with a very subtle soft radial glow of the primary blue (#1A4A8A, low opacity) behind the logo, fading into the dark background — no busy patterns, no gradients elsewhere.
+- Typography: 'DM Sans', bold/extrabold weight for the wordmark.
+- Primary brand color: #60AAFF (light blue). Primary gradient (135deg, #1A4A8A → #0A2A5A → #0A3A6A) may be used inside the icon mark.
+
+Content, centered vertically and horizontally:
+1. An app icon/mark: a rounded-square (superellipse, ~28% corner radius) tile, filled with the primary gradient, containing a simple white/light-blue line icon that reads as an NFC signal — concentric radiating arcs (like a wifi/NFC broadcast symbol) coming from a small solid dot, centered inside the tile. Icon tile size roughly 96x96px.
+2. Below the icon, the wordmark "NFC Lab" in bold white DM Sans, medium-large size (~28-32px).
+3. Below the wordmark, a small muted subtitle in regular weight, smaller size, text-muted blue-gray color: "NFC · BLE · Hardware Lab".
+4. Near the bottom of the screen (not centered — anchored ~80px from bottom edge), a minimal loading indicator: either a thin horizontal progress bar (rounded, track in translucent white/blue 15%, fill in primary blue, indeterminate/partial fill) or 3 small pulsing dots in primary blue, small and unobtrusive.
+5. Optionally, small muted monospace version text at the very bottom edge: "v3.0.0".
+
+Keep it minimal, calm and centered — no cards, no buttons, no navigation, no lists. This is a pure branding/loading moment, high contrast (bright icon+wordmark against near-black background), nothing else on screen.
+```
+
+---
+
+## 15) ÍCONE DO APP
+
+```
+APP ICON — a single square app icon asset (not a screen, not a phone frame, not a UI mockup), for "NFC Lab", a Flutter learning/demo app about NFC, BLE and hardware integration. Deliver as one clean icon composition on a solid square canvas (1024x1024), following the modern rounded-square adaptive-icon convention (the platform will apply corner masking, so keep the important content within the safe center ~66% zone).
+
+STYLE SYSTEM — "NFC Lab", dark mode, blue theme:
+- Background fill: the primary gradient, 135deg, from deep navy-blue #1A4A8A through #0A2A5A to #0A3A6A — smooth diagonal gradient filling the entire square, no background pattern, no noise, no texture.
+- Foreground mark: a single simple, bold, geometric line-art symbol representing NFC — concentric radiating arcs/waves (2-3 arcs) emanating from a small solid dot or rounded square at the center-bottom-left of the arcs, like a stylized "signal broadcast" or NFC contactless icon. Rendered in clean white or very light blue (#D0E8FF), medium-thick uniform stroke weight, perfectly centered, generous padding around it (icon occupies roughly the center 55-60% of the canvas).
+- No text, no letters, no wordmark, no additional decoration — icon mark only.
+- Style: flat, modern, minimal, geometric — not skeuomorphic, not photorealistic, no drop shadows or bevels on the mark itself (the mark is flat white/light-blue on the gradient).
+- Overall feel should match a professional dev-tool / tech product icon: clean, high-contrast, instantly legible at small sizes (as it will be shown at 48px on a home screen).
+
+Output: single square icon image, centered composition, gradient background edge-to-edge, no visible phone frame, no browser, no mockup device around it — just the icon itself.
 ```
