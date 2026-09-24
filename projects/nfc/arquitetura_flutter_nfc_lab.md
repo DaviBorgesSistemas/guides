@@ -2,6 +2,14 @@
 
 Este documento organiza a base de arquitetura Flutter para o projeto **NFC Lab**, considerando os arquivos HTML enviados do design system, storybook e protótipo visual.
 
+> **Atualizado para acompanhar o redesign "Royal Blue Glass" do protótipo (`nfc-lab.html`):**
+> paleta inteiramente nova (primária Royal Blue `#4169E1`), cartões viraram vidro fosco
+> (glassmorphism, `AppGlass` + `AppCard` com `BackdropFilter`), modo escuro e as outras 5
+> paletas alternativas foram removidas (só existe uma paleta agora), o card de progresso saiu
+> da Home, e a numeração dos níveis mudou (Base saiu da sequência, Sensores entrou como N8) —
+> ver mapa completo em [§9](#9-ordem-recomendada-de-implementação). Ícones continuam Material
+> Icons, sem mudança.
+
 A proposta é separar corretamente:
 
 - Temas;
@@ -123,6 +131,7 @@ lib/
       theme/
         app_theme.dart
         app_colors.dart
+        app_glass.dart
         app_text_styles.dart
         app_spacing.dart
         app_radius.dart
@@ -137,6 +146,7 @@ lib/
         app_status_chip.dart
         app_input.dart
         app_bottom_nav_item.dart
+        app_background.dart
 
   features/
     home/
@@ -144,10 +154,9 @@ lib/
         pages/
           home_page.dart
         widgets/
-          home_hero.dart
           module_card.dart
 
-    nfc/
+    nfc/                    # Nível 1
       presentation/
         pages/
           nfc_page.dart
@@ -156,17 +165,61 @@ lib/
           nfc_state_card.dart
           nfc_result_card.dart
 
-    history/
-      presentation/
-        pages/
-          history_page.dart
-
-    ble/
+    ble/                    # Nível 2
       presentation/
         pages/
           ble_page.dart
 
-    tools/
+    backend/                # Nível 3
+      presentation/
+        pages/
+          backend_page.dart
+
+    printer/                # Nível 4
+      presentation/
+        pages/
+          printer_page.dart
+
+    actions/                # Nível 5
+      presentation/
+        pages/
+          actions_page.dart
+
+    history/                # Nível 6
+      presentation/
+        pages/
+          history_page.dart
+
+    native/                 # Nível 7 — Platform Channel
+      presentation/
+        pages/
+          native_page.dart
+
+    sensors/                # Nível 8 — "app dentro do app"
+      presentation/
+        pages/
+          sensors_hub_page.dart
+          sensor_detail_page.dart
+        widgets/
+          sensor_tile.dart
+          sensor_sparkline.dart
+
+    device_info/            # tela irmã de sensors, acessada pelo hub
+      presentation/
+        pages/
+          device_info_page.dart
+
+    reports/                # central de impressão (cruza history/ble/printer/sensors)
+      presentation/
+        pages/
+          reports_page.dart
+
+    wifi/                   # Parte 2B — alternativa ao BLE
+      presentation/
+        pages/
+          wifi_page.dart
+
+    tools/                  # menu que agrupa backend/printer/native/wifi/sensors/reports
       presentation/
         pages/
           tools_page.dart
@@ -305,99 +358,51 @@ class AppColors extends ThemeExtension<AppColors> {
   });
 
   static const light = AppColors(
-    bg: Color(0xFFF0F6FF),
+    bg: Color(0xFFEEF1FC),
     s1: Color(0xFFFFFFFF),
-    s2: Color(0xFFE8F1FD),
-    s3: Color(0xFFD6E8FF),
-    s4: Color(0xFFC2DCFF),
-    border: Color(0xFFC0D4EE),
-    outline: Color(0xFF8AAFD4),
+    s2: Color(0xFFE7EBFA),
+    s3: Color(0xFFD8DFF6),
+    s4: Color(0xFFC4CEF1),
+    border: Color(0xFFCBD4F2),
+    outline: Color(0xFF8FA0DE),
 
-    primary: Color(0xFF1A6FD4),
+    primary: Color(0xFF4169E1),
     primaryContent: Color(0xFFFFFFFF),
-    primaryContainer: Color(0xFFD6E8FF),
-    onPrimaryContainer: Color(0xFF003A80),
+    primaryContainer: Color(0xFFE1E7FE),
+    onPrimaryContainer: Color(0xFF1A2C78),
 
-    secondary: Color(0xFF0A52A8),
+    secondary: Color(0xFF6C63FF),
     secondaryContent: Color(0xFFFFFFFF),
-    secondaryContainer: Color(0xFFC2DCFF),
-    onSecondaryContainer: Color(0xFF002F6E),
+    secondaryContainer: Color(0xFFE7E4FF),
+    onSecondaryContainer: Color(0xFF2B2382),
 
-    tertiary: Color(0xFF0284C7),
+    tertiary: Color(0xFF17B2E8),
     tertiaryContent: Color(0xFFFFFFFF),
-    tertiaryContainer: Color(0xFFBAE6FD),
-    onTertiaryContainer: Color(0xFF004A7A),
+    tertiaryContainer: Color(0xFFDAF2FD),
+    onTertiaryContainer: Color(0xFF0A4B66),
 
-    error: Color(0xFFD4290A),
+    error: Color(0xFFF04438),
     errorContent: Color(0xFFFFFFFF),
-    errorContainer: Color(0xFFFFE4DE),
-    onErrorContainer: Color(0xFF7A1400),
+    errorContainer: Color(0xFFFEE4E2),
+    onErrorContainer: Color(0xFF7A271A),
 
-    success: Color(0xFF0A7A3A),
+    success: Color(0xFF12B76A),
     successContent: Color(0xFFFFFFFF),
-    successContainer: Color(0xFFCCFCE6),
-    onSuccessContainer: Color(0xFF004020),
+    successContainer: Color(0xFFD1FADF),
+    onSuccessContainer: Color(0xFF054F31),
 
-    warning: Color(0xFFB45309),
+    warning: Color(0xFFF79009),
     warningContent: Color(0xFFFFFFFF),
-    warningContainer: Color(0xFFFEF3C7),
-    onWarningContainer: Color(0xFF6B3000),
+    warningContainer: Color(0xFFFEF0C7),
+    onWarningContainer: Color(0xFF7A4504),
 
-    info: Color(0xFF0284C7),
+    info: Color(0xFF17B2E8),
     infoContent: Color(0xFFFFFFFF),
-    infoContainer: Color(0xFFBAE6FD),
-    onInfoContainer: Color(0xFF004A7A),
+    infoContainer: Color(0xFFDAF2FD),
+    onInfoContainer: Color(0xFF0A4B66),
 
-    onSurface: Color(0xFF0A1929),
-    onSurfaceVariant: Color(0xFF3D5A7A),
-  );
-
-  static const dark = AppColors(
-    bg: Color(0xFF050D1A),
-    s1: Color(0xFF0D1F35),
-    s2: Color(0xFF122843),
-    s3: Color(0xFF1A3355),
-    s4: Color(0xFF213F6A),
-    border: Color(0xFF2A4F7A),
-    outline: Color(0xFF4A7AAA),
-
-    primary: Color(0xFF60AAFF),
-    primaryContent: Color(0xFF001A40),
-    primaryContainer: Color(0xFF1A3F7A),
-    onPrimaryContainer: Color(0xFFAAD4FF),
-
-    secondary: Color(0xFF4A90E8),
-    secondaryContent: Color(0xFF001230),
-    secondaryContainer: Color(0xFF12305A),
-    onSecondaryContainer: Color(0xFF90C4FF),
-
-    tertiary: Color(0xFF38BFFF),
-    tertiaryContent: Color(0xFF001830),
-    tertiaryContainer: Color(0xFF003A5A),
-    onTertiaryContainer: Color(0xFF7AD4FF),
-
-    error: Color(0xFFFF8070),
-    errorContent: Color(0xFF3A0A00),
-    errorContainer: Color(0xFF5A1A0A),
-    onErrorContainer: Color(0xFFFFB0A8),
-
-    success: Color(0xFF40E090),
-    successContent: Color(0xFF002A14),
-    successContainer: Color(0xFF0A3A20),
-    onSuccessContainer: Color(0xFF80F0B8),
-
-    warning: Color(0xFFFFBA40),
-    warningContent: Color(0xFF2A1200),
-    warningContainer: Color(0xFF3A2200),
-    onWarningContainer: Color(0xFFFFD888),
-
-    info: Color(0xFF38BFFF),
-    infoContent: Color(0xFF001830),
-    infoContainer: Color(0xFF003A5A),
-    onInfoContainer: Color(0xFF7AD4FF),
-
-    onSurface: Color(0xFFD0E8FF),
-    onSurfaceVariant: Color(0xFF7AAAD0),
+    onSurface: Color(0xFF131A3A),
+    onSurfaceVariant: Color(0xFF565F8A),
   );
 
   @override
@@ -409,6 +414,38 @@ class AppColors extends ThemeExtension<AppColors> {
   }
 }
 ```
+
+> ⚠️ **Sem variante `dark` de propósito.** O protótipo removeu toda a troca de tema (inclusive
+> modo escuro) — existe só esta paleta única, "Royal Blue Glass". Se um modo escuro real for
+> desejado no futuro, ele precisa ser desenhado como um novo protótipo HTML antes de virar
+> `AppColors`, em vez de inventado direto no Dart.
+
+---
+
+## 5.1.1 app_glass.dart — tokens do efeito vidro
+
+O redesign trocou bordas sólidas por **glassmorphism**: cartões com fundo translúcido,
+blur do que está atrás (`BackdropFilter`) e uma borda clara fininha para "ler" a borda do
+vidro. Esses tokens não fazem parte de `AppColors` porque não mudam entre variantes de tema —
+são uma característica do estilo visual em si.
+
+```dart
+// lib/core/design_system/theme/app_glass.dart
+
+import 'package:flutter/material.dart';
+
+abstract final class AppGlass {
+  static const Color background = Color(0x85FFFFFF); // rgba(255,255,255,.52)
+  static const Color backgroundHover = Color(0xB8FFFFFF); // rgba(255,255,255,.72)
+  static const Color border = Color(0xBFFFFFFF); // rgba(255,255,255,.75)
+  static const double blurSigma = 20;
+  static const double saturationBoost = 1.6; // equivalente ao saturate(160%) do CSS
+}
+```
+
+> `ImageFilter.blur` não tem um parâmetro de saturação direto — pra reproduzir o
+> `saturate(160%)` do CSS é preciso um `ColorFilter` (matriz de saturação) combinado com o
+> blur, ou aceitar só o blur (efeito visual já fica bem próximo). Ver `AppCard` abaixo.
 
 ---
 
@@ -466,64 +503,40 @@ import 'package:flutter/material.dart';
 abstract final class AppShadows {
   static List<BoxShadow> light1 = [
     BoxShadow(
-      color: const Color(0xFF1A6FD4).withOpacity(0.10),
-      blurRadius: 8,
-      offset: const Offset(0, 2),
+      color: const Color(0xFF4169E1).withOpacity(0.14),
+      blurRadius: 18,
+      offset: const Offset(0, 4),
     ),
     BoxShadow(
-      color: Colors.black.withOpacity(0.06),
-      blurRadius: 3,
+      color: const Color(0xFF141E46).withOpacity(0.05),
+      blurRadius: 4,
       offset: const Offset(0, 1),
     ),
   ];
 
   static List<BoxShadow> light2 = [
     BoxShadow(
-      color: const Color(0xFF1A6FD4).withOpacity(0.14),
-      blurRadius: 16,
-      offset: const Offset(0, 4),
+      color: const Color(0xFF4169E1).withOpacity(0.18),
+      blurRadius: 30,
+      offset: const Offset(0, 10),
     ),
     BoxShadow(
-      color: Colors.black.withOpacity(0.08),
-      blurRadius: 6,
-      offset: const Offset(0, 2),
+      color: const Color(0xFF141E46).withOpacity(0.08),
+      blurRadius: 10,
+      offset: const Offset(0, 3),
     ),
   ];
 
   static List<BoxShadow> light3 = [
     BoxShadow(
-      color: const Color(0xFF1A6FD4).withOpacity(0.18),
-      blurRadius: 32,
-      offset: const Offset(0, 8),
+      color: const Color(0xFF4169E1).withOpacity(0.22),
+      blurRadius: 50,
+      offset: const Offset(0, 20),
     ),
     BoxShadow(
-      color: Colors.black.withOpacity(0.10),
-      blurRadius: 12,
-      offset: const Offset(0, 4),
-    ),
-  ];
-
-  static List<BoxShadow> dark1 = [
-    BoxShadow(
-      color: Colors.black.withOpacity(0.30),
-      blurRadius: 8,
-      offset: const Offset(0, 2),
-    ),
-  ];
-
-  static List<BoxShadow> dark2 = [
-    BoxShadow(
-      color: Colors.black.withOpacity(0.40),
-      blurRadius: 16,
-      offset: const Offset(0, 4),
-    ),
-  ];
-
-  static List<BoxShadow> dark3 = [
-    BoxShadow(
-      color: Colors.black.withOpacity(0.50),
-      blurRadius: 32,
-      offset: const Offset(0, 8),
+      color: const Color(0xFF141E46).withOpacity(0.10),
+      blurRadius: 18,
+      offset: const Offset(0, 6),
     ),
   ];
 }
@@ -543,9 +556,9 @@ abstract final class AppGradients {
     begin: Alignment.topLeft,
     end: Alignment.bottomRight,
     colors: [
-      Color(0xFF1A6FD4),
-      Color(0xFF0A52A8),
-      Color(0xFF0284C7),
+      Color(0xFF4169E1),
+      Color(0xFF6C63FF),
+      Color(0xFF17B2E8),
     ],
   );
 
@@ -553,8 +566,8 @@ abstract final class AppGradients {
     begin: Alignment.topLeft,
     end: Alignment.bottomRight,
     colors: [
-      Color(0xFF2480E8),
-      Color(0xFF1460C0),
+      Color(0xFF5C82E8),
+      Color(0xFF6C63FF),
     ],
   );
 
@@ -562,8 +575,8 @@ abstract final class AppGradients {
     begin: Alignment.topLeft,
     end: Alignment.bottomRight,
     colors: [
-      Color(0xFFE8F4FF),
-      Color(0xFFD0E8FF),
+      Color(0xFFEEF1FE),
+      Color(0xFFE7E4FF),
     ],
   );
 }
@@ -742,46 +755,11 @@ abstract final class AppTheme {
       ),
     );
   }
-
-  static ThemeData dark() {
-    const colors = AppColors.dark;
-
-    return ThemeData(
-      useMaterial3: true,
-      brightness: Brightness.dark,
-      scaffoldBackgroundColor: colors.bg,
-      fontFamily: 'DM Sans',
-      colorScheme: ColorScheme.dark(
-        primary: colors.primary,
-        onPrimary: colors.primaryContent,
-        primaryContainer: colors.primaryContainer,
-        onPrimaryContainer: colors.onPrimaryContainer,
-        secondary: colors.secondary,
-        onSecondary: colors.secondaryContent,
-        secondaryContainer: colors.secondaryContainer,
-        onSecondaryContainer: colors.onSecondaryContainer,
-        tertiary: colors.tertiary,
-        error: colors.error,
-        onError: colors.errorContent,
-        surface: colors.s1,
-        onSurface: colors.onSurface,
-      ),
-      extensions: const [
-        AppColors.dark,
-      ],
-      textTheme: TextTheme(
-        displayLarge: AppTextStyles.display,
-        headlineLarge: AppTextStyles.header,
-        headlineMedium: AppTextStyles.headerSub,
-        titleLarge: AppTextStyles.title,
-        titleMedium: AppTextStyles.cardTitle,
-        bodyMedium: AppTextStyles.body,
-        labelSmall: AppTextStyles.monoLabel,
-      ),
-    );
-  }
 }
 ```
+
+> `AppTheme` só expõe `light()` de propósito — não existe `dark()`. Antes de reintroduzir modo
+> escuro, desenhe-o primeiro no protótipo HTML (era assim que os outros temas nasciam aqui).
 
 ---
 
@@ -856,8 +834,6 @@ class App extends StatelessWidget {
       title: 'NFC Lab',
       debugShowCheckedModeBanner: false,
       theme: AppTheme.light(),
-      darkTheme: AppTheme.dark(),
-      themeMode: ThemeMode.system,
       home: const HomePage(),
     );
   }
@@ -988,9 +964,12 @@ class AppButton extends StatelessWidget {
 ```dart
 // lib/core/design_system/widgets/app_card.dart
 
+import 'dart:ui';
+
 import 'package:flutter/material.dart';
 
 import '../extensions/context_theme_extension.dart';
+import '../theme/app_glass.dart';
 import '../theme/app_radius.dart';
 import '../theme/app_shadows.dart';
 import '../theme/app_spacing.dart';
@@ -1011,24 +990,96 @@ class AppCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final colors = context.colors;
-    final isDark = Theme.of(context).brightness == Brightness.dark;
-
     return GestureDetector(
       onTap: onTap,
       child: Container(
         margin: margin,
-        padding: padding ?? const EdgeInsets.all(AppSpacing.xl),
         decoration: BoxDecoration(
-          color: colors.s1,
           borderRadius: AppRadius.lgRadius,
-          border: Border.all(color: colors.border),
-          boxShadow: isDark ? AppShadows.dark1 : AppShadows.light1,
+          boxShadow: AppShadows.light1,
         ),
-        child: child,
+        // ClipRRect é obrigatório: sem ele o BackdropFilter borra a tela
+        // inteira, não só a área do card.
+        child: ClipRRect(
+          borderRadius: AppRadius.lgRadius,
+          child: BackdropFilter(
+            filter: ImageFilter.blur(
+              sigmaX: AppGlass.blurSigma,
+              sigmaY: AppGlass.blurSigma,
+            ),
+            child: Container(
+              padding: padding ?? const EdgeInsets.all(AppSpacing.xl),
+              decoration: BoxDecoration(
+                color: AppGlass.background,
+                borderRadius: AppRadius.lgRadius,
+                border: Border.all(color: AppGlass.border),
+              ),
+              child: child,
+            ),
+          ),
+        ),
       ),
     );
   }
+}
+```
+
+> **Por que o fundo por trás do card importa.** O efeito vidro só "lê" direito quando existe
+> algo colorido atrás pra borrar — no protótipo isso é o gradiente com blobs desenhado no fundo
+> da tela (ver `home_page.dart` / `AppScaffoldBackground` sugerido abaixo). Um `AppCard` sobre
+> um `Scaffold` de cor sólida ainda funciona, mas fica com bem menos personalidade.
+>
+> **Performance:** `BackdropFilter` não é de graça — cada instância cria uma camada de
+> composição própria. Em listas longas (ex.: `ListView` com muitos `AppCard`), prefira
+> `ListView.builder` (constrói só o visível) em vez de `ListView` com todos os filhos prontos,
+> e evite aninhar um `AppCard` dentro de outro.
+
+### Fundo com blobs (equivalente ao `--bg` com radial-gradient do CSS)
+
+```dart
+// lib/core/design_system/widgets/app_background.dart
+
+import 'package:flutter/material.dart';
+
+class AppBackground extends StatelessWidget {
+  final Widget child;
+  const AppBackground({super.key, required this.child});
+
+  @override
+  Widget build(BuildContext context) {
+    return Stack(
+      children: [
+        Positioned.fill(
+          child: DecoratedBox(
+            decoration: const BoxDecoration(color: Color(0xFFEEF1FC)),
+            child: CustomPaint(painter: _BlobsPainter()),
+          ),
+        ),
+        child,
+      ],
+    );
+  }
+}
+
+class _BlobsPainter extends CustomPainter {
+  @override
+  void paint(Canvas canvas, Size size) {
+    void blob(Offset center, double radius, Color color) {
+      final paint = Paint()
+        ..shader = RadialGradient(
+          colors: [color.withOpacity(0.30), color.withOpacity(0)],
+        ).createShader(Rect.fromCircle(center: center, radius: radius));
+      canvas.drawCircle(center, radius, paint);
+    }
+
+    blob(Offset(size.width * .14, size.height * .10), size.width * .55, const Color(0xFF4169E1));
+    blob(Offset(size.width * .92, size.height * .16), size.width * .55, const Color(0xFF6C63FF));
+    blob(Offset(size.width * .10, size.height * .76), size.width * .55, const Color(0xFF17B2E8));
+    blob(Offset(size.width * .90, size.height * .88), size.width * .55, const Color(0xFF4169E1));
+  }
+
+  @override
+  bool shouldRepaint(covariant CustomPainter oldDelegate) => false;
 }
 ```
 
@@ -1122,18 +1173,24 @@ class AppBadge extends StatelessWidget {
 
 # 8. Exemplo de tela Home
 
+> A partir do redesign, a Home não tem mais o card "Em progresso: X de Y níveis" — ele foi
+> removido porque, uma vez que o app estivesse completo, uma barra de progresso não fazia mais
+> sentido. No lugar dele, os **stat tiles** (Leituras / Tag Types / Devices) subiram pro topo,
+> logo abaixo do header, funcionando como um resumo. O botão "DS" (Design System) também saiu
+> do header — a tela de design system interna ficou só como referência sem link direto.
+
 ```dart
 // lib/features/home/presentation/pages/home_page.dart
 
 import 'package:flutter/material.dart';
 
 import '../../../../core/design_system/extensions/context_theme_extension.dart';
-import '../../../../core/design_system/theme/app_gradients.dart';
-import '../../../../core/design_system/theme/app_radius.dart';
 import '../../../../core/design_system/theme/app_spacing.dart';
+import '../../../../core/design_system/widgets/app_background.dart';
 import '../../../../core/design_system/widgets/app_badge.dart';
-import '../../../../core/design_system/widgets/app_button.dart';
 import '../../../../core/design_system/widgets/app_card.dart';
+import 'widgets/module_card.dart';
+import 'widgets/stat_tile.dart';
 
 class HomePage extends StatelessWidget {
   const HomePage({super.key});
@@ -1143,91 +1200,80 @@ class HomePage extends StatelessWidget {
     final colors = context.colors;
 
     return Scaffold(
-      backgroundColor: colors.bg,
-      body: SafeArea(
-        child: ListView(
-          padding: const EdgeInsets.all(AppSpacing.xl),
-          children: [
-            Row(
-              mainAxisAlignment: MainAxisAlignment.spaceBetween,
-              children: [
-                Text(
-                  'NFC Lab',
-                  style: context.text.headlineLarge?.copyWith(
-                    color: colors.onSurface,
-                    fontWeight: FontWeight.w700,
-                  ),
-                ),
-                const AppBadge(label: 'v5.0'),
-              ],
-            ),
-            const SizedBox(height: AppSpacing.xl),
-
-            Container(
-              padding: const EdgeInsets.all(AppSpacing.xxl),
-              decoration: BoxDecoration(
-                gradient: AppGradients.blue,
-                borderRadius: AppRadius.lgRadius,
-              ),
-              child: const Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
+      backgroundColor: Colors.transparent,
+      body: AppBackground(
+        child: SafeArea(
+          child: ListView(
+            padding: const EdgeInsets.all(AppSpacing.xl),
+            children: [
+              Row(
+                mainAxisAlignment: MainAxisAlignment.spaceBetween,
                 children: [
                   Text(
-                    'Todos os níveis prontos',
-                    style: TextStyle(
-                      color: Colors.white,
-                      fontSize: 22,
-                      fontWeight: FontWeight.w800,
-                    ),
-                  ),
-                  SizedBox(height: 8),
-                  Text(
-                    'NFC · BLE · Backend · Impressora',
-                    style: TextStyle(
-                      color: Colors.white70,
-                      fontSize: 13,
-                    ),
-                  ),
-                ],
-              ),
-            ),
-
-            const SizedBox(height: AppSpacing.xl),
-
-            AppCard(
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Text(
-                    'Leitura NFC',
-                    style: context.text.titleMedium?.copyWith(
+                    'NFC Lab',
+                    style: context.text.headlineLarge?.copyWith(
                       color: colors.onSurface,
+                      fontWeight: FontWeight.w700,
                     ),
                   ),
-                  const SizedBox(height: AppSpacing.xs),
-                  Text(
-                    'Toque no botão abaixo e aproxime uma tag NFC.',
-                    style: context.text.bodyMedium?.copyWith(
-                      color: colors.onSurfaceVariant,
-                    ),
-                  ),
-                  const SizedBox(height: AppSpacing.xl),
-                  AppButton(
-                    label: 'Iniciar leitura',
-                    icon: Icons.nfc,
-                    expanded: true,
-                    onPressed: () {},
-                  ),
+                  const AppBadge(label: 'v3.0.0'),
                 ],
               ),
-            ),
-          ],
+              const SizedBox(height: AppSpacing.xl),
+
+              // Resumo (stats) — primeiro elemento visual, funciona como
+              // um "cabeçalho de dados" antes da grade de níveis.
+              Row(
+                children: const [
+                  Expanded(child: StatTile(value: '20', label: 'LEITURAS')),
+                  SizedBox(width: AppSpacing.sm),
+                  Expanded(child: StatTile(value: '5', label: 'TAG TYPES')),
+                  SizedBox(width: AppSpacing.sm),
+                  Expanded(child: StatTile(value: '4', label: 'DEVICES')),
+                ],
+              ),
+              const SizedBox(height: AppSpacing.xl),
+
+              Text(
+                'ORDEM DE IMPLEMENTAÇÃO',
+                style: context.text.labelSmall?.copyWith(
+                  color: colors.onSurfaceVariant,
+                  letterSpacing: 1.2,
+                ),
+              ),
+              const SizedBox(height: AppSpacing.sm),
+
+              // Grade 2 colunas, 8 módulos — N1 a N8 (ver mapeamento no §9).
+              GridView.count(
+                crossAxisCount: 2,
+                shrinkWrap: true,
+                physics: const NeverScrollableScrollPhysics(),
+                mainAxisSpacing: AppSpacing.sm,
+                crossAxisSpacing: AppSpacing.sm,
+                childAspectRatio: 0.92,
+                children: const [
+                  ModuleCard(level: 'N1', icon: Icons.nfc, title: 'NFC', subtitle: 'Read / Write\nNDEF tags', accent: ModuleAccent.primary),
+                  ModuleCard(level: 'N2', icon: Icons.bluetooth, title: 'BLE', subtitle: 'Scanner BLE\nDispositivos por perto', accent: ModuleAccent.info),
+                  ModuleCard(level: 'N3', icon: Icons.cloud, title: 'Backend', subtitle: 'NFC + API\nSupabase', accent: ModuleAccent.success),
+                  ModuleCard(level: 'N4', icon: Icons.print, title: 'Impressora', subtitle: 'Térmica BT\nComprovante', accent: ModuleAccent.warning),
+                  ModuleCard(level: 'N5', icon: Icons.bolt, title: 'Actions', subtitle: 'JSON parser\nExecutor', accent: ModuleAccent.primary),
+                  ModuleCard(level: 'N6', icon: Icons.folder_open, title: 'Histórico', subtitle: 'Hive local\n16 eventos', accent: ModuleAccent.secondary),
+                  ModuleCard(level: 'N7', icon: Icons.power, title: 'Nativo', subtitle: 'Platform\nChannel', accent: ModuleAccent.error),
+                  ModuleCard(level: 'N8', icon: Icons.sensors, title: 'Sensores', subtitle: 'Acelerômetro\ne mais sensores', accent: ModuleAccent.tertiary),
+                ],
+              ),
+            ],
+          ),
         ),
       ),
     );
   }
 }
 ```
+
+`StatTile` é só um `AppCard` compacto com número grande + label mono; `ModuleCard` é um
+`AppCard` clicável com o badge de nível (`Nx`) no canto e um ícone tintado — ambos ficam em
+`features/home/presentation/widgets/`.
 
 ---
 
@@ -1238,23 +1284,43 @@ Para montar o projeto sem bagunçar, implemente nesta ordem:
 1. Criar a estrutura de pastas.
 2. Declarar as fontes locais (`DM Sans`, `JetBrains Mono`) em `pubspec.yaml`.
 3. Criar `AppColors`.
-4. Criar `AppSpacing`.
-5. Criar `AppRadius`.
-6. Criar `AppShadows`.
-7. Criar `AppGradients`.
-8. Criar `AppTextStyles`.
-9. Criar `AppTheme`.
-10. Criar `ContextThemeExtension`.
-11. Criar `AppButton`.
-12. Criar `AppCard`.
-13. Criar `AppBadge`.
-14. Criar `AppStatusChip`.
-15. Criar `AppInput`.
-16. Criar `HomePage`.
-17. Criar widgets específicos da Home.
-18. Criar widgets específicos do NFC.
-19. Criar telas BLE, History e Tools.
-20. Só depois integrar serviços reais como NFC, BLE, Backend e Impressora.
+4. Criar `AppGlass`.
+5. Criar `AppSpacing`.
+6. Criar `AppRadius`.
+7. Criar `AppShadows`.
+8. Criar `AppGradients`.
+9. Criar `AppTextStyles`.
+10. Criar `AppTheme`.
+11. Criar `ContextThemeExtension`.
+12. Criar `AppButton`.
+13. Criar `AppCard` (e `AppBackground`, pro efeito vidro ter o que borrar).
+14. Criar `AppBadge`.
+15. Criar `AppStatusChip`.
+16. Criar `AppInput`.
+17. Criar `HomePage`.
+18. Criar widgets específicos da Home.
+19. Criar widgets específicos do NFC.
+20. Criar telas BLE, Backend, Impressora, Actions, Histórico, Nativo, Sensores, Informações do
+    Dispositivo, Relatórios e Tools.
+21. Só depois integrar serviços reais como NFC, BLE, Backend, Impressora e Sensores.
+
+### Mapa de níveis (app ↔ guia)
+
+A numeração `Nx` usada nos badges da Home e nas seções `Nível X` do
+`ESP32_Flutter_NFC_Guia_Completo.md` é a mesma agora — não existe mais divergência entre o
+protótipo e o guia:
+
+| Badge na Home | Feature | Nível no guia |
+|---|---|---|
+| — (sem card) | Base Flutter (setup inicial) | Seção 22 (fora da sequência numerada) |
+| N1 | NFC | Nível 1 |
+| N2 | BLE | Nível 2 |
+| N3 | Backend | Nível 3 |
+| N4 | Impressora | Nível 4 |
+| N5 | Actions | Nível 5 |
+| N6 | Histórico | Nível 6 |
+| N7 | Nativo (Platform Channel) | Nível 7 |
+| N8 | Sensores | Nível 8 |
 
 ---
 
@@ -1264,7 +1330,7 @@ Evite usar cores diretamente nas telas, por exemplo:
 
 ```dart
 Colors.blue
-Color(0xFF1A6FD4)
+Color(0xFF4169E1)
 ```
 
 Prefira sempre:

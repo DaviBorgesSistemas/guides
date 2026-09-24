@@ -42,16 +42,17 @@
 19. [Arquitetura recomendada](#19-arquitetura-recomendada)
 20. [Stack recomendada](#20-stack-recomendada)
 21. [Hardware necessário](#21-hardware-necessário)
-22. [Nível 1 — Base Flutter para hardware](#22-nível-1--base-flutter-para-hardware)
-23. [Nível 2 — NFC Playground](#23-nível-2--nfc-playground)
-24. [Nível 3 — Bluetooth BLE com ESP32](#24-nível-3--bluetooth-ble-com-esp32)
-25. [Nível 4 — NFC + Backend](#25-nível-4--nfc--backend)
-26. [Nível 5 — NFC + Impressora Térmica](#26-nível-5--nfc--impressora-térmica)
+22. [Base Flutter para hardware (setup inicial)](#22-base-flutter-para-hardware-setup-inicial)
+23. [Nível 1 — NFC Playground](#23-nível-1--nfc-playground)
+24. [Nível 2 — Bluetooth BLE com ESP32](#24-nível-2--bluetooth-ble-com-esp32)
+25. [Nível 3 — NFC + Backend](#25-nível-3--nfc--backend)
+26. [Nível 4 — NFC + Impressora Térmica](#26-nível-4--nfc--impressora-térmica)
 26.1. [Impressora térmica ESC/POS vs "cat printer" — qual comprar](#261-impressora-térmica-escpos-vs-cat-printer--qual-comprar)
-26.2. [Alternativa: adaptando o Nível 5 para uma cat printer](#262-alternativa-adaptando-o-nível-5-para-uma-cat-printer)
-27. [Nível 6 — NFC com JSON tipado e ações](#27-nível-6--nfc-com-json-tipado-e-ações)
-28. [Nível 7 — Histórico local com Hive](#28-nível-7--histórico-local-com-hive)
-29. [Nível 8 — Platform Channel](#29-nível-8--platform-channel)
+26.2. [Alternativa: adaptando o Nível 4 para uma cat printer](#262-alternativa-adaptando-o-nível-4-para-uma-cat-printer)
+27. [Nível 5 — NFC com JSON tipado e ações](#27-nível-5--nfc-com-json-tipado-e-ações)
+28. [Nível 6 — Histórico local com Hive](#28-nível-6--histórico-local-com-hive)
+29. [Nível 7 — Platform Channel](#29-nível-7--platform-channel)
+29.1. [Nível 8 — Sensores do Dispositivo](#291-nível-8--sensores-do-dispositivo)
 30. [Estrutura de dados — Hive + Supabase](#30-estrutura-de-dados--hive--supabase)
 31. [Projetos sugeridos](#31-projetos-sugeridos)
 32. [Cuidados e erros comuns](#32-cuidados-e-erros-comuns)
@@ -1446,7 +1447,7 @@ NfcActionExecutor.execute(action)
 
 ---
 
-## 22. Nível 1 — Base Flutter para hardware
+## 22. Base Flutter para hardware (setup inicial)
 
 ```bash
 flutter create flutter_hardware_lab
@@ -1504,7 +1505,7 @@ class PermissionService {
 
 ---
 
-## 23. Nível 2 — NFC Playground
+## 23. Nível 1 — NFC Playground
 
 ```yaml
 dependencies:
@@ -1693,7 +1694,7 @@ class _NfcPlaygroundPageState extends State<NfcPlaygroundPage> {
 
 ---
 
-## 24. Nível 3 — Bluetooth BLE com ESP32
+## 24. Nível 2 — Bluetooth BLE com ESP32
 
 **Modelo de dispositivo BLE (indicador de sinal):**
 
@@ -1881,7 +1882,17 @@ class _BleScanPageState extends State<BleScanPage> {
 
 ---
 
-## 25. Nível 4 — NFC + Backend
+## 25. Nível 3 — NFC + Backend
+
+**Conceito:** a tag NFC guarda só um ID leve (`{ type, id }`). O app lê a tag, usa o ID para
+consultar um backend (Supabase) e busca os dados reais do "equipamento". Se a consulta falhar
+(sem internet, etc.), cai para um cache local (Hive) salvo da última consulta bem-sucedida.
+
+**Peças que este nível propõe:**
+
+1. **`Equipment`** — modelo do dado retornado (`id`, `name`, `type`, `description`, `videoUrl`, `muscleGroups`).
+2. **`EquipmentRepository`** — busca no Supabase, grava resultado no Hive (`equipment_cache` box), e em caso de erro faz fallback pro cache.
+3. **Tela (`BackendPage`)** — reproduz o fluxo visual em 5 passos (tag lida → extrair ID → consultar API → exibir dados → salvar histórico), mais um card de "status da conexão" (latência) e outro com o JSON de resposta.
 
 **Modelo de equipamento (caso GymTag):**
 
@@ -2001,16 +2012,16 @@ Dá pra fazer **em duas etapas**, reaproveitando 100% do trabalho:
 Isso segue o mesmo padrão dos outros níveis do guia (repository abstraído da UI) e evita bloquear
 a implementação da tela por causa de uma conta Supabase que ainda não existe.
 
-### 25.3 Ligando o Nível 2 (NFC) ao Nível 4 (Backend)
+### 25.3 Ligando o Nível 1 (NFC) ao Nível 3 (Backend)
 
 #### Estado atual do código
 
 Hoje o `NfcController` (`lib/features/nfc/presentation/nfc_controller.dart`) e a `NfcPage`
 são **isolados**: ao ler uma tag, o resultado (`currentRecords`) fica só na memória do
 controller daquela tela. Não existe persistência nem navegação automática para outra tela
-depois da leitura. A `BackendPage` também não lê nada do Nível 2 hoje — está vazia.
+depois da leitura. A `BackendPage` também não lê nada do Nível 1 hoje — está vazia.
 
-Ou seja: a integração ler no N2 → salvar → visualizar no N4 ainda não existe — é isso que
+Ou seja: a integração ler no N1 → salvar → visualizar no N3 ainda não existe — é isso que
 falta desenhar/implementar.
 
 #### Como o guia resolve isso (seção 19 — Fluxo de dados NFC completo)
@@ -2026,7 +2037,7 @@ NfcAction.fromJson(payload)
     ↓
 NfcActionExecutor.execute(action)
     ├── navigate    → go_router.push(screen)
-    ├── api_call    → Repository.getById(id)   ← é isto que liga N2 ao N4
+    ├── api_call    → Repository.getById(id)   ← é isto que liga N1 ao N3
     ├── ble_command → BleService.write(command) → ESP32
     ├── print       → PrinterService.print(receipt)
     └── register    → HistoryService.save(event)
@@ -2034,13 +2045,13 @@ NfcActionExecutor.execute(action)
 
 A tag NFC carrega um payload tipado (JSON leve, ex: `{ "type": "equipment", "id": "leg_press_01" }`).
 Depois de ler, um **executor de ação** decide o que fazer com esse payload — no caso do
-Nível 4, a ação é `api_call`, que aciona o `EquipmentRepository.getById(id)`.
+Nível 3, a ação é `api_call`, que aciona o `EquipmentRepository.getById(id)`.
 
 #### Fluxo de telas proposto
 
 ```
 ┌─────────────────────┐
-│   Nível 2 — NFC      │
+│   Nível 1 — NFC      │
 │   (NfcPage)          │
 │                       │
 │  1. Usuário aproxima  │
@@ -2062,7 +2073,7 @@ Nível 4, a ação é `api_call`, que aciona o `EquipmentRepository.getById(id)`
            │ resultado (Equipment) + registro de evento
            ▼
 ┌─────────────────────┐      ┌──────────────────────┐
-│  HistoryService       │      │  Nível 4 — Backend    │
+│  HistoryService       │      │  Nível 3 — Backend    │
 │  .saveEvent(...)      │      │  (BackendPage)         │
 │  (Hive: box history)  │      │                        │
 └───────────────────────┘      │  Exibe o fluxo técnico │
@@ -2074,8 +2085,8 @@ Nível 4, a ação é `api_call`, que aciona o `EquipmentRepository.getById(id)`
 #### Navegação condicional — só tags de equipamento redirecionam
 
 O app **não redireciona sempre**. Só tags com o payload no formato esperado disparam a
-navegação para o Nível 4. Qualquer outra tag (texto livre, URL, Wi-Fi, JSON sem esse formato)
-continua só sendo exibida na própria tela do Nível 2, como já funciona hoje.
+navegação para o Nível 3. Qualquer outra tag (texto livre, URL, Wi-Fi, JSON sem esse formato)
+continua só sendo exibida na própria tela do Nível 1, como já funciona hoje.
 
 **1. Qual o "padrão correto" que identifica uma tag de equipamento**
 
@@ -2092,16 +2103,16 @@ Record application/json`). Falta uma camada que:
 
 O **padrão de detecção** seria: `Map<String, dynamic>` válido, contendo as chaves
 `"type": "equipment"` e `"id"` (String não vazia). Esse é o contrato mínimo — dá pra estender
-depois com mais `type`s (ex.: `"action"`, do Nível 6) sem quebrar nada, porque cada `type`
+depois com mais `type`s (ex.: `"action"`, do Nível 5) sem quebrar nada, porque cada `type`
 decide para onde o app navega:
 
 | `type` no JSON da tag | Reconhecido hoje? | Ação |
 |---|---|---|
 | `"equipment"` | Novo — a implementar | Navega para `BackendPage` com o `id` |
-| ausente / JSON inválido / texto puro / URL | Já tratado (fica na própria tela) | Só exibe o payload decodificado no Nível 2, sem navegar |
+| ausente / JSON inválido / texto puro / URL | Já tratado (fica na própria tela) | Só exibe o payload decodificado no Nível 1, sem navegar |
 
 Isso equivale a um recorte pequeno do `NfcAction`/`NfcActionExecutor` que o guia descreve
-completo só no Nível 6 — aqui adianta-se apenas o caso `type: "equipment"`, sem montar o
+completo só no Nível 5 — aqui adianta-se apenas o caso `type: "equipment"`, sem montar o
 executor genérico de ações ainda.
 
 **2. O redirecionamento**
@@ -2117,7 +2128,7 @@ onTagRead: (records) {
 
   final equipmentId = tryExtractEquipmentId(records); // novo helper
   if (equipmentId != null) {
-    // navega para o Nível 4 passando o id (ex: context.push('/backend?id=$equipmentId'))
+    // navega para o Nível 3 passando o id (ex: context.push('/backend?id=$equipmentId'))
   }
 }
 ```
@@ -2130,27 +2141,27 @@ navegar assim que muda.
 **3. O que grava no Hive — e quando**
 
 Toda tag lida deveria ser gravada? Sim, faz sentido gravar **todo evento de leitura**
-(sucesso ou erro) no histórico — é exatamente o propósito do Nível 7 (`HistoryService` /
-box `history`), e assim o Histórico (Nível 7, quando implementado) mostra tudo que passou
+(sucesso ou erro) no histórico — é exatamente o propósito do Nível 6 (`HistoryService` /
+box `history`), e assim o Histórico (Nível 6, quando implementado) mostra tudo que passou
 pelo NFC, não só as tags de equipamento.
 
 | O que grava | Quando | Box Hive | Campos |
 |---|---|---|---|
 | Todo evento de leitura NFC | Sempre que uma tag é lida (com ou sem match de `equipment`) | `history` | `source: 'nfc'`, `action` (ex.: `'tag_read'`), `rawPayload` (string decodificada), `createdAt`, `success`, `errorMessage?` — schema já definido no guia, seção 28 |
 | Resposta do backend para um `id` de equipamento | Toda vez que `EquipmentRepository.getById(id)` responde com sucesso | `equipment_cache` | `id` → `Equipment` (json), é um **cache por id** (sobrescreve a última versão conhecida), não uma lista de eventos |
-| Evento de consulta ao backend (sucesso/falha da API) | Depois de tentar consultar Supabase, dentro do fluxo dos 5 passos do Nível 4 | `history` | `source: 'api'`, `action: 'equipment_query'`, `rawPayload` (o `id` ou o JSON retornado), `success` |
+| Evento de consulta ao backend (sucesso/falha da API) | Depois de tentar consultar Supabase, dentro do fluxo dos 5 passos do Nível 3 | `history` | `source: 'api'`, `action: 'equipment_query'`, `rawPayload` (o `id` ou o JSON retornado), `success` |
 
 Ou seja, são **dois boxes com propósitos diferentes**:
 - `history` → log de tudo que aconteceu (append-only, para a tela de Histórico).
 - `equipment_cache` → estado atual por `id` (upsert, só para fallback offline do Backend).
 
-A tag lida no Nível 2 sempre gera **uma entrada em `history`**; só quando o `type` é
+A tag lida no Nível 1 sempre gera **uma entrada em `history`**; só quando o `type` é
 `"equipment"` é que, além disso, dispara a navegação e (depois da consulta) mais uma
 entrada em `history` para o resultado da API, e um upsert em `equipment_cache`.
 
-### 25.4 Formato da tag: Nível 3 (BLE) vs Nível 4 (Backend) — inconsistência a resolver
+### 25.4 Formato da tag: Nível 2 (BLE) vs Nível 3 (Backend) — inconsistência a resolver
 
-**Nível 3 — comando BLE para o ESP32.** Formato completo `NfcAction` (seção 27 do guia),
+**Nível 2 — comando BLE para o ESP32.** Formato completo `NfcAction` (seção 27 do guia),
 com `type: "action"` e `action: "ble_command"`:
 
 ```json
@@ -2170,7 +2181,7 @@ com `type: "action"` e `action: "ble_command"`:
 - O `NfcActionExecutor.execute` (seção 27) casa `action == 'ble_command'` e chama
   `bleService.writeCommand(deviceId, command)`.
 
-**Nível 4 — consulta ao backend.** O guia descreve **dois formatos diferentes em seções
+**Nível 3 — consulta ao backend.** O guia descreve **dois formatos diferentes em seções
 diferentes**, e eles não batem:
 
 Seções 18 e 25 usam um envelope leve, sem o wrapper `action`:
@@ -2179,7 +2190,7 @@ Seções 18 e 25 usam um envelope leve, sem o wrapper `action`:
 { "version": 1, "type": "equipment", "id": "leg_press_01" }
 ```
 
-Seção 27 (formato `NfcAction` genérico, o mesmo usado no Nível 3) usaria `action: "api_call"`:
+Seção 27 (formato `NfcAction` genérico, o mesmo usado no Nível 2) usaria `action: "api_call"`:
 
 ```json
 {
@@ -2194,14 +2205,14 @@ Seção 27 (formato `NfcAction` genérico, o mesmo usado no Nível 3) usaria `ac
 ```
 
 > ⚠️ **Ainda não decidido:** qual dos dois formatos vira o padrão real da tag no projeto —
-> manter o envelope leve (`type: "equipment"`, mais simples de detectar no Nível 2 sem montar
+> manter o envelope leve (`type: "equipment"`, mais simples de detectar no Nível 1 sem montar
 > o executor genérico) ou já adotar o `NfcAction` completo (`type: "action"`,
-> `action: "api_call"`, mais consistente com o Nível 3 e o Nível 6, mas exige o executor de
+> `action: "api_call"`, mais consistente com o Nível 2 e o Nível 5, mas exige o executor de
 > ações pronto mais cedo).
 
 ---
 
-## 26. Nível 5 — NFC + Impressora Térmica
+## 26. Nível 4 — NFC + Impressora Térmica
 
 **Builder de comprovante ESC/POS:**
 
@@ -2376,7 +2387,7 @@ mini, Catprinter**) fala o mesmo protocolo do `EscPosBuilder` acima.
 ESC/POS. Se menciona "ESC/POS", "recibo", "POS 58mm", "impressora térmica de cupom" → é
 compatível com o código deste nível sem alterações.
 
-### 26.2 Alternativa: adaptando o Nível 5 para uma cat printer
+### 26.2 Alternativa: adaptando o Nível 4 para uma cat printer
 
 Se você já tem (ou prefere) uma cat printer, dá pra manter o mesmo fluxo do guia
 (ler NFC → montar comprovante → imprimir), só trocando a camada de baixo nível — o
@@ -2385,7 +2396,7 @@ impressora. A arquitetura (repository/service isolado da UI) continua igual.
 
 **O que muda:**
 
-| Peça do Nível 5 | Com impressora ESC/POS | Com cat printer |
+| Peça do Nível 4 | Com impressora ESC/POS | Com cat printer |
 |---|---|---|
 | Encoder de comando | `EscPosBuilder` (bytes ESC/POS) | Encoder específico — normalmente converte o conteúdo em **imagem bitmap** (1-bit) e envia linha a linha, já que cat printers costumam imprimir gráfico, não texto ESC/POS |
 | Pacote Flutter | `flutter_blue_plus` puro (como já está) | Mesma base BLE, mas com protocolo próprio — pacotes da comunidade como [`flutter_thermal_printer`](https://pub.dev/packages/flutter_thermal_printer) ou [`cat_printer`/`catprinter`](https://pub.dev/packages?q=cat+printer) implementam esse protocolo por engenharia reversa (não oficiais do fabricante) |
@@ -2407,7 +2418,7 @@ firmware da impressora e nem todo pacote cobre todos os fabricantes.
 
 ---
 
-## 27. Nível 6 — NFC com JSON tipado e ações
+## 27. Nível 5 — NFC com JSON tipado e ações
 
 **Payload na tag:**
 
@@ -2529,7 +2540,7 @@ class NfcActionExecutor {
 
 ---
 
-## 28. Nível 7 — Histórico local com Hive
+## 28. Nível 6 — Histórico local com Hive
 
 **Modelo com TypeAdapter:**
 
@@ -2679,7 +2690,7 @@ class _HistoryPageState extends State<HistoryPage> {
 
 ---
 
-## 29. Nível 8 — Platform Channel
+## 29. Nível 7 — Platform Channel
 
 **Dart:**
 
@@ -2749,6 +2760,124 @@ class MainActivity : FlutterActivity() {
     }
 }
 ```
+
+---
+
+## 29.1 Nível 8 — Sensores do Dispositivo
+
+> Nível novo, adicionado depois do redesign do protótipo (`nfc-lab.html`) — não fazia parte do
+> guia original. Vive dentro de **Ferramentas → Sensores**, funciona como "um app dentro do
+> app": um hub com 7 sensores, cada um com tela de detalhe (leitura ao vivo + histórico das
+> últimas amostras + snippet do código Dart) e uma tela irmã de **Informações do Dispositivo**.
+
+### Pacotes
+
+| Sensor | Pacote | O que expõe |
+|---|---|---|
+| Acelerômetro | `sensors_plus` | `accelerometerEventStream()` — `AccelerometerEvent(x, y, z)` em m/s² |
+| Giroscópio | `sensors_plus` | `gyroscopeEventStream()` — `GyroscopeEvent(x, y, z)` em rad/s |
+| Magnetômetro | `sensors_plus` | `magnetometerEventStream()` — `MagnetometerEvent(x, y, z)` em µT |
+| Barômetro | `sensors_plus` | `barometerEventStream()` — `BarometerEvent(pressure)` em hPa |
+| Proximidade | `proximity_sensor` | `ProximitySensor.events` — `int` (0 = longe, >0 = perto) |
+| Luminosidade | `light_sensor` (ou equivalente) | `LightSensor.luxStream()` — `int` em lux |
+| Pedômetro | `pedometer` | `Pedometer.stepCountStream` — `StepCount(steps)` |
+
+```yaml
+dependencies:
+  sensors_plus: ^6.0.0
+  proximity_sensor: ^1.0.4
+  pedometer: ^4.0.1
+  # luminosidade: pacote de sensor de luz específico da plataforma (varia por device)
+  device_info_plus: ^10.0.0
+  package_info_plus: ^8.0.0
+  battery_plus: ^6.0.0
+  connectivity_plus: ^6.0.0
+```
+
+### Arquitetura sugerida
+
+Mesmo padrão dos outros níveis (`Controller` + `ValueNotifier` + `Page` com
+`ValueListenableBuilder`), só que aqui faz sentido um **único `SensorsController`** cuidando
+de todos os streams ao mesmo tempo (todos rodam em paralelo, igual ao protótipo, que já
+atualiza os 7 sensores em segundo plano mesmo fora da tela de detalhe):
+
+```dart
+class SensorsController {
+  StreamSubscription<AccelerometerEvent>? _accelSub;
+  StreamSubscription<GyroscopeEvent>? _gyroSub;
+  StreamSubscription<MagnetometerEvent>? _magSub;
+  StreamSubscription<BarometerEvent>? _baroSub;
+  StreamSubscription<int>? _proxSub;
+  StreamSubscription<int>? _lightSub;
+  StreamSubscription<StepCount>? _stepSub;
+
+  final ValueNotifier<SensorsState> state = ValueNotifier(SensorsState.initial());
+
+  void startAll() {
+    _accelSub = accelerometerEventStream().listen((e) {
+      state.value = state.value.copyWith(accel: (e.x, e.y, e.z));
+      _pushHistory('accel', _magnitude(e.x, e.y, e.z));
+    });
+    // ...mesma ideia para os demais sensores
+  }
+
+  void dispose() {
+    _accelSub?.cancel(); _gyroSub?.cancel(); _magSub?.cancel();
+    _baroSub?.cancel(); _proxSub?.cancel(); _lightSub?.cancel(); _stepSub?.cancel();
+  }
+}
+```
+
+### Historicidade (sparkline)
+
+O protótipo guarda as **últimas 24 amostras** de cada sensor (um valor escalar por leitura —
+magnitude `sqrt(x²+y²+z²)` para os sensores de 3 eixos, valor bruto para os demais) num buffer
+circular simples, usado tanto pro gráfico de barras (sparkline) quanto pro relatório impresso.
+Em Flutter, isso é uma fila de tamanho fixo:
+
+```dart
+class SensorHistory {
+  final int maxSamples;
+  final _buffer = <double>[];
+  SensorHistory({this.maxSamples = 24});
+
+  void push(double v) {
+    _buffer.add(v);
+    if (_buffer.length > maxSamples) _buffer.removeAt(0);
+  }
+
+  List<double> get samples => List.unmodifiable(_buffer);
+}
+```
+
+### Informações do Dispositivo (tela irmã, dentro do mesmo hub)
+
+Acessada de **Sensores → Sobre o aparelho**. Não é um "sensor" no sentido de stream contínuo,
+mas usa pacotes parecidos (leitura pontual, não stream):
+
+| Card | Pacote | Dados |
+|---|---|---|
+| Dispositivo | `device_info_plus` | modelo, fabricante, versão do SO, SDK |
+| Aplicativo | `package_info_plus` | nome do pacote, versão, build number |
+| Bateria | `battery_plus` | nível, estado (carregando/descarregando), `Battery().onBatteryStateChanged` para stream |
+| Rede | `connectivity_plus` | tipo de conexão (Wi-Fi/dados móveis/offline), `Connectivity().onConnectivityChanged` |
+| Tela | `MediaQuery.of(context)` | resolução, densidade, orientação — não precisa de pacote externo |
+| Armazenamento | `path_provider` + `disk_space` (ou nativo via Platform Channel) | espaço livre/usado |
+
+### Impressão de relatórios (ligação com o Nível 4)
+
+O protótipo também ganhou uma tela central de **Relatórios** (`Ferramentas → Relatórios`) que
+reaproveita o `PrinterService` do Nível 4 para gerar comprovantes a partir de outros dados do
+app — vale registrar aqui porque cruza vários níveis:
+
+- **Histórico filtrado** → mesmo filtro da tela de Histórico (Nível 6), formatado como lista
+  no comprovante.
+- **Dispositivo BLE conectado** → nome, endereço MAC e RSSI do dispositivo atual (Nível 2).
+- **Informações da própria impressora** → modelo, firmware, protocolo ESC/POS.
+- **Gráfico de um sensor** → como impressora térmica não tem bitmap fácil em modo texto, o
+  protótipo desenha o histórico como **gráfico ASCII de blocos** (`▁▂▃▄▅▆▇█`), mapeando cada
+  amostra pro caractere de altura correspondente — dá pra gerar isso em Dart com uma tabela de
+  8 caracteres Unicode e `(valor - min) / (max - min)` normalizado, igual ao protótipo.
 
 ---
 
@@ -3094,7 +3223,7 @@ Pode ser feita em paralelo às Fases 3-5, sem depender delas.
 - [ ] Executar `ble_command` — ⏳ requer a Fase 5 **com o ESP32 já conectado** (não só a tela pronta)
 - [ ] Executar `print_receipt` — ⏳ requer a Fase 8 (Impressora)
 
-> ⚠️ Repare que os 5 tipos de ação do executor não ficam todos testáveis ao mesmo tempo: dá pra validar `open_screen` assim que o Nível 1 (Base) estiver pronto, mas só faz sentido testar `ble_command` de ponta a ponta depois que a Fase 5 estiver com uma conexão BLE real e ativa — testar antes disso só simula, sem validar a integração de verdade.
+> ⚠️ Repare que os 5 tipos de ação do executor não ficam todos testáveis ao mesmo tempo: dá pra validar `open_screen` assim que a Base (setup inicial) estiver pronta, mas só faz sentido testar `ble_command` de ponta a ponta depois que a Fase 5 estiver com uma conexão BLE real e ativa — testar antes disso só simula, sem validar a integração de verdade.
 
 ### Fase 10 — Avançado ⏳ *requer: todas as fases anteriores*
 
@@ -3104,10 +3233,19 @@ Pode ser feita em paralelo às Fases 3-5, sem depender delas.
 - [ ] Implementar fluxo completo: NFC → BLE (ESP32) → API → impressão — ⏳ requer Fases 3, 5, 7 e 8 simultaneamente
 - [ ] Implementar fluxo offline-first completo — ⏳ requer Fase 7 (fallback de cache)
 
-### Fase 11 — Platform Channel (Nível 8) ⏳ *requer: Fase 2 — independente das demais, pode ser feita a qualquer momento após a base*
+### Fase 11 — Platform Channel (Nível 7) ⏳ *requer: Fase 2 — independente das demais, pode ser feita a qualquer momento após a base*
 
 - [ ] Criar MethodChannel (bateria + info do dispositivo)
 - [ ] Criar EventChannel para stream nativo contínuo
+
+### Fase 12 — Sensores do Dispositivo (Nível 8) ⏳ *requer: Fase 2 — independente das demais*
+
+- [ ] Adicionar `sensors_plus`, `proximity_sensor`, `pedometer` ao pubspec
+- [ ] Criar `SensorsController` com um stream por sensor (acelerômetro, giroscópio, magnetômetro, barômetro, proximidade, luminosidade, pedômetro)
+- [ ] Implementar buffer circular de histórico (24 amostras) por sensor
+- [ ] Tela de detalhe com leitura ao vivo + sparkline
+- [ ] Tela "Informações do dispositivo" com `device_info_plus`, `package_info_plus`, `battery_plus`, `connectivity_plus`
+- [ ] Ligar botão "Imprimir gráfico" ao `PrinterService` do Nível 4 (gráfico ASCII de blocos)
 
 ---
 
