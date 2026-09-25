@@ -180,7 +180,7 @@ guides/
 
 | Guia | Descrição |
 | --- | --- |
-| **Manual de Upgrade Ender 3 V2** | Upgrades em ordem de prioridade custo x benefício, calibração pós-upgrade e checklist de venda. |
+| **Manual de Upgrade Ender 3 V2** | Upgrades em ordem de prioridade custo x benefício, calibração pós-upgrade e manutenção preventiva. |
 | **Impressão 3D Total — 01 Lojas e Mercado** | Onde comprar impressoras e filamentos no Brasil, e como escolher fornecedor. |
 | **Impressão 3D Total — 02 Escolhendo Impressora** | Perfil maker/hobbista x profissional: o que priorizar e exemplos de modelos. |
 | **Impressão 3D Total — 03 Materiais e Filamentos** | Guia completo de PLA, ABS, PETG, TPU, Nylon, PC, PVA, compostos, fibra de carbono e mais, com temperaturas, conservação e fornecedores. |

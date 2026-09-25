@@ -13,7 +13,7 @@ Guia completo de impressão 3D (FDM), do primeiro contato com a máquina até ca
 
 ## Manual de Upgrade — Ender 3 V2
 
-[manual-upgrade-ender3v2.md](manual-upgrade-ender3v2.md) — upgrades em ordem de prioridade custo x benefício, calibração pós-upgrade e checklist de venda.
+[manual-upgrade-ender3v2.md](manual-upgrade-ender3v2.md) — upgrades em ordem de prioridade custo x benefício, calibração pós-upgrade e manutenção preventiva.
 
 1. [Antes de começar: ferramentas e materiais](manual-upgrade-ender3v2.md#1-antes-de-começar-ferramentas-e-materiais)
 2. [Prioridade 1 — Mola amarela + tensionadores de correia](manual-upgrade-ender3v2.md#2-prioridade-1--mola-amarela--tensionadores-de-correia)
@@ -23,5 +23,4 @@ Guia completo de impressão 3D (FDM), do primeiro contato com a máquina até ca
 6. [Ordem física recomendada (se for instalar tudo)](manual-upgrade-ender3v2.md#6-ordem-física-recomendada-se-for-instalar-tudo)
 7. [Calibração pós-upgrade (obrigatória)](manual-upgrade-ender3v2.md#7-calibração-pós-upgrade-obrigatória)
 8. [Manutenção preventiva e peças de desgaste](manual-upgrade-ender3v2.md#8-manutenção-preventiva-e-peças-de-desgaste)
-9. [Se decidir vender: checklist completo](manual-upgrade-ender3v2.md#9-se-decidir-vender-checklist-completo)
-10. [Tabela-resumo de custos e ganhos](manual-upgrade-ender3v2.md#10-tabela-resumo-de-custos-e-ganhos)
+9. [Tabela-resumo de custos e ganhos](manual-upgrade-ender3v2.md#9-tabela-resumo-de-custos-e-ganhos)

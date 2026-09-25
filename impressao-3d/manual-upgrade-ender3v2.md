@@ -1,6 +1,6 @@
 # Manual de Upgrade da Ender 3 V2 — Guia Completo (em ordem de prioridade)
 
-*Impressora de fábrica (meados de 2022), sem modificações. Este manual cobre: decisão upgrade x venda, upgrades passo a passo (em ordem de prioridade custo x benefício), calibração pós-upgrade e checklist de venda.*
+*Impressora de fábrica (meados de 2022), sem modificações. Este manual cobre: upgrades passo a passo (em ordem de prioridade custo x benefício), calibração pós-upgrade e manutenção preventiva.*
 
 ## Como foi definida a prioridade
 
@@ -25,8 +25,7 @@ A ordem abaixo segue **custo x benefício x facilidade**, do upgrade mais recome
 6. [Ordem física recomendada (se for instalar tudo)](#6-ordem-física-recomendada-se-for-instalar-tudo)
 7. [Calibração pós-upgrade (obrigatória)](#7-calibração-pós-upgrade-obrigatória)
 8. [Manutenção preventiva e peças de desgaste](#8-manutenção-preventiva-e-peças-de-desgaste)
-9. [Se decidir vender: checklist completo](#9-se-decidir-vender-checklist-completo)
-10. [Tabela-resumo de custos e ganhos](#10-tabela-resumo-de-custos-e-ganhos)
+9. [Tabela-resumo de custos e ganhos](#9-tabela-resumo-de-custos-e-ganhos)
 
 ---
 
@@ -249,31 +248,7 @@ Uma Ender 3 V2 bem mantida dura anos — a maioria dos problemas vem de falta de
 
 ---
 
-## 9. Se decidir vender: checklist completo
-
-### Preparação da impressora
-- [ ] Limpar a mesa de vidro com álcool isopropílico
-- [ ] Remover qualquer filamento restante do bico (fazer "cold pull" se necessário)
-- [ ] Reverter para firmware original de fábrica (se tiver modificado)
-- [ ] Separar todos os acessórios originais: chaves, cartão SD, cabo USB, espátula, adaptador SD-USB, manual impresso
-- [ ] Testar uma impressão simples para comprovar funcionamento no anúncio (foto/vídeo)
-- [ ] Embalar preferencialmente na caixa original, se guardou
-
-### Anúncio
-- [ ] Fotos: impressora ligada, mesa, display, parte de trás (fiação), e dos acessórios inclusos
-- [ ] Vídeo curto imprimindo (aumenta muito a confiança do comprador)
-- [ ] Descrição: mencionar ano de compra (2022), poucas horas de uso, se é 100% original de fábrica, motivo da venda
-- [ ] Preço sugerido: **R$ 1.000 – R$ 1.200** para unidade original em bom estado (referência de mercado, ajuste conforme região e demanda local)
-- [ ] Plataformas recomendadas: Mercado Livre (mais alcance, taxas), OLX (sem taxas, público local), grupos de Facebook de impressão 3D/maker (público qualificado, sem taxas)
-
-### Negociação
-- [ ] Definir margem de negociação (ex.: anunciar R$1.200, aceitar R$1.000)
-- [ ] Preferir entrega em mãos para itens desse valor (evita fraudes/danos em transporte)
-- [ ] Testar a impressora na frente do comprador, se possível
-
----
-
-## 10. Tabela-resumo de custos e ganhos
+## 9. Tabela-resumo de custos e ganhos
 
 | Prioridade | Upgrade | Custo (R$) | Tempo | Ganho principal |
 |---|---|---|---|---|
@@ -282,7 +257,6 @@ Uma Ender 3 V2 bem mantida dura anos — a maioria dos problemas vem de falta de
 | 3 | Hotend all-metal | 90–220 | 45min–1h30 | Temperaturas mais altas (PETG/ABS/Nylon) |
 | 4 | Direct Drive | 120–280 | 1h–2h | Melhor controle de filamentos flexíveis, menos stringing |
 | — | **Total upgrades** | **~345–770** | **~4h–6h** | Máquina próxima de uma Ender 3 S1/V3 |
-| — | **Venda + compra V3 SE nova** | Recebe ~1.000–1.200, gasta ~1.560–2.500 | Imediato | Máquina 100% de fábrica, garantia, 250mm/s reais |
 
 ---
 
