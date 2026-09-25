@@ -12,6 +12,8 @@ A ordem abaixo segue **custo x benefício x facilidade**, do upgrade mais recome
 4. **Extrusora Direct Drive** — mais caro e trabalhoso, ganho relevante só se você usa muito filamento flexível (TPU) ou sofre com stringing
 
 > ⚠️ Esta é a ordem de **prioridade de decisão** (o que vale mais a pena fazer primeiro). A **ordem física de instalação**, se for fazer todos, é ligeiramente diferente — veja a seção 6.
+>
+> 💡 Upgrades adicionais (fora desta lista principal, incluindo foco em **velocidade**) estão reunidos à parte na seção [Expansão de Upgrades](#expansão-de-upgrades).
 
 ---
 
@@ -26,6 +28,10 @@ A ordem abaixo segue **custo x benefício x facilidade**, do upgrade mais recome
 7. [Calibração pós-upgrade (obrigatória)](#7-calibração-pós-upgrade-obrigatória)
 8. [Manutenção preventiva e peças de desgaste](#8-manutenção-preventiva-e-peças-de-desgaste)
 9. [Tabela-resumo de custos e ganhos](#9-tabela-resumo-de-custos-e-ganhos)
+
+**Expansão de Upgrades** (fora da lista de prioridade original):
+
+10. [Klipper + Input Shaping (Velocidade)](#10-klipper--input-shaping-velocidade)
 
 ---
 
@@ -52,6 +58,8 @@ A ordem abaixo segue **custo x benefício x facilidade**, do upgrade mais recome
 | CR Touch ou BLTouch genérico | R$ 90–180 | Mercado Livre, AliExpress, lojas de impressão 3D |
 | Hotend all-metal (ex: Micro Swiss, ou genérico) | R$ 90–220 | Mercado Livre, AliExpress |
 | Extrusora Direct Drive (kit com suporte) | R$ 120–280 | Mercado Livre, AliExpress |
+
+> As peças usadas na [Expansão de Upgrades](#expansão-de-upgrades) (Klipper, Sonic Pad, Raspberry Pi, bico maior) estão listadas na respectiva seção, já que fogem do escopo de prioridade 1-4 acima.
 
 > ⚠️ **Atenção:** sempre desligue e desconecte a impressora da tomada antes de abrir qualquer parte elétrica ou mecânica.
 
@@ -257,6 +265,65 @@ Uma Ender 3 V2 bem mantida dura anos — a maioria dos problemas vem de falta de
 | 3 | Hotend all-metal | 90–220 | 45min–1h30 | Temperaturas mais altas (PETG/ABS/Nylon) |
 | 4 | Direct Drive | 120–280 | 1h–2h | Melhor controle de filamentos flexíveis, menos stringing |
 | — | **Total upgrades** | **~345–770** | **~4h–6h** | Máquina próxima de uma Ender 3 S1/V3 |
+
+---
+
+# Expansão de Upgrades
+
+Upgrades adicionais, fora da lista de prioridade original (seções 1-9) — cada um resolve uma necessidade específica que não é o foco padrão de custo x benefício do manual principal.
+
+## 10. Klipper + Input Shaping (Velocidade)
+
+**Custo:** R$ 0 (Raspberry Pi que você já tenha) a R$ 750 | **Tempo:** 2h–4h (setup) + algumas impressões de calibração | **Dificuldade:** Média-Alta
+
+### Peças (compra)
+| Peça | Faixa de preço (BR) | Onde comprar |
+|---|---|---|
+| Creality Sonic Pad (Klipper pronto) | R$ 400–750 | Creality oficial, Mercado Livre, AliExpress |
+| Raspberry Pi 4 (2GB+) para Klipper (DIY) | R$ 350–600 | Mercado Livre (importado/nacional, preço varia bastante) |
+| Acelerômetro ADXL345 (opcional, calibração de input shaping) | R$ 40–70 | Mercado Livre, AliExpress |
+| Bico maior (0.6mm ou 0.8mm) | R$ 15–40 | Mercado Livre, AliExpress |
+
+**Por que considerar:** de todos os upgrades possíveis na Ender 3 V2, é o que dá o **maior ganho de velocidade por real investido**. O firmware de fábrica (Marlin) desacelera fisicamente a impressora nas curvas para evitar vibração (ringing/ghosting); o Klipper faz o cálculo do G-code em um computador externo (não na placa-mãe, que é fraca) e usa **input shaping** para cancelar a vibração matematicamente — permitindo imprimir bem mais rápido com a mesma qualidade, sem precisar enrijecer a estrutura mecanicamente.
+
+> 💡 **Contexto**: a Ender 3 V2 de fábrica imprime bem entre 40-60mm/s. Com Klipper + input shaping bem calibrado, é comum chegar a 100-150mm/s mantendo qualidade — em impressoras já preparadas mecanicamente para velocidade (CoreXY leves, motores maiores), Klipper sustenta 200-300mm/s, mas isso está fora do alcance de uma V2 sem reforço estrutural adicional.
+
+### Duas rotas possíveis
+
+| | **Creality Sonic Pad** | **Raspberry Pi + Klipper (DIY)** |
+|---|---|---|
+| Custo | R$ 400–750 (comprado pronto) | R$ 350–600 (Raspberry Pi 4) ou R$ 0 se já tiver um |
+| Instalação | Plug-and-play: já vem pré-configurado para Ender 3 V2/S1, conecta via USB | Exige instalar imagem (MainsailOS/KIAUH), configurar arquivo `printer.cfg` manualmente |
+| Interface | Tela touch de 7" dedicada | Interface web (Mainsail/Fluidd), acessível de qualquer navegador na rede |
+| Flexibilidade/atualizações | Fechado, atualizações dependem da Creality | Open-source, comunidade grande, atualiza quando quiser |
+| Recomendado para | Quem quer o caminho mais rápido e não se importa em pagar por conveniência | Quem já manja de Linux/rede ou quer mexer mais a fundo depois |
+
+Qualquer uma das duas rotas substitui o Marlin da placa-mãe original pelo firmware Klipper rodando externamente — a placa-mãe da V2 continua no lugar, apenas executando os comandos de baixo nível que o Klipper (rodando no Sonic Pad ou no Raspberry Pi) envia via USB.
+
+### Passo a passo (visão geral — rota Raspberry Pi)
+
+1. **Grave a imagem do Klipper** (via KIAUH ou uma imagem pronta como MainsailOS) em um cartão microSD usando o Raspberry Pi Imager.
+2. **Conecte o Raspberry Pi à impressora via cabo USB** (o mesmo tipo de cabo usado para imprimir via octoprint/USB direto).
+3. **Acesse a interface web** (Mainsail ou Fluidd) pelo IP do Raspberry Pi na rede local.
+4. **Configure o `printer.cfg`**: existem arquivos de configuração prontos para Ender 3 V2 com placa 4.2.2/4.2.7 na comunidade Klipper — baixe um como ponto de partida e ajuste os pinos conforme sua placa.
+5. **Flash o firmware Klipper na placa-mãe** (compilado especificamente para o microcontrolador da sua placa — o processo varia entre placas 8-bit e 32-bit).
+6. **Rode o teste de resonância (input shaping)**: se tiver um acelerômetro (ADXL345, ~R$ 40-70, opcional mas recomendado), o Klipper mede a frequência de ressonância real da sua máquina nos eixos X e Y e calibra o input shaper automaticamente. Sem acelerômetro, é possível usar valores genéricos da comunidade como ponto de partida, mas o resultado é menos preciso.
+7. **Ajuste Pressure Advance**: parâmetro equivalente ao "Linear Advance" do Marlin, mas mais fácil de calibrar no Klipper — reduz blobbing e melhora cantos em alta velocidade.
+8. **Aumente a velocidade gradualmente**: comece testando a 80-100mm/s, suba aos poucos enquanto a qualidade se mantém, até encontrar o teto da sua máquina.
+
+### O que reforça o ganho de velocidade (upgrades complementares)
+
+Klipper por si só já ajuda bastante, mas para sustentar velocidades mais altas sem voltar a ter problemas de qualidade, vale combinar com:
+
+- **Hotend all-metal** (seção 4): hotends PTFE de fábrica não conseguem derreter filamento rápido o suficiente acima de ~60-70mm/s — o all-metal sustenta fluxo maior sem sub-extrusão.
+- **Bico maior (0.6mm ou 0.8mm)**: aumenta a vazão de material por segundo, mantendo boa aderência de camada em velocidades altas (ajuste altura de camada e largura de linha proporcionalmente — veja a [tabela de dimensionamento no guia de fatiamento](05-fatiamento-cura.md)).
+- **Correias e rodas em bom estado**: rodas V com folga ou correias frouxas introduzem vibração e "wobble" que pioram exatamente o que o input shaping tenta compensar — reforça a importância da [manutenção preventiva](#8-manutenção-preventiva-e-peças-de-desgaste) antes de subir a velocidade.
+- **Extrusora Direct Drive** (seção 5): ajuda no controle de retração em alta velocidade, reduzindo stringing que tende a piorar quando tudo acelera.
+
+### Problemas comuns
+- **Ringing/ghosting não desaparece:** input shaper não calibrado corretamente (frequências erradas) — sem acelerômetro, use os valores de referência da comunidade específicos para Ender 3 V2 como ponto de partida.
+- **Sub-extrusão em velocidade alta:** hotend PTFE de fábrica não consegue acompanhar — praticamente exige hotend all-metal (seção 4) para velocidades acima de 80-100mm/s.
+- **Impressora "trava" ou reinicia via Sonic Pad:** geralmente problema de alimentação USB ou firmware incompatível com a revisão exata da placa-mãe — confirme a versão antes de flashar.
 
 ---
 

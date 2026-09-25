@@ -24,3 +24,7 @@ Guia completo de impressão 3D (FDM), do primeiro contato com a máquina até ca
 7. [Calibração pós-upgrade (obrigatória)](manual-upgrade-ender3v2.md#7-calibração-pós-upgrade-obrigatória)
 8. [Manutenção preventiva e peças de desgaste](manual-upgrade-ender3v2.md#8-manutenção-preventiva-e-peças-de-desgaste)
 9. [Tabela-resumo de custos e ganhos](manual-upgrade-ender3v2.md#9-tabela-resumo-de-custos-e-ganhos)
+
+**Expansão de Upgrades** (fora da lista de prioridade original):
+
+10. [Klipper + Input Shaping (Velocidade)](manual-upgrade-ender3v2.md#10-klipper--input-shaping-velocidade)
