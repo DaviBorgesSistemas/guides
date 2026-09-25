@@ -18,6 +18,21 @@ guides/
 │       └── security-php.md                            # Segurança em APIs REST com PHP + MySQL
 ├── barramento/
 │   └── wso2.md                                        # API Gateway e integração corporativa com WSO2
+├── ia/
+│   ├── guia-ollama-dolphin3-n8n.md                    # Ollama + Dolphin3 + n8n: gerar histórias e salvar em .md
+│   ├── ollama-dolphin3-para-md.json                   # Workflow n8n de exemplo (import direto no n8n)
+│   ├── guia-ia.md                                     # Roadmap de estudos: Docker → Ollama → n8n → MCP & Skills
+│   └── guia-ia.html                                   # Versão interativa do roadmap (com checklist de progresso)
+├── impressao-3d/
+│   ├── manual-upgrade-ender3v2.md                     # Upgrades da Ender 3 V2 em ordem de prioridade custo x benefício
+│   ├── README.md                                      # Índice do guia "Impressão 3D Total — do zero ao avançado"
+│   ├── 01-lojas-e-mercado.md                          # Lojas de impressoras e filamentos no Brasil
+│   ├── 02-escolhendo-impressora.md                    # Maker/hobbista x profissional: o que priorizar
+│   ├── 03-materiais-filamentos.md                     # PLA, ABS, PETG, TPU, Nylon, PC, PVA, compostos e mais
+│   ├── 04-manutencao-e-setup.md                       # Checklist pré-impressão e manutenção preventiva
+│   ├── 05-fatiamento-cura.md                          # Fatiamento no Cura: camadas, suportes, adesão, bridging
+│   ├── 06-acessorios-acabamento-tecnologias.md        # Ferramentas, acabamento e FDM x SLA x DLP x SLS
+│   └── cura-*.png                                     # Screenshots de referência do Cura
 ├── flutter/
 │   ├── 01-scripts.md                                  # Automação de tarefas com rps e pubspec customizado
 │   ├── 02-flavors.md                                  # Ambientes dev/staging/prod no Android e iOS
@@ -153,6 +168,25 @@ guides/
 | Guia | Descrição |
 | --- | --- |
 | **WSO2** | Instalação, configuração, conceitos e uso do WSO2 API Manager, Identity Server e MI. |
+
+### IA
+
+| Guia | Descrição |
+| --- | --- |
+| **Ollama + Dolphin3 + n8n** | Instalação do Ollama, modelo Dolphin3 e integração com n8n para gerar histórias e salvar em Markdown, com workflow de exemplo em JSON. |
+| **Guia de Estudos — Stack de IA Moderno** | Roadmap Docker → Ollama → n8n → MCP & Skills, do zero ao stack completo (também disponível como página interativa em `.html`). |
+
+### Impressão 3D
+
+| Guia | Descrição |
+| --- | --- |
+| **Manual de Upgrade Ender 3 V2** | Upgrades em ordem de prioridade custo x benefício, calibração pós-upgrade e checklist de venda. |
+| **Impressão 3D Total — 01 Lojas e Mercado** | Onde comprar impressoras e filamentos no Brasil, e como escolher fornecedor. |
+| **Impressão 3D Total — 02 Escolhendo Impressora** | Perfil maker/hobbista x profissional: o que priorizar e exemplos de modelos. |
+| **Impressão 3D Total — 03 Materiais e Filamentos** | Guia completo de PLA, ABS, PETG, TPU, Nylon, PC, PVA, compostos, fibra de carbono e mais, com temperaturas, conservação e fornecedores. |
+| **Impressão 3D Total — 04 Manutenção e Setup** | Checklist antes de imprimir e plano de manutenção preventiva (limpeza, lubrificação, regulagem, troca de bico). |
+| **Impressão 3D Total — 05 Fatiamento com Cura** | O tripé da impressão 3D, camadas, temperatura, suportes, adesão, bridging, peças detalhadas/pequenas/múltiplas e otimização avançada. |
+| **Impressão 3D Total — 06 Ferramentas, Acabamento e Tecnologias** | Kit de ferramentas, pós-processamento de peças e comparativo FDM x SLA x DLP x SLS. |
 
 ### Prompts
 
