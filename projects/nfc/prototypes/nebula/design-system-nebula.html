@@ -1,0 +1,871 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Nebula — Design System</title>
+<link href="https://fonts.googleapis.com" rel="preconnect">
+<link crossorigin href="https://fonts.gstatic.com" rel="preconnect">
+<link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=Quicksand:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@20..48,100..700,0..1,-50..200" rel="stylesheet">
+<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='100' y2='100'%3E%3Cstop offset='0' stop-color='%23214fc7'/%3E%3Cstop offset='.5' stop-color='%234d41df'/%3E%3Cstop offset='1' stop-color='%23006180'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='100' height='100' rx='22' fill='url(%23g)'/%3E%3Cg stroke='%23f8f7ff' stroke-width='5' fill='none' stroke-linecap='round'%3E%3Cpath d='M25 62a25 25 0 0 1 50 0' opacity='.4'/%3E%3Cpath d='M32 62a18 18 0 0 1 36 0' opacity='.7'/%3E%3Cpath d='M40 62a10 10 0 0 1 20 0'/%3E%3Ccircle cx='50' cy='62' r='4' fill='%23f8f7ff'/%3E%3C/g%3E%3C/svg%3E">
+<style>
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+
+/* ══════════════════════════════════════════════════════════
+   PRECISION NEBULA — DESIGN TOKENS
+   Source of truth: assets/stitch_nfc_lab_dashboard/precision_nebula/DESIGN.md
+   ══════════════════════════════════════════════════════════ */
+:root{
+  /* Core architecture */
+  --surface:#1f1d3a;
+  --surface-dim:#14122a;
+  --surface-bright:#1f1d3a;
+  --surface-container-lowest:#ffffff;
+  --surface-container-low:#272447;
+  --surface-container:#231f42;
+  --surface-container-high:#1e1c3a;
+  --surface-container-highest:#1a1833;
+  --on-surface:#f2edff;
+  --on-surface-variant:#b9b3da;
+  --inverse-surface:#f2edff;
+  --inverse-on-surface:#ffffff;
+  --outline:#7b77aa;
+  --outline-variant:#3f3b6c;
+  --surface-tint:#ff5fa2;
+
+  --primary:#ff5fa2;
+  --on-primary:#ffffff;
+  --primary-container:#ff5fa2;
+  --on-primary-container:#ffffff;
+  --inverse-primary:#e0447f;
+
+  --secondary:#a770ff;
+  --on-secondary:#ffffff;
+  --secondary-container:#7b4de0;
+  --on-secondary-container:#ffffff;
+
+  --tertiary:#6fb7ff;
+  --on-tertiary:#ffffff;
+  --tertiary-container:#3f84d6;
+  --on-tertiary-container:#08183a;
+
+  --error:#ff7a85;
+  --on-error:#ffffff;
+  --error-container:#5a2038;
+  --on-error-container:#ffd9d4;
+
+  --primary-fixed:#5a2b60;
+  --primary-fixed-dim:#e0447f;
+  --on-primary-fixed:#ff5fa2;
+  --on-primary-fixed-variant:#ff5fa2;
+
+  --secondary-fixed:#3d2f78;
+  --secondary-fixed-dim:#a770ff;
+  --on-secondary-fixed:#a770ff;
+  --on-secondary-fixed-variant:#a770ff;
+
+  --tertiary-fixed:#26437a;
+  --tertiary-fixed-dim:#6fb7ff;
+  --on-tertiary-fixed:#6fb7ff;
+  --on-tertiary-fixed-variant:#6fb7ff;
+
+  --background:#1f1d3a;
+  --on-background:#f2edff;
+  --surface-variant:#1a1833;
+
+  /* Functional status system (prose colors, not in the token block) */
+  --success:#5fe0b0;
+  --success-on:#9ff5d2;
+  --warning:#ffb86b;
+  --warning-on:#ffb86b;
+  --status-error:#ef6b6b;
+  --status-error-on:#ffb4ab;
+  --telemetry-violet:#a770ff;
+  --telemetry-teal:#7fe0c8;
+  --scanning:#6fb7ff;
+  --scanning-on:#6fb7ff;
+
+  /* Elevation source colors */
+  --royal-blue:#ff5fa2;
+  --indigo-violet:#a770ff;
+
+  /* Fonts */
+  --font-ui:'Quicksand',sans-serif;
+  --font-mono:'DM Mono',monospace;
+
+  /* Rounded scale */
+  --r-sm:0.25rem;
+  --r-default:0.5rem;
+  --r-md:0.75rem;
+  --r-lg:1rem;
+  --r-xl:1.5rem;
+  --r-full:9999px;
+
+  /* Spacing scale */
+  --space-xs:0.25rem;
+  --space-sm:0.5rem;
+  --space-md:1rem;
+  --space-lg:1.5rem;
+  --space-xl:2.25rem;
+  --gutter:1rem;
+  --gutter-tablet:1.5rem;
+  --gutter-desktop:2rem;
+  --margin:1rem;
+  --margin-tablet:2rem;
+  --margin-desktop:3rem;
+
+  /* Elevation levels (exact DESIGN.md values) */
+  --lvl0-bg:rgba(243,240,250,0.65);
+  --lvl0-border:1px solid rgba(118,90,200,0.08);
+  --lvl0-shadow:inset 0 1px 3px rgba(36,30,53,0.06);
+
+  --lvl1-bg:rgba(44,41,82,0.62);
+  --lvl1-blur:blur(20px) saturate(180%);
+  --lvl1-border:1px solid rgba(44,41,82,0.85);
+  --lvl1-shadow:0 8px 32px -4px rgba(118,90,200,0.08), 0 2px 8px -2px rgba(36,30,53,0.04);
+
+  --lvl2-bg:rgba(44,41,82,0.82);
+  --lvl2-blur:blur(32px) saturate(200%);
+  --lvl2-border:1px solid rgba(44,41,82,0.95);
+  --lvl2-shadow:0 16px 48px -6px rgba(118,90,200,0.14), 0 4px 16px -2px rgba(158,138,216,0.08);
+
+  --page-muted:#b9b3da;
+}
+
+.msi{font-family:'Material Symbols Outlined';font-weight:normal;font-style:normal;font-size:inherit;line-height:1;letter-spacing:normal;text-transform:none;display:inline-block;white-space:nowrap;word-wrap:normal;direction:ltr;-webkit-font-smoothing:antialiased;font-variation-settings:'FILL' 0,'wght' 400,'GRAD' 0,'opsz' 24;}
+
+/* ══════════════════════════════════════════════════════════
+   ATMOSPHERIC CANVAS — fixed radial gradient blobs per DESIGN.md
+   ══════════════════════════════════════════════════════════ */
+html{background:var(--background);}
+body{
+  font-family:var(--font-ui);
+  color:var(--on-background);
+  min-height:100vh;
+  position:relative;
+  overflow-x:hidden;
+}
+body::before{
+  content:'';
+  position:fixed;
+  inset:0;
+  z-index:-1;
+  background:
+    radial-gradient(circle at 15% 10%, rgba(118,90,200,0.12) 0%, transparent 45%),
+    radial-gradient(circle at 85% 90%, rgba(158,138,216,0.10) 0%, transparent 50%),
+    var(--background);
+}
+
+/* ─── TOPBAR ─── */
+.topbar{
+  position:sticky;top:0;z-index:100;
+  background:rgba(36,29,58,0.78);
+  backdrop-filter:blur(18px) saturate(180%);
+  -webkit-backdrop-filter:blur(18px) saturate(180%);
+  border-bottom:1px solid var(--outline-variant);
+  padding:0 var(--gutter-desktop);
+  display:flex;align-items:center;justify-content:space-between;
+  height:60px;
+}
+.topbar-logo{display:flex;align-items:center;gap:10px;font-weight:700;letter-spacing:-0.01em;color:var(--on-surface);font-size:14px;}
+.topbar-logo .mark{width:30px;height:30px;border-radius:var(--r-md);background:linear-gradient(135deg,var(--royal-blue) 0%,var(--indigo-violet) 100%);display:flex;align-items:center;justify-content:center;color:#fff;box-shadow:0 4px 14px rgba(118,90,200,0.35);}
+.topbar-logo .mark .msi{font-size:17px;}
+.topbar-right{display:flex;align-items:center;gap:10px;}
+.pill-badge{
+  font-family:var(--font-mono);font-size:0.625rem;font-weight:600;letter-spacing:0.08em;
+  background:var(--primary-fixed);color:var(--on-primary-fixed-variant);
+  padding:5px 12px;border-radius:var(--r-full);text-transform:uppercase;
+  display:inline-flex;align-items:center;gap:6px;
+}
+.pill-badge .dot{width:6px;height:6px;border-radius:50%;background:var(--success);box-shadow:0 0 0 3px rgba(16,185,129,0.18);}
+
+/* ─── LAYOUT ─── */
+.wrap{max-width:1280px;margin:0 auto;padding:48px var(--gutter-desktop) 96px;}
+.sec{margin-bottom:56px;}
+.sec-tag{
+  font-family:var(--font-mono);font-size:0.625rem;letter-spacing:0.08em;
+  color:var(--primary);text-transform:uppercase;font-weight:600;
+  margin-bottom:10px;display:inline-flex;align-items:center;gap:6px;
+}
+.sec-tag::before{content:'';width:14px;height:1px;background:var(--primary);display:inline-block;}
+.sec-title{font-size:2rem;font-weight:700;letter-spacing:-0.025em;line-height:2.5rem;margin-bottom:8px;color:var(--on-surface);}
+.sec-desc{font-size:1rem;color:var(--on-surface-variant);line-height:1.5rem;letter-spacing:-0.005em;max-width:720px;}
+.subhead{font-size:1.125rem;font-weight:600;letter-spacing:-0.01em;margin:28px 0 6px;color:var(--on-surface);}
+.subhead-desc{font-size:0.875rem;color:var(--on-surface-variant);line-height:1.375rem;margin-bottom:16px;max-width:640px;}
+.divider{height:1px;background:var(--outline-variant);margin:56px 0;}
+
+/* Hero */
+.hero{
+  border-radius:var(--r-xl);
+  padding:40px;
+  background:var(--lvl1-bg);
+  backdrop-filter:var(--lvl1-blur);
+  -webkit-backdrop-filter:var(--lvl1-blur);
+  border:var(--lvl1-border);
+  box-shadow:var(--lvl1-shadow);
+  margin-bottom:48px;
+  position:relative;
+  overflow:hidden;
+}
+.hero::after{
+  content:'';position:absolute;top:-40%;right:-10%;width:60%;height:180%;
+  background:radial-gradient(circle, rgba(118,90,200,0.14) 0%, transparent 65%);
+  pointer-events:none;
+}
+.hero-eyebrow{font-family:var(--font-mono);font-size:0.625rem;letter-spacing:0.08em;text-transform:uppercase;color:var(--tertiary);font-weight:600;display:flex;align-items:center;gap:8px;margin-bottom:14px;}
+.hero-eyebrow .dot{width:6px;height:6px;border-radius:50%;background:var(--scanning);animation:pulse-dot 2s ease-in-out infinite;}
+@keyframes pulse-dot{0%,100%{opacity:1;}50%{opacity:0.35;}}
+.hero h1{font-size:2.5rem;font-weight:700;letter-spacing:-0.03em;line-height:3rem;color:var(--on-surface);margin-bottom:12px;}
+.hero p{font-size:1rem;color:var(--on-surface-variant);line-height:1.5rem;letter-spacing:-0.005em;max-width:620px;margin-bottom:20px;}
+.hero-pills{display:flex;gap:10px;flex-wrap:wrap;}
+
+/* ─── PALETTE ─── */
+.palette-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:14px;}
+.swatch{border-radius:var(--r-lg);overflow:hidden;background:var(--surface-container-lowest);border:1px solid var(--outline-variant);box-shadow:0 2px 8px -2px rgba(36,30,53,0.06);}
+.swatch-color{height:76px;display:flex;align-items:flex-end;padding:10px;}
+.swatch-hex{font-family:var(--font-mono);font-size:0.625rem;font-weight:600;letter-spacing:0.04em;padding:3px 8px;border-radius:var(--r-sm);background:rgba(0,0,0,0.22);color:#fff;backdrop-filter:blur(4px);}
+.swatch-info{padding:10px 12px 12px;}
+.swatch-name{font-size:0.75rem;font-weight:700;color:var(--on-surface);margin-bottom:2px;}
+.swatch-token{font-family:var(--font-mono);font-size:0.625rem;color:var(--on-surface-variant);}
+
+/* ─── TYPOGRAPHY ─── */
+.type-rows{display:flex;flex-direction:column;}
+.type-row{display:flex;align-items:baseline;gap:24px;padding:20px 0;border-bottom:1px solid var(--outline-variant);}
+.type-row:last-child{border-bottom:none;}
+.type-meta{min-width:200px;flex-shrink:0;}
+.type-name{font-family:var(--font-mono);font-size:0.6875rem;color:var(--primary);letter-spacing:0.02em;font-weight:600;margin-bottom:4px;}
+.type-spec{font-family:var(--font-mono);font-size:0.625rem;color:var(--on-surface-variant);line-height:1.5;}
+.type-sample{flex:1;color:var(--on-surface);word-break:break-word;}
+
+/* ─── SPACING / RADIUS ─── */
+.scale-row{display:flex;gap:16px;flex-wrap:wrap;align-items:flex-end;}
+.scale-item{display:flex;flex-direction:column;align-items:center;gap:8px;}
+.scale-box{background:linear-gradient(135deg,var(--royal-blue),var(--indigo-violet));}
+.scale-name{font-family:var(--font-mono);font-size:0.625rem;color:var(--on-surface);letter-spacing:0.02em;font-weight:600;}
+.scale-val{font-family:var(--font-mono);font-size:0.625rem;color:var(--on-surface-variant);}
+
+.radius-item{display:flex;flex-direction:column;align-items:center;gap:8px;}
+.radius-box{width:72px;height:72px;background:var(--primary-fixed);border:2px solid var(--primary);}
+.radius-name{font-family:var(--font-mono);font-size:0.625rem;color:var(--on-surface);font-weight:600;}
+.radius-val{font-family:var(--font-mono);font-size:0.625rem;color:var(--primary);}
+
+/* ─── ELEVATION ─── */
+.elev-stage{
+  position:relative;border-radius:var(--r-xl);overflow:hidden;padding:40px;
+  background:
+    radial-gradient(circle at 15% 10%, rgba(118,90,200,0.18) 0%, transparent 45%),
+    radial-gradient(circle at 85% 90%, rgba(158,138,216,0.16) 0%, transparent 50%),
+    var(--background);
+  display:flex;gap:24px;flex-wrap:wrap;
+}
+.elev-card{width:230px;padding:20px;}
+.elev-card h4{font-size:0.875rem;font-weight:600;color:var(--on-surface);margin-bottom:6px;letter-spacing:-0.01em;}
+.elev-card p{font-size:0.75rem;color:var(--on-surface-variant);line-height:1.125rem;}
+.elev-card .tok{margin-top:10px;font-family:var(--font-mono);font-size:0.625rem;color:var(--primary);line-height:1.6;}
+.elev-lvl0{background:var(--lvl0-bg);border:var(--lvl0-border);box-shadow:var(--lvl0-shadow);border-radius:var(--r-md);}
+.elev-lvl1{background:var(--lvl1-bg);backdrop-filter:var(--lvl1-blur);-webkit-backdrop-filter:var(--lvl1-blur);border:var(--lvl1-border);box-shadow:var(--lvl1-shadow);border-radius:var(--r-lg);}
+.elev-lvl2{background:var(--lvl2-bg);backdrop-filter:var(--lvl2-blur);-webkit-backdrop-filter:var(--lvl2-blur);border:var(--lvl2-border);box-shadow:var(--lvl2-shadow);border-radius:var(--r-lg);}
+
+/* ─── COMPONENT GALLERY SHELL ─── */
+.comp-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(340px,1fr));gap:20px;}
+.comp-card{background:var(--surface-container-lowest);border-radius:var(--r-lg);border:1px solid var(--outline-variant);overflow:hidden;box-shadow:0 2px 10px -2px rgba(36,30,53,0.06);}
+.comp-header{padding:14px 18px;border-bottom:1px solid var(--outline-variant);display:flex;justify-content:space-between;align-items:center;}
+.comp-name{font-size:0.75rem;font-weight:700;letter-spacing:0.02em;text-transform:uppercase;color:var(--on-surface);}
+.comp-tag{font-family:var(--font-mono);font-size:0.5625rem;font-weight:600;background:var(--secondary-fixed);color:var(--on-secondary-fixed-variant);padding:3px 9px;border-radius:var(--r-full);letter-spacing:0.06em;}
+.comp-preview{
+  padding:24px 18px;
+  background:
+    radial-gradient(circle at 15% 10%, rgba(118,90,200,0.08) 0%, transparent 45%),
+    radial-gradient(circle at 85% 90%, rgba(158,138,216,0.08) 0%, transparent 50%),
+    var(--background);
+  display:flex;flex-wrap:wrap;gap:12px;align-items:flex-start;min-height:90px;
+}
+.comp-desc{padding:12px 18px;font-size:0.75rem;color:var(--on-surface-variant);line-height:1.125rem;border-top:1px solid var(--outline-variant);}
+.comp-props{padding:10px 18px 16px;display:flex;flex-direction:column;gap:5px;}
+.prop-row{display:flex;gap:10px;}
+.prop-key{font-family:var(--font-mono);font-size:0.625rem;color:var(--primary);min-width:110px;flex-shrink:0;}
+.prop-val{font-family:var(--font-mono);font-size:0.625rem;color:var(--on-surface-variant);}
+
+/* ─── BUTTONS ─── */
+.btn{border:none;cursor:pointer;font-family:var(--font-ui);letter-spacing:-0.005em;border-radius:var(--r-full);min-height:44px;padding:0 24px;font-size:0.875rem;font-weight:600;display:inline-flex;align-items:center;gap:8px;transition:box-shadow .2s,opacity .15s,transform .1s;}
+.btn:active{transform:scale(0.98);}
+.btn-primary{
+  background:linear-gradient(180deg,#ff5fa2 0%,#5f3fbd 100%);
+  color:var(--on-primary);
+  box-shadow:inset 0 1px 0 rgba(255,255,255,0.25), 0 4px 14px rgba(118,90,200,0.35);
+}
+.btn-primary:hover{box-shadow:inset 0 1px 0 rgba(255,255,255,0.3), 0 6px 18px rgba(118,90,200,0.42);}
+.btn-primary:disabled{background:var(--surface-container-high);color:var(--outline);box-shadow:none;cursor:not-allowed;}
+.btn-secondary{
+  background:rgba(44,41,82,0.50);
+  backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);
+  border:1px solid rgba(44,41,82,0.90);
+  color:#241e35;
+}
+.btn-secondary:disabled{opacity:0.45;cursor:not-allowed;}
+
+/* ─── BADGES / PROTOCOL CHIPS ─── */
+.badge{
+  height:24px;display:inline-flex;align-items:center;gap:6px;padding:0 10px;border-radius:var(--r-full);
+  font-family:var(--font-mono);font-size:0.625rem;font-weight:600;letter-spacing:0.08em;text-transform:uppercase;
+}
+.badge .status-dot{width:6px;height:6px;border-radius:50%;flex-shrink:0;}
+.badge.ok{background:rgba(16,185,129,0.14);color:var(--success-on);border:1px solid rgba(16,185,129,0.30);}
+.badge.ok .status-dot{background:#5fe0b0;box-shadow:0 0 0 3px rgba(16,185,129,0.18);}
+.badge.scan{background:rgba(23,178,232,0.14);color:var(--scanning-on);border:1px solid rgba(23,178,232,0.30);}
+.badge.scan .status-dot{background:#6fb7ff;animation:pulse-dot 1.6s ease-in-out infinite;}
+.badge.warn{background:rgba(245,158,11,0.14);color:var(--warning-on);border:1px solid rgba(245,158,11,0.30);}
+.badge.warn .status-dot{background:#ffb86b;}
+.badge.err{background:rgba(239,68,68,0.12);color:var(--status-error-on);border:1px solid rgba(239,68,68,0.30);}
+.badge.err .status-dot{background:#ef6b6b;}
+.badge.violet{background:rgba(148,126,212,0.12);color:#6141c0;border:1px solid rgba(148,126,212,0.30);}
+.badge.violet .status-dot{background:#a770ff;}
+.badge.teal{background:rgba(20,184,166,0.12);color:#0f766e;border:1px solid rgba(20,184,166,0.30);}
+.badge.teal .status-dot{background:#7fe0c8;}
+
+/* ─── CARDS / TELEMETRY PANELS ─── */
+.tel-card{
+  width:100%;max-width:360px;border-radius:var(--r-lg);
+  background:var(--lvl1-bg);backdrop-filter:var(--lvl1-blur);-webkit-backdrop-filter:var(--lvl1-blur);
+  border:var(--lvl1-border);box-shadow:var(--lvl1-shadow);padding:var(--space-lg);
+}
+.tel-card-head{display:flex;justify-content:space-between;align-items:center;margin-bottom:12px;}
+.tel-card-head h4{font-size:1.125rem;font-weight:600;letter-spacing:-0.01em;color:var(--on-surface);}
+.tel-card-head .mono-indicator{font-family:var(--font-mono);font-size:0.8125rem;font-weight:500;letter-spacing:-0.01em;color:var(--tertiary);display:flex;align-items:center;gap:4px;}
+.tel-sep{height:1px;background:rgba(118,90,200,0.08);margin:10px 0;}
+.tel-row{display:flex;justify-content:space-between;align-items:center;padding:4px 0;}
+.tel-row .k{font-size:0.75rem;color:var(--on-surface-variant);}
+.tel-row .v{font-family:var(--font-mono);font-size:0.8125rem;font-weight:500;letter-spacing:-0.01em;color:var(--on-surface);}
+
+/* ─── INPUTS ─── */
+.field-label{font-size:0.75rem;font-weight:600;color:var(--on-surface-variant);letter-spacing:0.01em;text-transform:uppercase;margin-bottom:7px;display:block;font-family:var(--font-mono);font-size:0.625rem;}
+.field-pill{
+  width:100%;height:44px;border-radius:var(--r-full);
+  background:rgba(44,41,82,0.60);border:1px solid rgba(208,200,232,0.8);
+  font-family:var(--font-mono);font-size:0.8125rem;color:var(--on-surface);padding:0 18px;outline:none;
+  transition:border-color .15s, box-shadow .15s;
+}
+.field-pill::placeholder{color:#988fb3;}
+.field-pill:focus{border-color:#ff5fa2;box-shadow:0 0 0 3px rgba(118,90,200,0.18);}
+.field-area{
+  width:100%;min-height:96px;border-radius:var(--r-md);resize:vertical;
+  background:rgba(44,41,82,0.60);border:1px solid rgba(208,200,232,0.8);
+  font-family:var(--font-mono);font-size:0.8125rem;color:var(--on-surface);padding:12px 14px;outline:none;
+  transition:border-color .15s, box-shadow .15s;
+}
+.field-area::placeholder{color:#988fb3;}
+.field-area:focus{border-color:#ff5fa2;box-shadow:0 0 0 3px rgba(118,90,200,0.18);}
+
+/* ─── LISTS / PERIPHERAL FEED ─── */
+.feed{display:flex;flex-direction:column;gap:8px;width:100%;}
+.feed-item{
+  display:flex;align-items:center;gap:12px;padding:10px 14px;border-radius:var(--r-md);
+  background:var(--lvl1-bg);backdrop-filter:var(--lvl1-blur);-webkit-backdrop-filter:var(--lvl1-blur);
+  border:var(--lvl1-border);box-shadow:var(--lvl1-shadow);
+  position:relative;overflow:hidden;
+}
+.feed-accent{position:absolute;left:0;top:8px;bottom:8px;width:3px;border-radius:var(--r-full);}
+.feed-accent.ble{background:#6fb7ff;}
+.feed-accent.nfc{background:#ff5fa2;}
+.feed-accent.wifi{background:#a770ff;}
+.feed-body{flex:1;padding-left:8px;min-width:0;}
+.feed-title{font-size:0.8125rem;font-weight:600;color:var(--on-surface);}
+.feed-sub{font-family:var(--font-mono);font-size:0.6875rem;color:var(--on-surface-variant);margin-top:2px;}
+.feed-action{
+  height:32px;padding:0 14px;border-radius:var(--r-full);font-size:0.75rem;font-weight:600;
+  background:rgba(44,41,82,0.5);border:1px solid rgba(44,41,82,0.9);color:var(--primary);
+  cursor:pointer;flex-shrink:0;
+}
+
+/* ─── TOGGLES / SEGMENTED TABS ─── */
+.switch{width:44px;height:26px;border-radius:var(--r-full);background:rgba(233,228,246,0.8);position:relative;cursor:pointer;flex-shrink:0;transition:background .2s;}
+.switch .thumb{position:absolute;top:3px;left:3px;width:20px;height:20px;border-radius:50%;background:#fff;box-shadow:0 2px 4px rgba(36,30,53,0.15);transition:left .2s;}
+.switch.on{background:#ff5fa2;}
+.switch.on .thumb{left:21px;}
+
+.segmented{display:inline-flex;padding:4px;border-radius:var(--r-full);background:rgba(243,240,250,0.8);gap:2px;}
+.segmented .seg{
+  padding:8px 16px;border-radius:var(--r-full);font-size:0.75rem;font-weight:600;color:var(--on-surface-variant);
+  cursor:pointer;transition:all .15s;
+}
+.segmented .seg.active{background:#fff;color:var(--on-surface);box-shadow:0 1px 3px rgba(36,30,53,0.10), inset 0 1px 0 rgba(44,41,82,0.9);}
+
+/* ─── HEX PAYLOAD INSPECTOR ─── */
+.hex-inspector{
+  width:100%;border-radius:var(--r-md);background:rgba(36,30,53,0.03);
+  border:1px solid rgba(118,90,200,0.08);padding:14px 16px;overflow-x:auto;
+}
+.hex-row{display:flex;gap:14px;font-family:var(--font-mono);font-size:0.6875rem;letter-spacing:0.02em;line-height:1.7rem;white-space:nowrap;}
+.hex-offset{color:var(--on-surface-variant);opacity:0.6;width:52px;flex-shrink:0;}
+.hex-bytes{display:flex;gap:6px;}
+.hex-bytes span{color:var(--on-surface);padding:0 2px;border-radius:3px;}
+.hex-bytes span.hl-cyan{background:rgba(23,178,232,0.16);color:#6fb7ff;}
+.hex-bytes span.hl-violet{background:rgba(148,126,212,0.16);color:#6141c0;}
+.hex-ascii{color:var(--on-surface-variant);opacity:0.55;margin-left:8px;}
+
+/* ─── RF SIGNAL GAUGE (RSSI METER) ─── */
+.rssi{display:inline-flex;align-items:center;gap:10px;}
+.rssi-bars{display:flex;gap:3px;align-items:flex-end;height:16px;}
+.rssi-bars span{width:5px;border-radius:2px;background:var(--outline-variant);}
+.rssi-bars span:nth-child(1){height:5px;}
+.rssi-bars span:nth-child(2){height:8px;}
+.rssi-bars span:nth-child(3){height:11px;}
+.rssi-bars span:nth-child(4){height:14px;}
+.rssi-bars span:nth-child(5){height:16px;}
+.rssi-lvl1 span:nth-child(1){background:#9d94b8;}
+.rssi-lvl3 span:nth-child(-n+3){background:linear-gradient(180deg,#6fb7ff,#ff5fa2);}
+.rssi-lvl3 span:nth-child(1),.rssi-lvl3 span:nth-child(2),.rssi-lvl3 span:nth-child(3){background:#6fb7ff;}
+.rssi-lvl5 span{background:#ff5fa2;}
+.rssi-lvl5 span:nth-child(-n+3){background:#6fb7ff;}
+.rssi-label{font-family:var(--font-mono);font-size:0.75rem;color:var(--on-surface-variant);}
+
+.two-col{display:grid;grid-template-columns:1fr 1fr;gap:32px;}
+@media(max-width:800px){.two-col{grid-template-columns:1fr;}.wrap{padding:32px 20px 72px;}.hero{padding:28px;}.hero h1{font-size:1.625rem;line-height:2.125rem;}}
+.tag-inline{display:inline-flex;align-items:center;gap:4px;font-family:var(--font-mono);font-size:0.625rem;padding:2px 8px;border-radius:var(--r-sm);background:var(--primary-fixed);color:var(--on-primary-fixed-variant);}
+footer{text-align:center;padding:32px 20px 60px;font-family:var(--font-mono);font-size:0.6875rem;color:var(--on-surface-variant);opacity:0.7;}
+</style>
+</head>
+<body>
+
+<div class="topbar">
+  <div class="topbar-logo">
+    <div class="mark"><span class="msi">nfc</span></div>
+    NFC Lab · Design System
+  </div>
+  <div class="topbar-right">
+    <span class="pill-badge"><span class="dot"></span>Nebula · v1.0.0</span>
+  </div>
+</div>
+
+<div class="wrap">
+
+  <!-- ══ HERO ══ -->
+  <div class="hero">
+    <div class="hero-eyebrow"><span class="dot"></span>RF PROTOCOL LAB · DESIGN REFERENCE</div>
+    <h1>Nebula — Design System</h1>
+    <p>A documentação viva de tokens, tipografia, espaçamentos, elevações e componentes do <strong>NFC Lab</strong>. Tema único: <strong>Technical Glassmorphism</strong> — superfícies em vidro translúcido, luminosidade atmosférica índigo e magenta, e voz tipográfica dupla (geométrica para UI, monoespaçada para telemetria).</p>
+    <div class="hero-pills">
+      <span class="pill-badge" style="background:var(--secondary-fixed);color:var(--on-secondary-fixed-variant)"><span class="msi" style="font-size:13px">palette</span>&nbsp;Quicksand + DM Mono</span>
+      <span class="pill-badge" style="background:var(--tertiary-fixed);color:var(--on-tertiary-fixed-variant)"><span class="msi" style="font-size:13px">layers</span>&nbsp;3 Elevation Levels</span>
+    </div>
+  </div>
+
+  <!-- ══ PALETA ══ -->
+  <div class="sec">
+    <span class="sec-tag">Cores</span>
+    <div class="sec-title">Paleta Nebula</div>
+    <div class="sec-desc">Todos os tokens de cor definidos em <code class="tag-inline">DESIGN.md</code>, com o par <em>role</em> + <em>on-role</em> que garante contraste. Primária Rosa Neon, secundária Violeta, terciária Electric Cyan.</div>
+
+    <div class="subhead">Core — Primary / Secondary / Tertiary / Error</div>
+    <div class="palette-grid" id="pal-core"></div>
+
+    <div class="subhead">Surface system &amp; containers</div>
+    <div class="subhead-desc">Fundação neutra que sustenta os vidros e telemetry wells — do container mais claro (lowest) ao mais escuro (highest), mais a superfície inversa.</div>
+    <div class="palette-grid" id="pal-surface"></div>
+
+    <div class="subhead">Functional status colors</div>
+    <div class="subhead-desc">Descritas em prosa no DESIGN.md — não fazem parte do bloco de tokens YAML, mas governam badges, chips e indicadores de estado em todo o app.</div>
+    <div class="palette-grid" id="pal-functional"></div>
+
+    <div class="subhead">Fixed &amp; fixed-dim variants</div>
+    <div class="subhead-desc">Cores estáveis que não invertem em contextos de ênfase — usadas para chips persistentes, tags e superfícies que precisam manter o mesmo tom independentemente do estado ativo.</div>
+    <div class="palette-grid" id="pal-fixed"></div>
+  </div>
+
+  <div class="divider"></div>
+
+  <!-- ══ TIPOGRAFIA ══ -->
+  <div class="sec">
+    <span class="sec-tag">Fundação</span>
+    <div class="sec-title">Tipografia</div>
+    <div class="sec-desc">Duas vozes: <strong>Quicksand</strong> para cabeçalhos, controles e copy descritiva; <strong>DM Mono</strong> para payloads técnicos, UUIDs, endereços MAC, baud rates e status badges. <code class="tag-inline">label-caps</code> é sempre uppercase com tracking expandido.</div>
+    <div class="type-rows" id="type-rows"></div>
+  </div>
+
+  <div class="divider"></div>
+
+  <!-- ══ SPACING + RADIUS ══ -->
+  <div class="sec two-col">
+    <div>
+      <span class="sec-tag">Fundação</span>
+      <div class="sec-title" style="font-size:1.375rem">Espaçamentos</div>
+      <div class="sec-desc" style="font-size:0.875rem;margin-bottom:20px">Grade harmônica de 8 pontos. Padding interno de containers de vidro é <code class="tag-inline">space-lg</code>; sub-métricas aninhadas usam <code class="tag-inline">space-sm</code>; pares chave/valor usam <code class="tag-inline">space-xs</code>.</div>
+      <div class="scale-row" id="spacing-scale"></div>
+    </div>
+    <div>
+      <span class="sec-tag">Fundação</span>
+      <div class="sec-title" style="font-size:1.375rem">Border Radius</div>
+      <div class="sec-desc" style="font-size:0.875rem;margin-bottom:20px">Geometria dual: grandes invólucros orgânicos (<code class="tag-inline">lg</code>/<code class="tag-inline">xl</code>) para cards e superfícies macro; pills (<code class="tag-inline">full</code>) para controles e badges.</div>
+      <div class="scale-row" id="radius-scale"></div>
+    </div>
+  </div>
+
+  <div class="divider"></div>
+
+  <!-- ══ ELEVAÇÃO ══ -->
+  <div class="sec">
+    <span class="sec-tag">Fundação</span>
+    <div class="sec-title">Elevação &amp; Profundidade</div>
+    <div class="sec-desc" style="margin-bottom:24px">Hierarquia comunicada por camadas ópticas translúcidas, reflexos especulares de perímetro e sombras cromáticas — nunca preenchimentos planos. Renderizado aqui sobre a fundação atmosférica fixa (dois radial-gradients em Índigo Noturno e Rosa Neon).</div>
+    <div class="elev-stage">
+      <div class="elev-card elev-lvl0">
+        <h4>Level 0 — Recessed Well</h4>
+        <p>Telemetry wells e inset displays. Aparenta estar gravado na superfície, não flutuando sobre ela.</p>
+        <div class="tok">bg rgba(243,240,250,.65)<br>shadow inset 0 1px 3px</div>
+      </div>
+      <div class="elev-card elev-lvl1">
+        <h4>Level 1 — Standard Card</h4>
+        <p>Sensor &amp; config cards padrão. Vidro fosco com blur(20px) saturate(180%) e borda especular.</p>
+        <div class="tok">bg rgba(44,41,82,.62)<br>blur(20px) saturate(180%)</div>
+      </div>
+      <div class="elev-card elev-lvl2">
+        <h4>Level 2 — Active Modal</h4>
+        <p>Modais de transceiver ativo e estados pinados. Mais opaco, mais blur, sombra mais profunda.</p>
+        <div class="tok">bg rgba(44,41,82,.82)<br>blur(32px) saturate(200%)</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="divider"></div>
+
+  <!-- ══ CATÁLOGO DE COMPONENTES ══ -->
+  <div class="sec">
+    <span class="sec-tag">Componentes</span>
+    <div class="sec-title">Catálogo</div>
+    <div class="sec-desc" style="margin-bottom:24px">Componentes renderizados com CSS real, usando os tokens Nebula. Inclui os dois componentes de laboratório: Hex Payload Inspector e RF Signal Gauge.</div>
+
+    <div class="comp-grid">
+
+      <!-- Buttons -->
+      <div class="comp-card">
+        <div class="comp-header"><div class="comp-name">Buttons</div><div class="comp-tag">ATOM</div></div>
+        <div class="comp-preview" style="flex-direction:column;gap:10px">
+          <div style="display:flex;gap:10px;flex-wrap:wrap">
+            <button class="btn btn-primary"><span class="msi" style="font-size:16px">nfc</span>Write NFC Tag</button>
+            <button class="btn btn-secondary"><span class="msi" style="font-size:16px">bluetooth</span>Pair ESP32</button>
+          </div>
+          <div style="display:flex;gap:10px;flex-wrap:wrap">
+            <button class="btn btn-primary" disabled>Disabled</button>
+            <button class="btn btn-secondary" disabled>Disabled</button>
+          </div>
+        </div>
+        <div class="comp-desc"><strong>Primary Action</strong> — pill, min-height 44px, gradiente Índigo Noturno vertical, specular highlight interno e sombra difusa azul. <strong>Secondary Ghost</strong> — vidro claro translúcido, borda quase branca, texto Deep Slate.</div>
+        <div class="comp-props">
+          <div class="prop-row"><span class="prop-key">bg (primary)</span><span class="prop-val">linear-gradient(#ff5fa2, #5f3fbd)</span></div>
+          <div class="prop-row"><span class="prop-key">shadow (primary)</span><span class="prop-val">inset 0 1px 0 #fff/.25, 0 4px 14px rgba(118,90,200,.35)</span></div>
+          <div class="prop-row"><span class="prop-key">bg (secondary)</span><span class="prop-val">rgba(44,41,82,.50) blur(12px)</span></div>
+          <div class="prop-row"><span class="prop-key">radius</span><span class="prop-val">full (9999px)</span></div>
+        </div>
+      </div>
+
+      <!-- Badges -->
+      <div class="comp-card">
+        <div class="comp-header"><div class="comp-name">Status Badges · Protocol Chips</div><div class="comp-tag">ATOM</div></div>
+        <div class="comp-preview">
+          <div style="display:flex;flex-wrap:wrap;gap:8px">
+            <span class="badge ok"><span class="status-dot"></span>Connected</span>
+            <span class="badge scan"><span class="status-dot"></span>Scanning</span>
+            <span class="badge warn"><span class="status-dot"></span>Retrying</span>
+            <span class="badge err"><span class="status-dot"></span>Fault</span>
+            <span class="badge violet"><span class="status-dot"></span>Secure Elem.</span>
+            <span class="badge teal"><span class="status-dot"></span>GATT R/W</span>
+          </div>
+        </div>
+        <div class="comp-desc">Altura 24px, pill, <code class="tag-inline">label-caps</code> (DM Mono 0.625rem uppercase). Mapeamento: verde = BLE conectado, ciano = scanning/polling, âmbar = warning/retry, <strong>vermelho = error/fault (inferido)</strong>, violeta/teal = canais de telemetria (crypto / GATT).</div>
+        <div class="comp-props">
+          <div class="prop-row"><span class="prop-key">ok</span><span class="prop-val">bg rgba(16,185,129,.14) · text #9ff5d2</span></div>
+          <div class="prop-row"><span class="prop-key">scan</span><span class="prop-val">bg rgba(23,178,232,.14) · text #6fb7ff</span></div>
+          <div class="prop-row"><span class="prop-key">warn</span><span class="prop-val">bg rgba(245,158,11,.14) · text #ffb86b</span></div>
+          <div class="prop-row"><span class="prop-key">err</span><span class="prop-val">bg rgba(239,68,68,.12) · text #ffb4ab</span></div>
+        </div>
+      </div>
+
+      <!-- Cards / Telemetry panels -->
+      <div class="comp-card">
+        <div class="comp-header"><div class="comp-name">Card · Telemetry Panel</div><div class="comp-tag">MOLECULE</div></div>
+        <div class="comp-preview">
+          <div class="tel-card">
+            <div class="tel-card-head">
+              <h4>ESP32 Node</h4>
+              <span class="mono-indicator"><span class="msi" style="font-size:14px">wifi</span>-64 dBm</span>
+            </div>
+            <div class="tel-row"><span class="k">Battery</span><span class="v">3.71 V</span></div>
+            <div class="tel-sep"></div>
+            <div class="tel-row"><span class="k">Ping</span><span class="v">18 ms</span></div>
+            <div class="tel-sep"></div>
+            <div class="tel-row"><span class="k">Firmware</span><span class="v">v2.4.1</span></div>
+          </div>
+        </div>
+        <div class="comp-desc">Level 1 Glass. Header com título em <code class="tag-inline">headline-sm</code> + indicador mono à direita (RSSI/battery/ping). Separadores internos nunca usam linhas escuras — apenas hairlines azuis translúcidas.</div>
+        <div class="comp-props">
+          <div class="prop-row"><span class="prop-key">separator</span><span class="prop-val">1px solid rgba(118,90,200,.08)</span></div>
+          <div class="prop-row"><span class="prop-key">elevation</span><span class="prop-val">Level 1</span></div>
+        </div>
+      </div>
+
+      <!-- Inputs -->
+      <div class="comp-card">
+        <div class="comp-header"><div class="comp-name">Input Fields</div><div class="comp-tag">ATOM</div></div>
+        <div class="comp-preview" style="flex-direction:column;gap:14px">
+          <div style="width:100%">
+            <label class="field-label">Tag ID filter</label>
+            <input class="field-pill" placeholder="04:A2:F1:9C..." value="04:A2:F1:9C:3E:80">
+          </div>
+          <div style="width:100%">
+            <label class="field-label">NDEF payload</label>
+            <textarea class="field-area" placeholder="Paste raw NDEF bytes…">D1 01 0A 55 01 6E 66 63 6C 61 62 2E 69 6F</textarea>
+          </div>
+        </div>
+        <div class="comp-desc">Container pill (single-line, ex. Tag ID) ou rounded 12px (multi-line NDEF editor). Texto em <code class="tag-inline">code-md</code>. Foco: borda transiciona para Índigo Noturno com glow difuso.</div>
+        <div class="comp-props">
+          <div class="prop-row"><span class="prop-key">height (pill)</span><span class="prop-val">44px</span></div>
+          <div class="prop-row"><span class="prop-key">focus</span><span class="prop-val">border #ff5fa2 + 0 0 0 3px rgba(118,90,200,.18)</span></div>
+        </div>
+      </div>
+
+      <!-- Lists / peripheral feed -->
+      <div class="comp-card">
+        <div class="comp-header"><div class="comp-name">Peripheral Feed List</div><div class="comp-tag">MOLECULE</div></div>
+        <div class="comp-preview">
+          <div class="feed">
+            <div class="feed-item"><div class="feed-accent ble"></div><div class="feed-body"><div class="feed-title">HC-08 BLE Module</div><div class="feed-sub">RSSI -58 dBm · GATT ready</div></div><button class="feed-action">Connect</button></div>
+            <div class="feed-item"><div class="feed-accent nfc"></div><div class="feed-body"><div class="feed-title">MIFARE Classic 1K</div><div class="feed-sub">UID 04:A2:F1:9C</div></div><button class="feed-action">Read</button></div>
+            <div class="feed-item"><div class="feed-accent wifi"></div><div class="feed-body"><div class="feed-title">ESP32-S3-WROOM</div><div class="feed-sub">192.168.4.1 · ESP-NOW</div></div><button class="feed-action">Emulate</button></div>
+          </div>
+        </div>
+        <div class="comp-desc">Accent de 3px à esquerda por tipo de periférico: ciano = BLE, azul = NFC, índigo = Wi-Fi/ESP-NOW. Ação final é pill secundária compacta (32px).</div>
+        <div class="comp-props">
+          <div class="prop-row"><span class="prop-key">accent width</span><span class="prop-val">3px, radius full</span></div>
+          <div class="prop-row"><span class="prop-key">action height</span><span class="prop-val">32px</span></div>
+        </div>
+      </div>
+
+      <!-- Toggles / segmented tabs -->
+      <div class="comp-card">
+        <div class="comp-header"><div class="comp-name">Toggles · Segmented Tabs</div><div class="comp-tag">ATOM</div></div>
+        <div class="comp-preview" style="flex-direction:column;gap:18px">
+          <div style="display:flex;gap:16px;align-items:center">
+            <div class="switch on"><div class="thumb"></div></div>
+            <div class="switch"><div class="thumb"></div></div>
+          </div>
+          <div class="segmented">
+            <span class="seg active">NFC</span>
+            <span class="seg">BLE</span>
+            <span class="seg">ESP-NOW</span>
+          </div>
+        </div>
+        <div class="comp-desc">Switch: track pill translúcido, thumb frosted branco com sombra sutil, trilha ativa preenche com Índigo Noturno. Segmented: enclosure pill em lavanda-céu opaca contendo tabs — a ativa ganha pill branca elevada com highlight especular.</div>
+        <div class="comp-props">
+          <div class="prop-row"><span class="prop-key">track (off)</span><span class="prop-val">rgba(233,228,246,.8)</span></div>
+          <div class="prop-row"><span class="prop-key">track (on)</span><span class="prop-val">#ff5fa2</span></div>
+        </div>
+      </div>
+
+      <!-- Hex Payload Inspector -->
+      <div class="comp-card">
+        <div class="comp-header"><div class="comp-name">Hex Payload Inspector</div><div class="comp-tag">LAB · ORGANISM</div></div>
+        <div class="comp-preview">
+          <div class="hex-inspector" style="width:100%">
+            <div class="hex-row"><span class="hex-offset">0000</span><span class="hex-bytes"><span>D1</span><span>01</span><span>0A</span><span>55</span><span class="hl-cyan">01</span><span>6E</span><span>66</span><span>63</span></span><span class="hex-ascii">Ñ..U.nfc</span></div>
+            <div class="hex-row"><span class="hex-offset">0008</span><span class="hex-bytes"><span>6C</span><span>61</span><span>62</span><span>2E</span><span>69</span><span class="hl-violet">6F</span><span>00</span><span>00</span></span><span class="hex-ascii">lab.io..</span></div>
+            <div class="hex-row"><span class="hex-offset">0010</span><span class="hex-bytes"><span>3C</span><span>FE</span><span class="hl-cyan">A2</span><span>91</span><span>00</span><span>00</span><span>00</span><span>00</span></span><span class="hex-ascii">&lt;.......</span></div>
+          </div>
+        </div>
+        <div class="comp-desc">Container inset (rgba(36,30,53,.03)), texto <code class="tag-inline">code-sm</code> em colunas de offset de 8 bytes. Bytes alterados recebem fundo sutil ciano ou violeta para destacar mudanças entre leituras.</div>
+        <div class="comp-props">
+          <div class="prop-row"><span class="prop-key">bg</span><span class="prop-val">rgba(36,30,53,.03)</span></div>
+          <div class="prop-row"><span class="prop-key">highlight</span><span class="prop-val">cyan / violet tint</span></div>
+        </div>
+      </div>
+
+      <!-- RF Signal Gauge -->
+      <div class="comp-card">
+        <div class="comp-header"><div class="comp-name">RF Signal Gauge (RSSI Meter)</div><div class="comp-tag">LAB · ATOM</div></div>
+        <div class="comp-preview" style="flex-direction:column;gap:14px">
+          <div class="rssi"><div class="rssi-bars rssi-lvl1"><span></span><span></span><span></span><span></span><span></span></div><span class="rssi-label">-91 dBm · Weak</span></div>
+          <div class="rssi"><div class="rssi-bars rssi-lvl3"><span></span><span></span><span></span><span></span><span></span></div><span class="rssi-label">-64 dBm · Fair</span></div>
+          <div class="rssi"><div class="rssi-bars rssi-lvl5"><span></span><span></span><span></span><span></span><span></span></div><span class="rssi-label">-38 dBm · Strong</span></div>
+        </div>
+        <div class="comp-desc">Medidor horizontal de 5 micro-barras arredondadas, transição de cinza através de ciano até azul primário conforme a força do sinal.</div>
+        <div class="comp-props">
+          <div class="prop-row"><span class="prop-key">segments</span><span class="prop-val">5, rounded</span></div>
+          <div class="prop-row"><span class="prop-key">gradient</span><span class="prop-val">gray → cyan → primary blue</span></div>
+        </div>
+      </div>
+
+    </div>
+  </div>
+
+  <div class="divider"></div>
+
+  <!-- ══ BASE CANVAS ══ -->
+  <div class="sec">
+    <span class="sec-tag">Fundação</span>
+    <div class="sec-title">Base Canvas &amp; Atmosfera</div>
+    <div class="sec-desc" style="margin-bottom:20px">O viewport raiz nunca usa preenchimento plano puro. Dois gradientes radiais permanecem fixos em coordenadas de viewport sob todas as superfícies de vidro — visível como o fundo desta própria página.</div>
+    <div class="elev-stage" style="padding:28px">
+      <div class="elev-card elev-lvl1" style="width:100%;max-width:none">
+        <h4>Atmospheric Foundation</h4>
+        <div class="tok" style="margin-top:8px">
+          background: #1f1d3a<br>
+          1. radial-gradient(circle at 15% 10%, rgba(118,90,200,.12) 0%, transparent 45%)<br>
+          2. radial-gradient(circle at 85% 90%, rgba(158,138,216,.10) 0%, transparent 50%)
+        </div>
+      </div>
+    </div>
+  </div>
+
+</div>
+
+<footer>Nebula · NFC Lab Design System · docs/v2/system-design-system.html</footer>
+
+<script>
+// ── Token data (mirrors :root custom properties) ──
+var coreTokens = [
+  ['primary','--primary','#ff5fa2'],['on-primary','--on-primary','#ffffff'],
+  ['primary-container','--primary-container','#ff5fa2'],['on-primary-container','--on-primary-container','#ffffff'],
+  ['secondary','--secondary','#a770ff'],['on-secondary','--on-secondary','#ffffff'],
+  ['secondary-container','--secondary-container','#7b4de0'],['on-secondary-container','--on-secondary-container','#ffffff'],
+  ['tertiary','--tertiary','#6fb7ff'],['on-tertiary','--on-tertiary','#ffffff'],
+  ['tertiary-container','--tertiary-container','#3f84d6'],['on-tertiary-container','--on-tertiary-container','#08183a'],
+  ['error','--error','#ff7a85'],['on-error','--on-error','#ffffff'],
+  ['error-container','--error-container','#5a2038'],['on-error-container','--on-error-container','#ffd9d4'],
+  ['surface-tint','--surface-tint','#ff5fa2'],['inverse-primary','--inverse-primary','#e0447f'],
+];
+var surfaceTokens = [
+  ['surface','--surface','#1f1d3a'],['surface-dim','--surface-dim','#14122a'],['surface-bright','--surface-bright','#1f1d3a'],
+  ['surface-container-lowest','--surface-container-lowest','#ffffff'],['surface-container-low','--surface-container-low','#272447'],
+  ['surface-container','--surface-container','#231f42'],['surface-container-high','--surface-container-high','#1e1c3a'],
+  ['surface-container-highest','--surface-container-highest','#1a1833'],['surface-variant','--surface-variant','#1a1833'],
+  ['background','--background','#1f1d3a'],['on-background','--on-background','#f2edff'],
+  ['on-surface','--on-surface','#f2edff'],['on-surface-variant','--on-surface-variant','#b9b3da'],
+  ['inverse-surface','--inverse-surface','#f2edff'],['inverse-on-surface','--inverse-on-surface','#ffffff'],
+  ['outline','--outline','#7b77aa'],['outline-variant','--outline-variant','#3f3b6c'],
+];
+var functionalTokens = [
+  ['success / connected','—','#5fe0b0'],['warning / degraded','—','#ffb86b'],['error / fault','—','#ef6b6b'],
+  ['telemetry violet (crypto/SE)','—','#a770ff'],['telemetry teal (BLE GATT)','—','#7fe0c8'],['scanning / polling','—','#6fb7ff'],
+];
+var fixedTokens = [
+  ['primary-fixed','--primary-fixed','#5a2b60'],['primary-fixed-dim','--primary-fixed-dim','#e0447f'],
+  ['on-primary-fixed','--on-primary-fixed','#ff5fa2'],['on-primary-fixed-variant','--on-primary-fixed-variant','#ff5fa2'],
+  ['secondary-fixed','--secondary-fixed','#3d2f78'],['secondary-fixed-dim','--secondary-fixed-dim','#a770ff'],
+  ['on-secondary-fixed','--on-secondary-fixed','#a770ff'],['on-secondary-fixed-variant','--on-secondary-fixed-variant','#a770ff'],
+  ['tertiary-fixed','--tertiary-fixed','#26437a'],['tertiary-fixed-dim','--tertiary-fixed-dim','#6fb7ff'],
+  ['on-tertiary-fixed','--on-tertiary-fixed','#6fb7ff'],['on-tertiary-fixed-variant','--on-tertiary-fixed-variant','#6fb7ff'],
+];
+
+function luminance(hex){
+  var c = hex.replace('#','');
+  var r = parseInt(c.substr(0,2),16), g = parseInt(c.substr(2,2),16), b = parseInt(c.substr(4,2),16);
+  return (0.299*r + 0.587*g + 0.114*b) / 255;
+}
+function renderSwatches(id, list){
+  var el = document.getElementById(id);
+  el.innerHTML = list.map(function(t){
+    var name = t[0], token = t[1], hex = t[2];
+    var textColor = luminance(hex) > 0.6 ? '#f2edff' : '#ffffff';
+    return '<div class="swatch">'
+      + '<div class="swatch-color" style="background:'+hex+';color:'+textColor+'">'
+      + '<span class="swatch-hex">'+hex+'</span></div>'
+      + '<div class="swatch-info"><div class="swatch-name">'+name+'</div>'
+      + '<div class="swatch-token">'+token+'</div></div></div>';
+  }).join('');
+}
+renderSwatches('pal-core', coreTokens);
+renderSwatches('pal-surface', surfaceTokens);
+renderSwatches('pal-functional', functionalTokens);
+renderSwatches('pal-fixed', fixedTokens);
+
+// ── Typography scale ──
+var typeScale = [
+  {name:'display', spec:'Quicksand · 2.5rem (40px) · 700 · lh 3rem · -0.03em', style:'font-family:var(--font-ui);font-size:2.5rem;font-weight:700;line-height:3rem;letter-spacing:-0.03em', sample:'NFC Lab'},
+  {name:'headline-lg', spec:'Quicksand · 2rem (32px) · 700 · lh 2.5rem · -0.025em', style:'font-family:var(--font-ui);font-size:2rem;font-weight:700;line-height:2.5rem;letter-spacing:-0.025em', sample:'Lab Workbench'},
+  {name:'headline-lg-mobile', spec:'Quicksand · 1.625rem (26px) · 700 · lh 2.125rem · -0.02em', style:'font-family:var(--font-ui);font-size:1.625rem;font-weight:700;line-height:2.125rem;letter-spacing:-0.02em', sample:'Lab Workbench'},
+  {name:'headline-md', spec:'Quicksand · 1.375rem (22px) · 600 · lh 1.75rem · -0.015em', style:'font-family:var(--font-ui);font-size:1.375rem;font-weight:600;line-height:1.75rem;letter-spacing:-0.015em', sample:'Bluetooth Peripherals'},
+  {name:'headline-sm', spec:'Quicksand · 1.125rem (18px) · 600 · lh 1.5rem · -0.01em', style:'font-family:var(--font-ui);font-size:1.125rem;font-weight:600;line-height:1.5rem;letter-spacing:-0.01em', sample:'ESP32 Node'},
+  {name:'body-lg', spec:'Quicksand · 1rem (16px) · 400 · lh 1.5rem · -0.005em', style:'font-family:var(--font-ui);font-size:1rem;font-weight:400;line-height:1.5rem;letter-spacing:-0.005em', sample:'Tag com ID consulta o Supabase e exibe os dados reais do dispositivo.'},
+  {name:'body-md', spec:'Quicksand · 0.875rem (14px) · 400 · lh 1.375rem · 0em', style:'font-family:var(--font-ui);font-size:0.875rem;font-weight:400;line-height:1.375rem;letter-spacing:0em', sample:'Aproxime a tag NFC da antena traseira do dispositivo.'},
+  {name:'body-sm', spec:'Quicksand · 0.75rem (12px) · 400 · lh 1.125rem · 0.01em', style:'font-family:var(--font-ui);font-size:0.75rem;font-weight:400;line-height:1.125rem;letter-spacing:0.01em', sample:'Última sincronização há 4 minutos'},
+  {name:'code-lg', spec:'DM Mono · 0.9375rem (15px) · 500 · lh 1.375rem · -0.01em', style:'font-family:var(--font-mono);font-size:0.9375rem;font-weight:500;line-height:1.375rem;letter-spacing:-0.01em', sample:'AC:67:B2:3F:11:EA'},
+  {name:'code-md', spec:'DM Mono · 0.8125rem (13px) · 500 · lh 1.25rem · -0.01em', style:'font-family:var(--font-mono);font-size:0.8125rem;font-weight:500;line-height:1.25rem;letter-spacing:-0.01em', sample:'D1 01 0A 55 01 6E 66 63'},
+  {name:'code-sm', spec:'DM Mono · 0.6875rem (11px) · 500 · lh 1rem · 0.02em', style:'font-family:var(--font-mono);font-size:0.6875rem;font-weight:500;line-height:1rem;letter-spacing:0.02em', sample:'0000  D1 01 0A 55 01 6E 66 63'},
+  {name:'label-caps', spec:'DM Mono · 0.625rem (10px) · 600 · lh 0.875rem · 0.08em · UPPERCASE', style:'font-family:var(--font-mono);font-size:0.625rem;font-weight:600;line-height:0.875rem;letter-spacing:0.08em;text-transform:uppercase', sample:'NDEF_TYPE_4 · SPI · I2C · UART'},
+];
+document.getElementById('type-rows').innerHTML = typeScale.map(function(t){
+  return '<div class="type-row"><div class="type-meta"><div class="type-name">'+t.name+'</div><div class="type-spec">'+t.spec+'</div></div>'
+    + '<div class="type-sample" style="'+t.style+'">'+t.sample+'</div></div>';
+}).join('');
+
+// ── Spacing scale ──
+var spacing = [
+  {name:'space-xs', rem:'0.25rem', px:'4px'},
+  {name:'space-sm', rem:'0.5rem', px:'8px'},
+  {name:'gutter', rem:'1rem', px:'16px'},
+  {name:'space-md', rem:'1rem', px:'16px'},
+  {name:'gutter-tablet', rem:'1.5rem', px:'24px'},
+  {name:'space-lg', rem:'1.5rem', px:'24px'},
+  {name:'gutter-desktop', rem:'2rem', px:'32px'},
+  {name:'space-xl', rem:'2.25rem', px:'36px'},
+  {name:'margin-desktop', rem:'3rem', px:'48px'},
+];
+document.getElementById('spacing-scale').innerHTML = spacing.map(function(s){
+  var h = 12 + parseFloat(s.px)*1.1;
+  return '<div class="scale-item"><div class="scale-box" style="width:'+s.px+';height:'+Math.min(h,64)+'px;border-radius:3px"></div>'
+    + '<div class="scale-name">'+s.name+'</div><div class="scale-val">'+s.rem+' · '+s.px+'</div></div>';
+}).join('');
+
+// ── Radius scale ──
+var radii = [
+  {name:'sm', rem:'0.25rem', px:'4px'},
+  {name:'DEFAULT', rem:'0.5rem', px:'8px'},
+  {name:'md', rem:'0.75rem', px:'12px'},
+  {name:'lg', rem:'1rem', px:'16px'},
+  {name:'xl', rem:'1.5rem', px:'24px'},
+  {name:'full', rem:'9999px', px:'pill'},
+];
+document.getElementById('radius-scale').innerHTML = radii.map(function(r){
+  return '<div class="radius-item"><div class="radius-box" style="border-radius:'+(r.px==='pill'?'9999px':r.px)+'"></div>'
+    + '<div class="radius-name">rounded-'+r.name+'</div><div class="radius-val">'+r.rem+'</div></div>';
+}).join('');
+</script>
+</body>
+
+<style>
+/* ── NEBULA (índigo noturno + rosa neon) — override de tokens ── */
+:root{color-scheme:dark;
+ --bg:#1f1d3a;--background:#1f1d3a;--surface:#1f1d3a;--surface-dim:#14122a;--surface-bright:#2c2952;
+ --s1:#2c2952;--s2:#272447;--s3:#231f42;--s4:#1e1c3a;--s5:#1a1833;--bd:#3f3b6c;--outline:#7b77aa;
+ --surface-container-lowest:#2c2952;--surface-container-low:#272447;--surface-container:#231f42;--surface-container-high:#1e1c3a;--surface-container-highest:#1a1833;--surface-variant:#1a1833;--outline-variant:#3f3b6c;
+ --on-surface:#f2edff;--on-background:#f2edff;--on-surface-v:#b9b3da;--on-surface-variant:#b9b3da;--page-muted:#b9b3da;
+ --inverse-surface:#f2edff;--inverse-on-surface:#ffffff;--inverse-primary:#e0447f;--surface-tint:#ff5fa2;
+ --primary:#ff5fa2;--primary-vivid:#ff5fa2;--primary-c:#ffffff;--on-primary:#ffffff;--primary-container:#ff5fa2;--on-primary-container:#ffffff;
+ --primary-fixed:#5a2b60;--primary-fixed-dim:#e0447f;--on-primary-fixed:#ff5fa2;--on-primary-fixed-variant:#ff5fa2;
+ --secondary:#a770ff;--secondary-vivid:#a770ff;--secondary-c:#ffffff;--on-secondary:#ffffff;--secondary-container:#7b4de0;--on-secondary-container:#ffffff;
+ --secondary-fixed:#3d2f78;--secondary-fixed-dim:#a770ff;--on-secondary-fixed:#a770ff;--on-secondary-fixed-variant:#a770ff;
+ --tertiary:#6fb7ff;--tertiary-vivid:#6fb7ff;--tertiary-c:#ffffff;--on-tertiary:#ffffff;--tertiary-container:#3f84d6;--on-tertiary-container:#08183a;
+ --tertiary-fixed:#26437a;--tertiary-fixed-dim:#6fb7ff;--on-tertiary-fixed:#6fb7ff;--on-tertiary-fixed-variant:#6fb7ff;
+ --error:#ff7a85;--error-vivid:#ef6b6b;--error-solid:#ef6b6b;--error-c:#ffffff;--on-error:#ffffff;--error-container:#5a2038;--on-error-container:#ffd9d4;--status-error:#ef6b6b;--status-error-on:#ffb4ab;
+ --success:#5fe0b0;--success-c:#ffffff;--success-container:rgba(95,224,176,.16);--on-success-container:#9ff5d2;--success-on:#9ff5d2;
+ --warning:#ffb86b;--warning-c:#ffffff;--warning-container:rgba(255,184,107,.16);--on-warning-container:#ffb86b;--warning-on:#ffb86b;
+ --info:#6fb7ff;--info-c:#ffffff;--info-container:rgba(111,183,255,.16);--on-info-container:#6fb7ff;--scanning:#6fb7ff;--scanning-on:#6fb7ff;
+ --violet:#a770ff;--violet-channel:#a770ff;--teal:#7fe0c8;--teal-channel:#7fe0c8;--telemetry-violet:#a770ff;--telemetry-teal:#7fe0c8;
+ --well:rgba(20,18,42,.55);--well-bg:rgba(20,18,42,.55);--well-border:rgba(255,255,255,.06);--well-shadow:inset 0 2px 6px rgba(8,6,24,.45);
+ --lvl0-bg:rgba(20,18,42,.55);--lvl0-border:1px solid rgba(255,255,255,.06);--lvl0-shadow:inset 0 2px 6px rgba(8,6,24,.45);
+ --lvl1-bg:rgba(44,41,82,.8);--lvl1-border:1px solid rgba(255,255,255,.08);--lvl1-shadow:0 10px 24px -6px rgba(8,6,24,.55);
+ --lvl2-bg:rgba(54,50,100,.92);--lvl2-border:1px solid rgba(255,255,255,.12);--lvl2-shadow:0 16px 36px -8px rgba(8,6,24,.65);
+ --glass1-bg:rgba(44,41,82,.8);--glass1-border:rgba(255,255,255,.08);--glass1-shadow:0 10px 24px -6px rgba(8,6,24,.55);
+ --glass2-bg:rgba(54,50,100,.92);--glass2-border:rgba(255,255,255,.12);--glass2-shadow:0 16px 36px -8px rgba(8,6,24,.65);
+ --elev1:0 10px 24px -6px rgba(8,6,24,.55);--elev2:0 16px 36px -8px rgba(8,6,24,.65);--elev3:0 22px 48px -8px rgba(8,6,24,.75);
+ --royal-blue:#ff5fa2;--indigo-violet:#a770ff;
+ --grad-primary:linear-gradient(135deg,#ff7ab2 0%,#e0447f 100%);--grad-brand:linear-gradient(135deg,#ff5fa2 0%,#c25ad8 55%,#7b4de0 100%);
+ --blue-grad:linear-gradient(135deg,#ff5fa2 0%,#c25ad8 55%,#7b4de0 100%);--blue-grad-soft:linear-gradient(135deg,#ff7ab2 0%,#e0447f 100%);--blue-grad-light:linear-gradient(135deg,#2c2952 0%,#272447 100%);
+ --atmo-1:radial-gradient(circle at 15% 10%,rgba(167,112,255,.22) 0%,transparent 45%);--atmo-2:radial-gradient(circle at 85% 90%,rgba(255,95,162,.14) 0%,transparent 50%);
+ --font:'Quicksand',system-ui,sans-serif;--font-ui:'Quicksand',system-ui,sans-serif;--mono:'DM Mono',ui-monospace,monospace;--font-mono:'DM Mono',ui-monospace,monospace;
+}
+html{background:#1f1d3a}
+body{background-color:#1f1d3a;color:#f2edff}
+.bp,.pr-btn.primary,.btn-primary,.btn.btn-primary,.nfc-empty-action,.bp *{color:#ffffff !important}
+</style>
+</html>
