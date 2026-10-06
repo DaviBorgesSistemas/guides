@@ -1,0 +1,1941 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>GymTag</title>
+    <link
+        href="https://fonts.googleapis.com/css2?family=Oswald:wght@400;500;600&family=Inter:wght@400;500;600;700&family=DM+Mono:wght@400;500&display=swap"
+        rel="stylesheet">
+    <style>
+        *,
+        *::before,
+        *::after {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0
+        }
+
+        :root{
+            --bg: #f5f4fb;
+            --s1: #efeef8;
+            --s2: #e9e7f5;
+            --s3: #e3e1f1;
+            --bd: #dddcec;
+            --cy: #5b4bd6;
+            --pu: #8e86e0;
+            --bl: #5d6a8e;
+            --am: #e3a54a;
+            --re: #d14a6a;
+            --gr: #4fb38a;
+            --tx: #1e1f2e;
+            --mu: #555770;
+            --mono: 'DM Mono',ui-monospace,monospace;
+            --sans: 'Inter',system-ui,sans-serif;
+        }
+
+        body {
+            background: #0a0b10;
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-family: var(--sans);
+            color: var(--tx);
+            overflow: hidden;
+            background-image: radial-gradient(ellipse at 20% 50%, rgba(91,75,214,.03) 0%, transparent 60%),
+                radial-gradient(ellipse at 80% 20%, rgba(142,134,224,.03) 0%, transparent 60%);
+        }
+
+        .phone {
+            width: 375px;
+            height: 812px;
+            background: var(--s1);
+            border-radius: 44px;
+            border: 2px solid var(--bd);
+            box-shadow: 0 0 0 1px #000, 0 0 80px rgba(91,75,214,.06), 0 40px 80px rgba(0, 0, 0, .9);
+            position: relative;
+            overflow: hidden;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .phone::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 120px;
+            height: 28px;
+            background: #f5f4fb;
+            border-radius: 0 0 20px 20px;
+            z-index: 100;
+        }
+
+        @media(max-width:600px) {
+            body {
+                padding: 0;
+                align-items: flex-start;
+                background: var(--s1);
+            }
+
+            .phone {
+                width: 100vw;
+                height: 100dvh;
+                border-radius: 0;
+                border: none;
+                box-shadow: none;
+            }
+
+            .phone::before {
+                display: none;
+            }
+
+            .sb {
+                padding-top: 12px;
+                height: 52px;
+            }
+
+            .nav {
+                padding-bottom: 10px;
+                height: 66px;
+            }
+        }
+
+        .sb {
+            height: 44px;
+            display: flex;
+            align-items: flex-end;
+            justify-content: space-between;
+            padding: 0 28px 6px;
+            flex-shrink: 0;
+            font-family: var(--mono);
+            font-size: 10px;
+            color: var(--mu);
+            background: var(--s1);
+        }
+
+        .sb .t {
+            color: var(--tx);
+            font-size: 12px;
+            font-weight: 700;
+        }
+
+        .screens {
+            flex: 1;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .scr {
+            position: absolute;
+            inset: 0;
+            overflow-y: auto;
+            overflow-x: hidden;
+            opacity: 0;
+            pointer-events: none;
+            scrollbar-width: none;
+            transition: opacity .22s ease, transform .22s ease;
+            transform: translateX(20px);
+        }
+
+        .scr::-webkit-scrollbar {
+            display: none;
+        }
+
+        .scr.on {
+            opacity: 1;
+            transform: translateX(0);
+            pointer-events: all;
+        }
+
+        .nav {
+            height: 68px;
+            background: var(--s1);
+            border-top: 1px solid var(--bd);
+            display: flex;
+            align-items: center;
+            justify-content: space-around;
+            padding: 0 4px 6px;
+            flex-shrink: 0;
+        }
+
+        .nb {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 3px;
+            background: none;
+            border: none;
+            cursor: pointer;
+            padding: 7px 12px;
+            border-radius: 12px;
+            color: var(--mu);
+            transition: color .2s;
+            font-family: var(--sans);
+            font-size: 9px;
+            font-weight: 700;
+            letter-spacing: .07em;
+            text-transform: uppercase;
+        }
+
+        .nb svg {
+            width: 22px;
+            height: 22px;
+        }
+
+        .nb.on {
+            color: var(--cy);
+        }
+
+        .toast {
+            position: absolute;
+            bottom: 76px;
+            left: 50%;
+            transform: translateX(-50%) translateY(10px);
+            background: rgba(239,238,248,.95);
+            border: 1px solid var(--cy);
+            border-radius: 10px;
+            padding: 9px 16px;
+            font-family: var(--mono);
+            font-size: 11px;
+            color: var(--cy);
+            white-space: nowrap;
+            z-index: 999;
+            opacity: 0;
+            pointer-events: none;
+            transition: opacity .2s, transform .2s;
+        }
+
+        .toast.on {
+            opacity: 1;
+            transform: translateX(-50%) translateY(0);
+        }
+
+        /* ─── SHARED ─── */
+        .phdr {
+            padding: 18px 20px 10px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+        }
+
+        .phdr h1 {
+            font-size: 26px;
+            font-weight: 800;
+            text-transform: uppercase;
+            line-height: 1;
+        }
+
+        .badge {
+            font-family: var(--mono);
+            font-size: 9px;
+            color: var(--cy);
+            border: 1px solid rgba(91,75,214,.25);
+            padding: 4px 8px;
+            border-radius: 4px;
+            letter-spacing: .1em;
+            background: rgba(91,75,214,.05);
+        }
+
+        .badge.gr {
+            color: var(--gr);
+            border-color: rgba(79,179,138,.25);
+            background: rgba(79,179,138,.05);
+        }
+
+        .badge.re {
+            color: var(--re);
+            border-color: rgba(209,74,106,.25);
+            background: rgba(209,74,106,.05);
+        }
+
+        .badge.am {
+            color: var(--am);
+            border-color: rgba(227,165,74,.25);
+            background: rgba(227,165,74,.05);
+        }
+
+        .badge.pu {
+            color: var(--pu);
+            border-color: rgba(142,134,224,.25);
+            background: rgba(142,134,224,.05);
+        }
+
+        .badge.bl {
+            color: var(--bl);
+            border-color: rgba(93,106,142,.25);
+            background: rgba(93,106,142,.05);
+        }
+
+        .slabel {
+            font-family: var(--mono);
+            font-size: 9px;
+            color: var(--mu);
+            letter-spacing: .14em;
+            text-transform: uppercase;
+            padding: 0 20px;
+            margin-bottom: 8px;
+            margin-top: 16px;
+        }
+
+        .card {
+            background: var(--s2);
+            border: 1px solid var(--bd);
+            border-radius: 14px;
+            padding: 14px;
+            margin: 0 20px 10px;
+        }
+
+        .btn {
+            border: none;
+            border-radius: 11px;
+            cursor: pointer;
+            font-family: var(--sans);
+            font-weight: 800;
+            letter-spacing: .06em;
+            text-transform: uppercase;
+            transition: opacity .15s, transform .1s;
+            padding: 13px 20px;
+            font-size: 14px;
+        }
+
+        .btn:active {
+            opacity: .75;
+            transform: scale(.98);
+        }
+
+        .bp {
+            background: var(--cy);
+            color: var(--bg);
+        }
+
+        .bo {
+            background: transparent;
+            color: var(--tx);
+            border: 1px solid var(--bd);
+        }
+
+        .br {
+            display: flex;
+            gap: 8px;
+            padding: 0 20px;
+        }
+
+        .br .bp {
+            flex: 1;
+        }
+
+        .back {
+            width: 34px;
+            height: 34px;
+            border-radius: 10px;
+            background: var(--s2);
+            border: 1px solid var(--bd);
+            color: var(--tx);
+            font-size: 20px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            flex-shrink: 0;
+            transition: background .15s;
+        }
+
+        .back:active {
+            background: var(--bd);
+        }
+
+        .hdr-sub {
+            padding: 14px 20px 10px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .hdr-sub h1 {
+            font-size: 24px;
+            font-weight: 800;
+            text-transform: uppercase;
+            flex: 1;
+        }
+
+        /* ─── HOME ─── */
+        .greeting {
+            padding: 4px 20px 16px;
+        }
+
+        .greeting .g-sub {
+            font-family: var(--mono);
+            font-size: 9px;
+            color: var(--mu);
+            letter-spacing: .1em;
+            margin-bottom: 3px;
+        }
+
+        .greeting h2 {
+            font-size: 22px;
+            font-weight: 700;
+        }
+
+        .greeting h2 span {
+            color: var(--cy);
+        }
+
+        .today-card {
+            margin: 0 20px 14px;
+            background: linear-gradient(135deg, rgba(91,75,214,.08), rgba(142,134,224,.05));
+            border: 1px solid rgba(91,75,214,.2);
+            border-radius: 16px;
+            padding: 16px;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .today-card::after {
+            content: 'TREINO';
+            position: absolute;
+            right: -8px;
+            top: 50%;
+            transform: translateY(-50%) rotate(90deg);
+            font-family: var(--mono);
+            font-size: 28px;
+            font-weight: 700;
+            color: rgba(91,75,214,.04);
+            letter-spacing: .1em;
+        }
+
+        .tc-row {
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-start;
+            margin-bottom: 12px;
+        }
+
+        .tc-title {
+            font-size: 16px;
+            font-weight: 800;
+            text-transform: uppercase;
+            letter-spacing: .02em;
+        }
+
+        .tc-date {
+            font-family: var(--mono);
+            font-size: 9px;
+            color: var(--mu);
+        }
+
+        .tc-stats {
+            display: flex;
+            gap: 0;
+        }
+
+        .tc-stat {
+            flex: 1;
+            text-align: center;
+            border-right: 1px solid rgba(91,75,214,.15);
+        }
+
+        .tc-stat:last-child {
+            border-right: none;
+        }
+
+        .tc-stat .v {
+            font-family: var(--mono);
+            font-size: 20px;
+            font-weight: 700;
+            color: var(--cy);
+            line-height: 1;
+        }
+
+        .tc-stat .l {
+            font-size: 10px;
+            color: var(--mu);
+            text-transform: uppercase;
+            letter-spacing: .06em;
+            margin-top: 3px;
+        }
+
+        .scan-btn {
+            margin: 0 20px 16px;
+            background: var(--cy);
+            color: var(--bg);
+            border: none;
+            border-radius: 14px;
+            padding: 16px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 12px;
+            cursor: pointer;
+            font-family: var(--sans);
+            font-weight: 800;
+            font-size: 16px;
+            letter-spacing: .06em;
+            text-transform: uppercase;
+            transition: opacity .15s, transform .1s;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .scan-btn::before {
+            content: '';
+            position: absolute;
+            inset: 0;
+            background: linear-gradient(135deg, rgba(30,31,46,.1), transparent);
+        }
+
+        .scan-btn:active {
+            opacity: .85;
+            transform: scale(.98);
+        }
+
+        .scan-pulse {
+            width: 36px;
+            height: 36px;
+            border-radius: 50%;
+            background: rgba(245,244,251,.2);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 18px;
+            flex-shrink: 0;
+            position: relative;
+        }
+
+        .scan-pulse::after {
+            content: '';
+            position: absolute;
+            inset: -4px;
+            border-radius: 50%;
+            border: 2px solid rgba(245,244,251,.3);
+            animation: sp 2s ease-out infinite;
+        }
+
+        @keyframes sp {
+            0% {
+                opacity: .6;
+                transform: scale(.9);
+            }
+
+            100% {
+                opacity: 0;
+                transform: scale(1.4);
+            }
+        }
+
+        .recent-list {
+            padding: 0 20px;
+        }
+
+        .ri {
+            display: flex;
+            align-items: center;
+            gap: 11px;
+            padding: 11px 0;
+            border-bottom: 1px solid var(--bd);
+            cursor: pointer;
+        }
+
+        .ri:last-child {
+            border-bottom: none;
+        }
+
+        .ri:active {
+            opacity: .7;
+        }
+
+        .ri-ico {
+            width: 40px;
+            height: 40px;
+            border-radius: 12px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 18px;
+            flex-shrink: 0;
+        }
+
+        .ri-body {
+            flex: 1;
+            min-width: 0;
+        }
+
+        .ri-name {
+            font-size: 13px;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: .02em;
+        }
+
+        .ri-meta {
+            font-family: var(--mono);
+            font-size: 9px;
+            color: var(--mu);
+            margin-top: 2px;
+        }
+
+        .ri-right {
+            text-align: right;
+            flex-shrink: 0;
+        }
+
+        .ri-val {
+            font-family: var(--mono);
+            font-size: 13px;
+            font-weight: 700;
+            color: var(--cy);
+        }
+
+        .ri-unit {
+            font-family: var(--mono);
+            font-size: 8px;
+            color: var(--mu);
+            margin-top: 2px;
+        }
+
+        .ble-pill {
+            margin: 0 20px 14px;
+            background: var(--s2);
+            border: 1px solid var(--bd);
+            border-radius: 12px;
+            padding: 11px 14px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            cursor: pointer;
+        }
+
+        .ble-pill:active {
+            opacity: .7;
+        }
+
+        .ble-dot {
+            width: 8px;
+            height: 8px;
+            border-radius: 50%;
+            flex-shrink: 0;
+        }
+
+        .ble-dot.on {
+            background: var(--gr);
+            box-shadow: 0 0 6px var(--gr);
+        }
+
+        .ble-dot.off {
+            background: var(--mu);
+        }
+
+        .ble-pill .t {
+            font-size: 12px;
+            font-weight: 700;
+            text-transform: uppercase;
+            flex: 1;
+        }
+
+        .ble-pill .s {
+            font-family: var(--mono);
+            font-size: 9px;
+            color: var(--mu);
+        }
+
+        .ble-hr {
+            font-family: var(--mono);
+            font-size: 14px;
+            font-weight: 700;
+            color: var(--re);
+        }
+
+        /* ─── SCAN / MACHINE ─── */
+        .scan-zone {
+            margin: 0 20px 14px;
+            background: var(--s2);
+            border: 2px dashed var(--bd);
+            border-radius: 18px;
+            padding: 30px 20px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 14px;
+            cursor: pointer;
+            transition: border-color .3s, background .3s;
+        }
+
+        .scan-zone.active {
+            border-color: rgba(91,75,214,.4);
+            background: rgba(91,75,214,.03);
+        }
+
+        .scan-zone.done {
+            border-color: rgba(79,179,138,.4);
+            background: rgba(79,179,138,.02);
+            border-style: solid;
+        }
+
+        .sz-ring {
+            width: 100px;
+            height: 100px;
+            border-radius: 50%;
+            border: 1.5px solid var(--bd);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            position: relative;
+            transition: border-color .3s;
+        }
+
+        .scan-zone.active .sz-ring {
+            border-color: rgba(91,75,214,.4);
+        }
+
+        .scan-zone.done .sz-ring {
+            border-color: rgba(79,179,138,.4);
+        }
+
+        .sz-ring::before,
+        .sz-ring::after {
+            content: '';
+            position: absolute;
+            border-radius: 50%;
+        }
+
+        .scan-zone.active .sz-ring::before {
+            width: 140%;
+            height: 140%;
+            border: 1px solid rgba(91,75,214,.2);
+            animation: rip 2s ease-out infinite;
+        }
+
+        .scan-zone.active .sz-ring::after {
+            width: 185%;
+            height: 185%;
+            border: 1px solid rgba(91,75,214,.1);
+            animation: rip 2s ease-out .6s infinite;
+        }
+
+        @keyframes rip {
+            0% {
+                opacity: .6;
+                transform: scale(.85);
+            }
+
+            100% {
+                opacity: 0;
+                transform: scale(1);
+            }
+        }
+
+        .sz-ico {
+            font-size: 36px;
+        }
+
+        .sz-lbl {
+            font-family: var(--mono);
+            font-size: 10px;
+            letter-spacing: .12em;
+            text-transform: uppercase;
+            color: var(--mu);
+            transition: color .3s;
+        }
+
+        .scan-zone.active .sz-lbl {
+            color: var(--cy);
+        }
+
+        .scan-zone.done .sz-lbl {
+            color: var(--gr);
+        }
+
+        .sz-hint {
+            font-family: var(--mono);
+            font-size: 9px;
+            color: var(--mu);
+        }
+
+        .machine-card {
+            margin: 0 20px 12px;
+            background: var(--s2);
+            border: 1px solid var(--bd);
+            border-radius: 16px;
+            overflow: hidden;
+        }
+
+        .mc-top {
+            padding: 14px;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            background: linear-gradient(135deg, rgba(91,75,214,.07), transparent);
+            border-bottom: 1px solid var(--bd);
+        }
+
+        .mc-ico {
+            width: 48px;
+            height: 48px;
+            border-radius: 14px;
+            background: rgba(91,75,214,.1);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 22px;
+            flex-shrink: 0;
+        }
+
+        .mc-info .name {
+            font-size: 17px;
+            font-weight: 800;
+            text-transform: uppercase;
+        }
+
+        .mc-info .muscle {
+            font-family: var(--mono);
+            font-size: 10px;
+            color: var(--cy);
+            margin-top: 2px;
+        }
+
+        .mc-info .id {
+            font-family: var(--mono);
+            font-size: 8px;
+            color: var(--mu);
+            margin-top: 1px;
+        }
+
+        .mc-body {
+            padding: 14px;
+            display: flex;
+            gap: 8px;
+        }
+
+        .mc-stat {
+            flex: 1;
+            background: var(--s3);
+            border-radius: 10px;
+            padding: 10px;
+            text-align: center;
+        }
+
+        .mc-stat .v {
+            font-family: var(--mono);
+            font-size: 17px;
+            font-weight: 700;
+            color: var(--tx);
+            line-height: 1;
+        }
+
+        .mc-stat .l {
+            font-size: 9px;
+            color: var(--mu);
+            text-transform: uppercase;
+            letter-spacing: .06em;
+            margin-top: 3px;
+        }
+
+        .mc-stat .delta {
+            font-family: var(--mono);
+            font-size: 9px;
+            margin-top: 2px;
+        }
+
+        .mc-stat .delta.up {
+            color: var(--gr);
+        }
+
+        .mc-stat .delta.eq {
+            color: var(--mu);
+        }
+
+        .sets-section {
+            margin: 0 20px 12px;
+        }
+
+        .set-row {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            padding: 10px 0;
+            border-bottom: 1px solid var(--bd);
+        }
+
+        .set-row:last-child {
+            border-bottom: none;
+        }
+
+        .set-num {
+            font-family: var(--mono);
+            font-size: 11px;
+            color: var(--mu);
+            width: 20px;
+            flex-shrink: 0;
+        }
+
+        .set-inputs {
+            display: flex;
+            gap: 6px;
+            flex: 1;
+        }
+
+        .set-input {
+            flex: 1;
+            background: var(--s3);
+            border: 1px solid var(--bd);
+            border-radius: 8px;
+            color: var(--tx);
+            font-family: var(--mono);
+            font-size: 13px;
+            padding: 8px 10px;
+            outline: none;
+            text-align: center;
+            transition: border-color .2s;
+            -webkit-appearance: none;
+        }
+
+        .set-input:focus {
+            border-color: rgba(91,75,214,.4);
+        }
+
+        .set-x {
+            font-family: var(--mono);
+            font-size: 10px;
+            color: var(--mu);
+        }
+
+        .set-done {
+            width: 30px;
+            height: 30px;
+            border-radius: 8px;
+            border: 1px solid var(--bd);
+            background: var(--s3);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 14px;
+            cursor: pointer;
+            transition: all .15s;
+            flex-shrink: 0;
+        }
+
+        .set-done.ok {
+            background: rgba(79,179,138,.15);
+            border-color: rgba(79,179,138,.3);
+        }
+
+        .add-set {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 6px;
+            padding: 10px;
+            border: 1px dashed var(--bd);
+            border-radius: 10px;
+            cursor: pointer;
+            font-family: var(--mono);
+            font-size: 10px;
+            color: var(--mu);
+            transition: border-color .2s, color .2s;
+        }
+
+        .add-set:hover {
+            border-color: rgba(91,75,214,.3);
+            color: var(--cy);
+        }
+
+        /* ─── HISTORY ─── */
+        .filter-row {
+            display: flex;
+            gap: 6px;
+            padding: 0 20px 12px;
+            overflow-x: auto;
+            scrollbar-width: none;
+        }
+
+        .filter-row::-webkit-scrollbar {
+            display: none;
+        }
+
+        .fc {
+            flex-shrink: 0;
+            background: var(--s2);
+            border: 1px solid var(--bd);
+            border-radius: 8px;
+            padding: 6px 12px;
+            font-family: var(--sans);
+            font-size: 10px;
+            font-weight: 700;
+            letter-spacing: .07em;
+            text-transform: uppercase;
+            color: var(--mu);
+            cursor: pointer;
+            transition: all .2s;
+            white-space: nowrap;
+        }
+
+        .fc.on {
+            background: rgba(91,75,214,.07);
+            border-color: rgba(91,75,214,.3);
+            color: var(--cy);
+        }
+
+        .session-group {
+            margin: 0 20px 16px;
+        }
+
+        .sg-date {
+            font-family: var(--mono);
+            font-size: 9px;
+            color: var(--mu);
+            letter-spacing: .1em;
+            margin-bottom: 8px;
+            text-transform: uppercase;
+        }
+
+        .session-item {
+            background: var(--s2);
+            border: 1px solid var(--bd);
+            border-radius: 14px;
+            padding: 13px 14px;
+            margin-bottom: 8px;
+            cursor: pointer;
+            transition: border-color .2s, transform .15s;
+        }
+
+        .session-item:active {
+            transform: scale(.99);
+        }
+
+        .session-item:hover {
+            border-color: rgba(91,75,214,.2);
+        }
+
+        .si-top {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            margin-bottom: 10px;
+        }
+
+        .si-ico {
+            width: 38px;
+            height: 38px;
+            border-radius: 11px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 17px;
+            flex-shrink: 0;
+        }
+
+        .si-name {
+            flex: 1;
+            font-size: 14px;
+            font-weight: 700;
+            text-transform: uppercase;
+        }
+
+        .si-time {
+            font-family: var(--mono);
+            font-size: 9px;
+            color: var(--mu);
+        }
+
+        .si-sets {
+            display: flex;
+            gap: 6px;
+            flex-wrap: wrap;
+        }
+
+        .si-set {
+            background: var(--s3);
+            border-radius: 6px;
+            padding: 4px 8px;
+            font-family: var(--mono);
+            font-size: 9px;
+            color: var(--tx);
+        }
+
+        .si-set.pr {
+            background: rgba(91,75,214,.1);
+            color: var(--cy);
+            border: 1px solid rgba(91,75,214,.2);
+        }
+
+        /* ─── BLE / DEVICES ─── */
+        .hr-widget {
+            margin: 0 20px 14px;
+            background: var(--s2);
+            border: 1px solid var(--bd);
+            border-radius: 16px;
+            padding: 16px;
+        }
+
+        .hr-top {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            margin-bottom: 14px;
+        }
+
+        .hr-device {
+            font-size: 13px;
+            font-weight: 700;
+            text-transform: uppercase;
+        }
+
+        .hr-device span {
+            font-family: var(--mono);
+            font-size: 9px;
+            color: var(--gr);
+            display: block;
+            margin-top: 2px;
+        }
+
+        .hr-bpm {
+            font-family: var(--mono);
+            font-size: 44px;
+            font-weight: 700;
+            line-height: 1;
+            color: var(--re);
+        }
+
+        .hr-unit {
+            font-family: var(--mono);
+            font-size: 11px;
+            color: var(--mu);
+        }
+
+        .hr-chart {
+            display: flex;
+            align-items: flex-end;
+            gap: 3px;
+            height: 40px;
+            margin-top: 12px;
+        }
+
+        .hr-bar {
+            flex: 1;
+            background: rgba(209,74,106,.15);
+            border-radius: 2px;
+            transition: height .3s;
+        }
+
+        .hr-zones {
+            display: flex;
+            justify-content: space-between;
+            margin-top: 8px;
+        }
+
+        .hr-zone {
+            font-family: var(--mono);
+            font-size: 8px;
+            text-align: center;
+        }
+
+        .hr-zone .z {
+            font-weight: 700;
+        }
+
+        .dev-card {
+            background: var(--s2);
+            border: 1px solid var(--bd);
+            border-radius: 14px;
+            padding: 13px 14px;
+            margin: 0 20px 9px;
+            display: flex;
+            align-items: center;
+            gap: 11px;
+            cursor: pointer;
+            transition: border-color .2s, transform .15s;
+        }
+
+        .dev-card:active {
+            transform: scale(.99);
+        }
+
+        .dev-card.cn {
+            border-color: rgba(79,179,138,.3);
+        }
+
+        .dev-ico {
+            width: 40px;
+            height: 40px;
+            border-radius: 12px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 18px;
+            flex-shrink: 0;
+        }
+
+        .dev-card.cn .dev-ico {
+            background: rgba(79,179,138,.1);
+        }
+
+        .dev-body {
+            flex: 1;
+        }
+
+        .dev-name {
+            font-size: 13px;
+            font-weight: 700;
+            text-transform: uppercase;
+        }
+
+        .dev-addr {
+            font-family: var(--mono);
+            font-size: 9px;
+            color: var(--mu);
+            margin-top: 1px;
+        }
+
+        .dev-badge {
+            font-family: var(--mono);
+            font-size: 8px;
+            color: var(--gr);
+            background: rgba(79,179,138,.1);
+            border: 1px solid rgba(79,179,138,.2);
+            border-radius: 4px;
+            padding: 2px 6px;
+            margin-top: 4px;
+            display: inline-block;
+        }
+
+        .dev-right {
+            text-align: right;
+        }
+
+        .dev-rssi {
+            font-family: var(--mono);
+            font-size: 11px;
+            font-weight: 700;
+            margin-bottom: 4px;
+        }
+
+        .dev-rssi.s {
+            color: var(--gr);
+        }
+
+        .dev-rssi.m {
+            color: var(--am);
+        }
+
+        .dev-rssi.w {
+            color: var(--re);
+        }
+
+        .sigb {
+            display: flex;
+            gap: 2px;
+            justify-content: flex-end;
+            align-items: flex-end;
+            height: 12px;
+        }
+
+        .sigb span {
+            width: 4px;
+            border-radius: 1px;
+            background: var(--bd);
+        }
+
+        .sigb span:nth-child(1) {
+            height: 4px;
+        }
+
+        .sigb span:nth-child(2) {
+            height: 7px;
+        }
+
+        .sigb span:nth-child(3) {
+            height: 10px;
+        }
+
+        .sigb span:nth-child(4) {
+            height: 12px;
+        }
+
+        .sigb.s4 span {
+            background: var(--gr);
+        }
+
+        .sigb.s3 span:nth-child(-n+3) {
+            background: var(--am);
+        }
+
+        .sigb.s2 span:nth-child(-n+2) {
+            background: var(--am);
+        }
+
+        .sigb.s1 span:nth-child(1) {
+            background: var(--re);
+        }
+
+        /* ─── RECEIPT ─── */
+        .rcpt {
+            margin: 0 20px 14px;
+            background: #f2f1fa;
+            border-radius: 4px 4px 6px 6px;
+            overflow: hidden;
+        }
+
+        .rtear {
+            height: 12px;
+            background: var(--s1);
+            background-image: radial-gradient(circle at 8px 50%, var(--s1) 6px, #f2f1fa 6px);
+            background-size: 16px 100%;
+            background-position: 4px;
+        }
+
+        .rbody {
+            padding: 14px 18px;
+            font-family: 'Space Mono', monospace;
+            font-size: 10px;
+            color: #111;
+            line-height: 1.9;
+        }
+
+        .rc {
+            text-align: center;
+        }
+
+        .rb {
+            font-weight: 700;
+        }
+
+        .rdv {
+            border-top: 1px dashed #bbb;
+            margin: 8px 0;
+        }
+
+        .rrow {
+            display: flex;
+            justify-content: space-between;
+        }
+    </style>
+</head>
+
+<body>
+    <div class="phone">
+
+        <div class="sb">
+            <span class="t" id="clk">09:41</span>
+            <span style="display:flex;gap:5px;align-items:center;font-size:11px">
+                <span style="color:var(--re);font-size:13px">♥</span>
+                <span id="sb-hr"
+                    style="color:var(--re);font-family:var(--mono);font-size:10px;font-weight:700">74</span>
+                <span style="color:var(--mu)">▲▲▲ 🔋</span>
+            </span>
+        </div>
+
+        <div class="screens">
+
+            <!-- ═══ HOME ══════════════════════════════════════════════ -->
+            <div class="scr on" id="s-home">
+                <div class="phdr">
+                    <div>
+                        <div class="greeting">
+                            <div class="g-sub">// segunda-feira</div>
+                            <h2>Bom treino, <span>Rafael</span> 💪</h2>
+                        </div>
+                    </div>
+                    <div style="font-size:28px">🏋️</div>
+                </div>
+
+                <div class="today-card">
+                    <div class="tc-row">
+                        <div>
+                            <div class="tc-title">Treino de hoje</div>
+                            <div class="tc-date"
+                                style="font-family:var(--mono);font-size:9px;color:var(--mu);margin-top:2px">Seg · Peito
+                                + Tríceps</div>
+                        </div>
+                        <div class="badge">EM ANDAMENTO</div>
+                    </div>
+                    <div class="tc-stats">
+                        <div class="tc-stat">
+                            <div class="v" id="h-exercises">3</div>
+                            <div class="l">Exercícios</div>
+                        </div>
+                        <div class="tc-stat">
+                            <div class="v" id="h-sets">9</div>
+                            <div class="l">Séries</div>
+                        </div>
+                        <div class="tc-stat">
+                            <div class="v" id="h-vol">2.160</div>
+                            <div class="l">Vol (kg)</div>
+                        </div>
+                        <div class="tc-stat">
+                            <div class="v" id="h-time">38'</div>
+                            <div class="l">Tempo</div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="ble-pill" onclick="nav('ble')">
+                    <div class="ble-dot on"></div>
+                    <div>
+                        <div class="t">Polar H10 conectado</div>
+                        <div class="s">Monitor cardíaco · BLE</div>
+                    </div>
+                    <div class="ble-hr" id="home-hr">74 <span style="font-size:9px;color:var(--mu)">bpm</span></div>
+                </div>
+
+                <button class="scan-btn" onclick="nav('scan')">
+                    <div class="scan-pulse">📡</div>
+                    Escanear Máquina
+                </button>
+
+                <div class="slabel" style="margin-top:4px">// exercícios de hoje</div>
+                <div class="recent-list" id="home-recent"></div>
+            </div>
+
+            <!-- ═══ SCAN ══════════════════════════════════════════════ -->
+            <div class="scr" id="s-scan">
+                <div class="hdr-sub">
+                    <button class="back" onclick="goBack()">‹</button>
+                    <h1>Escanear</h1>
+                    <div class="badge" id="scan-badge">AGUARDANDO</div>
+                </div>
+
+                <div class="slabel" style="margin-top:0">// aproxime o celular da tag NFC</div>
+
+                <div class="scan-zone" id="sz" onclick="startScan()">
+                    <div class="sz-ring">
+                        <div class="sz-ico" id="sz-ico">📡</div>
+                    </div>
+                    <div class="sz-lbl" id="sz-lbl">TOQUE PARA LER TAG</div>
+                    <div class="sz-hint" id="sz-hint">Cada máquina tem sua tag NFC</div>
+                </div>
+
+                <div id="machine-area" style="display:none">
+                    <div class="machine-card" id="machine-card">
+                        <div class="mc-top">
+                            <div class="mc-ico" id="mc-ico">🏋️</div>
+                            <div class="mc-info">
+                                <div class="name" id="mc-name">—</div>
+                                <div class="muscle" id="mc-muscle">—</div>
+                                <div class="id" id="mc-id">—</div>
+                            </div>
+                        </div>
+                        <div class="mc-body">
+                            <div class="mc-stat">
+                                <div class="v" id="mc-last">—</div>
+                                <div class="l">Última carga</div>
+                                <div class="delta eq" id="mc-delta">—</div>
+                            </div>
+                            <div class="mc-stat">
+                                <div class="v" id="mc-pr">—</div>
+                                <div class="l">Recorde</div>
+                                <div class="delta" style="color:var(--am)">🏆 PR</div>
+                            </div>
+                            <div class="mc-stat">
+                                <div class="v" id="mc-total">—</div>
+                                <div class="l">Sessões</div>
+                                <div class="delta eq">total</div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="slabel">// séries de hoje</div>
+                    <div class="sets-section card" id="sets-list" style="padding:10px 14px;"></div>
+
+                    <div style="padding:0 20px;margin-bottom:8px;">
+                        <div class="add-set" onclick="addSet()">+ Adicionar série</div>
+                    </div>
+
+                    <div class="br" style="margin-bottom:16px;">
+                        <button class="btn bp" onclick="finishExercise()">Finalizar Exercício</button>
+                        <button class="btn bo" onclick="printReceipt()">🖨</button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- ═══ HISTORY ══════════════════════════════════════════ -->
+            <div class="scr" id="s-history">
+                <div class="phdr">
+                    <h1>Histórico</h1>
+                    <div class="badge pu" id="hist-count">24 sessões</div>
+                </div>
+
+                <div class="filter-row">
+                    <div class="fc on" onclick="filtHist(this,'all')">Todos</div>
+                    <div class="fc" onclick="filtHist(this,'chest')">Peito</div>
+                    <div class="fc" onclick="filtHist(this,'back')">Costas</div>
+                    <div class="fc" onclick="filtHist(this,'legs')">Pernas</div>
+                    <div class="fc" onclick="filtHist(this,'shoulder')">Ombro</div>
+                    <div class="fc" onclick="filtHist(this,'arms')">Braços</div>
+                </div>
+
+                <div id="hist-list"></div>
+            </div>
+
+            <!-- ═══ BLE ═══════════════════════════════════════════════ -->
+            <div class="scr" id="s-ble">
+                <div class="phdr">
+                    <h1>Dispositivos</h1>
+                    <div class="badge bl">BLE</div>
+                </div>
+
+                <div class="hr-widget">
+                    <div class="hr-top">
+                        <div>
+                            <div class="hr-device">Polar H10<span>♥ Conectado · RSSI -44 dBm</span></div>
+                        </div>
+                        <div style="text-align:right">
+                            <div class="hr-bpm" id="ble-bpm">74</div>
+                            <div class="hr-unit">bpm</div>
+                        </div>
+                    </div>
+                    <div class="hr-chart" id="hr-chart"></div>
+                    <div class="hr-zones">
+                        <div class="hr-zone">
+                            <div class="z" style="color:#94a3b8">Z1</div>
+                            <div style="color:var(--mu)">50–60%</div>
+                        </div>
+                        <div class="hr-zone">
+                            <div class="z" style="color:#60a5fa">Z2</div>
+                            <div style="color:var(--mu)">60–70%</div>
+                        </div>
+                        <div class="hr-zone">
+                            <div class="z" style="color:#34d399">Z3</div>
+                            <div style="color:var(--mu)">70–80%</div>
+                        </div>
+                        <div class="hr-zone">
+                            <div class="z" style="color:var(--am)">Z4</div>
+                            <div style="color:var(--mu)">80–90%</div>
+                        </div>
+                        <div class="hr-zone">
+                            <div class="z" style="color:var(--re)">Z5</div>
+                            <div style="color:var(--mu)">>90%</div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="slabel">// dispositivos encontrados</div>
+                <div id="dev-list"></div>
+            </div>
+
+            <!-- ═══ RECEIPT ══════════════════════════════════════════ -->
+            <div class="scr" id="s-receipt">
+                <div class="hdr-sub">
+                    <button class="back" onclick="goBack()">‹</button>
+                    <h1>Comprovante</h1>
+                    <div class="badge am">N7</div>
+                </div>
+                <div class="rcpt" id="rcpt-area"></div>
+                <div class="br" style="margin-bottom:16px;">
+                    <button class="btn bp" onclick="toast('🖨 Enviando para BLE_PRINTER_58...')">Imprimir</button>
+                    <button class="btn bo" onclick="toast('📤 PDF salvo na galeria')">Salvar PDF</button>
+                </div>
+            </div>
+
+        </div><!-- /screens -->
+
+        <nav class="nav">
+            <button class="nb on" data-s="home" onclick="nav('home')">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <path d="M3 9.5L12 3l9 6.5V20a1 1 0 01-1 1H4a1 1 0 01-1-1V9.5z" />
+                    <path d="M9 21V12h6v9" />
+                </svg>
+                Home
+            </button>
+            <button class="nb" data-s="scan" onclick="nav('scan')">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <circle cx="12" cy="12" r="3" />
+                    <path d="M6.34 6.34A8 8 0 1017.66 17.66M9.17 9.17A4 4 0 1014.83 14.83" />
+                </svg>
+                NFC
+            </button>
+            <button class="nb" data-s="history" onclick="nav('history')">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <path d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2" />
+                    <rect x="9" y="3" width="6" height="4" rx="1" />
+                    <path d="M9 12h6M9 16h4" />
+                </svg>
+                Histórico
+            </button>
+            <button class="nb" data-s="ble" onclick="nav('ble')">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <path d="M6 8l12 8-6 4V4l6 4L6 16" />
+                </svg>
+                BLE
+            </button>
+        </nav>
+
+        <div class="toast" id="tst"></div>
+    </div>
+
+    <script>
+        // ── STATE ────────────────────────────────────────────────
+        var state = {
+            currentMachine: null,
+            sets: [],
+            todayExercises: [
+                {
+                    ico: '🏋️', name: 'Supino Reto', muscle: 'Peitoral', cat: 'chest',
+                    sets: [{ w: 80, r: 12 }, { w: 80, r: 10 }, { w: 75, r: 9 }], pr: 85, sessions: 18
+                },
+                {
+                    ico: '💪', name: 'Crucifixo', muscle: 'Peitoral', cat: 'chest',
+                    sets: [{ w: 20, r: 15 }, { w: 22, r: 12 }, { w: 20, r: 10 }], pr: 25, sessions: 12
+                },
+                {
+                    ico: '🔱', name: 'Tríceps Corda', muscle: 'Tríceps', cat: 'arms',
+                    sets: [{ w: 35, r: 15 }, { w: 37, r: 12 }, { w: 35, r: 10 }], pr: 40, sessions: 14
+                },
+            ],
+            hrHistory: [68, 70, 72, 74, 76, 80, 82, 85, 88, 86, 84, 82, 78, 76, 74, 72, 74, 76, 78, 80],
+        };
+
+        var machines = [
+            { id: 'sup_reto_01', ico: '🏋️', name: 'Supino Reto', muscle: 'Peitoral · Tríceps', cat: 'chest', lastW: 80, pr: 85, sessions: 18, tag: 'NFC:EQ:001' },
+            { id: 'leg_press_01', ico: '🦵', name: 'Leg Press', muscle: 'Quadríceps · Glúteos', cat: 'legs', lastW: 120, pr: 140, sessions: 22, tag: 'NFC:EQ:002' },
+            { id: 'puxada_01', ico: '🏊', name: 'Puxada Alta', muscle: 'Dorsais · Bíceps', cat: 'back', lastW: 65, pr: 75, sessions: 15, tag: 'NFC:EQ:003' },
+            { id: 'shoulder_01', ico: '🙌', name: 'Desenvolvimento', muscle: 'Deltóide', cat: 'shoulder', lastW: 50, pr: 60, sessions: 10, tag: 'NFC:EQ:004' },
+            { id: 'biceps_01', ico: '💪', name: 'Rosca Direta', muscle: 'Bíceps', cat: 'arms', lastW: 30, pr: 38, sessions: 20, tag: 'NFC:EQ:005' },
+            { id: 'bench_02', ico: '🔱', name: 'Supino Inclinado', muscle: 'Peitoral Superior', cat: 'chest', lastW: 70, pr: 80, sessions: 11, tag: 'NFC:EQ:006' },
+        ];
+
+        var historyData = [
+            {
+                date: 'Hoje', items: [
+                    { ico: '🏋️', name: 'Supino Reto', cat: 'chest', time: '09:12', sets: [{ w: 80, r: 12, pr: false }, { w: 80, r: 10, pr: false }, { w: 75, r: 9, pr: false }] },
+                    { ico: '💪', name: 'Crucifixo', cat: 'chest', time: '09:28', sets: [{ w: 20, r: 15, pr: false }, { w: 22, r: 12, pr: false }, { w: 20, r: 10, pr: false }] },
+                    { ico: '🔱', name: 'Tríceps', cat: 'arms', time: '09:42', sets: [{ w: 35, r: 15, pr: false }, { w: 37, r: 12, pr: false }, { w: 35, r: 10, pr: false }] },
+                ]
+            },
+            {
+                date: 'Sexta · 09 mai', items: [
+                    { ico: '🦵', name: 'Leg Press', cat: 'legs', time: '08:05', sets: [{ w: 120, r: 12, pr: false }, { w: 130, r: 10, pr: false }, { w: 140, r: 8, pr: true }] },
+                    { ico: '🦵', name: 'Cadeira Ext.', cat: 'legs', time: '08:22', sets: [{ w: 60, r: 15, pr: false }, { w: 65, r: 12, pr: false }, { w: 65, r: 10, pr: false }] },
+                    { ico: '🏊', name: 'Panturrilha', cat: 'legs', time: '08:40', sets: [{ w: 80, r: 20, pr: false }, { w: 80, r: 18, pr: false }, { w: 80, r: 16, pr: false }] },
+                ]
+            },
+            {
+                date: 'Quarta · 07 mai', items: [
+                    { ico: '🏊', name: 'Puxada Alta', cat: 'back', time: '09:00', sets: [{ w: 65, r: 12, pr: false }, { w: 70, r: 10, pr: false }, { w: 75, r: 8, pr: true }] },
+                    { ico: '🏊', name: 'Remada Baixa', cat: 'back', time: '09:18', sets: [{ w: 80, r: 12, pr: false }, { w: 80, r: 10, pr: false }, { w: 75, r: 8, pr: false }] },
+                    { ico: '💪', name: 'Rosca Direta', cat: 'arms', time: '09:35', sets: [{ w: 28, r: 12, pr: false }, { w: 30, r: 10, pr: false }, { w: 30, r: 8, pr: false }] },
+                ]
+            },
+        ];
+
+        var bleDevices = [
+            { ico: '❤️', name: 'Polar H10', addr: 'AC:67:B2:3F:11:EA', rssi: -44, sig: 's4', cn: true, type: 'Monitor Cardíaco' },
+            { ico: '⌚', name: 'Garmin Fenix 7', addr: 'F0:18:98:AB:7C:22', rssi: -61, sig: 's3', cn: false, type: 'Smartwatch' },
+            { ico: '🔌', name: 'ESP32_GYM_LAB', addr: '12:34:56:78:9A:BC', rssi: -72, sig: 's2', cn: false, type: 'Sensor IoT' },
+            { ico: '🔊', name: 'JBL Clip 4', addr: '00:11:22:33:44:55', rssi: -85, sig: 's1', cn: false, type: 'Áudio' },
+        ];
+
+        // ── NAV ─────────────────────────────────────────────────
+        var stack = ['home'];
+        function nav(id) {
+            var old = document.querySelector('.scr.on');
+            var nw = document.getElementById('s-' + id);
+            if (!nw || old === nw) return;
+            stack.push(id);
+            var navOrder = ['home', 'scan', 'history', 'ble'];
+            var oi = navOrder.indexOf(old.id.replace('s-', ''));
+            var ni = navOrder.indexOf(id);
+            var fwd = ni >= 0 ? (ni >= (oi >= 0 ? oi : 0)) : true;
+            animate(old, nw, fwd);
+            document.querySelectorAll('.nb').forEach(function (b) { b.classList.remove('on'); });
+            var nb = document.querySelector('[data-s="' + id + '"]');
+            if (nb) nb.classList.add('on');
+        }
+        function goBack() {
+            stack.pop();
+            var t = stack[stack.length - 1] || 'home';
+            stack.pop();
+            var old = document.querySelector('.scr.on');
+            var nw = document.getElementById('s-' + t);
+            if (!nw || old === nw) return;
+            stack.push(t);
+            animate(old, nw, false);
+            document.querySelectorAll('.nb').forEach(function (b) { b.classList.remove('on'); });
+            var nb = document.querySelector('[data-s="' + t + '"]');
+            if (nb) nb.classList.add('on');
+        }
+        function animate(old, nw, fwd) {
+            old.style.cssText = 'transition:opacity .2s ease,transform .2s ease;opacity:0;transform:translateX(' + (fwd ? '-22px' : '22px') + ')';
+            setTimeout(function () {
+                old.classList.remove('on'); old.style.cssText = '';
+                nw.style.cssText = 'transition:none;opacity:0;transform:translateX(' + (fwd ? '22px' : '-22px') + ')';
+                nw.classList.add('on');
+                requestAnimationFrame(function () {
+                    nw.style.cssText = 'transition:opacity .25s ease,transform .25s ease;opacity:1;transform:translateX(0)';
+                    setTimeout(function () { nw.style.cssText = ''; }, 280);
+                });
+            }, 180);
+        }
+
+        // ── CLOCK ────────────────────────────────────────────────
+        function updClock() {
+            var n = new Date();
+            document.getElementById('clk').textContent = n.getHours().toString().padStart(2, '0') + ':' + n.getMinutes().toString().padStart(2, '0');
+        }
+        updClock(); setInterval(updClock, 30000);
+
+        // ── TOAST ────────────────────────────────────────────────
+        var tTmr;
+        function toast(msg) {
+            var el = document.getElementById('tst');
+            el.textContent = msg; el.classList.add('on');
+            clearTimeout(tTmr);
+            tTmr = setTimeout(function () { el.classList.remove('on'); }, 2400);
+        }
+
+        // ── HR SIMULATION ────────────────────────────────────────
+        var hrVal = 74;
+        function simHR() {
+            hrVal = Math.max(55, Math.min(185, hrVal + (Math.random() > 0.5 ? 1 : -1) * (Math.floor(Math.random() * 4) + 1)));
+            state.hrHistory.push(hrVal); if (state.hrHistory.length > 20) state.hrHistory.shift();
+            var hrStr = Math.round(hrVal).toString();
+            document.getElementById('sb-hr').textContent = hrStr;
+            document.getElementById('home-hr').innerHTML = hrStr + ' <span style="font-size:9px;color:var(--mu)">bpm</span>';
+            document.getElementById('ble-bpm').textContent = hrStr;
+            renderHRChart();
+        }
+        function renderHRChart() {
+            var max = Math.max.apply(null, state.hrHistory), min = Math.min.apply(null, state.hrHistory);
+            document.getElementById('hr-chart').innerHTML = state.hrHistory.map(function (v) {
+                var h = Math.round(((v - min) / (max - min || 1)) * 36) + 4;
+                var c = v < 120 ? 'rgba(209,74,106,.2)' : v < 150 ? 'rgba(209,74,106,.5)' : 'rgba(209,74,106,.9)';
+                return '<div class="hr-bar" style="height:' + h + 'px;background:' + c + '"></div>';
+            }).join('');
+        }
+        setInterval(simHR, 1200);
+        renderHRChart();
+
+        // ── HOME RECENT ──────────────────────────────────────────
+        function renderHomeRecent() {
+            document.getElementById('home-recent').innerHTML = state.todayExercises.map(function (e) {
+                var vol = e.sets.reduce(function (a, s) { return a + s.w * s.r; }, 0);
+                var color = e.cat === 'chest' ? 'rgba(91,75,214,.1)' : e.cat === 'arms' ? 'rgba(142,134,224,.1)' : 'rgba(93,106,142,.1)';
+                return '<div class="ri" onclick="openExerciseFromHome(\'' + e.name + '\')">'
+                    + '<div class="ri-ico" style="background:' + color + '">' + e.ico + '</div>'
+                    + '<div class="ri-body"><div class="ri-name">' + e.name + '</div>'
+                    + '<div class="ri-meta">' + e.sets.length + ' séries · ' + e.muscle + '</div></div>'
+                    + '<div class="ri-right"><div class="ri-val">' + e.sets[0].w + 'kg</div>'
+                    + '<div class="ri-unit">vol ' + vol + 'kg</div></div>'
+                    + '</div>';
+            }).join('');
+        }
+        renderHomeRecent();
+
+        function openExerciseFromHome(name) {
+            var m = machines.find(function (x) { return x.name === name; });
+            if (m) { loadMachine(m); nav('scan'); }
+        }
+
+        // ── NFC SCAN ─────────────────────────────────────────────
+        var scanTimer, machineIdx = 0;
+        function startScan() {
+            if (state.currentMachine) return;
+            var sz = document.getElementById('sz');
+            var lbl = document.getElementById('sz-lbl');
+            var hint = document.getElementById('sz-hint');
+            var badge = document.getElementById('scan-badge');
+            sz.classList.add('active');
+            lbl.textContent = 'LENDO TAG NFC...';
+            hint.textContent = 'Mantenha o celular próximo';
+            badge.textContent = 'LENDO';
+            clearTimeout(scanTimer);
+            scanTimer = setTimeout(function () {
+                var m = machines[machineIdx % machines.length]; machineIdx++;
+                loadMachine(m);
+            }, 2200);
+        }
+
+        function loadMachine(m) {
+            state.currentMachine = m;
+            state.sets = [{ w: m.lastW, r: 12, done: false }];
+
+            var sz = document.getElementById('sz');
+            sz.classList.remove('active'); sz.classList.add('done');
+            document.getElementById('sz-lbl').textContent = 'TAG DETECTADA ✓';
+            document.getElementById('sz-hint').textContent = m.tag;
+            document.getElementById('sz-ico').textContent = '✅';
+            document.getElementById('scan-badge').textContent = 'LIDO';
+
+            document.getElementById('mc-ico').textContent = m.ico;
+            document.getElementById('mc-name').textContent = m.name;
+            document.getElementById('mc-muscle').textContent = m.muscle;
+            document.getElementById('mc-id').textContent = '// ' + m.tag;
+            document.getElementById('mc-last').textContent = m.lastW + 'kg';
+            document.getElementById('mc-pr').textContent = m.pr + 'kg';
+            document.getElementById('mc-total').textContent = m.sessions;
+
+            var suggested = m.lastW + 2.5;
+            var delta = '+2.5kg sugerido';
+            document.getElementById('mc-delta').textContent = delta;
+            document.getElementById('mc-delta').className = 'delta up';
+
+            renderSets();
+            document.getElementById('machine-area').style.display = 'block';
+            toast('✅ ' + m.name + ' detectado via NFC');
+        }
+
+        function renderSets() {
+            document.getElementById('sets-list').innerHTML = state.sets.map(function (s, i) {
+                return '<div class="set-row">'
+                    + '<div class="set-num">S' + (i + 1) + '</div>'
+                    + '<div class="set-inputs">'
+                    + '<input class="set-input" type="number" value="' + s.w + '" placeholder="kg" onchange="updateSet(' + i + ',\'w\',this.value)">'
+                    + '<div class="set-x">×</div>'
+                    + '<input class="set-input" type="number" value="' + s.r + '" placeholder="reps" onchange="updateSet(' + i + ',\'r\',this.value)">'
+                    + '</div>'
+                    + '<div class="set-done ' + (s.done ? 'ok' : '') + '" onclick="toggleSetDone(' + i + ')">' + (s.done ? '✅' : '⬜') + '</div>'
+                    + '</div>';
+            }).join('');
+        }
+
+        function updateSet(i, k, v) { state.sets[i][k] = parseFloat(v) || 0; }
+        function toggleSetDone(i) {
+            state.sets[i].done = !state.sets[i].done;
+            renderSets();
+            if (state.sets[i].done) toast('✅ Série ' + (i + 1) + ' concluída');
+        }
+        function addSet() {
+            var last = state.sets[state.sets.length - 1] || { w: 0, r: 10 };
+            state.sets.push({ w: last.w, r: last.r, done: false });
+            renderSets();
+        }
+
+        function finishExercise() {
+            if (!state.currentMachine) return;
+            var m = state.currentMachine;
+            var done = state.sets.filter(function (s) { return s.done; });
+            if (done.length === 0) { toast('⚠️ Marque ao menos uma série'); return; }
+
+            var vol = done.reduce(function (a, s) { return a + s.w * s.r; }, 0);
+            toast('💾 ' + m.name + ' salvo — vol: ' + vol + 'kg');
+
+            state.todayExercises.push({ ico: m.ico, name: m.name, muscle: m.muscle, cat: m.cat, sets: done.map(function (s) { return { w: s.w, r: s.r }; }), pr: m.pr, sessions: m.sessions });
+            document.getElementById('h-exercises').textContent = state.todayExercises.length;
+            document.getElementById('h-sets').textContent = state.todayExercises.reduce(function (a, e) { return a + e.sets.length; }, 0);
+            var totalVol = state.todayExercises.reduce(function (a, e) { return a + e.sets.reduce(function (b, s) { return b + s.w * s.r; }, 0); }, 0);
+            document.getElementById('h-vol').textContent = totalVol.toLocaleString('pt-BR');
+            renderHomeRecent();
+
+            resetScan();
+            setTimeout(function () { goBack(); }, 400);
+        }
+
+        function resetScan() {
+            state.currentMachine = null; state.sets = [];
+            var sz = document.getElementById('sz');
+            sz.classList.remove('active', 'done');
+            document.getElementById('sz-lbl').textContent = 'TOQUE PARA LER TAG';
+            document.getElementById('sz-hint').textContent = 'Cada máquina tem sua tag NFC';
+            document.getElementById('sz-ico').textContent = '📡';
+            document.getElementById('scan-badge').textContent = 'AGUARDANDO';
+            document.getElementById('machine-area').style.display = 'none';
+        }
+
+        // ── RECEIPT ──────────────────────────────────────────────
+        function printReceipt() {
+            if (!state.currentMachine) return;
+            var m = state.currentMachine;
+            var now = new Date();
+            var timeStr = now.getHours().toString().padStart(2, '0') + ':' + now.getMinutes().toString().padStart(2, '0');
+            var vol = state.sets.reduce(function (a, s) { return a + s.w * s.r; }, 0);
+
+            var setsHTML = state.sets.map(function (s, i) {
+                return '<div class="rrow"><span>SÉRIE ' + (i + 1) + '</span><span>' + s.w + 'kg × ' + s.r + ' reps</span></div>';
+            }).join('');
+
+            document.getElementById('rcpt-area').innerHTML =
+                '<div class="rtear"></div>'
+                + '<div class="rbody">'
+                + '<div class="rc rb">GYMTAG</div>'
+                + '<div class="rc" style="font-size:9px;color:#8a8ca3">Registro de Treino</div>'
+                + '<div class="rdv"></div>'
+                + '<div class="rrow"><span>DATA</span><span>' + now.toLocaleDateString('pt-BR') + '</span></div>'
+                + '<div class="rrow"><span>HORA</span><span>' + timeStr + '</span></div>'
+                + '<div class="rrow"><span>FC</span><span>' + Math.round(hrVal) + ' bpm</span></div>'
+                + '<div class="rdv"></div>'
+                + '<div class="rc rb">' + m.name.toUpperCase() + '</div>'
+                + '<div class="rc" style="font-size:9px;color:#8a8ca3">' + m.muscle + '</div>'
+                + '<div class="rdv"></div>'
+                + setsHTML
+                + '<div class="rdv"></div>'
+                + '<div class="rrow"><span>VOLUME TOTAL</span><span>' + vol + 'kg</span></div>'
+                + '<div class="rrow"><span>RECORDE</span><span>' + m.pr + 'kg</span></div>'
+                + '<div class="rdv"></div>'
+                + '<div class="rc rb">✓ TREINO REGISTRADO</div>'
+                + '<div class="rc" style="font-size:9px;margin-top:4px;color:#555">Tag: ' + m.tag + '</div>'
+                + '</div>'
+                + '<div class="rtear" style="transform:scaleY(-1)"></div>';
+
+            nav('receipt');
+        }
+
+        // ── HISTORY ──────────────────────────────────────────────
+        var histFilter = 'all';
+        function filtHist(el, cat) {
+            document.querySelectorAll('.fc').forEach(function (c) { c.classList.remove('on'); });
+            el.classList.add('on'); histFilter = cat; renderHistory();
+        }
+        function renderHistory() {
+            var html = '';
+            historyData.forEach(function (group) {
+                var items = histFilter === 'all' ? group.items : group.items.filter(function (i) { return i.cat === histFilter; });
+                if (!items.length) return;
+                html += '<div class="session-group"><div class="sg-date">' + group.date + '</div>';
+                items.forEach(function (item) {
+                    var color = { chest: 'rgba(91,75,214,.1)', back: 'rgba(93,106,142,.1)', legs: 'rgba(142,134,224,.1)', arms: 'rgba(227,165,74,.1)', shoulder: 'rgba(209,74,106,.1)' }[item.cat] || 'rgba(30,31,46,.05)';
+                    var setsHTML = item.sets.map(function (s) {
+                        return '<span class="si-set' + (s.pr ? ' pr' : '') + '">' + s.w + '×' + s.r + (s.pr ? ' 🏆' : '') + '</span>';
+                    }).join('');
+                    html += '<div class="session-item" onclick="toast(\'' + item.name + ' · ' + item.sets.length + ' séries\')">'
+                        + '<div class="si-top">'
+                        + '<div class="si-ico" style="background:' + color + '">' + item.ico + '</div>'
+                        + '<div class="si-name">' + item.name + '</div>'
+                        + '<div class="si-time">' + item.time + '</div>'
+                        + '</div>'
+                        + '<div class="si-sets">' + setsHTML + '</div>'
+                        + '</div>';
+                });
+                html += '</div>';
+            });
+            document.getElementById('hist-list').innerHTML = html;
+        }
+        renderHistory();
+
+        // ── BLE ──────────────────────────────────────────────────
+        function renderDevices() {
+            document.getElementById('dev-list').innerHTML = bleDevices.map(function (d, i) {
+                var rc = d.rssi > -60 ? 's' : d.rssi > -75 ? 'm' : 'w';
+                return '<div class="dev-card ' + (d.cn ? 'cn' : '') + '" onclick="toggleDev(' + i + ')">'
+                    + '<div class="dev-ico" style="background:rgba(93,106,142,.1)">' + d.ico + '</div>'
+                    + '<div class="dev-body">'
+                    + '<div class="dev-name">' + d.name + '</div>'
+                    + '<div class="dev-addr">' + d.type + ' · ' + d.addr + '</div>'
+                    + (d.cn ? '<span class="dev-badge">CONECTADO</span>' : '')
+                    + '</div>'
+                    + '<div class="dev-right">'
+                    + '<div class="dev-rssi ' + rc + '">' + d.rssi + 'dBm</div>'
+                    + '<div class="sigb ' + d.sig + '"><span></span><span></span><span></span><span></span></div>'
+                    + '</div>'
+                    + '</div>';
+            }).join('');
+        }
+        function toggleDev(i) {
+            var d = bleDevices[i];
+            if (d.cn) { d.cn = false; toast('🔌 ' + d.name + ' desconectado'); }
+            else { bleDevices.forEach(function (x, j) { if (j !== i && x.type === 'Monitor Cardíaco') x.cn = false; }); d.cn = true; toast('✅ ' + d.name + ' conectado via BLE'); }
+            renderDevices();
+        }
+        renderDevices();
+
+        // ── TIMER ─────────────────────────────────────────────────
+        var startTime = Date.now();
+        setInterval(function () {
+            var mins = Math.floor((Date.now() - startTime) / 60000);
+            document.getElementById('h-time').textContent = mins + "'";
+        }, 30000);
+    </script>
+</body>
+
+</html>

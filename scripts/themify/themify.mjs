@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 /* themify — gera uma pasta por tema a partir de um .md ou de um .html em Radiance.
  *
- *   node themify.mjs build <entrada.md|.html|@base> [--name slug] [--themes a,b] [--out dir] [--no-extra]
+ *   node themify.mjs build <entrada.md|.html|@base> [--name slug] [--themes a,b] [--out dir] [--no-extra] [--brand texto] [--adapter nome]
  *       .md    → renderiza num layout de documento (Radiance) e aplica cada tema.
  *       .html  → assume que o arquivo está em Radiance e o refaz em cada tema.
  *       @nome  → usa um layout whitelabel de base/ (design-system, storybook, nfc-lab).
@@ -21,6 +21,7 @@ import { execFileSync } from 'node:child_process';
 const TOOLS = dirname(fileURLToPath(import.meta.url));
 const THEMES = join(TOOLS, 'themes');
 const BASES = join(TOOLS, 'base');
+const ADAPTERS = join(TOOLS, 'adapters');
 let PROTO = ''; // só usado por `learn --from <dir>` (migração a partir de pastas de tema existentes)
 const BASE = 'radiance';
 const PAGES = ['design-system', 'storybook', 'nfc-lab'];
@@ -245,7 +246,7 @@ body{font-family:var(--font-ui);background:var(--surface);color:var(--on-surface
 footer{text-align:center;padding:32px 20px 60px;font-family:var(--font-mono);font-size:.6875rem;color:var(--on-surface-variant)}
 @media(max-width:900px){.layout{grid-template-columns:1fr;padding:24px 16px 60px}.toc{display:none}.topbar{padding:12px 16px}}`;
 
-function renderDoc(md, baseProfile) {
+function renderDoc(md, baseProfile, brand = 'Documentação') {
   const d = mdToHtml(md);
   const toc = d.toc.length ? `<nav class="toc"><b>Nesta página</b>${d.toc.map(([id, t]) => `<a href="#${id}">${esc(t)}</a>`).join('')}</nav>` : '<nav class="toc"></nav>';
   const rootCss = ':root{' + Object.entries(baseProfile.vars).map(([k, v]) => `${k}:${v};`).join('') + '}';
@@ -263,7 +264,7 @@ ${rootCss}
 </style>
 </head>
 <body>
-<div class="topbar"><div class="topbar-logo"><div class="mark"><span class="msi">menu_book</span></div>NFC Lab · Documentação</div><span class="pill">${baseProfile.name}</span></div>
+<div class="topbar"><div class="topbar-logo"><div class="mark"><span class="msi">menu_book</span></div>${esc(brand)}</div><span class="pill">${baseProfile.name}</span></div>
 <div class="layout">
 ${toc}
 <main>
@@ -299,30 +300,72 @@ function themify(html, base, t) {
   return out;
 }
 
+/* ───────── adapter: HTML com tokens próprios (ex.: --bg/--s1/--cy) → papéis do tema ───────── */
+function toRgb(v) {
+  if (!v) return null;
+  let m = /^#([0-9a-f]{6}|[0-9a-f]{3})(?![0-9a-f])/i.exec(v.trim());
+  if (m) { let h = m[1]; if (h.length === 3) h = [...h].map((x) => x + x).join(''); return [0, 2, 4].map((i) => parseInt(h.slice(i, i + 2), 16)); }
+  m = /^rgba?\(\s*(\d+)\s*,\s*(\d+)\s*,\s*(\d+)/.exec(v.trim());
+  return m ? [+m[1], +m[2], +m[3]] : null;
+}
+const toHex = (rgb) => '#' + rgb.map((x) => x.toString(16).padStart(2, '0')).join('');
+
+function adaptTheme(html, ad, base, t) {
+  const tokens = { ...base.vars, ...t.vars };
+  const val = (role, d = 0) => {
+    const v = tokens['--' + role];
+    const r = v && /^var\(--([\w-]+)\)$/.exec(v.trim());
+    return r && d < 5 ? val(r[1], d + 1) : v;
+  };
+  const src = parseRoot(html);
+  const colors = {}, newVars = {};
+  const link = (from, role) => {
+    const to = val(role);
+    const a = toRgb(from), b = toRgb(to);
+    if (!to) { console.warn(`  aviso: token '${role}' inexistente`); return null; }
+    if (a && b) { colors[colorKey(toHex(a))] = colorKey(toHex(b)); colors['rgb:' + a.join(',')] = 'rgb:' + b.join(','); }
+    return to;
+  };
+  for (const [v, role] of Object.entries(ad.vars)) if (v in src) { const to = link(src[v], role); if (to) newVars[v] = to; }
+  for (const [v, role] of Object.entries(ad.fonts || {})) if (v in src && val(role)) newVars[v] = val(role);
+  for (const [lit, role] of Object.entries(ad.literals || {})) link(lit, role);
+  const [pre, root, post] = splitRoot(html);
+  let out = remapColors(pre, colors) + swapRootVars(root, newVars) + remapColors(post, colors);
+  if (t.fonts) out = out.replace(/https:\/\/fonts\.googleapis\.com\/css2\?family=(?!Material)[^"']+/, t.fonts);
+  return out;
+}
+
 function build(args) {
-  const opt = { themes: null, out: resolve('out'), name: null, extra: true };
+  const opt = { themes: null, out: resolve('out'), name: null, extra: true, brand: 'Documentação' };
   const pos = [];
   for (let i = 0; i < args.length; i++) {
     if (args[i] === '--name') opt.name = args[++i];
     else if (args[i] === '--themes') opt.themes = args[++i].split(',');
     else if (args[i] === '--out') opt.out = resolve(args[++i]);
     else if (args[i] === '--no-extra') opt.extra = false;
+    else if (args[i] === '--adapter') opt.adapter = args[++i];
+    else if (args[i] === '--brand') opt.brand = args[++i];
     else pos.push(args[i]);
   }
   const input = pos[0];
-  if (!input) { console.error('uso: themify.mjs build <entrada.md|.html> [--name slug] [--themes a,b] [--out dir] [--no-extra]'); process.exit(1); }
+  if (!input) { console.error('uso: themify.mjs build <entrada.md|.html|@base> [--name slug] [--themes a,b] [--out dir] [--no-extra] [--brand texto] [--adapter nome]'); process.exit(1); }
   const prof = loadProfile();
   const isBase = input.startsWith('@');
   const file = isBase ? join(BASES, input.slice(1) + '.html') : resolve(input);
   if (!existsSync(file)) { console.error(`não encontrei ${file}`); process.exit(1); }
   const name = opt.name || slug(basename(file, extname(file)));
   const src = read(file);
-  const baseHtml = extname(file).toLowerCase() === '.md' ? renderDoc(src, prof.base) : src;
+  const ext = extname(file).toLowerCase();
+  const baseHtml = ext === '.md' ? renderDoc(src, prof.base, opt.brand) : src;
   const ids = opt.themes || Object.keys(prof.themes);
+  // adapter automático só para .html de entrada: um .md (ou @base) já sai em Radiance, e um adapter ali anularia o tema
+  const adName = opt.adapter || (ext === '.html' && !isBase && existsSync(join(ADAPTERS, `${name}.json`)) ? name : '');
+  const ad = adName ? JSON.parse(readFileSync(join(ADAPTERS, `${adName}.json`), 'utf8')) : null;
+  if (ad) console.log(`  adapter: ${adName}`);
   for (const id of ids) {
     const t = prof.themes[id];
     if (!t) { console.error(`tema desconhecido: ${id}`); continue; }
-    const html = id === BASE ? baseHtml : themify(baseHtml, prof.base, { ...t, skipExtra: !opt.extra });
+    const html = ad ? adaptTheme(baseHtml, ad, prof.base, t) : id === BASE ? baseHtml : themify(baseHtml, prof.base, { ...t, skipExtra: !opt.extra });
     const dir = join(opt.out, id);
     mkdirSync(dir, { recursive: true });
     writeFileSync(join(dir, `${name}-${id}.html`), html);
