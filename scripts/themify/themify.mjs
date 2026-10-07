@@ -1,8 +1,10 @@
 #!/usr/bin/env node
 /* themify — gera uma pasta por tema a partir de um .md ou de um .html em Radiance.
  *
- *   node themify.mjs build <entrada.md|.html|@base> [--name slug] [--themes a,b] [--out dir] [--no-extra] [--brand texto] [--adapter nome]
+ *   node themify.mjs build <entrada.md|.html|pasta|@base> [--name slug] [--themes a,b] [--out dir] [--no-extra] [--brand texto] [--adapter nome] [--book]
  *       .md    → renderiza num layout de documento (Radiance) e aplica cada tema.
+ *                --book: modo livro/documentação — menu lateral de capítulos (cada ## é um capítulo,
+ *                        cada # é uma parte), um capítulo por vez, com anterior/próximo e setas ←/→.
  *       .html  → assume que o arquivo está em Radiance e o refaz em cada tema.
  *       @nome  → usa um layout whitelabel de base/ (design-system, storybook, nfc-lab).
  *       Saída: <out>/<tema>/<name>-<tema>.html  (out padrão = ./out).
@@ -13,7 +15,7 @@
  *
  *   Os temas vivem em themes/<id>.json (+ <id>.css opcional); themes/_base.json descreve o Radiance.
  */
-import { readFileSync, writeFileSync, mkdirSync, existsSync, readdirSync } from 'node:fs';
+import { readFileSync, writeFileSync, mkdirSync, existsSync, readdirSync, statSync } from 'node:fs';
 import { dirname, join, basename, extname, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { execFileSync } from 'node:child_process';
@@ -139,20 +141,31 @@ function learn(from) {
 /* ───────── markdown → html (compacto) ───────── */
 const esc = (s) => s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
 const slug = (s) => s.toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/[^\w]+/g, '-').replace(/^-|-$/g, '');
+// âncora no estilo GitHub (mesmo id que os links do .md esperam): sem acento, sem pontuação, espaço → '-'
+const anchor = (s) => s.toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/[^\w\s-]/g, '').replace(/\s/g, '-');
+let LINK = null; // modo pasta: { prefix, keys } — prefixa os ids do arquivo e resolve links entre arquivos
+const hrefOf = (u) => {
+  const i = u.indexOf('#'), file = i < 0 ? u : u.slice(0, i), hash = i < 0 ? null : u.slice(i + 1);
+  const dec = (x) => { try { return anchor(decodeURIComponent(x)); } catch { return anchor(x); } };
+  if (file === '' && hash !== null) return '#' + (LINK ? LINK.prefix + '--' : '') + dec(hash);
+  const key = LINK && /\.md$/i.test(file) ? file.replace(/^\.\//, '').replace(/\.md$/i, '') : null;
+  if (key && LINK.keys.has(key)) return hash ? `#${key}--${dec(hash)}` : `#${key}`;
+  return u;
+};
 function inline(s) {
   const codes = [];
   s = s.replace(/`([^`]+)`/g, (_, c) => `\u0000${codes.push(`<code>${esc(c)}</code>`) - 1}\u0000`);
   s = esc(s)
     .replace(/!\[([^\]]*)\]\(([^)\s]+)\)/g, '<img src="$2" alt="$1">')
-    .replace(/\[([^\]]+)\]\(([^)\s]+)\)/g, '<a href="$2">$1</a>')
+    .replace(/\[([^\]]+)\]\(([^)\s]+)\)/g, (_, t, u) => `<a href="${hrefOf(u)}">${t}</a>`)
     .replace(/\*\*([^*]+)\*\*/g, '<strong>$1</strong>')
     .replace(/(^|[\s(])\*([^*\s][^*]*)\*(?=[\s).,;:!?]|$)/g, '$1<em>$2</em>')
     .replace(/~~([^~]+)~~/g, '<del>$1</del>');
   return s.replace(/\u0000(\d+)\u0000/g, (_, i) => codes[i]);
 }
 function mdToHtml(md) {
-  const L = md.replace(/^---\n[\s\S]*?\n---\n/, '').split('\n');
-  const out = [], toc = [];
+  const L = md.replace(/^﻿/, '').replace(/^---\n[\s\S]*?\n---\n/, '').split('\n');
+  const out = [], toc = [], seen = new Set();
   let i = 0, title = '', lead = '';
   const isBlank = (l) => !l.trim();
   const listRe = /^(\s*)([-*+]|\d+[.)])\s+(.*)$/;
@@ -182,7 +195,10 @@ function mdToHtml(md) {
       i++;
       out.push(`<pre data-lang="${m[2]}"><code>${esc(buf.join('\n'))}</code></pre>`);
     } else if ((m = /^(#{1,6})\s+(.*?)\s*#*$/.exec(l))) {
-      const n = m[1].length, id = slug(m[2].replace(/[`*_]/g, ''));
+      const n = m[1].length, id0 = (LINK ? LINK.prefix + '--' : '') + anchor(m[2].replace(/[`*]/g, ''));
+      let id = id0;
+      for (let k = 1; seen.has(id); k++) id = id0 + '-' + k;
+      seen.add(id);
       if (n === 1 && !title) title = m[2].replace(/[`*_]/g, '');
       else { out.push(`<h${n} id="${id}">${inline(m[2])}</h${n}>`); if (n === 2) toc.push([id, m[2].replace(/[`*_]/g, '')]); }
       i++;
@@ -246,25 +262,33 @@ body{font-family:var(--font-ui);background:var(--surface);color:var(--on-surface
 footer{text-align:center;padding:32px 20px 60px;font-family:var(--font-mono);font-size:.6875rem;color:var(--on-surface-variant)}
 @media(max-width:900px){.layout{grid-template-columns:1fr;padding:24px 16px 60px}.toc{display:none}.topbar{padding:12px 16px}}`;
 
-function renderDoc(md, baseProfile, brand = 'Documentação') {
-  const d = mdToHtml(md);
-  const toc = d.toc.length ? `<nav class="toc"><b>Nesta página</b>${d.toc.map(([id, t]) => `<a href="#${id}">${esc(t)}</a>`).join('')}</nav>` : '<nav class="toc"></nav>';
-  const rootCss = ':root{' + Object.entries(baseProfile.vars).map(([k, v]) => `${k}:${v};`).join('') + '}';
+function shell(title, base, css, inner) {
+  const rootCss = ':root{' + Object.entries(base.vars).map(([k, v]) => `${k}:${v};`).join('') + '}';
   return `<!DOCTYPE html>
 <html lang="pt-BR">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>${esc(d.title)} · ${baseProfile.name}</title>
-<link href="${baseProfile.fonts}" rel="stylesheet">
+<title>${esc(title)} · ${base.name}</title>
+<link href="${base.fonts}" rel="stylesheet">
 <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@20..48,100..700,0..1,-50..200" rel="stylesheet">
 <style>
 ${rootCss}
-.msi{font-family:'Material Symbols Outlined';font-weight:normal;font-style:normal;font-size:inherit;line-height:1;display:inline-block}${DOC_CSS}
+.msi{font-family:'Material Symbols Outlined';font-weight:normal;font-style:normal;font-size:inherit;line-height:1;display:inline-block}${DOC_CSS}${css}
 </style>
 </head>
 <body>
-<div class="topbar"><div class="topbar-logo"><div class="mark"><span class="msi">menu_book</span></div>${esc(brand)}</div><span class="pill">${baseProfile.name}</span></div>
+${inner}
+</body>
+</html>
+`;
+}
+const topbar = (brand, base) => `<div class="topbar"><div class="topbar-logo"><div class="mark"><span class="msi">menu_book</span></div>${esc(brand)}</div><span class="pill">${base.name}</span></div>`;
+
+function renderDoc(md, base, brand = 'Documentação') {
+  const d = mdToHtml(md);
+  const toc = d.toc.length ? `<nav class="toc"><b>Nesta página</b>${d.toc.map(([id, t]) => `<a href="#${id}">${esc(t)}</a>`).join('')}</nav>` : '<nav class="toc"></nav>';
+  return shell(d.title, base, '', `${topbar(brand, base)}
 <div class="layout">
 ${toc}
 <main>
@@ -274,10 +298,142 @@ ${d.body}
 </article>
 </main>
 </div>
-<footer>${esc(d.title)} · ${baseProfile.name}</footer>
-</body>
-</html>
-`;
+<footer>${esc(d.title)} · ${base.name}</footer>`);
+}
+
+/* ───────── modo livro: um capítulo por vez, menu lateral, anterior/próximo ───────── */
+const BOOK_CSS = `
+.bar{position:fixed;top:0;left:0;height:3px;width:0;background:var(--primary);z-index:30;transition:width .25s}
+.layout{grid-template-columns:290px minmax(0,1fr)}
+.toc .part{margin:16px 0 4px;padding:0 12px;font-family:var(--font-mono);font-size:.6875rem;letter-spacing:.06em;text-transform:uppercase;color:var(--on-surface-variant);opacity:.8}
+.toc a.on{color:var(--primary);border-color:var(--primary);background:var(--surface-container-low);font-weight:600}
+.toc a .n{font-family:var(--font-mono);font-size:.6875rem;opacity:.65;margin-right:8px}
+.toc a.gap{margin-top:14px}
+.toc .sub{display:none;margin:2px 0 6px}
+.toc a.on+.sub{display:block}
+.toc .sub a{padding:4px 12px 4px 26px;font-size:.78rem;border-left:2px solid var(--outline-variant)}
+.toc .sub a.cur{color:var(--primary);border-color:var(--primary)}
+.chapter[hidden]{display:none}
+.eyebrow{font-family:var(--font-mono);font-size:.75rem;letter-spacing:.06em;text-transform:uppercase;color:var(--primary);margin-bottom:6px}
+.chapter:not(.file) .doc>h1:first-of-type,.chapter:not(.file) .doc>h2:first-of-type{font-size:2rem;line-height:2.5rem;letter-spacing:-.02em;margin-top:0;padding-top:0;border-top:0}
+.chapter:not(.file) .doc>.eyebrow+h2{margin-top:0}
+.chapter .hero{margin-bottom:24px}
+.doc h1{font-size:1.75rem;margin-top:2.5rem;letter-spacing:-.01em}
+.cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:12px}
+.cards a{display:block;padding:16px 18px;border:1px solid var(--outline-variant);border-radius:var(--r-lg);background:var(--surface-container-lowest);color:var(--on-surface);text-decoration:none}
+.cards a:hover{border-color:var(--primary)}
+.cards b{display:block;margin:2px 0 4px}
+.cards .n{font-family:var(--font-mono);font-size:.6875rem;color:var(--primary);text-transform:uppercase}
+.cards small{display:block;color:var(--on-surface-variant);font-size:.8125rem;line-height:1.4}
+.pager{display:flex;justify-content:space-between;gap:16px;margin-top:56px;padding-top:24px;border-top:1px solid var(--outline-variant)}
+.pager a{display:block;max-width:48%;padding:14px 18px;border:1px solid var(--outline-variant);border-radius:var(--r-lg);text-decoration:none;color:var(--on-surface);background:var(--surface-container-lowest)}
+.pager a:hover{border-color:var(--primary)}
+.pager a small{display:block;font-family:var(--font-mono);font-size:.6875rem;text-transform:uppercase;color:var(--on-surface-variant);margin-bottom:2px}
+.pager a:last-child{margin-left:auto;text-align:right}
+@media(max-width:900px){.toc{display:block;position:static;max-height:200px;border-bottom:1px solid var(--outline-variant);padding-bottom:8px}.layout{gap:16px}.pager a{max-width:none;flex:1}}
+@media print{.chapter[hidden]{display:block}.toc,.pager,.topbar,.bar{display:none}.layout{display:block}}`;
+
+const BOOK_JS = `(function(){
+var secs=[].slice.call(document.querySelectorAll('.chapter')),links=[].slice.call(document.querySelectorAll('.toc a[data-i]')),
+bar=document.querySelector('.bar'),toc=document.querySelector('.toc'),pager=document.querySelector('.pager'),cur=-1,owner={},subs=[],tick=0;
+secs.forEach(function(s,i){s.querySelectorAll('[id]').forEach(function(e){owner[e.id]=i});owner[s.dataset.id]=i});
+function pg(k,dir){var s=secs[k];return s?'<a href="#'+s.dataset.id+'"><small>'+dir+'</small>'+s.dataset.title+'</a>':'<span></span>'}
+function spy(){
+  tick=0;var c=null;
+  subs.forEach(function(a){var e=document.getElementById(a.getAttribute('href').slice(1));if(e&&e.getBoundingClientRect().top<=110)c=a});
+  subs.forEach(function(a){a.classList.toggle('cur',a===c)});
+}
+function show(i,id){
+  if(i!==cur){
+    secs.forEach(function(s,k){s.hidden=k!==i});
+    links.forEach(function(a,k){a.classList.toggle('on',k===i)});
+    cur=i;bar.style.width=((i+1)/secs.length*100)+'%';
+    pager.innerHTML=pg(i-1,'← Anterior')+pg(i+1,'Próximo →');
+    var n=links[i]&&links[i].nextElementSibling;subs=n&&n.className==='sub'?[].slice.call(n.children):[];
+    if(links[i]&&toc.scrollHeight>toc.clientHeight)toc.scrollTop=links[i].offsetTop-toc.clientHeight/2;
+  }
+  var t=id&&document.getElementById(id);
+  if(t&&t!==secs[i].querySelector('h1,h2'))t.scrollIntoView();else window.scrollTo(0,0);
+  spy();
+}
+function route(){var id=decodeURIComponent(location.hash.slice(1));show(id in owner?owner[id]:0,id)}
+addEventListener('hashchange',route);
+addEventListener('scroll',function(){if(!tick){tick=1;requestAnimationFrame(spy)}},{passive:true});
+addEventListener('keydown',function(e){
+  if(e.altKey||e.ctrlKey||e.metaKey||e.shiftKey||/INPUT|TEXTAREA|SELECT/.test((e.target||{}).tagName))return;
+  var k=e.key==='ArrowLeft'?cur-1:e.key==='ArrowRight'?cur+1:-1;
+  if(secs[k])location.hash=secs[k].dataset.id;
+});
+route();
+})();`;
+
+// chapters: [{ id, title, head, html, file, num, subs: [[id, texto]], gap }]
+function bookPage(title, base, brand, chapters) {
+  let last = '';
+  const menu = chapters.map((c, i) => {
+    const label = c.head && c.head !== last ? `<div class="part">${esc(c.head)}</div>` : '';
+    last = c.head || last;
+    const sub = c.subs?.length ? `<div class="sub">${c.subs.map(([id, t]) => `<a href="#${id}">${esc(t)}</a>`).join('')}</div>` : '';
+    return `${label}<a href="#${c.id}" data-i="${i}"${c.gap ? ' class="gap"' : ''}>${c.num ? `<span class="n">${c.num}</span>` : ''}${esc(c.title)}</a>${sub}`;
+  }).join('');
+  const sections = chapters.map((c) => `<section class="chapter${c.file ? ' file' : ''}" data-id="${c.id}" data-title="${esc(c.title)}" hidden>${c.file ? c.html : `<article class="doc">\n${c.html}\n</article>`}</section>`).join('\n');
+  return shell(title, base, BOOK_CSS, `<div class="bar"></div>
+${topbar(brand, base)}
+<div class="layout">
+<nav class="toc"><b>${esc(title)}</b>${menu}</nav>
+<main>
+${sections}
+<nav class="pager"></nav>
+</main>
+</div>
+<script>${BOOK_JS}</script>`);
+}
+
+/* um único .md: cada ## é um capítulo, cada # é uma parte */
+function renderBook(md, base, brand = 'Documentação') {
+  const d = mdToHtml(md);
+  const plain = (h) => h.replace(/<[^>]+>/g, '');
+  const chunks = d.body.split(/(?=<h[12] id=")/);
+  const cover = chunks[0].startsWith('<h') ? '' : chunks.shift();
+  const strip = (h) => h.replace(/(\s*<hr>)+\s*$/, '').trim();
+  const chapters = [{ id: 'capa', title: 'Início', head: '', html: `<div class="hero"><h1>${inline(d.title)}</h1>${d.lead ? `<p>${d.lead}</p>` : ''}</div>\n<div class="doc">${strip(cover)}</div>` }];
+  let part = '', partId = '';
+  for (const c of chunks) {
+    const m = /^<h([12]) id="([^"]+)">([\s\S]*?)<\/h\1>/.exec(c);
+    if (m[1] === '1') {
+      part = plain(m[3]); partId = m[2];
+      if (!strip(c.slice(m[0].length))) continue; // parte sem texto próprio: vira só o rótulo do menu
+      partId = '';
+    }
+    const eyebrow = m[1] === '2' && part ? `<div class="eyebrow"${partId ? ` id="${partId}"` : ''}>${esc(part)}</div>\n` : '';
+    partId = '';
+    chapters.push({ id: m[2], title: plain(m[3]), head: m[1] === '1' ? plain(m[3]) : part, html: eyebrow + strip(c) });
+  }
+  return bookPage(d.title, base, brand, chapters);
+}
+
+/* uma pasta de .md: cada arquivo é um capítulo (ordem pelo número do nome; sem número vão no fim) */
+function renderBookDir(files, base, brand = 'Documentação', title = 'Documentação') {
+  const keys = new Set(files.map((f) => basename(f, '.md')));
+  const plain = (h) => h.replace(/<[^>]+>/g, '').replace(/&amp;/g, '&').replace(/&lt;/g, '<').replace(/&gt;/g, '>');
+  const chapters = files.map((f, n) => {
+    const key = basename(f, '.md');
+    LINK = { prefix: key, keys };
+    const d = mdToHtml(read(f));
+    LINK = null;
+    const num = /^(\d+)[-_]/.exec(key)?.[1];
+    const ttl = d.title !== 'Documento' ? d.title : key.replace(/^\d+[-_]/, '').replace(/[-_]+/g, ' ');
+    const body = d.body.replace(/(\s*<hr>)+\s*$/, '').trim();
+    return {
+      id: key, title: ttl, head: '', file: true, num: num && String(+num), lead: plain(d.lead),
+      gap: !num && n > 0 && /^\d+[-_]/.test(basename(files[n - 1])),
+      subs: d.toc.map(([id, t]) => [id, t.replace(/^\d+[.)]\s+/, '')]),
+      html: `<div class="hero"><div class="eyebrow">${num ? `Capítulo ${+num}` : 'Guia'}</div><h1>${inline(ttl)}</h1>${d.lead ? `<p>${d.lead}</p>` : ''}</div>\n<div class="doc">\n${body}\n</div>`,
+    };
+  });
+  const cards = chapters.map((c) => `<a href="#${c.id}"><span class="n">${c.num ? `Capítulo ${c.num}` : 'Guia'}</span><b>${esc(c.title)}</b>${c.lead ? `<small>${esc(c.lead.length > 140 ? c.lead.slice(0, 137).trimEnd() + '…' : c.lead)}</small>` : ''}</a>`).join('');
+  const home = { id: 'capa', title: 'Início', head: '', html: `<div class="hero"><h1>${esc(title)}</h1><p>${chapters.length} capítulos — escolha no menu ou comece pelo primeiro.</p></div>\n<div class="doc"><div class="cards">${cards}</div></div>` };
+  return bookPage(title, base, brand, [home, ...chapters]);
 }
 
 /* ───────── themify ───────── */
@@ -343,20 +499,35 @@ function build(args) {
     else if (args[i] === '--themes') opt.themes = args[++i].split(',');
     else if (args[i] === '--out') opt.out = resolve(args[++i]);
     else if (args[i] === '--no-extra') opt.extra = false;
+    else if (args[i] === '--book') opt.book = true;
+    else if (args[i] === '--title') opt.title = args[++i];
     else if (args[i] === '--adapter') opt.adapter = args[++i];
     else if (args[i] === '--brand') opt.brand = args[++i];
     else pos.push(args[i]);
   }
   const input = pos[0];
-  if (!input) { console.error('uso: themify.mjs build <entrada.md|.html|@base> [--name slug] [--themes a,b] [--out dir] [--no-extra] [--brand texto] [--adapter nome]'); process.exit(1); }
+  if (!input) { console.error('uso: themify.mjs build <entrada.md|.html|pasta|@base> [--name slug] [--themes a,b] [--out dir] [--no-extra] [--brand texto] [--adapter nome] [--book]'); process.exit(1); }
   const prof = loadProfile();
   const isBase = input.startsWith('@');
   const file = isBase ? join(BASES, input.slice(1) + '.html') : resolve(input);
   if (!existsSync(file)) { console.error(`não encontrei ${file}`); process.exit(1); }
+  const isDir = !isBase && statSync(file).isDirectory();
   const name = opt.name || slug(basename(file, extname(file)));
-  const src = read(file);
-  const ext = extname(file).toLowerCase();
-  const baseHtml = ext === '.md' ? renderDoc(src, prof.base, opt.brand) : src;
+  let src = '', baseHtml, ext = '';
+  if (isDir) {
+    if (!opt.book) { console.error('pasta como entrada exige --book (um capítulo por arquivo .md)'); process.exit(1); }
+    const mds = readdirSync(file).filter((f) => /\.md$/i.test(f) && f.toLowerCase() !== 'readme.md');
+    const num = (f) => (/^(\d+)[-_]/.exec(f) ? +/^(\d+)[-_]/.exec(f)[1] : Infinity);
+    mds.sort((x, y) => num(x) - num(y) || x.localeCompare(y));
+    if (!mds.length) { console.error(`nenhum .md em ${file}`); process.exit(1); }
+    const title = opt.title || basename(file).replace(/[-_]+/g, ' ').replace(/^./, (c) => c.toUpperCase());
+    console.log(`  ${mds.length} capítulos: ${mds.join(', ')}`);
+    baseHtml = renderBookDir(mds.map((f) => join(file, f)), prof.base, opt.brand, title);
+  } else {
+    src = read(file);
+    ext = extname(file).toLowerCase();
+    baseHtml = ext === '.md' ? (opt.book ? renderBook : renderDoc)(src, prof.base, opt.brand) : src;
+  }
   const ids = opt.themes || Object.keys(prof.themes);
   // adapter automático só para .html de entrada: um .md (ou @base) já sai em Radiance, e um adapter ali anularia o tema
   const adName = opt.adapter || (ext === '.html' && !isBase && existsSync(join(ADAPTERS, `${name}.json`)) ? name : '');

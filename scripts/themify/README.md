@@ -32,6 +32,15 @@ node themify.mjs build guia.md --out ../../projects/nfc/prototypes
 - Converte o markdown em uma página de documento (topbar, índice lateral gerado pelos `##`, título/resumo no topo, tabelas, código, listas).
 - Aplica cada tema e salva em `<out>/<tema>/guia-<tema>.html`.
 - `--out` é a pasta onde as pastas dos temas serão criadas. Sem ele, usa `scripts/themify/out/`.
+- `--book` gera no **modo livro/documentação**: menu lateral com os capítulos (cada `##` é um capítulo, cada `#` é uma parte que agrupa o menu), mostra **um capítulo por vez**, com botões Anterior/Próximo, setas ←/→ do teclado e barra de progresso. Os links internos do markdown (`#sumario`, `#parte-2--...`) trocam de capítulo sozinhos.
+  ```bash
+  node themify.mjs build guia.md --book --out ../../projects/nfc/prototypes
+  ```
+- **Pasta como livro:** passe uma pasta no lugar do arquivo (exige `--book`) e **cada `.md` vira um capítulo**, na ordem do número do nome (`01-`, `02-`…; os sem número vão no fim). O capítulo ativo mostra no menu os `##` do arquivo, com destaque da seção atual ao rolar. A página inicial lista todos os capítulos em cards. Links entre arquivos (`03-theming.md#secao`) viram links para o capítulo/seção certos.
+  ```bash
+  node themify.mjs build ../../guides/flutter --book --name flutter --title "Guias Flutter" --brand "Guias Flutter"
+  ```
+  `--title` é o título da página inicial (padrão: nome da pasta).
 
 ### `build @layout` — layout pronto da pasta `base/`
 ```bash
