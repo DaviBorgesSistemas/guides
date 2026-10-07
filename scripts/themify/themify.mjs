@@ -192,7 +192,7 @@ function mdToHtml(md) {
       while (i < L.length && L[i].startsWith('>')) buf.push(L[i++].replace(/^>\s?/, ''));
       out.push(`<blockquote>${inline(buf.join(' '))}</blockquote>`);
     } else if (l.includes('|') && /^\s*\|?\s*:?-{2,}/.test(L[i + 1] || '')) {
-      const cells = (r) => r.trim().replace(/^\||\|$/g, '').split('|').map((c) => c.trim());
+      const cells = (r) => r.trim().replace(/^\||\|$/g, '').split(/(?<!\\)\|/).map((c) => c.trim().replace(/\\\|/g, '|'));
       const head = cells(l); i += 2;
       let h = '<div class="tbl"><table><thead><tr>' + head.map((c) => `<th>${inline(c)}</th>`).join('') + '</tr></thead><tbody>';
       while (i < L.length && L[i].includes('|') && !isBlank(L[i])) h += '<tr>' + cells(L[i++]).map((c) => `<td>${inline(c)}</td>`).join('') + '</tr>';
@@ -233,8 +233,8 @@ body{font-family:var(--font-ui);background:var(--surface);color:var(--on-surface
 .doc a{color:var(--primary)}
 .doc ul,.doc ol{padding-left:1.5rem}.doc li{margin:.25rem 0}.doc li.task{list-style:none;margin-left:-1.25rem}
 .doc code{font-family:var(--font-mono);font-size:.85em;padding:2px 6px;border-radius:var(--r-sm);background:var(--surface-container);color:var(--primary)}
-.doc pre{background:var(--inverse-surface);color:var(--inverse-on-surface);padding:16px 20px;border-radius:var(--r-lg);overflow:auto;font-size:.8125rem;line-height:1.6;position:relative}
-.doc pre code{background:none;color:inherit;padding:0;font-size:inherit}
+.doc pre{background:var(--inverse-surface);color:var(--inverse-on-surface);padding:16px 20px;border-radius:var(--r-lg);overflow:auto;font-size:.8125rem;line-height:1.3;position:relative}
+.doc pre code{background:none;color:inherit;padding:0;font-size:inherit;font-family:'Cascadia Mono',Consolas,'DejaVu Sans Mono',Menlo,'Courier New',monospace;font-variant-ligatures:none}
 .doc pre[data-lang]:not([data-lang=""])::before{content:attr(data-lang);position:absolute;top:8px;right:14px;font-family:var(--font-mono);font-size:.625rem;text-transform:uppercase;opacity:.55}
 .doc blockquote{padding:12px 18px;border-left:3px solid var(--primary-container);background:var(--surface-container-low);border-radius:0 var(--r-md) var(--r-md) 0;color:var(--on-surface-variant)}
 .doc hr{border:0;border-top:1px solid var(--outline-variant);margin:2rem 0}

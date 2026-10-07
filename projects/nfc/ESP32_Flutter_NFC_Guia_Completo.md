@@ -2886,20 +2886,20 @@ app — vale registrar aqui porque cruza vários níveis:
 Esta seção reúne, num só lugar, tudo que é gravado localmente (Hive) e no backend (Supabase) — servindo de referência rápida para quando for implementar o `EquipmentRepository`, o `HistoryService` e as tabelas remotas.
 
 ### Visão geral
-
+ 
 ```
-┌─────────────────────────┐        ┌──────────────────────────┐
-│  Flutter App              │        │  Supabase (Postgres)       │
-│                            │        │                            │
-│  Hive: history             │───┐    │  equipments (catálogo)      │
-│  (log append-only)         │   │    │  equipment_progress (opc.)  │
-│                            │   │    │                            │
-│  Hive: equipment_cache     │◄──┼────┤  ← fallback offline         │
-│  (snapshot por id)         │   │    │                            │
-│                            │   │    └──────────────────────────┘
-│  Hive: settings            │   │
-│  (preferências locais)     │   │
-└─────────────────────────┘   └── EquipmentRepository.getById(id)
+┌───────────────────────────┐        ┌────────────────────────────┐
+│ Flutter App               │        │ Supabase (Postgres)        │
+│                           │        │                            │
+│ Hive: history             ├───┐    │ equipments (catálogo)      │
+│ (log append-only)         │   │    │ equipment_progress (opc.)  │
+│                           │   │    │                            │
+│ Hive: equipment_cache     │◄──┼────┤ ← fallback offline         │
+│ (snapshot por id)         │   │    │                            │
+│                           │   │    └────────────────────────────┘
+│ Hive: settings            │   │
+│ (preferências locais)     │   │
+└───────────────────────────┘   └── EquipmentRepository.getById(id)
 ```
 
 ### Hive — boxes locais
