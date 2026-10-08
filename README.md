@@ -75,9 +75,13 @@ guides/
 │   ├── PROMPT_ANALISE_ARQUITETURAL.md                 # Prompt: análise arquitetural completa (fundamentos,
 │   │                                                  #   segurança, UX/DX, operações) com relatórios em docs/
 │   └── PROMPT_ANALISE_MONOREPO_MELOS.md               # Prompt: viabilidade de migração para monorepo com Melos
-├── scripts/
-│   └── analise-arquitetural.ps1                       # Roda PROMPT_ANALISE_ARQUITETURAL.md ponta a ponta:
-│                                                        #   coleta evidências reais e chama `claude -p` headless
+├── scripts/                                           # Ferramentas em Node.js (cada pasta tem README.md)
+│   ├── analise-arquitetural/                          # Roda PROMPT_ANALISE_ARQUITETURAL.md ponta a ponta:
+│   │                                                  #   coleta evidências reais e chama `claude -p` headless
+│   ├── genImages/                                     # Baixa imagens aleatórias de placeholder
+│   ├── screenshots/                                   # Print de cada tela de um protótipo HTML
+│   ├── storybook/                                     # Gera storybook de componentes a partir de um app HTML
+│   └── themify/                                       # Refaz um .md/.html em todos os temas
 └── projects/
     ├── TEMPLATE.md                                    # Template de documentação técnica para novos projetos
     ├── ideias-apps.md                                 # Trilha de apps Flutter para portfólio sênior
