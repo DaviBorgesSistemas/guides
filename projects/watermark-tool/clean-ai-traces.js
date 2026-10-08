@@ -28,6 +28,12 @@ const fs   = require("fs");
 const path = require("path");
 
 // ─────────────────────────────────────────────
+//  LOG
+// ─────────────────────────────────────────────
+const COLORS = { red: "\x1b[31m", green: "\x1b[32m", yellow: "\x1b[33m", cyan: "\x1b[36m", dim: "\x1b[2m", reset: "\x1b[0m" };
+function log(color, prefix, msg) { console.log(`${COLORS[color] || ""}${prefix} ${msg}${COLORS.reset}`); }
+
+// ─────────────────────────────────────────────
 //  ARGUMENTOS
 // ─────────────────────────────────────────────
 const rawArgs = process.argv.slice(2);
@@ -359,12 +365,6 @@ function processFile(filePath) {
   log("green", flags.dryRun ? "  •" : "  ✓", path.relative(".", filePath));
   return true;
 }
-
-// ─────────────────────────────────────────────
-//  LOG
-// ─────────────────────────────────────────────
-const COLORS = { red: "\x1b[31m", green: "\x1b[32m", yellow: "\x1b[33m", cyan: "\x1b[36m", dim: "\x1b[2m", reset: "\x1b[0m" };
-function log(color, prefix, msg) { console.log(`${COLORS[color] || ""}${prefix} ${msg}${COLORS.reset}`); }
 
 // ─────────────────────────────────────────────
 //  ENTRY POINT
