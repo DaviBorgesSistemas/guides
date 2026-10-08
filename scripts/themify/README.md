@@ -1,99 +1,161 @@
 # themify
 
-Pega **um arquivo de entrada** (um `.md` ou um `.html`) e o refaz em **todos os temas** disponíveis, criando uma pasta por tema:
+Pega **qualquer arquivo** `.md` ou `.html` e refaz ele em **todos os temas** de uma vez, criando uma pasta por tema:
 
 ```
-<out>/dusk/<nome>-dusk.html
-<out>/folio/<nome>-folio.html
-<out>/mindora/<nome>-mindora.html
+out/dusk/<arquivo>-dusk.html
+out/folio/<arquivo>-folio.html
+out/neobrut/<arquivo>-neobrut.html
 ... (um por tema)
 ```
 
-Funciona sozinho: não depende de `projects/nfc/prototypes` nem de outra pasta do repo. Requer só Node.js (sem `npm install`).
+Funciona com qualquer projeto: protótipos, telas soltas, documentação em markdown. Os exemplos com `nfc-lab` neste README são só exemplos.
 
-## Comandos
+Precisa só do **Node.js**. Não tem `npm install`.
 
-Rode sempre de dentro de `scripts/themify`:
+---
+
+## Começo rápido
+
+Abra o terminal **dentro de `scripts/themify`** e rode:
 
 ```bash
-cd scripts/themify
-```
-
-### `list` — ver o que existe
-```bash
+# ver os temas disponíveis
 node themify.mjs list
-```
-Mostra os temas cadastrados (`themes/`) e os layouts prontos (`base/`, aparecem como `@nome`). Não gera nada.
 
-### `build <arquivo.md>` — documento markdown → páginas temáticas
-```bash
-node themify.mjs build guia.md --out ../../projects/nfc/prototypes
-```
-- Converte o markdown em uma página de documento (topbar, índice lateral gerado pelos `##`, título/resumo no topo, tabelas, código, listas).
-- Aplica cada tema e salva em `<out>/<tema>/guia-<tema>.html`.
-- `--out` é a pasta onde as pastas dos temas serão criadas. Sem ele, usa `scripts/themify/out/`.
-- `--book` gera no **modo livro/documentação**: menu lateral com os capítulos (cada `##` é um capítulo, cada `#` é uma parte que agrupa o menu), mostra **um capítulo por vez**, com botões Anterior/Próximo, setas ←/→ do teclado e barra de progresso. Os links internos do markdown (`#sumario`, `#parte-2--...`) trocam de capítulo sozinhos.
-  ```bash
-  node themify.mjs build guia.md --book --out ../../projects/nfc/prototypes
-  ```
-- **Pasta como livro:** passe uma pasta no lugar do arquivo (exige `--book`) e **cada `.md` vira um capítulo**, na ordem do número do nome (`01-`, `02-`…; os sem número vão no fim). O capítulo ativo mostra no menu os `##` do arquivo, com destaque da seção atual ao rolar. A página inicial lista todos os capítulos em cards. Links entre arquivos (`03-theming.md#secao`) viram links para o capítulo/seção certos.
-  ```bash
-  node themify.mjs build ../../guides/flutter --book --name flutter --title "Guias Flutter" --brand "Guias Flutter"
-  ```
-  `--title` é o título da página inicial (padrão: nome da pasta).
+# qualquer HTML, em todos os temas
+node themify.mjs build caminho/da/tela.html --out caminho/da/saida
 
-### `build @layout` — layout pronto da pasta `base/`
-```bash
-node themify.mjs build @design-system
-```
-- `@` significa "use o arquivo que já está em `base/`". Existem `@design-system`, `@storybook` e `@nfc-lab` (todos em Radiance).
-- Útil para gerar uma dessas telas em todos os temas sem ter o HTML à mão.
+# só em alguns temas
+node themify.mjs build caminho/da/tela.html --themes neobrut,dusk --out caminho/da/saida
 
-### `build <arquivo.html>` — refazer um HTML seu em outros temas
-```bash
-node themify.mjs build tela.html --name minha-tela --themes dusk,folio
+# qualquer markdown vira página de documentação temática
+node themify.mjs build caminho/do/guia.md --out caminho/da/saida
 ```
-- O HTML precisa estar no tema **Radiance** (usar as variáveis `--primary`, `--surface`, etc.). Se usar variáveis próprias, veja [Adapters](#adapters).
-- O script troca o `:root` (cores, fontes, raios), remapeia as cores fixas (`#hex` e `rgba(...)`) e a fonte do Google Fonts, e troca o nome do tema no texto.
 
-### `learn --from <pasta>` — migração (raramente usado)
+Se não passar `--out`, a saída vai para `scripts/themify/out/`.
+
+> Os layouts prontos `@nfc-lab`, `@design-system` e `@storybook` (pasta `base/`) são atalhos para telas que já vêm no repositório. Para os seus próprios arquivos, use o caminho do arquivo.
+
+### O HTML precisa de uma coisa
+
+O script troca o tema mexendo nas **variáveis de cor** do HTML. Por isso:
+
+| Seu HTML... | O que fazer |
+|---|---|
+| usa os tokens do Radiance (`--primary`, `--surface`, `--on-surface`...) | Nada. Roda direto. |
+| tem variáveis próprias (`--bg`, `--accent`...) | Criar um [adapter](#adapters) uma vez, dizendo o que cada variável representa. |
+| tem cores fixas (`#hex`) soltas sem variável | Só as cores que batem com o Radiance são trocadas. O resto fica como está. |
+
+Markdown (`.md`) não tem essa exigência: o script gera a página inteira.
+
+### Antes de rodar, três pegadinhas
+
+| Problema | Solução |
+|---|---|
+| Rodei com `python themify.mjs` e deu `SyntaxError` | É Node, não Python: `node themify.mjs ...` |
+| No **PowerShell**, `@nfc-lab` dá erro de "uso" | O `@` é especial lá. Coloque entre aspas: `'@nfc-lab'` |
+| Os arquivos saíram numa pasta dupla (`neobrut/neobrut/`) | Normal: o script cria uma subpasta por tema dentro do `--out` |
+
+---
+
+## Os temas
+
+| Id | Jeito dele |
+|---|---|
+| `radiance` | O tema base (azul royal, vidro e gradientes). Os outros são variações dele. |
+| `dusk` | Escuro, roxo profundo com dourado |
+| `folio` | Papel quente, editorial, coral |
+| `mindora` | "Névoa sobre o lago": sálvia e azul-névoa, calmo |
+| `monoblock` | Neo-brutalismo **preto e branco** |
+| `nebula` | Escuro, azul-noite com rosa |
+| `neobrut` | Neo-brutalismo **colorido**: fundo amarelo, ações em roxo, borda preta e sombra dura |
+| `tala` | "Horizonte oceânico": areia e verde-azulado profundo |
+| `tidal` | Claro e frio, azul sobre branco-gelo |
+| `verdant` | "Menta fresca": esmeralda sobre verde claro |
+| `zenith` | Branco-lavanda com roxo, minimalista |
+
+`node themify.mjs list` mostra a lista atual direto do código.
+
+---
+
+## O que dá para gerar
+
+### 1. Um layout pronto (`@nome`)
+A pasta `base/` guarda três telas prontas em Radiance: `@design-system`, `@storybook` e `@nfc-lab`.
 ```bash
-node themify.mjs learn --from ../../projects/nfc/prototypes
+node themify.mjs build @design-system --out caminho/da/saida
 ```
-Reconstrói `themes/` comparando `radiance/` com cada `<tema>/` da pasta informada. Só serve para importar temas feitos à mão; **sobrescreve** os arquivos em `themes/`.
+Não depende de nenhum outro arquivo seu.
+
+Para `@storybook` e `@design-system` (ou qualquer build cujo `--name` contenha `storybook` ou `design-system`) com **mais de um tema**, sai também `todos/<nome>-todos.html`: uma página com a barra de temas no topo (Radiance, Dusk, Folio...) que troca entre eles sem sair da página. Também funciona com as setas ← →. Ela carrega os arquivos das pastas irmãs (`../<tema>/`), então mantenha a pasta `todos/` junto das pastas dos temas.
+
+### 2. Um HTML seu
+```bash
+node themify.mjs build minha-tela.html --name minha-tela --themes dusk,folio
+```
+O HTML precisa estar em Radiance (usar variáveis como `--primary` e `--surface`). Se ele tem variáveis próprias, veja [Adapters](#adapters).
+
+### 3. Um markdown vira página de documento
+```bash
+node themify.mjs build guia.md --out caminho/da/saida
+```
+Gera uma página com topbar, índice lateral (feito dos `##`), tabelas e código.
+
+### 4. Markdown como livro
+Com `--book`, cada `##` vira um capítulo, mostrado um por vez, com botões Anterior/Próximo, setas do teclado e barra de progresso.
+```bash
+node themify.mjs build guia.md --book --out caminho/da/saida
+```
+Passando uma **pasta** de `.md`, cada arquivo vira um capítulo, na ordem do número no nome (`01-`, `02-`...):
+```bash
+node themify.mjs build ../../guides/flutter --book --name flutter --title "Guias Flutter" --brand "Guias Flutter"
+```
+
+---
 
 ## Opções do `build`
 
-| Opção | O que faz | Padrão |
+| Opção | Para quê | Padrão |
 |---|---|---|
-| `--out <dir>` | Pasta onde criar as pastas dos temas | `./out` |
+| `--out <pasta>` | Onde criar as pastas dos temas | `./out` |
 | `--name <slug>` | Nome base dos arquivos (`<slug>-<tema>.html`) | nome do arquivo de entrada |
-| `--themes a,b` | Gera só esses temas (ids separados por vírgula) | todos |
-| `--no-extra` | Não injeta o CSS extra do tema (`themes/<id>.css`) | injeta |
-| `--adapter <nome>` | Força um adapter de `adapters/` | automático só para `.html` cujo nome (ou `--name`) bata com um adapter; nunca para `.md` ou `@base` |
-| `--brand <texto>` | Texto do topo das páginas geradas a partir de `.md` | `Documentação` |
+| `--themes a,b` | Gerar só esses temas | todos |
+| `--book` | Modo livro/documentação (só para `.md`) | desligado |
+| `--title <texto>` | Título da página inicial do livro | nome da pasta |
+| `--brand <texto>` | Texto do topo das páginas de `.md` | `Documentação` |
+| `--adapter <nome>` | Forçar um adapter de `adapters/` | automático pelo nome do arquivo |
+| `--no-extra` | Não aplicar o CSS extra do tema (`themes/<id>.css`) | aplica |
 
-## Estrutura da pasta
+---
 
-| Caminho | Conteúdo |
-|---|---|
-| `themify.mjs` | O script. |
-| `base/` | Layouts whitelabel em Radiance: `design-system.html`, `storybook.html`, `nfc-lab.html`. |
-| `themes/_base.json` | Referência do Radiance: nome, fontes e todos os tokens `:root`. |
-| `themes/<id>.json` | Um tema: `name`, `fonts` (link do Google Fonts), `vars` (tokens `:root` que diferem do Radiance) e `colors` (mapa de cores fixas Radiance → tema). |
-| `themes/<id>.css` | CSS extra opcional do tema, injetado antes de `</head>` (só em HTML, não em adapter). |
-| `adapters/<nome>.json` | Receita para HTMLs com variáveis próprias (ver abaixo). |
+## Criar um tema novo
 
-### Criar um tema novo
-Crie `themes/<id>.json`:
+Um tema são **dois arquivos** em `themes/`:
+
+**`<id>.json`** (obrigatório) — as cores e fontes:
 ```json
-{ "name": "Meu Tema", "fonts": "https://fonts.googleapis.com/css2?family=...", "vars": { "--primary": "#...", "--surface": "#..." } }
+{
+  "name": "Meu Tema",
+  "fonts": "https://fonts.googleapis.com/css2?family=...",
+  "vars": { "--primary": "#...", "--surface": "#..." },
+  "colors": { "#4169e1": "#ff0000" }
+}
 ```
-Só precisa listar os tokens que mudam em relação ao Radiance (os demais herdam). Inclua `colors` se o HTML tiver cores fixas fora das variáveis. Rode `list` para confirmar.
+- `vars`: só os tokens que **mudam** em relação ao Radiance. O resto é herdado. A lista completa está em `themes/_base.json`.
+- `colors`: troca de cores fixas (`#hex` e `rgb:r,g,b`) que aparecem soltas no HTML, fora das variáveis.
+
+**`<id>.css`** (opcional) — o visual que cor não resolve: bordas, sombras, formas, botões. Tem que começar com `<style id="<id>-theme">` e é inserido antes de `</head>`.
+
+Depois rode `node themify.mjs list` para confirmar que apareceu.
+
+> **Dica:** copie um tema parecido e ajuste. O `neobrut` (cores + `.css` com bordas e sombras) é um bom exemplo completo.
+
+---
 
 ## Adapters
 
-Alguns HTMLs não usam os tokens do Radiance. Exemplo: `projects/gymtag/gymtag.html` define `--bg`, `--s1`, `--cy`, `--pu`... O adapter diz a que "papel" de cor cada variável corresponde, e o script busca o valor desse papel em cada tema.
+Alguns HTMLs não usam os tokens do Radiance. O `projects/gymtag/gymtag.html`, por exemplo, tem `--bg`, `--s1`, `--cy`... O **adapter** diz a que "papel" cada variável corresponde, e o script pega o valor desse papel em cada tema.
 
 `adapters/gymtag.json`:
 ```json
@@ -103,16 +165,37 @@ Alguns HTMLs não usam os tokens do Radiance. Exemplo: `projects/gymtag/gymtag.h
   "literals": { "#f5f0e8": "inverse-on-surface" }
 }
 ```
-- `vars`: variável do HTML → token do tema (sem `--`). Os valores dessas variáveis são trocados no `:root`.
-- `fonts`: variável de fonte do HTML → token de fonte do tema.
-- `literals`: cores fixas no CSS que não são variável → papel do tema.
-- Além do `:root`, o script troca no resto do arquivo as cores iguais às dessas variáveis, inclusive `rgba(r,g,b,a)` mantendo o alpha, e o link do Google Fonts.
-- Cores que não estiverem mapeadas ficam como estão.
+- `vars`: variável do HTML → token do tema (sem `--`)
+- `fonts`: variável de fonte → token de fonte do tema
+- `literals`: cor fixa no CSS → papel do tema
 
-O adapter é usado automaticamente se o nome do arquivo bater (`gymtag.html` → `adapters/gymtag.json`). Caso contrário, use `--adapter nome`.
+O adapter entra sozinho se o nome do arquivo bater (`gymtag.html` → `adapters/gymtag.json`). Senão, use `--adapter nome`.
 
-```bash
-node themify.mjs build ../../projects/gymtag/gymtag.html --out ../../projects/gymtag/temas
+> HTML escuro refeito em tema claro (e o contrário) é uma inversão por papel de cor. Confira o resultado no navegador e ajuste o adapter se algo ficar com pouco contraste.
+
+---
+
+## Estrutura da pasta
+
+```
+themify/
+├─ themify.mjs      o script
+├─ base/            layouts prontos em Radiance (@design-system, @storybook, @nfc-lab)
+├─ themes/          um .json (e um .css opcional) por tema; _base.json é o Radiance
+└─ adapters/        receitas para HTMLs com variáveis próprias
 ```
 
-> HTML escuro refeito em tema claro (e o contrário) é uma inversão por papel de cor: confira o resultado no navegador e ajuste os papéis no adapter se algo ficar com pouco contraste.
+## Comando raro: `learn`
+
+```bash
+node themify.mjs learn --from caminho/da/pasta
+```
+Reconstrói `themes/` comparando o `radiance/` com cada tema de uma pasta. Serve só para importar temas feitos à mão e **sobrescreve** os arquivos de `themes/`. Na dúvida, não use.
+
+---
+
+## Ferramentas irmãs
+
+Em `scripts/` também existem:
+- `screenshots/shoot.mjs` — tira print de cada tela de um protótipo HTML.
+- `storybook/gen.mjs` — gera um storybook de componentes a partir de um app HTML (em desenvolvimento).
