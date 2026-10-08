@@ -74,6 +74,8 @@ Markdown (`.md`) não tem essa exigência: o script gera a página inteira.
 | `tidal` | Claro e frio, azul sobre branco-gelo |
 | `verdant` | "Menta fresca": esmeralda sobre verde claro |
 | `zenith` | Branco-lavanda com roxo, minimalista |
+| `win95` | Janelas do **Windows 95**: cinza, barra de título azul-marinho, relevo 3D e fonte pixel (inspirado na lib `flutter95`) |
+| `nokia` | Celular antigo: **LCD verde de 4 tons**, grade de pixels, fonte de matriz de pontos e item ativo invertido |
 
 `node themify.mjs list` mostra a lista atual direto do código.
 
