@@ -57,12 +57,13 @@ Dashboard administrativo para escola de música — Next.js + NestJS + PostgreSQ
 - Já existe: [ARQUITETURA.md](music-school-admin/ARQUITETURA.md) (doc técnico completo, 11 sprints, schema com 14 tabelas) + [STITCH.md](music-school-admin/STITCH.md) (design "Melodic Enterprise" já gerado no Stitch)
 - Por quê por último: maior escopo de todo o backlog (RBAC multi-papel, tempo real, domínio administrativo denso) e stack ainda não usada em nenhum outro projeto (Next.js/NestJS em vez de Flutter/Go) — exige mais tempo de rampa. Só vale a pena atacar depois que os projetos com stack já dominada (Flutter) estiverem fechados.
 
-## 8. Kern (Central de Documentações)
+## 8. Vistoria de Imóveis
 
-Plataforma SaaS B2B multi-tenant de gestão documental e governança — Next.js + NestJS + PostgreSQL, RBAC (admin/equipe interna/gestor do cliente/cliente), fluxo de aprovação de documentos, versionamento, trilha de auditoria.
+Plataforma de vistoria de imóveis: app Flutter offline para o vistoriador, painel administrativo (clientes, vistorias, cobranças), portal do cliente para conferir e assinar o laudo, e landing page. Flutter + Go + PostgreSQL + Next.js.
 
-- Já existe: [ARQUITETURA.md](kern/ARQUITETURA.md) (doc técnico completo, 10 sprints, schema multi-tenant) + [PROPOSTA.md](kern/PROPOSTA.md) (proposta comercial) + protótipo completo de 17 telas gerado no Stitch (design "Kern" — cor primária `#002045`, Inter)
-- Por quê aqui: mesma stack do Music School Admin (Next.js/NestJS), mas com proposta comercial pronta — pode ser atacado em paralelo ou priorizado se surgir interesse de cliente real, diferente dos demais itens que são portfólio pessoal.
+- Já existe: [PESQUISA.md](vistoria/PESQUISA.md) (11 concorrentes com preços, Pleno como líder) + [ARQUITETURA.md](vistoria/ARQUITETURA.md) (stack, sync offline, modelo de dados, 12 sprints) + [prototipo.html](vistoria/prototipo.html) (landing, painel e portal) + [prototipo-app.html](vistoria/prototipo-app.html) (app do vistoriador, 15 telas)
+- Falta: escopo ainda amadurecendo — nome, paleta oficial, modelo de cobrança e o que é "site web" (ver "Pendências de produto" no ARQUITETURA.md). Stitch só depois disso.
+- Por quê aqui: é produto comercial, não só portfólio, mas o escopo ainda não está fechado. Posição provisória.
 
 ## 9. Um Micro-SaaS (só depois de tudo acima)
 

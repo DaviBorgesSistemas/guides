@@ -91,6 +91,12 @@ guides/
     │   └── saas.md                                    # 10 ideias de Micro-SaaS com análise e roadmap
     ├── x-system-design-system.html                    # X System — Design System (tokens, componentes)
     ├── x-system-storybook.html                        # X System — Storybook de componentes
+    ├── vistoria/                                      # Vistoria de imóveis — app offline, painel, portal, landing
+    │   ├── PESQUISA.md                                #   pesquisa de concorrentes
+    │   ├── ARQUITETURA.md                             #   stack, sync offline, modelo de dados, sprints
+    │   ├── REFERENCIAS-WEB.md                         #   análise de sites de referência para a parte web
+    │   ├── prototipo.html                             #   protótipo web: landing, painel, portal do cliente
+    │   └── prototipo-app.html                         #   protótipo mobile: app do vistoriador
     ├── instagram-clone-docs/                          # Documentação arquitetural de um clone do Instagram
     │   └── ARQUITETURA.md
     ├── gymtag/                                        # GymTag — app de academia com NFC
