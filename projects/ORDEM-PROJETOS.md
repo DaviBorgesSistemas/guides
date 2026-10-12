@@ -66,10 +66,10 @@ Plataforma SaaS B2B multi-tenant de gestão documental e governança — Next.js
 
 ## 9. Um Micro-SaaS (só depois de tudo acima)
 
-Escolher **apenas um** de [ideias-saas.md](ideias-saas.md) para provar que consegue lançar algo do zero ao ar.
+Escolher **apenas um** de [ideias/saas.md](ideias/saas.md) para provar que consegue lançar algo do zero ao ar.
 
 - Sugestão: "Gerador de README" — MVP mais rápido da lista (3-5 dias)
-- Não atacar as 10 ideias nem os 4 produtos de [ideias-offline-first.md](ideias-offline-first.md) — são material de estudo, não backlog.
+- Não atacar as 10 ideias nem os 4 produtos de [ideias/offline-first.md](ideias/offline-first.md) — são material de estudo, não backlog.
 
 ---
 

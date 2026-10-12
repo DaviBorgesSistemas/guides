@@ -4,7 +4,7 @@
 >
 > **Observação:** nenhum app envolve finanças pessoais.
 >
-> **Próximo nível:** após concluir a Fase 2, estude os [Produtos SaaS Offline-First](ideias%20app%20first%20offline.md) — sistemas reais com backend Golang, monetização e arquitetura de produto.
+> **Próximo nível:** após concluir a Fase 2, estude os [Produtos SaaS Offline-First](offline-first.md) — sistemas reais com backend Golang, monetização e arquitetura de produto.
 
 ---
 

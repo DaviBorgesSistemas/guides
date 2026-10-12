@@ -4,13 +4,13 @@
 
 Este documento consolida o conteúdo desenvolvido ao longo da conversa, organizado para estudo técnico aprofundado sobre construção de produtos SaaS offline-first com backend em Golang e frontend em Flutter.
 
-> **Pré-requisito:** Este material assume domínio dos fundamentos abordados na [Trilha Flutter Completa](Ideias%20apps.md). Os produtos aqui descritos são o próximo nível após completar a Fase 2 da trilha.
+> **Pré-requisito:** Este material assume domínio dos fundamentos abordados na [Trilha Flutter Completa](apps.md). Os produtos aqui descritos são o próximo nível após completar a Fase 2 da trilha.
 
 ---
 
 ## Onde Este Material Se Encaixa na Trilha
 
-A [Trilha Flutter Completa](Ideias%20apps.md) cobre dois níveis:
+A [Trilha Flutter Completa](apps.md) cobre dois níveis:
 
 - **Fase 1** (Apps 1–10) — fundamentos: estado, persistência local, APIs, datas
 - **Fase 2** (Apps 11–15) — portfólio: arquitetura, offline, performance, design system

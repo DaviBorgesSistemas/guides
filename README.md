@@ -84,10 +84,11 @@ guides/
 │   └── themify/                                       # Refaz um .md/.html em todos os temas
 └── projects/
     ├── TEMPLATE.md                                    # Template de documentação técnica para novos projetos
-    ├── ideias-apps.md                                 # Trilha de apps Flutter para portfólio sênior
-    ├── ideias-offline-first.md                        # Arquitetura SaaS offline-first: sync, conflitos e UX
-    ├── ideias-saas.md                                 # 10 ideias de Micro-SaaS com análise e roadmap
-    ├── erp-crm-nodejs.md                              # Diretrizes de desenvolvimento para ERP/CRM em Node.js
+    ├── ideias/                                        # Material de estudo e ideias (não é backlog)
+    │   ├── apps.md                                    # Trilha de apps Flutter para portfólio sênior
+    │   ├── erp-crm-nodejs.md                          # Diretrizes de desenvolvimento para ERP/CRM em Node.js
+    │   ├── offline-first.md                           # Arquitetura SaaS offline-first: sync, conflitos e UX
+    │   └── saas.md                                    # 10 ideias de Micro-SaaS com análise e roadmap
     ├── x-system-design-system.html                    # X System — Design System (tokens, componentes)
     ├── x-system-storybook.html                        # X System — Storybook de componentes
     ├── instagram-clone-docs/                          # Documentação arquitetural de um clone do Instagram
