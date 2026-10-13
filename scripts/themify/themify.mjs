@@ -487,9 +487,92 @@ function adaptTheme(html, ad, base, t) {
   for (const [lit, role] of Object.entries(ad.literals || {})) link(lit, role);
   const [pre, root, post] = splitRoot(html);
   let out = remapColors(pre, colors) + swapRootVars(root, newVars) + remapColors(post, colors);
+  // fontNames: família escrita direto no CSS (sem variável) → primeira família do token de fonte do tema
+  for (const [name, role] of Object.entries(ad.fontNames || {})) {
+    const to = val(role)?.match(/'([^']+)'/)?.[1];
+    if (to && to !== name) out = out.replace(new RegExp(`(?<![\w-])${name}(?![\w-])`, 'g'), to);
+  }
   if (t.fonts) out = out.replace(/https:\/\/fonts\.googleapis\.com\/css2\?family=(?!Material)[^"']+/, t.fonts);
   return out;
 }
+
+/* ───────── adapter automático: infere o papel de cada variável do :root pelo nome e pela cor ───────── */
+function hsl([r, g, b]) {
+  r /= 255; g /= 255; b /= 255;
+  const mx = Math.max(r, g, b), mn = Math.min(r, g, b), l = (mx + mn) / 2, d = mx - mn;
+  if (!d) return { h: 0, s: 0, l };
+  const sat = d / (1 - Math.abs(2 * l - 1));
+  const h = mx === r ? ((g - b) / d) % 6 : mx === g ? (b - r) / d + 2 : (r - g) / d + 4;
+  return { h: (h * 60 + 360) % 360, s: sat, l };
+}
+// nome da variável → papel do tema (primeira regra que casar)
+const NAME_ROLES = [
+  [/on-?primary|primary-?(text|fg|contrast)/, 'on-primary'],
+  [/(primary|brand).*(hover|dark|strong|active|pressed)/, 'surface-tint'],
+  [/(primary|brand).*(soft|light|tint|subtle|bg|container|weak)/, 'primary-fixed'],
+  [/primary|brand/, 'primary'],
+  [/muted|subtle|secondary-?(text|fg)|dim|text-?2|(^|-)(tx2|mu|fg2)$|caption|placeholder/, 'on-surface-variant'],
+  [/(^|-)(text|fg|foreground|ink|tx|color)(-?1)?$|^on-?(bg|background|surface)$/, 'on-surface'],
+  [/border|outline|divider|separator|stroke|(^|-)(bd|line|rule)$/, 'outline-variant'],
+  [/(^|-)(bg|background|page|canvas|base|app-?bg)(-?1)?$/, 'surface'],
+  [/(surface|card|panel|elevated|paper|(^|-)s)-?(1|$)/, 'surface-container-low'],
+  [/(surface|card|panel|elevated|paper|(^|-)s)-?2/, 'surface-container'],
+  [/(surface|card|panel|elevated|paper|(^|-)s)-?[3-9]/, 'surface-container-high'],
+  [/surface|card|panel|elevated|paper/, 'surface-container-low'],
+  [/succe|(^|-)ok$|positive|(^|-)(gr|green)$/, 'success'],
+  [/warn|caution|amber|(^|-)(am|yellow)$/, 'warning'],
+  [/err|danger|negative|destruct|(^|-)(re|red)$/, 'status-error'],
+  [/info/, 'tertiary'],
+];
+// cor sem nome útil → papel pelo matiz (saturada) ou pela distância ao fundo (neutra)
+function hueRole({ h, s }) {
+  if (h >= 345 || h < 18) return 'status-error';
+  if (h < 65) return 'warning';
+  if (h < 165) return 'success';
+  if (h < 200) return 'telemetry-teal';
+  if (h < 240) return 'tertiary';
+  return 'secondary';
+}
+function autoAdapter(html) {
+  const src = parseRoot(html);
+  const ad = { vars: {}, fonts: {}, literals: {}, fontNames: {} };
+  const roleOf = (n) => { const k = n.replace(/^--/, '').toLowerCase(); return NAME_ROLES.find(([re]) => re.test(k))?.[1]; };
+  const bgName = Object.keys(src).find((n) => roleOf(n) === 'surface' && toRgb(src[n]));
+  const bgL = bgName ? hsl(toRgb(src[bgName])).l : null;
+  for (const [n, v] of Object.entries(src)) {
+    const key = n.replace(/^--/, '').toLowerCase();
+    if (/font|family/.test(key) || /(sans-serif|monospace|serif)\s*$/.test(v)) { ad.fonts[n] = /mono|code/.test(key) || /monospace/.test(v) ? 'font-mono' : 'font-ui'; continue; }
+    if (/shadow/.test(key)) { ad.vars[n] = 'lvl1-shadow'; continue; }
+    const rgb = toRgb(v);
+    if (!rgb) continue;
+    let role = roleOf(n);
+    const c = hsl(rgb);
+    if (!role) {
+      if (/accent|highlight|cta/.test(key)) role = c.s > 0.2 ? hueRole(c) : 'secondary';
+      else if (c.s > 0.2) role = hueRole(c);
+      else if (bgL === null) continue;
+      else { const d = Math.abs(c.l - bgL); role = d < 0.12 ? 'surface-container' : d < 0.45 ? 'outline' : 'on-surface'; }
+    }
+    ad.vars[n] = role;
+  }
+  // sem nenhuma variável de marca pelo nome: a cor saturada mais usada no CSS vira o primary
+  if (!Object.values(ad.vars).includes('primary')) {
+    const uses = (n) => html.split(`var(${n})`).length - 1;
+    const best = Object.keys(ad.vars).filter((n) => toRgb(src[n]) && hsl(toRgb(src[n])).s > 0.2 && !roleOf(n)).sort((a, b) => uses(b) - uses(a))[0];
+    if (best) ad.vars[best] = 'primary';
+  }
+  // famílias escritas direto no CSS (fora de variáveis)
+  const GENERIC = /^(serif|sans-serif|monospace|cursive|fantasy|system-ui|ui-[\w-]+|-apple-system|blinkmacsystemfont|inherit|initial)$/i;
+  for (const m of html.matchAll(/font-family\s*:\s*([^;}]+)/g)) {
+    if (/var\(/.test(m[1])) continue;
+    const fams = m[1].split(',').map((x) => x.trim().replace(/^['"]|['"]$/g, ''));
+    const mono = fams.some((f) => /monospace/i.test(f));
+    for (const f of fams) if (f && !GENERIC.test(f) && !/material|icon|symbol/i.test(f) && /^[\w -]+$/.test(f)) ad.fontNames[f] ??= mono ? 'font-mono' : 'font-ui';
+  }
+  ad.literals = { '#ffffff': 'on-primary' };
+  return ad;
+}
+const isRadiance = (html) => { const r = parseRoot(html); return '--surface-container-low' in r || '--on-surface' in r; };
 
 function build(args) {
   const opt = { themes: null, out: resolve('out'), name: null, extra: true, brand: 'Documentação' };
@@ -502,6 +585,7 @@ function build(args) {
     else if (args[i] === '--book') opt.book = true;
     else if (args[i] === '--title') opt.title = args[++i];
     else if (args[i] === '--adapter') opt.adapter = args[++i];
+    else if (args[i] === '--show-adapter') opt.showAdapter = true;
     else if (args[i] === '--brand') opt.brand = args[++i];
     else pos.push(args[i]);
   }
@@ -531,8 +615,13 @@ function build(args) {
   const ids = opt.themes || Object.keys(prof.themes);
   // adapter automático só para .html de entrada: um .md (ou @base) já sai em Radiance, e um adapter ali anularia o tema
   const adName = opt.adapter || (ext === '.html' && !isBase && existsSync(join(ADAPTERS, `${name}.json`)) ? name : '');
-  const ad = adName ? JSON.parse(readFileSync(join(ADAPTERS, `${adName}.json`), 'utf8')) : null;
+  let ad = adName ? JSON.parse(readFileSync(join(ADAPTERS, `${adName}.json`), 'utf8')) : null;
   if (ad) console.log(`  adapter: ${adName}`);
+  else if (ext === '.html' && !isBase && !isRadiance(baseHtml)) {
+    ad = autoAdapter(baseHtml);
+    console.log(`  adapter: automático (${Object.keys(ad.vars).length} variáveis, ${Object.keys(ad.fontNames).length} fontes)`);
+    if (opt.showAdapter) console.log(JSON.stringify(ad, null, 2));
+  }
   for (const id of ids) {
     const t = prof.themes[id];
     if (!t) { console.error(`tema desconhecido: ${id}`); continue; }

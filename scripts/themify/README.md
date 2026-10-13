@@ -157,9 +157,9 @@ Depois rode `node themify.mjs list` para confirmar que apareceu.
 
 ## Adapters
 
-Alguns HTMLs não usam os tokens do Radiance. O `projects/gymtag/gymtag.html`, por exemplo, tem `--bg`, `--s1`, `--cy`... O **adapter** diz a que "papel" cada variável corresponde, e o script pega o valor desse papel em cada tema.
+Normalmente o script infere tudo sozinho (veja abaixo). Quando a inferência erra, crie um **adapter** manual em `adapters/`: ele diz a que "papel" cada variável corresponde, e o script pega o valor desse papel em cada tema. Exemplo para um HTML com `--bg`, `--s1`, `--cy`...
 
-`adapters/gymtag.json`:
+`adapters/exemplo.json`:
 ```json
 {
   "vars":     { "--bg": "surface", "--cy": "primary", "--tx": "on-surface" },
@@ -170,8 +170,17 @@ Alguns HTMLs não usam os tokens do Radiance. O `projects/gymtag/gymtag.html`, p
 - `vars`: variável do HTML → token do tema (sem `--`)
 - `fonts`: variável de fonte → token de fonte do tema
 - `literals`: cor fixa no CSS → papel do tema
+- `fontNames`: família escrita direto no CSS, sem variável (`Inter`) → token de fonte do tema (troca todas as ocorrências)
 
-O adapter entra sozinho se o nome do arquivo bater (`gymtag.html` → `adapters/gymtag.json`). Senão, use `--adapter nome`.
+**Não precisa criar adapter para cada projeto.** Se o HTML não usa os tokens do Radiance, o script monta um adapter sozinho olhando o `:root`:
+- pelo **nome** da variável (`--bg`, `--card`, `--border`, `--text-muted`, `--primary-hover`, `--success`, `--danger`...);
+- quando o nome não diz nada, pelo **matiz** (vermelho = erro, verde = sucesso, âmbar = aviso...) ou, se for cinza, pela distância ao fundo;
+- fontes em variáveis (`--mono`, `--font-*`) e famílias escritas direto no CSS (`font-family: Inter`) também são trocadas.
+
+`--show-adapter` imprime o que foi inferido. O JSON em `adapters/` só serve para **corrigir** um caso que a inferência erra; ele tem prioridade (automático pelo nome do arquivo, ou `--adapter nome`).
+O adapter aplica cores, fontes e sombra; o CSS extra do tema (bordas duras, relevo 3D) não entra, porque é escrito para as classes do Radiance.
+
+O adapter entra sozinho se o nome do arquivo bater (`exemplo.html` → `adapters/exemplo.json`). Senão, use `--adapter nome`.
 
 > HTML escuro refeito em tema claro (e o contrário) é uma inversão por papel de cor. Confira o resultado no navegador e ajuste o adapter se algo ficar com pouco contraste.
 
