@@ -60,12 +60,12 @@ const ROOT_RE = /:root\s*\{([^}]*)\}/;
 function parseRoot(css) {
   const m = ROOT_RE.exec(css);
   const vars = {};
-  if (m) for (const x of m[1].matchAll(/(--[\w-]+)\s*:\s*([^;]+);/g)) vars[x[1]] = x[2].trim();
+  if (m) for (const x of m[1].matchAll(/(--[\w-]+)\s*:\s*([^;]+)(?:;|$)/g)) vars[x[1]] = x[2].trim();
   return vars;
 }
 function swapRootVars(css, vars) {
   return css.replace(ROOT_RE, (full, body) => {
-    const out = body.replace(/(--[\w-]+)(\s*:\s*)([^;]+);/g, (m, n, sep, v) => (n in vars ? `${n}${sep}${vars[n]};` : m));
+    const out = body.replace(/(--[\w-]+)(\s*:\s*)([^;]+)(;|$)/g, (m, n, sep, v, end) => (n in vars ? `${n}${sep}${vars[n]}${end}` : m));
     return `:root{${out}}`;
   });
 }
@@ -485,8 +485,19 @@ function adaptTheme(html, ad, base, t) {
   for (const [v, role] of Object.entries(ad.vars)) if (v in src) { const to = link(src[v], role); if (to) newVars[v] = to; }
   for (const [v, role] of Object.entries(ad.fonts || {})) if (v in src && val(role)) newVars[v] = val(role);
   for (const [lit, role] of Object.entries(ad.literals || {})) link(lit, role);
+  // radianceBlock: CSS do app embutido num <script type="text/plain" id="..."> (já em Radiance) → tematizado como um .html Radiance
+  let block = null;
+  if (ad.radianceBlock) {
+    const re = new RegExp('(<script type="text/plain" id="' + ad.radianceBlock + '">)([\\s\\S]*?)(</script>)');
+    html = html.replace(re, (m, a, css, z) => {
+      const extra = t.extra && !t.skipExtra ? '\n' + t.extra.replace(/<\/?style[^>]*>/g, '') : '';
+      block = themify(css, base, { ...t, skipExtra: true }) + extra;
+      return a + '@@BLOCK@@' + z;
+    });
+  }
   const [pre, root, post] = splitRoot(html);
   let out = remapColors(pre, colors) + swapRootVars(root, newVars) + remapColors(post, colors);
+  if (block !== null) out = out.replace('@@BLOCK@@', () => block);
   // fontNames: família escrita direto no CSS (sem variável) → primeira família do token de fonte do tema
   for (const [name, role] of Object.entries(ad.fontNames || {})) {
     const to = val(role)?.match(/'([^']+)'/)?.[1];
@@ -511,7 +522,7 @@ const NAME_ROLES = [
   [/(primary|brand).*(hover|dark|strong|active|pressed)/, 'surface-tint'],
   [/(primary|brand).*(soft|light|tint|subtle|bg|container|weak)/, 'primary-fixed'],
   [/primary|brand/, 'primary'],
-  [/muted|subtle|secondary-?(text|fg)|dim|text-?2|(^|-)(tx2|mu|fg2)$|caption|placeholder/, 'on-surface-variant'],
+  [/mute|subtle|secondary-?(text|fg)|dim|text-?2|(^|-)(tx2|mu|fg2)$|caption|placeholder/, 'on-surface-variant'],
   [/(^|-)(text|fg|foreground|ink|tx|color)(-?1)?$|^on-?(bg|background|surface)$/, 'on-surface'],
   [/border|outline|divider|separator|stroke|(^|-)(bd|line|rule)$/, 'outline-variant'],
   [/(^|-)(bg|background|page|canvas|base|app-?bg)(-?1)?$/, 'surface'],
