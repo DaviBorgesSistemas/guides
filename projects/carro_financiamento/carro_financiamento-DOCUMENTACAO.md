@@ -115,3 +115,14 @@ Nenhum TODO explícito no arquivo. A própria nota lista o que não é considera
 ## 9. Fontes
 
 - `projects/proto/carro_financiamento.html` (leitura integral, 755 linhas).
+
+
+## 10. Atualização v2 (out/2026)
+
+- **IOF PF exato**: 0,38% fixo + 0,0082% ao dia sobre cada amortização (1ª parcela em 30 dias, base máx. 365 dias). Calculado em forma fechada (IOF é linear no principal), com opção de financiar ou pagar à vista. O Decreto 12.499/2025 não alterou a alíquota de pessoa física.
+- **CET** por TIR do fluxo (IOF, tarifas e seguro), em % a.m. e a.a.
+- **SAC** além da Price; prazos até 72x; tabela de amortização por veículo; matriz parcela × prazo.
+- **Tarifas, seguro prestamista e renda mensal** (alerta de comprometimento > 30%).
+- Taxa padrão 1,97% a.m. (média BC jun/2026: 26,4% a.a.); chips atualizados. Preços de exemplo: FIPE set/2026.
+- Estado salvo em localStorage (chave `carro_fin_v2`). Parcela editável (taxa implícita) só no modo Price.
+- Fontes: Decreto 6.306/2007; Banco Central (juros de crédito, jun/2026); Tabela FIPE set/2026.

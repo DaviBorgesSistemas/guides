@@ -1,0 +1,1076 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Guia de Estudos — Stack de IA Moderno · Precision Radiance</title>
+<link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@20..48,100..700,0..1,-50..200" rel="stylesheet">
+<style>
+:root{--surface:#fbf8ff;--surface-dim:#d6d8f2;--surface-bright:#fbf8ff;--surface-container-lowest:#ffffff;--surface-container-low:#f3f2ff;--surface-container:#ececff;--surface-container-high:#e4e7ff;--surface-container-highest:#dee1fb;--on-surface:#161b2d;--on-surface-variant:#434654;--inverse-surface:#2b2f43;--inverse-on-surface:#f0efff;--outline:#747685;--outline-variant:#c4c5d6;--surface-tint:#2854cc;--primary:#214fc7;--on-primary:#ffffff;--primary-container:#4169e1;--on-primary-container:#f8f7ff;--inverse-primary:#b6c4ff;--secondary:#4d41df;--on-secondary:#ffffff;--secondary-container:#675df9;--on-secondary-container:#fffbff;--tertiary:#006180;--on-tertiary:#ffffff;--tertiary-container:#007ba2;--on-tertiary-container:#f2f9ff;--error:#ba1a1a;--on-error:#ffffff;--error-container:#ffdad6;--on-error-container:#93000a;--primary-fixed:#dce1ff;--primary-fixed-dim:#b6c4ff;--on-primary-fixed:#00164e;--on-primary-fixed-variant:#003baf;--secondary-fixed:#e3dfff;--secondary-fixed-dim:#c4c0ff;--on-secondary-fixed:#100069;--on-secondary-fixed-variant:#3622ca;--tertiary-fixed:#c1e8ff;--tertiary-fixed-dim:#73d1ff;--on-tertiary-fixed:#001e2b;--on-tertiary-fixed-variant:#004d67;--background:#fbf8ff;--on-background:#161b2d;--surface-variant:#dee1fb;--success:#10B981;--success-on:#047857;--warning:#F59E0B;--warning-on:#B45309;--status-error:#EF4444;--status-error-on:#B91C1C;--telemetry-violet:#8B5CF6;--telemetry-teal:#14B8A6;--scanning:#17B2E8;--scanning-on:#0284C7;--royal-blue:#4169E1;--indigo-violet:#6C63FF;--font-ui:'Plus Jakarta Sans',sans-serif;--font-mono:'JetBrains Mono',monospace;--r-sm:0.25rem;--r-default:0.5rem;--r-md:0.75rem;--r-lg:1rem;--r-xl:1.5rem;--r-full:9999px;--space-xs:0.25rem;--space-sm:0.5rem;--space-md:1rem;--space-lg:1.5rem;--space-xl:2.25rem;--gutter:1rem;--gutter-tablet:1.5rem;--gutter-desktop:2rem;--margin:1rem;--margin-tablet:2rem;--margin-desktop:3rem;--lvl0-bg:rgba(238,241,252,0.65);--lvl0-border:1px solid rgba(65,105,225,0.08);--lvl0-shadow:inset 0 1px 3px rgba(30,34,53,0.06);--lvl1-bg:rgba(255,255,255,0.62);--lvl1-blur:blur(20px) saturate(180%);--lvl1-border:1px solid rgba(255,255,255,0.85);--lvl1-shadow:0 8px 32px -4px rgba(65,105,225,0.08), 0 2px 8px -2px rgba(30,34,53,0.04);--lvl2-bg:rgba(255,255,255,0.82);--lvl2-blur:blur(32px) saturate(200%);--lvl2-border:1px solid rgba(255,255,255,0.95);--lvl2-shadow:0 16px 48px -6px rgba(65,105,225,0.14), 0 4px 16px -2px rgba(108,99,255,0.08);--page-muted:#434654;}
+.msi{font-family:'Material Symbols Outlined';font-weight:normal;font-style:normal;font-size:inherit;line-height:1;display:inline-block}
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth;scroll-padding-top:84px}
+body{font-family:var(--font-ui);background:var(--surface);color:var(--on-surface);line-height:1.65;-webkit-font-smoothing:antialiased;
+  background-image:radial-gradient(circle at 15% 10%,color-mix(in srgb,var(--primary-container) 12%,transparent) 0,transparent 45%),radial-gradient(circle at 85% 90%,color-mix(in srgb,var(--secondary-container) 10%,transparent) 0,transparent 50%);background-attachment:fixed}
+.topbar{position:sticky;top:0;z-index:20;display:flex;justify-content:space-between;align-items:center;padding:12px 32px;background:color-mix(in srgb,var(--surface) 78%,transparent);backdrop-filter:blur(16px) saturate(180%);border-bottom:1px solid var(--outline-variant)}
+.topbar-logo{display:flex;align-items:center;gap:10px;font-weight:700;font-size:.9375rem}
+.mark{width:30px;height:30px;border-radius:var(--r-md);background:linear-gradient(135deg,var(--primary-container),var(--secondary-container));display:grid;place-items:center;color:var(--on-primary-container);font-size:15px}
+.pill{font-family:var(--font-mono);font-size:.6875rem;padding:4px 12px;border-radius:var(--r-full);background:var(--primary-fixed);color:var(--on-primary-fixed)}
+.layout{max-width:1180px;margin:0 auto;padding:40px 32px 80px;display:grid;grid-template-columns:230px minmax(0,1fr);gap:48px}
+.toc{position:sticky;top:84px;align-self:start;max-height:calc(100vh - 110px);overflow:auto;font-size:.8125rem}
+.toc b{display:block;font-family:var(--font-mono);font-size:.6875rem;letter-spacing:.08em;text-transform:uppercase;color:var(--on-surface-variant);margin-bottom:10px}
+.toc a{display:block;padding:6px 12px;border-left:2px solid var(--outline-variant);color:var(--on-surface-variant);text-decoration:none}
+.toc a:hover{color:var(--primary);border-color:var(--primary)}
+.hero{padding:32px;border-radius:var(--r-xl);background:var(--lvl2-bg,var(--surface-container-lowest));backdrop-filter:var(--lvl2-blur,none);border:var(--lvl2-border,1px solid var(--outline-variant));box-shadow:var(--lvl2-shadow,none);margin-bottom:36px}
+.hero h1{font-size:2rem;line-height:2.5rem;letter-spacing:-.02em;margin-bottom:10px}
+.hero p{color:var(--on-surface-variant);max-width:70ch}
+.doc>*+*{margin-top:1rem}
+.doc h2{font-size:1.5rem;letter-spacing:-.01em;margin-top:2.5rem;padding-top:1.5rem;border-top:1px solid var(--outline-variant)}
+.doc h3{font-size:1.15rem;margin-top:1.75rem}.doc h4,.doc h5,.doc h6{font-size:1rem;margin-top:1.25rem}
+.doc a{color:var(--primary)}
+.doc ul,.doc ol{padding-left:1.5rem}.doc li{margin:.25rem 0}.doc li.task{list-style:none;margin-left:-1.25rem}
+.doc code{font-family:var(--font-mono);font-size:.85em;padding:2px 6px;border-radius:var(--r-sm);background:var(--surface-container);color:var(--primary)}
+.doc pre{background:var(--inverse-surface);color:var(--inverse-on-surface);padding:16px 20px;border-radius:var(--r-lg);overflow:auto;font-size:.8125rem;line-height:1.3;position:relative}
+.doc pre code{background:none;color:inherit;padding:0;font-size:inherit;font-family:'Cascadia Mono',Consolas,'DejaVu Sans Mono',Menlo,'Courier New',monospace;font-variant-ligatures:none}
+.doc pre[data-lang]:not([data-lang=""])::before{content:attr(data-lang);position:absolute;top:8px;right:14px;font-family:var(--font-mono);font-size:.625rem;text-transform:uppercase;opacity:.55}
+.doc blockquote{padding:12px 18px;border-left:3px solid var(--primary-container);background:var(--surface-container-low);border-radius:0 var(--r-md) var(--r-md) 0;color:var(--on-surface-variant)}
+.doc hr{border:0;border-top:1px solid var(--outline-variant);margin:2rem 0}
+.doc img{max-width:100%;border-radius:var(--r-lg)}
+.tbl{overflow:auto;border:1px solid var(--outline-variant);border-radius:var(--r-lg);background:var(--surface-container-lowest)}
+.tbl table{border-collapse:collapse;width:100%;font-size:.875rem}
+.tbl th{text-align:left;background:var(--surface-container);font-family:var(--font-mono);font-size:.75rem;text-transform:uppercase;letter-spacing:.04em;color:var(--on-surface-variant)}
+.tbl th,.tbl td{padding:10px 14px;border-bottom:1px solid var(--outline-variant);vertical-align:top}.tbl tr:last-child td{border-bottom:0}
+footer{text-align:center;padding:32px 20px 60px;font-family:var(--font-mono);font-size:.6875rem;color:var(--on-surface-variant)}
+@media(max-width:900px){.layout{grid-template-columns:1fr;padding:24px 16px 60px}.toc{display:none}.topbar{padding:12px 16px}}
+</style>
+</head>
+<body>
+<div class="topbar"><div class="topbar-logo"><div class="mark"><span class="msi">menu_book</span></div>Documentação</div><span class="pill">Precision Radiance</span></div>
+<div class="layout">
+<nav class="toc"><b>Nesta página</b><a href="#indice">Índice</a><a href="#sumario">Sumário</a><a href="#0--inicio">0. 🧭 Início</a><a href="#1--docker">1. 🐳 Docker</a><a href="#2--modelos-de-ia">2. 🦙 Modelos de IA</a><a href="#3--n8n">3. ⚡ n8n</a><a href="#4--mcp--protocolo">4. 🔌 MCP — Protocolo</a><a href="#5--mcps-por-ferramenta">5. 🧩 MCPs por Ferramenta</a><a href="#p1--chat-de-historias">P1. ✍️ Chat de Histórias</a><a href="#p2--resumo-diario">P2. 📰 Resumo Diário</a><a href="#p3--chat-com-documentos-rag">P3. 📚 Chat com Documentos (RAG)</a><a href="#p4--mesa-de-especialistas">P4. 🧑‍⚖️ Mesa de Especialistas</a><a href="#p5--roteador-de-ias">P5. 🚦 Roteador de IAs</a><a href="#p6--segundo-cerebro">P6. 🧠 Segundo Cérebro</a><a href="#p7--revisor-de-pull-requests">P7. 🔍 Revisor de Pull Requests</a></nav>
+<main>
+<div class="hero"><h1>Guia de Estudos — Stack de IA Moderno</h1><p>MCP · Ollama · n8n · Docker — do zero ao stack completo. Versão em Markdown de <code>guia-ia.html</code>, para consultar sem abrir o site. Escrito para quem <strong>não conhece nada da área</strong>.</p></div>
+<article class="doc">
+<p>&lt;!-- TOC:INICIO --&gt;</p>
+<h2 id="indice">Índice</h2>
+<ul><li><a href="#0--inicio">0. 🧭 Início</a><ul><li><a href="#01-o-que-vamos-construir-a-visao-geral">0.1 O que vamos construir (a visão geral)</a></li><li><a href="#02-vocabulario-basico-glossario">0.2 Vocabulário básico (glossário)</a></li><li><a href="#03-terminal-sem-medo">0.3 Terminal sem medo</a></li><li><a href="#04-o-que-voce-precisa-requisitos-e-custos">0.4 O que você precisa (requisitos e custos)</a></li><li><a href="#05-como-estudar-com-este-guia">0.5 Como estudar com este guia</a></li></ul></li><li><a href="#1--docker">1. 🐳 Docker</a><ul><li><a href="#11-por-que-docker-os-5-conceitos-que-importam">1.1 Por que Docker? Os 5 conceitos que importam</a></li><li><a href="#12-instalar-o-docker-desktop">1.2 Instalar o Docker Desktop</a></li><li><a href="#13-primeiros-comandos-essenciais">1.3 Primeiros comandos essenciais</a></li><li><a href="#14-volumes-nao-perca-seus-dados">1.4 Volumes: não perca seus dados</a></li><li><a href="#15-docker-compose-subindo-o-stack-inteiro">1.5 Docker Compose: subindo o stack inteiro</a></li><li><a href="#16-gpu-no-docker-opcional">1.6 GPU no Docker (opcional)</a></li><li><a href="#17-manutencao-e-solucao-de-problemas">1.7 Manutenção e solução de problemas</a></li></ul></li><li><a href="#2--modelos-de-ia">2. 🦙 Modelos de IA</a><ul><li><a href="#21-local-ou-nuvem-entenda-a-diferenca">2.1 Local ou nuvem? Entenda a diferença</a></li><li><a href="#22-instalar-o-ollama-e-conversar-com-um-modelo">2.2 Instalar o Ollama e conversar com um modelo</a></li><li><a href="#23-escolhendo-modelos-locais-pelo-seu-hardware">2.3 Escolhendo modelos locais pelo seu hardware</a></li><li><a href="#24-apis-na-nuvem-claude-gpt-gemini-mistral">2.4 APIs na nuvem: Claude, GPT, Gemini, Mistral</a></li><li><a href="#25-open-webui-seu-chatgpt-particular">2.5 Open WebUI: seu ChatGPT particular</a></li><li><a href="#26-litellm-opcional-uma-porta-para-todos-os-modelos">2.6 LiteLLM (opcional): uma porta para todos os modelos</a></li><li><a href="#27-qual-modelo-usar-para-que-e-como-escrever-bons-prompts">2.7 Qual modelo usar para quê (e como escrever bons prompts)</a></li></ul></li><li><a href="#3--n8n">3. ⚡ n8n</a><ul><li><a href="#31-automacao-e-n8n-os-conceitos">3.1 Automação e n8n: os conceitos</a></li><li><a href="#32-subindo-o-n8n">3.2 Subindo o n8n</a></li><li><a href="#33-seu-primeiro-workflow-sem-ia">3.3 Seu primeiro workflow (sem IA)</a></li><li><a href="#34-chamando-uma-ia-dentro-do-fluxo">3.4 Chamando uma IA dentro do fluxo</a></li><li><a href="#35-agentes-de-ia-com-ferramentas">3.5 Agentes de IA com ferramentas</a></li><li><a href="#36-projeto-pratico-resumo-diario-de-noticias">3.6 Projeto prático: resumo diário de notícias</a></li><li><a href="#37-boas-praticas-e-seguranca">3.7 Boas práticas e segurança</a></li></ul></li><li><a href="#4--mcp--protocolo">4. 🔌 MCP — Protocolo</a><ul><li><a href="#41-o-que-e-mcp-e-como-funciona">4.1 O que é MCP e como funciona</a></li><li><a href="#42-pre-requisitos-nodejs-e-python">4.2 Pré-requisitos: Node.js e Python</a></li><li><a href="#43-seu-primeiro-mcp-pronto-acesso-a-uma-pasta">4.3 Seu primeiro MCP pronto: acesso a uma pasta</a></li><li><a href="#44-criando-seu-primeiro-servidor-mcp-em-python">4.4 Criando seu primeiro servidor MCP em Python</a></li><li><a href="#45-servidores-oficiais-de-referencia">4.5 Servidores oficiais de referência</a></li><li><a href="#46-encontrando-mcps-e-avaliando-com-seguranca">4.6 Encontrando MCPs e avaliando com segurança</a></li><li><a href="#47-mcp-no-restante-do-stack">4.7 MCP no restante do stack</a></li></ul></li><li><a href="#5--mcps-por-ferramenta">5. 🧩 MCPs por Ferramenta</a><ul><li><a href="#51-a-receita-geral-para-configurar-qualquer-mcp">5.1 A receita geral para configurar qualquer MCP</a></li><li><a href="#52-github--repositorios-issues-e-pull-requests">5.2 GitHub — repositórios, issues e pull requests</a></li><li><a href="#53-notion--documentos-e-bancos-de-dados">5.3 Notion — documentos e bancos de dados</a></li><li><a href="#54-google-workspace--gmail-drive-sheets-calendar">5.4 Google Workspace — Gmail, Drive, Sheets, Calendar</a></li><li><a href="#55-figma--da-interface-ao-codigo">5.5 Figma — da interface ao código</a></li><li><a href="#56-browser--automacao-e-extracao-de-dados">5.6 Browser — automação e extração de dados</a></li><li><a href="#57-bancos-de-dados--sql-em-linguagem-natural">5.7 Bancos de dados — SQL em linguagem natural</a></li><li><a href="#58-slack--mensagens-e-canais">5.8 Slack — mensagens e canais</a></li><li><a href="#59-projeto-integrador-juntando-todo-o-stack">5.9 Projeto integrador: juntando todo o stack</a></li></ul></li><li><a href="#p1--chat-de-historias">P1. ✍️ Chat de Histórias</a><ul><li><a href="#p11-o-que-vamos-construir">P1.1 O que vamos construir</a></li><li><a href="#p12-conhecendo-o-dolphin-30">P1.2 Conhecendo o Dolphin 3.0</a></li><li><a href="#p13-preparar-o-ambiente-pasta-docker-e-modelo">P1.3 Preparar o ambiente (pasta, Docker e modelo)</a></li><li><a href="#p14-montar-o-chat-no-n8n-versao-minima">P1.4 Montar o chat no n8n (versão mínima)</a></li><li><a href="#p15-o-prompt-do-co-autor-o-coracao-do-projeto">P1.5 O prompt do co-autor (o coração do projeto)</a></li><li><a href="#p16-salvar-a-historia-em-markdown-automaticamente">P1.6 Salvar a história em Markdown automaticamente</a></li><li><a href="#p17-teste-de-ponta-a-ponta">P1.7 Teste de ponta a ponta</a></li><li><a href="#p18-ajustes-de-qualidade">P1.8 Ajustes de qualidade</a></li><li><a href="#p19-evolucoes-do-projeto">P1.9 Evoluções do projeto</a></li><li><a href="#p110-problemas-comuns-checklist">P1.10 Problemas comuns (checklist)</a></li></ul></li><li><a href="#p2--resumo-diario">P2. 📰 Resumo Diário</a><ul><li><a href="#p21-conceitos-rss-bot-e-agendamento">P2.1 Conceitos: RSS, bot e agendamento</a></li><li><a href="#p22-criar-o-bot-no-telegram-e-a-credencial-no-n8n">P2.2 Criar o bot no Telegram e a credencial no n8n</a></li><li><a href="#p23-buscar-as-noticias">P2.3 Buscar as notícias</a></li><li><a href="#p24-resumir-com-a-ia-local">P2.4 Resumir com a IA local</a></li><li><a href="#p25-enviar-para-o-telegram-e-agendar">P2.5 Enviar para o Telegram e agendar</a></li><li><a href="#p26-evolucoes">P2.6 Evoluções</a></li></ul></li><li><a href="#p3--chat-com-documentos-rag">P3. 📚 Chat com Documentos (RAG)</a><ul><li><a href="#p31-entendendo-o-rag-sem-misterio">P3.1 Entendendo o RAG (sem mistério)</a></li><li><a href="#p32-subir-o-qdrant-e-o-modelo-de-embeddings">P3.2 Subir o Qdrant e o modelo de embeddings</a></li><li><a href="#p33-fluxo-1-ingestao-dos-documentos">P3.3 Fluxo 1: ingestão dos documentos</a></li><li><a href="#p34-fluxo-2-o-chat-que-consulta-a-base">P3.4 Fluxo 2: o chat que consulta a base</a></li><li><a href="#p35-avaliar-e-melhorar-a-qualidade">P3.5 Avaliar e melhorar a qualidade</a></li><li><a href="#p36-atualizacao-seguranca-e-evolucoes">P3.6 Atualização, segurança e evoluções</a></li></ul></li><li><a href="#p4--mesa-de-especialistas">P4. 🧑‍⚖️ Mesa de Especialistas</a><ul><li><a href="#p41-a-ideia-e-quando-vale-a-pena">P4.1 A ideia e quando vale a pena</a></li><li><a href="#p42-preparar-os-modelos">P4.2 Preparar os modelos</a></li><li><a href="#p43-montar-os-tres-ramos-em-paralelo">P4.3 Montar os três ramos em paralelo</a></li><li><a href="#p44-anonimizar-e-montar-o-texto-para-o-juiz">P4.4 Anonimizar e montar o texto para o juiz</a></li><li><a href="#p45-a-juiza-e-a-resposta-final">P4.5 A juíza e a resposta final</a></li><li><a href="#p46-variacoes-e-cuidados">P4.6 Variações e cuidados</a></li></ul></li><li><a href="#p5--roteador-de-ias">P5. 🚦 Roteador de IAs</a><ul><li><a href="#p51-o-desenho-do-roteador">P5.1 O desenho do roteador</a></li><li><a href="#p52-regras-fixas-de-privacidade-code">P5.2 Regras fixas de privacidade (Code)</a></li><li><a href="#p53-classificar-a-dificuldade-com-um-modelo-pequeno">P5.3 Classificar a dificuldade com um modelo pequeno</a></li><li><a href="#p54-as-rotas-e-o-fallback">P5.4 As rotas e o fallback</a></li><li><a href="#p55-registrar-qual-ia-respondeu-e-quanto-custou">P5.5 Registrar qual IA respondeu (e quanto custou)</a></li><li><a href="#p56-ajustes-e-evolucoes">P5.6 Ajustes e evoluções</a></li></ul></li><li><a href="#p6--segundo-cerebro">P6. 🧠 Segundo Cérebro</a><ul><li><a href="#p61-estrutura-da-pasta-e-convencoes">P6.1 Estrutura da pasta e convenções</a></li><li><a href="#p62-dar-a-ia-acesso-ao-cerebro-mcp-filesystem">P6.2 Dar à IA acesso ao cérebro (MCP Filesystem)</a></li><li><a href="#p63-captura-rapida-com-o-n8n">P6.3 Captura rápida com o n8n</a></li><li><a href="#p64-organizacao-automatica-com-ia">P6.4 Organização automática com IA</a></li><li><a href="#p65-revisao-semanal-e-perguntas-ao-cerebro">P6.5 Revisão semanal e perguntas ao cérebro</a></li><li><a href="#p66-habitos-e-evolucoes">P6.6 Hábitos e evoluções</a></li></ul></li><li><a href="#p7--revisor-de-pull-requests">P7. 🔍 Revisor de Pull Requests</a><ul><li><a href="#p71-conceitos-e-desenho-do-fluxo">P7.1 Conceitos e desenho do fluxo</a></li><li><a href="#p72-token-do-github-com-permissao-minima">P7.2 Token do GitHub com permissão mínima</a></li><li><a href="#p73-listar-os-prs-e-pegar-o-diff">P7.3 Listar os PRs e pegar o diff</a></li><li><a href="#p74-o-prompt-do-revisor">P7.4 O prompt do revisor</a></li><li><a href="#p75-comentar-no-pr-e-marcar-como-revisado">P7.5 Comentar no PR e marcar como revisado</a></li><li><a href="#p76-evolucoes-e-boas-praticas">P7.6 Evoluções e boas práticas</a></li></ul></li></ul>
+<p>&lt;!-- TOC:FIM --&gt;</p>
+<h2 id="sumario">Sumário</h2>
+<ol><li>🧭 <strong>Início</strong> — O mapa geral e o vocabulário — leia antes de tudo _(1–2 horas de leitura)_</li><li>🐳 <strong>Docker</strong> — Comece aqui — é a base de tudo _(1 semana)_</li><li>🦙 <strong>Modelos de IA</strong> — Ollama local + APIs pagas — escolha o melhor para cada tarefa _(3–5 dias)_</li><li>⚡ <strong>n8n</strong> — Automação de fluxos com IA _(1–2 semanas)_</li><li>🔌 <strong>MCP — Protocolo</strong> — Como a IA conversa com ferramentas externas _(1–2 semanas)_</li><li>🧩 <strong>MCPs por Ferramenta</strong> — Figma, Google, GitHub, browser e mais _(1 semana)_</li></ol>
+<p>P1. ✍️ <strong>Chat de Histórias</strong> — Ollama + Dolphin 3.0 + n8n — escreva histórias com a IA e salve tudo em Markdown _(1 fim de semana)_ P2. 📰 <strong>Resumo Diário</strong> — n8n + Ollama + Telegram — notícias resumidas no seu celular toda manhã _(1 dia)_ P3. 📚 <strong>Chat com Documentos (RAG)</strong> — Ollama + Qdrant + n8n — pergunte aos seus PDFs e anotações _(1 semana)_ P4. 🧑‍⚖️ <strong>Mesa de Especialistas</strong> — Várias IAs respondem juntas e um juiz consolida — n8n com Ollama + nuvem _(2–3 dias)_ P5. 🚦 <strong>Roteador de IAs</strong> — Um chat que escolhe sozinho entre IA local e de nuvem — privacidade e economia _(2–3 dias)_ P6. 🧠 <strong>Segundo Cérebro</strong> — Notas em Markdown + MCP Filesystem + n8n — a IA organiza e pesquisa o seu conhecimento _(1 semana)_ P7. 🔍 <strong>Revisor de Pull Requests</strong> — n8n + GitHub + IA — uma primeira revisão automática do seu código _(3–5 dias)_</p>
+<blockquote>Itens <strong>P1...</strong> são <em>Projetos práticos</em>, para fazer depois do guia.</blockquote>
+<hr>
+<h2 id="0--inicio">0. 🧭 Início</h2>
+<p><em>O mapa geral e o vocabulário — leia antes de tudo</em></p>
+<ul><li><strong>Categoria:</strong> Antes de começar</li><li><strong>Nível:</strong> Nenhum conhecimento prévio</li><li><strong>Duração estimada:</strong> 1–2 horas de leitura</li></ul>
+<p>Este guia ensina, passo a passo, a montar o seu próprio "laboratório de IA" no computador: conversar com modelos de inteligência artificial que rodam na sua máquina, automatizar tarefas com eles e conectá-los a ferramentas do dia a dia (e-mail, planilhas, GitHub...). Você <strong>não precisa saber programar</strong> para começar. Cada tópico explica o que a coisa é, para que serve, como instalar, como saber se deu certo e o que fazer quando der errado.</p>
+<h3 id="01-o-que-vamos-construir-a-visao-geral">0.1 O que vamos construir (a visão geral)</h3>
+<ul><li class="task"><input type="checkbox" disabled> Concluído</li></ul>
+<blockquote>Um conjunto de quatro peças que trabalham juntas. Pense em uma cozinha profissional.</blockquote>
+<p><strong>Docker</strong> é a bancada organizada: cada equipamento fica dentro de uma "caixa" separada e padronizada, então nada bagunça o resto do seu computador e tudo é fácil de ligar, desligar e apagar.</p>
+<p><strong>Ollama</strong> (e as APIs de IA na nuvem) é o cozinheiro: é o "cérebro" que entende texto e responde. Com o Ollama o cozinheiro mora na sua casa — grátis e privado. Com as APIs na nuvem você contrata um cozinheiro de restaurante famoso — melhor, mas cobra por uso.</p>
+<p><strong>n8n</strong> é a receita automatizada: "quando chegar um e-mail, peça à IA para resumir e mande no meu celular". Você monta o fluxo arrastando blocos, sem precisar programar.</p>
+<p><strong>MCP</strong> é o conjunto de tomadas padronizadas: um jeito único de a IA se conectar a ferramentas (arquivos, GitHub, Google, Notion...) sem cada uma precisar de um adaptador próprio.</p>
+<p>Ordem de estudo: <strong>Início → Docker → Modelos de IA → n8n → MCP → MCPs por Ferramenta</strong>. Cada etapa usa a anterior.</p>
+<p>✅ <strong>Como saber que deu certo:</strong> Você consegue explicar, com suas palavras, o que cada uma das 4 peças faz.</p>
+<h3 id="02-vocabulario-basico-glossario">0.2 Vocabulário básico (glossário)</h3>
+<ul><li class="task"><input type="checkbox" disabled> Concluído</li></ul>
+<blockquote>Palavras que vão aparecer o tempo todo. Volte aqui sempre que esquecer uma.</blockquote>
+<ul><li><strong>IA / LLM:</strong> LLM (Large Language Model, 'modelo de linguagem grande') é o tipo de IA que lê e escreve texto, como o ChatGPT ou o Claude. Ele aprendeu com enormes quantidades de texto e responde prevendo, palavra por palavra, o que faz sentido dizer.</li><li><strong>Modelo:</strong> O 'arquivo-cérebro' da IA. Cada modelo tem nome e tamanho (ex.: llama3.2 3B). Modelos maiores costumam responder melhor, mas exigem computador mais potente.</li><li><strong>Prompt:</strong> O texto que você escreve para a IA (pergunta, instrução ou pedido). Quanto mais claro e com contexto, melhor a resposta.</li><li><strong>Token:</strong> Pedaço de texto que a IA processa (aproximadamente 3/4 de uma palavra). APIs na nuvem cobram por token, e todo modelo tem um limite de tokens que consegue ler de uma vez (a 'janela de contexto').</li><li><strong>API:</strong> Uma 'porta de atendimento' para programas conversarem entre si. Em vez de você digitar num site, outro programa envia o pedido e recebe a resposta automaticamente.</li><li><strong>Chave de API:</strong> Uma senha longa que identifica você junto a um serviço (e é como ele sabe a quem cobrar). Trate como senha de banco: nunca publique nem envie a ninguém.</li><li><strong>Terminal:</strong> Janela onde você digita comandos em texto para o computador. No Windows: PowerShell. No Mac: Terminal. No Linux: Terminal.</li><li><strong>Comando:</strong> Uma instrução digitada no terminal e confirmada com Enter. Neste guia, comandos aparecem em caixas escuras para você copiar e colar.</li><li><strong>Container:</strong> Uma 'caixa' isolada que contém um programa e tudo o que ele precisa para funcionar. O Docker cria e gerencia essas caixas.</li><li><strong>Porta:</strong> Número que identifica 'qual porta de entrada' de um programa usar. Ex.: o n8n atende na porta 5678, então você acessa http://localhost:5678.</li><li><strong>localhost:</strong> Significa 'este mesmo computador'. http://localhost:3000 é um site rodando na sua máquina, que só você acessa.</li><li><strong>Local vs. nuvem:</strong> Local: roda no seu computador (grátis, privado, depende do seu hardware). Nuvem: roda nos servidores de uma empresa (mais potente, cobra por uso, seus textos viajam pela internet).</li><li><strong>Open source:</strong> Programa cujo código é público: qualquer um pode usar, estudar e (geralmente) usar de graça.</li><li><strong>RAM e GPU:</strong> RAM é a memória de trabalho do computador; modelos de IA precisam de bastante. GPU é a placa de vídeo, que acelera muito a IA, mas é opcional para começar.</li></ul>
+<h3 id="03-terminal-sem-medo">0.3 Terminal sem medo</h3>
+<ul><li class="task"><input type="checkbox" disabled> Concluído</li></ul>
+<blockquote>O terminal parece assustador, mas aqui você só vai copiar, colar e apertar Enter.</blockquote>
+<p><strong>Como abrir:</strong> no Windows, aperte a tecla Windows, digite <em>PowerShell</em> e abra. No Mac, procure <em>Terminal</em> no Spotlight (Cmd+Espaço). No Linux, Ctrl+Alt+T.</p>
+<p><strong>Como usar:</strong> copie o comando da caixa escura, clique com o botão direito no terminal para colar (ou Ctrl+V) e aperte Enter. Aguarde terminar: enquanto o programa roda, você não consegue digitar novos comandos.</p>
+<p><strong>Para interromper</strong> um programa que está rodando, aperte <code>Ctrl + C</code>. Se algo parecer travado, esse é o seu botão de emergência.</p>
+<p><strong>Cuidado ao copiar:</strong> trechos como <code>SEU_USUARIO</code> ou <code>sua-chave-aqui</code> são marcadores: troque pelo seu valor real.</p>
+<pre data-lang="bash"><code># Mostra em qual pasta você está
+cd
+
+# Lista os arquivos da pasta (Windows PowerShell / Mac / Linux)
+ls
+
+# Entra em uma pasta e volta
+cd Documentos
+cd ..</code></pre>
+<p>✅ <strong>Como saber que deu certo:</strong> Você abriu o terminal, rodou <code>ls</code> e viu uma lista de arquivos.</p>
+<p>⚠️ <strong>Erro comum:</strong> Se aparecer "comando não encontrado" ou "not recognized", normalmente o programa ainda não foi instalado ou o terminal precisa ser fechado e aberto de novo depois da instalação.</p>
+<h3 id="04-o-que-voce-precisa-requisitos-e-custos">0.4 O que você precisa (requisitos e custos)</h3>
+<ul><li class="task"><input type="checkbox" disabled> Concluído</li></ul>
+<blockquote>Antes de instalar qualquer coisa, confira se o seu computador dá conta.</blockquote>
+<p><strong>Sistema:</strong> Windows 10/11 (64 bits), macOS ou Linux.</p>
+<p><strong>Memória RAM:</strong> 8 GB é o mínimo para testar modelos pequenos; <strong>16 GB</strong> é o confortável; 32 GB ou mais permite modelos maiores.</p>
+<p><strong>Disco:</strong> reserve de 20 a 50 GB livres. Os modelos de IA são arquivos grandes (de 2 GB a mais de 10 GB cada).</p>
+<p><strong>Placa de vídeo (GPU):</strong> opcional. Sem ela tudo funciona, só fica mais lento.</p>
+<p><strong>Internet:</strong> necessária para baixar programas e modelos; depois, o Ollama funciona offline.</p>
+<p><strong>Custos:</strong> Docker Desktop, Ollama, n8n (auto-hospedado), Open WebUI e os MCPs usados aqui são gratuitos para uso pessoal. Só as <strong>APIs de IA na nuvem</strong> cobram, por uso. Se a sua empresa tem mais de 250 funcionários ou faturamento alto, o Docker Desktop pode exigir licença paga — confira os termos do Docker.</p>
+<p>⚠️ <strong>Erro comum:</strong> Em computadores corporativos, a instalação de programas e a virtualização podem ser bloqueadas pela TI. Se algo não instalar, peça liberação ao suporte.</p>
+<h3 id="05-como-estudar-com-este-guia">0.5 Como estudar com este guia</h3>
+<ul><li class="task"><input type="checkbox" disabled> Concluído</li></ul>
+<blockquote>Um método simples para não se perder.</blockquote>
+<p><strong>Siga a ordem.</strong> Cada tópico usa o que foi montado no anterior.</p>
+<p><strong>Faça, não só leia.</strong> Cada passo tem um item "Como saber que deu certo". Só marque como feito quando você tiver visto esse resultado na tela.</p>
+<p><strong>Quando der erro:</strong> (1) leia a mensagem inteira, ela costuma dizer o problema; (2) veja a caixa "Erro comum" do passo; (3) copie a mensagem de erro e pesquise, ou cole em um assistente de IA pedindo ajuda — informe seu sistema operacional e o comando que você rodou.</p>
+<p><strong>Segurança em primeiro lugar:</strong> nunca cole chaves de API, senhas ou tokens em sites, chats públicos, prints ou repositórios. Use sempre variáveis de ambiente ou os campos de credenciais das ferramentas.</p>
+<p><strong>Depois do guia, vá para os Projetos:</strong> a aba <em>Projetos</em> traz tutoriais práticos que combinam tudo (por exemplo, o Chat de Histórias com Dolphin 3.0 + n8n).</p>
+<p><strong>Seu progresso é salvo</strong> neste navegador (no próprio computador). Se limpar os dados do navegador, ele zera.</p>
+<blockquote>💡 <strong>Dica:</strong> Não tente entender tudo de uma vez. Faça cada passo, veja funcionar e só então avance. É normal ter erros no caminho — quase todo erro tem a solução na própria mensagem que aparece na tela.</blockquote>
+<hr>
+<h2 id="1--docker">1. 🐳 Docker</h2>
+<p><em>Comece aqui — é a base de tudo</em></p>
+<ul><li><strong>Categoria:</strong> Infraestrutura</li><li><strong>Nível:</strong> Iniciante → Intermediário</li><li><strong>Duração estimada:</strong> 1 semana</li></ul>
+<p>Docker permite rodar programas dentro de "caixas" isoladas chamadas <strong>containers</strong>. Em vez de instalar Ollama, n8n e um banco de dados direto no seu Windows (e arriscar conflitos e bagunça), você sobe cada um em seu container com um comando e, quando não quiser mais, apaga sem deixar rastro. É a base para montar o seu stack de IA de forma limpa e repetível.</p>
+<h3 id="11-por-que-docker-os-5-conceitos-que-importam">1.1 Por que Docker? Os 5 conceitos que importam</h3>
+<ul><li class="task"><input type="checkbox" disabled> Concluído</li></ul>
+<blockquote>Docker resolve o clássico "na minha máquina funciona". Analogia: containers de navio — qualquer carga, dentro de uma caixa padronizada, pode ser transportada e empilhada em qualquer navio.</blockquote>
+<ul><li><strong>Imagem (image):</strong> O 'molde' ou receita pronta de um programa: contém o programa e tudo de que ele precisa. É somente leitura. Ex.: a imagem ollama/ollama.</li><li><strong>Container:</strong> Uma imagem em execução: o 'bolo' feito a partir da receita. Você pode criar vários containers da mesma imagem; apagar um container não apaga a imagem.</li><li><strong>Volume:</strong> Um 'pendrive' ligado ao container para guardar dados que precisam sobreviver. Sem volume, tudo o que o container gravou some quando ele é apagado.</li><li><strong>Rede (network):</strong> A 'rede interna' que permite containers conversarem entre si usando o nome do serviço (ex.: http://ollama:11434).</li><li><strong>Docker Compose:</strong> Um arquivo (docker-compose.yml) onde você descreve vários containers de uma vez e sobe todos com um único comando.</li></ul>
+<p><strong>Recursos:</strong></p>
+<ul><li><a href="https://docs.docker.com/get-started/">Docker — Getting Started</a></li></ul>
+<h3 id="12-instalar-o-docker-desktop">1.2 Instalar o Docker Desktop</h3>
+<ul><li class="task"><input type="checkbox" disabled> Concluído</li></ul>
+<blockquote>O Docker Desktop é o programa que instala e gerencia o Docker no Windows e no Mac, com uma janela gráfica.</blockquote>
+<p><strong>Windows:</strong> baixe o Docker Desktop no site oficial e instale aceitando a opção <em>WSL 2</em> (recurso do Windows que permite rodar programas Linux). Reinicie o computador quando pedir. Se aparecer um aviso sobre virtualização, ela precisa estar ativada na BIOS do computador (opção "Virtualization / VT-x / SVM").</p>
+<p><strong>Mac:</strong> baixe a versão certa para o seu chip (Apple Silicon ou Intel), arraste para Aplicativos e abra.</p>
+<p><strong>Linux:</strong> siga a página de instalação do Docker Engine da sua distribuição.</p>
+<p>Abra o Docker Desktop e aguarde o indicador ficar verde ("Engine running"). O Docker precisa estar aberto para os comandos funcionarem.</p>
+<pre data-lang="bash"><code>docker --version
+docker run hello-world</code></pre>
+<p>✅ <strong>Como saber que deu certo:</strong> O segundo comando baixa uma imagem minúscula e mostra "Hello from Docker!". Se apareceu, está tudo certo.</p>
+<p>⚠️ <strong>Erro comum:</strong> "Cannot connect to the Docker daemon" ou "error during connect" quase sempre significa que o Docker Desktop não está aberto ou ainda está iniciando. Abra o aplicativo e espere o indicador ficar verde.</p>
+<p><strong>Recursos:</strong></p>
+<ul><li><a href="https://www.docker.com/products/docker-desktop/">Docker Desktop (download)</a></li><li><a href="https://docs.docker.com/desktop/setup/install/windows-install/">Instalar no Windows</a></li></ul>
+<h3 id="13-primeiros-comandos-essenciais">1.3 Primeiros comandos essenciais</h3>
+<ul><li class="task"><input type="checkbox" disabled> Concluído</li></ul>
+<blockquote>Cinco ou seis comandos resolvem 90% do dia a dia.</blockquote>
+<p>Vamos subir um servidor web de teste (o Nginx) para ver um container funcionando. Explicação das partes: <code>-d</code> = roda em segundo plano; <code>-p 8080:80</code> = liga a porta 8080 do SEU computador à porta 80 do container; <code>--name</code> = dá um nome ao container.</p>
+<pre data-lang="bash"><code># Sobe o servidor de teste
+docker run -d -p 8080:80 --name meu-site nginx
+
+# Lista containers rodando
+docker ps
+
+# Lista todos, inclusive os parados
+docker ps -a
+
+# Lista as imagens baixadas
+docker images
+
+# Vê o que o container está escrevendo (Ctrl+C para sair)
+docker logs -f meu-site
+
+# Para e remove o container
+docker stop meu-site
+docker rm meu-site</code></pre>
+<p>✅ <strong>Como saber que deu certo:</strong> Com o container rodando, abrir <code>http://localhost:8080</code> no navegador mostra a página "Welcome to nginx!".</p>
+<p>⚠️ <strong>Erro comum:</strong> "port is already allocated" quer dizer que outro programa já usa aquela porta. Troque o primeiro número (ex.: <code>-p 8081:80</code>) ou pare o programa que a ocupa.</p>
+<p><strong>Recursos:</strong></p>
+<ul><li><a href="https://docs.docker.com/reference/cli/docker/">Referência da CLI do Docker</a></li></ul>
+<h3 id="14-volumes-nao-perca-seus-dados">1.4 Volumes: não perca seus dados</h3>
+<ul><li class="task"><input type="checkbox" disabled> Concluído</li></ul>
+<blockquote>Containers são descartáveis. Tudo o que importa (modelos baixados, workflows do n8n, banco de dados) precisa ficar em um volume.</blockquote>
+<p>Sem volume, apagar o container apaga os dados. Com volume, os dados ficam guardados pelo Docker e você pode recriar o container e continuar de onde parou. Nos próximos tópicos, sempre que um programa guarda dados importantes, você verá um <code>-v</code> (ou <code>volumes:</code> no Compose).</p>
+<pre data-lang="bash"><code># Cria um volume e usa em um container
+docker volume create meus-dados
+docker run --rm -v meus-dados:/dados alpine sh -c "echo oi &gt; /dados/teste.txt"
+
+# Prova: outro container novo enxerga o arquivo
+docker run --rm -v meus-dados:/dados alpine cat /dados/teste.txt
+
+# Lista volumes
+docker volume ls</code></pre>
+<p>✅ <strong>Como saber que deu certo:</strong> O segundo comando imprime <code>oi</code>, mesmo sendo um container novo: os dados sobreviveram.</p>
+<p>⚠️ <strong>Erro comum:</strong> O comando <code>docker compose down -v</code> (com <code>-v</code>) APAGA os volumes. Use sem o <code>-v</code> a menos que queira zerar tudo.</p>
+<p><strong>Recursos:</strong></p>
+<ul><li><a href="https://docs.docker.com/engine/storage/volumes/">Docker — Volumes</a></li></ul>
+<h3 id="15-docker-compose-subindo-o-stack-inteiro">1.5 Docker Compose: subindo o stack inteiro</h3>
+<ul><li class="task"><input type="checkbox" disabled> Concluído</li></ul>
+<blockquote>Em vez de decorar vários comandos longos, você descreve tudo em um arquivo e usa um comando só.</blockquote>
+<p>Crie uma pasta (ex.: <code>stack-ia</code>), e dentro dela um arquivo chamado <code>docker-compose.yml</code> com o conteúdo abaixo. Ele sobe o Ollama (modelos), o Open WebUI (interface de chat) e o n8n (automação), cada um com seu volume.</p>
+<p>Repare que o Open WebUI acessa o Ollama pelo nome do serviço (<code>http://ollama:11434</code>): é a rede interna do Compose. Atenção à <strong>indentação</strong> (espaços): o formato YAML é sensível a ela.</p>
+<pre data-lang="yaml"><code>services:
+  ollama:
+    image: ollama/ollama
+    ports:
+      - "11434:11434"
+    volumes:
+      - ollama_data:/root/.ollama
+
+  open-webui:
+    image: ghcr.io/open-webui/open-webui:main
+    ports:
+      - "3000:8080"
+    environment:
+      - OLLAMA_BASE_URL=http://ollama:11434
+    volumes:
+      - open-webui_data:/app/backend/data
+    depends_on:
+      - ollama
+
+  n8n:
+    image: docker.n8n.io/n8nio/n8n
+    ports:
+      - "5678:5678"
+    volumes:
+      - n8n_data:/home/node/.n8n
+
+volumes:
+  ollama_data:
+  open-webui_data:
+  n8n_data:</code></pre>
+<pre data-lang="bash"><code># Dentro da pasta do arquivo:
+docker compose up -d          # sobe tudo em segundo plano
+docker compose ps             # mostra o estado de cada serviço
+docker compose logs -f ollama # acompanha os logs de um serviço
+docker compose down           # desliga tudo (os volumes continuam)</code></pre>
+<p>✅ <strong>Como saber que deu certo:</strong> <code>docker compose ps</code> mostra os três serviços "running". Abra <code>http://localhost:3000</code> (Open WebUI) e <code>http://localhost:5678</code> (n8n).</p>
+<p>⚠️ <strong>Erro comum:</strong> Se já instalou o Ollama direto no Windows (próximo tópico), a porta 11434 pode estar ocupada. Use um OU outro, ou mude a porta no Compose (ex.: <code>"11435:11434"</code>).</p>
+<p><strong>Recursos:</strong></p>
+<ul><li><a href="https://docs.docker.com/reference/compose-file/">Referência do arquivo Compose</a></li><li><a href="https://docs.docker.com/compose/">Docker Compose — visão geral</a></li></ul>
+<h3 id="16-gpu-no-docker-opcional">1.6 GPU no Docker (opcional)</h3>
+<ul><li class="task"><input type="checkbox" disabled> Concluído</li></ul>
+<blockquote>A GPU (placa de vídeo) deixa a IA muito mais rápida. Se você não tem uma NVIDIA, pule este passo: tudo funciona na CPU.</blockquote>
+<p>No Windows com placa NVIDIA, o Docker Desktop com WSL 2 e o driver da NVIDIA atualizado já costumam permitir o uso da GPU. No Linux, instale o <em>NVIDIA Container Toolkit</em>.</p>
+<p>No Compose, acrescente ao serviço do Ollama o bloco abaixo. No <code>docker run</code>, use <code>--gpus=all</code>.</p>
+<pre data-lang="bash"><code>  ollama:
+    image: ollama/ollama
+    deploy:
+      resources:
+        reservations:
+          devices:
+            - driver: nvidia
+              count: all
+              capabilities: [gpu]</code></pre>
+<p>✅ <strong>Como saber que deu certo:</strong> Com um modelo rodando, <code>nvidia-smi</code> mostra o processo usando a GPU. Se estiver lento e a GPU parada, a configuração não foi aplicada.</p>
+<p>⚠️ <strong>Erro comum:</strong> GPU em Mac não é repassada ao Docker. No Mac, instale o Ollama direto no sistema (não em container) para aproveitar o chip.</p>
+<p><strong>Recursos:</strong></p>
+<ul><li><a href="https://github.com/ollama/ollama/blob/main/docs/docker.md">Ollama no Docker (GPU)</a></li><li><a href="https://docs.nvidia.com/datacenter/cloud-native/container-toolkit/latest/install-guide.html">NVIDIA Container Toolkit</a></li></ul>
+<h3 id="17-manutencao-e-solucao-de-problemas">1.7 Manutenção e solução de problemas</h3>
+<ul><li class="task"><input type="checkbox" disabled> Concluído</li></ul>
+<blockquote>Docker acumula imagens e volumes e ocupa disco. Aprenda a olhar e limpar.</blockquote>
+<p><strong>Lento ou travando?</strong> No Docker Desktop (Settings → Resources) você controla quanta memória e CPU os containers podem usar. Modelos de IA precisam de bastante RAM.</p>
+<p><strong>Container reinicia sozinho?</strong> Quase sempre é erro de configuração; o motivo aparece em <code>docker logs</code>.</p>
+<pre data-lang="bash"><code># Quanto espaço o Docker está usando
+docker system df
+
+# Remove containers parados, redes e imagens sem uso
+docker system prune
+
+# Container "morreu"? Veja o motivo no final do log
+docker logs NOME_DO_CONTAINER
+
+# Atualizar uma imagem do Compose
+docker compose pull
+docker compose up -d</code></pre>
+<p>⚠️ <strong>Erro comum:</strong> <code>docker system prune -a --volumes</code> apaga também imagens e volumes sem uso, o que pode incluir dados importantes. Leia a pergunta de confirmação antes de aceitar.</p>
+<p><strong>Recursos:</strong></p>
+<ul><li><a href="https://docs.docker.com/engine/manage-resources/pruning/">Docker — prune</a></li></ul>
+<blockquote>💡 <strong>Dica:</strong> Comece aqui mesmo que pareça "só infraestrutura". Entender Docker economiza horas de problemas de instalação nos outros tópicos.</blockquote>
+<hr>
+<h2 id="2--modelos-de-ia">2. 🦙 Modelos de IA</h2>
+<p><em>Ollama local + APIs pagas — escolha o melhor para cada tarefa</em></p>
+<ul><li><strong>Categoria:</strong> LLM Local &amp; Cloud</li><li><strong>Nível:</strong> Iniciante</li><li><strong>Duração estimada:</strong> 3–5 dias</li></ul>
+<p>Você não precisa escolher entre IA local e IA na nuvem. O <strong>Ollama</strong> roda modelos no seu computador (grátis e privado). As <strong>APIs</strong> (Claude, GPT, Gemini...) dão qualidade superior em tarefas difíceis, mas cobram por uso. O <strong>Open WebUI</strong> é uma tela de chat parecida com o ChatGPT para usar tudo isso, e o <strong>LiteLLM</strong> (opcional) unifica as APIs.</p>
+<h3 id="21-local-ou-nuvem-entenda-a-diferenca">2.1 Local ou nuvem? Entenda a diferença</h3>
+<ul><li class="task"><input type="checkbox" disabled> Concluído</li></ul>
+<blockquote>Os dois fazem o mesmo trabalho (responder texto), mas o "onde roda" muda tudo.</blockquote>
+<ul><li><strong>Local (Ollama):</strong> Roda no seu computador. Vantagens: grátis, funciona sem internet, seus dados nunca saem da máquina. Desvantagens: depende da sua RAM/GPU, modelos menores costumam errar mais.</li><li><strong>Nuvem (APIs):</strong> Roda nos servidores da empresa. Vantagens: modelos muito mais capazes, nada para instalar. Desvantagens: paga por uso (por token), exige internet, o texto enviado trafega até o provedor.</li><li><strong>Quando usar cada um:</strong> Dados sensíveis, treino e protótipos: local. Código complexo, textos longos e agentes confiáveis: nuvem. O melhor setup combina os dois.</li></ul>
+<h3 id="22-instalar-o-ollama-e-conversar-com-um-modelo">2.2 Instalar o Ollama e conversar com um modelo</h3>
+<ul><li class="task"><input type="checkbox" disabled> Concluído</li></ul>
+<blockquote>O Ollama é o programa que baixa e executa modelos de IA no seu computador.</blockquote>
+<p>Baixe o instalador no site oficial (Windows, Mac ou Linux) e instale como qualquer programa. Depois, abra o terminal e rode o comando abaixo: na primeira vez ele baixa o modelo (alguns GB, pode demorar) e abre um chat direto no terminal. Para sair do chat, digite <code>/bye</code>.</p>
+<p>Em segundo plano o Ollama também abre uma API local na porta <code>11434</code>, que o Open WebUI e o n8n usam. Se preferir o Ollama em Docker, ele já está no <code>docker-compose.yml</code> do tópico anterior — use um modo ou o outro, não os dois ao mesmo tempo.</p>
+<pre data-lang="bash"><code>ollama --version
+ollama run llama3.2
+
+# Outros comandos úteis
+ollama list        # modelos baixados
+ollama pull qwen2.5:7b   # baixa sem abrir chat
+ollama rm llama3.2       # apaga um modelo
+ollama ps          # modelos carregados na memória agora</code></pre>
+<pre data-lang="bash"><code># Se o Ollama estiver em Docker (container chamado "ollama"):
+docker exec -it ollama ollama run llama3.2</code></pre>
+<p>✅ <strong>Como saber que deu certo:</strong> Você digitou uma pergunta em português e recebeu uma resposta. Abrir <code>http://localhost:11434</code> no navegador mostra "Ollama is running".</p>
+<p>⚠️ <strong>Erro comum:</strong> Resposta muito lenta ou computador travando: o modelo é grande demais para a sua RAM. Troque por um menor (ex.: <code>llama3.2:1b</code> ou <code>3b</code>).</p>
+<p><strong>Recursos:</strong></p>
+<ul><li><a href="https://ollama.com/download">ollama.com — Download</a></li><li><a href="https://ollama.com/library">Biblioteca de modelos</a></li></ul>
+<h3 id="23-escolhendo-modelos-locais-pelo-seu-hardware">2.3 Escolhendo modelos locais pelo seu hardware</h3>
+<ul><li class="task"><input type="checkbox" disabled> Concluído</li></ul>
+<blockquote>Todo modelo tem um tamanho em "bilhões de parâmetros" (3B, 7B, 8B...). Quanto maior, mais inteligente e mais pesado.</blockquote>
+<p><strong>Regra prática</strong> (modelos quantizados, que é o padrão do Ollama): cada 1 bilhão de parâmetros ocupa em torno de 0,6 a 0,8 GB de memória, mais um adicional para o contexto. Na prática:</p>
+<p>• 8 GB de RAM → modelos de até 3–4B (ex.: llama3.2:3b, phi3 mini). • 16 GB de RAM → modelos de 7–8B (ex.: llama3.1:8b, qwen2.5:7b, mistral). • 32 GB ou mais → modelos de 14B ou mais.</p>
+<p><strong>Famílias úteis:</strong> <em>Llama</em> (Meta) — uso geral; <em>Qwen</em> (Alibaba) — forte em vários idiomas, incluindo português; <em>Mistral</em> — bom raciocínio; <em>Gemma</em> (Google) — bom custo-benefício; <em>Phi</em> (Microsoft) — muito leve; modelos "coder" — focados em código. Existem também modelos de <em>embeddings</em> (como o nomic-embed-text), usados para buscar em documentos (RAG).</p>
+<p>Novos modelos surgem a cada mês. Consulte a biblioteca do Ollama e confira se o modelo tem a etiqueta <em>tools</em> caso queira usá-lo com agentes no n8n.</p>
+<p>✅ <strong>Como saber que deu certo:</strong> <code>ollama list</code> mostra o modelo e seu tamanho em disco; durante o uso, <code>ollama ps</code> mostra quanto de memória ele ocupa.</p>
+<p><strong>Recursos:</strong></p>
+<ul><li><a href="https://ollama.com/library">Biblioteca de modelos do Ollama</a></li></ul>
+<h3 id="24-apis-na-nuvem-claude-gpt-gemini-mistral">2.4 APIs na nuvem: Claude, GPT, Gemini, Mistral</h3>
+<ul><li class="task"><input type="checkbox" disabled> Concluído</li></ul>
+<blockquote>Uma API é como "contratar" um modelo muito maior que roda em outro lugar, pagando pelo que usar.</blockquote>
+<p><strong>Passo a passo geral:</strong> (1) crie uma conta no site do provedor; (2) cadastre um meio de pagamento e defina um <strong>limite de gasto</strong> mensal; (3) crie uma <strong>chave de API</strong>; (4) guarde a chave num gerenciador de senhas e a use em variáveis de ambiente ou nos campos de credencial das ferramentas.</p>
+<p><strong>Como é cobrado:</strong> por token de entrada (o que você envia) e de saída (o que a IA responde). Cada provedor tem vários modelos: os "pequenos" são baratos e rápidos, os "grandes" são caros e mais capazes.</p>
+<p><strong>Perfil de cada um:</strong> <em>Claude</em> (Anthropic) — forte em código, análise e textos longos; <em>GPT</em> (OpenAI) — versátil, grande ecossistema; <em>Gemini</em> (Google) — janela de contexto enorme e camada gratuita limitada no AI Studio; <em>Mistral</em> — empresa europeia, boa para exigências de privacidade.</p>
+<p>Os <strong>nomes e preços dos modelos mudam com frequência</strong>: consulte sempre a página de modelos do provedor antes de configurar.</p>
+<pre data-lang="bash"><code># Windows (PowerShell): define a chave só nesta janela do terminal
+$env:ANTHROPIC_API_KEY = "sua-chave-aqui"
+
+# Mac / Linux
+export ANTHROPIC_API_KEY="sua-chave-aqui"</code></pre>
+<p>⚠️ <strong>Erro comum:</strong> Nunca coloque a chave direto no código, em prints ou em repositório no GitHub. Se vazar, apague-a no painel do provedor e crie outra imediatamente.</p>
+<p><strong>Recursos:</strong></p>
+<ul><li><a href="https://docs.anthropic.com">Claude — documentação</a></li><li><a href="https://platform.openai.com">OpenAI — plataforma</a></li><li><a href="https://aistudio.google.com">Google AI Studio</a></li><li><a href="https://mistral.ai">Mistral AI</a></li></ul>
+<h3 id="25-open-webui-seu-chatgpt-particular">2.5 Open WebUI: seu ChatGPT particular</h3>
+<ul><li class="task"><input type="checkbox" disabled> Concluído</li></ul>
+<blockquote>Uma interface de chat no navegador que usa os modelos do Ollama (e de APIs) com histórico, upload de arquivos e troca de modelo.</blockquote>
+<p>Se você subiu o <code>docker-compose.yml</code> do tópico de Docker, ele já está disponível em <code>http://localhost:3000</code>. Para rodar somente o Open WebUI apontando para um Ollama já instalado no Windows/Mac, use o comando abaixo.</p>
+<p>No primeiro acesso, crie a conta de administrador (fica salva só na sua máquina). Para baixar modelos, use o menu de seleção de modelos: digite o nome (ex.: <code>llama3.2</code>) e escolha "Baixar do Ollama".</p>
+<p>Recursos úteis: <strong>conversas salvas</strong>, <strong>upload de documentos</strong> para perguntar sobre o conteúdo (RAG), <strong>comparar modelos</strong> lado a lado e <strong>vários usuários</strong>.</p>
+<pre data-lang="bash"><code>docker run -d -p 3000:8080 --add-host=host.docker.internal:host-gateway -v open-webui:/app/backend/data --name open-webui --restart always ghcr.io/open-webui/open-webui:main</code></pre>
+<p>✅ <strong>Como saber que deu certo:</strong> Em <code>http://localhost:3000</code> você escolhe um modelo, escreve uma pergunta e recebe a resposta.</p>
+<p>⚠️ <strong>Erro comum:</strong> Lista de modelos vazia: o Open WebUI não está enxergando o Ollama. No Compose, verifique <code>OLLAMA_BASE_URL=http://ollama:11434</code>; com Ollama no host, use <code>http://host.docker.internal:11434</code>.</p>
+<p><strong>Recursos:</strong></p>
+<ul><li><a href="https://github.com/open-webui/open-webui">Open WebUI — GitHub</a></li><li><a href="https://docs.openwebui.com">Open WebUI — documentação</a></li></ul>
+<h3 id="26-litellm-opcional-uma-porta-para-todos-os-modelos">2.6 LiteLLM (opcional): uma porta para todos os modelos</h3>
+<ul><li class="task"><input type="checkbox" disabled> Concluído</li></ul>
+<blockquote>Um "tradutor" que recebe pedidos no formato da OpenAI e os encaminha para Ollama, Claude, GPT, Gemini... Assim você troca de modelo sem mudar o resto.</blockquote>
+<p>É um passo <strong>avançado e opcional</strong>: se estiver começando, pule e volte depois. Primeiro crie um arquivo <code>config.yaml</code> dizendo quais modelos expor, e depois suba o container montando esse arquivo.</p>
+<pre data-lang="yaml"><code>model_list:
+  - model_name: local-llama
+    litellm_params:
+      model: ollama/llama3.2
+      api_base: http://host.docker.internal:11434
+  - model_name: nuvem
+    litellm_params:
+      model: anthropic/NOME-DO-MODELO-ATUAL
+      api_key: os.environ/ANTHROPIC_API_KEY</code></pre>
+<pre data-lang="bash"><code>docker run -p 4000:4000 -v "$PWD/config.yaml:/app/config.yaml" -e ANTHROPIC_API_KEY=$env:ANTHROPIC_API_KEY ghcr.io/berriai/litellm:main-stable --config /app/config.yaml</code></pre>
+<p>✅ <strong>Como saber que deu certo:</strong> Em <code>http://localhost:4000</code> a documentação interativa da API abre. No Open WebUI, em Configurações → Conexões, adicione a URL <code>http://host.docker.internal:4000/v1</code> e os modelos aparecem.</p>
+<p>⚠️ <strong>Erro comum:</strong> Troque <code>NOME-DO-MODELO-ATUAL</code> por um nome real da lista do provedor. No Mac/Linux troque <code>$env:ANTHROPIC_API_KEY</code> por <code>$ANTHROPIC_API_KEY</code>.</p>
+<p><strong>Recursos:</strong></p>
+<ul><li><a href="https://docs.litellm.ai">LiteLLM — documentação</a></li><li><a href="https://github.com/BerriAI/litellm">LiteLLM — GitHub</a></li></ul>
+<h3 id="27-qual-modelo-usar-para-que-e-como-escrever-bons-prompts">2.7 Qual modelo usar para quê (e como escrever bons prompts)</h3>
+<ul><li class="task"><input type="checkbox" disabled> Concluído</li></ul>
+<blockquote>Um guia rápido de escolha e três hábitos que melhoram qualquer resposta.</blockquote>
+<p>• <strong>Código e depuração:</strong> modelo "coder" local para rascunhos; modelo grande de nuvem para problemas difíceis. • <strong>Textos e e-mails:</strong> modelo local de 7–8B costuma bastar. • <strong>Documentos muito longos:</strong> modelos de nuvem com janela de contexto grande. • <strong>Dados sensíveis (clientes, contratos, saúde):</strong> sempre local. • <strong>Agentes que usam ferramentas:</strong> prefira nuvem; modelos locais pequenos erram mais ao chamar ferramentas. • <strong>Português:</strong> Qwen e Llama atuais são bons localmente; modelos de nuvem são os mais fluentes.</p>
+<p><strong>Hábitos para bons prompts:</strong> (1) dê <em>contexto</em> — quem você é, para que serve a resposta; (2) peça um <em>formato</em> — "em 5 tópicos", "em tabela"; (3) dê um <em>exemplo</em> do que espera. Se a resposta vier ruim, melhore o pedido em vez de aceitar.</p>
+<p><strong>Confira sempre:</strong> a IA pode "inventar" fatos com muita confiança (alucinação). Verifique números, datas, leis e código antes de usar.</p>
+<p><strong>Recursos:</strong></p>
+<ul><li><a href="https://lmarena.ai">Ranking de modelos (LMArena)</a></li></ul>
+<blockquote>💡 <strong>Dica:</strong> Comece com Ollama e um modelo pequeno (llama3.2:3b) para aprender sem gastar nada. Use um modelo de nuvem quando precisar de qualidade máxima ou de um agente que use ferramentas com confiabilidade.</blockquote>
+<hr>
+<h2 id="3--n8n">3. ⚡ n8n</h2>
+<p><em>Automação de fluxos com IA</em></p>
+<ul><li><strong>Categoria:</strong> Automação</li><li><strong>Nível:</strong> Intermediário</li><li><strong>Duração estimada:</strong> 1–2 semanas</li></ul>
+<p>O n8n é uma ferramenta visual de automação: você liga "blocos" (nodes) em um fluxo (workflow) que roda sozinho. Ex.: "toda manhã, buscar notícias, pedir à IA um resumo e enviar no Telegram". Funciona como o Zapier ou o Make, mas é open source e pode rodar na sua máquina, com seus dados sob seu controle.</p>
+<h3 id="31-automacao-e-n8n-os-conceitos">3.1 Automação e n8n: os conceitos</h3>
+<ul><li class="task"><input type="checkbox" disabled> Concluído</li></ul>
+<blockquote>Imagine uma esteira de fábrica: algo dispara o início, e cada estação faz uma tarefa e passa o resultado adiante.</blockquote>
+<ul><li><strong>Workflow:</strong> O fluxo completo, do gatilho às ações. Pode ser ligado (ativo) ou desligado.</li><li><strong>Node (nó):</strong> Um bloco do fluxo que faz uma coisa: chamar uma API, enviar e-mail, transformar dados, chamar a IA.</li><li><strong>Trigger (gatilho):</strong> O node que inicia o fluxo: um horário (Schedule), uma chamada web (Webhook), um e-mail novo, ou um clique manual.</li><li><strong>Item e JSON:</strong> Os dados que passam de um node para o outro, no formato JSON (pares nome: valor). Ex.: {"nome": "Ana"}.</li><li><strong>Expressão:</strong> Um trecho entre chaves duplas que busca um dado de um node anterior. Ex.: {{ $json.nome }}.</li><li><strong>Credencial:</strong> Login ou chave guardado de forma segura no n8n, usado pelos nodes (Google, OpenAI, Telegram...).</li></ul>
+<p><strong>Recursos:</strong></p>
+<ul><li><a href="https://n8n.io">n8n.io</a></li><li><a href="https://docs.n8n.io/">n8n — conceitos</a></li></ul>
+<h3 id="32-subindo-o-n8n">3.2 Subindo o n8n</h3>
+<ul><li class="task"><input type="checkbox" disabled> Concluído</li></ul>
+<blockquote>O jeito mais simples é Docker. Se você já subiu o docker-compose do tópico anterior, o n8n já está disponível.</blockquote>
+<p>Para rodar sozinho, use os comandos abaixo. O volume <code>n8n_data</code> guarda seus workflows <strong>e a chave de criptografia das credenciais</strong>: sem ele, você perde tudo ao apagar o container. Acesse <code>http://localhost:5678</code> e crie a conta de proprietário.</p>
+<pre data-lang="bash"><code>docker volume create n8n_data
+docker run -it --rm --name n8n -p 5678:5678 -v n8n_data:/home/node/.n8n docker.n8n.io/n8nio/n8n</code></pre>
+<p>✅ <strong>Como saber que deu certo:</strong> A tela de criação de conta do n8n abre em <code>http://localhost:5678</code>.</p>
+<p>⚠️ <strong>Erro comum:</strong> Com <code>-it --rm</code> o n8n para ao fechar o terminal. Para deixá-lo rodando, troque por <code>-d --restart unless-stopped</code>. Não exponha o n8n à internet sem autenticação e HTTPS.</p>
+<p><strong>Recursos:</strong></p>
+<ul><li><a href="https://docs.n8n.io/hosting/installation/docker/">n8n — instalação com Docker</a></li><li><a href="https://hub.docker.com/r/n8nio/n8n">n8n no Docker Hub</a></li></ul>
+<h3 id="33-seu-primeiro-workflow-sem-ia">3.3 Seu primeiro workflow (sem IA)</h3>
+<ul><li class="task"><input type="checkbox" disabled> Concluído</li></ul>
+<blockquote>Aprender a mover dados entre nodes antes de mexer com IA.</blockquote>
+<p><strong>Passo a passo:</strong> (1) clique em <em>Create workflow</em>; (2) adicione o trigger <em>Manual Trigger</em>; (3) conecte um node <em>Edit Fields (Set)</em> e crie um campo <code>nome</code> com o valor "Ana"; (4) conecte outro Edit Fields criando <code>saudacao</code> com a expressão <code>Olá, {{ $json.nome }}!</code>; (5) clique em <em>Execute workflow</em> e abra cada node para ver a entrada e a saída.</p>
+<p><strong>Webhook:</strong> troque o gatilho por um node <em>Webhook</em> para o fluxo ser chamado por uma URL. Ele tem uma URL de <em>teste</em> (só funciona enquanto você clica em "Listen for test event") e uma de <em>produção</em> (só funciona com o workflow <strong>ativado</strong>).</p>
+<p>✅ <strong>Como saber que deu certo:</strong> Ao executar, o último node mostra o campo <code>saudacao</code> com "Olá, Ana!".</p>
+<p>⚠️ <strong>Erro comum:</strong> Webhook de produção retornando 404: o workflow não está ativado (chave no canto superior direito), ou você está usando a URL de teste.</p>
+<h3 id="34-chamando-uma-ia-dentro-do-fluxo">3.4 Chamando uma IA dentro do fluxo</h3>
+<ul><li class="task"><input type="checkbox" disabled> Concluído</li></ul>
+<blockquote>Adicionar o "cérebro" ao seu fluxo: enviar um texto e receber a resposta.</blockquote>
+<p>Adicione o node <em>Basic LLM Chain</em> e, no conector de modelo, selecione <em>Ollama Chat Model</em> (ou OpenAI/Anthropic). Em <em>Credentials</em>, informe a URL do Ollama. No campo de prompt, use uma expressão para incluir dados do passo anterior, por exemplo <code>Resuma em 3 tópicos: {{ $json.texto }}</code>.</p>
+<p><strong>URL do Ollama:</strong> se o n8n e o Ollama estão no mesmo Compose, use <code>http://ollama:11434</code>; se o Ollama está instalado no seu Windows/Mac e o n8n em Docker, use <code>http://host.docker.internal:11434</code>. Escolha o nome de um modelo que você já baixou.</p>
+<p>✅ <strong>Como saber que deu certo:</strong> Executando o fluxo com um texto de entrada, a saída do node de IA traz o resumo.</p>
+<p>⚠️ <strong>Erro comum:</strong> "Connection refused" ou "ECONNREFUSED": a URL do Ollama está errada para o seu cenário (veja acima) ou o Ollama não está rodando. "Model not found": faça <code>ollama pull</code> do modelo antes.</p>
+<p><strong>Recursos:</strong></p>
+<ul><li><a href="https://docs.n8n.io/integrations/builtin/cluster-nodes/sub-nodes/n8n-nodes-langchain.lmollama/">n8n — Ollama Chat Model</a></li><li><a href="https://docs.n8n.io/advanced-ai/intro-tutorial/">n8n — tutorial de IA</a></li></ul>
+<h3 id="35-agentes-de-ia-com-ferramentas">3.5 Agentes de IA com ferramentas</h3>
+<ul><li class="task"><input type="checkbox" disabled> Concluído</li></ul>
+<blockquote>Um agente é uma IA que decide sozinha quais ferramentas usar para cumprir uma tarefa (calcular, buscar na web, consultar uma planilha).</blockquote>
+<p><strong>Monte assim:</strong> (1) trigger (ex.: <em>Chat Trigger</em>, que abre uma janelinha de chat); (2) node <em>AI Agent</em>; (3) conecte um <em>Chat Model</em>; (4) conecte <em>Simple Memory</em> para o agente lembrar a conversa; (5) conecte <em>Tools</em> (Calculator, HTTP Request, Wikipedia...). No campo <em>System Message</em> diga qual é o papel do agente e como se comportar.</p>
+<p><strong>Teste:</strong> pergunte algo que exija ferramenta ("quanto é 1.847 × 392?") e acompanhe nos logs qual tool o agente escolheu.</p>
+<p><strong>Importante:</strong> agentes dependem de o modelo suportar <em>tool calling</em>. Modelos locais pequenos costumam falhar; se o agente se comportar de forma errática, teste com um modelo de nuvem.</p>
+<p>✅ <strong>Como saber que deu certo:</strong> O agente responde corretamente e o painel de execução mostra a chamada da ferramenta.</p>
+<p><strong>Recursos:</strong></p>
+<ul><li><a href="https://docs.n8n.io/integrations/builtin/cluster-nodes/root-nodes/n8n-nodes-langchain.agent/">n8n — AI Agent</a></li></ul>
+<h3 id="36-projeto-pratico-resumo-diario-de-noticias">3.6 Projeto prático: resumo diário de notícias</h3>
+<ul><li class="task"><input type="checkbox" disabled> Concluído</li></ul>
+<blockquote>Juntando tudo em algo útil de verdade.</blockquote>
+<p><strong>Fluxo:</strong> <em>Schedule Trigger</em> (todo dia às 8h) → <em>RSS Read</em> (lê um feed de notícias) → <em>Basic LLM Chain</em> (prompt: "Resuma estas notícias em 5 tópicos em português") → <em>Telegram</em> ou <em>Gmail</em> (envia o resumo).</p>
+<p><strong>Dicas:</strong> limite quantas notícias entram (para não estourar o contexto do modelo), teste cada node isolado antes de ligar o seguinte e só ative o workflow quando o teste manual estiver correto.</p>
+<p>✅ <strong>Como saber que deu certo:</strong> No horário agendado, a mensagem chega com o resumo. Para testar na hora, execute manualmente.</p>
+<h3 id="37-boas-praticas-e-seguranca">3.7 Boas práticas e segurança</h3>
+<ul><li class="task"><input type="checkbox" disabled> Concluído</li></ul>
+<blockquote>Hábitos que evitam perder trabalho e vazar dados.</blockquote>
+<p><strong>Backup:</strong> exporte seus workflows (menu ⋯ → Download) e guarde o volume do Docker. Perder a chave de criptografia significa perder as credenciais.</p>
+<p><strong>Credenciais:</strong> use sempre o gerenciador de credenciais do n8n e chaves com o menor acesso possível.</p>
+<p><strong>Erros:</strong> crie um workflow de erro (Error Trigger) que te avise quando algo falhar; ative o histórico de execuções para depurar.</p>
+<p><strong>Acesso:</strong> mantenha o n8n restrito à sua rede; se precisar expor, use HTTPS e autenticação.</p>
+<p><strong>Recursos:</strong></p>
+<ul><li><a href="https://docs.n8n.io/">n8n — documentação</a></li></ul>
+<blockquote>💡 <strong>Dica:</strong> Crie primeiro um fluxo simples sem IA (receber dados → transformar → mostrar). Depois adicione a IA. Separar os problemas acelera muito o aprendizado.</blockquote>
+<hr>
+<h2 id="4--mcp--protocolo">4. 🔌 MCP — Protocolo</h2>
+<p><em>Como a IA conversa com ferramentas externas</em></p>
+<ul><li><strong>Categoria:</strong> Protocolo</li><li><strong>Nível:</strong> Intermediário</li><li><strong>Duração estimada:</strong> 1–2 semanas</li></ul>
+<p>Sozinha, uma IA só conversa: ela não abre seus arquivos, não olha seu GitHub, não consulta seu banco. O <strong>MCP (Model Context Protocol)</strong> é um padrão aberto criado pela Anthropic que define como uma IA se conecta a ferramentas externas. Pense no <strong>USB-C</strong>: um único formato de plugue que serve para qualquer aparelho. Quem faz a ferramenta cria um "servidor MCP", e qualquer aplicativo de IA compatível consegue usá-la.</p>
+<h3 id="41-o-que-e-mcp-e-como-funciona">4.1 O que é MCP e como funciona</h3>
+<ul><li class="task"><input type="checkbox" disabled> Concluído</li></ul>
+<blockquote>Um padrão de comunicação entre o aplicativo de IA e programas que dão a ele novas habilidades.</blockquote>
+<p><strong>Exemplo de fluxo:</strong> você pergunta "quais arquivos há na pasta Documentos?" → a IA lê as descrições das tools disponíveis → escolhe <em>listar_arquivos</em> → o host pede ao servidor para executar → o resultado volta → a IA responde com a lista. Normalmente o app pede a sua <strong>aprovação</strong> antes de executar cada ação.</p>
+<ul><li><strong>Host:</strong> O aplicativo de IA que você usa: Claude Desktop, Claude Code, um editor com IA, o Open WebUI...</li><li><strong>Client:</strong> A parte do host que fala MCP com cada servidor. Você não mexe nela.</li><li><strong>Servidor MCP:</strong> Um programa pequeno que oferece capacidades: ler pastas, consultar o GitHub, enviar mensagens no Slack.</li><li><strong>Tool (ferramenta):</strong> Uma ação que o servidor oferece, com nome e descrição (ex.: 'listar_arquivos'). A IA decide quando usar lendo a descrição.</li><li><strong>Resource e Prompt:</strong> Resource: um dado que a IA pode ler (um arquivo, um registro). Prompt: um modelo de pedido pronto que o servidor oferece.</li><li><strong>Transporte:</strong> Como host e servidor conversam: stdio (o host inicia o servidor como programa local — o mais comum) ou HTTP (servidor remoto).</li></ul>
+<p><strong>Recursos:</strong></p>
+<ul><li><a href="https://modelcontextprotocol.io">Documentação oficial do MCP</a></li><li><a href="https://modelcontextprotocol.io/docs/concepts/architecture">Arquitetura do MCP</a></li></ul>
+<h3 id="42-pre-requisitos-nodejs-e-python">4.2 Pré-requisitos: Node.js e Python</h3>
+<ul><li class="task"><input type="checkbox" disabled> Concluído</li></ul>
+<blockquote>A maioria dos servidores MCP é iniciada com <code>npx</code> (Node.js) ou <code>uvx</code>/<code>python</code>.</blockquote>
+<p>Instale a versão <strong>LTS</strong> do Node.js (site oficial) e o Python 3.10 ou superior. Opcionalmente, instale o <code>uv</code>, gerenciador moderno de Python que oferece o comando <code>uvx</code>. Feche e abra o terminal depois de instalar.</p>
+<pre data-lang="bash"><code>node --version
+npx --version
+python --version   # no Mac/Linux pode ser python3 --version</code></pre>
+<p>✅ <strong>Como saber que deu certo:</strong> Os três comandos mostram números de versão.</p>
+<p>⚠️ <strong>Erro comum:</strong> No Windows, "python" abrindo a Microsoft Store significa que o Python não está instalado ou não está no PATH. Reinstale marcando "Add python.exe to PATH".</p>
+<p><strong>Recursos:</strong></p>
+<ul><li><a href="https://nodejs.org">Node.js</a></li><li><a href="https://www.python.org/downloads/">Python</a></li><li><a href="https://docs.astral.sh/uv/">uv</a></li></ul>
+<h3 id="43-seu-primeiro-mcp-pronto-acesso-a-uma-pasta">4.3 Seu primeiro MCP pronto: acesso a uma pasta</h3>
+<ul><li class="task"><input type="checkbox" disabled> Concluído</li></ul>
+<blockquote>Vamos dar à IA acesso de leitura/escrita a UMA pasta de testes, usando o servidor oficial Filesystem.</blockquote>
+<p>Crie uma pasta de testes (ex.: <code>C:\Users\SEU_USUARIO\Documents\teste-mcp</code>) com um ou dois arquivos de texto dentro.</p>
+<p><strong>No Claude Desktop:</strong> Settings → Developer → Edit Config. Isso abre o arquivo <code>claude_desktop_config.json</code>. Cole o conteúdo abaixo, troque o caminho pelo da sua pasta (no Windows, use barras duplas <code>\\</code>), salve e <strong>reinicie</strong> o aplicativo.</p>
+<p><strong>No Claude Code (terminal):</strong> use o comando <code>claude mcp add</code>.</p>
+<pre data-lang="json"><code>{
+  "mcpServers": {
+    "filesystem": {
+      "command": "npx",
+      "args": ["-y", "@modelcontextprotocol/server-filesystem", "C:\\Users\\SEU_USUARIO\\Documents\\teste-mcp"]
+    }
+  }
+}</code></pre>
+<pre data-lang="bash"><code>claude mcp add filesystem -- npx -y @modelcontextprotocol/server-filesystem C:\Users\SEU_USUARIO\Documents\teste-mcp</code></pre>
+<p>✅ <strong>Como saber que deu certo:</strong> Peça: "Liste os arquivos da minha pasta de testes e resuma o primeiro". O app mostra a ferramenta sendo usada e a resposta traz o conteúdo real dos seus arquivos.</p>
+<p>⚠️ <strong>Erro comum:</strong> Erro de JSON (faltou vírgula ou aspas) impede o app de carregar. Valide em um verificador de JSON. A ferramenta não aparece? Reinicie por completo o app. Por segurança, libere apenas a pasta necessária, nunca o disco inteiro.</p>
+<p><strong>Recursos:</strong></p>
+<ul><li><a href="https://github.com/modelcontextprotocol/servers">Servidores de referência</a></li></ul>
+<h3 id="44-criando-seu-primeiro-servidor-mcp-em-python">4.4 Criando seu primeiro servidor MCP em Python</h3>
+<ul><li class="task"><input type="checkbox" disabled> Concluído</li></ul>
+<blockquote>Mais simples do que parece: uma função Python com uma boa descrição vira uma ferramenta da IA.</blockquote>
+<p>Instale o SDK, crie o arquivo <code>servidor.py</code> e registre-o no config do app como no passo anterior, trocando <code>command</code> por <code>python</code> e <code>args</code> pelo caminho do arquivo. A <strong>descrição</strong> (docstring) da função é o que a IA lê para decidir quando usá-la: escreva de forma clara.</p>
+<pre data-lang="bash"><code>pip install "mcp[cli]"</code></pre>
+<pre data-lang="python"><code>from mcp.server.fastmcp import FastMCP
+
+mcp = FastMCP("calculadora")
+
+@mcp.tool()
+def somar(a: float, b: float) -&gt; float:
+    """Soma dois números. Use quando o usuário pedir uma soma."""
+    return a + b
+
+if __name__ == "__main__":
+    mcp.run()</code></pre>
+<pre data-lang="bash"><code># Testar no navegador com o Inspector oficial (precisa do Node.js)
+mcp dev servidor.py</code></pre>
+<p>✅ <strong>Como saber que deu certo:</strong> No Inspector, a tool <em>somar</em> aparece e retorna o resultado. No app de IA, pedir "quanto é 12,5 + 30?" faz ele chamar a ferramenta.</p>
+<p>⚠️ <strong>Erro comum:</strong> Nunca use <code>print()</code> para depurar em servidores stdio: a saída padrão é o canal do protocolo e quebra a conexão. Use <code>logging</code> (stderr).</p>
+<p><strong>Recursos:</strong></p>
+<ul><li><a href="https://github.com/modelcontextprotocol/python-sdk">SDK Python</a></li><li><a href="https://github.com/modelcontextprotocol/typescript-sdk">SDK TypeScript</a></li></ul>
+<h3 id="45-servidores-oficiais-de-referencia">4.5 Servidores oficiais de referência</h3>
+<ul><li class="task"><input type="checkbox" disabled> Concluído</li></ul>
+<blockquote>Alguns servidores mantidos pelo projeto MCP que servem para aprender e usar.</blockquote>
+<p><strong>Filesystem</strong> — ler/escrever arquivos locais com acesso restrito. <strong>Git</strong> — ler e buscar em repositórios. <strong>Memory</strong> — memória persistente em grafo de conhecimento. <strong>Fetch</strong> — baixar páginas web e convertê-las em texto. <strong>Time</strong> — data/hora e fusos.</p>
+<p>Os de Node usam <code>npx</code>; os de Python usam <code>uvx</code>. O repositório muda ao longo do tempo (alguns servidores são movidos ou arquivados), então confirme o nome do pacote no README.</p>
+<pre data-lang="bash"><code>npx -y @modelcontextprotocol/server-memory
+uvx mcp-server-fetch
+uvx mcp-server-time</code></pre>
+<p><strong>Recursos:</strong></p>
+<ul><li><a href="https://github.com/modelcontextprotocol/servers">MCP — servidores de referência</a></li></ul>
+<h3 id="46-encontrando-mcps-e-avaliando-com-seguranca">4.6 Encontrando MCPs e avaliando com segurança</h3>
+<ul><li class="task"><input type="checkbox" disabled> Concluído</li></ul>
+<blockquote>MCPs executam código no seu computador com as suas permissões. Trate como instalar um programa.</blockquote>
+<p><strong>Onde procurar:</strong> o registro oficial e as listas da comunidade. Antes de criar um servidor do zero, verifique se já existe um pronto.</p>
+<p><strong>Checklist antes de instalar:</strong> (1) quem mantém? prefira oficiais; (2) tem atividade recente? (3) pede permissões demais? (4) você consegue ler o código? (5) o token que ele pede pode ter acesso mínimo (somente leitura)?</p>
+<p><strong>Riscos reais:</strong> um texto malicioso em uma página ou e-mail pode tentar "dar ordens" à IA (<em>prompt injection</em>). Por isso, mantenha a aprovação manual das ações, comece com acesso somente leitura e não misture ferramentas poderosas com fontes não confiáveis.</p>
+<p><strong>Recursos:</strong></p>
+<ul><li><a href="https://registry.modelcontextprotocol.io">Registro oficial de MCPs</a></li><li><a href="https://github.com/punkpeye/awesome-mcp-servers">Awesome MCP Servers</a></li><li><a href="https://mcpservers.org">mcpservers.org</a></li></ul>
+<h3 id="47-mcp-no-restante-do-stack">4.7 MCP no restante do stack</h3>
+<ul><li class="task"><input type="checkbox" disabled> Concluído</li></ul>
+<blockquote>Onde o MCP encontra o Docker, o Ollama e o n8n.</blockquote>
+<p>Servidores MCP também podem rodar em Docker, isolados do seu sistema — uma boa prática de segurança. O n8n possui nodes para <em>usar</em> servidores MCP como ferramentas de um agente e para <em>expor</em> seus workflows como um servidor MCP (veja a documentação atual do n8n para os nomes exatos dos nodes). Assim, um workflow que você montou pode virar uma "ferramenta" para a IA.</p>
+<p><strong>Recursos:</strong></p>
+<ul><li><a href="https://docs.n8n.io/">n8n — documentação</a></li></ul>
+<blockquote>💡 <strong>Dica:</strong> Primeiro instale um MCP pronto e veja a IA usando-o; só depois crie o seu. Ver o fluxo funcionando uma vez torna toda a arquitetura clara.</blockquote>
+<hr>
+<h2 id="5--mcps-por-ferramenta">5. 🧩 MCPs por Ferramenta</h2>
+<p><em>Figma, Google, GitHub, browser e mais</em></p>
+<ul><li><strong>Categoria:</strong> MCPs Práticos</li><li><strong>Nível:</strong> Intermediário → Avançado</li><li><strong>Duração estimada:</strong> 1 semana</li></ul>
+<p>Com MCPs prontos, a IA passa a trabalhar nas ferramentas que você já usa: ler seu Figma, criar tarefas no Notion, abrir pull requests no GitHub, consultar um banco. Aqui está a receita geral de configuração e um guia de cada ferramenta.</p>
+<h3 id="51-a-receita-geral-para-configurar-qualquer-mcp">5.1 A receita geral para configurar qualquer MCP</h3>
+<ul><li class="task"><input type="checkbox" disabled> Concluído</li></ul>
+<blockquote>Quase todos seguem os mesmos 5 passos.</blockquote>
+<p><strong>1.</strong> Leia o README do servidor: ele diz o comando e quais credenciais precisa. <strong>2.</strong> Crie a credencial no serviço (token de acesso pessoal, chave de API ou login OAuth) com o menor acesso possível. <strong>3.</strong> Adicione o servidor ao config do app, passando segredos em <code>env</code>. <strong>4.</strong> Reinicie o app. <strong>5.</strong> Teste com um pedido simples de leitura.</p>
+<pre data-lang="json"><code>{
+  "mcpServers": {
+    "meu-servidor": {
+      "command": "npx",
+      "args": ["-y", "nome-do-pacote-mcp"],
+      "env": { "MEU_TOKEN": "cole-seu-token-aqui" }
+    }
+  }
+}</code></pre>
+<p>⚠️ <strong>Erro comum:</strong> O arquivo de config guarda o token em texto puro: não o compartilhe nem o envie ao GitHub. Se o token vazar, revogue-o no serviço.</p>
+<h3 id="52-github--repositorios-issues-e-pull-requests">5.2 GitHub — repositórios, issues e pull requests</h3>
+<ul><li class="task"><input type="checkbox" disabled> Concluído</li></ul>
+<blockquote>A IA pode buscar código, ler arquivos, criar issues e abrir PRs em seus repositórios.</blockquote>
+<p>O <strong>GitHub MCP Server</strong> é mantido pelo próprio GitHub e é o mais popular. Você pode usar o servidor remoto hospedado pelo GitHub (autenticação por login ou token) ou rodar a versão local em Docker, passando o token por variável de ambiente. O pacote npm antigo <code>@modelcontextprotocol/server-github</code> foi substituído pelo servidor oficial: siga o README atual.</p>
+<p>Crie um <em>Personal Access Token</em> com o menor escopo possível (comece só com leitura de repositórios).</p>
+<p><strong>Teste:</strong> "Liste minhas últimas 5 issues abertas no repositório X e resuma cada uma."</p>
+<p><strong>Recursos:</strong></p>
+<ul><li><a href="https://github.com/github/github-mcp-server">GitHub MCP Server (oficial)</a></li><li><a href="https://github.blog/ai-and-ml/generative-ai/a-practical-guide-on-how-to-use-the-github-mcp-server/">Guia prático do GitHub</a></li></ul>
+<h3 id="53-notion--documentos-e-bancos-de-dados">5.3 Notion — documentos e bancos de dados</h3>
+<ul><li class="task"><input type="checkbox" disabled> Concluído</li></ul>
+<blockquote>A IA lê, cria e edita páginas e databases do Notion.</blockquote>
+<p>O servidor é mantido pelo próprio Notion. Crie uma <em>integração</em> no Notion para gerar o token e, <strong>importante</strong>, compartilhe com ela as páginas desejadas (menu da página → Conexões). A integração só enxerga o que for compartilhado.</p>
+<p><strong>Teste:</strong> "Busque nas minhas notas de reunião os itens pendentes e crie uma lista de tarefas."</p>
+<p><strong>Recursos:</strong></p>
+<ul><li><a href="https://github.com/makenotion/notion-mcp-server">Notion MCP Server (oficial)</a></li></ul>
+<h3 id="54-google-workspace--gmail-drive-sheets-calendar">5.4 Google Workspace — Gmail, Drive, Sheets, Calendar</h3>
+<ul><li class="task"><input type="checkbox" disabled> Concluído</li></ul>
+<blockquote>Ler e-mails, criar eventos, preencher planilhas e organizar documentos por linguagem natural.</blockquote>
+<p>O servidor da comunidade <em>google_workspace_mcp</em> reúne vários serviços do Google. Ele exige criar um projeto no <strong>Google Cloud Console</strong>, ativar as APIs que quer usar e criar credenciais <em>OAuth</em>; no primeiro uso, você faz login e autoriza o acesso. É a configuração mais trabalhosa deste guia: siga o README com calma.</p>
+<p>Conceda só os escopos necessários (por exemplo, somente leitura de e-mail). <strong>Teste:</strong> "Quais e-mails não lidos chegaram hoje? Resuma em tópicos."</p>
+<p><strong>Recursos:</strong></p>
+<ul><li><a href="https://github.com/taylorwilsdon/google_workspace_mcp">Google Workspace MCP</a></li><li><a href="https://github.com/xing5/mcp-google-sheets">mcp-google-sheets</a></li></ul>
+<h3 id="55-figma--da-interface-ao-codigo">5.5 Figma — da interface ao código</h3>
+<ul><li class="task"><input type="checkbox" disabled> Concluído</li></ul>
+<blockquote>A IA lê a estrutura, cores e componentes do seu design para gerar código.</blockquote>
+<p>O <em>Figma-Context-MCP</em> usa um token de acesso do Figma e a URL de um frame; o servidor entrega à IA o layout simplificado, e ela gera o código (HTML/CSS, React, Flutter...). Para Flutter existe também o <em>figma-flutter-mcp</em>. O Figma também mantém um guia e servidor oficial.</p>
+<p><strong>Teste:</strong> cole o link de um frame e peça "Gere o componente em HTML e CSS seguindo as cores e espaçamentos do design".</p>
+<p><strong>Recursos:</strong></p>
+<ul><li><a href="https://github.com/GLips/Figma-Context-MCP">Figma-Context-MCP</a></li><li><a href="https://github.com/mhmzdev/figma-flutter-mcp">figma-flutter-mcp</a></li><li><a href="https://github.com/figma/mcp-server-guide">Guia oficial do Figma MCP</a></li></ul>
+<h3 id="56-browser--automacao-e-extracao-de-dados">5.6 Browser — automação e extração de dados</h3>
+<ul><li class="task"><input type="checkbox" disabled> Concluído</li></ul>
+<blockquote>A IA abre páginas, clica, preenche formulários e extrai informações de sites sem API.</blockquote>
+<p><em>Puppeteer MCP</em> e <em>Browserbase</em> controlam o navegador (o primeiro de forma local; o segundo em nuvem); <em>mcp-chrome</em> usa uma extensão para controlar o seu Chrome real. Útil para tarefas repetitivas em sites.</p>
+<p><strong>Cuidados:</strong> respeite os termos de uso dos sites, não deixe a IA logar em contas sensíveis (banco) e lembre que páginas podem conter instruções maliciosas (prompt injection).</p>
+<p><strong>Recursos:</strong></p>
+<ul><li><a href="https://github.com/hangwin/mcp-chrome">mcp-chrome</a></li><li><a href="https://github.com/merajmehrabi/puppeteer-mcp-server">Puppeteer MCP</a></li><li><a href="https://github.com/browserbase/mcp-server-browserbase">Browserbase MCP</a></li></ul>
+<h3 id="57-bancos-de-dados--sql-em-linguagem-natural">5.7 Bancos de dados — SQL em linguagem natural</h3>
+<ul><li class="task"><input type="checkbox" disabled> Concluído</li></ul>
+<blockquote>A IA consulta tabelas e responde perguntas como "quais clientes mais compraram este mês?".</blockquote>
+<p>O <em>MCP Toolbox</em> (Google) e o <em>dbhub</em> (Bytebase) conectam PostgreSQL, MySQL, SQLite e outros. <strong>Regra de ouro:</strong> use um usuário do banco com permissão <strong>somente de leitura</strong> e, de preferência, uma cópia/réplica, nunca o banco de produção com escrita liberada.</p>
+<p><strong>Recursos:</strong></p>
+<ul><li><a href="https://github.com/googleapis/mcp-toolbox">mcp-toolbox (Google)</a></li><li><a href="https://github.com/bytebase/dbhub">dbhub (Bytebase)</a></li></ul>
+<h3 id="58-slack--mensagens-e-canais">5.8 Slack — mensagens e canais</h3>
+<ul><li class="task"><input type="checkbox" disabled> Concluído</li></ul>
+<blockquote>Ler canais, buscar histórico e enviar mensagens.</blockquote>
+<p>O <em>slack-mcp-server</em> usa um token de um Slack App ou da sua sessão, conforme o README. Útil para resumir canais e preparar respostas. Comece somente com leitura e, ao permitir envio de mensagens, mantenha a aprovação manual: uma mensagem enviada por engano não pode ser desfeita.</p>
+<p><strong>Recursos:</strong></p>
+<ul><li><a href="https://github.com/korotovsky/slack-mcp-server">Slack MCP Server</a></li></ul>
+<h3 id="59-projeto-integrador-juntando-todo-o-stack">5.9 Projeto integrador: juntando todo o stack</h3>
+<ul><li class="task"><input type="checkbox" disabled> Concluído</li></ul>
+<blockquote>Um desafio final que usa o que você aprendeu.</blockquote>
+<p><strong>Ideia:</strong> um "assistente de rotina". O <strong>Docker</strong> sobe Ollama, Open WebUI e n8n. No <strong>n8n</strong>, um workflow agendado pega seus itens do GitHub ou do Notion, pede à <strong>IA</strong> um resumo e envia para você. Via <strong>MCP</strong>, o app de IA consulta seus arquivos e repositórios sob demanda.</p>
+<p>Faça em etapas pequenas: primeiro o resumo manual no Open WebUI; depois o workflow no n8n; por fim as integrações. Documente o que fez (um arquivo de texto simples ajuda) — é assim que você aprende de verdade.</p>
+<p>✅ <strong>Como saber que deu certo:</strong> Você tem pelo menos um fluxo de ponta a ponta funcionando sozinho, e consegue explicar o papel de cada peça.</p>
+<blockquote>💡 <strong>Dica:</strong> Comece pelos mais estáveis e simples: Filesystem e GitHub. Use sempre credenciais com o mínimo de permissão (somente leitura) enquanto estiver testando.</blockquote>
+<hr>
+<h2 id="p1--chat-de-historias">P1. ✍️ Chat de Histórias</h2>
+<p><em>Ollama + Dolphin 3.0 + n8n — escreva histórias com a IA e salve tudo em Markdown</em></p>
+<ul><li><strong>Categoria:</strong> Projeto prático</li><li><strong>Nível:</strong> Intermediário</li><li><strong>Duração estimada:</strong> 1 fim de semana</li></ul>
+<p>Neste projeto você monta um <strong>chat de escrita criativa</strong> que roda inteiro no seu computador. Você conversa com um modelo de IA (o <strong>Dolphin 3.0</strong>, rodando no <strong>Ollama</strong>) que age como co-autor: você dá a ideia, ele escreve o trecho, você pede ajustes e a história avança. O <strong>n8n</strong> faz a ligação entre o chat e o modelo e, a cada resposta, <strong>grava o texto em um arquivo Markdown</strong> (.md) numa pasta do seu computador. Nada sai da sua máquina.</p>
+<h3 id="p11-o-que-vamos-construir">P1.1 O que vamos construir</h3>
+<ul><li class="task"><input type="checkbox" disabled> Concluído</li></ul>
+<blockquote>Um "caderno de rascunhos" automático: você conversa, a IA escreve, o n8n arquiva.</blockquote>
+<p><strong>O resultado final:</strong> você abre uma janela de chat no navegador, escreve algo como "Comece uma história de mistério numa cidade litorânea" e recebe um trecho. Você segue conversando ("agora apareça um vilão", "reescreva em tom mais sombrio") e, ao mesmo tempo, uma pasta no seu computador vai recebendo um arquivo <code>.md</code> com a história.</p>
+<p><strong>As peças:</strong> • <strong>Dolphin 3.0</strong> — o modelo de IA que escreve. • <strong>Ollama</strong> — o programa que roda o modelo. • <strong>n8n</strong> — oferece a tela de chat, guarda a memória da conversa e salva os arquivos. • <strong>Docker</strong> — roda tudo organizado. • <strong>Markdown</strong> — formato de texto simples (títulos com #, negrito com **) que abre em qualquer editor.</p>
+<p><strong>Antes de começar</strong> você precisa ter feito os tópicos <em>Docker</em>, <em>Modelos de IA</em> (pelo menos o Ollama) e <em>n8n</em> deste guia, ao menos até conseguir abrir o n8n em <code>http://localhost:5678</code>.</p>
+<p>✅ <strong>Como saber que deu certo:</strong> Você consegue explicar o caminho de uma mensagem: chat → n8n → Ollama/Dolphin → resposta no chat + arquivo .md.</p>
+<h3 id="p12-conhecendo-o-dolphin-30">P1.2 Conhecendo o Dolphin 3.0</h3>
+<ul><li class="task"><input type="checkbox" disabled> Concluído</li></ul>
+<blockquote>Um modelo de linguagem de uso geral, ajustado para seguir bem as instruções que você escreve — por isso funciona bem como "personagem" de co-autor.</blockquote>
+<ul><li><strong>O que é:</strong> O Dolphin 3.0 é uma versão do Llama 3.1 de 8 bilhões de parâmetros, ajustada pelo grupo Cognitive Computations. Na biblioteca do Ollama ele aparece como <code>dolphin3</code>.</li><li><strong>Tamanho e memória:</strong> A versão padrão (<code>dolphin3</code>, quantização q4) pesa cerca de 4,9 GB e aceita contexto de até 128 mil tokens. Na prática, 16 GB de RAM é o confortável; com 8 GB ele roda, mas apertado. Existem versões maiores e mais precisas (<code>q8_0</code> ≈ 8,5 GB; <code>fp16</code> ≈ 16 GB).</li><li><strong>Por que serve para histórias:</strong> Ele é 'direcionável': obedece bem a um prompt de sistema (as regras do seu co-autor), sem ficar dando sermões nem se recusando a trabalhar com temas dramáticos comuns na ficção (conflito, vilões, tragédia).</li><li><strong>Responsabilidade:</strong> Por ser menos restritivo que serviços comerciais, o conteúdo gerado é de responsabilidade de quem usa. Rodando localmente, ninguém mais vê o que você escreve; ainda assim, respeite a lei e use com bom senso.</li><li><strong>Limites:</strong> Modelos de 8B erram fatos, esquecem detalhes de histórias longas e podem repetir expressões. Veja o passo de ajustes de qualidade.</li></ul>
+<p><strong>Recursos:</strong></p>
+<ul><li><a href="https://ollama.com/library/dolphin3">dolphin3 na biblioteca do Ollama</a></li><li><a href="https://ollama.com/library/dolphin3/tags">Tags e tamanhos do dolphin3</a></li></ul>
+<h3 id="p13-preparar-o-ambiente-pasta-docker-e-modelo">P1.3 Preparar o ambiente (pasta, Docker e modelo)</h3>
+<ul><li class="task"><input type="checkbox" disabled> Concluído</li></ul>
+<blockquote>Vamos criar a pasta onde as histórias serão gravadas e deixar o n8n enxergando essa pasta.</blockquote>
+<p><strong>1. Crie uma pasta</strong> chamada <code>historias</code> ao lado do seu <code>docker-compose.yml</code> (a mesma pasta do tópico de Docker).</p>
+<p><strong>2. Ajuste o serviço <code>n8n</code></strong> do Compose, acrescentando a linha de volume da pasta e a variável que libera essa pasta para o n8n. Os caminhos à direita dos dois pontos (<code>/home/node/historias</code>) são os caminhos <em>dentro do container</em>: é esse caminho que você usará no n8n.</p>
+<p><strong>3. Recrie os containers e baixe o modelo.</strong> Depois do <code>pull</code> (alguns GB), teste o modelo direto no terminal para ver se responde em português.</p>
+<pre data-lang="yaml"><code>  n8n:
+    image: docker.n8n.io/n8nio/n8n
+    ports:
+      - "5678:5678"
+    environment:
+      - N8N_RESTRICT_FILE_ACCESS_TO=/home/node/historias
+      - GENERIC_TIMEZONE=America/Sao_Paulo
+    volumes:
+      - n8n_data:/home/node/.n8n
+      - ./historias:/home/node/historias</code></pre>
+<pre data-lang="bash"><code>docker compose up -d
+docker exec -it ollama ollama pull dolphin3
+docker exec -it ollama ollama run dolphin3</code></pre>
+<p>✅ <strong>Como saber que deu certo:</strong> No chat do terminal, você escreve "Escreva dois parágrafos sobre um farol abandonado" e recebe um texto em português. Para sair, digite <code>/bye</code>.</p>
+<p>⚠️ <strong>Erro comum:</strong> Mais tarde o n8n pode recusar gravar com "file is not writable". Isso quase sempre é incompatibilidade entre o caminho liberado na variável <code>N8N_RESTRICT_FILE_ACCESS_TO</code> e a pasta montada: os dois precisam usar o caminho do container (<code>/home/node/historias</code>), e é preciso recriar o container depois de mudar variáveis (<code>docker compose down</code> e <code>up -d</code>). Se o Ollama estiver instalado direto no Windows em vez de no Docker, rode <code>ollama pull dolphin3</code> sem o <code>docker exec</code>.</p>
+<p><strong>Recursos:</strong></p>
+<ul><li><a href="https://docs.n8n.io/integrations/builtin/core-nodes/n8n-nodes-base.readwritefile">n8n — Read/Write Files from Disk</a></li></ul>
+<h3 id="p14-montar-o-chat-no-n8n-versao-minima">P1.4 Montar o chat no n8n (versão mínima)</h3>
+<ul><li class="task"><input type="checkbox" disabled> Concluído</li></ul>
+<blockquote>Primeiro faça o chat funcionar, sem salvar nada. Três blocos ligados: gatilho de chat → agente → modelo.</blockquote>
+<p><strong>1.</strong> No n8n, crie um workflow novo e adicione o node <em>Chat Trigger</em> ("When chat message received"). Nas opções, ative <em>Make Chat Publicly Available</em> (assim ele ganha uma página de chat própria) e renomeie o node para <code>Chat</code>.</p>
+<p><strong>2.</strong> Adicione o node <em>AI Agent</em> e ligue-o ao Chat. Em <em>Source for Prompt</em>, deixe que ele leia a mensagem do chat (opção do Chat Trigger). Em <em>System Message</em> cole o prompt do próximo passo.</p>
+<p><strong>3.</strong> No conector <em>Chat Model</em> do agente, escolha <em>Ollama Chat Model</em>. Crie a credencial com a URL <code>http://ollama:11434</code> (se tudo está no mesmo Compose) e selecione o modelo <code>dolphin3</code>. Em <em>Options</em>, ajuste: <strong>Temperature</strong> 0,8 e <strong>Context Window Length</strong> 8192.</p>
+<p><strong>4.</strong> No conector <em>Memory</em> do agente, adicione <em>Simple Memory</em> (ou "Window Buffer Memory") para o agente lembrar o que já foi escrito. Defina o tamanho da janela em cerca de 20 mensagens e use o <code>sessionId</code> do Chat Trigger como chave da sessão.</p>
+<p>Se a sua versão do n8n reclamar que o agente precisa de ao menos uma ferramenta, adicione a <em>Calculator</em> (não será usada) ou troque o agente por uma <em>Basic LLM Chain</em> com <em>Chat Memory Manager</em>.</p>
+<ul><li><strong>Chat Trigger:</strong> O node que cria a janelinha de chat e dispara o fluxo a cada mensagem. Entrega o texto em <code>chatInput</code> e um identificador da conversa em <code>sessionId</code>.</li><li><strong>AI Agent:</strong> Um node que usa um modelo de IA para responder (e, se houver ferramentas, decidir quando usá-las). Aqui ele só conversa.</li><li><strong>Prompt de sistema:</strong> Instruções fixas que definem o papel da IA. O usuário não vê, mas o modelo as segue em toda resposta.</li><li><strong>Memória (Simple Memory):</strong> Guarda as últimas mensagens da conversa e as reenvia ao modelo, que por si só não lembra de nada entre uma pergunta e outra.</li><li><strong>Sessão:</strong> Uma conversa específica. O <code>sessionId</code> separa histórias diferentes para a memória não misturá-las.</li><li><strong>Contexto (janela de contexto):</strong> O limite de texto que o modelo consegue considerar de uma vez (prompt + memória + resposta). Passou disso, ele esquece o começo.</li></ul>
+<p>✅ <strong>Como saber que deu certo:</strong> Clique em <em>Open chat</em> no canto inferior do editor, escreva "Oi, você é um escritor?" e a resposta aparece.</p>
+<p>⚠️ <strong>Erro comum:</strong> "Connection refused" ao chamar o Ollama: a URL da credencial está errada para o seu cenário (Ollama no mesmo Compose: <code>http://ollama:11434</code>; Ollama no Windows/Mac e n8n em Docker: <code>http://host.docker.internal:11434</code>). "Model not found": o <code>pull</code> do passo anterior não terminou ou o nome está diferente — confira com <code>ollama list</code>.</p>
+<p><strong>Recursos:</strong></p>
+<ul><li><a href="https://docs.n8n.io/integrations/builtin/core-nodes/n8n-nodes-langchain.chattrigger/">n8n — Chat Trigger</a></li><li><a href="https://docs.n8n.io/integrations/builtin/cluster-nodes/root-nodes/n8n-nodes-langchain.agent/">n8n — AI Agent</a></li></ul>
+<h3 id="p15-o-prompt-do-co-autor-o-coracao-do-projeto">P1.5 O prompt do co-autor (o coração do projeto)</h3>
+<ul><li class="task"><input type="checkbox" disabled> Concluído</li></ul>
+<blockquote>Os modelos Dolphin seguem muito bem o "prompt de sistema": um texto fixo que define quem a IA é e como deve se comportar. É aqui que a qualidade da história nasce.</blockquote>
+<p>Cole o texto abaixo no campo <em>System Message</em> do agente e depois adapte ao seu gosto (gênero, tom, tamanho dos trechos).</p>
+<ul><li><strong>Dica 1 — Abertura:</strong> Na primeira mensagem, dê o essencial: gênero, época, lugar, protagonista, tom. Ex.: 'Mistério gótico em 1890, Londres. Protagonista: uma legista chamada Clara. Tom: sombrio e lento.'</li><li><strong>Dica 2 — Mantenha a ficha:</strong> A cada algumas rodadas, lembre fatos importantes: '[Lembre-se: Clara tem medo de fogo e o assassino é canhoto]'. Modelos pequenos esquecem detalhes.</li><li><strong>Dica 3 — Direcione:</strong> Peça o próximo passo em vez de deixar tudo solto: 'Agora ela encontra uma carta rasgada', 'Escreva a cena do jantar apenas com diálogo'.</li></ul>
+<pre data-lang="text"><code>Você é um co-autor de ficção, experiente e criativo. Escreva SEMPRE em português do Brasil.
+
+REGRAS:
+- Escreva em prosa narrativa, com diálogos quando fizer sentido. Nunca use listas.
+- Cada resposta deve ter de 3 a 5 parágrafos e continuar exatamente de onde a história parou.
+- Respeite personagens, lugares, nomes e fatos já estabelecidos na conversa. Não os contradiga.
+- Mostre em vez de explicar: use ações, falas e detalhes sensoriais.
+- Termine sempre em um ponto de tensão ou curiosidade, sem encerrar a história por conta própria.
+- Siga o tom e o gênero pedidos pelo autor (eu).
+- Se eu pedir uma mudança ("mais sombrio", "reescreva"), refaça apenas o trecho pedido.
+- Não comente o que está fazendo, não peça desculpas e não fale como assistente. Entregue só o texto da história.
+- Se eu escrever entre colchetes [assim], é uma instrução para você, não parte da história.</code></pre>
+<p>✅ <strong>Como saber que deu certo:</strong> Pedindo "Comece uma história de terror em uma casa na serra", a resposta vem em português, em prosa, com 3–5 parágrafos, sem comentar o que está fazendo.</p>
+<p>⚠️ <strong>Erro comum:</strong> Se a IA responder em inglês ou virar "assistente" ("Claro! Aqui está..."), reforce no prompt: "Responda SOMENTE em português do Brasil e entregue apenas o texto da história".</p>
+<h3 id="p16-salvar-a-historia-em-markdown-automaticamente">P1.6 Salvar a história em Markdown automaticamente</h3>
+<ul><li class="task"><input type="checkbox" disabled> Concluído</li></ul>
+<blockquote>A cada resposta, o n8n monta um trecho de Markdown e o acrescenta ao final de um arquivo do dia.</blockquote>
+<p><strong>Ideia:</strong> o agente responde ao chat normalmente; ao mesmo tempo, um segundo caminho prepara o texto e grava no arquivo. Para o chat não depender desse segundo caminho, no <em>Chat Trigger</em> ajuste <em>Response Mode</em> para <em>Using Response Nodes</em> e adicione um node <em>Respond to Chat</em> ligado à saída do agente (campo <code>output</code>). Os nomes exatos dos nodes podem variar um pouco conforme a versão do n8n.</p>
+<p><strong>Monte o caminho do arquivo</strong> saindo da saída do AI Agent (uma segunda ligação, em paralelo ao Respond to Chat):</p>
+<p><strong>a)</strong> node <em>Code</em> (JavaScript): prepara o texto e o nome do arquivo (código abaixo). <strong>b)</strong> node <em>Convert to File</em>, operação <em>Convert to Text File</em>: transforma o campo <code>markdown</code> em um arquivo. <strong>c)</strong> node <em>Read/Write Files from Disk</em>, operação <em>Write File to Disk</em>: em <em>File Path and Name</em> use a expressão <code>{{ $('Code').item.json.arquivo }}</code> e, em <em>Options</em>, ative <strong>Append</strong> para acrescentar sem apagar o que já existe.</p>
+<p>O código cria um arquivo por dia e por sessão (ex.: <code>/home/node/historias/2026-10-09-a1b2c3d4.md</code>). Cada rodada vira: sua instrução em citação (<code>&gt;</code>), o trecho escrito pela IA, e uma linha separadora.</p>
+<pre data-lang="javascript"><code>const pedido = $('Chat').first().json.chatInput;
+const sessao = String($('Chat').first().json.sessionId).slice(0, 8);
+const texto = $input.first().json.output;
+const hoje = new Date().toISOString().slice(0, 10);
+
+const md = "\n&gt; **Pedido:** " + pedido + "\n\n" + texto + "\n\n---\n";
+
+return [{ json: {
+  arquivo: "/home/node/historias/" + hoje + "-" + sessao + ".md",
+  markdown: md
+} }];</code></pre>
+<p>✅ <strong>Como saber que deu certo:</strong> Depois de duas ou três mensagens no chat, a pasta <code>historias</code> do seu computador contém um arquivo <code>.md</code>; ao abri-lo num editor, você vê os pedidos em citação e os trechos da história.</p>
+<p>⚠️ <strong>Erro comum:</strong> Erro "The file is not writable": revise o caminho (precisa começar por <code>/home/node/historias</code>), a variável <code>N8N_RESTRICT_FILE_ACCESS_TO</code> e se o container foi recriado. Em n8n 2.x, se persistir, confira também <code>N8N_BLOCK_FILE_ACCESS_TO_N8N_FILES</code>. Erro "Cannot read properties of undefined" no Code: o nome do node do gatilho não é <code>Chat</code> (o nome dentro de <code>$('...')</code> precisa ser idêntico) ou o campo de saída do agente não se chama <code>output</code> — veja a saída do agente.</p>
+<p><strong>Recursos:</strong></p>
+<ul><li><a href="https://docs.n8n.io/integrations/builtin/core-nodes/n8n-nodes-base.converttofile/">n8n — Convert to File</a></li><li><a href="https://docs.n8n.io/code/code-node/">n8n — Code node</a></li><li><a href="https://www.markdownguide.org/basic-syntax/">Guia de Markdown</a></li></ul>
+<h3 id="p17-teste-de-ponta-a-ponta">P1.7 Teste de ponta a ponta</h3>
+<ul><li class="task"><input type="checkbox" disabled> Concluído</li></ul>
+<blockquote>Um roteiro para validar que tudo funciona junto.</blockquote>
+<p><strong>Roteiro:</strong> (1) ative o workflow (chave no canto superior direito); (2) abra a URL do chat (aparece no Chat Trigger); (3) envie: <em>"Comece um conto de ficção científica: uma engenheira acorda sozinha numa estação espacial."</em>; (4) envie: <em>"Ela encontra uma mensagem gravada. Escreva a cena."</em>; (5) envie: <em>"[Lembre-se: o nome dela é Marina] Agora ela abre a porta da sala de máquinas."</em></p>
+<p><strong>Confira:</strong> a história mantém a mesma personagem e o mesmo tom, e o arquivo do dia tem as três rodadas, em ordem.</p>
+<p>✅ <strong>Como saber que deu certo:</strong> O chat responde em até alguns segundos (depende do seu computador) e o arquivo <code>.md</code> tem as três rodadas.</p>
+<p>⚠️ <strong>Erro comum:</strong> Muito lento? É normal em computadores sem GPU: cada resposta pode levar de 20 s a alguns minutos. Reduza a janela de contexto para 4096, escreva trechos menores (peça "2 parágrafos") ou use um modelo menor.</p>
+<h3 id="p18-ajustes-de-qualidade">P1.8 Ajustes de qualidade</h3>
+<ul><li class="task"><input type="checkbox" disabled> Concluído</li></ul>
+<blockquote>Pequenos ajustes que melhoram muito a escrita de um modelo de 8B.</blockquote>
+<ul><li><strong>Temperature (criatividade):</strong> Entre 0,7 e 1,0 para ficção. Valores baixos deixam o texto previsível; valores altos demais viram texto sem sentido.</li><li><strong>Context Window (memória do modelo):</strong> Quanto texto o modelo 'enxerga' de uma vez. Histórias longas precisam de 8192 ou mais, mas isso consome mais RAM e deixa mais lento.</li><li><strong>Tamanho da memória do chat:</strong> No Simple Memory, uma janela maior lembra mais mensagens, mas pode estourar o contexto do modelo. Equilibre os dois valores.</li><li><strong>Repetição:</strong> Se a IA repete frases, aumente levemente a temperatura, acrescente no prompt 'evite repetir expressões e comece cada parágrafo de forma diferente' ou, nas opções do Ollama, aumente a penalidade de repetição (Repeat Penalty ≈ 1,1).</li><li><strong>Histórias longas:</strong> A cada capítulo, peça 'faça um resumo curto da história até aqui' e guarde esse resumo; ele serve de 'lembrete' para continuar mais tarde sem enviar tudo.</li><li><strong>Mais qualidade:</strong> Se tiver RAM de sobra, teste a versão <code>dolphin3:8b-llama3.1-q8_0</code> (mais precisa que a padrão).</li></ul>
+<h3 id="p19-evolucoes-do-projeto">P1.9 Evoluções do projeto</h3>
+<ul><li class="task"><input type="checkbox" disabled> Concluído</li></ul>
+<blockquote>Ideias para ir além quando a versão básica estiver funcionando.</blockquote>
+<p><strong>Ficha da história:</strong> um arquivo <code>ficha.md</code> com personagens, lugares e regras do mundo, lido pelo n8n (node <em>Read File</em>) e colocado no prompt de cada rodada. É a melhor forma de a IA "lembrar" de tudo.</p>
+<p><strong>Retomar uma história:</strong> um segundo workflow que lê o arquivo <code>.md</code> existente e o envia como contexto para continuar em outro dia.</p>
+<p><strong>Um arquivo por história:</strong> peça um título na primeira mensagem (ex.: "/titulo O Farol") e use-o no nome do arquivo.</p>
+<p><strong>Capítulos:</strong> comande "[Encerre o capítulo e dê um título]" e grave cada capítulo em um arquivo.</p>
+<p><strong>Backup e versionamento:</strong> a pasta <code>historias</code> pode ser versionada com Git ou sincronizada com a nuvem.</p>
+<p><strong>Alternativa mais simples:</strong> o Open WebUI (tópico Modelos de IA) também conversa com o Dolphin e tem exportação de conversas. Use-o se quiser só escrever; o n8n vale quando você quer automatizar (salvar, resumir, publicar).</p>
+<h3 id="p110-problemas-comuns-checklist">P1.10 Problemas comuns (checklist)</h3>
+<ul><li class="task"><input type="checkbox" disabled> Concluído</li></ul>
+<blockquote>Se algo não funcionar, percorra esta lista na ordem.</blockquote>
+<p><strong>1. O Docker está aberto?</strong> <code>docker compose ps</code> deve mostrar ollama e n8n rodando. <strong>2. O modelo existe?</strong> <code>docker exec -it ollama ollama list</code> deve listar <code>dolphin3</code>. <strong>3. O n8n alcança o Ollama?</strong> Teste a credencial no n8n (botão de teste) e revise a URL. <strong>4. O workflow está ativo e você usa a URL do chat certa?</strong> <strong>5. A resposta chega mas não grava?</strong> Veja a aba de execuções: em qual node deu erro? Normalmente é o caminho do arquivo. <strong>6. Está muito lento ou travando?</strong> Menos contexto, trechos menores, ou feche outros programas pesados. <strong>7. A IA esquece detalhes?</strong> Use a ficha da história e lembretes em colchetes.</p>
+<p>⚠️ <strong>Erro comum:</strong> Ao mexer em variáveis de ambiente do Compose, apenas reiniciar o container não basta: use <code>docker compose down</code> e depois <code>docker compose up -d</code>.</p>
+<p><strong>Recursos:</strong></p>
+<ul><li><a href="https://community.n8n.io">Comunidade n8n</a></li><li><a href="https://github.com/ollama/ollama/tree/main/docs">Documentação do Ollama</a></li></ul>
+<blockquote>💡 <strong>Dica:</strong> Faça primeiro a versão mínima (chat conversando com o modelo) e só depois acrescente o salvamento em arquivo. Se algo quebrar, você sabe exatamente qual parte causou o problema.</blockquote>
+<hr>
+<h2 id="p2--resumo-diario">P2. 📰 Resumo Diário</h2>
+<p><em>n8n + Ollama + Telegram — notícias resumidas no seu celular toda manhã</em></p>
+<ul><li><strong>Categoria:</strong> Projeto prático</li><li><strong>Nível:</strong> Iniciante → Intermediário</li><li><strong>Duração estimada:</strong> 1 dia</li></ul>
+<p>Todo dia, no horário que você escolher, o n8n busca as notícias de alguns sites (via <strong>RSS</strong>), pede a uma IA local para resumir em poucos tópicos e envia a mensagem para o seu <strong>Telegram</strong>. É o melhor primeiro projeto de automação: pequeno, útil de verdade e usa quase tudo que você aprendeu no tópico de n8n.</p>
+<h3 id="p21-conceitos-rss-bot-e-agendamento">P2.1 Conceitos: RSS, bot e agendamento</h3>
+<ul><li class="task"><input type="checkbox" disabled> Concluído</li></ul>
+<blockquote>Três ideias simples formam o projeto.</blockquote>
+<p><strong>Fluxo:</strong> Schedule Trigger → RSS Read → (limitar e juntar as notícias) → IA resume → Telegram envia.</p>
+<ul><li><strong>RSS:</strong> Um 'endereço' que muitos sites oferecem com a lista das últimas notícias em formato fácil para programas lerem. Procure por 'RSS' ou 'feed' no site, ou teste adicionando /feed ao endereço.</li><li><strong>Bot do Telegram:</strong> Uma 'conta de robô' que você cria no próprio Telegram, com um token (senha). O n8n usa esse token para enviar mensagens para você.</li><li><strong>Schedule Trigger:</strong> O gatilho do n8n que dispara o fluxo em horários definidos (por exemplo, todo dia às 8h).</li></ul>
+<h3 id="p22-criar-o-bot-no-telegram-e-a-credencial-no-n8n">P2.2 Criar o bot no Telegram e a credencial no n8n</h3>
+<ul><li class="task"><input type="checkbox" disabled> Concluído</li></ul>
+<blockquote>Cinco minutos no celular e no n8n.</blockquote>
+<p><strong>1.</strong> No Telegram, procure por <strong>@BotFather</strong>, envie <code>/newbot</code> e siga as perguntas (nome e usuário do bot). Ele devolve um <strong>token</strong>: trate como senha.</p>
+<p><strong>2.</strong> Abra uma conversa com o seu novo bot e envie "oi".</p>
+<p><strong>3.</strong> No n8n: Credentials → Create → <em>Telegram API</em> → cole o token. Salve (ele testa a conexão).</p>
+<p><strong>4. Descobrir o seu chat id:</strong> abra no navegador o endereço abaixo (troque pelo seu token), procure por <code>"chat":{"id":123456789</code> e anote o número. Faça isso em um computador privado: o token fica visível no endereço.</p>
+<pre data-lang="bash"><code>https://api.telegram.org/botSEU_TOKEN/getUpdates</code></pre>
+<p>✅ <strong>Como saber que deu certo:</strong> Você tem o token salvo no n8n e anotou o seu chat id.</p>
+<p>⚠️ <strong>Erro comum:</strong> A resposta de <code>getUpdates</code> vazia significa que você ainda não enviou nenhuma mensagem ao bot. Envie "oi" e atualize a página.</p>
+<p><strong>Recursos:</strong></p>
+<ul><li><a href="https://docs.n8n.io/integrations/builtin/app-nodes/n8n-nodes-base.telegram/">n8n — Telegram</a></li><li><a href="https://core.telegram.org/bots/features#botfather">Telegram — BotFather</a></li></ul>
+<h3 id="p23-buscar-as-noticias">P2.3 Buscar as notícias</h3>
+<ul><li class="task"><input type="checkbox" disabled> Concluído</li></ul>
+<blockquote>Ler o feed e deixar só o que interessa.</blockquote>
+<p><strong>1.</strong> Crie um workflow com o node <em>Schedule Trigger</em> (por enquanto, deixe para testar manualmente). <strong>2.</strong> Adicione o node <em>RSS Feed Read</em> e cole o endereço do feed. <strong>3.</strong> Adicione <em>Limit</em> e mantenha só os 10 primeiros itens. <strong>4.</strong> Adicione <em>Aggregate</em> (juntar todos os itens em um só) para a IA receber tudo de uma vez. <strong>5.</strong> Adicione um node <em>Code</em> para montar um texto simples com título e resumo de cada item.</p>
+<pre data-lang="javascript"><code>const itens = $input.first().json.data || [];
+const linhas = itens.map((n, i) =&gt; (i + 1) + ". " + n.title + " — " + (n.contentSnippet || "").slice(0, 200));
+return [{ json: { noticias: linhas.join("\n") } }];</code></pre>
+<p>✅ <strong>Como saber que deu certo:</strong> Executando até o Code, a saída tem um campo <code>noticias</code> com uma lista numerada de manchetes.</p>
+<p>⚠️ <strong>Erro comum:</strong> Se o campo <code>data</code> não existir, abra a saída do Aggregate e confira o nome do campo (depende da configuração do node). Ajuste o código para esse nome.</p>
+<p><strong>Recursos:</strong></p>
+<ul><li><a href="https://docs.n8n.io/integrations/builtin/core-nodes/n8n-nodes-base.rssfeedread/">n8n — RSS Feed Read</a></li></ul>
+<h3 id="p24-resumir-com-a-ia-local">P2.4 Resumir com a IA local</h3>
+<ul><li class="task"><input type="checkbox" disabled> Concluído</li></ul>
+<blockquote>Um prompt claro faz toda a diferença.</blockquote>
+<p>Adicione o node <em>Basic LLM Chain</em> com <em>Ollama Chat Model</em> (modelo <code>llama3.2</code> ou <code>qwen2.5:7b</code>, que escreve bem em português). No prompt, use a expressão para inserir as notícias:</p>
+<pre data-lang="text"><code>Você é um editor de notícias. Com base na lista abaixo, escreva em português do Brasil:
+1) Um resumo de até 5 tópicos curtos com os fatos mais importantes.
+2) Uma frase final com o que merece atenção hoje.
+Não invente informações que não estejam na lista.
+
+NOTÍCIAS:
+{{ $json.noticias }}</code></pre>
+<p>✅ <strong>Como saber que deu certo:</strong> A saída do node traz o texto em tópicos, em português, sem fatos que não estavam na lista.</p>
+<p>⚠️ <strong>Erro comum:</strong> Modelos pequenos às vezes "inventam" detalhes. A instrução "não invente" ajuda, mas leia o resumo com senso crítico e use o link original para confirmar o que importa.</p>
+<h3 id="p25-enviar-para-o-telegram-e-agendar">P2.5 Enviar para o Telegram e agendar</h3>
+<ul><li class="task"><input type="checkbox" disabled> Concluído</li></ul>
+<blockquote>Fechar o ciclo e deixar rodando sozinho.</blockquote>
+<p>Adicione o node <em>Telegram</em> → operação <em>Send Message</em>, informe seu <em>Chat ID</em> e, em <em>Text</em>, a expressão com o texto da IA (campo <code>text</code> da saída do chain). Ajuste o <em>Schedule Trigger</em> (ex.: todos os dias às 8h) e <strong>ative o workflow</strong>. Para o horário respeitar o seu fuso, mantenha <code>GENERIC_TIMEZONE=America/Sao_Paulo</code> no Compose do n8n.</p>
+<p>✅ <strong>Como saber que deu certo:</strong> Executando manualmente, a mensagem chega no seu Telegram. No dia seguinte, ela chega sozinha no horário.</p>
+<p>⚠️ <strong>Erro comum:</strong> "Chat not found": o id está errado ou você não iniciou a conversa com o bot. O workflow só roda sozinho se estiver <strong>ativado</strong>, e o computador e o Docker precisam estar ligados.</p>
+<h3 id="p26-evolucoes">P2.6 Evoluções</h3>
+<ul><li class="task"><input type="checkbox" disabled> Concluído</li></ul>
+<blockquote>Ideias para deixar o projeto ainda melhor.</blockquote>
+<p>• <strong>Vários feeds</strong> (um RSS Read para cada site) juntados com <em>Merge</em>. • <strong>Filtro por palavras-chave</strong> (node Filter) para só ver o que interessa. • <strong>Arquivo diário em Markdown:</strong> grave o resumo em <code>diario/AAAA-MM-DD.md</code>, como no projeto Chat de Histórias. • <strong>Modelo melhor só no resumo final:</strong> use um modelo de nuvem para a etapa de resumo e o local para o restante. • <strong>Pergunte ao resumo:</strong> mande o resumo ao Open WebUI ou a um agente para você fazer perguntas sobre ele.</p>
+<blockquote>💡 <strong>Dica:</strong> Comece com apenas um feed e poucas notícias. Quando funcionar, aumente. Resumir 50 notícias de uma vez estoura o contexto de modelos pequenos.</blockquote>
+<hr>
+<h2 id="p3--chat-com-documentos-rag">P3. 📚 Chat com Documentos (RAG)</h2>
+<p><em>Ollama + Qdrant + n8n — pergunte aos seus PDFs e anotações</em></p>
+<ul><li><strong>Categoria:</strong> Projeto prático</li><li><strong>Nível:</strong> Intermediário → Avançado</li><li><strong>Duração estimada:</strong> 1 semana</li></ul>
+<p>Uma IA não conhece os <strong>seus</strong> documentos. A técnica <strong>RAG</strong> (Retrieval-Augmented Generation, geração com busca) resolve isso: seus textos são cortados em pedaços, transformados em números (<strong>embeddings</strong>) e guardados em um banco especial (<strong>Qdrant</strong>). Quando você pergunta, o sistema busca os trechos mais parecidos com a pergunta e entrega à IA, que responde com base neles. Tudo local, ideal para contratos, manuais, anotações e estudos.</p>
+<h3 id="p31-entendendo-o-rag-sem-misterio">P3.1 Entendendo o RAG (sem mistério)</h3>
+<ul><li class="task"><input type="checkbox" disabled> Concluído</li></ul>
+<blockquote>Analogia: a IA é um estudante muito inteligente, mas que nunca leu o seu material. O RAG entrega a ele só as páginas certas antes de cada pergunta ("prova com consulta").</blockquote>
+<p><strong>Dois fluxos:</strong> (1) <em>Ingestão</em> — lê os documentos, corta, gera embeddings e salva no Qdrant (feito uma vez, ou a cada documento novo); (2) <em>Chat</em> — recebe a pergunta, busca no Qdrant e responde.</p>
+<ul><li><strong>Chunk (pedaço):</strong> Trecho de texto (por exemplo, 800 caracteres) em que o documento é cortado, para a busca ser precisa.</li><li><strong>Embedding:</strong> Uma lista de números que representa o 'significado' de um texto. Textos com significado parecido ficam com números parecidos. Quem gera isso é um modelo próprio de embeddings (ex.: nomic-embed-text).</li><li><strong>Banco vetorial:</strong> Banco de dados que guarda embeddings e acha os mais parecidos com a sua pergunta. Aqui usamos o Qdrant.</li><li><strong>Recuperação (retrieval):</strong> Etapa em que o sistema busca os chunks mais relevantes para a pergunta.</li><li><strong>Geração:</strong> A IA escreve a resposta usando a pergunta + os chunks encontrados.</li></ul>
+<h3 id="p32-subir-o-qdrant-e-o-modelo-de-embeddings">P3.2 Subir o Qdrant e o modelo de embeddings</h3>
+<ul><li class="task"><input type="checkbox" disabled> Concluído</li></ul>
+<blockquote>Acrescentar duas peças ao seu stack.</blockquote>
+<p>Adicione o serviço abaixo ao <code>docker-compose.yml</code> (e o volume <code>qdrant_data</code> na seção <code>volumes</code>), suba com <code>docker compose up -d</code> e baixe o modelo de embeddings.</p>
+<p>Dica: o projeto <em>Self-hosted AI Starter Kit</em>, mantido pelo n8n, já reúne n8n + Ollama + Qdrant + Postgres em um Compose pronto; serve de referência.</p>
+<pre data-lang="bash"><code>  qdrant:
+    image: qdrant/qdrant
+    ports:
+      - "6333:6333"
+    volumes:
+      - qdrant_data:/qdrant/storage</code></pre>
+<pre data-lang="bash"><code>docker compose up -d
+docker exec -it ollama ollama pull nomic-embed-text</code></pre>
+<p>✅ <strong>Como saber que deu certo:</strong> Abrir <code>http://localhost:6333/dashboard</code> mostra o painel do Qdrant, e <code>ollama list</code> inclui o <code>nomic-embed-text</code>.</p>
+<p><strong>Recursos:</strong></p>
+<ul><li><a href="https://qdrant.tech/documentation/quickstart/">Qdrant — início rápido</a></li><li><a href="https://github.com/n8n-io/self-hosted-ai-starter-kit">Self-hosted AI Starter Kit</a></li></ul>
+<h3 id="p33-fluxo-1-ingestao-dos-documentos">P3.3 Fluxo 1: ingestão dos documentos</h3>
+<ul><li class="task"><input type="checkbox" disabled> Concluído</li></ul>
+<blockquote>Colocar o conhecimento no Qdrant.</blockquote>
+<p><strong>Pasta de entrada:</strong> monte uma pasta <code>documentos</code> no n8n (mesmo método da pasta <code>historias</code> no projeto Chat de Histórias, liberando o caminho em <code>N8N_RESTRICT_FILE_ACCESS_TO</code>) e coloque nela alguns PDFs ou arquivos .md/.txt.</p>
+<p><strong>Montagem:</strong> <em>Manual Trigger</em> → <em>Read/Write Files from Disk</em> (ler os arquivos) → <em>Extract From File</em> (PDF para texto, quando for PDF) → <em>Qdrant Vector Store</em> com a operação <strong>Insert Documents</strong>.</p>
+<p><strong>Conectores do Qdrant Vector Store:</strong> <em>Embeddings Ollama</em> (modelo <code>nomic-embed-text</code>, URL <code>http://ollama:11434</code>) e <em>Default Data Loader</em> com um <em>Recursive Character Text Splitter</em> (tamanho do pedaço 800, sobreposição 100). Credencial do Qdrant: URL <code>http://qdrant:6333</code>. Defina o nome da <em>coleção</em>, por exemplo <code>meus_documentos</code>.</p>
+<p>✅ <strong>Como saber que deu certo:</strong> Após executar, o painel do Qdrant mostra a coleção <code>meus_documentos</code> com centenas de "pontos" (chunks).</p>
+<p>⚠️ <strong>Erro comum:</strong> PDF escaneado (imagem) não tem texto: a extração volta vazia. Precisa de OCR antes. Rodar a ingestão duas vezes duplica os chunks; apague a coleção no painel antes de reimportar.</p>
+<p><strong>Recursos:</strong></p>
+<ul><li><a href="https://docs.n8n.io/integrations/builtin/cluster-nodes/root-nodes/n8n-nodes-langchain.vectorstoreqdrant/">n8n — Qdrant Vector Store</a></li></ul>
+<h3 id="p34-fluxo-2-o-chat-que-consulta-a-base">P3.4 Fluxo 2: o chat que consulta a base</h3>
+<ul><li class="task"><input type="checkbox" disabled> Concluído</li></ul>
+<blockquote>Um agente que, antes de responder, consulta o Qdrant.</blockquote>
+<p><strong>Montagem:</strong> <em>Chat Trigger</em> → <em>AI Agent</em> com <em>Ollama Chat Model</em> (ou modelo de nuvem), <em>Simple Memory</em> e, em <strong>Tool</strong>, o node <em>Qdrant Vector Store</em> em modo de ferramenta (*Retrieve as Tool*/"Retrieve Documents (As Tool for AI Agent)").</p>
+<p><strong>Regras importantes:</strong> use a <strong>mesma coleção</strong> e o <strong>mesmo modelo de embeddings</strong> da ingestão. Dê à ferramenta um nome e uma descrição claros (ex.: <em>base_de_conhecimento</em> — "Busca trechos nos documentos do usuário. Use sempre que a pergunta for sobre os documentos").</p>
+<pre data-lang="bash"><code>Você responde perguntas usando SOMENTE os trechos retornados pela ferramenta base_de_conhecimento.
+- Sempre consulte a ferramenta antes de responder.
+- Se os trechos não trouxerem a resposta, diga: "Não encontrei isso nos documentos."
+- Responda em português do Brasil, de forma direta, e cite de qual documento veio a informação.</code></pre>
+<p>✅ <strong>Como saber que deu certo:</strong> Perguntando algo que está nos documentos, a resposta traz a informação correta. Perguntando algo que NÃO está, a IA diz que não encontrou.</p>
+<p>⚠️ <strong>Erro comum:</strong> Se o agente não usa a ferramenta, o modelo local pode não suportar bem <em>tool calling</em>: teste com um modelo de nuvem. Se as respostas vêm erradas, os chunks recuperados provavelmente não são os certos (veja o próximo passo).</p>
+<h3 id="p35-avaliar-e-melhorar-a-qualidade">P3.5 Avaliar e melhorar a qualidade</h3>
+<ul><li class="task"><input type="checkbox" disabled> Concluído</li></ul>
+<blockquote>RAG ruim responde com confiança, mas errado. Meça.</blockquote>
+<ul><li><strong>Teste de 10 perguntas:</strong> Escreva 10 perguntas cuja resposta você conhece e confira cada uma. Anote em quantas a IA acertou.</li><li><strong>Tamanho do chunk:</strong> Chunks muito pequenos perdem contexto; muito grandes diluem a busca. Teste 500, 800 e 1200.</li><li><strong>Quantidade de trechos:</strong> Aumentar o 'Limit' (quantos chunks a busca devolve) ajuda perguntas amplas, mas enche o contexto do modelo.</li><li><strong>Metadados:</strong> Guarde nome do arquivo e página junto a cada chunk. Facilita citar a fonte e filtrar por documento.</li></ul>
+<h3 id="p36-atualizacao-seguranca-e-evolucoes">P3.6 Atualização, segurança e evoluções</h3>
+<ul><li class="task"><input type="checkbox" disabled> Concluído</li></ul>
+<blockquote>Manter a base viva e proteger o que é sensível.</blockquote>
+<p><strong>Atualizar:</strong> um segundo trigger (<em>Schedule</em>) que reprocessa só arquivos novos ou modificados. <strong>Privacidade:</strong> se os documentos são sensíveis, mantenha chat e embeddings 100% locais; usar modelo de nuvem no chat envia os trechos recuperados ao provedor. <strong>Evoluções:</strong> várias coleções (uma por assunto), interface de upload (Form Trigger), citar página e link do arquivo, e usar a mesma base no Open WebUI.</p>
+<blockquote>💡 <strong>Dica:</strong> Teste com poucos documentos e com perguntas cuja resposta você já conhece. É a única forma de saber se a busca está trazendo os trechos certos.</blockquote>
+<hr>
+<h2 id="p4--mesa-de-especialistas">P4. 🧑‍⚖️ Mesa de Especialistas</h2>
+<p><em>Várias IAs respondem juntas e um juiz consolida — n8n com Ollama + nuvem</em></p>
+<ul><li><strong>Categoria:</strong> Projeto prático</li><li><strong>Nível:</strong> Intermediário → Avançado</li><li><strong>Duração estimada:</strong> 2–3 dias</li></ul>
+<p>Você faz <strong>uma pergunta</strong> e o n8n a envia, ao mesmo tempo, para <strong>várias IAs diferentes</strong> (por exemplo, dois modelos locais e um de nuvem). Depois, uma IA "juíza" lê todas as respostas (sem saber de qual modelo veio cada uma), compara e entrega a melhor resposta final, apontando divergências. É uma forma ótima de aprender o comportamento de cada modelo e de reduzir erros.</p>
+<h3 id="p41-a-ideia-e-quando-vale-a-pena">P4.1 A ideia e quando vale a pena</h3>
+<ul><li class="task"><input type="checkbox" disabled> Concluído</li></ul>
+<blockquote>Como pedir a opinião de vários especialistas antes de decidir.</blockquote>
+<p><strong>Por que funciona:</strong> modelos diferentes erram em coisas diferentes. Quando todos concordam, a chance de a resposta estar certa aumenta; quando divergem, você sabe que precisa verificar.</p>
+<p><strong>Fluxo:</strong> Chat → (ramo A: modelo local 1) + (ramo B: modelo local 2) + (ramo C: modelo de nuvem) → Merge → Code (anonimiza e monta o texto) → Juiz → resposta no chat.</p>
+<p><strong>Custos e tempo:</strong> cada pergunta vira 4 chamadas. Modelos locais são gratuitos, mas lentos; os de nuvem cobram por token. Defina um limite de gasto no provedor.</p>
+<p><strong>Bom para:</strong> decisões, análises, revisão de textos, conferir fatos, comparar modelos. <strong>Desnecessário para:</strong> perguntas simples.</p>
+<ul><li><strong>Ensemble (conjunto):</strong> Usar vários modelos para a mesma tarefa e combinar os resultados. A ideia é a mesma de consultar vários médicos: os erros de um tendem a ser corrigidos pelos outros.</li><li><strong>LLM como juiz:</strong> Usar uma IA para avaliar respostas de outras IAs. Funciona bem para comparar e resumir, mas o juiz também pode errar.</li><li><strong>Processamento paralelo:</strong> Executar várias coisas ao mesmo tempo em vez de uma depois da outra. No n8n, basta ligar um node a vários nodes seguintes.</li><li><strong>Viés de posição/marca:</strong> IAs tendem a preferir a primeira resposta ou a de um modelo 'famoso'. Por isso embaralhamos e escondemos os nomes (anonimizar) antes de julgar.</li><li><strong>Alucinação:</strong> Quando a IA inventa algo com muita confiança. Comparar vários modelos ajuda a perceber quando isso acontece: se cada um diz uma coisa, desconfie.</li></ul>
+<h3 id="p42-preparar-os-modelos">P4.2 Preparar os modelos</h3>
+<ul><li class="task"><input type="checkbox" disabled> Concluído</li></ul>
+<blockquote>Escolha de 3 "especialistas" com perfis diferentes.</blockquote>
+<p><strong>Sugestão:</strong> <code>llama3.2</code> ou <code>qwen2.5:7b</code> (local), <code>dolphin3</code> (local) e um modelo de nuvem à sua escolha (Claude, GPT ou Gemini) para o ramo C. Para a juíza, use o modelo mais forte que você tiver.</p>
+<p><strong>Memória do computador:</strong> o Ollama carrega os modelos um de cada vez e vai trocando; com pouca RAM, isso deixa tudo lento. É normal na primeira pergunta. Se tiver RAM de sobra, a variável <code>OLLAMA_MAX_LOADED_MODELS</code> permite manter mais de um modelo carregado.</p>
+<p>Em <em>Credentials</em>, crie as credenciais da nuvem com a chave de API (veja o passo de APIs no tópico Modelos de IA).</p>
+<pre data-lang="bash"><code>docker exec -it ollama ollama pull llama3.2
+docker exec -it ollama ollama pull dolphin3</code></pre>
+<p>✅ <strong>Como saber que deu certo:</strong> <code>ollama list</code> mostra os dois modelos locais e a credencial da nuvem passou no teste de conexão do n8n.</p>
+<h3 id="p43-montar-os-tres-ramos-em-paralelo">P4.3 Montar os três ramos em paralelo</h3>
+<ul><li class="task"><input type="checkbox" disabled> Concluído</li></ul>
+<blockquote>Mesma pergunta, três respostas.</blockquote>
+<p><strong>1.</strong> <em>Chat Trigger</em> renomeado para <code>Chat</code>, com <em>Response Mode: Using Response Nodes</em>. <strong>2.</strong> Ligue a saída do Chat a <strong>três</strong> nodes <em>Basic LLM Chain</em> (cada um com seu Chat Model). Em todos, o prompt é a expressão <code>{{ $('Chat').item.json.chatInput }}</code>. <strong>3.</strong> Junte as três saídas em um node <em>Merge</em> com três entradas (Number of Inputs = 3, modo <em>Append</em>).</p>
+<p>Opcional: no mesmo prompt dos três, acrescente "Responda em português, de forma objetiva, em no máximo 8 linhas" para a comparação ficar justa.</p>
+<p>✅ <strong>Como saber que deu certo:</strong> Ao testar, o Merge entrega 3 itens, um por modelo, na ordem das entradas.</p>
+<p>⚠️ <strong>Erro comum:</strong> Se um ramo falhar (por exemplo, a chave de API está errada), o Merge pode esperar para sempre. Nas configurações do node com falha, ative <em>On Error → Continue</em> para o fluxo seguir com as outras respostas.</p>
+<h3 id="p44-anonimizar-e-montar-o-texto-para-o-juiz">P4.4 Anonimizar e montar o texto para o juiz</h3>
+<ul><li class="task"><input type="checkbox" disabled> Concluído</li></ul>
+<blockquote>Esconder o nome dos modelos evita que a juíza favoreça um deles.</blockquote>
+<p>Adicione um node <em>Code</em> depois do Merge:</p>
+<pre data-lang="javascript"><code>const itens = $input.all();
+const letras = ["A", "B", "C"];
+let texto = "";
+itens.forEach((it, i) =&gt; {
+  texto += "RESPOSTA " + letras[i] + ":\n" + (it.json.text || "(sem resposta)") + "\n\n";
+});
+return [{ json: {
+  pergunta: $('Chat').first().json.chatInput,
+  respostas: texto
+} }];</code></pre>
+<p>✅ <strong>Como saber que deu certo:</strong> A saída do Code tem os campos <code>pergunta</code> e <code>respostas</code>, com as respostas rotuladas A, B e C.</p>
+<p>⚠️ <strong>Erro comum:</strong> Se o texto de cada modelo vier em outro campo (por exemplo <code>output</code>), troque <code>it.json.text</code> pelo nome certo — veja a saída do Merge.</p>
+<h3 id="p45-a-juiza-e-a-resposta-final">P4.5 A juíza e a resposta final</h3>
+<ul><li class="task"><input type="checkbox" disabled> Concluído</li></ul>
+<blockquote>Uma última IA lê tudo e decide.</blockquote>
+<p>Adicione um <em>Basic LLM Chain</em> com o seu melhor modelo, seguido de um <em>Respond to Chat</em> com o texto do juiz. Prompt do juiz:</p>
+<pre data-lang="text"><code>Você é um juiz imparcial. Abaixo estão uma pergunta e três respostas independentes (A, B e C).
+
+PERGUNTA:
+{{ $json.pergunta }}
+
+{{ $json.respostas }}
+
+Tarefa:
+1) Aponte em 2 a 3 linhas onde as respostas concordam e onde divergem.
+2) Indique qual resposta é a mais correta e por quê (se houver erro factual, diga qual).
+3) Escreva a RESPOSTA FINAL, combinando o melhor das três, em português do Brasil.
+Se nenhuma resposta for confiável, diga isso claramente.</code></pre>
+<p>✅ <strong>Como saber que deu certo:</strong> O chat devolve: pontos de acordo/desacordo, qual resposta foi a melhor e a resposta final.</p>
+<h3 id="p46-variacoes-e-cuidados">P4.6 Variações e cuidados</h3>
+<ul><li class="task"><input type="checkbox" disabled> Concluído</li></ul>
+<blockquote>Como evoluir o projeto e evitar armadilhas.</blockquote>
+<p><strong>Variações:</strong> (1) <em>Só local</em>: três modelos locais, custo zero; (2) <em>Debate</em>: uma segunda rodada em que cada IA vê as respostas das outras e revisa a sua; (3) <em>Especialistas por papel</em>: o mesmo modelo com prompts diferentes (advogado, engenheiro, crítico); (4) <em>Placar</em>: grave em arquivo qual resposta o juiz escolheu a cada pergunta para descobrir qual modelo vai melhor no seu tipo de tarefa.</p>
+<p><strong>Cuidados:</strong> o juiz também pode errar; para temas importantes, verifique em fontes confiáveis. Cuidado com dados sensíveis: o ramo de nuvem envia a pergunta ao provedor. Para limitar custos, defina limite de gasto no provedor e use modelos menores nos ramos.</p>
+<blockquote>💡 <strong>Dica:</strong> Comece só com modelos locais (custo zero) para montar a estrutura. Troque um deles por um modelo de nuvem depois, quando o fluxo estiver certo.</blockquote>
+<hr>
+<h2 id="p5--roteador-de-ias">P5. 🚦 Roteador de IAs</h2>
+<p><em>Um chat que escolhe sozinho entre IA local e de nuvem — privacidade e economia</em></p>
+<ul><li><strong>Categoria:</strong> Projeto prático</li><li><strong>Nível:</strong> Intermediário → Avançado</li><li><strong>Duração estimada:</strong> 2–3 dias</li></ul>
+<p>Em vez de você decidir manualmente qual IA usar, o n8n decide por você: dados pessoais ou financeiros vão sempre para a IA <strong>local</strong>; perguntas simples vão para um modelo pequeno e barato; tarefas difíceis (código, raciocínio longo) vão para um modelo de <strong>nuvem</strong> mais forte. Se um modelo falhar, o fluxo tenta outro. O resultado: <strong>privacidade, economia e confiabilidade</strong>.</p>
+<h3 id="p51-o-desenho-do-roteador">P5.1 O desenho do roteador</h3>
+<ul><li class="task"><input type="checkbox" disabled> Concluído</li></ul>
+<blockquote>Como um recepcionista que encaminha cada pessoa ao especialista certo.</blockquote>
+<p><strong>Fluxo:</strong> Chat → Code (regras fixas de privacidade) → Text Classifier (modelo local pequeno classifica: simples ou complexo) → Switch (escolhe o ramo) → Ollama pequeno / Ollama maior / Nuvem → Respond to Chat → registro em arquivo.</p>
+<p><strong>Rotas sugeridas:</strong> <em>sensível</em> → modelo local (nunca nuvem); <em>simples</em> → modelo local pequeno (rápido); <em>complexo</em> → modelo de nuvem (qualidade), com <em>fallback</em> para o local se a nuvem falhar.</p>
+<ul><li><strong>Roteamento:</strong> Decidir para onde mandar cada pedido. Em IA, escolher qual modelo atende cada pergunta.</li><li><strong>Classificação:</strong> Tarefa em que a IA coloca um texto em uma categoria (ex.: simples ou complexo). Modelos pequenos fazem isso bem e rápido.</li><li><strong>Fallback:</strong> Plano B: se o caminho principal falhar (internet fora, erro de chave), o fluxo usa outro caminho em vez de parar.</li><li><strong>Expressão regular (regex):</strong> Uma 'fórmula' para achar padrões em texto, como o formato de um CPF. Não usa IA: é uma regra fixa, rápida e previsível.</li><li><strong>Dados sensíveis / LGPD:</strong> Informações pessoais (CPF, saúde, finanças) que exigem cuidado. Mantê-las em modelos locais evita enviá-las a terceiros.</li><li><strong>Custo por token:</strong> Modelos de nuvem cobram pelo tamanho do texto. Mandar perguntas simples a um modelo local barato economiza dinheiro.</li></ul>
+<h3 id="p52-regras-fixas-de-privacidade-code">P5.2 Regras fixas de privacidade (Code)</h3>
+<ul><li class="task"><input type="checkbox" disabled> Concluído</li></ul>
+<blockquote>A primeira barreira não usa IA: ela procura padrões como CPF e cartão.</blockquote>
+<p>Node <em>Code</em> logo depois do Chat. Ele marca a mensagem como sensível quando encontra algum padrão (ou palavras-chave):</p>
+<pre data-lang="javascript"><code>const msg = $input.first().json.chatInput || "";
+const padroes = [
+  /\b\d{3}\.?\d{3}\.?\d{3}-?\d{2}\b/,       // CPF
+  /\b(?:\d[ -]?){13,16}\b/,                    // possível cartão
+  /\b(senha|password|token|api[_ -]?key)\b/i    // segredos
+];
+const sensivel = padroes.some(p =&gt; p.test(msg));
+return [{ json: { chatInput: msg, sensivel } }];</code></pre>
+<p>✅ <strong>Como saber que deu certo:</strong> Enviando "meu cpf é 123.456.789-09", a saída traz <code>sensivel: true</code>; com "qual a capital da França?", <code>false</code>.</p>
+<p>⚠️ <strong>Erro comum:</strong> Regras podem ter falsos positivos (um número longo qualquer vira "cartão"). Para privacidade, é melhor errar para o lado seguro: mandar para o local.</p>
+<h3 id="p53-classificar-a-dificuldade-com-um-modelo-pequeno">P5.3 Classificar a dificuldade com um modelo pequeno</h3>
+<ul><li class="task"><input type="checkbox" disabled> Concluído</li></ul>
+<blockquote>O node <em>Text Classifier</em> usa um modelo local rápido para decidir a categoria.</blockquote>
+<p>Adicione <em>Text Classifier</em> (modelo <code>llama3.2:3b</code>) com o campo <em>Text to Classify</em> igual à mensagem e duas categorias: <strong>simples</strong> — "pergunta curta, fato comum, conversa, tradução ou resumo curto" e <strong>complexo</strong> — "programação, matemática, análise longa, raciocínio em várias etapas, textos que exigem alta qualidade".</p>
+<p>Antes dele, um node <em>Switch</em> (ou <em>If</em>) manda direto para a rota local quando <code>sensivel</code> for verdadeiro, pulando a classificação e qualquer envio à nuvem.</p>
+<p>✅ <strong>Como saber que deu certo:</strong> Um conjunto de 6 mensagens de teste (2 sensíveis, 2 simples, 2 complexas) caem nas rotas esperadas.</p>
+<h3 id="p54-as-rotas-e-o-fallback">P5.4 As rotas e o fallback</h3>
+<ul><li class="task"><input type="checkbox" disabled> Concluído</li></ul>
+<blockquote>Cada saída do Switch leva a um modelo diferente.</blockquote>
+<p><strong>Rota local pequena</strong> e <strong>local maior</strong>: <em>Basic LLM Chain</em> com <em>Ollama Chat Model</em> (modelos diferentes). <strong>Rota nuvem</strong>: <em>Basic LLM Chain</em> com Chat Model de nuvem. Nas configurações do node da nuvem, ative <em>On Error → Continue (using error output)</em> e ligue a saída de erro a um chain local, que responde no lugar. Termine as rotas em <em>Respond to Chat</em> (Chat Trigger em modo "Using Response Nodes").</p>
+<p>✅ <strong>Como saber que deu certo:</strong> Desligando a internet (ou usando uma chave errada de propósito), perguntas complexas ainda recebem resposta do modelo local.</p>
+<p>⚠️ <strong>Erro comum:</strong> Todas as rotas precisam chegar ao <em>Respond to Chat</em>; uma rota sem resposta deixa o chat "pensando" para sempre.</p>
+<h3 id="p55-registrar-qual-ia-respondeu-e-quanto-custou">P5.5 Registrar qual IA respondeu (e quanto custou)</h3>
+<ul><li class="task"><input type="checkbox" disabled> Concluído</li></ul>
+<blockquote>Sem registro, você não sabe se o roteador está ajudando.</blockquote>
+<p>Depois de cada resposta, grave uma linha em um arquivo de log (mesmo método do projeto Chat de Histórias, com Convert to File + Write File + Append) contendo data, rota usada, tamanho da pergunta e se houve fallback. Com o tempo, você descobre quantas perguntas poderiam ir para modelos mais baratos. Para o gasto real, use o painel do provedor da nuvem.</p>
+<pre data-lang="javascript"><code>const agora = new Date().toISOString();
+const linha = agora + " | rota=" + $json.rota + " | fallback=" + ($json.fallback || false) + "\n";
+return [{ json: { arquivo: "/home/node/historias/log-roteador.txt", linha } }];</code></pre>
+<p>⚠️ <strong>Erro comum:</strong> Nunca grave o conteúdo da pergunta no log se ela for sensível: registre só metadados.</p>
+<h3 id="p56-ajustes-e-evolucoes">P5.6 Ajustes e evoluções</h3>
+<ul><li class="task"><input type="checkbox" disabled> Concluído</li></ul>
+<blockquote>Deixando o roteador mais esperto.</blockquote>
+<p><strong>Calibre:</strong> revise o log e ajuste a descrição das categorias. <strong>Evoluções:</strong> uma rota para "código" com modelo especializado; escolher o modelo pelo tamanho da entrada; limite diário de chamadas à nuvem; cache de respostas repetidas; e usar o próprio roteador como "modelo" único para outros apps (via LiteLLM, tópico Modelos de IA).</p>
+<blockquote>💡 <strong>Dica:</strong> Regras fixas e simples (como detectar CPF) são mais confiáveis que pedir à IA para "decidir" tudo. Use a IA apenas para o que as regras não alcançam.</blockquote>
+<hr>
+<h2 id="p6--segundo-cerebro">P6. 🧠 Segundo Cérebro</h2>
+<p><em>Notas em Markdown + MCP Filesystem + n8n — a IA organiza e pesquisa o seu conhecimento</em></p>
+<ul><li><strong>Categoria:</strong> Projeto prático</li><li><strong>Nível:</strong> Intermediário</li><li><strong>Duração estimada:</strong> 1 semana</li></ul>
+<p>Um <strong>segundo cérebro</strong> é uma pasta de notas em Markdown onde você guarda ideias, estudos, projetos e diário. Com a IA, essa pasta ganha vida: você captura ideias em segundos, a IA organiza e resume, e um assistente (via <strong>MCP Filesystem</strong>) pesquisa e conecta tudo. Como são arquivos <code>.md</code> simples, funcionam em qualquer editor (inclusive o Obsidian) e nada fica preso em um serviço.</p>
+<h3 id="p61-estrutura-da-pasta-e-convencoes">P6.1 Estrutura da pasta e convenções</h3>
+<ul><li class="task"><input type="checkbox" disabled> Concluído</li></ul>
+<blockquote>Poucas regras simples evitam bagunça.</blockquote>
+<p>Crie a pasta <code>cerebro</code> com: <code>00-Inbox</code> (tudo que chega, sem organizar), <code>10-Projetos</code>, <code>20-Estudos</code>, <code>30-Diario</code> e <code>90-Arquivo</code>.</p>
+<p><strong>Cabeçalho de cada nota</strong> (front matter, em YAML no topo do arquivo), para a IA e você filtrarem depois:</p>
+<p><strong>Links entre notas:</strong> use <code>[[Nome da Nota]]</code> (formato aceito pelo Obsidian e por vários editores) para ligar ideias.</p>
+<ul><li><strong>Segundo cérebro:</strong> Método de guardar fora da cabeça o que você aprende e pensa, em um lugar organizado e pesquisável, para reaproveitar depois.</li><li><strong>Markdown:</strong> Formato de texto simples com marcações leves (# título, ** negrito). Qualquer editor abre; nenhum programa 'prende' as suas notas.</li><li><strong>Front matter:</strong> O bloco entre --- no topo da nota, com informações como título, data e tags. Programas e IAs usam isso para filtrar notas.</li><li><strong>Tags e links:</strong> Tags classificam (#ideia); links [[assim]] ligam notas entre si, formando uma rede de ideias.</li><li><strong>Inbox:</strong> Caixa de entrada: todo mundo anota rápido ali, sem pensar em categoria. A organização acontece depois, de uma vez.</li></ul>
+<pre data-lang="bash"><code>---
+titulo: Ideia de app de receitas
+data: 2026-10-09
+tags: [ideia, app]
+status: inbox
+---
+
+Texto da nota aqui...</code></pre>
+<p>✅ <strong>Como saber que deu certo:</strong> Existe a pasta com as 5 subpastas e uma nota de exemplo com o cabeçalho.</p>
+<h3 id="p62-dar-a-ia-acesso-ao-cerebro-mcp-filesystem">P6.2 Dar à IA acesso ao cérebro (MCP Filesystem)</h3>
+<ul><li class="task"><input type="checkbox" disabled> Concluído</li></ul>
+<blockquote>Com o servidor MCP Filesystem, o seu assistente (Claude Desktop ou Claude Code) lê e escreve só dentro dessa pasta.</blockquote>
+<p>Siga o passo "Seu primeiro MCP pronto" do tópico MCP, apontando o caminho para a pasta <code>cerebro</code>. Depois teste pedidos como: <em>"Liste as notas do Inbox e proponha para qual pasta cada uma deve ir."</em></p>
+<p><strong>Segurança:</strong> libere apenas a pasta <code>cerebro</code>. Peça à IA para <strong>propor</strong> mudanças e aprove antes de mover ou apagar arquivos. Mantenha um backup (ou Git) da pasta.</p>
+<p>✅ <strong>Como saber que deu certo:</strong> A IA lista corretamente os arquivos do Inbox e lê o conteúdo de uma nota.</p>
+<h3 id="p63-captura-rapida-com-o-n8n">P6.3 Captura rápida com o n8n</h3>
+<ul><li class="task"><input type="checkbox" disabled> Concluído</li></ul>
+<blockquote>Um formulário que cria uma nota no Inbox em um clique.</blockquote>
+<p>Monte o fluxo: <em>Form Trigger</em> (campos: título e texto) → <em>Code</em> (monta o Markdown com o cabeçalho e o nome do arquivo) → <em>Convert to File</em> → <em>Read/Write Files from Disk</em> gravando em <code>/home/node/cerebro/00-Inbox/</code> (monte a pasta no Compose e libere o caminho, como no projeto Chat de Histórias). Salve a URL do formulário nos favoritos do navegador ou do celular (na mesma rede).</p>
+<p><strong>Sobre o Telegram:</strong> receber mensagens no n8n por Telegram exige um endereço público HTTPS, que um n8n local não tem sem túnel; por isso, aqui usamos o formulário.</p>
+<pre data-lang="javascript"><code>const titulo = $json["Título"] || "sem-titulo";
+const texto = $json["Texto"] || "";
+const data = new Date().toISOString().slice(0, 10);
+const nome = data + "-" + titulo.toLowerCase().replace(/[^a-z0-9]+/g, "-").slice(0, 50) + ".md";
+const md = "---\ntitulo: " + titulo + "\ndata: " + data + "\ntags: []\nstatus: inbox\n---\n\n" + texto + "\n";
+return [{ json: { arquivo: "/home/node/cerebro/00-Inbox/" + nome, markdown: md } }];</code></pre>
+<p>✅ <strong>Como saber que deu certo:</strong> Enviar o formulário cria um arquivo novo no Inbox, com o cabeçalho certo.</p>
+<p>⚠️ <strong>Erro comum:</strong> Os nomes dos campos (<code>"Título"</code>, <code>"Texto"</code>) devem ser iguais aos do seu formulário. O nome do arquivo remove acentos? O exemplo troca tudo que não é a–z por hífen, então "Ação" vira "a-o"; ajuste se quiser tratar acentos.</p>
+<h3 id="p64-organizacao-automatica-com-ia">P6.4 Organização automática com IA</h3>
+<ul><li class="task"><input type="checkbox" disabled> Concluído</li></ul>
+<blockquote>Toda noite, a IA lê o Inbox e sugere tags, resumo e destino de cada nota.</blockquote>
+<p>Fluxo: <em>Schedule Trigger</em> → ler os arquivos do Inbox → <em>Basic LLM Chain</em> (modelo local) com um prompt que devolve JSON: <code>{"tags": [...], "resumo": "...", "pasta": "10-Projetos|20-Estudos|30-Diario"}</code> → gravar uma <strong>nota de sugestões</strong> (ex.: <code>00-Inbox/_sugestoes.md</code>). Você revisa e move as notas. Mover automaticamente pode vir depois, quando você confiar nas sugestões.</p>
+<pre data-lang="bash"><code>Leia a nota abaixo e responda SOMENTE com um JSON válido, sem texto extra, neste formato:
+{"tags": ["tag1", "tag2"], "resumo": "uma frase", "pasta": "10-Projetos" ou "20-Estudos" ou "30-Diario"}
+
+NOTA:
+{{ $json.data }}</code></pre>
+<p>⚠️ <strong>Erro comum:</strong> Modelos pequenos às vezes devolvem JSON quebrado. Use o node <em>Information Extractor</em> ou o <em>Structured Output Parser</em> do n8n para forçar a estrutura, ou trate o erro e tente de novo.</p>
+<h3 id="p65-revisao-semanal-e-perguntas-ao-cerebro">P6.5 Revisão semanal e perguntas ao cérebro</h3>
+<ul><li class="task"><input type="checkbox" disabled> Concluído</li></ul>
+<blockquote>Transformar notas em decisões.</blockquote>
+<p><strong>Revisão semanal:</strong> todo domingo, um workflow lê as notas modificadas nos últimos 7 dias e escreve em <code>30-Diario/revisao-AAAA-SS.md</code>: o que foi feito, ideias em aberto, conexões entre notas e três próximos passos.</p>
+<p><strong>Perguntas:</strong> com o MCP Filesystem, pergunte ao assistente: "O que eu já anotei sobre o projeto X?", "Quais ideias do Inbox têm relação com o estudo de Docker?". Quando a pasta crescer muito, adicione o projeto <em>Chat com Documentos (RAG)</em> para busca por significado.</p>
+<h3 id="p66-habitos-e-evolucoes">P6.6 Hábitos e evoluções</h3>
+<ul><li class="task"><input type="checkbox" disabled> Concluído</li></ul>
+<blockquote>Ferramenta sem hábito não funciona.</blockquote>
+<p><strong>Hábito mínimo:</strong> 5 minutos por dia no Inbox e 20 minutos por semana na revisão. <strong>Evoluções:</strong> captura por e-mail ou por atalho do celular (webhook na rede local), conversão de áudio em nota (Whisper), páginas web salvas com resumo (MCP Fetch), versionamento com Git e sincronização criptografada entre dispositivos.</p>
+<blockquote>💡 <strong>Dica:</strong> O segredo de um segundo cérebro é capturar sem atrito. Se anotar der trabalho, você para de anotar. Automatize a captura primeiro e a organização depois.</blockquote>
+<hr>
+<h2 id="p7--revisor-de-pull-requests">P7. 🔍 Revisor de Pull Requests</h2>
+<p><em>n8n + GitHub + IA — uma primeira revisão automática do seu código</em></p>
+<ul><li><strong>Categoria:</strong> Projeto prático</li><li><strong>Nível:</strong> Avançado</li><li><strong>Duração estimada:</strong> 3–5 dias</li></ul>
+<p>Quando um <em>pull request</em> (PR) é aberto no GitHub, o n8n busca as mudanças, pede a uma IA uma <strong>primeira revisão</strong> (erros prováveis, falta de testes, pontos de segurança, sugestões de clareza) e publica o resultado como comentário no PR. A IA não substitui a revisão humana: ela pega o óbvio e economiza tempo de quem revisa.</p>
+<h3 id="p71-conceitos-e-desenho-do-fluxo">P7.1 Conceitos e desenho do fluxo</h3>
+<ul><li class="task"><input type="checkbox" disabled> Concluído</li></ul>
+<blockquote>Entenda as peças antes de montar.</blockquote>
+<p><strong>Decisão importante:</strong> como seu n8n roda no seu computador (sem endereço público), em vez de webhook usaremos <strong>consulta periódica</strong> (<em>polling</em>): de tempos em tempos o n8n pergunta ao GitHub "há PRs abertos novos?".</p>
+<p><strong>Fluxo:</strong> Schedule → listar PRs abertos → filtrar os ainda não revisados → baixar o diff → IA revisa → comentar no PR → marcar com a etiqueta <code>ia-revisado</code>.</p>
+<ul><li><strong>Pull request (PR):</strong> Um pedido para incorporar suas mudanças de código ao projeto principal. É o momento em que o código é revisado.</li><li><strong>Diff:</strong> A lista do que mudou: linhas removidas (-) e adicionadas (+).</li><li><strong>API do GitHub:</strong> Endereços que programas usam para ler e escrever no GitHub, autenticados com um token.</li><li><strong>Webhook:</strong> O GitHub 'avisa' o n8n quando algo acontece. Exige que o n8n tenha um endereço público, o que não é o caso de um n8n local.</li></ul>
+<h3 id="p72-token-do-github-com-permissao-minima">P7.2 Token do GitHub com permissão mínima</h3>
+<ul><li class="task"><input type="checkbox" disabled> Concluído</li></ul>
+<blockquote>A chave de acesso que o n8n usa.</blockquote>
+<p>No GitHub: Settings → Developer settings → Personal access tokens → <em>Fine-grained tokens</em>. Escolha <strong>apenas o repositório de teste</strong> e conceda: <em>Pull requests: Read and write</em>, <em>Issues: Read and write</em> (comentários e etiquetas de PR usam a API de issues) e <em>Contents: Read</em>. Defina uma validade curta. No n8n: Credentials → <em>GitHub API</em> (ou <em>Header Auth</em> para as chamadas HTTP) com o token.</p>
+<p>✅ <strong>Como saber que deu certo:</strong> A credencial passa no teste do n8n.</p>
+<p>⚠️ <strong>Erro comum:</strong> Nunca use um token com acesso a todos os repositórios nem o coloque em arquivos do repositório.</p>
+<p><strong>Recursos:</strong></p>
+<ul><li><a href="https://docs.github.com/en/authentication/keeping-your-account-and-data-secure/managing-your-personal-access-tokens">GitHub — tokens fine-grained</a></li></ul>
+<h3 id="p73-listar-os-prs-e-pegar-o-diff">P7.3 Listar os PRs e pegar o diff</h3>
+<ul><li class="task"><input type="checkbox" disabled> Concluído</li></ul>
+<blockquote>Duas chamadas à API do GitHub.</blockquote>
+<p><strong>1.</strong> <em>Schedule Trigger</em> (a cada 10 minutos) → node <em>GitHub</em> (ou <em>HTTP Request</em>) listando PRs abertos do repositório. <strong>2.</strong> Filtre os que não têm a etiqueta <code>ia-revisado</code> (node Filter). <strong>3.</strong> Para cada PR, um <em>HTTP Request</em> GET na API que devolve o diff em texto, enviando o cabeçalho <code>Accept: application/vnd.github.diff</code>.</p>
+<p><strong>Limite de tamanho:</strong> diffs grandes não cabem no contexto do modelo. Corte em um node Code (ex.: 12 000 caracteres) e avise na revisão que foi truncado.</p>
+<pre data-lang="bash"><code>GET https://api.github.com/repos/DONO/REPO/pulls/NUMERO
+Accept: application/vnd.github.diff
+Authorization: Bearer SEU_TOKEN</code></pre>
+<pre data-lang="javascript"><code>const diff = $json.data || "";
+const limite = 12000;
+return [{ json: {
+  diff: diff.slice(0, limite),
+  truncado: diff.length &gt; limite,
+  numero: $('Filter').item.json.number
+} }];</code></pre>
+<p>✅ <strong>Como saber que deu certo:</strong> A saída do HTTP Request é um texto com linhas começando por <code>+</code> e <code>-</code>, e o Code devolve <code>diff</code> e <code>numero</code>.</p>
+<p>⚠️ <strong>Erro comum:</strong> O campo onde o n8n coloca a resposta do HTTP Request varia (<code>data</code>) conforme a configuração de formato da resposta (escolha "Text"/"File"). Confira na saída e ajuste o Code. Os nomes <code>number</code> e do node <code>Filter</code> também precisam bater com o seu fluxo.</p>
+<p><strong>Recursos:</strong></p>
+<ul><li><a href="https://docs.github.com/en/rest/pulls/pulls">API de Pull Requests do GitHub</a></li></ul>
+<h3 id="p74-o-prompt-do-revisor">P7.4 O prompt do revisor</h3>
+<ul><li class="task"><input type="checkbox" disabled> Concluído</li></ul>
+<blockquote>Um revisor útil é específico e honesto sobre incertezas.</blockquote>
+<p>Use um <em>Basic LLM Chain</em>. Para código privado, prefira um modelo local (um modelo "coder" ou um geral de 8B+); para melhor qualidade, nuvem (cuidado: o código sai da sua máquina).</p>
+<pre data-lang="text"><code>Você é um revisor de código sênior. Revise o diff abaixo e responda em português do Brasil, em Markdown, com estas seções:
+
+## Resumo
+Uma frase sobre o que o PR faz.
+
+## Possíveis problemas
+Lista de bugs prováveis, casos de borda e riscos de segurança. Cite o arquivo e o trecho. Se não houver, escreva "Nada crítico encontrado".
+
+## Sugestões
+Melhorias de clareza, testes que faltam e nomes confusos.
+
+Regras: não invente problemas; se tiver dúvida, diga que é dúvida. Seja direto.
+
+DIFF:
+{{ $json.diff }}</code></pre>
+<p>✅ <strong>Como saber que deu certo:</strong> Em um PR de teste com um bug óbvio plantado de propósito (ex.: divisão por zero), a revisão o menciona.</p>
+<h3 id="p75-comentar-no-pr-e-marcar-como-revisado">P7.5 Comentar no PR e marcar como revisado</h3>
+<ul><li class="task"><input type="checkbox" disabled> Concluído</li></ul>
+<blockquote>Publicar o resultado e evitar revisar duas vezes.</blockquote>
+<p><strong>1.</strong> <em>HTTP Request</em> POST em <code>/repos/DONO/REPO/issues/NUMERO/comments</code> com o corpo <code>{"body": "texto da revisão"}</code> (comentário simples no PR). Acrescente no início do texto "🤖 Revisão automática (pode conter erros)". <strong>2.</strong> <em>HTTP Request</em> POST em <code>/repos/DONO/REPO/issues/NUMERO/labels</code> com <code>{"labels": ["ia-revisado"]}</code>. A etiqueta impede que o mesmo PR seja revisado a cada ciclo.</p>
+<p>✅ <strong>Como saber que deu certo:</strong> No GitHub, o PR de teste recebe o comentário do bot e a etiqueta <code>ia-revisado</code>; no ciclo seguinte, ele é ignorado.</p>
+<p>⚠️ <strong>Erro comum:</strong> Erro 403/404: permissões do token insuficientes, ou o repositório não foi liberado no token. Monte o corpo JSON com a expressão do n8n (não concatene texto manualmente) para quebras de linha e aspas não quebrarem o JSON.</p>
+<h3 id="p76-evolucoes-e-boas-praticas">P7.6 Evoluções e boas práticas</h3>
+<ul><li class="task"><input type="checkbox" disabled> Concluído</li></ul>
+<blockquote>Como tornar o revisor realmente útil sem virar ruído.</blockquote>
+<p><strong>Evoluções:</strong> comentários por linha (API de reviews), revisão separada por arquivo para diffs grandes, regras do projeto no prompt (guia de estilo), execução de testes antes da revisão e uso do RAG com a documentação do projeto. <strong>Boas práticas:</strong> deixe claro que é um bot, mantenha o humano como decisor, e revise os resultados das primeiras semanas para ajustar o prompt.</p>
+<p><strong>Se um dia o n8n tiver endereço público</strong> (servidor com HTTPS), troque o Schedule pelo node <em>GitHub Trigger</em> (evento Pull Request) e a revisão passa a sair no instante em que o PR abre.</p>
+<p><strong>Recursos:</strong></p>
+<ul><li><a href="https://docs.n8n.io/integrations/builtin/trigger-nodes/n8n-nodes-base.githubtrigger/">n8n — GitHub Trigger</a></li></ul>
+<blockquote>💡 <strong>Dica:</strong> Teste em um repositório de brincadeira, não no do trabalho. Um bot comentando em PRs reais antes de estar afinado irrita a equipe.</blockquote>
+</article>
+</main>
+</div>
+<footer>Guia de Estudos — Stack de IA Moderno · Precision Radiance</footer>
+</body>
+</html>
