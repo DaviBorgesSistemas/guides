@@ -1,54 +1,28 @@
-# Dominando a Impressão 3D com Cura
+# Fatiamento (Slicing) — Conceitos e Escolha do Slicer
 
-O **Cura Ultimaker** é o slicer (fatiador) gratuito mais usado do mundo para impressão 3D FDM. Um slicer é o software responsável por transformar um modelo 3D (arquivo .STL, .OBJ, .3MF) em um conjunto de instruções de movimento e extrusão (G-code) que a impressora consegue executar camada por camada.
+Um **slicer** (fatiador) é o software que transforma um modelo 3D (.STL, .OBJ, .3MF) em instruções de movimento e extrusão (**G-code**) que a impressora executa camada por camada. Este capítulo reúne os **conceitos que valem para qualquer slicer** — camada, temperatura, retração, suportes, adesão, pontes. Os passos específicos de cada programa (menus, nomes de opções, receitas) estão no [Apêndice — Slicers](apendice-slicers/README.md).
 
-**Download e instalação**: https://ultimaker.com/software/ultimaker-cura/#links
+| Slicer | Guia | Resumo |
+| :--- | :--- | :--- |
+| **Ultimaker Cura** | [Guia do Cura](apendice-slicers/cura/README.md) | Mais usado, interface simples, muitos plugins e tutoriais. |
+| **PrusaSlicer** | [Guia do PrusaSlicer](apendice-slicers/prusaslicer/README.md) | Controle fino, suporte orgânico, documentação oficial detalhada. |
+| **OrcaSlicer** | [Guia do OrcaSlicer](apendice-slicers/orcaslicer/README.md) | Calibrações guiadas integradas, boa integração com Klipper. |
+
+> Os nomes de opções usados nas seções abaixo seguem o Cura (em inglês) e aparecem nos exemplos numéricos. Os equivalentes no PrusaSlicer e no OrcaSlicer estão nas tabelas de equivalência dos respectivos guias.
 
 ## O Tripé da Impressão 3D
 
 Toda impressão bem-sucedida depende do equilíbrio entre três frentes independentes — quando uma impressão sai errada, o primeiro passo de diagnóstico é identificar em qual das três o problema está:
 
-1. **Configurações da impressora** (printer settings): dados físicos da sua máquina no Cura — volume de build, diâmetro do bico, se usa Bowden ou direct drive, offset dos eixos. Errar aqui faz a peça sequer caber ou o G-code gerado ser incompatível com a máquina.
+1. **Configurações da impressora** (printer settings): dados físicos da sua máquina no slicer — volume de build, diâmetro do bico, se usa Bowden ou direct drive, offset dos eixos. Errar aqui faz a peça sequer caber ou o G-code gerado ser incompatível com a máquina.
 2. **Configurações de fatiamento** (slicing/print settings): temperatura, velocidade, altura de camada, preenchimento (infill), suportes, adesão à mesa. É a frente onde a maior parte da calibração e ajuste fino acontece.
 3. **Operação da máquina**: nivelamento físico da mesa, estado do bico, calibração dos motores (passos/mm), tensão das correias. Mesmo com o slicer perfeitamente configurado, uma máquina fora de calibração vai produzir peças ruins.
 
 ### Teste de impressão com configurações default
 
-Antes de mexer em qualquer configuração avançada, é recomendado rodar um teste com as configurações padrão do Cura para o seu material, usando um modelo de teste conhecido:
-[Thingiverse #50280](https://www.thingiverse.com/thing:50280)
-
-Isso estabelece uma linha de base: se o resultado padrão já sai ruim, o problema provavelmente está na operação da máquina (item 3 acima), não nas configurações de fatiamento.
-
-![Teste de impressão com configurações default do Cura](cura-teste-configuracoes-default.png)
+Antes de mexer em qualquer configuração avançada, rode um teste com as configurações padrão do seu slicer para o seu material, usando um modelo de teste conhecido: [Thingiverse #50280](https://www.thingiverse.com/thing:50280). Isso estabelece uma linha de base: se o resultado padrão já sai ruim, o problema provavelmente está na operação da máquina (item 3 acima), não nas configurações de fatiamento. (Captura de tela do Cura: [Guia do Cura](apendice-slicers/cura/README.md#teste-de-impressão-com-configurações-default).)
 
 > **Observação importante**: quanto menor a espessura de camada, melhor é a resolução (detalhamento) da peça — mas isso tem um custo direto em tempo de impressão, já que mais camadas finas significam mais passadas do bico para a mesma altura de peça.
-
-## Trabalhando com Custom Settings (Configurações Personalizadas)
-
-Modelo de teste sugerido para esta etapa: [Thingiverse #144668](https://www.thingiverse.com/thing:144668)
-
-![Custom Settings no Cura](cura-custom-settings.png)
-
-O Cura tem um modo de configurações "recomendadas" (simples, poucos controles) e um modo "custom" (centenas de parâmetros organizados em categorias — Quality, Shell, Infill, Material, Speed, Travel, Cooling, Support, Build Plate Adhesion, etc). Uma boa forma de aprender é fazer testes progressivos, mudando poucos parâmetros por vez para entender o efeito de cada um isoladamente.
-
-### Exemplo de progressão de testes
-
-**1ª Impressão** (testando preenchimento e temperatura básica)
-* Infill > Infill Pattern: Triangles
-* Material > Printing Temperature: 210 ºC
-* Material > Build Plate Temperature: 60 ºC
-
-**2ª Impressão** (adicionando paredes mais robustas e adesão)
-* Walls > Wall Thickness: 1.6 mm
-* Walls > Wall Line Count: 4
-* Infill > Infill Density: 0.0 (sem preenchimento)
-* Material > Printing Temperature: 210 ºC
-* Material > Build Plate Temperature: 60 ºC
-* Build Plate Adhesion > Skirt Line Count: 5
-
-> **Observação**: peças decorativas não têm necessidade de preenchimento (Infill) — se a peça não vai sofrer carga estrutural nem precisa de resistência, imprimir com 0% de infill (casca oca) economiza tempo e material sem prejudicar a aparência.
-
-**Skirt**: uma linha (ou várias) de contorno impressa ao redor da peça, sem tocá-la, antes de começar a impressão real. Serve para **estabilizar a uniformidade do fluxo** de material — garante que o bico já esteja extrudando de forma consistente (sem bolhas de ar ou fluxo irregular) antes de começar a peça de verdade.
 
 ## Trabalhando com a Espessura de Camada (Layer Height)
 
@@ -103,16 +77,6 @@ Modelo de teste para engrenagens/geometria mecânica de precisão: **Spiral Beve
 
 > **Infill serve também como suporte interno** — além de dar resistência estrutural à peça, o preenchimento interno sustenta fisicamente as camadas superiores durante a impressão (especialmente em topos/pontes internas), então reduzir demais o infill pode causar afundamento em superfícies superiores.
 
-### Vasos e peças ocas (Spiralize)
-
-Modelos de teste: **Twisted 6-sided Vase Basic** — [Thingiverse #18672](https://www.thingiverse.com/thing:18672) e [Thingiverse #763726](https://www.thingiverse.com/thing:763726)
-
-Para transformar uma peça sólida em um vaso (parede única, oco, sem costura visível entre camadas), o Cura tem o modo **Spiralize**:
-
-`Special Modes > Spiralize Outer Contour`
-
-Nesse modo, o eixo Z sobe continuamente em espiral enquanto o bico desenha o contorno externo, ao invés de completar cada camada e "pular" para a próxima — o resultado é uma peça de parede única sem a linha de costura (Z-seam) visível, típica de "vaso mode".
-
 ## Suportes (Supports)
 
 Modelo de teste: **Support Test** — [Thingiverse #3727309](https://www.thingiverse.com/thing:3727309)
@@ -130,9 +94,9 @@ Exemplo de configuração usada como referência: camada de 0.2mm, 203 ºC, 5mm 
 
 ## Adesão da Mesa (Build Plate Adhesion)
 
-Três estratégias built-in do Cura para melhorar a fixação da primeira camada na mesa, cada uma com um propósito diferente:
+Três estratégias built-in dos slicers para melhorar a fixação da primeira camada na mesa, cada uma com um propósito diferente:
 
-* **Skirt**: não contribui diretamente para a adesão da peça em si, mas prepara o fluxo do bico (purga a extrusão) antes de começar a peça de verdade — como visto na seção de Custom Settings acima.
+* **Skirt**: não contribui diretamente para a adesão da peça em si, mas prepara o fluxo do bico (purga a extrusão) antes de começar a peça de verdade — como no exemplo de testes progressivos do guia do Cura.
 
 * **Brim**: uma área plana e fina impressa junto à base do objeto, conectada a ela (diferente do skirt, que não toca a peça). Aumenta a área de contato com a mesa, o que **diminui a probabilidade de empenamento (warping)** — muito útil em peças altas e estreitas, ou em materiais propensos a empenar como ABS.
 
@@ -164,43 +128,6 @@ Duas estratégias para lidar com isso:
 1. **Usar temperaturas menores** que o normal para o material, reduzindo o calor total acumulado na peça.
 2. **Imprimir mais de uma peça ao mesmo tempo**, posicionadas lado a lado — isso dá tempo do filamento esfriar durante o deslocamento do bico entre uma peça e outra antes de voltar à mesma peça.
 
-## Imprimindo Múltiplas Peças
-
-`Special Modes > Print Sequence`
-
-* **All at Once** (tudo de uma vez): todas as peças da mesa são impressas simultaneamente, camada por camada, alternando entre elas. Permite posicionar as peças mais próximas umas das outras. Desvantagens: usa mais retração (o bico viaja entre peças constantemente) e, se der um erro de impressão em qualquer ponto, **todas as peças da mesa são perdidas juntas**.
-
-* **One at a Time** (uma de cada vez): cada peça é impressa por completo antes de começar a próxima. Vantagem: se uma peça falhar, as outras não são afetadas. Limitação: a altura máxima das peças fica restrita pela altura do cabeçote/estrutura da impressora (para não colidir com peças já impressas ao se mover para a próxima).
-
-## Peças com Múltiplas Configurações (Per Model Settings)
-
-No menu lateral esquerdo do Cura, o menu **Per Model Settings** permite aplicar configurações diferentes a partes específicas de uma mesma peça ou a peças individuais dentro da mesma mesa de impressão:
-
-* **Mesh Type**: define o papel de um modelo/submodelo específico (normal, suporte, modificador de infill, etc.).
-* **Print as Support**: converte um modelo específico em suporte manual (você desenha exatamente onde quer o suporte, ao invés de deixar o algoritmo automático decidir).
-* **Modify Settings for Overlaps**: permite sobrepor um segundo modelo sobre parte de outro para alterar localmente configurações de impressão (ex.: infill mais denso só numa região específica).
-* **Don't Support Overlaps**: evita que suportes automáticos sejam gerados nas áreas onde dois modelos se sobrepõem intencionalmente.
-
-## Plugins Úteis
-
-O Cura tem um marketplace de plugins que estendem suas funcionalidades:
-
-* **Cylindric Custom Support**: gera suportes cilíndricos customizados, mais fáceis de remover que os suportes padrão em certas geometrias.
-* **Calibration Shapes**: biblioteca de modelos prontos para testes de calibração (temperatura, retração, tolerância dimensional).
-* **Settings Guide**: adiciona explicações contextuais para cada configuração diretamente na interface do Cura.
-* **TabAntiWarping**: adiciona "abas" (tabs) ao redor do perímetro da peça para ajudar a combater empenamento, similar em propósito ao Brim mas com abordagem diferente.
-
-## Adaptive Layers (Camadas Adaptativas)
-
-Modelo de teste: **Chess Set — Print Friendly** — https://www.thingiverse.com/thing:378322
-
-`Experimental > Use Adaptive Layers`
-
-Em vez de usar uma única altura de camada fixa do início ao fim, o Cura ajusta automaticamente a espessura de camada conforme a geometria em cada altura Z — usando camadas mais finas em regiões com mais detalhe/curvatura e camadas mais grossas em regiões retas, otimizando o equilíbrio entre qualidade e tempo de impressão.
-
-* **Adaptive Layer Maximum Variation**: define o quanto a altura de camada pode variar para cima e para baixo em relação ao valor base configurado.
-* **Adaptive Layer Variation Step Size**: define o "degrau" (intervalo) de variação entre uma altura de camada e outra — passos menores dão transições mais suaves entre regiões de camada fina e grossa.
-
 ## Bridging (Pontes)
 
 **Bridging** é a capacidade que a impressora tem de depositar material esticado entre dois pontos de apoio, sem suporte embaixo, atravessando um vão livre no ar.
@@ -211,22 +138,44 @@ Três variáveis controlam o sucesso de uma ponte:
 2. **Velocidade de deposição** — pontes geralmente são impressas mais rápido que o resto da peça, especificamente para que o material tenha menos tempo de amolecer/afundar antes de esfriar.
 3. **Comprimento do vão livre** — quanto maior a distância a ser vencida sem apoio, mais difícil manter a ponte reta; vãos muito longos costumam precisar de suporte mesmo com configuração de bridging otimizada.
 
-## Planejando e Otimizando a Impressão
+## Onde ajustar cada coisa
 
-Modelo de exemplo: **Mustang Shelby GT500 Miniature Car** — https://www.thingiverse.com/thing:4709589
+| Quero mexer em... | Cura | PrusaSlicer | OrcaSlicer |
+| :--- | :--- | :--- | :--- |
+| Altura de camada | Quality > Layer Height | Print Settings > Layers and perimeters | Quality > Layer height |
+| Nº de paredes | Walls > Wall Line Count | Perimeters | Strength > Walls |
+| Preenchimento | Infill > Infill Density / Pattern | Infill > Fill density / pattern | Strength > Sparse infill |
+| Temperatura do bico | Material > Printing Temperature | Filament Settings > Temperature | Filament > Nozzle temperature |
+| Retração | Travel > Retraction | Printer Settings > Extruder (retraction) | Printer > Extruder/Retraction |
+| Suportes | Support > Generate Support | Support material | Support |
+| Adesão (skirt/brim/raft) | Build Plate Adhesion | Skirt and brim / Support material (raft) | Others > Skirt / Brim |
 
-Ao planejar uma impressão de peça complexa (com suportes, múltiplos ângulos e necessidade de otimizar tempo/material), vale considerar o conjunto completo de parâmetros de forma orquestrada, não isolada:
+> Os caminhos acima são aproximados e mudam entre versões. As tabelas completas estão nos guias de cada slicer.
 
-* Layer Height: 0.12 mm — utilizar a mesa da melhor maneira possível, equilibrando detalhamento com tempo total.
-* Wall Line Count: 4
-* Top Layers: 7
-* Generate Support: True
-* Support Overhang Angle: 61° (ângulo a partir do qual o slicer considera que uma superfície precisa de suporte)
-* Support Infill Line Directions: [45] (ângulo das linhas internas do suporte)
-* Support Wall Line Count: 0 (suporte sem parede sólida — mais fácil de remover)
-* Gradual Support Infill Steps: 3
-* Gradual Support Infill Step Height: 5 mm
-* Gradual Infill Steps: 3
-* Gradual Infill Step Height: 3 mm
+## Comparativo: Cura x PrusaSlicer x OrcaSlicer
 
-O uso de **infill gradual** (tanto na peça quanto no suporte) é uma técnica de otimização: densidade de preenchimento maior perto do topo (onde há mais carga/necessidade de suporte para camadas superiores) e menor densidade nas camadas inferiores — economizando material e tempo sem sacrificar a integridade estrutural onde ela realmente importa.
+Comparação geral (as três ferramentas evoluem rápido; confira as notas da versão que usar):
+
+| Aspecto | Cura | PrusaSlicer | OrcaSlicer |
+| :--- | :--- | :--- | :--- |
+| Licença | Open source (LGPL) | Open source (AGPL) | Open source (AGPL), baseado em Bambu Studio/PrusaSlicer |
+| Curva de aprendizado | Baixa no modo Recommended; Custom tem centenas de opções | Média; modos Simple/Advanced/Expert | Média; interface moderna com calibrações guiadas |
+| Perfis de impressoras de terceiros | Muito amplos (Creality, Anycubic, etc.) | Amplos, foco em Prusa; importa perfis | Muito amplos (Creality, Bambu, Voron, Klipper, etc.) |
+| Calibrações embutidas (temperatura, fluxo, PA, retração) | Não (usa plugins/scripts e modelos externos) | Poucas (modelos externos) | **Sim**, menu Calibration com torres e testes |
+| Suportes | Normal e Tree (bom) | Normal e *Organic* (muito bom) | Normal e Tree (inclui "tree slim/strong/hybrid") |
+| Pintura de suporte/costura | Support Blocker por modelo | Pintura de suporte e de seam | Pintura de suporte e de seam |
+| Altura de camada variável manual | Não (apenas Adaptive Layers) | **Sim** (ferramenta de variable layer height) | Sim |
+| Paredes (Arachne) | Sim (5.x) | Sim (2.6+) | Sim |
+| Multi-material / troca de cor | Pause at height, dual extrusion | Multi-material (MMU) e pintura de cor | Multi-material, pintura de cor |
+| Arc fitting / G2-G3 | Via ArcWelder externo | Sim (Arc Fitting) | Sim |
+| Klipper (macros/pressure advance) | Via G-code manual | Boa integração | Boa integração (pressure advance e input shaping) |
+| Envio para a impressora | OctoPrint/rede UltiMaker, SD | OctoPrint/Moonraker/Repetier | OctoPrint/Moonraker/Bambu |
+| Pontos fortes | Facilidade, plugins, enorme base de tutoriais | Qualidade de parede/suporte orgânico, controle fino | Calibração guiada, velocidade, recursos modernos, perfis Klipper |
+| Pontos fracos | Sem calibrações embutidas; menos controle de zonas | Interface menos amigável para iniciantes | Mudanças rápidas entre versões |
+
+> **Recomendação**: comece no Cura (ou OrcaSlicer, se prefere calibração guiada) e **teste os três com o mesmo modelo e filamento**. Os perfis de uma ferramenta não migram automaticamente — os nomes das opções diferem, mas os conceitos deste guia (camada, parede, infill, retração, temperatura) se aplicam a todas.
+
+## Próximos passos
+
+* Escolha um slicer e siga o guia correspondente no [Apêndice — Slicers](apendice-slicers/README.md).
+* Com a máquina rodando, calibre na ordem do [guia mestre de calibração](07-calibracao-e-troubleshooting.md).

@@ -33,6 +33,38 @@ A ordem abaixo segue **custo x benefício x facilidade**, do upgrade mais recome
 
 10. [Klipper + Input Shaping (Velocidade)](#10-klipper--input-shaping-velocidade)
 
+**Guias de instalação detalhados** (seções 11 a 37; o conteúdo longo está em arquivos auxiliares, e cada seção traz resumo e link):
+
+11. [Identifique sua placa e seu kit antes de comprar](#11-identifique-sua-placa-e-seu-kit-antes-de-comprar)
+12. [Guia detalhado de mola amarela e tensionadores de correia](#12-guia-detalhado-de-mola-amarela-e-tensionadores-de-correia) — [mecânica e mesa](instalacao/mecanica.md)
+13. [Rodas V POM, excêntricos e folgas do eixo Z](#13-rodas-v-pom-excêntricos-e-folgas-do-eixo-z) — [mecânica e mesa](instalacao/mecanica.md)
+14. [Barra Z dupla (dual Z) e travessa de rigidez](#14-barra-z-dupla-dual-z-e-travessa-de-rigidez) — [mecânica e mesa](instalacao/mecanica.md)
+15. [Superfícies de mesa e adesivos](#15-superfícies-de-mesa-e-adesivos) — [mecânica e mesa](instalacao/mecanica.md)
+16. [Troca de bico e heatbreak](#16-troca-de-bico-e-heatbreak) — [hotend e extrusão](instalacao/hotend-extrusao.md)
+17. [Hotend all-metal: Micro Swiss e kits Creality](#17-hotend-all-metal-micro-swiss-e-kits-creality) — [hotend e extrusão](instalacao/hotend-extrusao.md)
+18. [Extrusora de metal de engrenagem dupla](#18-extrusora-de-metal-de-engrenagem-dupla) — [hotend e extrusão](instalacao/hotend-extrusao.md)
+19. [Direct drive: guia detalhado](#19-direct-drive-guia-detalhado) — [hotend e extrusão](instalacao/hotend-extrusao.md)
+20. [Cooler e duto de ar, ventoinhas silenciosas](#20-cooler-e-duto-de-ar-ventoinhas-silenciosas) — [hotend e extrusão](instalacao/hotend-extrusao.md)
+21. [Fiação, fusível, XT60 e conectores derretidos](#21-fiação-fusível-xt60-e-conectores-derretidos) — [eletrônica](instalacao/eletronica.md)
+22. [Flash de firmware: SD, bootloader e ST-Link](#22-flash-de-firmware-sd-bootloader-e-st-link) — [eletrônica](instalacao/eletronica.md)
+23. [BLTouch e CR Touch: instalação, pinagem e testes](#23-bltouch-e-cr-touch-instalação-pinagem-e-testes) — [eletrônica](instalacao/eletronica.md)
+24. [Nivelamento: tramming, mesh bed leveling, G29 e UBL](#24-nivelamento-tramming-mesh-bed-leveling-g29-e-ubl) — [firmware e software](instalacao/firmware-software.md)
+25. [Sensor de filamento](#25-sensor-de-filamento) — [eletrônica](instalacao/eletronica.md)
+26. [Placa SKR Mini E3 V3 passo a passo](#26-placa-skr-mini-e3-v3-passo-a-passo) — [eletrônica](instalacao/eletronica.md)
+27. [Marlin customizado com VS Code e PlatformIO](#27-marlin-customizado-com-vs-code-e-platformio) — [firmware e software](instalacao/firmware-software.md)
+28. [Klipper passo a passo completo](#28-klipper-passo-a-passo-completo) — [firmware e software](instalacao/firmware-software.md)
+29. [Mainsail, Fluidd e Moonraker](#29-mainsail-fluidd-e-moonraker) — [firmware e software](instalacao/firmware-software.md)
+30. [ADXL345, input shaping, pressure advance e macros](#30-adxl345-input-shaping-pressure-advance-e-macros) — [firmware e software](instalacao/firmware-software.md)
+31. [Creality Sonic Pad](#31-creality-sonic-pad) — [firmware e software](instalacao/firmware-software.md)
+32. [OctoPrint com Marlin](#32-octoprint-com-marlin) — [firmware e software](instalacao/firmware-software.md)
+33. [Câmera, timelapse e iluminação LED](#33-câmera-timelapse-e-iluminação-led) — [extras](instalacao/extras.md)
+34. [Enclosure (gabinete) e impressão com ABS](#34-enclosure-gabinete-e-impressão-com-abs) — [extras](instalacao/extras.md)
+35. [Troubleshooting por upgrade](#35-troubleshooting-por-upgrade)
+36. [Checklist final](#36-checklist-final)
+37. [Tabela atualizada de custos e tempo](#37-tabela-atualizada-de-custos-e-tempo)
+
+**Arquivos auxiliares:** [CR Touch (placa 4.2.2): sem Klipper e com Klipper](instalacao/cr-touch-placa-4-2-2.md) · [Mecânica e mesa](instalacao/mecanica.md) · [Hotend e extrusão](instalacao/hotend-extrusao.md) · [Eletrônica](instalacao/eletronica.md) · [Firmware e software](instalacao/firmware-software.md) · [Extras](instalacao/extras.md)
+
 ---
 
 ## 1. Antes de começar: ferramentas e materiais
@@ -70,6 +102,8 @@ A ordem abaixo segue **custo x benefício x facilidade**, do upgrade mais recome
 **Custo:** R$ 45–90 | **Tempo:** 30–45 min | **Dificuldade:** Baixa
 **Por que é prioridade #1:** é o upgrade mais barato, mais rápido e mais seguro para quem nunca abriu a impressora. Melhora a base de tudo (estabilidade e nivelamento), então vale fazer antes dos outros.
 
+> 📘 **Guia detalhado** com peças, verificação, problemas e reversão: [seção 12](#12-guia-detalhado-de-mola-amarela-e-tensionadores-de-correia). Nota: a V2 de fábrica já tem tensionadores integrados; o kit serve para trocar as peças plásticas.
+
 ### Mola amarela (cama)
 1. Solte as 4 borboletas/parafusos de nivelamento abaixo da mesa.
 2. Retire as molas pretas originais uma a uma.
@@ -88,6 +122,10 @@ A ordem abaixo segue **custo x benefício x facilidade**, do upgrade mais recome
 
 **Custo:** R$ 90–180 | **Tempo:** 1h30–2h30 | **Dificuldade:** Média
 **Por que é prioridade #2:** é o upgrade que mais muda o dia a dia — elimina o nivelamento manual antes de cada impressão importante, e reduz falhas de primeira camada.
+
+> 📘 **Para a Ender 3 V2 com placa 4.2.2 e CR Touch**, veja o passo a passo em dois caminhos (sem Klipper e com Klipper): [CR Touch na Ender 3 V2 (placa 4.2.2)](instalacao/cr-touch-placa-4-2-2.md).
+>
+> 📘 **Guia detalhado** (pinagem, comandos de teste, Marlin/Klipper): [seção 23](#23-bltouch-e-cr-touch-instalação-pinagem-e-testes). Flash de firmware: [seção 22](#22-flash-de-firmware-sd-bootloader-e-st-link). Nivelamento: [seção 24](#24-nivelamento-tramming-mesh-bed-leveling-g29-e-ubl). O firmware deve corresponder à **revisão da placa (4.2.2 ou 4.2.7)**.
 
 ### Passo a passo
 
@@ -122,6 +160,8 @@ A ordem abaixo segue **custo x benefício x facilidade**, do upgrade mais recome
 
 > 💡 Se você já vai instalar o direct drive, muitos kits vendem o conjunto "direct drive + hotend all-metal" junto — verifique antes de comprar separado.
 
+> 📘 **Guias detalhados:** [seção 16 (bico e heatbreak)](#16-troca-de-bico-e-heatbreak) e [seção 17 (all-metal, Micro Swiss e kits Creality)](#17-hotend-all-metal-micro-swiss-e-kits-creality). Lembre de refazer o PID.
+
 ### Passo a passo
 
 1. **Aqueça o hotend antigo a ~200°C** (via menu **Preparar > Pré-aquecer PLA**) e depois desligue — facilita a remoção sem danificar roscas.
@@ -146,6 +186,8 @@ A ordem abaixo segue **custo x benefício x facilidade**, do upgrade mais recome
 
 **Custo:** R$ 120–280 | **Tempo:** 1h–2h | **Dificuldade:** Média-Alta
 **Por que é prioridade #4 (última):** é o upgrade mais caro e trabalhoso da lista, e seu ganho principal (menos stringing, melhor controle de flexíveis como TPU) só importa para quem já imprime bastante e sente essa dor específica. Se você é usuário casual de PLA/PETG, pode nem precisar deste upgrade.
+
+> 📘 **Guias detalhados:** [seção 19 (direct drive)](#19-direct-drive-guia-detalhado), [seção 18 (extrusora de metal)](#18-extrusora-de-metal-de-engrenagem-dupla) e [seção 14 (dual Z, recomendado com direct drive)](#14-barra-z-dupla-dual-z-e-travessa-de-rigidez).
 
 ### Passo a passo
 
@@ -276,6 +318,8 @@ Upgrades adicionais, fora da lista de prioridade original (seções 1-9) — cad
 
 **Custo:** R$ 0 (Raspberry Pi que você já tenha) a R$ 750 | **Tempo:** 2h–4h (setup) + algumas impressões de calibração | **Dificuldade:** Média-Alta
 
+> 📘 **Guias detalhados (KIAUH, `printer.cfg` comentado, flash, ADXL345, macros, Sonic Pad):** [seção 28](#28-klipper-passo-a-passo-completo), [29](#29-mainsail-fluidd-e-moonraker), [30](#30-adxl345-input-shaping-pressure-advance-e-macros) e [31](#31-creality-sonic-pad). Limitação: a tela de fábrica (DWIN) não funciona nativamente com Klipper.
+
 ### Peças (compra)
 | Peça | Faixa de preço (BR) | Onde comprar |
 |---|---|---|
@@ -316,7 +360,7 @@ Qualquer uma das duas rotas substitui o Marlin da placa-mãe original pelo firmw
 Klipper por si só já ajuda bastante, mas para sustentar velocidades mais altas sem voltar a ter problemas de qualidade, vale combinar com:
 
 - **Hotend all-metal** (seção 4): hotends PTFE de fábrica não conseguem derreter filamento rápido o suficiente acima de ~60-70mm/s — o all-metal sustenta fluxo maior sem sub-extrusão.
-- **Bico maior (0.6mm ou 0.8mm)**: aumenta a vazão de material por segundo, mantendo boa aderência de camada em velocidades altas (ajuste altura de camada e largura de linha proporcionalmente — veja a [tabela de dimensionamento no guia de fatiamento](05-fatiamento-cura.md)).
+- **Bico maior (0.6mm ou 0.8mm)**: aumenta a vazão de material por segundo, mantendo boa aderência de camada em velocidades altas (ajuste altura de camada e largura de linha proporcionalmente — veja a [tabela de dimensionamento no guia de fatiamento](../05-fatiamento.md)).
 - **Correias e rodas em bom estado**: rodas V com folga ou correias frouxas introduzem vibração e "wobble" que pioram exatamente o que o input shaping tenta compensar — reforça a importância da [manutenção preventiva](#8-manutenção-preventiva-e-peças-de-desgaste) antes de subir a velocidade.
 - **Extrusora Direct Drive** (seção 5): ajuda no controle de retração em alta velocidade, reduzindo stringing que tende a piorar quando tudo acelera.
 
@@ -324,6 +368,301 @@ Klipper por si só já ajuda bastante, mas para sustentar velocidades mais altas
 - **Ringing/ghosting não desaparece:** input shaper não calibrado corretamente (frequências erradas) — sem acelerômetro, use os valores de referência da comunidade específicos para Ender 3 V2 como ponto de partida.
 - **Sub-extrusão em velocidade alta:** hotend PTFE de fábrica não consegue acompanhar — praticamente exige hotend all-metal (seção 4) para velocidades acima de 80-100mm/s.
 - **Impressora "trava" ou reinicia via Sonic Pad:** geralmente problema de alimentação USB ou firmware incompatível com a revisão exata da placa-mãe — confirme a versão antes de flashar.
+
+---
+
+# Guias de Instalação Detalhados
+
+Estas seções (11 a 37) aprofundam os upgrades acima e adicionam novos. Os guias completos ficam em arquivos auxiliares (links em cada seção) e trazem: objetivo, custo, tempo, dificuldade, peças, ferramentas, passo a passo numerado, verificação, problemas comuns e como reverter.
+
+> Preços em R$ são **aproximados** e variam com loja, frete, câmbio e promoções. Tempos são para quem faz pela primeira vez.
+>
+> ⚠️ **Segurança elétrica (vale para tudo):** desligue no interruptor **e retire da tomada** antes de abrir a impressora. A fonte tem chave seletora **110V/220V** (confira a posição antes de ligar) e **não deve ser aberta nem alterada** (alta tensão, capacitores carregados). Mexa só no lado 24 V DC, mantenha a proteção térmica ativa e não deixe a impressora aquecendo sem supervisão após alterações.
+
+## 11. Identifique sua placa e seu kit antes de comprar
+
+Boa parte dos problemas de upgrade vem de peça ou firmware incompatível com a **revisão da placa**.
+
+| Item | Como identificar | Por que importa |
+|---|---|---|
+| **Revisão da placa** | Impressa na placa (abra a tampa da caixa): **4.2.2** ou **4.2.7** | Firmware e Klipper têm opções distintas; flash errado deixa a tela em branco |
+| **Chip** | STM32F103 ou GD32F103 (clone) | Mesmo firmware na maioria dos casos; relevante ao gravar bootloader |
+| **Drivers** | "Silent" (silenciosos) ou não | Vêm soldados; para TMC2209 com UART, só trocando de placa (SKR Mini E3 V3) |
+| **Tela** | DWIN de fábrica (V2) | Não é suportada nativamente por Klipper; em Marlin exige firmware com suporte |
+| **Suporte do carro X** | Modelo/lote do carro do hotend | Define qual suporte de sensor/direct drive/duto cabe |
+| **Lote do kit** | Informado pelo vendedor/manual | Conectores e pequenos detalhes variam entre lotes |
+
+**Regras práticas**
+- Antes de comprar qualquer kit, procure o **modelo exato** (Ender 3 V2, placa 4.2.2 ou 4.2.7) na descrição e nos comentários.
+- Guarde **o firmware original** e anote `M503` (e-steps, PID, offsets) antes de qualquer alteração.
+- Faça **um upgrade de cada vez** e teste: se algo falhar, você sabe qual foi.
+- Ordem sugerida para o pacote completo (refina a seção 6): manutenção mecânica (12, 13) → hotend/extrusão (16–19) → eletrônica/fiação (21) → sensor e firmware (22–24, 27 ou 28) → calibração (seção 7) → extras (33–34).
+
+> Conectores e numeração de pinos variam; os guias indicam quando conferir a serigrafia da sua placa.
+
+## 12. Guia detalhado de mola amarela e tensionadores de correia
+
+Molas amarelas canto a canto e tensionadores X/Y. A V2 já traz tensionadores integrados; o kit troca as peças plásticas por metal. Inclui critérios de tensão da correia sem aparelho.
+**Custo:** R$ 45–90 | **Tempo:** 30–60 min | **Dificuldade:** Baixa
+
+➡️ [Guia completo](instalacao/mecanica.md#12-guia-detalhado-de-mola-amarela-e-tensionadores-de-correia)
+
+## 13. Rodas V POM, excêntricos e folgas do eixo Z
+
+A V2 não usa rolamentos lineares, e sim rodas V de POM. Diagnóstico de folga, ajuste do excêntrico, troca de rodas, Z wobble e porca anti-backlash.
+**Custo:** R$ 25–60 | **Tempo:** 30–90 min | **Dificuldade:** Baixa-Média
+
+➡️ [Guia completo](instalacao/mecanica.md#13-rodas-v-pom-excêntricos-e-folgas-do-eixo-z)
+
+## 14. Barra Z dupla (dual Z) e travessa de rigidez
+
+Segundo fuso Z, ligação em paralelo (a placa 4.2.x tem um só driver de Z), sincronismo e travessa superior.
+**Custo:** R$ 140–330 | **Tempo:** 1h30–2h30 | **Dificuldade:** Média
+
+➡️ [Guia completo](instalacao/mecanica.md#14-barra-z-dupla-dual-z-e-travessa-de-rigidez)
+
+## 15. Superfícies de mesa e adesivos
+
+Vidro Carborundum, vidro liso, PEI liso/texturizado em chapa magnética, adesivos (PVA, laca, fita) e ajuste de Z-offset.
+**Custo:** R$ 40–220 | **Tempo:** 15–30 min | **Dificuldade:** Baixa
+
+➡️ [Guia completo](instalacao/mecanica.md#15-superfícies-de-mesa-e-adesivos)
+
+## 16. Troca de bico e heatbreak
+
+Hot tighten, bico M6 MK8 e troca de heatbreak (garganta) para bimetal.
+**Custo:** R$ 10–120 | **Tempo:** 20–45 min | **Dificuldade:** Baixa-Média
+
+➡️ [Guia completo](instalacao/hotend-extrusao.md#16-troca-de-bico-e-heatbreak)
+
+## 17. Hotend all-metal: Micro Swiss e kits Creality
+
+Montagem do conjunto all-metal, conferência de resistência do cartucho e do termistor, PID e ajustes de retração em Bowden.
+**Custo:** R$ 90–220 | **Tempo:** 45–90 min | **Dificuldade:** Média
+
+➡️ [Guia completo](instalacao/hotend-extrusao.md#17-hotend-all-metal-micro-swiss-e-kits-creality)
+
+## 18. Extrusora de metal de engrenagem dupla
+
+Troca por extrusora dual-gear (estilo BMG): alinhamento da engrenagem, direção do motor e recalibração de e-steps.
+**Custo:** R$ 80–180 | **Tempo:** 30–60 min | **Dificuldade:** Baixa-Média
+
+➡️ [Guia completo](instalacao/hotend-extrusao.md#18-extrusora-de-metal-de-engrenagem-dupla)
+
+## 19. Direct drive: guia detalhado
+
+Variações de kit, cabos, retração curta, Linear Advance/Pressure Advance e cuidados com o peso no eixo X.
+**Custo:** R$ 120–280 | **Tempo:** 1–2 h | **Dificuldade:** Média-Alta
+
+➡️ [Guia completo](instalacao/hotend-extrusao.md#19-direct-drive-guia-detalhado)
+
+## 20. Cooler e duto de ar, ventoinhas silenciosas
+
+Dutos 5015 (Petsfang, Hero Me), ventoinhas de 24 V, uso de 12 V com conversor e por que a ventoinha da fonte não deve ser trocada por conta própria.
+**Custo:** R$ 25–150 | **Tempo:** 30–60 min | **Dificuldade:** Baixa-Média
+
+➡️ [Guia completo](instalacao/hotend-extrusao.md#20-cooler-e-duto-de-ar-ventoinhas-silenciosas)
+
+## 21. Fiação, fusível, XT60 e conectores derretidos
+
+Inspeção de terminais, ponteiras, XT60 e verificação térmica da mesa (cerca de 9 A a 24 V). Prevenção de conectores derretidos.
+**Custo:** R$ 30–120 | **Tempo:** 45–120 min | **Dificuldade:** Média
+
+➡️ [Guia completo](instalacao/eletronica.md#21-fiação-fusível-xt60-e-conectores-derretidos)
+
+## 22. Flash de firmware: SD, bootloader e ST-Link
+
+Gravação por SD (nome único, FAT32), diferenças 4.2.2/4.2.7 e recuperação via ST-Link/SWD (bootloader em 0x08000000, aplicativo em 0x08007000). A V2 é 32-bit: ISP AVR não se aplica.
+**Custo:** R$ 0–60 | **Tempo:** 10–60 min | **Dificuldade:** Baixa a Média-Alta
+
+➡️ [Guia completo](instalacao/eletronica.md#22-flash-de-firmware-sd-bootloader-e-st-link)
+
+## 23. BLTouch e CR Touch: instalação, pinagem e testes
+
+Pinagem de 5 fios (PB0 controle, PB1 sonda nas placas 4.2.x), comandos `M280`, `M401`/`M402`, `M119`, offsets e problemas comuns.
+**Custo:** R$ 90–180 | **Tempo:** 1h30–2h30 | **Dificuldade:** Média
+
+➡️ [Guia completo](instalacao/eletronica.md#23-bltouch-e-cr-touch-instalação-pinagem-e-testes)
+
+## 24. Nivelamento: tramming, mesh bed leveling, G29 e UBL
+
+Tramming, malha bilinear (`G29`), UBL, Z-offset e malha no Klipper.
+**Custo:** R$ 0 | **Tempo:** 15–40 min | **Dificuldade:** Baixa-Média
+
+➡️ [Guia completo](instalacao/firmware-software.md#24-nivelamento-tramming-mesh-bed-leveling-g29-e-ubl)
+
+## 25. Sensor de filamento
+
+Tipos de sensor, ligação e configuração em Marlin (`FILAMENT_RUNOUT_SENSOR`) e Klipper (`filament_switch_sensor`).
+**Custo:** R$ 20–60 | **Tempo:** 30–60 min | **Dificuldade:** Baixa-Média
+
+➡️ [Guia completo](instalacao/eletronica.md#25-sensor-de-filamento)
+
+## 26. Placa SKR Mini E3 V3 passo a passo
+
+Troca de placa, drivers TMC2209, tabela de conexões, firmware Marlin/Klipper e limitações do display DWIN.
+**Custo:** R$ 250–450 | **Tempo:** 2–3 h | **Dificuldade:** Média-Alta
+
+➡️ [Guia completo](instalacao/eletronica.md#26-placa-skr-mini-e3-v3-passo-a-passo)
+
+## 27. Marlin customizado com VS Code e PlatformIO
+
+Compilação do Marlin 2.1.x com BLTouch, Linear Advance, S-Curve e Junction Deviation.
+**Custo:** R$ 0 | **Tempo:** 1–3 h | **Dificuldade:** Média-Alta
+
+➡️ [Guia completo](instalacao/firmware-software.md#27-marlin-customizado-com-vs-code-e-platformio)
+
+## 28. Klipper passo a passo completo
+
+Raspberry Pi, KIAUH, compilação (STM32F103, bootloader 28 KiB, USART1), flash por SD, `printer.cfg` comentado e testes.
+**Custo:** R$ 0–600 | **Tempo:** 2–4 h | **Dificuldade:** Média-Alta
+
+➡️ [Guia completo](instalacao/firmware-software.md#28-klipper-passo-a-passo-completo)
+
+## 29. Mainsail, Fluidd e Moonraker
+
+Interface web, `moonraker.conf`, atualizações e acesso remoto seguro.
+**Custo:** R$ 0 | **Tempo:** 30–60 min | **Dificuldade:** Baixa-Média
+
+➡️ [Guia completo](instalacao/firmware-software.md#29-mainsail-fluidd-e-moonraker)
+
+## 30. ADXL345, input shaping, pressure advance e macros
+
+Ligação do ADXL345 ao Pi, `SHAPER_CALIBRATE`, pressure advance e macros `START_PRINT`/`END_PRINT`.
+**Custo:** R$ 40–70 | **Tempo:** 1–2 h | **Dificuldade:** Média-Alta
+
+➡️ [Guia completo](instalacao/firmware-software.md#30-adxl345-input-shaping-pressure-advance-e-macros)
+
+## 31. Creality Sonic Pad
+
+Klipper pronto em tablet dedicado: visão geral e limitações.
+**Custo:** R$ 400–750 | **Tempo:** 1–2 h | **Dificuldade:** Média
+
+➡️ [Guia completo](instalacao/firmware-software.md#31-creality-sonic-pad)
+
+## 32. OctoPrint com Marlin
+
+OctoPi, conexão serial, plugins e problemas de USB.
+**Custo:** R$ 0 (Pi existente) | **Tempo:** 30–60 min | **Dificuldade:** Baixa-Média
+
+➡️ [Guia completo](instalacao/firmware-software.md#32-octoprint-com-marlin)
+
+## 33. Câmera, timelapse e iluminação LED
+
+Crowsnest, moonraker-timelapse/Octolapse e LED de 24 V ou USB.
+**Custo:** R$ 60–250 | **Tempo:** 1–2 h | **Dificuldade:** Baixa-Média
+
+➡️ [Guia completo](instalacao/extras.md#33-câmera-timelapse-e-iluminação-led)
+
+## 34. Enclosure (gabinete) e impressão com ABS
+
+Tenda/caixa, cuidados com PLA e eletrônica, checklist de ABS.
+**Custo:** R$ 100–600 | **Tempo:** 1–3 h | **Dificuldade:** Baixa-Média
+
+➡️ [Guia completo](instalacao/extras.md#34-enclosure-gabinete-e-impressão-com-abs)
+
+
+## 35. Troubleshooting por upgrade
+
+| Upgrade | Sintoma | Causa provável | O que fazer |
+|---|---|---|---|
+| Mola amarela | Mesa desnivela sozinha | Folga nas rodas do eixo Y; molas sem assento | Ajustar excêntricos (13); reassentar molas |
+| Tensionadores | Camadas deslocadas | Polia do motor solta; tensão fraca | Apertar parafuso da polia; retensionar |
+| Rodas V | Ondulação nas paredes | Folga ou Z wobble | Excêntricos; verificar fuso/acoplador |
+| Dual Z | Eixo emperra subindo | Fusos desalinhados | Afrouxar acopladores e realinhar |
+| Superfície PEI | Peça arranca o PEI | Z-offset baixo; PETG sem separador | Subir Z-offset; PVA fino |
+| Bico/heatbreak | Vazamento na rosca | Sem hot tighten | Reapertar a quente |
+| All-metal | Entupimento (clog) | Retração longa; dissipador quente | Reduzir retração; ventoinha; cold pull |
+| Extrusora de metal | Patinação | Tensão baixa; filamento úmido | Ajustar mola; secar |
+| Direct drive | Ringing maior | Peso no eixo X | Dual Z; reduzir aceleração; Klipper |
+| Duto 5015 | Ventoinha não gira em baixa rotação | PWM mínimo | `M106 S255` na partida |
+| Fiação | Cheiro/plástico derretido | Terminal frouxo/oxidado | Desligar; ponteiras; trocar conector |
+| Flash por SD | Nada acontece | Nome repetido; SD exFAT/>32 GB | Nome único; FAT32 |
+| Flash por SD | Tela em branco | Revisão errada (4.2.2 x 4.2.7) | Firmware correto |
+| BLTouch/CR Touch | LED vermelho piscando | Cabo invertido/pino preso | `M280 P0 S160`; revisar cabo |
+| BLTouch/CR Touch | Homing Z falha | Sonda não dispara; offset | `M119`; revisar offsets |
+| Sensor de filamento | Pausa sempre | Lógica invertida | Trocar LOW/HIGH ou `!` |
+| SKR Mini E3 V3 | Motor vibra sem girar | Ordem das bobinas | Reordenar fios do conector |
+| Marlin customizado | Erro ao compilar | `Configuration.h` de outra versão | Usar arquivos da mesma versão |
+| Klipper | "Unable to open serial port" | Caminho `by-id` errado | `ls /dev/serial/by-id/*` |
+| Klipper | "Timer too close" | Firmware com config errada | Recompilar (28 KiB, 8 MHz) |
+| Klipper | "Lost communication" | Cabo/fonte do Pi; retroalimentação 5 V | Cabo bom; isolar 5 V |
+| ADXL345 | "Invalid adxl345 id" | SPI/fiação/alimentação | Revisar pinagem; SPI ativo |
+| OctoPrint | Desconecta na impressão | Cabo USB/alimentação | Cabo curto com ferrite |
+| ABS | Empenamento | Corrente de ar; mesa fria | Gabinete; brim; mesa ~100 °C |
+
+Sintomas gerais de impressão: [seção 8.4](#8-manutenção-preventiva-e-peças-de-desgaste).
+
+## 36. Checklist final
+
+**Mecânica**
+- [ ] Parafusos do frame apertados; estrutura esquadrejada.
+- [ ] Rodas V sem folga; carros deslizam suaves.
+- [ ] Correias X/Y firmes e com tensão parecida.
+- [ ] Molas da mesa montadas; tramming feito.
+- [ ] Fuso Z limpo e lubrificado.
+
+**Hotend e extrusão**
+- [ ] Bico apertado a quente, sem vazamento.
+- [ ] Ventoinha do dissipador gira; duto de ar firme.
+- [ ] Tensão da extrusora correta; e-steps calibrados.
+
+**Eletrônica**
+- [ ] Terminais de potência apertados, sem marcas de calor.
+- [ ] Chave 110V/220V na posição certa da sua rede.
+- [ ] Fusível original mantido; proteção térmica ativa.
+- [ ] Cabos de X/Y/E com folga, sem dobras agudas.
+
+**Firmware e software**
+- [ ] Firmware para a revisão correta da placa.
+- [ ] `M503` / `printer.cfg` com backup.
+- [ ] PID de hotend e mesa feito.
+- [ ] Z-offset e malha feitos com a mesa quente.
+- [ ] Klipper: input shaper e pressure advance (se aplicável).
+
+**Impressão**
+- [ ] Primeira camada de teste ok.
+- [ ] Cubo de calibração: dimensões e esquadro.
+- [ ] Torre de retração e teste de temperatura.
+- [ ] Primeira impressão longa supervisionada.
+
+## 37. Tabela atualizada de custos e tempo
+
+Valores em R$ **aproximados** (variam bastante com loja, frete e câmbio); tempo para quem faz pela primeira vez.
+
+| Seção | Upgrade | Custo (R$) | Tempo | Dificuldade | Ganho principal |
+|---|---|---|---|---|---|
+| 12 | Mola amarela + tensionadores | 45–90 | 30–60min | Baixa | Estabilidade e nivelamento |
+| 13 | Rodas V novas + excêntricos | 25–60 | 30–90min | Baixa-Média | Menos folga e ondulação |
+| 14 | Dual Z + travessa | 140–330 | 1h30–2h30 | Média | Rigidez do eixo X |
+| 15 | Superfície PEI / vidro | 40–220 | 15–30min | Baixa | Aderência e remoção fácil |
+| 16 | Bico / heatbreak bimetal | 10–120 | 20–45min | Baixa-Média | Manutenção; abrasivos |
+| 17 | Hotend all-metal | 90–220 | 45–90min | Média | PETG/ABS/Nylon |
+| 18 | Extrusora dual-gear | 80–180 | 30–60min | Baixa-Média | Tração firme |
+| 19 | Direct drive | 120–280 | 1–2h | Média-Alta | Flexíveis; retração curta |
+| 20 | Duto 5015 + ventoinhas silenciosas | 25–150 | 30–60min | Baixa-Média | Resfriamento; menos ruído |
+| 21 | Fiação reforçada / XT60 | 30–120 | 45–120min | Média | Segurança |
+| 22 | ST-Link (se precisar) | 25–60 | 30–60min | Média-Alta | Recuperar placa |
+| 23 | BLTouch / CR Touch | 90–180 | 1h30–2h30 | Média | Nivelamento automático |
+| 25 | Sensor de filamento | 20–60 | 30–60min | Baixa-Média | Pausa ao acabar o filamento |
+| 26 | SKR Mini E3 V3 | 250–450 | 2–3h | Média-Alta | Silêncio, Klipper |
+| 27 | Marlin customizado | 0 | 1–3h | Média-Alta | Linear Advance, S-Curve |
+| 28–30 | Klipper (Pi) + ADXL345 | 0–670 | 2–4h + calibração | Média-Alta | Velocidade (input shaping) |
+| 31 | Sonic Pad | 400–750 | 1–2h | Média | Klipper pronto |
+| 32 | OctoPrint (Pi) | 0–600 | 30–60min | Baixa-Média | Controle remoto |
+| 33 | Câmera + LED | 60–250 | 1–2h | Baixa-Média | Monitoramento |
+| 34 | Enclosure | 100–600 | 1–3h | Baixa-Média | ABS/ASA |
+
+**Pacotes de referência (aproximados)**
+
+| Pacote | Itens | Custo estimado |
+|---|---|---|
+| Básico | 12 + 13 + 15 | R$ 110–370 |
+| Prático | Básico + 17 + 23 | R$ 290–770 |
+| Completo (Marlin) | Prático + 19 + 20 + 27 | R$ 435–1.200 |
+| Velocidade (Klipper) | Prático + 28–30 (Pi + ADXL) | R$ 330–1.400 |
+
+> Os pacotes não somam todos os itens; escolha apenas o que combina com o seu uso.
 
 ---
 

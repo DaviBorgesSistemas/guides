@@ -1,0 +1,251 @@
+/* Estilo editorial para o livro "Impressão 3D Total" — impresso pelo Chrome (A4) */
+
+:root {
+  --ink: #1d2433;
+  --navy: #1b2a49;
+  --accent: #d2561f;
+  --accent-soft: #fbece4;
+  --tip: #2f7d96;
+  --tip-soft: #e8f2f6;
+  --note-soft: #f3f2ee;
+  --rule: #c9c4b8;
+  --muted: #6b7080;
+  --serif: "Palatino Linotype", "Book Antiqua", Georgia, serif;
+  --sans: "Segoe UI", Calibri, Arial, sans-serif;
+  --mono: Consolas, "Cascadia Mono", "Courier New", monospace;
+}
+
+@page {
+  size: A4;
+  margin: 24mm 20mm 26mm 20mm;
+  @bottom-center {
+    content: counter(page);
+    font: 8.5pt var(--sans);
+    color: var(--muted);
+  }
+}
+@page :left {
+  margin-left: 17mm;
+  margin-right: 24mm;
+  @top-left {
+    content: "Impressão 3D Total";
+    font: 600 7.5pt var(--sans);
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    color: var(--muted);
+  }
+}
+@page :right {
+  margin-left: 24mm;
+  margin-right: 17mm;
+  @top-right {
+    content: "Do zero ao avançado";
+    font: 600 7.5pt var(--sans);
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    color: var(--muted);
+  }
+}
+@page cover { margin: 0; @bottom-center { content: none; } @top-left { content: none; border: 0; } @top-right { content: none; border: 0; } }
+@page part  { margin: 0; @bottom-center { content: none; } @top-left { content: none; border: 0; } @top-right { content: none; border: 0; } }
+@page chapter:first { @top-left { content: none; border: 0; } @top-right { content: none; border: 0; } }
+@page front:first { @top-left { content: none; border: 0; } @top-right { content: none; border: 0; } }
+
+* { box-sizing: border-box; }
+html { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+body {
+  margin: 0;
+  font-family: var(--serif);
+  font-size: 10pt;
+  line-height: 1.5;
+  color: var(--ink);
+  text-align: justify;
+  hyphens: auto;
+  -webkit-hyphens: auto;
+  font-variant-numeric: lining-nums;
+  orphans: 3;
+  widows: 3;
+}
+
+/* ---------- Capa ---------- */
+.cover {
+  page: cover;
+  width: 210mm;
+  height: 297mm;
+  break-after: page;
+  background: linear-gradient(160deg, #162039 0%, #1b2a49 55%, #24365f 100%);
+  color: #fff;
+  position: relative;
+  overflow: hidden;
+  text-align: left;
+  hyphens: manual;
+}
+.cover .bar { position: absolute; left: 22mm; top: 34mm; width: 22mm; height: 3mm; background: var(--accent); }
+.cover .eyebrow {
+  position: absolute; left: 22mm; top: 44mm;
+  font: 600 9pt var(--sans); letter-spacing: 0.32em; text-transform: uppercase; color: #aebbd6;
+}
+.cover h1 {
+  position: absolute; left: 22mm; top: 58mm; width: 150mm; margin: 0;
+  font: 700 54pt/1.0 var(--serif); letter-spacing: -0.01em; color: #fff;
+  border: 0; padding: 0; break-before: avoid;
+}
+.cover h1::before, .cover h1::after { content: none; }
+.cover .subtitle {
+  position: absolute; left: 22mm; top: 112mm; width: 140mm;
+  font: italic 18pt/1.35 var(--serif); color: #d7deee;
+}
+.cover .layers { position: absolute; left: 30mm; bottom: 46mm; width: 150mm; }
+.cover .foot {
+  position: absolute; left: 22mm; right: 22mm; bottom: 24mm;
+  font: 500 8.5pt/1.7 var(--sans); letter-spacing: 0.08em; color: #aebbd6;
+  border-top: 0.6pt solid #3d4f78; padding-top: 5mm;
+}
+.cover .foot b { color: #fff; font-weight: 600; }
+
+/* ---------- Páginas iniciais (colofão, sumário) ---------- */
+.front { page: front; break-before: page; text-align: left; hyphens: manual; }
+.front h2.front-title {
+  font: 700 26pt var(--serif); color: var(--navy); margin: 18mm 0 8mm; border: 0; padding: 0;
+}
+.front h2.front-title::after { content: ""; display: block; width: 18mm; height: 2.4pt; background: var(--accent); margin-top: 4mm; }
+.colophon p { font-size: 9.5pt; line-height: 1.6; max-width: 135mm; }
+.colophon .small { font: 8.5pt/1.55 var(--sans); color: var(--muted); }
+
+/* ---------- Sumário ---------- */
+.toc { text-align: left; hyphens: manual; }
+.toc .toc-part {
+  font: 700 8pt var(--sans); letter-spacing: 0.2em; text-transform: uppercase; color: var(--accent);
+  margin: 7mm 0 2mm; break-after: avoid;
+}
+.toc a { border-bottom: 0; display: flex; align-items: baseline; color: inherit; text-decoration: none; }
+.toc .t { flex: 0 1 auto; }
+.toc .dots { flex: 1 1 auto; border-bottom: 0.6pt dotted #aaa; margin: 0 2mm; transform: translateY(-1.2pt); min-width: 6mm; }
+.toc .pg { flex: 0 0 auto; font: 8.5pt var(--sans); font-variant-numeric: tabular-nums; color: var(--muted); }
+.toc .l1 { font: 700 10pt var(--serif); color: var(--navy); margin-top: 2.2mm; break-after: avoid; }
+.toc .l1 .pg { color: var(--navy); font-weight: 600; }
+.toc .l2 { font: 8.4pt/1.35 var(--sans); color: #3a4052; padding-left: 5mm; }
+.toc .l2 .dots { border-bottom-color: #d4d0c6; }
+.toc .toc-entry { break-inside: avoid; }
+
+/* ---------- Páginas de parte ---------- */
+.part {
+  page: part;
+  width: 210mm; height: 297mm; break-before: page; break-after: page;
+  background: var(--navy); color: #fff; padding: 0 22mm; position: relative; overflow: hidden;
+  text-align: left; hyphens: manual;
+}
+.part .num {
+  position: absolute; left: 22mm; top: 96mm;
+  font: 600 10pt var(--sans); letter-spacing: 0.34em; text-transform: uppercase; color: var(--accent);
+}
+.part h1 {
+  position: absolute; left: 22mm; top: 106mm; width: 150mm; margin: 0; padding: 0; border: 0;
+  font: 700 38pt/1.08 var(--serif); color: #fff; break-before: avoid;
+}
+.part h1::before, .part h1::after { content: none; }
+.part .desc { position: absolute; left: 22mm; top: 150mm; width: 130mm; font: italic 12.5pt/1.5 var(--serif); color: #c9d2e6; }
+.part .stripe { position: absolute; left: 0; top: 0; bottom: 0; width: 9mm; background: var(--accent); }
+
+/* ---------- Capítulos ---------- */
+section.chapter { page: chapter; }
+section.chapter > h1:first-child {
+  break-before: page;
+  margin: 14mm 0 10mm;
+  padding: 0;
+  font: 700 27pt/1.12 var(--serif);
+  color: var(--navy);
+  text-align: left;
+  hyphens: manual;
+}
+section.chapter > h1:first-child::before {
+  content: attr(data-kicker);
+  display: block;
+  font: 700 8.5pt var(--sans);
+  letter-spacing: 0.26em;
+  text-transform: uppercase;
+  color: var(--accent);
+  margin-bottom: 4mm;
+}
+section.chapter > h1:first-child::after {
+  content: ""; display: block; width: 20mm; height: 2.6pt; background: var(--accent); margin-top: 6mm;
+}
+
+h1, h2, h3, h4, h5 { break-after: avoid; break-inside: avoid; text-align: left; hyphens: manual; color: var(--navy); }
+h1 { font: 700 20pt/1.2 var(--serif); margin: 10mm 0 4mm; }
+h2 {
+  font: 700 15pt/1.25 var(--serif);
+  margin: 10mm 0 3.5mm;
+  padding-top: 3.5mm;
+  border-top: 0.7pt solid var(--rule);
+}
+h2::before { content: ""; display: block; width: 10mm; height: 2pt; background: var(--accent); margin-top: -3.5mm; margin-bottom: 3mm; }
+h3 { font: 700 12pt/1.3 var(--serif); margin: 7mm 0 2.5mm; }
+h4 { font: 700 10.2pt/1.3 var(--sans); margin: 5mm 0 2mm; letter-spacing: 0.02em; }
+h5, h6 { font: 700 9.5pt var(--sans); margin: 4mm 0 1.5mm; }
+.mk { color: transparent; font-size: 1px; letter-spacing: 0; user-select: none; }
+
+p { margin: 0 0 2.6mm; }
+strong { font-weight: 700; color: #11172a; }
+em { font-style: italic; }
+a { color: #8a3611; text-decoration: none; border-bottom: 0.4pt solid #e0b9a6; }
+ul, ol { margin: 0 0 3mm; padding-left: 6mm; }
+li { margin: 0 0 1.1mm; }
+li > p { margin-bottom: 1mm; }
+li::marker { color: var(--accent); }
+hr { border: 0; text-align: center; margin: 8mm 0; height: 6mm; }
+hr::after { content: "◆  ◆  ◆"; color: var(--accent); font-size: 7pt; letter-spacing: 0.4em; }
+
+/* ---------- Código ---------- */
+code {
+  font-family: var(--mono); font-size: 0.86em; background: #f1efe8; padding: 0.3mm 1.1mm;
+  border-radius: 1.2mm; color: #5a2a12; hyphens: manual; overflow-wrap: anywhere;
+}
+pre {
+  font-family: var(--mono); font-size: 7.6pt; line-height: 1.42; text-align: left; hyphens: manual;
+  background: #f6f5f0; border: 0.5pt solid #e2dfd4; border-left: 2.2pt solid var(--accent);
+  border-radius: 0 1.5mm 1.5mm 0; padding: 3mm 4mm; margin: 0 0 4mm; white-space: pre-wrap; overflow-wrap: anywhere;
+  break-inside: auto;
+}
+pre.diagram { white-space: pre; overflow-wrap: normal; break-inside: avoid; }
+pre code { background: none; padding: 0; color: #232733; font-size: inherit; border-radius: 0; overflow-wrap: inherit; }
+
+/* ---------- Citações / caixas ---------- */
+blockquote {
+  margin: 0 0 4.2mm; padding: 3mm 4.5mm 1.2mm; background: var(--note-soft);
+  border-left: 3pt solid #8a8f98; border-radius: 0 1.5mm 1.5mm 0; break-inside: avoid; font-size: 9.4pt; line-height: 1.5;
+}
+blockquote > :last-child { margin-bottom: 2mm; }
+blockquote.tip { background: var(--tip-soft); border-left-color: var(--tip); }
+blockquote.warn { background: var(--accent-soft); border-left-color: var(--accent); }
+blockquote.long { break-inside: auto; }
+
+/* ---------- Tabelas ---------- */
+table {
+  width: 100%; border-collapse: collapse; margin: 1mm 0 5mm; font: 8pt/1.38 var(--sans);
+  text-align: left; hyphens: manual; overflow-wrap: break-word; table-layout: auto;
+}
+thead { display: table-header-group; }
+th {
+  font-weight: 700; color: var(--navy); font-size: 6.9pt; letter-spacing: 0.02em; text-transform: uppercase;
+  border-top: 1.2pt solid var(--navy); border-bottom: 0.8pt solid var(--navy); padding: 1.8mm 2mm; background: #f4f2ec;
+  vertical-align: bottom;
+}
+td { padding: 1.7mm 2mm; border-bottom: 0.4pt solid #ddd9cc; vertical-align: top; }
+tr { break-inside: avoid; }
+tbody tr:last-child td { border-bottom: 0.8pt solid var(--navy); }
+td code, th code { font-size: 0.92em; padding: 0.2mm 0.8mm; }
+td p { margin: 0; }
+
+/* ---------- Figuras ---------- */
+figure { margin: 4mm auto 5mm; text-align: center; break-inside: avoid; }
+figure img { max-width: 100%; max-height: 120mm; border: 0.5pt solid var(--rule); border-radius: 1.5mm; box-shadow: 0 1mm 3mm rgba(20,30,50,0.18); }
+figcaption { font: italic 8.5pt/1.4 var(--sans); color: var(--muted); margin-top: 2.5mm; text-align: center; }
+img { max-width: 100%; }
+
+/* tabelas com 7+ colunas */
+table.wide { font-size: 7pt; line-height: 1.32; }
+table.wide th { font-size: 6.2pt; letter-spacing: 0; padding: 1.4mm 1.3mm; }
+table.wide td { padding: 1.3mm 1.3mm; }
+
+pre.diagram.tall { break-inside: auto; }
