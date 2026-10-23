@@ -191,7 +191,7 @@ md.renderer.rules.fence = (tokens, idx) => {
 };
 
 // ---------------------------------------------------------------- 3) HTML
-const css = readFileSync(resolve(HERE, 'style.css'), 'utf8');
+const css = readFileSync(resolve(HERE, 'style.css'), 'utf8') + '\n.toc.nonum .dots, .toc.nonum .pg { display: none; }\n';
 const dateStr = new Date().toLocaleDateString('pt-BR', { month: 'long', year: 'numeric' });
 
 const layersSvg = (() => {
@@ -224,11 +224,11 @@ const render = (pages) => {
   for (const part of PARTS) {
     toc.push(`<div class="toc-part">${esc(part.num)} — ${esc(part.title)}</div>`);
     for (const e of entries.filter((x) => x.doc.part === part)) {
-      const pg = pages ? pages.get(e.n) ?? '' : '000';
+      const pg = pages === false ? '' : pages ? pages.get(e.n) ?? '' : '000';
       toc.push(`<div class="toc-entry"><a class="l${e.level}" href="#${e.id}"><span class="t">${esc(e.title)}</span><span class="dots"></span><span class="pg">${pg}</span></a></div>`);
     }
   }
-  body.push(`<section class="front toc"><h2 class="front-title">Sumário</h2>${toc.join('\n')}</section>`);
+  body.push(`<section class="front toc${pages === false ? ' nonum' : ''}"><h2 class="front-title">Sumário</h2>${toc.join('\n')}</section>`);
 
   let lastPart = null;
   for (const doc of docs) {
@@ -251,14 +251,30 @@ const print = () => {
     '--generate-pdf-document-outline', `--user-data-dir=${profile}`, `--print-to-pdf=${PDF}`, pathToFileURL(HTML).href,
   ], { timeout: 20 * 60 * 1000, stdio: 'ignore' });
 };
+const findPdftotext = () => {
+  const cands = [process.env.PDFTOTEXT_PATH, 'pdftotext', 'C:\\Program Files\\Git\\mingw64\\bin\\pdftotext.exe', 'C:\\msys64\\mingw64\\bin\\pdftotext.exe', 'C:\\Program Files (x86)\\Git\\mingw64\\bin\\pdftotext.exe'].filter(Boolean);
+  for (const c of cands) {
+    try { execFileSync(c, ['-v'], { stdio: 'ignore' }); return c; } catch (e) { if (e.code !== 'ENOENT' && e.status !== null && e.status !== undefined) return c; }
+  }
+  return null;
+};
+const PDFTOTEXT = findPdftotext();
 const measure = () => {
-  const txt = execFileSync('pdftotext', ['-layout', PDF, '-'], { maxBuffer: 1 << 30, encoding: 'utf8' });
+  const txt = execFileSync(PDFTOTEXT, ['-layout', PDF, '-'], { maxBuffer: 1 << 30, encoding: 'utf8' });
   const pages = new Map();
   txt.split('\f').forEach((p, i) => { for (const m of p.matchAll(/zzmk(\d+)zz/g)) if (!pages.has(+m[1])) pages.set(+m[1], i + 1); });
   return { pages, total: txt.split('\f').length - 1 };
 };
 
 console.log(`${docs.length} arquivos, ${entries.length} entradas no sumário`);
+if (!PDFTOTEXT) {
+  console.warn('AVISO: pdftotext não encontrado; o sumário sairá sem números de página.');
+  console.warn('Para numerar, instale o poppler ou defina PDFTOTEXT_PATH (no Git for Windows: C:\\Program Files\\Git\\mingw64\\bin\\pdftotext.exe).');
+  writeFileSync(HTML, render(false));
+  print();
+  console.log('PDF:', PDF);
+  process.exit(0);
+}
 writeFileSync(HTML, render(null));
 console.log('Passada 1: imprimindo...');
 print();

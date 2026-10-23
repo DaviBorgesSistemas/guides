@@ -49,6 +49,10 @@ Com a sonda fazendo a referência do Z, o interruptor mecânico original deixa d
 ### Ligação do cabo
 O cabo do CR Touch é **um só, com plugue de 5 pinos**, e vai no **conector de 5 pinos da placa**. Na 4.2.2 a serigrafia desse conector é **`G V IN G OUT`**, da esquerda para a direita **(comunidade, duas fontes)**.
 
+![Diagrama "Circuit Principle" do manual do CR Touch: CR Touch ligado por cabo de 5 fios ao conector de 5 pinos de uma placa de 32 bits](img/cr-touch-manual-circuito.png)
+
+*Diagrama "Circuit Principle" do manual do CR Touch (Creality), girado para leitura. Mostra o sensor ligado a um conector de **5 pinos** de uma placa de **32 bits**, com os 5 fios; a aplicação indicada é "Ender-3 Series, Ender-5/5S/5Pro, CR-10". O desenho não identifica a função de cada fio.*
+
 **Regra segura:**
 1. Use **o cabo que veio no kit** e encaixe o plugue no conector da placa **do jeito em que ele entra sem forçar**. Nunca force.
 2. **Não use as cores como referência.** Fontes diferentes descrevem cores diferentes para o mesmo cabo, e duas delas avisam: *"verifique a pinagem, não as cores"*, porque o chicote da Creality já mudou entre lotes **(comunidade)**. A imagem do manual oficial mostra fios **branco, preto, amarelo, vermelho e azul** ligados a um conector de 5 pinos **(oficial)**, sem dizer a função de cada um. A ilustração de divulgação do produto (a placa com os fios coloridos de vermelho a roxo) mostra cores que **não correspondem** às do desenho do manual; trate essas cores como **ilustração**, não como código de cores do cabo.
