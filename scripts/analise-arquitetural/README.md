@@ -50,7 +50,7 @@ O `--dry-run` faz tudo, menos chamar o Claude. Ele gera o prompt final para voc�
 1. **Arquiva a análise anterior.** Se já existem relatórios em `docs/`, eles vão para `docs/archive/<data>/`. Nada é sobrescrito.
 2. **Coleta evidências reais.** Roda comandos de leitura conforme o que encontra no projeto (veja a tabela abaixo) e salva em `docs/_evidence/<data_hora>/`. Nenhum desses comandos altera o projeto.
 3. **Monta o prompt final.** Junta o prompt base com um adendo que explica ao Claude que a sessão é sem supervisão e onde estão as evidências.
-4. **Chama o Claude.** Com permissão só para `Read`, `Glob`, `Grep` e `Write`. Ele não pode rodar comandos nem editar arquivos existentes. Mostra o progresso na tela.
+4. **Chama o Claude.** Com as ferramentas limitadas a `Read`, `Glob`, `Grep` e `Write`: ele não executa comandos. O prompt manda escrever só em `docs/`, mas o `Write` é liberado sem confirmação (`acceptEdits`), então a restrição a `docs/` vem do prompt, não de uma trava. Mostra o progresso na tela.
 5. **Confere o resultado.** Lista quais dos 6 arquivos foram gerados e avisa se algum faltou.
 
 ### Que evidências ele coleta
@@ -88,7 +88,7 @@ A suíte de testes **não** é executada. Se existir um relatório de cobertura 
 | `Claude Code CLI ('claude') não encontrado` | O `claude` não está no PATH. Instale e rode `claude --version`. |
 | Trava na coleta, em `license-checker` ou `madge` | O `npx` está baixando o pacote ou esperando rede. Rode com `--skip-evidence`. |
 | `AVISO: arquivos esperados que NÃO foram encontrados` | O Claude não escreveu algum relatório. Veja a saída acima do aviso: pode ser teto de gasto, erro de permissão ou sessão interrompida. |
-| Pediu acesso a um caminho e parou | A sessão não interativa só escreve em `docs/`. Se o projeto está em um caminho que o Claude não consegue abrir, tente com o caminho completo. |
+| Pediu acesso a um caminho e parou | A sessão é não interativa e não pode pedir confirmação. Se o projeto está num caminho que o Claude não consegue abrir, tente com o caminho completo. |
 
 ## Arquivos
 

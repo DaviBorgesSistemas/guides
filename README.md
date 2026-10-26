@@ -24,15 +24,19 @@ guides/
 │   ├── guia-ia.md                                     # Roadmap de estudos: Docker → Ollama → n8n → MCP & Skills
 │   └── guia-ia.html                                   # Versão interativa do roadmap (com checklist de progresso)
 ├── impressao-3d/
-│   ├── manual-upgrade-ender3v2.md                     # Upgrades da Ender 3 V2 em ordem de prioridade custo x benefício
-│   ├── README.md                                      # Índice do guia "Impressão 3D Total — do zero ao avançado"
+│   ├── README.md                                      # Índice do livro "Impressão 3D Total — do zero ao avançado"
 │   ├── 01-lojas-e-mercado.md                          # Lojas de impressoras e filamentos no Brasil
 │   ├── 02-escolhendo-impressora.md                    # Maker/hobbista x profissional: o que priorizar
 │   ├── 03-materiais-filamentos.md                     # PLA, ABS, PETG, TPU, Nylon, PC, PVA, compostos e mais
 │   ├── 04-manutencao-e-setup.md                       # Checklist pré-impressão e manutenção preventiva
-│   ├── 05-fatiamento-cura.md                          # Fatiamento no Cura: camadas, suportes, adesão, bridging
+│   ├── 05-fatiamento.md                               # Conceitos de fatiamento: camadas, suportes, adesão, bridging
 │   ├── 06-acessorios-acabamento-tecnologias.md        # Ferramentas, acabamento e FDM x SLA x DLP x SLS
-│   └── cura-*.png                                     # Screenshots de referência do Cura
+│   ├── 07-calibracao-e-troubleshooting.md             # Guia mestre de calibração e árvore de diagnóstico
+│   ├── apendice-slicers/                              # Cura, PrusaSlicer e OrcaSlicer (+ img/)
+│   └── ender3v2/
+│       ├── manual-upgrade.md                          # Upgrades em ordem de prioridade custo x benefício
+│       ├── guia-venda.md                              # Preparo, anúncio e venda da Ender 3 V2
+│       └── instalacao/                                # Guias de instalação (CR Touch, mecânica, hotend, eletrônica...)
 ├── flutter/
 │   ├── 01-scripts.md                                  # Automação de tarefas com rps e pubspec customizado
 │   ├── 02-flavors.md                                  # Ambientes dev/staging/prod no Android e iOS
@@ -52,7 +56,9 @@ guides/
 │   ├── 15-ci-cd.md                                    # Pipeline completo (GitHub Actions/GitLab CI + Fastlane)
 │   ├── 16-security.md                                 # Armazenamento seguro, AES-256, SSL Pinning e LGPD
 │   ├── 17-spotify.md                                  # Integração com Spotify SDK: tokens e controle de reprodução
-│   └── 18-kite.md                                     # Kite Framework: guia aplicado para quem nunca fez um framework
+│   ├── 18-kite.md                                     # Kite Framework: guia aplicado para quem nunca fez um framework
+│   ├── guia_completo_flame_flutter.md                 # Jogos 2D com Flame
+│   └── packages-monorepo-flutter.md                   # Packages e monorepo Flutter
 ├── docker/
 │   ├── 01_conceitos.md                                # O que são containers, VMs, Docker Engine e Docker Hub
 │   ├── 02_imagens.md                                  # Layers, OverlayFS, Copy-on-Write e comandos docker image
@@ -75,51 +81,38 @@ guides/
 │   ├── PROMPT_ANALISE_ARQUITETURAL.md                 # Prompt: análise arquitetural completa (fundamentos,
 │   │                                                  #   segurança, UX/DX, operações) com relatórios em docs/
 │   └── PROMPT_ANALISE_MONOREPO_MELOS.md               # Prompt: viabilidade de migração para monorepo com Melos
-├── scripts/                                           # Ferramentas em Node.js (cada pasta tem README.md)
+├── scripts/                                           # Ferramentas em Node.js e Python (índice em scripts/README.md)
 │   ├── analise-arquitetural/                          # Roda PROMPT_ANALISE_ARQUITETURAL.md ponta a ponta:
 │   │                                                  #   coleta evidências reais e chama `claude -p` headless
+│   ├── book-pdf/                                      # Gera os livros em PDF a partir dos guias: `node build.mjs <livro>`
+│   ├── image-downloader/                              # Baixa imagens do Pinterest e do DeviantArt (Python)
 │   ├── genImages/                                     # Baixa imagens aleatórias de placeholder
-│   ├── screenshots/                                   # Print de cada tela de um protótipo HTML
-│   ├── storybook/                                     # Gera storybook de componentes a partir de um app HTML
-│   └── themify/                                       # Refaz um .md/.html em todos os temas
+│   ├── prototipo/                                     # Protótipos HTML: temas, storybook, design system e prints (proto.mjs)
+│   └── watermark-tool/                                # Marca d'água de autoria em código e limpeza de rastros de IA
 └── projects/
+    ├── ORDEM-PROJETOS.md                              # Ordem de prioridade dos projetos (portfólio/emprego)
     ├── TEMPLATE.md                                    # Template de documentação técnica para novos projetos
     ├── ideias/                                        # Material de estudo e ideias (não é backlog)
     │   ├── apps.md                                    # Trilha de apps Flutter para portfólio sênior
     │   ├── erp-crm-nodejs.md                          # Diretrizes de desenvolvimento para ERP/CRM em Node.js
     │   ├── offline-first.md                           # Arquitetura SaaS offline-first: sync, conflitos e UX
     │   └── saas.md                                    # 10 ideias de Micro-SaaS com análise e roadmap
-    ├── x-system-design-system.html                    # X System — Design System (tokens, componentes)
-    ├── x-system-storybook.html                        # X System — Storybook de componentes
     ├── vistoria/                                      # Vistoria de imóveis — app offline, painel, portal, landing
-    │   ├── PESQUISA.md                                #   pesquisa de concorrentes
-    │   ├── ARQUITETURA.md                             #   stack, sync offline, modelo de dados, sprints
-    │   ├── REFERENCIAS-WEB.md                         #   análise de sites de referência para a parte web
-    │   ├── prototipo.html                             #   protótipo web: landing, painel, portal do cliente
-    │   └── prototipo-app.html                         #   protótipo mobile: app do vistoriador
     ├── instagram-clone-docs/                          # Documentação arquitetural de um clone do Instagram
-    │   └── ARQUITETURA.md
-    ├── gymtag/                                        # GymTag — app de academia com NFC
-    │   ├── gymtag.md
-    │   └── gymtag.html
+    ├── gymtag/                                        # GymTag — app de academia com NFC (docs, protótipos por tema)
+    ├── nfc/                                           # NFC Lab: guia ESP32+NFC, arquitetura Flutter e backend
+    ├── nexus-core/                                    # Nexus Core — documentação, estado atual e roadmap
+    ├── _beatspan/                                     # Beatspan — arquitetura, pipeline de cartas e roadmap
+    ├── music-school-admin/                            # Administração de escola de música
+    ├── Anagennesi/                                    # Documentação e prompts Stitch
+    ├── geracaosonora/                                 # Geração Sonora — protótipo e prompts
     ├── cafe/                                          # Imaji — protótipos do app de café
-    │   ├── imaji-customer-app.html
-    │   └── imaji-dashboard.html
-    ├── nfc/                                           # Guia ESP32+NFC, laboratório e backend
-    │   ├── arquitetura_flutter_nfc_lab.md
-    │   ├── ESP32_Flutter_NFC_Guia_Completo.md
-    │   ├── nivel4-backend.md
-    │   ├── nfc-lab.html
-    │   ├── x-system-design-system.html
-    │   └── x-system-storybook.html
-    └── proto/                                         # Protótipos HTML/CSS/JS
-        ├── aurora_site/                                # Site institucional da Aurora Motores (v1 e v2)
-        ├── ecclesia_site/                               # Site da Ecclesia Popularis
-        ├── fit_calculator/                              # Calculadora fitness modular (múltiplas ferramentas)
-        ├── carro_financiamento.html                     # Simulador de financiamento de veículo
-        ├── contador-jogos.html                          # Contador de pontos para jogos de tabuleiro
-        ├── guia-ia.html                                  # Guia de estudos — stack de IA moderno
-        └── santo_novela_literatura.html                  # Protótipo de literatura/novela
+    ├── fit_calculator/                                # Calculadora fitness modular (múltiplas ferramentas)
+    ├── carro_financiamento/                           # Simulador de financiamento de veículo
+    ├── contador-jogos/                                # Contador de pontos para jogos de tabuleiro
+    ├── santo_novela/                                  # Protótipo de literatura/novela
+    ├── watermark-tool/                                # Documentação da ferramenta de marca d'água
+    └── proto/                                         # Guia de IA (HTML) e temas radiance/tidal
 ```
 
 ## Conteúdo Detalhado
@@ -146,6 +139,8 @@ guides/
 | **16 — Security** | Armazenamento seguro, criptografia AES-256, SSL Pinning e compliance LGPD. |
 | **17 — Spotify** | Integração técnica com SDK, leitura de tokens e controle de reprodução. |
 | **18 — Kite** | Kite Framework: construção de um framework do zero. |
+| **Flame** | Guia completo de jogos 2D com Flame. |
+| **Packages e monorepo** | Organização de packages e monorepo Flutter. |
 
 ### Backend
 
@@ -189,15 +184,20 @@ guides/
 
 ### Impressão 3D
 
+Livro completo: [guides/impressao-3d/README.md](guides/impressao-3d/README.md). PDF gerado por `scripts/book-pdf` (`node build.mjs impressao-3d`).
+
 | Guia | Descrição |
 | --- | --- |
-| **Manual de Upgrade Ender 3 V2** | Upgrades em ordem de prioridade custo x benefício, calibração pós-upgrade e manutenção preventiva. |
-| **Impressão 3D Total — 01 Lojas e Mercado** | Onde comprar impressoras e filamentos no Brasil, e como escolher fornecedor. |
-| **Impressão 3D Total — 02 Escolhendo Impressora** | Perfil maker/hobbista x profissional: o que priorizar e exemplos de modelos. |
-| **Impressão 3D Total — 03 Materiais e Filamentos** | Guia completo de PLA, ABS, PETG, TPU, Nylon, PC, PVA, compostos, fibra de carbono e mais, com temperaturas, conservação e fornecedores. |
-| **Impressão 3D Total — 04 Manutenção e Setup** | Checklist antes de imprimir e plano de manutenção preventiva (limpeza, lubrificação, regulagem, troca de bico). |
-| **Impressão 3D Total — 05 Fatiamento com Cura** | O tripé da impressão 3D, camadas, temperatura, suportes, adesão, bridging, peças detalhadas/pequenas/múltiplas e otimização avançada. |
-| **Impressão 3D Total — 06 Ferramentas, Acabamento e Tecnologias** | Kit de ferramentas, pós-processamento de peças e comparativo FDM x SLA x DLP x SLS. |
+| **01 — Lojas e Mercado** | Onde comprar impressoras e filamentos no Brasil, importação, usados e custo real por peça. |
+| **02 — Escolhendo Impressora** | Perfil maker/hobbista x profissional: o que priorizar, famílias de modelos e checklist de compra. |
+| **03 — Materiais e Filamentos** | PLA, ABS, PETG, TPU, Nylon, PC, PVA, compostos e mais, com temperaturas, secagem e segurança. |
+| **04 — Manutenção e Setup** | Primeira impressão, checklist pré-impressão e manutenção preventiva. |
+| **05 — Fatiamento** | Tripé da impressão, camadas, temperatura, retração, suportes, adesão, pontes e comparativo de slicers. |
+| **06 — Ferramentas, Acabamento e Tecnologias** | Kit de ferramentas, pós-processamento, design para impressão e FDM x resina x SLS. |
+| **07 — Calibração e Troubleshooting** | Guia mestre: checklist sequencial de calibração e árvore de diagnóstico. |
+| **Apêndice — Slicers** | Guias de Cura, PrusaSlicer e OrcaSlicer. |
+| **Ender 3 V2 — Manual de Upgrade** | Upgrades por prioridade custo x benefício, Klipper, calibração, manutenção e guias de instalação. |
+| **Ender 3 V2 — Guia de Venda** | Firmware, preparo, anúncio, preço, golpes comuns e embalagem. |
 
 ### Prompts
 
@@ -225,22 +225,22 @@ guides/
 | **Offline-first** | Arquitetura SaaS offline-first: estratégias de sync, resolução de conflitos e UX sem rede. |
 | **Micro-SaaS** | 10 ideias de Micro-SaaS com análise de problema, monetização, stack, riscos e roadmap. |
 | **ERP/CRM (Node.js)** | Diretrizes de desenvolvimento para sistema ERP/CRM completo em Node.js. |
-| **X System — Design System** | Design system com tokens, componentes e variantes de tema. |
-| **X System — Storybook** | Storybook de componentes do X System. |
+| **Vistoria** | Vistoria de imóveis: pesquisa, arquitetura offline e protótipos (web e app). |
 | **Instagram Clone Docs** | Documentação arquitetural completa de um clone do Instagram (Flutter + Golang). |
 | **GymTag** | App de academia com NFC: usuário aproxima o celular da máquina e registra a série. |
+| **NFC Lab** | Arquitetura Flutter NFC Lab, guia ESP32 + Flutter + NFC + BLE + Supabase e backend (nível 4). |
+| **Nexus Core** | Documentação, estado atual e proposta de roadmap. |
+| **Beatspan** | Arquitetura, pipeline de cartas, débitos e roadmap das próximas versões. |
+| **Music School Admin** | Arquitetura e documentação de administração de escola de música. |
+| **Anagennesi / Geração Sonora** | Documentação e prompts Stitch dos projetos. |
 | **Imaji (café)** | Protótipos do app de café: tela do cliente e dashboard. |
-| **NFC — Arquitetura Flutter NFC Lab** | Arquitetura do laboratório Flutter para testes de NFC. |
-| **ESP32 + Flutter + NFC** | Guia completo de ESP32-WROOM-32 + Flutter + NFC + BLE + Supabase, do firmware ao app. |
-| **NFC — Nível 4 (Backend)** | Integração NFC + API/Supabase: tag guarda só um ID leve, app resolve os dados reais com fallback em cache local (Hive). |
-| **NFC Lab** | Protótipo de design system do laboratório NFC. |
-| **Proto — Aurora Site v1/v2** | Protótipo de site institucional da Aurora Motores em duas versões. |
-| **Proto — Ecclesia Site** | Protótipo de site da Ecclesia Popularis (HTML/CSS/JS) com lore em markdown. |
-| **Proto — Fit Calculator** | Calculadora fitness com múltiplas ferramentas independentes. |
-| **Proto — Financiamento de Carro** | Simulador de financiamento de veículo. |
-| **Proto — Contador de Jogos** | Contador de pontos para jogos de tabuleiro. |
+| **Fit Calculator** | Calculadora fitness com múltiplas ferramentas independentes. |
+| **Financiamento de Carro** | Simulador de financiamento de veículo. |
+| **Contador de Jogos** | Contador de pontos para jogos de tabuleiro. |
+| **Santo/Novela Literatura** | Protótipo de literatura/novela. |
+| **Watermark Tool** | Ferramenta de marca d'água e limpeza de rastros de IA. |
 | **Proto — Guia de IA** | Guia de estudos sobre a stack de IA moderna. |
-| **Proto — Santo/Novela Literatura** | Protótipo de literatura/novela. |
+| **Ordem de Projetos** | Prioridade dos projetos com foco em portfólio/emprego. |
 
 ## Tecnologias & Ferramentas
 
