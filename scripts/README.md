@@ -1,15 +1,40 @@
 # scripts
 
-Ferramentas de apoio do repositório. Cada pasta tem o seu `README.md` com uso, opções e problemas comuns.
+## Gateway: um comando para tudo
+
+```bash
+cd scripts
+node gtw                                # lista as ferramentas (e pergunta qual rodar, se for terminal)
+node gtw check                          # roda uma ferramenta sem entrar na pasta dela
+node gtw livros all
+node gtw <ferramenta> --help-gateway    # exemplos da ferramenta
+# da raiz do repo: node scripts/gtw <ferramenta>
+```
+
+| Ferramenta | Roda | Pasta |
+|---|---|---|
+| `check` | valida os `.md` | `check-guides/` |
+| `livros` | PDFs (`livros all`, `livros flutter`) | `book-pdf/` |
+| `proto` | temas, storybook, design-system, prints, tudo | `prototipo/` |
+| `analise` | análise arquitetural | `analise-arquitetural/` |
+| `imagens` | Pinterest/DeviantArt | `image-downloader/` |
+| `placeholder` | imagens aleatórias | `genImages/` |
+| `marca` / `limpar` | `watermark.js` / `clean-ai-traces.js` | `watermark-tool/` |
+
+`check`, `analise`, `imagens`, `placeholder`, `marca` e `limpar` rodam na **pasta onde você chamou** (caminhos relativos funcionam, e `marca` age no projeto atual). `livros` e `proto` rodam dentro da pasta da ferramenta. Para ferramenta nova, acrescente uma entrada em `TOOLS` no topo de `gtw`.
+
+## Ferramentas
+
+Ferramentas de apoio do repositório. Cada pasta tem o seu `README.md`; o `gtw` roda todas a partir daqui. com uso, opções e problemas comuns.
 
 | Pasta | Para quê | Linguagem | Precisa de |
 |---|---|---|---|
 | [`book-pdf/`](book-pdf/README.md) | Gera os livros em PDF a partir de `guides/` e `roadmaps/` | Node.js | `npm install` na pasta, Chrome |
 | [`image-downloader/`](image-downloader/README.md) | Baixa imagens do Pinterest e do DeviantArt (busca, galeria, feed) | Python | `pip install requests`; Playwright para Pinterest e feed |
 | [`genImages/`](genImages/README.md) | Baixa imagens aleatórias de placeholder (picsum.photos) | Node.js | só Node.js 18+ |
-| [`prototipo/`](prototipo/README.md) | Protótipos HTML: temas (themify), storybook, design system e prints de tela, num `proto.mjs` só | Node.js | só Node.js; Playwright para storybook/prints |
+| [`prototipo/`](prototipo/README.md) | Protótipos HTML: temas (themify), storybook, design system e prints de tela, num `proto.mjs` só (`gtw proto`) | Node.js | só Node.js; Playwright para storybook/prints |
 | [`analise-arquitetural/`](analise-arquitetural/README.md) | Roda a análise arquitetural de um projeto com o Claude Code | Node.js | Node.js 18+, Claude Code logado (**gasta créditos**) |
-| [`check-guides/`](check-guides/README.md) | Valida os `.md`: links, âncoras, imagens órfãs, numeração, cercas de código | Node.js | só Node.js |
+| [`check-guides/`](check-guides/README.md) | Valida os `.md`: links, âncoras, imagens órfãs, numeração, README raiz | Node.js | só Node.js |
 | [`watermark-tool/`](watermark-tool/README.md) | Marca d'água de autoria em código e limpeza de rastros de IA | Node.js | só Node.js |
 
 ## Dependências compartilhadas
@@ -24,12 +49,12 @@ npx playwright install chromium   # baixa o navegador (uma vez só)
 
 As demais ferramentas Node.js não têm dependências, exceto `book-pdf/`, que tem o próprio `package.json` (`cd book-pdf && npm install`). O `image-downloader/` é em Python e tem as suas dependências no próprio README.
 
-## Atalhos
+## Atalhos (de dentro de `scripts/`)
 
 ```bash
-node scripts/check-guides/check-guides.mjs                  # valida os .md (links, órfãs, README)
-cd scripts/book-pdf && node build.mjs all                   # gera todos os livros em PDF
-cd scripts/prototipo && node proto.mjs tudo app.html        # temas + storybook + design system + prints
+node gtw check                          # valida os .md (links, órfãs, README)
+node gtw livros all                     # gera todos os livros em PDF
+node gtw proto tudo app.html            # temas + storybook + design system + prints
 ```
 
 ## Relações entre as ferramentas

@@ -1,0 +1,95 @@
+#!/usr/bin/env node
+// Gateway das ferramentas de scripts/: um comando só, sem entrar em cada pasta.
+//   node scripts/gtw                 lista as ferramentas (ou escolha num menu, se for terminal)
+//   node scripts/gtw <ferramenta> [argumentos]
+//   node scripts/gtw <ferramenta> --help-gateway   mostra uso e dicas da ferramenta
+// `cwd: 'user'` = roda na pasta onde você chamou (caminhos relativos funcionam);
+// `cwd: 'tool'` = roda na pasta da ferramenta (ela espera isso).
+import { spawnSync } from 'node:child_process';
+import { dirname, join } from 'node:path';
+import { fileURLToPath } from 'node:url';
+import { createInterface } from 'node:readline/promises';
+
+const HERE = dirname(fileURLToPath(import.meta.url));
+const node = process.execPath;
+const py = process.platform === 'win32' ? 'python' : 'python3';
+
+const TOOLS = {
+  check: {
+    desc: 'Valida os .md do repo: links, âncoras, imagens órfãs, numeração, README raiz',
+    cmd: [node, 'check-guides/check-guides.mjs'], cwd: 'user',
+    ex: ['check', 'check guides/flutter', 'check --pedantic', 'check --strict'],
+  },
+  livros: {
+    desc: 'Gera os livros em PDF (book-pdf). Livro: flutter, docker, backend, ia-local, roadmaps, impressao-3d ou all',
+    cmd: [node, 'build.mjs'], dir: 'book-pdf', cwd: 'tool',
+    ex: ['livros all', 'livros flutter'],
+  },
+  proto: {
+    desc: 'Protótipos HTML: temas, storybook, design-system, prints, tudo',
+    cmd: [node, 'proto.mjs'], dir: 'prototipo', cwd: 'tool',
+    ex: ['proto temas list', 'proto tudo ../../projects/nfc/prototypes/nfc-lab.html', 'proto prints app.html'],
+  },
+  analise: {
+    desc: 'Análise arquitetural de um projeto com o Claude Code (gasta créditos)',
+    cmd: [node, 'analise-arquitetural/analise-arquitetural.mjs'], cwd: 'user',
+    ex: ['analise --project C:\caminho\app --dry-run'],
+  },
+  imagens: {
+    desc: 'Baixa imagens do Pinterest/DeviantArt (Python)',
+    cmd: [py, 'image-downloader/image_downloader.py'], cwd: 'user',
+    ex: ['imagens pinterest "ui ux" 30', 'imagens deviantart "ui design" 20 --popular'],
+  },
+  placeholder: {
+    desc: 'Baixa N imagens aleatórias 500x500 (picsum) para a pasta genImages/',
+    cmd: [node, 'genImages/genimage.mjs'], cwd: 'user',
+    ex: ['placeholder 5'],
+  },
+  marca: {
+    desc: 'watermark.js: marca d\'água de autoria no projeto da pasta atual (--verify, --remove)',
+    cmd: [node, 'watermark-tool/watermark.js'], cwd: 'user',
+    ex: ['marca --verify'],
+  },
+  limpar: {
+    desc: 'clean-ai-traces.js: remove traços de IA e marcas d\'água de uma pasta/arquivo',
+    cmd: [node, 'watermark-tool/clean-ai-traces.js'], cwd: 'user',
+    ex: ['limpar ./meu-projeto --dry-run'],
+  },
+};
+
+const resolveCmd = (t) => {
+  const [bin, script, ...rest] = t.cmd;
+  return [bin, join(HERE, t.dir ?? '', script), ...rest];
+};
+const run = (name, args) => {
+  const t = TOOLS[name];
+  const [bin, ...pre] = resolveCmd(t);
+  const cwd = t.cwd === 'tool' ? join(HERE, t.dir) : process.cwd();
+  const r = spawnSync(bin, [...pre, ...args], { stdio: 'inherit', cwd });
+  if (r.error) { console.error(`Não consegui executar ${bin}: ${r.error.message}`); process.exit(1); }
+  process.exit(r.status ?? 1);
+};
+const list = () => {
+  const w = Math.max(...Object.keys(TOOLS).map((k) => k.length));
+  console.log('Ferramentas (node scripts/gtw <nome> [argumentos]):\n');
+  for (const [k, t] of Object.entries(TOOLS)) console.log(`  ${k.padEnd(w)}  ${t.desc}`);
+  console.log('\n--help-gateway depois do nome mostra exemplos. Dentro de cada ferramenta, --help ou o README da pasta.');
+};
+
+const [name, ...args] = process.argv.slice(2);
+if (!name) {
+  list();
+  if (process.stdin.isTTY) {
+    const rl = createInterface({ input: process.stdin, output: process.stdout });
+    const pick = (await rl.question('\nFerramenta e argumentos (vazio sai): ')).trim();
+    rl.close();
+    if (pick) { const [n, ...a] = pick.match(/"[^"]*"|\S+/g).map((x) => x.replace(/^"|"$/g, '')); if (!TOOLS[n]) { console.error(`Ferramenta desconhecida: ${n}`); process.exit(1); } run(n, a); }
+  }
+} else if (!TOOLS[name]) {
+  console.error(`Ferramenta desconhecida: ${name}\n`);
+  list();
+  process.exit(1);
+} else if (args.includes('--help-gateway')) {
+  const t = TOOLS[name];
+  console.log(`${name}: ${t.desc}\nRoda em: ${t.cwd === 'user' ? 'pasta atual (caminhos relativos a ela)' : 'pasta da ferramenta ' + t.dir + '/'}\n\nExemplos:\n${t.ex.map((e) => '  node scripts/gtw ' + e).join('\n')}`);
+} else run(name, args);
