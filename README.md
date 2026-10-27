@@ -78,8 +78,32 @@ guides/
 │   ├── 16-security.md                                 # Armazenamento seguro, AES-256, SSL Pinning e LGPD
 │   ├── 17-spotify.md                                  # Integração com Spotify SDK: tokens e controle de reprodução
 │   ├── 18-kite.md                                     # Kite Framework: guia aplicado para quem nunca fez um framework
-│   ├── guia_completo_flame_flutter.md                 # Jogos 2D com Flame
-│   └── packages-monorepo-flutter.md                   # Packages e monorepo Flutter
+│   ├── 19-guia_completo_flame_flutter.md              # Jogos 2D com Flame
+│   ├── 20-packages-monorepo-flutter.md                # Packages e monorepo Flutter
+│   ├── 21-dart-essencial.md                           # Dart moderno: null safety, records, patterns, async e isolates
+│   ├── 22-widgets-e-layout.md                         # Widgets, árvore, layout, listas e formulários
+│   ├── 23-estado.md                                   # setState, ChangeNotifier, Provider, Riverpod e Bloc
+│   ├── 24-navegacao-gorouter.md                       # GoRouter, guards, deep links e navegação aninhada
+│   ├── 25-api-dio-json.md                             # REST com Dio, interceptors, JSON e Repository
+│   ├── 26-persistencia-local.md                       # SharedPreferences, Hive/Isar, SQLite e Drift
+│   ├── 27-offline-first-sync.md                       # Offline-first, outbox, conflitos, CRDT e event sourcing
+│   ├── 28-performance-e-internals.md                  # Pipeline de render, Impeller, DevTools e jank
+│   ├── 29-platform-channels-ffi.md                    # Platform Channels, Pigeon, FFI e serviços nativos
+│   ├── 30-realtime-websocket-mqtt.md                  # WebSocket, Socket.IO, MQTT e WebRTC
+│   ├── 31-publicacao-e-monitoramento.md               # Release Android/iOS, Crashlytics, Sentry e rollout
+│   ├── 32-ble-fundamentos.md                          # BLE, GATT, permissões e Scanner BLE
+│   ├── 33-ble-protocolos-esp32.md                     # Protocolos binários, ESP32, OTA e dashboard de sensor
+│   ├── 34-nfc.md                                      # NFC, NDEF, HCE e sistema de acesso
+│   ├── 35-ble-nfc-iot.md                              # Pairing via NFC, MQTT, smart home e segurança
+│   ├── 36-web-desktop.md                              # Flutter Web e Desktop
+│   ├── 37-ia-no-flutter.md                            # LLMs, TFLite, OCR e IA on-device
+│   ├── 38-backend-para-flutter.md                     # NestJS, Firebase/Supabase, GraphQL e Dart no servidor
+│   ├── 39-banco-de-dados-remoto.md                    # PostgreSQL, MongoDB, Redis, CQRS e cache
+│   ├── 40-sensores-camera-e-conectividade.md          # Sensores, câmera, AR, USB serial e Wi-Fi
+│   ├── 41-engine-dart-vm-embarcado.md                 # Engine, Dart VM, AOT e Flutter embarcado
+│   ├── 42-apendice-a-taskflow-codigo.md               # Apêndice A: código completo do app TaskFlow (lib/)
+│   ├── 44-projeto-taskflow.md                         # Visão geral do projeto TaskFlow: etapas, pacotes e estrutura
+│   └── 43-apendice-b-taskflow-testes-e-config.md# Apêndice B: testes, pubspec e arquivos de plataforma do TaskFlow
 ├── docker/
 │   ├── 01_conceitos.md                                # O que são containers, VMs, Docker Engine e Docker Hub
 │   ├── 02_imagens.md                                  # Layers, OverlayFS, Copy-on-Write e comandos docker image
