@@ -13,7 +13,11 @@ node build.mjs impressao-3d     # Impressão 3D Total
 node build.mjs all              # todos os livros + resumo (páginas, tamanho, tempo); exit 1 se algum falhar
 node build.mjs all flutter docker   # só alguns
 # PDFs em out/pdf/ (HTML intermediário em out/<livro>/book.html)
+
+node build.mjs flutter --epub   # EPUB 3 em out/epub/ (sem Chrome; funciona também com `all --epub`)
 ```
+
+O EPUB usa o mesmo conteúdo e links internos do PDF, com um capítulo por arquivo, imagens embutidas e sumário de navegação. Tem capa simples em texto e estilo próprio para leitores (sem os SVGs da capa e das partes).
 
 ## Novo livro
 

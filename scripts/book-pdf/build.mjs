@@ -1,4 +1,4 @@
-// Gera um livro em PDF a partir de guides/<livro>/*.md. Uso: node build.mjs <livro> (config em livros/<livro>.mjs)
+// Gera um livro em PDF (ou EPUB com --epub) a partir de guides/<livro>/*.md. Uso: node build.mjs <livro> (config em livros/<livro>.mjs)
 // Markdown (markdown-it) -> HTML editorial (style.css) -> Chrome headless (--print-to-pdf)
 // Passada 1 mede em que página cai cada título; passada 2 imprime o sumário com os números.
 import MarkdownIt from 'markdown-it';
@@ -6,6 +6,7 @@ import { readFileSync, writeFileSync, mkdirSync, existsSync, readdirSync } from 
 import { resolve, dirname, relative, sep } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import { execFileSync, spawnSync } from 'node:child_process';
+import { deflateRawSync } from 'node:zlib';
 import { statSync } from 'node:fs';
 
 const HERE = dirname(fileURLToPath(import.meta.url));
@@ -15,14 +16,16 @@ const listBooks = () => readdirSync(BOOKS_DIR).filter((f) => !f.startsWith('_'))
 
 // `node build.mjs all [livro ...]`: gera todos (ou os indicados) e imprime um resumo; sai com 1 se algum falhar
 if (BOOK === 'all') {
-  const wanted = process.argv.slice(3);
+  const rest = process.argv.slice(3);
+  const flags = rest.filter((a) => a.startsWith('--'));
+  const wanted = rest.filter((a) => !a.startsWith('--'));
   const books = wanted.length ? wanted : listBooks();
   const rows = [];
   for (const b of books) {
     const t0 = Date.now();
-    const r = spawnSync(process.execPath, [fileURLToPath(import.meta.url), b], { encoding: 'utf8', maxBuffer: 1 << 28 });
+    const r = spawnSync(process.execPath, [fileURLToPath(import.meta.url), b, ...flags], { encoding: 'utf8', maxBuffer: 1 << 28 });
     const pages = [...(r.stdout || '').matchAll(/(\d+) páginas/g)].pop()?.[1] ?? '-';
-    const pdf = (r.stdout || '').match(/^PDF: (.+)$/m)?.[1];
+    const pdf = (r.stdout || '').match(/^(?:PDF|EPUB): (.+)$/m)?.[1];
     const mb = pdf && existsSync(pdf) ? (statSync(pdf).size / 1048576).toFixed(1) + ' MB' : '-';
     const warn = /AVISO/.test(r.stdout || '') ? ' (sem numeração no sumário)' : '';
     const err = r.status === 0 ? '' : (r.stderr || '').trim().split('\n').slice(-3).join(' | ');
@@ -30,7 +33,7 @@ if (BOOK === 'all') {
     console.log(`${r.status === 0 ? 'ok  ' : 'ERRO'} ${b.padEnd(14)} ${String(pages).padStart(4)} págs  ${mb.padStart(8)}  ${((Date.now() - t0) / 1000).toFixed(0)}s${warn}${err ? '\n     ' + err : ''}`);
   }
   const bad = rows.filter((x) => !x.ok).length;
-  console.log(`\n${rows.length - bad}/${rows.length} livros gerados em ${resolve(HERE, 'out', 'pdf')}`);
+  console.log(`\n${rows.length - bad}/${rows.length} livros gerados em ${resolve(HERE, 'out', flags.includes('--epub') ? 'epub' : 'pdf')}`);
   process.exit(bad ? 1 : 0);
 }
 if (!BOOK || !existsSync(resolve(BOOKS_DIR, BOOK + '.mjs'))) {
@@ -191,6 +194,142 @@ md.renderer.rules.fence = (tokens, idx) => {
   }
   return `<pre><code>${esc(code)}</code></pre>\n`;
 };
+
+// ---------------------------------------------------------------- 2b) EPUB (node build.mjs <livro> --epub; não passa pelo Chrome)
+if (process.argv.includes('--epub')) {
+  const EPUB = resolve(HERE, 'out', 'epub', cfg.pdf.replace(/\.pdf$/i, '.epub'));
+  mkdirSync(dirname(EPUB), { recursive: true });
+  md.set({ xhtmlOut: true });
+
+  const MIME = { '.png': 'image/png', '.jpg': 'image/jpeg', '.jpeg': 'image/jpeg', '.gif': 'image/gif', '.svg': 'image/svg+xml', '.webp': 'image/webp' };
+  const files = []; // {name, data, store}
+  const images = new Map(); // caminho absoluto -> {name, mime}
+  const docOfId = new Map();
+  for (const d of docs) for (const t of d.tokens) if (t.type === 'heading_open') docOfId.set(t.attrGet('id'), d);
+
+  for (const doc of docs) {
+    for (const t of doc.tokens) {
+      if (t.type !== 'inline') continue;
+      for (const c of t.children) {
+        if (c.type === 'image') {
+          const src = c.attrGet('src');
+          if (!src.startsWith('file:')) continue;
+          const abs = fileURLToPath(src);
+          const ext = abs.slice(abs.lastIndexOf('.')).toLowerCase();
+          if (!existsSync(abs) || !MIME[ext]) { console.warn('Imagem ignorada:', abs); continue; }
+          if (!images.has(abs)) images.set(abs, { name: `img/i${images.size}${ext}`, mime: MIME[ext], abs });
+          c.attrSet('src', '../' + images.get(abs).name);
+        } else if (c.type === 'link_open') {
+          const href = c.attrGet('href') || '';
+          const target = href.startsWith('#') && docOfId.get(href.slice(1));
+          if (target) c.attrSet('href', `${target.id}.xhtml${href}`);
+        }
+      }
+    }
+  }
+
+  const pal = { navy: '#1f2a44', accent: '#c2410c', codeBg: '#f4f4f5', ...cfg.palette };
+  const epubCss = `body{font-family:serif;line-height:1.5}
+h1,h2,h3,h4{font-family:sans-serif;color:${pal.navy};line-height:1.25}
+h1{border-bottom:2px solid ${pal.accent};padding-bottom:.2em;margin-top:1.2em}
+h1[data-kicker]::before{content:attr(data-kicker);display:block;font-size:.55em;letter-spacing:.12em;text-transform:uppercase;color:${pal.accent}}
+a{color:${pal.accent}}
+code{font-family:monospace;font-size:.88em;background:${pal.codeBg};padding:0 .2em}
+pre{background:${pal.codeBg};padding:.6em;white-space:pre-wrap;word-wrap:break-word;font-size:.8em;border-left:3px solid ${pal.accent}}
+pre code{background:none;padding:0}
+table{border-collapse:collapse;width:100%;font-size:.85em;margin:1em 0}
+th,td{border:1px solid #bbb;padding:.3em .5em;text-align:left;vertical-align:top}
+th{background:${pal.codeBg}}
+blockquote{margin:1em 0;padding:.2em 1em;border-left:4px solid #999;background:#fafafa}
+blockquote.warn{border-left-color:#b91c1c}
+blockquote.tip{border-left-color:#15803d}
+img{max-width:100%}
+figure{margin:1em 0;text-align:center}
+figcaption{font-size:.8em;color:#555}
+.task-box{display:inline-block;width:.9em;height:.9em;border:1px solid #555;line-height:.9em;text-align:center;font-size:.8em}
+.mk{display:none}
+.cover{text-align:center;margin-top:20%}
+.cover .eyebrow{letter-spacing:.2em;text-transform:uppercase;color:${pal.accent}}
+.cover h1{border:none;font-size:2.2em}
+.part-page{text-align:center;margin-top:25%}
+.part-page .num{letter-spacing:.2em;text-transform:uppercase;color:${pal.accent}}`;
+  const xhtml = (title, body) => `<?xml version="1.0" encoding="utf-8"?>\n<!DOCTYPE html>\n<html xmlns="http://www.w3.org/1999/xhtml" xmlns:epub="http://www.idpf.org/2007/ops" lang="pt-BR" xml:lang="pt-BR"><head><meta charset="utf-8"/><title>${esc(title)}</title><link rel="stylesheet" type="text/css" href="../style.css"/></head><body>${body}</body></html>`;
+  const add = (name, data, store = false) => files.push({ name, data: Buffer.from(data), store });
+
+  const items = []; // {id, href, mime, props?}
+  const spine = [];
+  const page = (id, title, body) => { add(`OEBPS/text/${id}.xhtml`, xhtml(title, body)); items.push({ id, href: `text/${id}.xhtml`, mime: 'application/xhtml+xml' }); spine.push(id); };
+
+  const dateStr = new Date().toLocaleDateString('pt-BR', { month: 'long', year: 'numeric' });
+  page('cover', cfg.title, `<div class="cover"><div class="eyebrow">${esc(cfg.eyebrow)}</div><h1>${esc(cfg.title)}</h1><p>${esc(cfg.subtitle)}</p><p><b>${esc(cfg.foot)}</b><br/>Edição de ${esc(dateStr)}</p></div>`);
+
+  const nav = [];
+  let lastPart = null;
+  for (const doc of docs) {
+    if (doc.part !== lastPart) {
+      if (lastPart) nav.push('</ol></li>');
+      lastPart = doc.part;
+      const pid = 'part-' + ascii(doc.part.num);
+      page(pid, doc.part.title, `<div class="part-page"><div class="num">${esc(doc.part.num)}</div><h1>${esc(doc.part.title)}</h1><p>${esc(doc.part.desc)}</p></div>`);
+      nav.push(`<li><a href="text/${pid}.xhtml">${esc(doc.part.num)} — ${esc(doc.part.title)}</a><ol>`);
+    }
+    let html = md.renderer.render(doc.tokens, md.options, {}).replace(/<span class="mk">zzmk\d+zz<\/span>/g, '');
+    html = html.replace(/<p>(<img [^>]*?alt="([^"]*)"[^>]*>)<\/p>/g, (_, img, alt) => `<figure>${img}${alt ? `<figcaption>${alt}</figcaption>` : ''}</figure>`);
+    page(doc.id, entries.find((e) => e.doc === doc)?.title ?? doc.rel, html);
+    let open = false;
+    for (const e of entries.filter((x) => x.doc === doc)) {
+      if (e.level === 2 && !open) { nav.push('<li><ol>'); open = true; }
+      nav.push(`<li><a href="text/${doc.id}.xhtml#${e.id}">${esc(e.title)}</a></li>`);
+    }
+    if (open) nav.push('</ol></li>');
+  }
+  if (lastPart) nav.push('</ol></li>');
+  add('OEBPS/nav.xhtml', `<?xml version="1.0" encoding="utf-8"?>\n<!DOCTYPE html>\n<html xmlns="http://www.w3.org/1999/xhtml" xmlns:epub="http://www.idpf.org/2007/ops" lang="pt-BR"><head><meta charset="utf-8"/><title>Sumário</title></head><body><nav epub:type="toc" id="toc"><h1>Sumário</h1><ol>${nav.join('\n')}</ol></nav></body></html>`);
+
+  add('OEBPS/style.css', epubCss);
+  for (const im of images.values()) add('OEBPS/' + im.name, readFileSync(im.abs), true);
+
+  const uid = 'urn:guides:' + BOOK;
+  const manifest = [
+    '<item id="nav" href="nav.xhtml" media-type="application/xhtml+xml" properties="nav"/>',
+    '<item id="css" href="style.css" media-type="text/css"/>',
+    ...items.map((i) => `<item id="${i.id}" href="${i.href}" media-type="${i.mime}"/>`),
+    ...[...images.values()].map((im, n) => `<item id="img${n}" href="${im.name}" media-type="${im.mime}"/>`),
+  ];
+  add('OEBPS/content.opf', `<?xml version="1.0" encoding="utf-8"?>
+<package xmlns="http://www.idpf.org/2007/opf" version="3.0" unique-identifier="uid" xml:lang="pt-BR"><metadata xmlns:dc="http://purl.org/dc/elements/1.1/"><dc:identifier id="uid">${uid}</dc:identifier><dc:title>${esc(cfg.title)}</dc:title><dc:language>pt-BR</dc:language><dc:creator>${esc(cfg.foot)}</dc:creator><meta property="dcterms:modified">${new Date().toISOString().replace(/\.\d+Z$/, 'Z')}</meta></metadata>
+<manifest>${manifest.join('\n')}</manifest><spine>${spine.map((id) => `<itemref idref="${id}"/>`).join('')}</spine></package>`);
+  add('META-INF/container.xml', '<?xml version="1.0" encoding="utf-8"?>\n<container version="1.0" xmlns="urn:oasis:names:tc:opendocument:xmlns:container"><rootfiles><rootfile full-path="OEBPS/content.opf" media-type="application/oebps-package+xml"/></rootfiles></container>');
+
+  // zip mínimo: "mimetype" primeiro e sem compressão, como exige o EPUB
+  const CRC = Array.from({ length: 256 }, (_, n) => { let c = n; for (let k = 0; k < 8; k++) c = c & 1 ? 0xedb88320 ^ (c >>> 1) : c >>> 1; return c >>> 0; });
+  const crc32 = (b) => { let c = 0xffffffff; for (const x of b) c = CRC[(c ^ x) & 0xff] ^ (c >>> 8); return (c ^ 0xffffffff) >>> 0; };
+  const entriesZip = [{ name: 'mimetype', data: Buffer.from('application/epub+zip'), store: true }, ...files];
+  const chunks = [], central = [];
+  let offset = 0;
+  for (const f of entriesZip) {
+    const name = Buffer.from(f.name);
+    const comp = f.store ? f.data : deflateRawSync(f.data);
+    const method = f.store ? 0 : 8;
+    const crc = crc32(f.data);
+    const lh = Buffer.alloc(30);
+    lh.writeUInt32LE(0x04034b50, 0); lh.writeUInt16LE(20, 4); lh.writeUInt16LE(0x0800, 6); lh.writeUInt16LE(method, 8);
+    lh.writeUInt32LE(crc, 14); lh.writeUInt32LE(comp.length, 18); lh.writeUInt32LE(f.data.length, 22); lh.writeUInt16LE(name.length, 26);
+    chunks.push(lh, name, comp);
+    const ch = Buffer.alloc(46);
+    ch.writeUInt32LE(0x02014b50, 0); ch.writeUInt16LE(20, 4); ch.writeUInt16LE(20, 6); ch.writeUInt16LE(0x0800, 8); ch.writeUInt16LE(method, 10);
+    ch.writeUInt32LE(crc, 16); ch.writeUInt32LE(comp.length, 20); ch.writeUInt32LE(f.data.length, 24); ch.writeUInt16LE(name.length, 28); ch.writeUInt32LE(offset, 42);
+    central.push(ch, name);
+    offset += 30 + name.length + comp.length;
+  }
+  const cdSize = central.reduce((s, b) => s + b.length, 0);
+  const end = Buffer.alloc(22);
+  end.writeUInt32LE(0x06054b50, 0); end.writeUInt16LE(entriesZip.length, 8); end.writeUInt16LE(entriesZip.length, 10); end.writeUInt32LE(cdSize, 12); end.writeUInt32LE(offset, 16);
+  writeFileSync(EPUB, Buffer.concat([...chunks, ...central, end]));
+  console.log(`${docs.length} capítulos, ${images.size} imagens`);
+  console.log('EPUB:', EPUB);
+  process.exit(0);
+}
 
 // ---------------------------------------------------------------- 3) HTML
 const cssVar = (k) => '--' + k.replace(/[A-Z]/g, (c) => '-' + c.toLowerCase());
