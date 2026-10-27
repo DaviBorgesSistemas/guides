@@ -1,4 +1,4 @@
-// Livro "IA Local na Prática". Uso: node build.mjs ia-local
+// Livro "IA na Prática: do LLM ao agente". Uso: node build.mjs ia-local
 import { label, cover, motif, parts, gradient } from './_comum.mjs';
 
 const nodes = [[30, 30], [30, 56], [30, 82], [80, 20], [80, 46], [80, 72], [80, 98], [130, 43], [130, 69]];
@@ -9,26 +9,36 @@ const cols = ['#a78bfa', '#8b5cf6', '#c4b5fd'];
 
 export default {
   root: 'guides/ia',
-  pdf: 'IA-Local-na-Pratica.pdf',
-  title: 'IA Local na Prática',
-  running: 'Ollama, n8n, MCP e Skills',
-  eyebrow: 'Guia prático · IA',
-  subtitle: 'Do Docker ao stack completo: modelos locais, automações e extensões com MCP e Skills.',
-  foot: 'Docker · Ollama · n8n · MCP · Skills',
-  colophon: `<p>Este livro reúne os guias de IA do projeto: o roadmap Docker → Ollama → n8n → MCP e Skills e o passo a passo de um fluxo completo com Ollama, o modelo Dolphin3 e o n8n gerando histórias em Markdown.</p>
-    <p><b>Sobre a confiabilidade.</b> Ferramentas e modelos de IA mudam em semanas. Confira versões, nomes de modelos e requisitos de hardware nas fontes oficiais, e revise o que um modelo local gera antes de usar.</p>`,
+  pdf: 'IA-na-Pratica.pdf',
+  title: 'IA na Prática',
+  running: 'Do LLM ao agente',
+  eyebrow: 'Guia completo · IA',
+  subtitle: 'LLMs, prompts, RAG, fine-tuning, agentes, harness, MCP e Skills, avaliação, segurança, IA local e sete projetos práticos.',
+  foot: 'RAG · Fine-tuning · Agentes · Harness · MCP · Ollama',
+  colophon: `<p>Este livro reúne, em um só volume, o que é preciso para trabalhar com IA generativa: como os LLMs funcionam, prompt e context engineering, embeddings e busca vetorial, RAG, fine-tuning, agentes e tool use, harness de agentes, MCP e Skills, avaliação, segurança e inferência local, com sete projetos práticos de ponta a ponta e, no fim, um glossário, uma árvore de decisão e uma trilha de estudos. A Parte V traz o roadmap Docker → Ollama → n8n → MCP e um fluxo completo com Ollama e n8n.</p>
+    <p><b>Sobre a confiabilidade.</b> Ferramentas, modelos, preços e APIs de IA mudam em semanas. O livro prioriza princípios duráveis e marca onde é preciso conferir a documentação oficial. Revise sempre o que um modelo gera antes de usar, e meça (evals) em vez de confiar na impressão.</p>`,
   palette: {
     navy: '#1a1038', accent: '#7c4dee', accentSoft: '#efeafc', tip: '#2f8f9d', tipSoft: '#e6f4f6', noteSoft: '#f1eff7',
     coverGrad: gradient('#100826', '#1a1038', '#2b1b5c'),
     link: '#5a35b8', linkLine: '#c8b8f0', codeBg: '#efecf8', codeInk: '#3b2478',
   },
-  cover: () => cover(`${links.join('')}${nodes.map(([x, y], i) => `<circle cx="${x}" cy="${y}" r="6" fill="${cols[i % 3]}"/>`).join('')}${label(80, 8, 'ollama run dolphin3', '#c4b5fd', 4.4)}`),
+  cover: () => cover(`${links.join('')}${nodes.map(([x, y], i) => `<circle cx="${x}" cy="${y}" r="6" fill="${cols[i % 3]}"/>`).join('')}${label(80, 8, 'prompt → RAG → agente', '#c4b5fd', 4.4)}`),
   motif: motif({
+    tokens: '<rect x="14" y="26" width="26" height="14" rx="3" fill="#a78bfa"/><rect x="44" y="26" width="34" height="14" rx="3" fill="#8b5cf6"/><rect x="82" y="26" width="22" height="14" rx="3" fill="#c4b5fd"/><rect x="108" y="26" width="38" height="14" rx="3" fill="#a78bfa"/><path d="M14 52h132" stroke="#fff" stroke-width="2" stroke-dasharray="4 3"/>',
+    rag: '<rect x="8" y="22" width="30" height="26" rx="3" fill="#c4b5fd"/><circle cx="80" cy="35" r="13" fill="#8b5cf6"/><rect x="122" y="22" width="30" height="26" rx="3" fill="#a78bfa"/><path d="M40 35h25M95 35h25" stroke="#fff" stroke-width="2.4"/><path d="M112 29l9 6-9 6" fill="none" stroke="#fff" stroke-width="2.4"/>',
+    agente: '<circle cx="80" cy="35" r="22" fill="none" stroke="#a78bfa" stroke-width="3"/><circle cx="80" cy="13" r="6" fill="#8b5cf6"/><circle cx="102" cy="35" r="6" fill="#c4b5fd"/><circle cx="80" cy="57" r="6" fill="#a78bfa"/><circle cx="58" cy="35" r="6" fill="#8b5cf6"/>',
+    qualidade: '<path d="M80 6l30 10v20c0 16-12 26-30 32C62 62 50 52 50 36V16z" fill="#8b5cf6"/><path d="M66 35l10 10 18-20" fill="none" stroke="#fff" stroke-width="4"/>',
     stack: '<rect x="30" y="46" width="100" height="12" rx="2" fill="#a78bfa"/><rect x="40" y="30" width="80" height="12" rx="2" fill="#8b5cf6"/><rect x="50" y="14" width="60" height="12" rx="2" fill="#c4b5fd"/><path d="M80 6v6" stroke="#fff" stroke-width="2.4"/>',
-    fluxo: '<circle cx="20" cy="35" r="11" fill="#a78bfa"/><circle cx="80" cy="35" r="11" fill="#8b5cf6"/><circle cx="140" cy="35" r="11" fill="#c4b5fd"/><path d="M31 35h38M91 35h38" stroke="#fff" stroke-width="2.4"/><path d="M120 28l9 7-9 7" fill="none" stroke="#fff" stroke-width="2.4"/>',
+    projeto: '<rect x="20" y="14" width="50" height="42" rx="4" fill="#8b5cf6"/><path d="M32 30l-8 6 8 6M58 30l8 6-8 6M48 26l-6 20" fill="none" stroke="#fff" stroke-width="2.6"/><rect x="84" y="22" width="56" height="8" rx="2" fill="#c4b5fd"/><rect x="84" y="36" width="40" height="8" rx="2" fill="#a78bfa"/>',
+    mapa: '<path d="M20 52L55 22l30 20 30-28 20 18" fill="none" stroke="#c4b5fd" stroke-width="3"/><circle cx="55" cy="22" r="5" fill="#8b5cf6"/><circle cx="85" cy="42" r="5" fill="#a78bfa"/><circle cx="115" cy="14" r="5" fill="#8b5cf6"/>',
   }),
   parts: parts([
-    ['stack', 'Parte I', 'O stack de IA moderno', 'Roadmap de estudos: Docker, Ollama, n8n, MCP e Skills, do zero ao stack completo.', ['guia-ia.md']],
-    ['fluxo', 'Parte II', 'Fluxo completo com Ollama e n8n', 'Instalação do Ollama, modelo Dolphin3 e um workflow n8n que gera e salva histórias em Markdown.', ['guia-ollama-dolphin3-n8n.md']],
+    ['tokens', 'Parte I', 'Fundamentos', 'Como os LLMs funcionam, prompt e context engineering, embeddings e busca vetorial.', ['01-fundamentos-llm.md', '02-prompt-e-context-engineering.md', '03-embeddings-e-busca-vetorial.md']],
+    ['rag', 'Parte II', 'RAG e fine-tuning', 'Dar conhecimento ao modelo (RAG) e mudar o comportamento dele (fine-tuning): quando usar cada um e como fazer.', ['04-rag.md', '05-fine-tuning.md']],
+    ['agente', 'Parte III', 'Agentes, harness e extensões', 'Agentes e tool use, o harness que envolve o modelo, MCP, Skills e demais extensões.', ['06-agentes-e-tool-use.md', '07-harness-de-agentes.md', '08-mcp-skills-e-extensoes.md']],
+    ['qualidade', 'Parte IV', 'Qualidade, segurança e produção', 'Avaliação e observabilidade, segurança e guardrails, inferência local e produção.', ['09-avaliacao-e-observabilidade.md', '10-seguranca-e-guardrails.md', '11-inferencia-local-e-producao.md']],
+    ['stack', 'Parte V', 'Prática: stack local', 'Roadmap Docker, Ollama, n8n, MCP e Skills, e um fluxo completo com Ollama e n8n.', ['guia-ia.md', 'guia-ollama-dolphin3-n8n.md']],
+    ['projeto', 'Parte VI', 'Projetos práticos', 'Sete projetos de ponta a ponta: RAG local, avaliação, agente, servidor MCP, skill e hook, fine-tuning QLoRA e n8n.', ['projetos/README.md', 'projetos/01-chat-com-seus-documentos-rag.md', 'projetos/02-avaliando-seu-rag.md', 'projetos/03-agente-assistente-de-arquivos.md', 'projetos/04-servidor-mcp-dos-guias.md', 'projetos/05-skill-e-hook-no-claude-code.md', 'projetos/06-fine-tuning-qlora-do-zero.md', 'projetos/07-n8n-assistente-com-rag.md']],
+    ['mapa', 'Apêndice', 'Glossário e roteiro', 'Glossário, árvore de decisão e trilha de estudos.', ['12-glossario-e-roteiro.md']],
   ]),
 };

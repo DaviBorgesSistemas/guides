@@ -1,6 +1,6 @@
 # Guia de Estudos — Stack de IA Moderno
 
-MCP · Ollama · n8n · Docker — do zero ao stack completo
+MCP · Ollama · n8n · Docker — do zero ao stack completo, e depois ao livro completo de IA
 
 > **Por onde começar?** Instale o **Docker Desktop** primeiro. Depois rode `docker run hello-world` no terminal — se funcionar, você já está pronto para tudo mais.
 
@@ -10,6 +10,7 @@ MCP · Ollama · n8n · Docker — do zero ao stack completo
 2. 🦙 **Ollama** — LLM Local (Iniciante, 3–5 dias)
 3. ⚡ **n8n** — Automação (Intermediário, 1–2 semanas)
 4. 🔌 **MCP & Skills** — Protocolo (Intermediário, 1–2 semanas)
+5. 🧠 **IA na Prática** — Do LLM ao agente: RAG, fine-tuning, harness, avaliação, segurança e projetos (Intermediário → Avançado, 6–10 semanas)
 
 ---
 
@@ -142,3 +143,38 @@ MCP é um protocolo aberto criado pela Anthropic que permite que modelos de IA s
 5. **Servidores MCP prontos para usar**
    Existem servidores MCP públicos para GitHub, Google Drive, Slack, bancos de dados SQL, filesystem local e muito mais. Você pode conectar sem escrever código.
    Recursos: [MCP Servers Registry](https://github.com/modelcontextprotocol/servers)
+
+---
+
+## 5. 🧠 IA na Prática
+
+**Depois do stack básico: o livro completo**
+
+Com Docker, Ollama, n8n e MCP funcionando, o próximo passo é entender o que está por trás e construir sistemas de verdade. Os capítulos e projetos desta pasta cobrem isso na ordem abaixo.
+
+> 💡 **Dica:** Faça os projetos 1 e 2 antes dos outros. Medir o que você construiu é o hábito que separa protótipo de sistema confiável.
+
+### Passos
+
+1. **Fundamentos, prompt e embeddings**
+   Tokens, contexto, temperatura, treino, prompt e context engineering, embeddings e busca vetorial.
+   Leia: [Como LLMs funcionam](01-fundamentos-llm.md) · [Prompt e context engineering](02-prompt-e-context-engineering.md) · [Embeddings e busca vetorial](03-embeddings-e-busca-vetorial.md)
+
+2. **RAG: dar conhecimento ao modelo**
+   Chunking, busca híbrida, reranking, citações e avaliação.
+   Leia: [RAG](04-rag.md). Pratique: [Projeto 1: chat com seus documentos](projetos/01-chat-com-seus-documentos-rag.md) · [Projeto 2: avaliando seu RAG](projetos/02-avaliando-seu-rag.md)
+
+3. **Fine-tuning: mudar o comportamento**
+   Só depois de prompt e RAG. SFT, LoRA/QLoRA, dados e avaliação antes/depois.
+   Leia: [Fine-tuning](05-fine-tuning.md). Pratique: [Projeto 6: QLoRA do zero](projetos/06-fine-tuning-qlora-do-zero.md)
+
+4. **Agentes, harness e MCP**
+   Tool calling, o loop de agente, o harness que o cerca, MCP, Skills e hooks.
+   Leia: [Agentes](06-agentes-e-tool-use.md) · [Harness](07-harness-de-agentes.md) · [MCP e Skills](08-mcp-skills-e-extensoes.md). Pratique: [Projeto 3: agente de arquivos](projetos/03-agente-assistente-de-arquivos.md) · [Projeto 4: servidor MCP](projetos/04-servidor-mcp-dos-guias.md) · [Projeto 5: skill e hook](projetos/05-skill-e-hook-no-claude-code.md)
+
+5. **Avaliação, segurança e produção**
+   Evals e tracing, prompt injection e privilégio mínimo, quantização e servir modelos.
+   Leia: [Avaliação](09-avaliacao-e-observabilidade.md) · [Segurança](10-seguranca-e-guardrails.md) · [Inferência e produção](11-inferencia-local-e-producao.md). Pratique: [Projeto 7: n8n com RAG](projetos/07-n8n-assistente-com-rag.md)
+
+6. **Glossário e trilha de estudos**
+   Termos, árvore de decisão (prompt → RAG → fine-tuning → agente) e trilha por nível: [Glossário e roteiro](12-glossario-e-roteiro.md). Índice dos projetos: [Projetos práticos](projetos/README.md).

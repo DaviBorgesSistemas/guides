@@ -38,6 +38,7 @@ README.md raiz (índice), READMEs por script. Sem CLAUDE.md na raiz. Agents: dev
 12. Integração: `analise-arquitetural` + `projects/` para gerar docs padronizados por projeto automaticamente.
 
 ## Implementado
+- `scripts/gtw` (`node gtw <ferramenta>`): gateway que lista e roda todas as ferramentas sem entrar nas pastas.
 - `check-guides` (links, órfãs, numeração, README raiz; `--pedantic`, `--strict`).
 - `book-pdf`: `node build.mjs all` gera todos os livros com resumo.
 - `prototipo/proto.mjs`: unificou themify, storybook e screenshots; `tudo` encadeia tudo por tema.

@@ -95,6 +95,30 @@ Se quiser que ele gere uma história sozinho todo dia:
 2. Configure o horário (ex: todo dia às 9h).
 3. Salve o workflow como **ativo** (botão no canto superior direito).
 
+## 10. Problemas comuns
+
+| Sintoma | Causa provável | O que fazer |
+|---|---|---|
+| `ECONNREFUSED 127.0.0.1:11434` no node "Chamar Ollama" | O n8n está em Docker e `localhost` aponta para o próprio container | Use `http://host.docker.internal:11434` (Windows/Mac). No Linux, adicione `extra_hosts: ["host.docker.internal:host-gateway"]` ao serviço do n8n |
+| Conexão recusada mesmo com a URL certa | O Ollama só escuta em `127.0.0.1` | Defina `OLLAMA_HOST=0.0.0.0` (seção 3) e reinicie o Ollama |
+| `model "dolphin3" not found` | O modelo não foi baixado, ou o nome no node difere do de `ollama list` | Rode `ollama pull dolphin3` e copie o nome exato de `ollama list` |
+| Timeout na primeira execução | O modelo está sendo carregado na memória (pode levar dezenas de segundos) | Aumente o timeout do node HTTP Request e rode de novo; as próximas são mais rápidas |
+| Resposta cortada no meio | Limite de tokens ou de contexto | Ajuste `options` no corpo da requisição (por exemplo `num_predict` e `num_ctx`; confira a documentação da sua versão do Ollama) |
+| Máquina travando ou muito lenta | O modelo não cabe na RAM/VRAM e vai para o disco | Use um modelo menor ou mais quantizado (veja o [capítulo de inferência local](11-inferencia-local-e-producao.md)) |
+| Arquivo `.md` não aparece | O caminho do node "Salvar .md em disco" não existe ou o container não enxerga a pasta | Em Docker, monte a pasta como volume (`-v C:\historias:/data/historias`) e use o caminho de dentro do container |
+| A história sai em inglês ou fora do tom | Prompt vago | Peça idioma, tom e tamanho no prompt (seção 8) |
+
+## 11. Usar outro modelo
+
+O workflow não depende do Dolphin3. Para testar outro modelo, baixe-o com `ollama pull <nome>` e troque o campo `model` no corpo da requisição do node "Chamar Ollama". Nomes e tamanhos disponíveis mudam com frequência: confira a biblioteca do Ollama. Como regra de bolso, modelos de 7 a 8 bilhões de parâmetros quantizados em 4 bits costumam rodar em máquinas com 8 a 16 GB de RAM; modelos menores (1 a 3 bilhões) rodam em máquinas mais modestas, com qualidade menor.
+
+## 12. Próximos passos
+
+- Quer que o fluxo responda perguntas sobre os seus próprios documentos? Faça o [Projeto 7: assistente com RAG no n8n](projetos/07-n8n-assistente-com-rag.md).
+- Para entender o que o modelo faz por dentro e como escolher e servir modelos, veja [Como LLMs funcionam](01-fundamentos-llm.md) e [Inferência local e produção](11-inferencia-local-e-producao.md).
+- Para escrever prompts melhores (a seção 8 é só o começo), veja [Prompt e context engineering](02-prompt-e-context-engineering.md).
+- Para o contexto geral do stack (Docker, Ollama, n8n, MCP), volte ao [roadmap](guia-ia.md).
+
 ## Resumo do fluxo
 
 ```

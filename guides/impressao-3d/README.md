@@ -31,7 +31,8 @@ Guia completo de impressão 3D (FDM), do primeiro contato com a máquina até ca
 ## Ender 3 V2
 
 * [Guia de Venda](ender3v2/guia-venda.md) — firmware, preparo, anúncio, preço, golpes comuns e embalagem.
-* [Manual de Upgrade](ender3v2/manual-upgrade.md) — upgrades por prioridade custo x benefício, calibração, manutenção, Klipper, identificação da placa, troubleshooting e custos. Guias de instalação detalhados:
+* [Manual de Upgrade](ender3v2/manual-upgrade.md) — upgrades por prioridade custo x benefício, calibração, manutenção, Klipper, identificação da placa, troubleshooting e custos, mais um checklist "Meus upgrades" para marcar o que você já instalou. Guias de instalação detalhados:
+  * [Tutorial do CR Touch (manual oficial da Creality)](ender3v2/instalacao/cr-touch-tutorial-oficial.md) — passo a passo ilustrado: firmware, montagem, ligação, Z-offset, nivelamento e G-code do fatiador.
   * [CR Touch na placa 4.2.2 (sem Klipper e com Klipper)](ender3v2/instalacao/cr-touch-placa-4-2-2.md) — montagem, ligação segura, firmware Marlin ou Klipper, Z-offset e nivelamento.
   * [Mecânica](ender3v2/instalacao/mecanica.md) — molas, tensionadores, rodas V, dual Z, mesa PEI/vidro.
   * [Hotend e extrusão](ender3v2/instalacao/hotend-extrusao.md) — bico, all-metal, extrusora dual-gear, direct drive, duto 5015.

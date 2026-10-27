@@ -16,6 +16,7 @@ const parts = [
   { num: 'Parte III', title: 'Ender 3 V2', desc: 'Manual de upgrade com guias de instalação passo a passo e o guia de venda.',
     files: [
       ['ender3v2/manual-upgrade.md', 'Manual de upgrade'],
+      ['ender3v2/instalacao/cr-touch-tutorial-oficial.md', 'Instalação · CR Touch (manual oficial)'],
       ['ender3v2/instalacao/cr-touch-placa-4-2-2.md', 'Instalação · CR Touch (placa 4.2.2)'],
       ['ender3v2/instalacao/mecanica.md', 'Instalação · Mecânica'],
       ['ender3v2/instalacao/hotend-extrusao.md', 'Instalação · Hotend e extrusão'],

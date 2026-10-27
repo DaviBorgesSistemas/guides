@@ -17,6 +17,167 @@ A ordem abaixo segue **custo x benefício x facilidade**, do upgrade mais recome
 
 ---
 
+## Inventário: marque o que você já fez
+
+Marque com `[x]` (no Markdown) ou com a caneta (no PDF) o que já está instalado na sua impressora. Cada item leva ao guia dele. Para fazer os upgrades **um de cada vez e em ordem**, use o [roteiro passo a passo](#roteiro-de-upgrades-um-de-cada-vez-em-ordem) logo abaixo.
+
+**Principais (em ordem de prioridade)**
+
+- [ ] 🥇 Mola amarela + tensionadores de correia: [seção 2](#2-prioridade-1--mola-amarela--tensionadores-de-correia) · [guia detalhado](#12-guia-detalhado-de-mola-amarela-e-tensionadores-de-correia)
+- [ ] 🥈 BLTouch / CR Touch: [seção 3](#3-prioridade-2--nivelamento-automático-bltouch--cr-touch) · [tutorial oficial do CR Touch](instalacao/cr-touch-tutorial-oficial.md)
+- [ ] 🥉 Hotend all-metal: [seção 4](#4-prioridade-3--hotend-all-metal)
+- [ ] Extrusora Direct Drive: [seção 5](#5-prioridade-4--extrusora-direct-drive)
+
+**Expansão**
+
+- [ ] Rodas V POM, excêntricos e folgas do Z: [seção 13](#13-rodas-v-pom-excêntricos-e-folgas-do-eixo-z)
+- [ ] Barra Z dupla e travessa de rigidez: [seção 14](#14-barra-z-dupla-dual-z-e-travessa-de-rigidez)
+- [ ] Superfície de mesa (PEI, vidro etc.): [seção 15](#15-superfícies-de-mesa-e-adesivos)
+- [ ] Extrusora de metal de engrenagem dupla: [seção 18](#18-extrusora-de-metal-de-engrenagem-dupla)
+- [ ] Cooler, duto de ar e ventoinhas silenciosas: [seção 20](#20-cooler-e-duto-de-ar-ventoinhas-silenciosas)
+- [ ] Fiação, fusível e conectores XT60: [seção 21](#21-fiação-fusível-xt60-e-conectores-derretidos)
+- [ ] Sensor de filamento: [seção 25](#25-sensor-de-filamento)
+- [ ] Placa SKR Mini E3 V3: [seção 26](#26-placa-skr-mini-e3-v3-passo-a-passo)
+- [ ] Marlin customizado: [seção 27](#27-marlin-customizado-com-vs-code-e-platformio)
+- [ ] Klipper + input shaping: [seção 28](#28-klipper-passo-a-passo-completo)
+- [ ] Mainsail / Fluidd: [seção 29](#29-mainsail-fluidd-e-moonraker)
+- [ ] Creality Sonic Pad ou OctoPrint: [seção 31](#31-creality-sonic-pad) · [seção 32](#32-octoprint-com-marlin)
+- [ ] Câmera, timelapse e iluminação LED: [seção 33](#33-câmera-timelapse-e-iluminação-led)
+- [ ] Enclosure (gabinete): [seção 34](#34-enclosure-gabinete-e-impressão-com-abs)
+
+Depois de instalar, faça a [calibração pós-upgrade](#7-calibração-pós-upgrade-obrigatória) e o [checklist final](#36-checklist-final).
+
+---
+
+## Roteiro de upgrades: um de cada vez, em ordem
+
+Use este roteiro se você vai fazer os upgrades separadamente, ao longo de semanas. A ordem evita retrabalho: o que muda a **geometria do cabeçote** (hotend, extrusora) vem **antes** do CR Touch, e o que muda o **firmware** (placa nova, Klipper) vem por último. Cada etapa é independente: pare quando quiser e continue depois.
+
+> 💡 **Regra de ouro:** faça **uma etapa por vez** e imprima um cubo de teste antes de passar para a próxima. Se algo piorar, você sabe qual upgrade causou.
+>
+> ⚠️ Em toda etapa: **desligue e tire a impressora da tomada** antes de abrir qualquer parte elétrica ou mecânica.
+
+**Se você pular a ordem**, o que precisa ser refeito:
+
+| Você instalou... | ...depois de ter o CR Touch | Refaça |
+|---|---|---|
+| Hotend all-metal | muda altura e posição do bico | offsets X/Y/Z do sensor, PID, Z-offset |
+| Direct drive | muda o cabeçote inteiro | suporte do sensor, offsets X/Y/Z, e-steps, retração |
+| Superfície de mesa (PEI, vidro) | muda a espessura da mesa | Z-offset e malha de nivelamento |
+| Firmware novo ou Klipper | zera ou troca a configuração | firmware com CR Touch, Z-offset, malha |
+
+### Etapa 0: preparação (uma vez só)
+
+*Guias: [seção 1](#1-antes-de-começar-ferramentas-e-materiais) e [seção 11](#11-identifique-sua-placa-e-seu-kit-antes-de-comprar).*
+
+- [ ] Conferir a **revisão da placa-mãe** (4.2.2 ou 4.2.7, escrita na placa) e anotar. Ela define qual firmware você pode gravar.
+- [ ] Conferir ferramentas: chaves Allen, chave de boca, alicate de corte, multímetro (opcional), álcool isopropílico.
+- [ ] **Fazer backup da configuração atual:** guardar o firmware que veio na impressora e anotar e-steps, PID e Z-offset atuais (`M503`).
+- [ ] Imprimir um **cubo de calibração 20x20x20 mm** e guardar: é o seu "antes" para comparar.
+- [ ] Apertar todos os parafusos do frame e conferir se a estrutura está esquadrejada.
+
+### Etapa 1: mola amarela e tensionadores de correia
+
+*Guias: [seção 2](#2-prioridade-1--mola-amarela--tensionadores-de-correia) e [seção 12](#12-guia-detalhado-de-mola-amarela-e-tensionadores-de-correia) · 30 a 45 min · R$ 45 a 90.*
+
+- [ ] Comprar: molas amarelas (kit com 4) e tensionadores de correia X/Y.
+- [ ] Trocar as 4 molas da mesa e refazer o nivelamento manual.
+- [ ] Instalar os tensionadores e ajustar as correias (firmes, sem forçar os motores).
+- [ ] Testar: imprimir o cubo de teste e conferir se o nivelamento se mantém depois de alguns dias.
+
+### Etapa 2: segurança elétrica
+
+*Guia: [seção 21](#21-fiação-fusível-xt60-e-conectores-derretidos).*
+
+- [ ] Inspecionar os **conectores XT60** e os terminais da fonte e da placa: procurar marcas de calor ou plástico amolecido.
+- [ ] Apertar os terminais de potência e conferir a chave 110/220 V.
+- [ ] Trocar conectores com sinais de calor (ou considerar conectores melhores) antes de aumentar o consumo com upgrades.
+
+### Etapa 3: rodas V, excêntricos e folgas
+
+*Guia: [seção 13](#13-rodas-v-pom-excêntricos-e-folgas-do-eixo-z).*
+
+- [ ] Conferir folgas dos carros X, Y e Z (balançar com a mão, sem forçar).
+- [ ] Ajustar os excêntricos ou trocar as rodas V gastas.
+- [ ] Lubrificar e limpar o fuso Z.
+- [ ] Testar: os carros devem deslizar suaves e sem folga.
+
+### Etapa 4: hotend all-metal (opcional)
+
+*Guias: [seção 4](#4-prioridade-3--hotend-all-metal), [seção 16](#16-troca-de-bico-e-heatbreak) e [seção 17](#17-hotend-all-metal-micro-swiss-e-kits-creality) · 45 min a 1h30 · R$ 90 a 220.*
+
+Só vale se você imprime PETG, ABS ou Nylon. Se imprime só PLA, pule. Se vai instalar o direct drive, veja se o kit já traz o hotend.
+
+- [ ] Comprar o hotend (e um bico reserva).
+- [ ] Remover o hotend antigo, montar o novo e **apertar o bico a quente**.
+- [ ] Testar vazamento: aquecer e extrudar. Conferir ventoinha do dissipador e duto de ar.
+- [ ] **Refazer o PID do bico** (`M303 E0 S210 C8 U1` e `M500`).
+
+### Etapa 5: extrusora (engrenagem dupla ou direct drive)
+
+*Guias: [seção 5](#5-prioridade-4--extrusora-direct-drive), [seção 18](#18-extrusora-de-metal-de-engrenagem-dupla), [seção 19](#19-direct-drive-guia-detalhado) e [seção 20](#20-cooler-e-duto-de-ar-ventoinhas-silenciosas) · 1 a 2 h · R$ 120 a 280.*
+
+- [ ] Escolher: engrenagem dupla (mais simples) ou direct drive (melhor para flexíveis).
+- [ ] Instalar a extrusora e, se for direct drive, o duto de ar e o cooler.
+- [ ] **Calibrar os e-steps** (extrudar 100 mm e ajustar; `M500`).
+- [ ] **Refazer o PID do bico** se mexeu no hotend.
+- [ ] Direct drive: imprimir uma torre de retração e ajustar distância e velocidade.
+
+### Etapa 6: superfície de mesa (opcional)
+
+*Guia: [seção 15](#15-superfícies-de-mesa-e-adesivos).*
+
+- [ ] Instalar a superfície (PEI, vidro etc.) e limpar com álcool isopropílico.
+- [ ] Refazer o nivelamento da mesa. Se já tiver o CR Touch, **refazer o Z-offset** (a espessura mudou).
+
+### Etapa 7: nivelamento automático (CR Touch / BLTouch)
+
+*Guias: [seção 3](#3-prioridade-2--nivelamento-automático-bltouch--cr-touch), [tutorial oficial do CR Touch](instalacao/cr-touch-tutorial-oficial.md), [CR Touch na placa 4.2.2](instalacao/cr-touch-placa-4-2-2.md), [seção 22 (firmware)](#22-flash-de-firmware-sd-bootloader-e-st-link) e [seção 24 (nivelamento)](#24-nivelamento-tramming-mesh-bed-leveling-g29-e-ubl) · 1h30 a 2h30 · R$ 90 a 180.*
+
+Vem **depois** de hotend, extrusora e mesa, porque a posição do sensor depende da geometria final do cabeçote.
+
+- [ ] Comprar o sensor e **confirmar o suporte** da Ender 3 V2.
+- [ ] Nivelar os cantos da mesa à mão antes de começar.
+- [ ] Montar o suporte e o sensor no cabeçote e passar o cabo com folga.
+- [ ] Desconectar o fim de curso do Z (como manda o manual oficial) e ligar o cabo de 5 pinos.
+- [ ] Gravar o firmware **com CR Touch** certo para a sua placa (SD, `.bin` com nome novo).
+- [ ] Testar: Auto Home deve descer e recolher a haste. Conferir o LED.
+- [ ] Definir o **Z-offset** (papel, ~0,1 mm), salvar, rodar o nivelamento e imprimir um teste.
+- [ ] Colocar `G29` (ou o comando do seu firmware) logo depois do `G28` no G-code inicial do fatiador.
+
+### Etapa 8: calibração completa
+
+*Guia: [seção 7](#7-calibração-pós-upgrade-obrigatória) · 1 a 2 h.*
+
+- [ ] E-steps
+- [ ] PID do bico e da mesa
+- [ ] Nivelamento da mesa
+- [ ] Z-offset
+- [ ] Teste de retração (se direct drive)
+- [ ] Cubo de calibração: comparar com o "antes" da etapa 0
+- [ ] Salvar tudo (`M500`) e **fazer um novo backup** da configuração
+
+### Etapa 9: extras (opcionais, sem ordem fixa)
+
+Não dependem uns dos outros e podem ser feitos a qualquer momento depois da etapa 8.
+
+- [ ] Sensor de filamento: [seção 25](#25-sensor-de-filamento)
+- [ ] Câmera, timelapse e iluminação LED: [seção 33](#33-câmera-timelapse-e-iluminação-led)
+- [ ] Enclosure (gabinete) para ABS: [seção 34](#34-enclosure-gabinete-e-impressão-com-abs)
+- [ ] OctoPrint com Marlin: [seção 32](#32-octoprint-com-marlin)
+
+### Etapa 10: mudança de firmware ou de placa (por último)
+
+Estes upgrades **trocam a configuração inteira**. Faça só depois de tudo o que está acima estar funcionando e com backup.
+
+- [ ] Placa SKR Mini E3 V3: [seção 26](#26-placa-skr-mini-e3-v3-passo-a-passo)
+- [ ] Marlin customizado: [seção 27](#27-marlin-customizado-com-vs-code-e-platformio)
+- [ ] Klipper: [seção 28](#28-klipper-passo-a-passo-completo), [Mainsail/Fluidd](#29-mainsail-fluidd-e-moonraker) e [input shaping](#30-adxl345-input-shaping-pressure-advance-e-macros)
+- [ ] Creality Sonic Pad: [seção 31](#31-creality-sonic-pad)
+- [ ] Depois de qualquer um deles: refazer firmware do CR Touch, Z-offset, malha, PID e e-steps (etapa 8)
+
+---
+
 ## Sumário
 
 1. [Antes de começar: ferramentas e materiais](#1-antes-de-começar-ferramentas-e-materiais)
@@ -63,7 +224,7 @@ A ordem abaixo segue **custo x benefício x facilidade**, do upgrade mais recome
 36. [Checklist final](#36-checklist-final)
 37. [Tabela atualizada de custos e tempo](#37-tabela-atualizada-de-custos-e-tempo)
 
-**Arquivos auxiliares:** [CR Touch (placa 4.2.2): sem Klipper e com Klipper](instalacao/cr-touch-placa-4-2-2.md) · [Mecânica e mesa](instalacao/mecanica.md) · [Hotend e extrusão](instalacao/hotend-extrusao.md) · [Eletrônica](instalacao/eletronica.md) · [Firmware e software](instalacao/firmware-software.md) · [Extras](instalacao/extras.md)
+**Arquivos auxiliares:** [Tutorial do CR Touch (manual oficial)](instalacao/cr-touch-tutorial-oficial.md) · [CR Touch (placa 4.2.2): sem Klipper e com Klipper](instalacao/cr-touch-placa-4-2-2.md) · [Mecânica e mesa](instalacao/mecanica.md) · [Hotend e extrusão](instalacao/hotend-extrusao.md) · [Eletrônica](instalacao/eletronica.md) · [Firmware e software](instalacao/firmware-software.md) · [Extras](instalacao/extras.md)
 
 ---
 

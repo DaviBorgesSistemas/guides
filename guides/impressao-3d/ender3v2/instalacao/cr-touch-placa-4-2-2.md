@@ -1,6 +1,6 @@
 # CR Touch na Ender 3 V2 (placa 4.2.2): dois caminhos
 
-*Arquivo auxiliar do [Manual de Upgrade da Ender 3 V2](../manual-upgrade.md). Instalação do **CR Touch** numa Ender 3 V2 com placa **Creality 4.2.2**, em dois tópicos: [**1. sem Klipper**](#1-sem-klipper-firmware-marlin) (firmware Marlin, o caminho mais simples) e [**2. com Klipper**](#2-com-klipper). A parte física (montagem e ligação) é comum aos dois.*
+*Arquivo auxiliar do [Manual de Upgrade da Ender 3 V2](../manual-upgrade.md). O passo a passo ilustrado do manual oficial está em [Tutorial do CR Touch](cr-touch-tutorial-oficial.md). Instalação do **CR Touch** numa Ender 3 V2 com placa **Creality 4.2.2**, em dois tópicos: [**1. sem Klipper**](#1-sem-klipper-firmware-marlin) (firmware Marlin, o caminho mais simples) e [**2. com Klipper**](#2-com-klipper). A parte física (montagem e ligação) é comum aos dois.*
 
 > **Como ler os níveis de confiança.** Cada informação importante traz a origem: **(oficial)** vem da documentação do Marlin, do Klipper ou da Creality; **(comunidade)** vem de guias, fóruns e repositórios de usuários; **(não verificado)** é o que não achei confirmado. Quando a fonte é só comunidade, trate como ponto de partida e confira.
 
@@ -241,7 +241,7 @@ Se aparecer "Move out of range", reduza o `mesh_max`.
 ## O que ainda não tem fonte oficial
 
 - O **nome e a pasta exatos** do firmware oficial da Creality com CR Touch para V2 + 4.2.2.
-- O **texto do manual do CR Touch** (a imagem que você enviou é a única leitura que tenho): função de cada fio, indicações do LED e especificações.
+- Do manual oficial, agora transcrito no [Tutorial do CR Touch](cr-touch-tutorial-oficial.md), ainda faltam: função de cada fio, indicações do LED e especificações (o PDF não traz).
 - Os **offsets oficiais** do suporte de metal da Creality para a Ender 3 V2 (um valor perto de `-44 / -9` apareceu em uma fonte de comunidade e **não foi confirmado**).
 - Os **códigos de piscada do LED do CR Touch**.
 - Qual versão do CR Touch é o **"Alt04"**.

@@ -51,6 +51,19 @@ const PARTS = cfg.parts;
 
 // ---------------------------------------------------------------- utilidades
 const md = new MarkdownIt({ html: true, linkify: false, typographer: false });
+// Task lists: "[ ] item" / "[x] item" viram caixas para marcar
+md.core.ruler.after('inline', 'task-list', (state) => {
+  for (const t of state.tokens) {
+    if (t.type !== 'inline' || !t.children?.length) continue;
+    const c = t.children[0];
+    const m = c.type === 'text' && /^\[([ xX])\] /.exec(c.content);
+    if (!m) continue;
+    c.content = c.content.slice(4);
+    const box = new state.Token('html_inline', '', 0);
+    box.content = `<span class="task-box">${m[1] === ' ' ? '' : '&#10003;'}</span> `;
+    t.children.unshift(box);
+  }
+});
 const Token = new md.core.State('', md, {}).Token;
 const esc = md.utils.escapeHtml;
 

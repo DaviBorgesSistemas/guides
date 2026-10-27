@@ -19,6 +19,26 @@ guides/
 ├── barramento/
 │   └── wso2.md                                        # API Gateway e integração corporativa com WSO2
 ├── ia/
+│   ├── 01-fundamentos-llm.md                          # Como LLMs funcionam: tokens, contexto, treino, limites
+│   ├── 02-prompt-e-context-engineering.md             # Prompt e context engineering
+│   ├── 03-embeddings-e-busca-vetorial.md              # Embeddings, bancos vetoriais, busca híbrida, reranking
+│   ├── 04-rag.md                                      # RAG completo: chunking, retrieval, avaliação, falhas
+│   ├── 05-fine-tuning.md                              # Fine-tuning: SFT, LoRA/QLoRA, DPO, dados, GGUF
+│   ├── 06-agentes-e-tool-use.md                       # Agentes, tool calling, padrões e frameworks
+│   ├── 07-harness-de-agentes.md                       # Harness: loop, contexto, permissões, sandbox, hooks
+│   ├── 08-mcp-skills-e-extensoes.md                   # MCP, Skills, hooks, subagentes e plugins
+│   ├── 09-avaliacao-e-observabilidade.md              # Evals, LLM-as-judge, tracing e métricas
+│   ├── 10-seguranca-e-guardrails.md                   # Prompt injection, privilégio mínimo, LGPD, guardrails
+│   ├── 11-inferencia-local-e-producao.md              # Quantização, VRAM, vLLM/llama.cpp/Ollama, produção
+│   ├── 12-glossario-e-roteiro.md                      # Glossário, árvore de decisão e trilha de estudos
+│   ├── projetos/README.md                             # Índice dos 7 projetos práticos
+│   ├── projetos/01-chat-com-seus-documentos-rag.md    # Projeto: RAG local sobre os seus guias
+│   ├── projetos/02-avaliando-seu-rag.md               # Projeto: golden set, recall@k, juiz LLM, gate de regressão
+│   ├── projetos/03-agente-assistente-de-arquivos.md   # Projeto: agente com tool calling e permissões
+│   ├── projetos/04-servidor-mcp-dos-guias.md          # Projeto: servidor MCP dos guias
+│   ├── projetos/05-skill-e-hook-no-claude-code.md     # Projeto: skill, hook e subagente no Claude Code
+│   ├── projetos/06-fine-tuning-qlora-do-zero.md       # Projeto: QLoRA, GGUF e Ollama
+│   ├── projetos/07-n8n-assistente-com-rag.md          # Projeto: assistente com RAG no n8n
 │   ├── guia-ollama-dolphin3-n8n.md                    # Ollama + Dolphin3 + n8n: gerar histórias e salvar em .md
 │   ├── ollama-dolphin3-para-md.json                   # Workflow n8n de exemplo (import direto no n8n)
 │   ├── guia-ia.md                                     # Roadmap de estudos: Docker → Ollama → n8n → MCP & Skills
@@ -33,10 +53,11 @@ guides/
 │   ├── 06-acessorios-acabamento-tecnologias.md        # Ferramentas, acabamento e FDM x SLA x DLP x SLS
 │   ├── 07-calibracao-e-troubleshooting.md             # Guia mestre de calibração e árvore de diagnóstico
 │   ├── apendice-slicers/                              # Cura, PrusaSlicer e OrcaSlicer (+ img/)
+│   ├── assets/                                        # Imagens extraídas do manual oficial do CR Touch
 │   └── ender3v2/
-│       ├── manual-upgrade.md                          # Upgrades em ordem de prioridade custo x benefício
+│       ├── manual-upgrade.md                          # Upgrades por prioridade + checklist "Meus upgrades"
 │       ├── guia-venda.md                              # Preparo, anúncio e venda da Ender 3 V2
-│       └── instalacao/                                # Guias de instalação (CR Touch, mecânica, hotend, eletrônica...)
+│       └── instalacao/                                # Guias de instalação (tutorial CR Touch, mecânica, hotend, eletrônica...)
 ├── flutter/
 │   ├── 01-scripts.md                                  # Automação de tarefas com rps e pubspec customizado
 │   ├── 02-flavors.md                                  # Ambientes dev/staging/prod no Android e iOS
@@ -82,9 +103,11 @@ guides/
 │   │                                                  #   segurança, UX/DX, operações) com relatórios em docs/
 │   └── PROMPT_ANALISE_MONOREPO_MELOS.md               # Prompt: viabilidade de migração para monorepo com Melos
 ├── scripts/                                           # Ferramentas em Node.js e Python (índice em scripts/README.md)
+│   ├── gtw                                            # Gateway: `node gtw <ferramenta>` (dentro de scripts/), sem extensão
+│   ├── check-guides/                                  # Valida os .md: links, âncoras, imagens órfãs, numeração, README
 │   ├── analise-arquitetural/                          # Roda PROMPT_ANALISE_ARQUITETURAL.md ponta a ponta:
 │   │                                                  #   coleta evidências reais e chama `claude -p` headless
-│   ├── book-pdf/                                      # Gera os livros em PDF a partir dos guias: `node build.mjs <livro>`
+│   ├── book-pdf/                                      # Gera os livros em PDF a partir dos guias: `node build.mjs <livro|all>`
 │   ├── image-downloader/                              # Baixa imagens do Pinterest e do DeviantArt (Python)
 │   ├── genImages/                                     # Baixa imagens aleatórias de placeholder
 │   ├── prototipo/                                     # Protótipos HTML: temas, storybook, design system e prints (proto.mjs)
