@@ -1,0 +1,3016 @@
+<!doctype html><html lang="pt-BR"><head><meta charset="utf-8"><title>Docker do Zero à Infra</title><style>/* Estilo editorial dos livros — impresso pelo Chrome (A4) */
+
+:root {
+  --ink: #1d2433;
+  --navy: #0b2545;
+  --accent: #0a86d6;
+  --accent-soft: #e6f3fc;
+  --tip: #1a9c8f;
+  --tip-soft: #e5f5f2;
+  --note-soft: #eef2f7;
+  --rule: #c9c4b8;
+  --muted: #6b7080;
+  --serif: "Palatino Linotype", "Book Antiqua", Georgia, serif;
+  --sans: "Segoe UI", Calibri, Arial, sans-serif;
+  --mono: Consolas, "Cascadia Mono", "Courier New", monospace;
+}
+
+@page {
+  size: A4;
+  margin: 24mm 20mm 26mm 20mm;
+  @bottom-center {
+    content: counter(page);
+    font: 8.5pt var(--sans);
+    color: var(--muted);
+  }
+}
+@page :left {
+  margin-left: 17mm;
+  margin-right: 24mm;
+  @top-left {
+    content: "Docker do Zero à Infra";
+    font: 600 7.5pt var(--sans);
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    color: var(--muted);
+  }
+}
+@page :right {
+  margin-left: 24mm;
+  margin-right: 17mm;
+  @top-right {
+    content: "Containers, redes e volumes";
+    font: 600 7.5pt var(--sans);
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    color: var(--muted);
+  }
+}
+@page cover { margin: 0; @bottom-center { content: none; } @top-left { content: none; border: 0; } @top-right { content: none; border: 0; } }
+@page part  { margin: 0; @bottom-center { content: none; } @top-left { content: none; border: 0; } @top-right { content: none; border: 0; } }
+@page chapter:first { @top-left { content: none; border: 0; } @top-right { content: none; border: 0; } }
+@page front:first { @top-left { content: none; border: 0; } @top-right { content: none; border: 0; } }
+
+* { box-sizing: border-box; }
+html { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+body {
+  margin: 0;
+  font-family: var(--serif);
+  font-size: 10pt;
+  line-height: 1.5;
+  color: var(--ink);
+  text-align: justify;
+  hyphens: auto;
+  -webkit-hyphens: auto;
+  font-variant-numeric: lining-nums;
+  orphans: 3;
+  widows: 3;
+}
+
+/* ---------- Capa ---------- */
+.cover {
+  page: cover;
+  width: 210mm;
+  height: 297mm;
+  break-after: page;
+  background: var(--cover-grad);
+  color: #fff;
+  position: relative;
+  overflow: hidden;
+  text-align: left;
+  hyphens: manual;
+}
+.cover .bar { position: absolute; left: 22mm; top: 34mm; width: 22mm; height: 3mm; background: var(--accent); }
+.cover .eyebrow {
+  position: absolute; left: 22mm; top: 44mm;
+  font: 600 9pt var(--sans); letter-spacing: 0.32em; text-transform: uppercase; color: #aebbd6;
+}
+.cover h1 {
+  position: absolute; left: 22mm; top: 58mm; width: 150mm; margin: 0;
+  font: 700 54pt/1.0 var(--serif); letter-spacing: -0.01em; color: #fff;
+  border: 0; padding: 0; break-before: avoid;
+}
+.cover h1::before, .cover h1::after { content: none; }
+.cover .subtitle {
+  position: absolute; left: 22mm; top: 112mm; width: 140mm;
+  font: italic 18pt/1.35 var(--serif); color: #d7deee;
+}
+.cover .layers { position: absolute; left: 30mm; bottom: 46mm; width: 150mm; }
+.cover .foot {
+  position: absolute; left: 22mm; right: 22mm; bottom: 24mm;
+  font: 500 8.5pt/1.7 var(--sans); letter-spacing: 0.08em; color: #aebbd6;
+  border-top: 0.6pt solid #3d4f78; padding-top: 5mm;
+}
+.cover .foot b { color: #fff; font-weight: 600; }
+
+/* ---------- Páginas iniciais (colofão, sumário) ---------- */
+.front { page: front; break-before: page; text-align: left; hyphens: manual; }
+.front h2.front-title {
+  font: 700 26pt var(--serif); color: var(--navy); margin: 18mm 0 8mm; border: 0; padding: 0;
+}
+.front h2.front-title::after { content: ""; display: block; width: 18mm; height: 2.4pt; background: var(--accent); margin-top: 4mm; }
+.colophon p { font-size: 9.5pt; line-height: 1.6; max-width: 135mm; }
+.colophon .small { font: 8.5pt/1.55 var(--sans); color: var(--muted); }
+
+/* ---------- Sumário ---------- */
+.toc { text-align: left; hyphens: manual; }
+.toc .toc-part {
+  font: 700 8pt var(--sans); letter-spacing: 0.2em; text-transform: uppercase; color: var(--accent);
+  margin: 7mm 0 2mm; break-after: avoid;
+}
+.toc a { border-bottom: 0; display: flex; align-items: baseline; color: inherit; text-decoration: none; }
+.toc .t { flex: 0 1 auto; }
+.toc .dots { flex: 1 1 auto; border-bottom: 0.6pt dotted #aaa; margin: 0 2mm; transform: translateY(-1.2pt); min-width: 6mm; }
+.toc .pg { flex: 0 0 auto; font: 8.5pt var(--sans); font-variant-numeric: tabular-nums; color: var(--muted); }
+.toc .l1 { font: 700 10pt var(--serif); color: var(--navy); margin-top: 2.2mm; break-after: avoid; }
+.toc .l1 .pg { color: var(--navy); font-weight: 600; }
+.toc .l2 { font: 8.4pt/1.35 var(--sans); color: #3a4052; padding-left: 5mm; }
+.toc .l2 .dots { border-bottom-color: #d4d0c6; }
+.toc .toc-entry { break-inside: avoid; }
+
+/* ---------- Páginas de parte ---------- */
+.part {
+  page: part;
+  width: 210mm; height: 297mm; break-before: page; break-after: page;
+  background: var(--navy); color: #fff; padding: 0 22mm; position: relative; overflow: hidden;
+  text-align: left; hyphens: manual;
+}
+.part .num {
+  position: absolute; left: 22mm; top: 96mm;
+  font: 600 10pt var(--sans); letter-spacing: 0.34em; text-transform: uppercase; color: var(--accent);
+}
+.part h1 {
+  position: absolute; left: 22mm; top: 106mm; width: 150mm; margin: 0; padding: 0; border: 0;
+  font: 700 38pt/1.08 var(--serif); color: #fff; break-before: avoid;
+}
+.part h1::before, .part h1::after { content: none; }
+.part .desc { position: absolute; left: 22mm; top: 150mm; width: 130mm; font: italic 12.5pt/1.5 var(--serif); color: #c9d2e6; }
+.part .stripe { position: absolute; left: 0; top: 0; bottom: 0; width: 9mm; background: var(--accent); }
+
+/* ---------- Capítulos ---------- */
+section.chapter { page: chapter; }
+section.chapter > h1:first-child {
+  break-before: page;
+  margin: 14mm 0 10mm;
+  padding: 0;
+  font: 700 27pt/1.12 var(--serif);
+  color: var(--navy);
+  text-align: left;
+  hyphens: manual;
+}
+section.chapter > h1:first-child::before {
+  content: attr(data-kicker);
+  display: block;
+  font: 700 8.5pt var(--sans);
+  letter-spacing: 0.26em;
+  text-transform: uppercase;
+  color: var(--accent);
+  margin-bottom: 4mm;
+}
+section.chapter > h1:first-child::after {
+  content: ""; display: block; width: 20mm; height: 2.6pt; background: var(--accent); margin-top: 6mm;
+}
+
+h1, h2, h3, h4, h5 { break-after: avoid; break-inside: avoid; text-align: left; hyphens: manual; color: var(--navy); }
+h1 { font: 700 20pt/1.2 var(--serif); margin: 10mm 0 4mm; }
+h2 {
+  font: 700 15pt/1.25 var(--serif);
+  margin: 10mm 0 3.5mm;
+  padding-top: 3.5mm;
+  border-top: 0.7pt solid var(--rule);
+}
+h2::before { content: ""; display: block; width: 10mm; height: 2pt; background: var(--accent); margin-top: -3.5mm; margin-bottom: 3mm; }
+h3 { font: 700 12pt/1.3 var(--serif); margin: 7mm 0 2.5mm; }
+h4 { font: 700 10.2pt/1.3 var(--sans); margin: 5mm 0 2mm; letter-spacing: 0.02em; }
+h5, h6 { font: 700 9.5pt var(--sans); margin: 4mm 0 1.5mm; }
+.mk { color: transparent; font-size: 1px; letter-spacing: 0; user-select: none; }
+
+p { margin: 0 0 2.6mm; }
+strong { font-weight: 700; color: #11172a; }
+em { font-style: italic; }
+a { color: var(--link); text-decoration: none; border-bottom: 0.4pt solid var(--link-line); }
+ul, ol { margin: 0 0 3mm; padding-left: 6mm; }
+li { margin: 0 0 1.1mm; }
+li > p { margin-bottom: 1mm; }
+li::marker { color: var(--accent); }
+hr { border: 0; text-align: center; margin: 8mm 0; height: 6mm; }
+hr::after { content: "◆  ◆  ◆"; color: var(--accent); font-size: 7pt; letter-spacing: 0.4em; }
+
+/* ---------- Código ---------- */
+code {
+  font-family: var(--mono); font-size: 0.86em; background: var(--code-bg); padding: 0.3mm 1.1mm;
+  border-radius: 1.2mm; color: var(--code-ink); hyphens: manual; overflow-wrap: anywhere;
+}
+pre {
+  font-family: var(--mono); font-size: 7.6pt; line-height: 1.42; text-align: left; hyphens: manual;
+  background: #f6f5f0; border: 0.5pt solid #e2dfd4; border-left: 2.2pt solid var(--accent);
+  border-radius: 0 1.5mm 1.5mm 0; padding: 3mm 4mm; margin: 0 0 4mm; white-space: pre-wrap; overflow-wrap: anywhere;
+  break-inside: auto;
+}
+pre.diagram { white-space: pre; overflow-wrap: normal; break-inside: avoid; }
+pre code { background: none; padding: 0; color: #232733; font-size: inherit; border-radius: 0; overflow-wrap: inherit; }
+
+/* ---------- Citações / caixas ---------- */
+blockquote {
+  margin: 0 0 4.2mm; padding: 3mm 4.5mm 1.2mm; background: var(--note-soft);
+  border-left: 3pt solid #8a8f98; border-radius: 0 1.5mm 1.5mm 0; break-inside: avoid; font-size: 9.4pt; line-height: 1.5;
+}
+blockquote > :last-child { margin-bottom: 2mm; }
+blockquote.tip { background: var(--tip-soft); border-left-color: var(--tip); }
+blockquote.warn { background: var(--accent-soft); border-left-color: var(--accent); }
+blockquote.long { break-inside: auto; }
+
+/* ---------- Tabelas ---------- */
+table {
+  width: 100%; border-collapse: collapse; margin: 1mm 0 5mm; font: 8pt/1.38 var(--sans);
+  text-align: left; hyphens: manual; overflow-wrap: break-word; table-layout: auto;
+}
+thead { display: table-header-group; }
+th {
+  font-weight: 700; color: var(--navy); font-size: 6.9pt; letter-spacing: 0.02em; text-transform: uppercase;
+  border-top: 1.2pt solid var(--navy); border-bottom: 0.8pt solid var(--navy); padding: 1.8mm 2mm; background: #f4f2ec;
+  vertical-align: bottom;
+}
+td { padding: 1.7mm 2mm; border-bottom: 0.4pt solid #ddd9cc; vertical-align: top; }
+tr { break-inside: avoid; }
+tbody tr:last-child td { border-bottom: 0.8pt solid var(--navy); }
+td code, th code { font-size: 0.92em; padding: 0.2mm 0.8mm; }
+td p { margin: 0; }
+
+/* ---------- Figuras ---------- */
+figure { margin: 4mm auto 5mm; text-align: center; break-inside: avoid; }
+figure img { max-width: 100%; max-height: 120mm; border: 0.5pt solid var(--rule); border-radius: 1.5mm; box-shadow: 0 1mm 3mm rgba(20,30,50,0.18); }
+figcaption { font: italic 8.5pt/1.4 var(--sans); color: var(--muted); margin-top: 2.5mm; text-align: center; }
+img { max-width: 100%; }
+
+/* tabelas com 7+ colunas */
+table.wide { font-size: 7pt; line-height: 1.32; }
+table.wide th { font-size: 6.2pt; letter-spacing: 0; padding: 1.4mm 1.3mm; }
+table.wide td { padding: 1.3mm 1.3mm; }
+
+pre.diagram.tall { break-inside: auto; }
+
+.part .motif { position: absolute; left: 22mm; top: 190mm; opacity: 0.95; }
+
+/* caixas de marcação (task lists) */
+li:has(> .task-box), li:has(> p > .task-box) { list-style: none; margin-left: -5mm; }
+.task-box { display: inline-block; width: 3.4mm; height: 3.4mm; border: 0.35mm solid var(--navy, #1b2a49); border-radius: 0.6mm; vertical-align: -0.5mm; margin-right: 1.5mm; text-align: center; line-height: 3.2mm; font-size: 3mm; color: var(--accent); }
+
+:root{--navy:#0a2540;--accent:#1d7fe0;--accent-soft:#e6f1fc;--tip:#12a5b8;--tip-soft:#e3f5f8;--note-soft:#eef2f7;--cover-grad:linear-gradient(160deg, #06182b 0%, #0a2540 55%, #0e3a63 100%);--link:#0b5aa8;--link-line:#a8cdee;--code-bg:#eaf1f8;--code-ink:#0b3a66}
+.toc.nonum .dots, .toc.nonum .pg { display: none; }
+</style></head><body><div class="cover"><div class="bar"></div><div class="eyebrow">Guia prático · Docker</div>
+    <h1>Docker do Zero à Infra</h1>
+    <div class="subtitle">Imagens, containers, redes, volumes e automação de infraestrutura.</div>
+    <div class="layers"><svg viewBox="0 0 160 112" width="150mm" xmlns="http://www.w3.org/2000/svg"><path d="M0 78 Q20 70 40 78 T80 78 T120 78 T160 78 V112 H0Z" fill="#12385e"/>
+    <path d="M0 90 Q20 82 40 90 T80 90 T120 90 T160 90 V112 H0Z" fill="#0e3a63"/>
+    <rect x="20" y="46" width="20" height="14" rx="1.5" fill="#2496ed"/><rect x="42" y="46" width="20" height="14" rx="1.5" fill="#1d63ed"/><rect x="64" y="46" width="20" height="14" rx="1.5" fill="#4fd0e8"/><rect x="86" y="46" width="20" height="14" rx="1.5" fill="#7aa7ff"/><rect x="108" y="46" width="20" height="14" rx="1.5" fill="#2496ed"/><rect x="130" y="46" width="20" height="14" rx="1.5" fill="#1d63ed"/><rect x="31" y="31" width="20" height="14" rx="1.5" fill="#1d63ed"/><rect x="53" y="31" width="20" height="14" rx="1.5" fill="#4fd0e8"/><rect x="75" y="31" width="20" height="14" rx="1.5" fill="#7aa7ff"/><rect x="97" y="31" width="20" height="14" rx="1.5" fill="#2496ed"/><rect x="119" y="31" width="20" height="14" rx="1.5" fill="#1d63ed"/><rect x="42" y="16" width="20" height="14" rx="1.5" fill="#4fd0e8"/><rect x="64" y="16" width="20" height="14" rx="1.5" fill="#7aa7ff"/><rect x="86" y="16" width="20" height="14" rx="1.5" fill="#2496ed"/><rect x="108" y="16" width="20" height="14" rx="1.5" fill="#1d63ed"/>
+    <rect x="14" y="62" width="132" height="10" rx="2" fill="#4a5d73"/><text x="80" y="69" font-family="Consolas,monospace" font-size="4.2" fill="#cfe3f7" text-anchor="middle">docker run -d --name app</text></svg></div>
+    <div class="foot"><b>Docker Engine · Macvlan · Ansible · 12-Factor</b><br>Edição de outubro de 2026</div></div>
+<section class="front colophon"><h2 class="front-title">Sobre este livro</h2>
+    <p>Este livro reúne os guias de Docker do projeto: conceitos e arquitetura do Engine, imagens e camadas, ciclo de vida dos containers, redes (bridge, host, overlay, macvlan), volumes e bind mounts, automação de infraestrutura com Ansible e os 12 fatores para aplicações cloud-native.</p>
+    <p><b>Sobre a confiabilidade.</b> Comandos, flags e comportamentos variam entre versões do Docker e do sistema operacional. Os exemplos de rede (macvlan, VLAN) dependem do seu hardware e topologia: teste em ambiente isolado antes de aplicar em produção.</p>
+    <p class="small">Documento gerado automaticamente a partir dos arquivos Markdown em <code>guides/docker</code>. Links internos levam ao capítulo ou à seção de destino.</p></section>
+<section class="front toc"><h2 class="front-title">Sumário</h2><div class="toc-part">Parte I — Fundamentos</div>
+<div class="toc-entry"><a class="l1" href="#f-01_conceitos"><span class="t">Docker — Conceitos Fundamentais</span><span class="dots"></span><span class="pg">6</span></a></div>
+<div class="toc-entry"><a class="l2" href="#f-01_conceitos-o-que-sao-containers"><span class="t">O que são Containers</span><span class="dots"></span><span class="pg">6</span></a></div>
+<div class="toc-entry"><a class="l2" href="#f-01_conceitos-o-que-sao-vms"><span class="t">O que são VMs</span><span class="dots"></span><span class="pg">6</span></a></div>
+<div class="toc-entry"><a class="l2" href="#f-01_conceitos-docker-engine"><span class="t">Docker Engine</span><span class="dots"></span><span class="pg">7</span></a></div>
+<div class="toc-entry"><a class="l2" href="#f-01_conceitos-o-que-e-docker-hub"><span class="t">O que é Docker Hub</span><span class="dots"></span><span class="pg">8</span></a></div>
+<div class="toc-entry"><a class="l1" href="#f-02_imagens"><span class="t">Docker — Imagens</span><span class="dots"></span><span class="pg">9</span></a></div>
+<div class="toc-entry"><a class="l2" href="#f-02_imagens-o-que-e-uma-imagem"><span class="t">O que é uma Imagem</span><span class="dots"></span><span class="pg">9</span></a></div>
+<div class="toc-entry"><a class="l2" href="#f-02_imagens-estrutura-de-camadas-layers"><span class="t">Estrutura de Camadas (Layers)</span><span class="dots"></span><span class="pg">9</span></a></div>
+<div class="toc-entry"><a class="l2" href="#f-02_imagens-overlayfs--como-o-docker-armazena-os-dados"><span class="t">OverlayFS — Como o Docker Armazena os Dados</span><span class="dots"></span><span class="pg">10</span></a></div>
+<div class="toc-entry"><a class="l2" href="#f-02_imagens-comandos-de-imagem"><span class="t">Comandos de Imagem</span><span class="dots"></span><span class="pg">12</span></a></div>
+<div class="toc-entry"><a class="l1" href="#f-03_containers"><span class="t">Docker — Containers</span><span class="dots"></span><span class="pg">15</span></a></div>
+<div class="toc-entry"><a class="l2" href="#f-03_containers-comandos-de-ajuda"><span class="t">Comandos de Ajuda</span><span class="dots"></span><span class="pg">15</span></a></div>
+<div class="toc-entry"><a class="l2" href="#f-03_containers-ciclo-de-vida"><span class="t">Ciclo de Vida</span><span class="dots"></span><span class="pg">16</span></a></div>
+<div class="toc-entry"><a class="l2" href="#f-03_containers-inspecionar-e-monitorar"><span class="t">Inspecionar e Monitorar</span><span class="dots"></span><span class="pg">23</span></a></div>
+<div class="toc-entry"><a class="l2" href="#f-03_containers-interagir-com-containers"><span class="t">Interagir com Containers</span><span class="dots"></span><span class="pg">25</span></a></div>
+<div class="toc-part">Parte II — Redes</div>
+<div class="toc-entry"><a class="l1" href="#f-04_redes"><span class="t">Docker — Redes</span><span class="dots"></span><span class="pg">29</span></a></div>
+<div class="toc-entry"><a class="l2" href="#f-04_redes-como-funciona-a-rede-no-docker"><span class="t">Como Funciona a Rede no Docker</span><span class="dots"></span><span class="pg">29</span></a></div>
+<div class="toc-entry"><a class="l2" href="#f-04_redes-network-drivers"><span class="t">Network Drivers</span><span class="dots"></span><span class="pg">29</span></a></div>
+<div class="toc-entry"><a class="l2" href="#f-04_redes-comandos-de-rede"><span class="t">Comandos de Rede</span><span class="dots"></span><span class="pg">33</span></a></div>
+<div class="toc-entry"><a class="l2" href="#f-04_redes-ferramentas-de-teste-de-rede"><span class="t">Ferramentas de Teste de Rede</span><span class="dots"></span><span class="pg">37</span></a></div>
+<div class="toc-entry"><a class="l1" href="#f-06_macvlan_trunk"><span class="t">Docker — macvlan 802.1Q Trunk Bridge Mode</span><span class="dots"></span><span class="pg">39</span></a></div>
+<div class="toc-entry"><a class="l2" href="#f-06_macvlan_trunk-contexto-vlans-e-trunk"><span class="t">Contexto: VLANs e Trunk</span><span class="dots"></span><span class="pg">39</span></a></div>
+<div class="toc-entry"><a class="l2" href="#f-06_macvlan_trunk-o-problema-que-o-trunk-mode-resolve"><span class="t">O Problema que o Trunk Mode Resolve</span><span class="dots"></span><span class="pg">39</span></a></div>
+<div class="toc-entry"><a class="l2" href="#f-06_macvlan_trunk-como-funciona"><span class="t">Como Funciona</span><span class="dots"></span><span class="pg">40</span></a></div>
+<div class="toc-entry"><a class="l2" href="#f-06_macvlan_trunk-configuracao-passo-a-passo"><span class="t">Configuração Passo a Passo</span><span class="dots"></span><span class="pg">40</span></a></div>
+<div class="toc-entry"><a class="l2" href="#f-06_macvlan_trunk-comunicacao-entre-vlans"><span class="t">Comunicação entre VLANs</span><span class="dots"></span><span class="pg">42</span></a></div>
+<div class="toc-entry"><a class="l2" href="#f-06_macvlan_trunk-limitacao-host-nao-acessa-containers-macvlan"><span class="t">Limitação: Host não acessa containers macvlan</span><span class="dots"></span><span class="pg">42</span></a></div>
+<div class="toc-entry"><a class="l2" href="#f-06_macvlan_trunk-comparacao-macvlan-simples-vs-trunk"><span class="t">Comparação: macvlan simples vs trunk</span><span class="dots"></span><span class="pg">42</span></a></div>
+<div class="toc-entry"><a class="l2" href="#f-06_macvlan_trunk-quando-usar"><span class="t">Quando Usar</span><span class="dots"></span><span class="pg">43</span></a></div>
+<div class="toc-entry"><a class="l2" href="#f-06_macvlan_trunk-persistencia-das-sub-interfaces"><span class="t">Persistência das sub-interfaces</span><span class="dots"></span><span class="pg">43</span></a></div>
+<div class="toc-part">Parte III — Dados e armazenamento</div>
+<div class="toc-entry"><a class="l1" href="#f-05_volumes"><span class="t">Docker — Volumes</span><span class="dots"></span><span class="pg">45</span></a></div>
+<div class="toc-entry"><a class="l2" href="#f-05_volumes-por-que-volumes-existem"><span class="t">Por que Volumes Existem</span><span class="dots"></span><span class="pg">45</span></a></div>
+<div class="toc-entry"><a class="l2" href="#f-05_volumes-tipos-de-persistencia"><span class="t">Tipos de Persistência</span><span class="dots"></span><span class="pg">45</span></a></div>
+<div class="toc-entry"><a class="l2" href="#f-05_volumes-comandos-de-volume"><span class="t">Comandos de Volume</span><span class="dots"></span><span class="pg">47</span></a></div>
+<div class="toc-entry"><a class="l1" href="#f-08_armazenamento"><span class="t">Docker — Tipos de Armazenamento</span><span class="dots"></span><span class="pg">50</span></a></div>
+<div class="toc-entry"><a class="l2" href="#f-08_armazenamento-o-container-e-feito-para-morrer"><span class="t">O Container é Feito para Morrer</span><span class="dots"></span><span class="pg">50</span></a></div>
+<div class="toc-entry"><a class="l2" href="#f-08_armazenamento-os-tres-tipos-de-armazenamento"><span class="t">Os Três Tipos de Armazenamento</span><span class="dots"></span><span class="pg">50</span></a></div>
+<div class="toc-entry"><a class="l2" href="#f-08_armazenamento-comparacao-geral"><span class="t">Comparação Geral</span><span class="dots"></span><span class="pg">53</span></a></div>
+<div class="toc-entry"><a class="l2" href="#f-08_armazenamento-regra-pratica"><span class="t">Regra Prática</span><span class="dots"></span><span class="pg">53</span></a></div>
+<div class="toc-entry"><a class="l1" href="#f-09_mount_e_entrypoint"><span class="t">Docker — --mount, Gerenciamento de Volumes e Entrypoint</span><span class="dots"></span><span class="pg">54</span></a></div>
+<div class="toc-entry"><a class="l2" href="#f-09_mount_e_entrypoint-gerenciamento-de-volumes"><span class="t">Gerenciamento de Volumes</span><span class="dots"></span><span class="pg">54</span></a></div>
+<div class="toc-entry"><a class="l2" href="#f-09_mount_e_entrypoint-volume-binding-com---mount"><span class="t">Volume Binding com --mount</span><span class="dots"></span><span class="pg">56</span></a></div>
+<div class="toc-entry"><a class="l2" href="#f-09_mount_e_entrypoint-imagens-de-ferramentas-dockerioamazonaws-cli"><span class="t">Imagens de Ferramentas: docker.io/amazon/aws-cli</span><span class="dots"></span><span class="pg">57</span></a></div>
+<div class="toc-entry"><a class="l2" href="#f-09_mount_e_entrypoint-sobrescrevendo-o-entrypoint"><span class="t">Sobrescrevendo o Entrypoint</span><span class="dots"></span><span class="pg">57</span></a></div>
+<div class="toc-entry"><a class="l2" href="#f-09_mount_e_entrypoint-resumo-dos-conceitos"><span class="t">Resumo dos Conceitos</span><span class="dots"></span><span class="pg">58</span></a></div>
+<div class="toc-entry"><a class="l1" href="#f-10_volume_local_nginx"><span class="t">Docker — Volume Local com Nginx</span><span class="dots"></span><span class="pg">59</span></a></div>
+<div class="toc-entry"><a class="l2" href="#f-10_volume_local_nginx-o-que-e-um-volume-local"><span class="t">O Que é um Volume Local</span><span class="dots"></span><span class="pg">59</span></a></div>
+<div class="toc-entry"><a class="l2" href="#f-10_volume_local_nginx-exemplo-servir-arquivos-com-nginx"><span class="t">Exemplo: Servir Arquivos com Nginx</span><span class="dots"></span><span class="pg">59</span></a></div>
+<div class="toc-entry"><a class="l2" href="#f-10_volume_local_nginx-como-os-dados-fluem"><span class="t">Como os Dados Fluem</span><span class="dots"></span><span class="pg">60</span></a></div>
+<div class="toc-entry"><a class="l2" href="#f-10_volume_local_nginx-por-que-usar-volume-aqui"><span class="t">Por Que Usar Volume Aqui</span><span class="dots"></span><span class="pg">61</span></a></div>
+<div class="toc-entry"><a class="l2" href="#f-10_volume_local_nginx-diferenca-typevolume-vs-typebind"><span class="t">Diferença: type=volume vs type=bind</span><span class="dots"></span><span class="pg">61</span></a></div>
+<div class="toc-part">Parte IV — Automação e boas práticas</div>
+<div class="toc-entry"><a class="l1" href="#f-07_automacao_infra"><span class="t">Docker — Automação de Infraestrutura</span><span class="dots"></span><span class="pg">63</span></a></div>
+<div class="toc-entry"><a class="l2" href="#f-07_automacao_infra-ansible-instalacao-automatizada-do-docker"><span class="t">Ansible: Instalação Automatizada do Docker</span><span class="dots"></span><span class="pg">63</span></a></div>
+<div class="toc-entry"><a class="l2" href="#f-07_automacao_infra-gns3-simulacao-de-redes-com-docker"><span class="t">GNS3: Simulação de Redes com Docker</span><span class="dots"></span><span class="pg">67</span></a></div>
+<div class="toc-entry"><a class="l1" href="#f-12factor"><span class="t">The Twelve-Factor App</span><span class="dots"></span><span class="pg">70</span></a></div>
+<div class="toc-entry"><a class="l2" href="#f-12factor-i-codebase--uma-base-de-codigo-multiplos-deploys"><span class="t">I. Codebase — Uma base de código, múltiplos deploys</span><span class="dots"></span><span class="pg">70</span></a></div>
+<div class="toc-entry"><a class="l2" href="#f-12factor-ii-dependencies--declare-e-isole-dependencias-explicitamente"><span class="t">II. Dependencies — Declare e isole dependências explicitamente</span><span class="dots"></span><span class="pg">70</span></a></div>
+<div class="toc-entry"><a class="l2" href="#f-12factor-iii-config--armazene-configuracao-no-ambiente"><span class="t">III. Config — Armazene configuração no ambiente</span><span class="dots"></span><span class="pg">71</span></a></div>
+<div class="toc-entry"><a class="l2" href="#f-12factor-iv-backing-services--trate-servicos-externos-como-recursos-anexados"><span class="t">IV. Backing Services — Trate serviços externos como recursos anexados</span><span class="dots"></span><span class="pg">71</span></a></div>
+<div class="toc-entry"><a class="l2" href="#f-12factor-v-build-release-run--separe-rigorosamente-as-etapas"><span class="t">V. Build, Release, Run — Separe rigorosamente as etapas</span><span class="dots"></span><span class="pg">72</span></a></div>
+<div class="toc-entry"><a class="l2" href="#f-12factor-vi-processes--execute-a-aplicacao-como-processos-stateless"><span class="t">VI. Processes — Execute a aplicação como processos stateless</span><span class="dots"></span><span class="pg">72</span></a></div>
+<div class="toc-entry"><a class="l2" href="#f-12factor-vii-port-binding--exporte-servicos-via-binding-de-porta"><span class="t">VII. Port Binding — Exporte serviços via binding de porta</span><span class="dots"></span><span class="pg">73</span></a></div>
+<div class="toc-entry"><a class="l2" href="#f-12factor-viii-concurrency--escale-horizontalmente-via-modelo-de-processos"><span class="t">VIII. Concurrency — Escale horizontalmente via modelo de processos</span><span class="dots"></span><span class="pg">73</span></a></div>
+<div class="toc-entry"><a class="l2" href="#f-12factor-ix-disposability--inicializacao-rapida-e-shutdown-gracioso"><span class="t">IX. Disposability — Inicialização rápida e shutdown gracioso</span><span class="dots"></span><span class="pg">73</span></a></div>
+<div class="toc-entry"><a class="l2" href="#f-12factor-x-devprod-parity--mantenha-os-ambientes-o-mais-similares-possivel"><span class="t">X. Dev/Prod Parity — Mantenha os ambientes o mais similares possível</span><span class="dots"></span><span class="pg">74</span></a></div>
+<div class="toc-entry"><a class="l2" href="#f-12factor-xi-logs--trate-logs-como-streams-de-eventos"><span class="t">XI. Logs — Trate logs como streams de eventos</span><span class="dots"></span><span class="pg">74</span></a></div>
+<div class="toc-entry"><a class="l2" href="#f-12factor-xii-admin-processes--execute-tarefas-administrativas-como-processos-pontuais"><span class="t">XII. Admin Processes — Execute tarefas administrativas como processos pontuais</span><span class="dots"></span><span class="pg">75</span></a></div>
+<div class="toc-entry"><a class="l2" href="#f-12factor-relacao-com-docker"><span class="t">Relação com Docker</span><span class="dots"></span><span class="pg">75</span></a></div></section>
+<div class="part"><div class="stripe"></div><div class="num">Parte I</div><div class="motif"><svg viewBox="0 0 160 70" width="110mm" xmlns="http://www.w3.org/2000/svg"><rect x="20" y="30" width="26" height="20" rx="2" fill="#2496ed"/><rect x="50" y="30" width="26" height="20" rx="2" fill="#4fd0e8"/><rect x="35" y="8" width="26" height="20" rx="2" fill="#1d63ed"/><path d="M6 56h148" stroke="#fff" stroke-width="2.4"/><path d="M100 20h40v30h-40z" fill="none" stroke="#fff" stroke-width="2"/><path d="M108 30h24M108 38h24" stroke="#4fd0e8" stroke-width="2"/></svg></div><h1>Fundamentos</h1><div class="desc">Conceitos, imagens e containers: como o Docker funciona por baixo e como operar no dia a dia.</div></div>
+<section class="chapter"><h1 data-kicker="Capítulo 1" id="f-01_conceitos">Docker — Conceitos Fundamentais<span class="mk">zzmk0zz</span></h1>
+<hr>
+<h2 id="f-01_conceitos-o-que-sao-containers">O que são Containers<span class="mk">zzmk1zz</span></h2>
+<p>Containers são unidades de software que empacotam o código de uma aplicação junto com todas as suas dependências — bibliotecas, frameworks, variáveis de ambiente, arquivos de configuração e binários necessários — em um único pacote portável e isolado. O objetivo é garantir que a aplicação rode de forma idêntica em qualquer ambiente: no notebook do desenvolvedor, no servidor de staging, na nuvem, independentemente do sistema operacional ou configuração do host.</p>
+<p>O que torna os containers possíveis são dois recursos do kernel Linux:</p>
+<ul>
+<li><strong>Namespaces</strong> — isolam o que o processo enxerga: cada container tem seu próprio namespace de processo (PID), rede, sistema de arquivos (mount), hostname (UTS), usuários (user), e comunicação entre processos (IPC). Do ponto de vista do processo dentro do container, ele está sozinho no sistema.</li>
+<li><strong>cgroups (Control Groups)</strong> — limitam e contabilizam o uso de recursos físicos: CPU, memória, I/O de disco, rede. Isso impede que um container monopolize os recursos do host.</li>
+</ul>
+<p>Diferente de uma VM, um container <strong>não virtualiza hardware nem carrega um sistema operacional completo</strong> — ele compartilha o kernel do sistema operacional host. Isso o torna muito mais leve (MBs em vez de GBs) e muito mais rápido para iniciar (segundos em vez de minutos), pois não há boot de SO nem emulação de hardware.</p>
+<p>Uma analogia útil: se uma VM é como alugar um apartamento inteiro (com encanamento, fiação, estrutura próprios), um container é como alugar um quarto em uma república — você tem seu espaço privado, mas compartilha a infraestrutura comum do prédio (o kernel).</p>
+<hr>
+<h2 id="f-01_conceitos-o-que-sao-vms">O que são VMs<span class="mk">zzmk2zz</span></h2>
+<p>Máquinas Virtuais (VMs) emulam um computador completo, incluindo hardware virtual (CPU, memória, disco, placa de rede) e um sistema operacional próprio e completo. Cada VM roda sobre um <strong>hypervisor</strong> — um software que gerencia e abstrai o hardware físico, permitindo que múltiplos sistemas operacionais rodem simultaneamente no mesmo servidor.</p>
+<p>Existem dois tipos de hypervisor:</p>
+<ul>
+<li><strong>Tipo 1 (bare-metal):</strong> roda diretamente sobre o hardware, sem sistema operacional intermediário. Exemplos: VMware ESXi, Microsoft Hyper-V, Xen. São usados em servidores de produção e datacenters por oferecerem melhor performance e isolamento.</li>
+<li><strong>Tipo 2 (hosted):</strong> roda como um aplicativo dentro de um sistema operacional host. Exemplos: VirtualBox, VMware Workstation, Parallels. São usados em desktops e ambientes de desenvolvimento.</li>
+</ul>
+<p>VMs oferecem <strong>isolamento mais completo</strong> do que containers: cada VM tem seu próprio kernel, drivers, e stack de SO. Um kernel com bug ou comprometido em uma VM não afeta outras VMs nem o host. Esse nível de isolamento é importante em ambientes onde múltiplos clientes compartilham o mesmo servidor físico (cloud pública), ou onde os requisitos de segurança são muito rigorosos.</p>
+<p>A desvantagem é o overhead: cada VM carrega um sistema operacional completo (geralmente GBs), o boot leva minutos, e o hypervisor consome CPU e memória adicionais para gerenciar a virtualização.</p>
+<table>
+<thead>
+<tr>
+<th></th>
+<th>Container</th>
+<th>VM</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Inicialização</td>
+<td>Segundos</td>
+<td>Minutos</td>
+</tr>
+<tr>
+<td>Tamanho</td>
+<td>MBs</td>
+<td>GBs</td>
+</tr>
+<tr>
+<td>Isolamento</td>
+<td>Namespace (processo)</td>
+<td>Hardware virtualizado</td>
+</tr>
+<tr>
+<td>Kernel</td>
+<td>Compartilhado com o host</td>
+<td>Próprio por VM</td>
+</tr>
+<tr>
+<td>Overhead</td>
+<td>Mínimo</td>
+<td>Significativo</td>
+</tr>
+<tr>
+<td>Caso de uso</td>
+<td>Microserviços, deploy rápido</td>
+<td>Isolamento forte, múltiplos SOs</td>
+</tr>
+</tbody>
+</table>
+<p>Na prática, containers e VMs não são concorrentes diretos — são complementares. É comum rodar containers dentro de VMs: a VM fornece isolamento forte entre clientes, e os containers dentro dela fornecem densidade e agilidade para as aplicações.</p>
+<hr>
+<h2 id="f-01_conceitos-docker-engine">Docker Engine<span class="mk">zzmk3zz</span></h2>
+<p>O Docker Engine é o runtime responsável por construir, distribuir e executar containers. Não é um único binário monolítico — é composto por um conjunto de componentes que se comunicam entre si:</p>
+<ul>
+<li>
+<p><strong>dockerd (Docker Daemon)</strong> — o processo principal que fica rodando em background como um serviço do sistema operacional. É responsável por gerenciar o estado de todos os objetos Docker: imagens, containers, volumes, redes e plugins. Ele expõe uma API REST que recebe comandos e retorna resultados. Toda operação que você faz com a CLI passa por essa API.</p>
+</li>
+<li>
+<p><strong>Docker CLI</strong> — a interface de linha de comando (<code>docker</code>) que o usuário utiliza para interagir com o daemon. A CLI não executa nada diretamente — ela traduz seus comandos em chamadas HTTP para a API REST do daemon e formata as respostas para exibição no terminal. Por isso, a CLI pode se conectar a um daemon rodando em outro servidor (via <code>DOCKER_HOST</code>).</p>
+</li>
+<li>
+<p><strong>containerd</strong> — um runtime de container de nível intermediário que o <code>dockerd</code> usa internamente. O containerd é responsável pelo ciclo de vida dos containers: criação, execução, pausa, parada e remoção. Ele também gerencia o armazenamento de imagens e snapshots. O containerd é um projeto independente da CNCF (Cloud Native Computing Foundation) e pode ser usado sem o Docker.</p>
+</li>
+<li>
+<p><strong>runc</strong> — o runtime de container de mais baixo nível. É o componente que de fato cria e inicia o container, interagindo diretamente com os namespaces e cgroups do kernel Linux. O containerd delega a criação de containers para o runc. O runc implementa a especificação OCI (Open Container Initiative), garantindo que containers criados com Docker sejam compatíveis com outros runtimes.</p>
+</li>
+</ul>
+<p>O fluxo de um <code>docker run</code> percorre toda essa cadeia: CLI → dockerd (API) → containerd → runc → kernel (namespaces + cgroups).</p>
+<hr>
+<h2 id="f-01_conceitos-o-que-e-docker-hub">O que é Docker Hub<span class="mk">zzmk4zz</span></h2>
+<p>O <strong>Docker Hub</strong> é o registry público oficial do Docker — um serviço centralizado na nuvem onde imagens de containers são armazenadas, versionadas, distribuídas e compartilhadas. Funciona de forma análoga ao que o GitHub é para código-fonte: um repositório central acessível por qualquer pessoa.</p>
+<p>Quando você executa <code>docker run nginx</code> e a imagem não existe localmente, o Docker automaticamente faz um <code>pull</code> do Docker Hub, baixa a imagem e a armazena no cache local. Nas próximas execuções, a imagem local é usada sem precisar baixar novamente (a menos que você force com <code>docker pull</code>).</p>
+<p>O Docker Hub oferece:</p>
+<ul>
+<li>
+<p><strong>Imagens oficiais</strong> — mantidas diretamente por organizações parceiras ou pela equipe do Docker. São verificadas, seguem boas práticas de segurança e recebem atualizações de patches. Exemplos: <code>nginx</code>, <code>postgres</code>, <code>node</code>, <code>python</code>, <code>redis</code>, <code>ubuntu</code>. Essas imagens não têm prefixo de usuário — <code>nginx</code> em vez de <code>alguem/nginx</code>.</p>
+</li>
+<li>
+<p><strong>Imagens da comunidade</strong> — publicadas por qualquer usuário no formato <code>usuario/repositorio</code>. Podem ser úteis, mas requerem mais cautela: verifique o número de pulls, estrelas, data de atualização e o Dockerfile antes de usar em produção.</p>
+</li>
+<li>
+<p><strong>Imagens privadas</strong> — repositórios acessíveis apenas com autenticação. O plano gratuito permite um repositório privado; planos pagos oferecem mais.</p>
+</li>
+</ul>
+<p>As imagens são identificadas pelo formato <code>[registry/][usuario/]repositorio[:tag]</code>. Quando o registry é omitido, o Docker assume o Docker Hub. Quando a tag é omitida, o Docker assume <code>latest</code>. Exemplos:</p>
+<pre><code>nginx                        → docker.io/library/nginx:latest
+nginx:1.21.6-alpine          → docker.io/library/nginx:1.21.6-alpine
+meuusuario/minha-app:v2.0    → docker.io/meuusuario/minha-app:v2.0</code></pre>
+<p>Usar tags específicas de versão (como <code>nginx:1.21.6-alpine</code>) em vez de <code>latest</code> é uma boa prática em produção — garante que o ambiente seja reproduzível e que uma atualização inesperada da imagem não quebre a aplicação.</p>
+</section>
+<section class="chapter"><h1 data-kicker="Capítulo 2" id="f-02_imagens">Docker — Imagens<span class="mk">zzmk5zz</span></h1>
+<hr>
+<h2 id="f-02_imagens-o-que-e-uma-imagem">O que é uma Imagem<span class="mk">zzmk6zz</span></h2>
+<p>Uma imagem Docker é o modelo (template) imutável a partir do qual containers são criados. Ela contém tudo que a aplicação precisa para rodar: o sistema de arquivos base, as dependências instaladas, os arquivos da aplicação, variáveis de ambiente padrão, o comando de inicialização e outras configurações. Pense na imagem como uma &quot;receita&quot; — ela não roda por si só, mas a partir dela você cria quantos containers quiser.</p>
+<p>Imagens são <strong>somente leitura</strong> e nunca são alteradas após criadas. Qualquer mudança feita dentro de um container fica na camada de escrita exclusiva daquele container — a imagem subjacente permanece intacta.</p>
+<hr>
+<h2 id="f-02_imagens-estrutura-de-camadas-layers">Estrutura de Camadas (Layers)<span class="mk">zzmk7zz</span></h2>
+<p>Uma imagem Docker não é um arquivo monolítico — ela é um conjunto ordenado de <strong>layers imutáveis</strong>, onde cada layer representa um conjunto de mudanças no filesystem aplicadas sobre a layer anterior. Cada instrução no Dockerfile que modifica o filesystem (<code>RUN</code>, <code>COPY</code>, <code>ADD</code>) gera uma nova layer.</p>
+<p>Quando você executa <code>docker run</code>, o Docker monta todas as layers da imagem em sequência e acrescenta uma <strong>camada de escrita</strong> exclusiva no topo — chamada de <strong>container layer</strong>:</p>
+<pre class="diagram" style="font-size:7.60pt"><code>┌──────────────────────────┐
+│   Container Layer (R/W)  │  ← criada ao iniciar o container (exclusiva)
+├──────────────────────────┤
+│   Image Layer 4 (R/O)    │  ← ex: COPY . /app
+├──────────────────────────┤
+│   Image Layer 3 (R/O)    │  ← ex: RUN npm install
+├──────────────────────────┤
+│   Image Layer 2 (R/O)    │  ← ex: RUN apt-get install -y curl
+├──────────────────────────┤
+│   Image Layer 1 (R/O)    │  ← ex: FROM ubuntu:22.04
+└──────────────────────────┘</code></pre>
+<p>As layers da imagem são <strong>somente leitura, imutáveis e compartilhadas</strong> entre todos os containers que usam essa imagem. Se você tiver 50 containers rodando <code>nginx:latest</code>, todos eles usam as mesmas layers físicas no disco — nenhuma cópia é feita. Apenas a container layer é exclusiva de cada container e aceita escrita.</p>
+<hr>
+<h2 id="f-02_imagens-overlayfs--como-o-docker-armazena-os-dados">OverlayFS — Como o Docker Armazena os Dados<span class="mk">zzmk8zz</span></h2>
+<h3 id="f-02_imagens-o-que-e-overlayfs">O que é OverlayFS</h3>
+<p>O <strong>OverlayFS</strong> (Overlay Filesystem) é o driver de armazenamento padrão utilizado pelo Docker para gerenciar o filesystem de containers. Ele é um tipo de <strong>union filesystem</strong> — apresenta múltiplos diretórios sobrepostos como uma visão unificada única, sem duplicar arquivos fisicamente no disco.</p>
+<p>É o mecanismo que viabiliza uma das características mais valiosas do Docker: <strong>100 containers rodando a mesma imagem nginx ocupam aproximadamente o mesmo espaço no disco que 1 container</strong> — porque todos compartilham as mesmas layers somente leitura.</p>
+<p>O OverlayFS é nativo do kernel Linux desde a versão 3.18 e foi adotado como driver padrão do Docker a partir da versão 1.13.</p>
+<hr>
+<h3 id="f-02_imagens-como-o-overlayfs-funciona">Como o OverlayFS Funciona</h3>
+<p>O OverlayFS opera com quatro diretórios no filesystem do host, todos armazenados em <code>/var/lib/docker/overlay2/</code>:</p>
+<table>
+<thead>
+<tr>
+<th>Diretório</th>
+<th>Papel</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>lowerdir</code></td>
+<td>As layers somente leitura da imagem, empilhadas em ordem (pode ser múltiplas)</td>
+</tr>
+<tr>
+<td><code>upperdir</code></td>
+<td>A camada de escrita exclusiva do container — onde todas as modificações vão parar</td>
+</tr>
+<tr>
+<td><code>workdir</code></td>
+<td>Diretório interno usado pelo kernel para operações atômicas de copy-on-write</td>
+</tr>
+<tr>
+<td><code>merged</code></td>
+<td>O ponto de montagem final — a visão unificada de todas as camadas, apresentada como o <code>/</code> do container</td>
+</tr>
+</tbody>
+</table>
+<p>Quando um processo dentro do container acessa um arquivo, o OverlayFS segue uma ordem de precedência:</p>
+<ol>
+<li>Verifica primeiro se o arquivo existe no <code>upperdir</code> (camada de escrita do container)</li>
+<li>Se não encontrar, percorre as camadas do <code>lowerdir</code> de cima para baixo</li>
+<li>Retorna o primeiro arquivo encontrado</li>
+</ol>
+<p>Para o processo, tudo isso é completamente transparente — ele enxerga um único filesystem unificado em <code>merged</code>, sem saber que os arquivos vêm de camadas diferentes.</p>
+<hr>
+<h3 id="f-02_imagens-copy-on-write-cow">Copy-on-Write (CoW)</h3>
+<p><strong>Copy-on-Write</strong> é a estratégia fundamental que torna o OverlayFS eficiente. O princípio: arquivos das layers somente leitura nunca são copiados antecipadamente — a cópia só acontece no momento em que há uma tentativa de <strong>escrita</strong>.</p>
+<p>Quando um container precisa <strong>modificar</strong> um arquivo que existe apenas em uma das layers somente leitura da imagem:</p>
+<ol>
+<li>O OverlayFS detecta que o arquivo a ser escrito está no <code>lowerdir</code></li>
+<li><strong>Copia</strong> o arquivo inteiro para o <code>upperdir</code> (camada de escrita do container)</li>
+<li>Aplica a modificação na cópia</li>
+<li>A versão original no <code>lowerdir</code> permanece intacta</li>
+</ol>
+<p><strong>Implicações práticas:</strong></p>
+<ul>
+<li>A imagem base <strong>nunca é modificada</strong> — mudanças sempre vão para o <code>upperdir</code> do container</li>
+<li>Dois containers rodando a mesma imagem <strong>não interferem um no outro</strong></li>
+<li>O overhead de disco é proporcional apenas ao que foi modificado</li>
+<li><strong>Atenção com arquivos grandes:</strong> modificar um arquivo de 500MB dentro do container implica copiar os 500MB inteiros para o <code>upperdir</code> antes de escrever. Por isso, dados que mudam frequentemente devem ficar em volumes — que bypassam o CoW</li>
+</ul>
+<hr>
+<h3 id="f-02_imagens-o-que-acontece-ao-remover-um-container">O que Acontece ao Remover um Container</h3>
+<p>O ciclo de vida do <code>upperdir</code> está diretamente ligado ao ciclo de vida do container:</p>
+<ul>
+<li><strong><code>docker stop</code></strong> — para o processo, mas o <code>upperdir</code> continua existindo no disco</li>
+<li><strong><code>docker start</code></strong> — reinicia o processo, o <code>upperdir</code> com todas as modificações está intacto</li>
+<li><strong><code>docker rm</code></strong> — remove o container e <strong>destrói o <code>upperdir</code></strong> — todas as alterações feitas dentro do container são perdidas permanentemente</li>
+</ul>
+<p>As layers da imagem no <code>lowerdir</code> <strong>não são afetadas</strong> pela remoção do container.</p>
+<p>Para persistir dados além do ciclo de vida do container:</p>
+<ul>
+<li><strong>Volumes (<code>-v nome:/caminho</code>)</strong> — diretórios gerenciados pelo Docker em <code>/var/lib/docker/volumes/</code>, independentes do container</li>
+<li><strong>Bind mounts (<code>-v /caminho/host:/caminho/container</code>)</strong> — montagem direta de um diretório do host no container</li>
+</ul>
+<hr>
+<h3 id="f-02_imagens-inspecionando-o-overlayfs-na-pratica">Inspecionando o OverlayFS na Prática</h3>
+<pre><code># Ver os diretórios exatos do OverlayFS de um container
+docker inspect {id ou nome} | grep -A 10 &quot;GraphDriver&quot;</code></pre>
+<p>A saída retorna os caminhos reais no host:</p>
+<pre><code>&quot;GraphDriver&quot;: {
+    &quot;Data&quot;: {
+        &quot;LowerDir&quot;: &quot;/var/lib/docker/overlay2/abc.../diff:/var/lib/docker/overlay2/def.../diff&quot;,
+        &quot;MergedDir&quot;: &quot;/var/lib/docker/overlay2/xyz.../merged&quot;,
+        &quot;UpperDir&quot;: &quot;/var/lib/docker/overlay2/xyz.../diff&quot;,
+        &quot;WorkDir&quot;: &quot;/var/lib/docker/overlay2/xyz.../work&quot;
+    },
+    &quot;Name&quot;: &quot;overlay2&quot;
+}</code></pre>
+<ul>
+<li><strong><code>LowerDir</code></strong> — layers somente leitura da imagem, separadas por <code>:</code>, da mais recente para a mais antiga</li>
+<li><strong><code>UpperDir</code></strong> — tudo que o container criou ou modificou está aqui</li>
+<li><strong><code>MergedDir</code></strong> — o <code>/</code> que o container enxerga</li>
+<li><strong><code>WorkDir</code></strong> — uso interno do kernel para operações atômicas</li>
+</ul>
+<hr>
+<h2 id="f-02_imagens-comandos-de-imagem">Comandos de Imagem<span class="mk">zzmk9zz</span></h2>
+<h3 id="f-02_imagens-docker-image-ls"><code>docker image ls</code></h3>
+<pre><code>docker image ls</code></pre>
+<p>Lista todas as imagens presentes no cache local do host. O Docker armazena as imagens baixadas para reutilização — cada <code>docker run</code> verifica o cache antes de baixar do registry.</p>
+<table>
+<thead>
+<tr>
+<th>Coluna</th>
+<th>Descrição</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>REPOSITORY</code></td>
+<td>Nome do repositório (ex: <code>nginx</code>, <code>postgres</code>)</td>
+</tr>
+<tr>
+<td><code>TAG</code></td>
+<td>Versão ou variante (ex: <code>latest</code>, <code>1.21.6-alpine</code>)</td>
+</tr>
+<tr>
+<td><code>IMAGE ID</code></td>
+<td>Hash SHA256 truncado que identifica unicamente a imagem</td>
+</tr>
+<tr>
+<td><code>CREATED</code></td>
+<td>Quando a imagem foi criada (não quando foi baixada)</td>
+</tr>
+<tr>
+<td><code>SIZE</code></td>
+<td>Tamanho total no disco</td>
+</tr>
+</tbody>
+</table>
+<pre><code>REPOSITORY   TAG              IMAGE ID       CREATED        SIZE
+nginx        latest           a6bd71f48f68   2 weeks ago    187MB
+nginx        1.21.6-alpine    b46db85084b8   8 months ago    23.4MB
+postgres     15-alpine        d3b1e1571af0   3 weeks ago    243MB</code></pre>
+<pre><code># Incluir imagens intermediárias (dangling — sem tag)
+docker image ls -a
+
+# Exibir apenas os IDs
+docker image ls -q
+
+# Filtrar por repositório
+docker image ls nginx
+
+# Filtrar imagens sem tag
+docker image ls --filter &quot;dangling=true&quot;</code></pre>
+<hr>
+<h3 id="f-02_imagens-docker-images"><code>docker images</code></h3>
+<pre><code>docker images</code></pre>
+<p>Atalho histórico para <code>docker image ls</code>. Comportamento idêntico — existe por razões de compatibilidade. Ambos aceitam as mesmas flags e filtros. Em scripts, prefira <code>docker image ls</code> por ser mais explícito.</p>
+<hr>
+<h3 id="f-02_imagens-docker-image-inspect"><code>docker image inspect</code></h3>
+<pre><code>docker image inspect {imagem}</code></pre>
+<p>Retorna um JSON detalhado com todos os metadados de uma imagem. É a fonte de verdade sobre o que a imagem contém e como ela se comporta ao ser executada.</p>
+<p>O JSON inclui:</p>
+<ul>
+<li><strong>Id</strong> — hash SHA256 completo</li>
+<li><strong>RepoTags</strong> — todas as tags associadas ao mesmo ID</li>
+<li><strong>Created</strong> — timestamp de criação pelo build</li>
+<li><strong>Architecture / Os</strong> — CPU (<code>amd64</code>, <code>arm64</code>) e SO alvo</li>
+<li><strong>RootFS.Layers</strong> — hashes de cada layer em ordem</li>
+<li><strong>Config.Env</strong> — variáveis de ambiente (<code>ENV</code> no Dockerfile)</li>
+<li><strong>Config.Cmd</strong> — comando padrão (<code>CMD</code> no Dockerfile)</li>
+<li><strong>Config.Entrypoint</strong> — entrypoint (<code>ENTRYPOINT</code> no Dockerfile)</li>
+<li><strong>Config.ExposedPorts</strong> — portas declaradas (<code>EXPOSE</code> no Dockerfile)</li>
+<li><strong>Config.WorkingDir</strong> — diretório de trabalho padrão</li>
+<li><strong>GraphDriver</strong> — caminhos das layers no filesystem do host</li>
+</ul>
+<pre><code># Inspecionar uma imagem completa
+docker image inspect nginx:latest
+
+# Extrair apenas o entrypoint
+docker image inspect --format '{{.Config.Entrypoint}}' nginx:latest
+
+# Ver as layers
+docker image inspect --format '{{.RootFS.Layers}}' nginx:latest
+
+# Ver variáveis de ambiente
+docker image inspect --format '{{.Config.Env}}' postgres:15</code></pre>
+</section>
+<section class="chapter"><h1 data-kicker="Capítulo 3" id="f-03_containers">Docker — Containers<span class="mk">zzmk10zz</span></h1>
+<hr>
+<h2 id="f-03_containers-comandos-de-ajuda">Comandos de Ajuda<span class="mk">zzmk11zz</span></h2>
+<h3 id="f-03_containers-docker"><code>docker</code></h3>
+<pre><code>docker</code></pre>
+<p>Executar <code>docker</code> sem nenhum subcomando exibe a ajuda geral, listando todos os grupos de comandos disponíveis. A saída é dividida em duas categorias:</p>
+<ul>
+<li><strong>Management Commands</strong> — comandos organizados por objeto: <code>docker container</code>, <code>docker image</code>, <code>docker network</code>, <code>docker volume</code>. São a forma moderna e explícita.</li>
+<li><strong>Commands</strong> — atalhos históricos: <code>docker run</code>, <code>docker ps</code>, <code>docker images</code>. Continuam funcionando por compatibilidade.</li>
+</ul>
+<p><code>docker ps</code> é atalho para <code>docker container ls</code>; <code>docker images</code> é atalho para <code>docker image ls</code>. Ambos funcionam, mas os Management Commands são mais consistentes.</p>
+<hr>
+<h3 id="f-03_containers-docker-run---help--docker-container--h"><code>docker run --help</code> / <code>docker container -h</code></h3>
+<pre><code>docker run --help
+docker container -h</code></pre>
+<p>Exibe a documentação completa de qualquer comando diretamente no terminal. O padrão <code>--help</code> (ou <code>-h</code>) funciona em qualquer nível da hierarquia:</p>
+<pre><code>docker --help                # ajuda geral
+docker run --help            # todas as flags do run
+docker container --help      # subcomandos do grupo container
+docker container ls --help   # flags do ls</code></pre>
+<p>O grupo <code>docker container</code> e seus equivalentes curtos:</p>
+<table>
+<thead>
+<tr>
+<th>Comando moderno</th>
+<th>Atalho</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>docker container run</code></td>
+<td><code>docker run</code></td>
+</tr>
+<tr>
+<td><code>docker container ls</code></td>
+<td><code>docker ps</code></td>
+</tr>
+<tr>
+<td><code>docker container stop</code></td>
+<td><code>docker stop</code></td>
+</tr>
+<tr>
+<td><code>docker container rm</code></td>
+<td><code>docker rm</code></td>
+</tr>
+<tr>
+<td><code>docker container logs</code></td>
+<td><code>docker logs</code></td>
+</tr>
+<tr>
+<td><code>docker container exec</code></td>
+<td><code>docker exec</code></td>
+</tr>
+<tr>
+<td><code>docker container inspect</code></td>
+<td><code>docker inspect</code></td>
+</tr>
+</tbody>
+</table>
+<hr>
+<h2 id="f-03_containers-ciclo-de-vida">Ciclo de Vida<span class="mk">zzmk12zz</span></h2>
+<h3 id="f-03_containers-docker-run"><code>docker run</code></h3>
+<pre><code>docker run {opções} {imagem} {comando}</code></pre>
+<p>O <code>docker run</code> é o comando mais usado do Docker. Ele combina duas operações: cria um novo container a partir de uma imagem (<code>docker create</code>) e imediatamente o inicia (<code>docker start</code>). Se a imagem não existir localmente, o Docker a baixa do registry automaticamente.</p>
+<p>Cada <code>docker run</code> cria sempre um <strong>container novo e independente</strong> — mesmo executando o mesmo comando duas vezes, você terá dois containers distintos com filesystems separados.</p>
+<p>O parâmetro <code>{comando}</code> ao final é opcional e substitui o <code>CMD</code> padrão da imagem. Por exemplo, <code>docker run nginx bash</code> executa <code>bash</code> em vez do servidor web — útil para inspecionar a imagem.</p>
+<p><strong>Flags comuns:</strong></p>
+<table>
+<thead>
+<tr>
+<th>Flag</th>
+<th>Descrição</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>-d</code></td>
+<td>Detached — roda em background e retorna o ID</td>
+</tr>
+<tr>
+<td><code>-p host:container</code></td>
+<td>Publica uma porta específica do container no host</td>
+</tr>
+<tr>
+<td><code>-P</code></td>
+<td>Publica todas as portas <code>EXPOSE</code> em portas aleatórias do host</td>
+</tr>
+<tr>
+<td><code>--name</code></td>
+<td>Atribui um nome ao container</td>
+</tr>
+<tr>
+<td><code>-e CHAVE=VALOR</code></td>
+<td>Define variável de ambiente</td>
+</tr>
+<tr>
+<td><code>-v origem:destino</code></td>
+<td>Monta um volume ou bind mount</td>
+</tr>
+<tr>
+<td><code>--rm</code></td>
+<td>Remove o container automaticamente quando para</td>
+</tr>
+<tr>
+<td><code>-it</code></td>
+<td>Modo interativo com terminal</td>
+</tr>
+<tr>
+<td><code>--network</code></td>
+<td>Especifica a rede à qual o container será conectado</td>
+</tr>
+<tr>
+<td><code>--restart</code></td>
+<td>Política de restart: <code>no</code>, <code>always</code>, <code>on-failure</code>, <code>unless-stopped</code></td>
+</tr>
+<tr>
+<td><code>--memory</code></td>
+<td>Limita a memória (ex: <code>--memory 512m</code>)</td>
+</tr>
+<tr>
+<td><code>--cpus</code></td>
+<td>Limita CPUs (ex: <code>--cpus 1.5</code>)</td>
+</tr>
+</tbody>
+</table>
+<hr>
+<h3 id="f-03_containers-docker-run--d--p-808080-nginx1216-alpine"><code>docker run -d -p 8080:80 nginx:1.21.6-alpine</code></h3>
+<pre><code>docker run -d -p 8080:80 nginx:1.21.6-alpine</code></pre>
+<p>Sobe um servidor nginx em background. Cada parte em detalhe:</p>
+<p><strong><code>-d</code> (detached mode)</strong>
+Inicia o container em background e retorna imediatamente ao terminal, imprimindo apenas o ID do container. Sem <code>-d</code>, o terminal fica bloqueado exibindo os logs até <code>Ctrl+C</code> (o que para o container).</p>
+<p><strong><code>-p 8080:80</code> (port mapping)</strong>
+Configura uma regra de port forwarding via <code>iptables</code>. O formato é <code>porta_do_host:porta_do_container</code>:</p>
+<ul>
+<li>Requisições na porta <strong>8080 do host</strong> são encaminhadas para a porta <strong>80 do container</strong></li>
+<li>Sem esse mapeamento, a porta 80 do container seria inacessível a partir do host</li>
+<li>Acesso: <code>http://localhost:8080</code></li>
+</ul>
+<p><strong><code>nginx:1.21.6-alpine</code></strong>
+A variante <code>-alpine</code> é baseada no Alpine Linux (~5MB), resultando em imagens muito menores (~23MB) do que a Debian-based (~187MB). A tag de versão exata garante reprodutibilidade — o mesmo comando sempre usará exatamente a mesma imagem.</p>
+<hr>
+<h3 id="f-03_containers-docker-run--d--p-nginx1216-alpine"><code>docker run -d -P nginx:1.21.6-alpine</code></h3>
+<pre><code>docker run -d -P nginx:1.21.6-alpine</code></pre>
+<p>Usa <code>-P</code> (maiúsculo): publica automaticamente <strong>todas as portas <code>EXPOSE</code></strong> da imagem para portas <strong>aleatórias e efêmeras</strong> do host (faixa 49152–65535). Você não controla qual porta será usada.</p>
+<p>Para descobrir qual porta foi atribuída, use <code>docker ps</code> e observe a coluna <code>PORTS</code>:</p>
+<pre><code>0.0.0.0:49153-&gt;80/tcp</code></pre>
+<p>O prefixo <code>0.0.0.0</code> significa que o binding está em todas as interfaces do host. Útil ao subir vários containers da mesma imagem sem conflito de porta, ou quando a porta específica não importa.</p>
+<hr>
+<h3 id="f-03_containers-docker-run---network-rede--it-alpine-sh"><code>docker run --network {rede} -it alpine sh</code></h3>
+<pre><code>docker run --network {rede} -it alpine sh</code></pre>
+<p>Sobe um container Alpine temporário, interativo, conectado a uma rede específica. É o comando clássico para <strong>diagnosticar problemas de rede</strong> — você entra em um container leve que está dentro da mesma rede que os seus serviços e testa a conectividade a partir de dentro.</p>
+<p>Cada parte:</p>
+<p><strong><code>--network {rede}</code></strong>
+Conecta o container à rede especificada. Isso é fundamental para o diagnóstico: um container na rede <code>minha-rede</code> pode alcançar outros containers nessa mesma rede pelo nome — exatamente como seus serviços reais fariam. Sem essa flag, o container vai para a bridge padrão e não enxerga os serviços da sua rede customizada.</p>
+<p><strong><code>-it</code></strong>
+Abre um shell interativo. <code>-i</code> mantém o <code>stdin</code> aberto; <code>-t</code> aloca um pseudo-terminal (necessário para o prompt aparecer corretamente). A combinação <code>-it</code> é necessária para qualquer shell interativo.</p>
+<p><strong><code>alpine</code></strong>
+A imagem Alpine é a escolha padrão para containers de diagnóstico por ser extremamente pequena (~5MB) e ter o <code>sh</code> disponível. Baixa rápido, usa pouca memória, e tem utilitários básicos como <code>ping</code>, <code>wget</code>, <code>nslookup</code>.</p>
+<p><strong><code>sh</code></strong>
+Substitui o CMD padrão da imagem Alpine (<code>/bin/sh</code>) — na prática é o mesmo, mas deixa explícito que você quer um shell. Dentro do container, você pode usar ferramentas como:</p>
+<pre><code># Testar resolução de nome DNS (verifica se o serviço é encontrado na rede)
+nslookup backend
+
+# Testar conectividade HTTP com um serviço pelo nome
+wget -qO- http://backend:3000/health
+
+# Verificar se uma porta está aberta
+nc -zv backend 5432
+
+# Ping para verificar alcançabilidade
+ping backend</code></pre>
+<p><strong>Exemplo real de uso:</strong></p>
+<pre><code># Você tem dois containers na rede &quot;app-network&quot; e quer testar se
+# o &quot;frontend&quot; consegue alcançar o &quot;backend&quot;:
+docker run --rm --network app-network -it alpine sh
+
+# Dentro do container alpine:
+/ # wget -qO- http://backend:3000/
+/ # nslookup backend
+/ # ping backend</code></pre>
+<p>A flag <code>--rm</code> é comumente usada junto para que o container seja removido automaticamente quando você sair do shell, não deixando lixo:</p>
+<pre><code>docker run --rm --network {rede} -it alpine sh</code></pre>
+<hr>
+<h3 id="f-03_containers-docker-ps"><code>docker ps</code></h3>
+<pre><code>docker ps</code></pre>
+<p>Lista os containers <strong>atualmente em execução</strong>. A saída inclui sete colunas:</p>
+<table>
+<thead>
+<tr>
+<th>Coluna</th>
+<th>Descrição</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>CONTAINER ID</code></td>
+<td>Hash SHA256 truncado (12 caracteres)</td>
+</tr>
+<tr>
+<td><code>IMAGE</code></td>
+<td>Imagem utilizada</td>
+</tr>
+<tr>
+<td><code>COMMAND</code></td>
+<td>Comando em execução (truncado)</td>
+</tr>
+<tr>
+<td><code>CREATED</code></td>
+<td>Há quanto tempo foi criado</td>
+</tr>
+<tr>
+<td><code>STATUS</code></td>
+<td>Estado: <code>Up X minutes</code>, <code>Exited (0)</code>, <code>Paused</code>, etc.</td>
+</tr>
+<tr>
+<td><code>PORTS</code></td>
+<td>Mapeamentos ativos (<code>host:porta-&gt;container:porta/protocolo</code>)</td>
+</tr>
+<tr>
+<td><code>NAMES</code></td>
+<td>Nome do container (aleatório se não definido com <code>--name</code>)</td>
+</tr>
+</tbody>
+</table>
+<pre><code># Ver também os containers parados
+docker ps -a
+
+# Apenas IDs (útil em scripts)
+docker ps -q
+
+# IDs de todos (incluindo parados)
+docker ps -aq
+
+# Filtrar por status
+docker ps --filter &quot;status=exited&quot;
+
+# Filtrar por imagem
+docker ps --filter &quot;ancestor=nginx&quot;
+
+# Parar todos os containers em execução
+docker stop $(docker ps -q)</code></pre>
+<hr>
+<h3 id="f-03_containers-docker-container"><code>docker container</code></h3>
+<pre><code>docker container {subcomando}</code></pre>
+<p>Grupo canônico de comandos para gerenciar containers. Subcomandos principais:</p>
+<table>
+<thead>
+<tr>
+<th>Subcomando</th>
+<th>Atalho</th>
+<th>Descrição</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>ls</code></td>
+<td><code>docker ps</code></td>
+<td>Lista containers em execução</td>
+</tr>
+<tr>
+<td><code>ls -a</code></td>
+<td><code>docker ps -a</code></td>
+<td>Lista todos, incluindo parados</td>
+</tr>
+<tr>
+<td><code>run</code></td>
+<td><code>docker run</code></td>
+<td>Cria e inicia um novo container</td>
+</tr>
+<tr>
+<td><code>start {id}</code></td>
+<td><code>docker start</code></td>
+<td>Inicia um container parado</td>
+</tr>
+<tr>
+<td><code>stop {id}</code></td>
+<td><code>docker stop</code></td>
+<td>Para graciosamente (SIGTERM → SIGKILL)</td>
+</tr>
+<tr>
+<td><code>restart {id}</code></td>
+<td><code>docker restart</code></td>
+<td>Para e reinicia</td>
+</tr>
+<tr>
+<td><code>pause {id}</code></td>
+<td><code>docker pause</code></td>
+<td>Congela CPU (cgroup freezer)</td>
+</tr>
+<tr>
+<td><code>unpause {id}</code></td>
+<td><code>docker unpause</code></td>
+<td>Retoma um container pausado</td>
+</tr>
+<tr>
+<td><code>rm {id}</code></td>
+<td><code>docker rm</code></td>
+<td>Remove um container parado</td>
+</tr>
+<tr>
+<td><code>exec {id} {cmd}</code></td>
+<td><code>docker exec</code></td>
+<td>Executa comando em container em execução</td>
+</tr>
+<tr>
+<td><code>logs {id}</code></td>
+<td><code>docker logs</code></td>
+<td>Exibe os logs</td>
+</tr>
+<tr>
+<td><code>inspect {id}</code></td>
+<td><code>docker inspect</code></td>
+<td>Metadados detalhados em JSON</td>
+</tr>
+<tr>
+<td><code>top {id}</code></td>
+<td><code>docker top</code></td>
+<td>Processos dentro do container</td>
+</tr>
+<tr>
+<td><code>stats {id}</code></td>
+<td><code>docker stats</code></td>
+<td>Uso de recursos em tempo real</td>
+</tr>
+<tr>
+<td><code>cp</code></td>
+<td><code>docker cp</code></td>
+<td>Copia arquivos entre container e host</td>
+</tr>
+<tr>
+<td><code>rename</code></td>
+<td><code>docker rename</code></td>
+<td>Renomeia um container</td>
+</tr>
+</tbody>
+</table>
+<hr>
+<h3 id="f-03_containers-docker-start"><code>docker start</code></h3>
+<pre><code>docker start {id ou nome}</code></pre>
+<p>Inicia um container <strong>parado</strong> (<code>Exited</code>). Diferente do <code>docker run</code>, não cria um container novo — retoma um container já existente preservando todo seu estado:</p>
+<ul>
+<li>Filesystem do container (container layer com todas as modificações) intacto</li>
+<li>Variáveis de ambiente, rede e volumes iguais</li>
+<li>Reinicia executando o mesmo processo principal</li>
+</ul>
+<pre><code>docker start meu-nginx
+
+# Iniciar e conectar ao terminal
+docker start -ai meu-container
+
+# Ver containers parados disponíveis
+docker ps -a --filter &quot;status=exited&quot;</code></pre>
+<hr>
+<h3 id="f-03_containers-docker-stop"><code>docker stop</code></h3>
+<pre><code>docker stop {id ou nome}</code></pre>
+<p>Para um container de forma <strong>graciosa</strong> em duas etapas:</p>
+<ol>
+<li><strong>SIGTERM</strong> — pedido cortês de encerramento. A aplicação pode capturá-lo e executar seu shutdown: fechar conexões de banco, finalizar requisições em andamento, salvar estado.</li>
+<li><strong>Timeout (10s padrão) → SIGKILL</strong> — se o processo não encerrar dentro do prazo, o Docker o mata forçadamente.</li>
+</ol>
+<pre><code># Aumentar o timeout para 30 segundos
+docker stop -t 30 meu-container
+
+# Parar múltiplos containers
+docker stop container1 container2 container3</code></pre>
+<p>Após parar, o container vai para <code>Exited</code> e pode ser reiniciado com <code>docker start</code> ou removido com <code>docker rm</code>.</p>
+<hr>
+<h3 id="f-03_containers-docker-pause"><code>docker pause</code></h3>
+<pre><code>docker pause {id ou nome}</code></pre>
+<p><strong>Congela</strong> todos os processos do container via <code>cgroup freezer</code> do kernel — eles ficam parados no meio da execução sem processar nenhuma instrução. A memória é mantida, as conexões ficam abertas, mas não há processamento.</p>
+<pre><code>docker pause meu-container
+docker unpause meu-container   # retoma de onde parou</code></pre>
+<table>
+<thead>
+<tr>
+<th></th>
+<th><code>docker stop</code></th>
+<th><code>docker pause</code></th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Processo</td>
+<td>Encerrado (SIGTERM/SIGKILL)</td>
+<td>Congelado (cgroup freezer)</td>
+</tr>
+<tr>
+<td>Memória</td>
+<td>Liberada</td>
+<td>Mantida</td>
+</tr>
+<tr>
+<td>Estado em memória</td>
+<td>Perdido</td>
+<td>Preservado</td>
+</tr>
+<tr>
+<td>Para retomar</td>
+<td><code>docker start</code> (reinicia)</td>
+<td><code>docker unpause</code> (continua)</td>
+</tr>
+</tbody>
+</table>
+<hr>
+<h3 id="f-03_containers-docker-rm"><code>docker rm</code></h3>
+<pre><code>docker rm {id ou nome}</code></pre>
+<p>Remove permanentemente um container parado. Destrói a container layer (todas as modificações feitas dentro do container) e os metadados. Não afeta a imagem nem volumes nomeados.</p>
+<pre><code># Remover um container parado
+docker rm meu-container
+
+# Forçar remoção de container em execução
+docker rm -f meu-container
+
+# Remover múltiplos
+docker rm container1 container2
+
+# Remover todos os parados
+docker container prune</code></pre>
+<hr>
+<h3 id="f-03_containers-docker-container-prune--docker-system-prune"><code>docker container prune</code> / <code>docker system prune</code></h3>
+<pre><code>docker container prune</code></pre>
+<p>Remove <strong>todos</strong> os containers parados de uma vez. Pede confirmação antes de executar. Use <code>-f</code> para suprimir em scripts.</p>
+<p><strong><code>docker system prune</code></strong> é mais abrangente — remove em uma única operação:</p>
+<ul>
+<li>Todos os containers parados</li>
+<li>Todas as redes não utilizadas</li>
+<li>Todas as imagens dangling (sem tag)</li>
+<li>Todo o cache de build</li>
+</ul>
+<pre><code># Incluir imagens não usadas por nenhum container
+docker system prune -a
+
+# Ver uso de espaço antes de limpar
+docker system df
+docker system df -v</code></pre>
+<hr>
+<h2 id="f-03_containers-inspecionar-e-monitorar">Inspecionar e Monitorar<span class="mk">zzmk13zz</span></h2>
+<h3 id="f-03_containers-docker-logs"><code>docker logs</code></h3>
+<pre><code>docker logs {id ou nome}</code></pre>
+<p>Exibe os logs gerados pelo container — tudo que o processo principal escreve em <code>stdout</code> e <code>stderr</code>. O Docker captura esses streams automaticamente e os armazena no log driver (padrão: <code>json-file</code>).</p>
+<p>Isso significa que a aplicação não precisa fazer nada especial: qualquer <code>print</code>, <code>console.log</code>, <code>fmt.Println</code> que vai para stdout aparece no <code>docker logs</code>. Por isso, a convenção para aplicações containerizadas é sempre escrever logs em stdout/stderr, nunca em arquivos dentro do container.</p>
+<pre><code># Ver todos os logs
+docker logs meu-nginx
+
+# Seguir em tempo real (tail -f)
+docker logs -f meu-nginx
+
+# Últimas 50 linhas
+docker logs --tail 50 meu-nginx
+
+# Seguir a partir das últimas 50 linhas
+docker logs -f --tail 50 meu-nginx
+
+# Logs dos últimos 10 minutos
+docker logs --since 10m meu-nginx
+
+# Logs com timestamps
+docker logs -t meu-nginx</code></pre>
+<p><strong>Atenção:</strong> o driver <code>json-file</code> por padrão não tem limite de tamanho. Em produção, configure limites para evitar que os logs consumam todo o disco:</p>
+<pre><code>docker run --log-opt max-size=10m --log-opt max-file=3 nginx</code></pre>
+<hr>
+<h3 id="f-03_containers-docker-top"><code>docker top</code></h3>
+<pre><code>docker top {id ou nome}</code></pre>
+<p>Exibe os <strong>processos em execução dentro do container</strong> sem precisar entrar nele. O Docker executa <code>ps</code> no namespace de PID do container — você vê apenas os processos daquele container, não os do host.</p>
+<pre><code>UID    PID    PPID   C   STIME   TTY   TIME     CMD
+root   1234   1200   0   10:00   ?     00:00:00  nginx: master process
+nobody 1235   1234   0   10:00   ?     00:00:00  nginx: worker process</code></pre>
+<p>Os PIDs exibidos são os PIDs do ponto de vista do host. Dentro do container, o processo principal tem sempre PID 1.</p>
+<pre><code># Com mais colunas (memória, CPU)
+docker top meu-nginx aux</code></pre>
+<hr>
+<h3 id="f-03_containers-docker-stats"><code>docker stats</code></h3>
+<pre><code>docker stats {id ou nome}</code></pre>
+<p>Painel de <strong>monitoramento em tempo real</strong> atualizado a cada segundo. As métricas vêm diretamente dos cgroups do kernel.</p>
+<table>
+<thead>
+<tr>
+<th>Coluna</th>
+<th>Descrição</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>CPU %</code></td>
+<td>Percentual de CPU utilizado</td>
+</tr>
+<tr>
+<td><code>MEM USAGE / LIMIT</code></td>
+<td>Memória usada vs. limite configurado</td>
+</tr>
+<tr>
+<td><code>MEM %</code></td>
+<td>Percentual de memória</td>
+</tr>
+<tr>
+<td><code>NET I/O</code></td>
+<td>Tráfego de rede acumulado (entrada / saída)</td>
+</tr>
+<tr>
+<td><code>BLOCK I/O</code></td>
+<td>I/O de disco acumulado (leitura / escrita)</td>
+</tr>
+<tr>
+<td><code>PIDS</code></td>
+<td>Número de processos e threads</td>
+</tr>
+</tbody>
+</table>
+<pre><code># Monitorar todos os containers
+docker stats
+
+# Snapshot sem modo contínuo
+docker stats --no-stream
+
+# Formato customizado
+docker stats --no-stream --format &quot;table {{.Name}}\t{{.CPUPerc}}\t{{.MemUsage}}&quot;</code></pre>
+<hr>
+<h2 id="f-03_containers-interagir-com-containers">Interagir com Containers<span class="mk">zzmk14zz</span></h2>
+<h3 id="f-03_containers-docker-attach"><code>docker attach</code></h3>
+<pre><code>docker attach {id ou nome}</code></pre>
+<p><strong>Conecta o terminal atual</strong> ao processo principal (<code>PID 1</code>) do container em execução. Você passa a ver a saída do processo e pode enviar input diretamente para ele.</p>
+<p>Não abre um novo processo — multiplica os streams do processo que já está rodando. Se três terminais fizerem <code>attach</code> no mesmo container, todos veem a mesma saída.</p>
+<p><strong>Atenção:</strong> <code>Ctrl+C</code> envia <code>SIGINT</code> ao processo principal, o que pode <strong>encerrar o container</strong>. Para desconectar sem interferir, use <code>Ctrl+P</code> + <code>Ctrl+Q</code>.</p>
+<table>
+<thead>
+<tr>
+<th></th>
+<th><code>docker attach</code></th>
+<th><code>docker exec -it</code></th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Processo</td>
+<td>Conecta ao existente (PID 1)</td>
+<td>Cria um novo processo</td>
+</tr>
+<tr>
+<td><code>Ctrl+C</code></td>
+<td>Pode parar o container</td>
+<td>Não afeta o container</td>
+</tr>
+<tr>
+<td>Uso</td>
+<td>Processo interativo já rodando</td>
+<td>Abrir shell, diagnósticos</td>
+</tr>
+</tbody>
+</table>
+<hr>
+<h3 id="f-03_containers-docker-exec"><code>docker exec</code></h3>
+<pre><code>docker exec {opções} {id ou nome} {comando}</code></pre>
+<p>Executa um <strong>novo processo</strong> dentro de um container em execução. O processo roda no mesmo namespace do container (filesystem, rede, variáveis de ambiente) mas é independente do processo principal — encerrá-lo não afeta o container.</p>
+<p>Internamente, o Docker usa <code>setns()</code> para ingressar nos namespaces do container e depois faz <code>exec()</code> do comando.</p>
+<pre><code># Listar arquivos de configuração
+docker exec meu-nginx ls /etc/nginx
+
+# Ver conteúdo de um arquivo
+docker exec meu-nginx cat /etc/nginx/nginx.conf
+
+# Ver variáveis de ambiente
+docker exec meu-nginx env
+
+# Testar conectividade a partir do container
+docker exec meu-nginx curl -s http://outro-servico:3000/health
+
+# Executar como usuário específico
+docker exec -u nginx meu-nginx whoami</code></pre>
+<table>
+<thead>
+<tr>
+<th>Flag</th>
+<th>Descrição</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>-i</code></td>
+<td>Mantém stdin aberto</td>
+</tr>
+<tr>
+<td><code>-t</code></td>
+<td>Aloca um pseudo-TTY</td>
+</tr>
+<tr>
+<td><code>-it</code></td>
+<td>Combinação — necessário para shells interativos</td>
+</tr>
+<tr>
+<td><code>-d</code></td>
+<td>Executa em background</td>
+</tr>
+<tr>
+<td><code>-e CHAVE=VALOR</code></td>
+<td>Define variável apenas para esse comando</td>
+</tr>
+<tr>
+<td><code>-u {usuário}</code></td>
+<td>Executa como usuário específico</td>
+</tr>
+<tr>
+<td><code>-w {caminho}</code></td>
+<td>Define diretório de trabalho</td>
+</tr>
+</tbody>
+</table>
+<hr>
+<h3 id="f-03_containers-docker-exec--it-e-docker-exec--it-id-sh"><code>docker exec -it</code> e <code>docker exec -it {id} sh</code></h3>
+<pre><code>docker exec -it {id ou nome} bash
+docker exec -it {id ou nome} sh</code></pre>
+<p>Abre um <strong>shell interativo</strong> dentro do container. É o uso mais frequente do <code>exec</code> no dia a dia — permite navegar pelo filesystem, editar arquivos, rodar diagnósticos como se estivesse logado diretamente no container.</p>
+<p><strong>Por que <code>-i</code> e <code>-t</code> são necessários juntos:</strong></p>
+<ul>
+<li><strong><code>-i</code>:</strong> mantém o <code>stdin</code> aberto. Sem isso, o shell fecha imediatamente ao receber EOF.</li>
+<li><strong><code>-t</code>:</strong> aloca um pseudo-terminal. Sem isso, o shell funciona mas sem colorização, sem prompt, sem autocompletar.</li>
+</ul>
+<p><strong>Quando usar <code>bash</code> vs <code>sh</code>:</strong></p>
+<table>
+<thead>
+<tr>
+<th>Shell</th>
+<th>Quando usar</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>bash</code></td>
+<td>Imagens baseadas em Debian, Ubuntu — têm bash instalado</td>
+</tr>
+<tr>
+<td><code>sh</code></td>
+<td>Imagens Alpine, BusyBox — não têm bash por padrão</td>
+</tr>
+</tbody>
+</table>
+<p>Tentar <code>bash</code> em uma imagem Alpine resulta em:</p>
+<pre><code>OCI runtime exec failed: exec: &quot;bash&quot;: executable file not found in $PATH</code></pre>
+<p>Para verificar quais shells estão disponíveis:</p>
+<pre><code>docker exec meu-container cat /etc/shells</code></pre>
+<p>Para sair do shell sem parar o container: <code>exit</code> ou <code>Ctrl+D</code>.</p>
+</section>
+<div class="part"><div class="stripe"></div><div class="num">Parte II</div><div class="motif"><svg viewBox="0 0 160 70" width="110mm" xmlns="http://www.w3.org/2000/svg"><circle cx="80" cy="35" r="10" fill="#2496ed"/><circle cx="24" cy="14" r="7" fill="#4fd0e8"/><circle cx="24" cy="56" r="7" fill="#4fd0e8"/><circle cx="136" cy="14" r="7" fill="#7aa7ff"/><circle cx="136" cy="56" r="7" fill="#7aa7ff"/><path d="M30 17l41 14M30 53l41-14M130 17l-41 14M130 53l-41-14" stroke="#fff" stroke-width="2"/></svg></div><h1>Redes</h1><div class="desc">Drivers de rede e macvlan com trunk 802.1Q: containers conversando com o mundo.</div></div>
+<section class="chapter"><h1 data-kicker="Capítulo 4" id="f-04_redes">Docker — Redes<span class="mk">zzmk15zz</span></h1>
+<blockquote>
+<p>Referência: https://docs.docker.com/engine/network/#network-drivers</p>
+</blockquote>
+<hr>
+<h2 id="f-04_redes-como-funciona-a-rede-no-docker">Como Funciona a Rede no Docker<span class="mk">zzmk16zz</span></h2>
+<p>Quando um container é iniciado, ele precisa de uma interface de rede para se comunicar — seja com outros containers, com o host, ou com a internet. O Docker resolve isso através dos <strong>network drivers</strong>: plugins de rede que determinam como a comunicação é feita em cada cenário.</p>
+<p>A escolha do driver certo tem impacto direto em performance, isolamento e compatibilidade com a infraestrutura existente. Um container pode estar conectado a <strong>múltiplas redes simultaneamente</strong> — de tipos diferentes — funcionando de forma análoga a um servidor físico com várias placas de rede, cada uma conectada a uma rede diferente.</p>
+<hr>
+<h2 id="f-04_redes-network-drivers">Network Drivers<span class="mk">zzmk17zz</span></h2>
+<h3 id="f-04_redes-visao-geral">Visão Geral</h3>
+<table>
+<thead>
+<tr>
+<th>Driver</th>
+<th>Descrição resumida</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>bridge</code></td>
+<td>Padrão. Rede isolada no host, com acesso à internet via NAT</td>
+</tr>
+<tr>
+<td><code>host</code></td>
+<td>Remove o isolamento — container compartilha a pilha de rede do host</td>
+</tr>
+<tr>
+<td><code>none</code></td>
+<td>Isolamento total — container sem nenhuma interface de rede</td>
+</tr>
+<tr>
+<td><code>overlay</code></td>
+<td>Conecta múltiplos daemons Docker (usado com Docker Swarm)</td>
+</tr>
+<tr>
+<td><code>ipvlan</code></td>
+<td>Integra containers a VLANs externas existentes</td>
+</tr>
+<tr>
+<td><code>macvlan</code></td>
+<td>Containers aparecem como dispositivos físicos na rede do host</td>
+</tr>
+</tbody>
+</table>
+<hr>
+<h3 id="f-04_redes-bridge-padrao"><code>bridge</code> (padrão)</h3>
+<p>O driver <code>bridge</code> é o padrão do Docker Engine e o mais utilizado. Ele cria uma <strong>rede virtual privada</strong> dentro do host — uma espécie de switch virtual de software. Containers conectados a uma rede bridge se comunicam entre si, mas ficam isolados de containers em outras redes.</p>
+<p>Sem <code>--network</code>, o container vai para a <strong>default bridge network</strong> (<code>docker0</code>). O acesso à internet funciona via <strong>masquerading (NAT)</strong>: o tráfego que sai do container tem o IP de origem substituído pelo IP do host.</p>
+<p><strong>Limitação da bridge padrão:</strong> containers na <code>docker0</code> só se comunicam por IP — não há resolução de nomes. Se o IP mudar (após restart), a comunicação quebra.</p>
+<p><strong>Redes bridge definidas pelo usuário</strong> resolvem isso: o Docker provê um <strong>servidor DNS interno</strong> que resolve o nome do container para seu IP atual.</p>
+<pre><code># Criar uma rede bridge customizada
+docker network create -d bridge minha-rede
+
+# Subir containers nessa rede
+docker run -d --name backend --network minha-rede minha-api
+docker run -d --name frontend --network minha-rede minha-app
+
+# O frontend alcança o backend pelo nome:
+# http://backend:3000</code></pre>
+<p><strong>Quando usar:</strong> desenvolvimento local, ambientes single-host, comunicação entre serviços no mesmo servidor.</p>
+<hr>
+<h3 id="f-04_redes-host"><code>host</code></h3>
+<p>O container <strong>não recebe sua própria interface de rede</strong> — compartilha diretamente a pilha de rede do host: mesmas interfaces, mesmo IP, mesmas rotas, mesmas portas.</p>
+<p>Uma aplicação na porta 80 dentro do container ocupa a porta 80 do host — sem NAT, sem <code>-p</code>.</p>
+<pre><code>docker run -d --network host nginx
+# nginx acessível em http://localhost:80 sem -p 80:80</code></pre>
+<p><strong>Vantagem:</strong> performance de rede — elimina o overhead do NAT, reduz latência.</p>
+<p><strong>Desvantagem:</strong> perda de isolamento. Duas aplicações não podem escutar na mesma porta simultaneamente.</p>
+<p><strong>Quando usar:</strong> alta performance de rede, monitoramento de interfaces do host.</p>
+<blockquote>
+<p><strong>Nota:</strong> funciona apenas em Linux. No Docker Desktop (macOS/Windows) não tem efeito — o Docker roda dentro de uma VM.</p>
+</blockquote>
+<hr>
+<h3 id="f-04_redes-none"><code>none</code></h3>
+<p>Isolamento de rede total. O container tem apenas a interface de loopback (<code>lo</code>, <code>127.0.0.1</code>) — não se comunica com nenhuma rede, nem com o host, nem com a internet.</p>
+<pre><code>docker run --network none minha-imagem</code></pre>
+<p><strong>Quando usar:</strong> pipelines batch sem necessidade de rede, execução segura de código isolado, sandboxes.</p>
+<hr>
+<h3 id="f-04_redes-overlay"><code>overlay</code></h3>
+<p>Projetado para ambientes <strong>multi-host</strong>. Cria uma rede virtual distribuída que se estende por múltiplos daemons Docker, encapsulando o tráfego em túneis VXLAN. Para os containers, a comunicação parece local — eles não sabem que o outro container está em um servidor diferente.</p>
+<p>É o mecanismo de rede nativo do <strong>Docker Swarm</strong>.</p>
+<pre><code># Criar rede overlay (requer Swarm inicializado)
+docker network create -d overlay minha-rede-distribuida
+
+# Criar serviço que usa essa rede
+docker service create --name meu-servico --network minha-rede-distribuida nginx</code></pre>
+<p><strong>Quando usar:</strong> clusters Docker Swarm, comunicação entre serviços em múltiplos hosts.</p>
+<hr>
+<h3 id="f-04_redes-ipvlan"><code>ipvlan</code></h3>
+<p>Integra containers diretamente à <strong>infraestrutura de rede física</strong>, incluindo VLANs existentes. Todos os containers compartilham o <strong>mesmo endereço MAC</strong> da interface física do host — apenas os IPs são distintos. Isso é importante onde os switches têm limite de MACs por porta.</p>
+<p>Suporta dois modos:</p>
+<ul>
+<li><strong>L2:</strong> containers na mesma subnet da rede física, conectados diretamente ao switch.</li>
+<li><strong>L3:</strong> o host funciona como roteador, permite subnets diferentes por container.</li>
+</ul>
+<pre><code>docker network create -d ipvlan \
+  --subnet=192.168.1.0/24 \
+  --gateway=192.168.1.1 \
+  -o ipvlan_mode=l2 \
+  -o parent=eth0 \
+  minha-rede-ipvlan</code></pre>
+<p><strong>Quando usar:</strong> VLANs corporativas, ambientes com limite de MACs por porta.</p>
+<hr>
+<h3 id="f-04_redes-macvlan"><code>macvlan</code></h3>
+<p>Cada container recebe seu próprio <strong>endereço MAC único</strong> e <strong>IP direto na rede física</strong> — aparece como um dispositivo de hardware independente conectado ao switch. Indistinguível de um servidor físico do ponto de vista da rede.</p>
+<pre><code>docker network create -d macvlan \
+  --subnet=192.168.1.0/24 \
+  --gateway=192.168.1.1 \
+  -o parent=eth0 \
+  minha-rede-macvlan
+
+docker run -d \
+  --network minha-rede-macvlan \
+  --ip 192.168.1.50 \
+  nginx
+# nginx acessível em 192.168.1.50 na rede local</code></pre>
+<p><strong>Limitação:</strong> por padrão, o host não se comunica diretamente com containers macvlan. Pode ser contornado com uma sub-interface macvlan no host.</p>
+<p><strong>Quando usar:</strong> aplicações legadas que esperam IP direto na rede física, migração de VMs para containers.</p>
+<hr>
+<h3 id="f-04_redes-gateway-priority">Gateway Priority</h3>
+<p>Quando um container está conectado a <strong>múltiplas redes</strong>, o parâmetro <code>gw-priority</code> define qual será usada como <strong>gateway padrão</strong>. A rede com maior valor de prioridade vence.</p>
+<pre><code>docker network connect --gw-priority 10 rede-interna meu-container
+docker network connect --gw-priority 100 rede-externa meu-container
+# Tráfego sem rota específica sai por rede-externa (prioridade maior)</code></pre>
+<p>Sem <code>gw-priority</code>, o gateway padrão depende da ordem de conexão — comportamento imprevisível. Defini-lo explicitamente torna o comportamento determinístico.</p>
+<hr>
+<h2 id="f-04_redes-comandos-de-rede">Comandos de Rede<span class="mk">zzmk18zz</span></h2>
+<h3 id="f-04_redes-docker-network"><code>docker network</code></h3>
+<pre><code>docker network {subcomando}</code></pre>
+<p>Grupo que centraliza todos os comandos de gerenciamento de redes. Ao instalar o Docker, três redes são criadas automaticamente e não podem ser removidas:</p>
+<table>
+<thead>
+<tr>
+<th>Nome</th>
+<th>Driver</th>
+<th>Descrição</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>bridge</code></td>
+<td>bridge</td>
+<td>Rede padrão (<code>docker0</code>). Todo container sem <code>--network</code> vai aqui</td>
+</tr>
+<tr>
+<td><code>host</code></td>
+<td>host</td>
+<td>Representa a pilha de rede do host</td>
+</tr>
+<tr>
+<td><code>none</code></td>
+<td>null</td>
+<td>Isolamento total</td>
+</tr>
+</tbody>
+</table>
+<table>
+<thead>
+<tr>
+<th>Subcomando</th>
+<th>Descrição</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>ls</code></td>
+<td>Lista todas as redes</td>
+</tr>
+<tr>
+<td><code>create</code></td>
+<td>Cria uma nova rede</td>
+</tr>
+<tr>
+<td><code>inspect</code></td>
+<td>Metadados detalhados de uma rede</td>
+</tr>
+<tr>
+<td><code>connect</code></td>
+<td>Conecta um container a uma rede</td>
+</tr>
+<tr>
+<td><code>disconnect</code></td>
+<td>Desconecta um container de uma rede</td>
+</tr>
+<tr>
+<td><code>rm</code></td>
+<td>Remove uma ou mais redes</td>
+</tr>
+<tr>
+<td><code>prune</code></td>
+<td>Remove todas as redes não utilizadas</td>
+</tr>
+</tbody>
+</table>
+<hr>
+<h3 id="f-04_redes-docker-network-ls"><code>docker network ls</code></h3>
+<pre><code>docker network ls</code></pre>
+<p>Lista todas as redes presentes no host. É o ponto de partida para entender quais redes existem antes de criar containers ou diagnosticar problemas de conectividade.</p>
+<table>
+<thead>
+<tr>
+<th>Coluna</th>
+<th>Descrição</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>NETWORK ID</code></td>
+<td>Hash SHA256 truncado (12 caracteres)</td>
+</tr>
+<tr>
+<td><code>NAME</code></td>
+<td>Nome da rede</td>
+</tr>
+<tr>
+<td><code>DRIVER</code></td>
+<td>Driver utilizado</td>
+</tr>
+<tr>
+<td><code>SCOPE</code></td>
+<td><code>local</code> (apenas este host) ou <code>swarm</code> (distribuída)</td>
+</tr>
+</tbody>
+</table>
+<pre><code>NETWORK ID     NAME      DRIVER    SCOPE
+a1b2c3d4e5f6   bridge    bridge    local
+b2c3d4e5f6a7   host      host      local
+c3d4e5f6a7b8   none      null      local</code></pre>
+<pre><code># Filtrar por driver
+docker network ls --filter driver=bridge
+
+# Apenas IDs
+docker network ls -q
+
+# Formato customizado
+docker network ls --format &quot;table {{.Name}}\t{{.Driver}}\t{{.Scope}}&quot;</code></pre>
+<hr>
+<h3 id="f-04_redes-docker-network-create"><code>docker network create</code></h3>
+<pre><code>docker network create {opções} {nome}</code></pre>
+<p>Cria uma nova rede. Por padrão (sem <code>-d</code>), cria uma rede <code>bridge</code>.</p>
+<p>Criar redes próprias em vez de usar a bridge padrão (<code>docker0</code>) é fortemente recomendado: redes definidas pelo usuário oferecem resolução de nomes por DNS, melhor isolamento e controle de subnet.</p>
+<pre><code># Rede bridge simples
+docker network create minha-rede
+
+# Especificando driver
+docker network create -d bridge minha-rede
+
+# Com subnet e gateway definidos
+docker network create \
+  --subnet=172.20.0.0/16 \
+  --gateway=172.20.0.1 \
+  minha-rede
+
+# Rede overlay (requer Swarm)
+docker network create -d overlay minha-rede-swarm
+
+# Com label
+docker network create --label projeto=meu-app minha-rede</code></pre>
+<table>
+<thead>
+<tr>
+<th>Flag</th>
+<th>Descrição</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>-d</code>, <code>--driver</code></td>
+<td>Driver (<code>bridge</code>, <code>overlay</code>, <code>macvlan</code>, <code>ipvlan</code>)</td>
+</tr>
+<tr>
+<td><code>--subnet</code></td>
+<td>Subnet em CIDR (ex: <code>172.20.0.0/16</code>)</td>
+</tr>
+<tr>
+<td><code>--gateway</code></td>
+<td>IP do gateway</td>
+</tr>
+<tr>
+<td><code>--ip-range</code></td>
+<td>Range de IPs alocáveis</td>
+</tr>
+<tr>
+<td><code>--internal</code></td>
+<td>Sem acesso externo — isolada da internet</td>
+</tr>
+<tr>
+<td><code>--attachable</code></td>
+<td>Permite containers avulsos em rede overlay</td>
+</tr>
+<tr>
+<td><code>-o</code>, <code>--opt</code></td>
+<td>Opções do driver (ex: <code>-o parent=eth0</code>)</td>
+</tr>
+<tr>
+<td><code>--label</code></td>
+<td>Metadados para organização</td>
+</tr>
+</tbody>
+</table>
+<hr>
+<h3 id="f-04_redes-docker-network-inspect"><code>docker network inspect</code></h3>
+<pre><code>docker network inspect {nome ou id}</code></pre>
+<p>Retorna um JSON completo com todos os metadados de uma rede: configuração, driver, subnet, gateway, e os <strong>containers atualmente conectados</strong> com seus IPs e MACs dentro da rede. É a ferramenta principal para diagnosticar problemas de conectividade.</p>
+<pre><code>[
+    {
+        &quot;Name&quot;: &quot;minha-rede&quot;,
+        &quot;Driver&quot;: &quot;bridge&quot;,
+        &quot;IPAM&quot;: {
+            &quot;Config&quot;: [{ &quot;Subnet&quot;: &quot;172.20.0.0/16&quot;, &quot;Gateway&quot;: &quot;172.20.0.1&quot; }]
+        },
+        &quot;Containers&quot;: {
+            &quot;a1b2c3...&quot;: {
+                &quot;Name&quot;: &quot;backend&quot;,
+                &quot;IPv4Address&quot;: &quot;172.20.0.2/16&quot;
+            },
+            &quot;d4e5f6...&quot;: {
+                &quot;Name&quot;: &quot;frontend&quot;,
+                &quot;IPv4Address&quot;: &quot;172.20.0.3/16&quot;
+            }
+        }
+    }
+]</code></pre>
+<pre><code># Inspecionar pelo nome
+docker network inspect minha-rede
+
+# Múltiplas redes
+docker network inspect bridge minha-rede
+
+# Extrair apenas a subnet
+docker network inspect --format '{{range .IPAM.Config}}{{.Subnet}}{{end}}' minha-rede
+
+# Ver apenas containers conectados e seus IPs
+docker network inspect --format '{{json .Containers}}' minha-rede</code></pre>
+<hr>
+<h3 id="f-04_redes-docker-network-connect"><code>docker network connect</code></h3>
+<pre><code>docker network connect {rede} {container}</code></pre>
+<p>Conecta um container a uma rede — mesmo que esteja em execução. A operação é dinâmica: o Docker adiciona uma nova interface de rede virtual ao container em tempo real, sem precisar parar ou recriar o container.</p>
+<p>Um container pode estar conectado a quantas redes forem necessárias — cada conexão adiciona uma nova interface (visível com <code>ip addr</code> dentro do container).</p>
+<pre><code># Conectar container em execução
+docker network connect minha-rede meu-container
+
+# Com IP fixo
+docker network connect --ip 172.20.0.50 minha-rede meu-container
+
+# Com alias de nome alternativo
+docker network connect --alias api minha-rede meu-container
+# O container pode ser alcançado como &quot;api&quot; nessa rede
+
+# Ao criar o container (via docker run)
+docker run -d --network minha-rede --name backend minha-imagem</code></pre>
+<hr>
+<h3 id="f-04_redes-docker-network-prune"><code>docker network prune</code></h3>
+<pre><code>docker network prune</code></pre>
+<p>Remove todas as redes <strong>não utilizadas</strong> por nenhum container (nem em execução, nem parados). As três redes padrão (<code>bridge</code>, <code>host</code>, <code>none</code>) nunca são removidas.</p>
+<pre><code># Com confirmação interativa
+docker network prune
+
+# Sem confirmação (scripts)
+docker network prune -f
+
+# Filtrar por label
+docker network prune --filter &quot;label=projeto=meu-app&quot;
+
+# Remover redes criadas há mais de 24h
+docker network prune --filter &quot;until=24h&quot;</code></pre>
+<p>O <code>docker network prune</code> também é executado pelo <code>docker system prune</code>, que limpa containers, imagens, redes e cache em uma operação só.</p>
+<hr>
+<h3 id="f-04_redes-docker-network-rm"><code>docker network rm</code></h3>
+<pre><code>docker network rm {nome ou id}</code></pre>
+<p>Remove redes específicas. Diferente do <code>prune</code> (que remove todas as não usadas), o <code>rm</code> remove exatamente as redes que você nomear.</p>
+<p><strong>Condição:</strong> a rede precisa estar sem containers conectados. Se houver containers conectados — mesmo parados — o Docker rejeita:</p>
+<pre><code>Error response from daemon: error while removing network: network minha-rede id abc123 has active endpoints</code></pre>
+<pre><code># Remover uma rede
+docker network rm minha-rede
+
+# Remover múltiplas
+docker network rm rede1 rede2 rede3</code></pre>
+<p><strong>Fluxo para remover rede com containers:</strong></p>
+<pre><code># 1. Ver quais containers estão conectados
+docker network inspect minha-rede
+
+# 2. Desconectar cada um
+docker network disconnect minha-rede backend
+docker network disconnect minha-rede frontend
+
+# 3. Remover a rede
+docker network rm minha-rede</code></pre>
+<hr>
+<h2 id="f-04_redes-ferramentas-de-teste-de-rede">Ferramentas de Teste de Rede<span class="mk">zzmk19zz</span></h2>
+<h3 id="f-04_redes-curl-ip"><code>curl {ip}</code></h3>
+<pre><code>curl {ip}
+curl http://localhost:8080</code></pre>
+<p>Faz uma requisição <strong>HTTP GET</strong> para o endereço especificado e imprime o corpo da resposta no terminal. Usado para testar se um container está respondendo corretamente.</p>
+<pre><code># Seguir redirecionamentos (301, 302)
+curl -L http://localhost:8080
+
+# Timeout de 5 segundos
+curl --max-time 5 http://localhost:8080
+
+# POST com JSON
+curl -X POST -H &quot;Content-Type: application/json&quot; \
+  -d '{&quot;chave&quot;: &quot;valor&quot;}' \
+  http://localhost:8080/api
+
+# Silencioso (útil em scripts)
+curl -s http://localhost:8080
+
+# Extrair apenas o status code
+curl -s -o /dev/null -w &quot;%{http_code}&quot; http://localhost:8080</code></pre>
+<hr>
+<h3 id="f-04_redes-curl--i-ip"><code>curl -I {ip}</code></h3>
+<pre><code>curl -I http://localhost:8080</code></pre>
+<p>Envia uma requisição <strong>HTTP HEAD</strong> — retorna <strong>apenas os headers</strong> da resposta, sem o corpo. Muito mais eficiente para verificações rápidas: você obtém todos os metadados sem trafegar o conteúdo.</p>
+<pre><code>HTTP/1.1 200 OK
+Server: nginx/1.21.6
+Content-Type: text/html
+Content-Length: 615</code></pre>
+<ul>
+<li><strong>Status code</strong> — confirma se o serviço responde corretamente</li>
+<li><strong><code>Server</code></strong> — identifica o software e versão (confirma que o container certo está rodando)</li>
+<li><strong><code>Content-Type</code></strong> — tipo MIME do conteúdo</li>
+<li><strong><code>Cache-Control</code> / <code>ETag</code></strong> — políticas de cache</li>
+</ul>
+</section>
+<section class="chapter"><h1 data-kicker="Capítulo 5" id="f-06_macvlan_trunk">Docker — macvlan 802.1Q Trunk Bridge Mode<span class="mk">zzmk20zz</span></h1>
+<blockquote>
+<p>Referência: https://docs.docker.com/engine/network/drivers/macvlan/#8021q-trunk-bridge-mode</p>
+</blockquote>
+<hr>
+<h2 id="f-06_macvlan_trunk-contexto-vlans-e-trunk">Contexto: VLANs e Trunk<span class="mk">zzmk21zz</span></h2>
+<p>Antes de entender o trunk mode do macvlan, é necessário entender dois conceitos de redes físicas:</p>
+<p><strong>VLAN (Virtual LAN):</strong> uma segmentação lógica de uma rede física. Em vez de separar departamentos ou ambientes com switches físicos diferentes, você divide uma única infraestrutura em redes isoladas identificadas por um número — o <strong>VLAN ID</strong> (1 a 4094). Tráfego de VLANs diferentes não se mistura, mesmo passando pelos mesmos cabos e switches.</p>
+<p><strong>802.1Q:</strong> padrão IEEE que define como VLANs são implementadas. Ele funciona inserindo uma <strong>tag de 4 bytes</strong> no header Ethernet de cada pacote, contendo o VLAN ID. Switches e interfaces que entendem 802.1Q sabem para qual VLAN rotear o tráfego de acordo com essa tag.</p>
+<p><strong>Porta trunk:</strong> uma porta de switch configurada para transportar tráfego de <strong>múltiplas VLANs simultaneamente</strong> — ao contrário de uma porta de acesso, que pertence a apenas uma VLAN. O tráfego que sai de uma porta trunk carrega as tags 802.1Q para identificar a VLAN de origem.</p>
+<hr>
+<h2 id="f-06_macvlan_trunk-o-problema-que-o-trunk-mode-resolve">O Problema que o Trunk Mode Resolve<span class="mk">zzmk22zz</span></h2>
+<p>O driver <code>macvlan</code> padrão (sem trunk) conecta todos os containers criados naquela rede à <strong>mesma VLAN</strong> — aquela da interface pai (<code>parent=eth0</code>). Se você precisa que containers diferentes pertençam a VLANs diferentes, precisaria criar uma rede macvlan separada para cada VLAN, com interfaces físicas separadas — o que é inviável em servidores com uma única placa de rede.</p>
+<p>O <strong>trunk bridge mode</strong> resolve isso: permite que um único link físico (porta trunk do switch) transporte múltiplas VLANs para o host, e cada VLAN ganha sua própria rede macvlan com containers independentes.</p>
+<hr>
+<h2 id="f-06_macvlan_trunk-como-funciona">Como Funciona<span class="mk">zzmk23zz</span></h2>
+<p>O Linux suporta criar <strong>sub-interfaces 802.1Q</strong> sobre uma interface física. Uma sub-interface aparece no sistema como <code>eth0.10</code> (interface <code>eth0</code>, VLAN ID <code>10</code>). O kernel trata o tráfego dessa sub-interface adicionando ou removendo automaticamente as tags 802.1Q correspondentes.</p>
+<p>No contexto do Docker:</p>
+<ol>
+<li>A interface física do host (<code>eth0</code>) está conectada a uma porta trunk do switch</li>
+<li>Você cria sub-interfaces por VLAN: <code>eth0.10</code>, <code>eth0.20</code>, <code>eth0.30</code></li>
+<li>Para cada sub-interface, você cria uma rede macvlan com <code>parent=eth0.10</code></li>
+<li>Containers conectados a cada rede pertencem à VLAN correspondente</li>
+<li>O tráfego entre containers e a rede física já sai com a tag correta</li>
+</ol>
+<pre class="diagram" style="font-size:7.60pt"><code>Switch (porta trunk: VLANs 10, 20, 30)
+         │
+      eth0 (host)
+         │
+    ┌────┴──────┐
+ eth0.10      eth0.20
+ VLAN 10      VLAN 20
+    │             │
+macvlan-10   macvlan-20
+    │             │
+container-A  container-B</code></pre>
+<hr>
+<h2 id="f-06_macvlan_trunk-configuracao-passo-a-passo">Configuração Passo a Passo<span class="mk">zzmk24zz</span></h2>
+<h3 id="f-06_macvlan_trunk-1-criar-as-sub-interfaces-no-host">1. Criar as sub-interfaces no host</h3>
+<pre><code># Criar sub-interface para VLAN 10
+ip link add link eth0 name eth0.10 type vlan id 10
+ip link set eth0.10 up
+
+# Criar sub-interface para VLAN 20
+ip link add link eth0 name eth0.20 type vlan id 20
+ip link set eth0.20 up
+
+# Verificar que foram criadas
+ip link show type vlan</code></pre>
+<blockquote>
+<p>As sub-interfaces são criadas automaticamente pelo Docker quando você usa a sintaxe <code>eth0.10</code> como <code>parent</code> — mas criá-las manualmente dá mais controle.</p>
+</blockquote>
+<hr>
+<h3 id="f-06_macvlan_trunk-2-criar-as-redes-macvlan-no-docker">2. Criar as redes macvlan no Docker</h3>
+<pre><code># Rede para VLAN 10 — segmento de produção
+docker network create -d macvlan \
+  --subnet=10.10.10.0/24 \
+  --gateway=10.10.10.1 \
+  -o parent=eth0.10 \
+  vlan10-producao
+
+# Rede para VLAN 20 — segmento de staging
+docker network create -d macvlan \
+  --subnet=10.20.20.0/24 \
+  --gateway=10.20.20.1 \
+  -o parent=eth0.20 \
+  vlan20-staging</code></pre>
+<p>O Docker cria a sub-interface <code>eth0.10</code> automaticamente se ela não existir, desde que <code>eth0</code> exista e suporte 802.1Q.</p>
+<hr>
+<h3 id="f-06_macvlan_trunk-3-subir-containers-em-cada-vlan">3. Subir containers em cada VLAN</h3>
+<pre><code># Container na VLAN 10 (produção)
+docker run -d \
+  --name api-producao \
+  --network vlan10-producao \
+  --ip 10.10.10.50 \
+  minha-api:latest
+
+# Container na VLAN 20 (staging)
+docker run -d \
+  --name api-staging \
+  --network vlan20-staging \
+  --ip 10.20.20.50 \
+  minha-api:latest</code></pre>
+<p>Do ponto de vista da rede física:</p>
+<ul>
+<li><code>api-producao</code> aparece como <code>10.10.10.50</code> na VLAN 10</li>
+<li><code>api-staging</code> aparece como <code>10.20.20.50</code> na VLAN 20</li>
+<li>Os dois são completamente isolados — como se estivessem em redes físicas diferentes</li>
+</ul>
+<hr>
+<h2 id="f-06_macvlan_trunk-comunicacao-entre-vlans">Comunicação entre VLANs<span class="mk">zzmk25zz</span></h2>
+<p>Por padrão, containers em VLANs diferentes <strong>não se comunicam</strong> — esse é o propósito de VLANs. Para permitir comunicação inter-VLAN, você precisa de <strong>roteamento L3</strong>: um roteador ou firewall (físico ou virtual, como pfSense ou VyOS) conectado à porta trunk que faz o inter-VLAN routing.</p>
+<pre><code>Container VLAN 10 → Switch → Roteador (gateway 10.10.10.1) → Switch → Container VLAN 20</code></pre>
+<hr>
+<h2 id="f-06_macvlan_trunk-limitacao-host-nao-acessa-containers-macvlan">Limitação: Host não acessa containers macvlan<span class="mk">zzmk26zz</span></h2>
+<p>Por uma restrição do kernel, a interface física (<code>eth0</code>) não pode se comunicar diretamente com interfaces macvlan criadas sobre ela. Isso significa que o <strong>host não consegue acessar diretamente os containers</strong> pela rede macvlan.</p>
+<p><strong>Solução:</strong> criar uma interface macvlan no próprio host e atribuir um IP a ela:</p>
+<pre><code># Criar interface macvlan no host para VLAN 10
+ip link add mac0.10 link eth0.10 type macvlan mode bridge
+ip addr add 10.10.10.1/24 dev mac0.10
+ip link set mac0.10 up
+
+# Agora o host pode acessar containers na VLAN 10 por 10.10.10.x</code></pre>
+<hr>
+<h2 id="f-06_macvlan_trunk-comparacao-macvlan-simples-vs-trunk">Comparação: macvlan simples vs trunk<span class="mk">zzmk27zz</span></h2>
+<table>
+<thead>
+<tr>
+<th></th>
+<th>macvlan padrão</th>
+<th>macvlan trunk (802.1Q)</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Sub-interfaces</td>
+<td>Não</td>
+<td>Sim (<code>eth0.10</code>, <code>eth0.20</code>, ...)</td>
+</tr>
+<tr>
+<td>Múltiplas VLANs</td>
+<td>Não — uma rede, uma VLAN</td>
+<td>Sim — uma rede por VLAN</td>
+</tr>
+<tr>
+<td>Requisito no switch</td>
+<td>Porta de acesso</td>
+<td>Porta trunk</td>
+</tr>
+<tr>
+<td>Casos de uso</td>
+<td>Migração simples de VMs</td>
+<td>Ambientes multi-VLAN existentes</td>
+</tr>
+</tbody>
+</table>
+<hr>
+<h2 id="f-06_macvlan_trunk-quando-usar">Quando Usar<span class="mk">zzmk28zz</span></h2>
+<ul>
+<li>Infraestrutura de rede com VLANs já definidas que você quer aproveitar para containers</li>
+<li>Migração de VMs com VLANs atribuídas para containers Docker</li>
+<li>Ambientes de laboratório com um único servidor físico que precisa simular múltiplos segmentos de rede</li>
+<li>Cenários onde a separação de tráfego por VLAN é um requisito de segurança ou compliance</li>
+</ul>
+<hr>
+<h2 id="f-06_macvlan_trunk-persistencia-das-sub-interfaces">Persistência das sub-interfaces<span class="mk">zzmk29zz</span></h2>
+<p>Sub-interfaces criadas com <code>ip link</code> são <strong>temporárias</strong> — somem após reboot. Para persistir, configure via <code>systemd-networkd</code> (Debian/Ubuntu) ou <code>nmcli</code> (RHEL/Fedora):</p>
+<pre><code># systemd-networkd — criar arquivo de configuração
+cat &gt; /etc/systemd/network/eth0.10.netdev &lt;&lt; EOF
+[NetDev]
+Name=eth0.10
+Kind=vlan
+
+[VLAN]
+Id=10
+EOF
+
+cat &gt; /etc/systemd/network/eth0.10.network &lt;&lt; EOF
+[Match]
+Name=eth0.10
+
+[Network]
+# Sem IP — o macvlan do Docker gerencia
+EOF
+
+systemctl restart systemd-networkd</code></pre>
+</section>
+<div class="part"><div class="stripe"></div><div class="num">Parte III</div><div class="motif"><svg viewBox="0 0 160 70" width="110mm" xmlns="http://www.w3.org/2000/svg"><ellipse cx="60" cy="14" rx="34" ry="8" fill="#4fd0e8"/><path d="M26 14v34c0 5 15 9 34 9s34-4 34-9V14" fill="none" stroke="#fff" stroke-width="2.4"/><path d="M26 31c0 5 15 9 34 9s34-4 34-9" fill="none" stroke="#fff" stroke-width="2"/><rect x="108" y="24" width="38" height="26" rx="3" fill="#2496ed"/><path d="M96 37h12" stroke="#fff" stroke-width="2.4" stroke-dasharray="3 3"/></svg></div><h1>Dados e armazenamento</h1><div class="desc">Volumes, bind mounts, armazenamento avançado e persistência com Nginx.</div></div>
+<section class="chapter"><h1 data-kicker="Capítulo 6" id="f-05_volumes">Docker — Volumes<span class="mk">zzmk30zz</span></h1>
+<hr>
+<h2 id="f-05_volumes-por-que-volumes-existem">Por que Volumes Existem<span class="mk">zzmk31zz</span></h2>
+<p>Por padrão, tudo que um container cria ou modifica no filesystem fica na sua <strong>container layer</strong> — a camada de escrita do OverlayFS exclusiva daquele container. Quando o container é removido com <code>docker rm</code>, essa camada é destruída junto e todos os dados são perdidos permanentemente.</p>
+<p>Isso é intencional: containers são <strong>efêmeros por natureza</strong>. Mas aplicações reais precisam persistir dados — bancos de dados, uploads de usuários, logs, arquivos de configuração. Volumes e bind mounts resolvem esse problema ao mover os dados para fora do ciclo de vida do container.</p>
+<p>Além da persistência, há outro motivo para usar volumes: <strong>performance</strong>. O OverlayFS tem overhead de Copy-on-Write — toda vez que o container escreve em um arquivo que estava na imagem, precisa copiar o arquivo inteiro antes de modificar. Para arquivos grandes que mudam frequentemente (como arquivos de banco de dados), isso é ineficiente. Volumes bypassam completamente o OverlayFS e escrevem direto no filesystem do host.</p>
+<hr>
+<h2 id="f-05_volumes-tipos-de-persistencia">Tipos de Persistência<span class="mk">zzmk32zz</span></h2>
+<h3 id="f-05_volumes-volume-gerenciado-pelo-docker">Volume (Gerenciado pelo Docker)</h3>
+<pre><code>docker run -v nome-do-volume:/caminho/no/container imagem</code></pre>
+<p>Um <strong>volume</strong> é um diretório gerenciado pelo Docker, armazenado em <code>/var/lib/docker/volumes/</code> no host. O Docker controla o ciclo de vida desse diretório — você cria, lista, inspeciona e remove volumes com os comandos <code>docker volume *</code>.</p>
+<p>Características:</p>
+<ul>
+<li>Persiste independentemente de qualquer container — sobrevive ao <code>docker rm</code></li>
+<li>Pode ser compartilhado entre múltiplos containers simultaneamente</li>
+<li>Pode ser gerenciado com backup, restore e migração via <code>docker volume</code></li>
+<li>É a forma recomendada pelo Docker para persistência em produção</li>
+</ul>
+<pre><code># Criar um volume explicitamente
+docker volume create meu-volume
+
+# Usar o volume em um container
+docker run -d \
+  -v meu-volume:/var/lib/postgresql/data \
+  postgres:15
+
+# O volume continua existindo após remover o container
+docker rm meu-postgres
+docker volume ls   # meu-volume ainda aparece aqui</code></pre>
+<hr>
+<h3 id="f-05_volumes-bind-mount-diretorio-do-host">Bind Mount (Diretório do Host)</h3>
+<pre><code>docker run -v /caminho/absoluto/no/host:/caminho/no/container imagem</code></pre>
+<p>Um <strong>bind mount</strong> monta diretamente um diretório ou arquivo do filesystem do host dentro do container. O Docker não gerencia esse diretório — ele precisa existir no host antes de montar.</p>
+<p>Características:</p>
+<ul>
+<li>Alterações no host são imediatamente visíveis dentro do container (e vice-versa)</li>
+<li>O diretório fica no caminho exato que você especificou no host — você controla onde</li>
+<li>Ideal para desenvolvimento: você edita o código no host e o container vê as mudanças instantaneamente</li>
+<li>Não aparece em <code>docker volume ls</code> — o Docker não rastreia bind mounts</li>
+</ul>
+<pre><code># Montar o diretório atual do projeto no container
+docker run -d \
+  -v $(pwd)/src:/app/src \
+  -p 3000:3000 \
+  minha-app-node
+
+# Montar um arquivo de configuração específico
+docker run -d \
+  -v $(pwd)/nginx.conf:/etc/nginx/nginx.conf \
+  nginx</code></pre>
+<hr>
+<h3 id="f-05_volumes-comparacao">Comparação</h3>
+<table>
+<thead>
+<tr>
+<th></th>
+<th>Volume</th>
+<th>Bind Mount</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Gerenciado por</td>
+<td>Docker</td>
+<td>Você (filesystem do host)</td>
+</tr>
+<tr>
+<td>Localização</td>
+<td><code>/var/lib/docker/volumes/</code></td>
+<td>Qualquer caminho do host</td>
+</tr>
+<tr>
+<td>Aparece em <code>docker volume ls</code></td>
+<td>Sim</td>
+<td>Não</td>
+</tr>
+<tr>
+<td>Portabilidade</td>
+<td>Alta — funciona igual em qualquer host</td>
+<td>Baixa — depende do caminho no host</td>
+</tr>
+<tr>
+<td>Uso recomendado</td>
+<td>Produção, bancos de dados</td>
+<td>Desenvolvimento, injeção de configs</td>
+</tr>
+<tr>
+<td>Compartilhamento entre containers</td>
+<td>Sim</td>
+<td>Sim</td>
+</tr>
+</tbody>
+</table>
+<hr>
+<h2 id="f-05_volumes-comandos-de-volume">Comandos de Volume<span class="mk">zzmk33zz</span></h2>
+<h3 id="f-05_volumes-docker-volume-create"><code>docker volume create</code></h3>
+<pre><code>docker volume create {nome}</code></pre>
+<p>Cria um volume gerenciado pelo Docker. Você pode criar volumes explicitamente antes de usá-los, ou o Docker cria automaticamente se você usar um nome de volume novo em <code>-v</code>.</p>
+<pre><code>docker volume create dados-postgres
+docker volume create dados-redis</code></pre>
+<hr>
+<h3 id="f-05_volumes-docker-volume-ls"><code>docker volume ls</code></h3>
+<pre><code>docker volume ls</code></pre>
+<p>Lista todos os volumes gerenciados pelo Docker no host.</p>
+<pre><code>DRIVER    VOLUME NAME
+local     dados-postgres
+local     dados-redis
+local     meu-volume</code></pre>
+<pre><code># Filtrar volumes sem uso (dangling)
+docker volume ls --filter &quot;dangling=true&quot;</code></pre>
+<hr>
+<h3 id="f-05_volumes-docker-volume-inspect"><code>docker volume inspect</code></h3>
+<pre><code>docker volume inspect {nome}</code></pre>
+<p>Retorna metadados do volume em JSON, incluindo o caminho real no filesystem do host (<code>Mountpoint</code>) onde os dados estão armazenados.</p>
+<pre><code>[
+    {
+        &quot;Name&quot;: &quot;dados-postgres&quot;,
+        &quot;Driver&quot;: &quot;local&quot;,
+        &quot;Mountpoint&quot;: &quot;/var/lib/docker/volumes/dados-postgres/_data&quot;,
+        &quot;Labels&quot;: {},
+        &quot;Scope&quot;: &quot;local&quot;
+    }
+]</code></pre>
+<p>O <code>Mountpoint</code> é o caminho real no host — você pode acessar os dados diretamente nesse caminho (com permissões de root).</p>
+<hr>
+<h3 id="f-05_volumes-docker-volume-rm"><code>docker volume rm</code></h3>
+<pre><code>docker volume rm {nome}</code></pre>
+<p>Remove um volume permanentemente. O volume não pode estar sendo usado por nenhum container (nem parado).</p>
+<pre><code>docker volume rm dados-postgres
+
+# Remover múltiplos
+docker volume rm volume1 volume2</code></pre>
+<hr>
+<h3 id="f-05_volumes-docker-volume-prune"><code>docker volume prune</code></h3>
+<pre><code>docker volume prune</code></pre>
+<p>Remove todos os volumes <strong>não utilizados</strong> por nenhum container. Pede confirmação antes.</p>
+<pre><code># Sem confirmação
+docker volume prune -f</code></pre>
+<blockquote>
+<p><strong>Atenção:</strong> diferente de <code>docker container prune</code> ou <code>docker network prune</code>, remover volumes apaga dados reais de aplicação — bancos de dados, uploads, etc. Use com cuidado.</p>
+</blockquote>
+</section>
+<section class="chapter"><h1 data-kicker="Capítulo 7" id="f-08_armazenamento">Docker — Tipos de Armazenamento<span class="mk">zzmk34zz</span></h1>
+<hr>
+<h2 id="f-08_armazenamento-o-container-e-feito-para-morrer">O Container é Feito para Morrer<span class="mk">zzmk35zz</span></h2>
+<p>Um container é, na essência, um <strong>processo</strong>. Quando o processo termina — seja por um <code>docker stop</code>, um crash, ou o fim natural da aplicação — o container para. Quando você executa <code>docker rm</code>, ele é destruído.</p>
+<p>Tudo que o container escreveu no seu próprio filesystem durante a execução fica na <strong>container layer</strong> — uma camada temporária de escrita que existe apenas enquanto aquele container existe. Ao remover o container, essa camada vai junto. Os dados somem.</p>
+<pre class="diagram" style="font-size:7.60pt"><code>Container A em execução
+├── imagem (read-only layers)
+└── container layer (read-write) ← dados aqui morrem com o container</code></pre>
+<p>Isso não é um bug — é o comportamento esperado. Containers são descartáveis por design. O problema aparece quando a aplicação dentro do container precisa que dados sobrevivam além do seu ciclo de vida: bancos de dados, arquivos de upload, logs, configurações dinâmicas.</p>
+<p>A solução é mover os dados para <strong>fora</strong> do container, usando um dos três mecanismos de armazenamento externo.</p>
+<hr>
+<h2 id="f-08_armazenamento-os-tres-tipos-de-armazenamento">Os Três Tipos de Armazenamento<span class="mk">zzmk36zz</span></h2>
+<h3 id="f-08_armazenamento-1-container-layer-efemero">1. Container Layer (Efêmero)</h3>
+<p>É o comportamento padrão — sem nenhuma configuração extra. O container lê e escreve no seu próprio filesystem isolado.</p>
+<p><strong>Quando usar:</strong> dados temporários que não precisam persistir. Cache de processamento, arquivos intermediários, qualquer coisa descartável.</p>
+<p><strong>Quando não usar:</strong> qualquer dado que precisa sobreviver ao container.</p>
+<hr>
+<h3 id="f-08_armazenamento-2-volume-gerenciado-pelo-docker">2. Volume (Gerenciado pelo Docker)</h3>
+<pre><code>docker run -v nome-do-volume:/caminho/no/container imagem</code></pre>
+<p>Um <strong>volume</strong> é um diretório armazenado em <code>/var/lib/docker/volumes/</code> no host, gerenciado pelo Docker. O volume existe independentemente de qualquer container — ele sobrevive a <code>docker rm</code> e pode ser reutilizado por novos containers.</p>
+<pre><code># Criar um volume
+docker volume create dados-postgres
+
+# Usar o volume
+docker run -d \
+  -v dados-postgres:/var/lib/postgresql/data \
+  postgres:15
+
+# Remover o container — o volume continua existindo
+docker rm meu-postgres
+docker volume ls   # dados-postgres ainda aparece</code></pre>
+<p><strong>Características:</strong></p>
+<ul>
+<li>Persiste entre containers</li>
+<li>Pode ser compartilhado entre múltiplos containers simultaneamente</li>
+<li>Gerenciável com <code>docker volume create/ls/inspect/rm/prune</code></li>
+<li>Bypass do OverlayFS — melhor performance para I/O intenso (bancos de dados)</li>
+<li>Portável: funciona igual em qualquer host Docker</li>
+</ul>
+<p><strong>Quando usar:</strong> produção, bancos de dados, qualquer dado que precisa persistir com gerenciamento pelo Docker.</p>
+<hr>
+<h3 id="f-08_armazenamento-3-bind-mount-diretorio-do-host">3. Bind Mount (Diretório do Host)</h3>
+<pre><code>docker run -v /caminho/absoluto/no/host:/caminho/no/container imagem</code></pre>
+<p>Um <strong>bind mount</strong> monta diretamente um diretório ou arquivo do filesystem do host dentro do container. O Docker não gerencia o diretório — ele precisa existir no host.</p>
+<pre><code># Montar código-fonte para desenvolvimento
+docker run -d \
+  -v $(pwd)/src:/app/src \
+  -p 3000:3000 \
+  minha-app-node
+
+# Injetar arquivo de configuração
+docker run -d \
+  -v $(pwd)/nginx.conf:/etc/nginx/nginx.conf \
+  nginx</code></pre>
+<p><strong>Características:</strong></p>
+<ul>
+<li>Alterações no host são visíveis no container em tempo real (e vice-versa)</li>
+<li>Você controla o caminho exato no host</li>
+<li>Não aparece em <code>docker volume ls</code></li>
+<li>Portabilidade baixa — depende da estrutura de diretórios do host</li>
+</ul>
+<p><strong>Quando usar:</strong> desenvolvimento local (live reload), injeção de configs, scripts de inicialização.</p>
+<hr>
+<h3 id="f-08_armazenamento-4-distributed-armazenamento-distribuido">4. Distributed (Armazenamento Distribuído)</h3>
+<pre><code>docker run -v nome-do-volume:/caminho/no/container --volume-driver=driver imagem</code></pre>
+<p>Volumes distribuídos usam <strong>drivers de volume</strong> que permitem armazenar dados fora do host local — em sistemas de arquivos de rede, storage em nuvem ou clusters de armazenamento. O container enxerga o mesmo caminho de sempre, mas os dados estão em outro lugar.</p>
+<p>O Docker suporta drivers externos via plugins. Exemplos comuns:</p>
+<h4 id="f-08_armazenamento-nfs-network-file-system">NFS (Network File System)</h4>
+<pre><code>docker volume create \
+  --driver local \
+  --opt type=nfs \
+  --opt o=addr=192.168.1.100,rw \
+  --opt device=:/exports/dados \
+  volume-nfs
+
+docker run -d \
+  -v volume-nfs:/app/dados \
+  minha-app</code></pre>
+<h4 id="f-08_armazenamento-cloud-storage-aws-efs-azure-files-gcs">Cloud Storage (AWS EFS, Azure Files, GCS)</h4>
+<pre><code># Exemplo com plugin Rexray para AWS EFS
+docker plugin install rexray/efs
+
+docker volume create \
+  --driver rexray/efs \
+  --name meu-efs-volume
+
+docker run -d \
+  -v meu-efs-volume:/dados \
+  minha-app</code></pre>
+<p><strong>Características:</strong></p>
+<ul>
+<li>Dados acessíveis por múltiplos hosts simultaneamente — essencial em clusters</li>
+<li>Sobrevive à perda de qualquer host individual</li>
+<li>Necessário em ambientes com múltiplos nós (Docker Swarm, Kubernetes)</li>
+<li>Requer configuração de infraestrutura de rede/storage</li>
+</ul>
+<p><strong>Quando usar:</strong> ambientes multi-host, alta disponibilidade, clusters onde containers podem migrar entre nós.</p>
+<hr>
+<h2 id="f-08_armazenamento-comparacao-geral">Comparação Geral<span class="mk">zzmk37zz</span></h2>
+<table>
+<thead>
+<tr>
+<th></th>
+<th>Container Layer</th>
+<th>Volume</th>
+<th>Bind Mount</th>
+<th>Distributed</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Persiste após <code>docker rm</code></td>
+<td>Não</td>
+<td>Sim</td>
+<td>Sim</td>
+<td>Sim</td>
+</tr>
+<tr>
+<td>Gerenciado pelo Docker</td>
+<td>—</td>
+<td>Sim</td>
+<td>Não</td>
+<td>Parcialmente</td>
+</tr>
+<tr>
+<td>Acessível em múltiplos hosts</td>
+<td>Não</td>
+<td>Não</td>
+<td>Não</td>
+<td>Sim</td>
+</tr>
+<tr>
+<td>Portabilidade</td>
+<td>—</td>
+<td>Alta</td>
+<td>Baixa</td>
+<td>Alta</td>
+</tr>
+<tr>
+<td>Caso de uso principal</td>
+<td>Dados temporários</td>
+<td>Produção/BD</td>
+<td>Desenvolvimento</td>
+<td>Clusters/HA</td>
+</tr>
+</tbody>
+</table>
+<hr>
+<h2 id="f-08_armazenamento-regra-pratica">Regra Prática<span class="mk">zzmk38zz</span></h2>
+<ul>
+<li><strong>Desenvolvimento</strong> → bind mount: você edita no host, o container vê na hora.</li>
+<li><strong>Produção, banco de dados</strong> → volume: Docker gerencia, performance melhor, portável.</li>
+<li><strong>Cluster, múltiplos hosts</strong> → distributed: dados compartilhados independente de qual nó roda o container.</li>
+</ul>
+</section>
+<section class="chapter"><h1 data-kicker="Capítulo 8" id="f-09_mount_e_entrypoint">Docker — --mount, Gerenciamento de Volumes e Entrypoint<span class="mk">zzmk39zz</span></h1>
+<hr>
+<h2 id="f-09_mount_e_entrypoint-gerenciamento-de-volumes">Gerenciamento de Volumes<span class="mk">zzmk40zz</span></h2>
+<p>O Docker expõe um grupo de comandos para gerenciar volumes diretamente, sem precisar subir nenhum container.</p>
+<pre><code>docker volume &lt;subcomando&gt;</code></pre>
+<h3 id="f-09_mount_e_entrypoint-docker-volume-create"><code>docker volume create</code></h3>
+<pre><code>docker volume create &lt;nome&gt;</code></pre>
+<p>Cria um volume gerenciado pelo Docker. O volume fica em <code>/var/lib/docker/volumes/&lt;nome&gt;/_data</code> no host. Você pode criá-lo antes de usar, ou deixar o Docker criar automaticamente na primeira vez que você referenciá-lo num <code>docker run</code>.</p>
+<pre><code>docker volume create meus-arquivos</code></pre>
+<hr>
+<h3 id="f-09_mount_e_entrypoint-docker-volume-ls"><code>docker volume ls</code></h3>
+<pre><code>docker volume ls</code></pre>
+<p>Lista todos os volumes gerenciados pelo Docker no host.</p>
+<pre><code>DRIVER    VOLUME NAME
+local     meus-arquivos
+local     dados-postgres</code></pre>
+<hr>
+<h3 id="f-09_mount_e_entrypoint-docker-volume-inspect"><code>docker volume inspect</code></h3>
+<pre><code>docker volume inspect &lt;nome&gt;</code></pre>
+<p>Retorna os metadados do volume em JSON. O campo mais útil é <code>Mountpoint</code> — o caminho real no filesystem do host onde os dados ficam armazenados.</p>
+<pre><code>docker volume inspect meus-arquivos</code></pre>
+<pre><code>[
+    {
+        &quot;Name&quot;: &quot;meus-arquivos&quot;,
+        &quot;Driver&quot;: &quot;local&quot;,
+        &quot;Mountpoint&quot;: &quot;/var/lib/docker/volumes/meus-arquivos/_data&quot;,
+        &quot;Scope&quot;: &quot;local&quot;
+    }
+]</code></pre>
+<hr>
+<h3 id="f-09_mount_e_entrypoint-docker-volume-rm"><code>docker volume rm</code></h3>
+<pre><code>docker volume rm &lt;nome&gt;</code></pre>
+<p>Remove um volume permanentemente. O volume não pode estar em uso por nenhum container — nem por containers parados.</p>
+<pre><code>docker volume rm meus-arquivos
+
+# Remover múltiplos de uma vez
+docker volume rm vol1 vol2 vol3</code></pre>
+<hr>
+<h3 id="f-09_mount_e_entrypoint-docker-volume-prune"><code>docker volume prune</code></h3>
+<pre><code>docker volume prune</code></pre>
+<p>Remove todos os volumes que não estão sendo usados por nenhum container. Pede confirmação antes.</p>
+<pre><code># Sem confirmação interativa
+docker volume prune -f</code></pre>
+<blockquote>
+<p><strong>Atenção:</strong> diferente de limpar containers ou imagens, remover volumes apaga dados reais de aplicação. Não tem como desfazer.</p>
+</blockquote>
+<hr>
+<h2 id="f-09_mount_e_entrypoint-volume-binding-com---mount">Volume Binding com <code>--mount</code><span class="mk">zzmk41zz</span></h2>
+<p>O <code>--mount</code> é a forma explícita e moderna de montar volumes e bind mounts — alternativa à flag <code>-v</code>. A diferença é que <code>--mount</code> usa pares <code>chave=valor</code> separados por vírgula, sem abreviações, o que torna a intenção mais clara.</p>
+<h3 id="f-09_mount_e_entrypoint-sintaxe">Sintaxe</h3>
+<pre><code>docker run --mount type=&lt;tipo&gt;,source=&lt;origem&gt;,target=&lt;destino&gt; imagem</code></pre>
+<ul>
+<li><strong><code>type</code></strong> — tipo da montagem: <code>bind</code>, <code>volume</code> ou <code>tmpfs</code></li>
+<li><strong><code>source</code></strong> — no caso de bind: caminho absoluto no host. No caso de volume: nome do volume Docker</li>
+<li><strong><code>target</code></strong> — caminho dentro do container onde o conteúdo será montado</li>
+</ul>
+<h3 id="f-09_mount_e_entrypoint-bind-mount-com---mount">Bind Mount com <code>--mount</code></h3>
+<pre><code>docker run -it -w /app \
+  --mount type=bind,source=$(pwd)/target,target=/app \
+  imagem</code></pre>
+<ul>
+<li><strong><code>type=bind</code></strong> — monta um diretório do host diretamente no container</li>
+<li><strong><code>source=$(pwd)/target</code></strong> — o diretório <code>./target</code> do host (caminho absoluto via <code>$(pwd)</code>)</li>
+<li><strong><code>target=/app</code></strong> — onde esse diretório aparecerá dentro do container</li>
+<li><strong><code>-w /app</code></strong> — define <code>/app</code> como diretório de trabalho padrão dentro do container (o shell abre já nesse caminho)</li>
+</ul>
+<p>Qualquer arquivo que o container criar em <code>/app</code> aparecerá em <code>./target</code> no host, e vice-versa.</p>
+<h3 id="f-09_mount_e_entrypoint---mount-vs--v"><code>--mount</code> vs <code>-v</code></h3>
+<table>
+<thead>
+<tr>
+<th></th>
+<th><code>--mount</code></th>
+<th><code>-v</code></th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Legibilidade</td>
+<td>Alta — chave=valor explícito</td>
+<td>Baixa — tudo separado por <code>:</code></td>
+</tr>
+<tr>
+<td>Comportamento se <code>source</code> não existe</td>
+<td>Erro claro</td>
+<td>Cria o diretório automaticamente (bind)</td>
+</tr>
+<tr>
+<td>Suporte a todas as opções</td>
+<td>Sim</td>
+<td>Parcial</td>
+</tr>
+<tr>
+<td>Recomendação atual</td>
+<td>Preferida</td>
+<td>Ainda funciona, mais comum em exemplos antigos</td>
+</tr>
+</tbody>
+</table>
+<hr>
+<h2 id="f-09_mount_e_entrypoint-imagens-de-ferramentas-dockerioamazonaws-cli">Imagens de Ferramentas: <code>docker.io/amazon/aws-cli</code><span class="mk">zzmk42zz</span></h2>
+<pre><code>docker.io/amazon/aws-cli:latest</code></pre>
+<p>O Docker Hub (<code>docker.io</code>) hospeda imagens oficiais de ferramentas de linha de comando, incluindo a AWS CLI. Em vez de instalar a AWS CLI na sua máquina, você executa a ferramenta dentro de um container.</p>
+<p>O prefixo <code>docker.io/</code> é o registry padrão — na maioria dos comandos ele é omitido porque o Docker o assume implicitamente. Estas duas formas são equivalentes:</p>
+<pre><code>docker pull docker.io/amazon/aws-cli:latest
+docker pull amazon/aws-cli:latest</code></pre>
+<p><strong>Vantagem:</strong> a ferramenta roda isolada, sem instalar dependências no host. Útil para usar versões específicas da CLI sem conflito com o que está instalado localmente.</p>
+<hr>
+<h2 id="f-09_mount_e_entrypoint-sobrescrevendo-o-entrypoint">Sobrescrevendo o Entrypoint<span class="mk">zzmk43zz</span></h2>
+<pre><code>docker run --entrypoint &quot;&quot; -it amazon/aws-cli sh</code></pre>
+<h3 id="f-09_mount_e_entrypoint-o-que-e-o-entrypoint">O que é o Entrypoint</h3>
+<p>O <strong>entrypoint</strong> é o comando que o Docker executa quando o container sobe. A imagem <code>amazon/aws-cli</code> define seu entrypoint como <code>/usr/local/bin/aws</code> — ou seja, por padrão qualquer <code>docker run amazon/aws-cli &lt;args&gt;</code> passa os argumentos direto para o binário <code>aws</code>.</p>
+<pre><code># Comportamento padrão — executa &quot;aws s3 ls&quot;
+docker run amazon/aws-cli s3 ls</code></pre>
+<h3 id="f-09_mount_e_entrypoint-por-que-sobrescrever">Por que Sobrescrever</h3>
+<p>Às vezes você quer <strong>inspecionar o container</strong> — ver o que tem dentro, testar o ambiente, depurar — em vez de executar a ferramenta diretamente. Para isso, você substitui o entrypoint por um shell.</p>
+<pre><code>docker run --entrypoint &quot;&quot; -it amazon/aws-cli sh</code></pre>
+<ul>
+<li><strong><code>--entrypoint &quot;&quot;</code></strong> — cancela o entrypoint definido na imagem (string vazia = sem entrypoint)</li>
+<li><strong><code>-it</code></strong> — <code>-i</code> mantém stdin aberto, <code>-t</code> aloca um pseudo-terminal. Juntos permitem um shell interativo</li>
+<li><strong><code>sh</code></strong> — o comando que será executado no lugar do entrypoint original</li>
+</ul>
+<p>Resultado: você entra num shell dentro do container e pode explorar livremente.</p>
+<pre><code># Dentro do container após o comando acima
+/ # which aws
+/usr/local/bin/aws
+/ # aws --version
+aws-cli/2.x.x
+/ # ls /usr/local/lib/
+...</code></pre>
+<h3 id="f-09_mount_e_entrypoint-combinando-com---mount">Combinando com <code>--mount</code></h3>
+<p>O caso de uso completo é: montar um diretório local no container e usar a AWS CLI para operar sobre ele (ex: sincronizar com S3).</p>
+<pre><code># Abrir shell interativo com a pasta ./target montada em /app
+docker run -it \
+  --entrypoint &quot;&quot; \
+  -w /app \
+  --mount type=bind,source=$(pwd)/target,target=/app \
+  amazon/aws-cli \
+  sh
+
+# Dentro do container, os arquivos de ./target estão em /app
+# e a AWS CLI está disponível normalmente
+/ # aws s3 sync /app s3://meu-bucket/pasta</code></pre>
+<hr>
+<h2 id="f-09_mount_e_entrypoint-resumo-dos-conceitos">Resumo dos Conceitos<span class="mk">zzmk44zz</span></h2>
+<table>
+<thead>
+<tr>
+<th>Conceito</th>
+<th>O que faz</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>docker volume create/ls/inspect/rm/prune</code></td>
+<td>Gerencia o ciclo de vida de volumes Docker</td>
+</tr>
+<tr>
+<td><code>--mount type=bind,source=...,target=...</code></td>
+<td>Monta diretório do host no container de forma explícita</td>
+</tr>
+<tr>
+<td><code>-w /caminho</code></td>
+<td>Define o diretório de trabalho inicial dentro do container</td>
+</tr>
+<tr>
+<td><code>docker.io/amazon/aws-cli</code></td>
+<td>Imagem oficial da AWS CLI no Docker Hub</td>
+</tr>
+<tr>
+<td><code>--entrypoint &quot;&quot;</code></td>
+<td>Cancela o entrypoint da imagem para rodar um comando customizado</td>
+</tr>
+<tr>
+<td><code>-it</code></td>
+<td>Habilita modo interativo com terminal (necessário para shells)</td>
+</tr>
+</tbody>
+</table>
+</section>
+<section class="chapter"><h1 data-kicker="Capítulo 9" id="f-10_volume_local_nginx">Docker — Volume Local com Nginx<span class="mk">zzmk45zz</span></h1>
+<hr>
+<h2 id="f-10_volume_local_nginx-o-que-e-um-volume-local">O Que é um Volume Local<span class="mk">zzmk46zz</span></h2>
+<p>Um <strong>volume local</strong> é o tipo padrão de volume gerenciado pelo Docker. O Docker armazena os dados no próprio host, em <code>/var/lib/docker/volumes/&lt;nome&gt;/_data</code>, sem depender de nenhum driver externo ou rede.</p>
+<p>É o que você usa quando quer persistir dados num único host — diferente de volumes distribuídos que sincronizam entre múltiplas máquinas.</p>
+<hr>
+<h2 id="f-10_volume_local_nginx-exemplo-servir-arquivos-com-nginx">Exemplo: Servir Arquivos com Nginx<span class="mk">zzmk47zz</span></h2>
+<p>O Nginx serve arquivos HTML a partir do diretório <code>/usr/share/nginx/html</code> dentro do container. Por padrão, esse diretório contém apenas a página de boas-vindas da imagem. Para servir seu próprio conteúdo — e para que ele persista mesmo se o container for recriado — você monta um volume nesse caminho.</p>
+<h3 id="f-10_volume_local_nginx-passo-1--criar-o-volume">Passo 1 — Criar o Volume</h3>
+<pre><code>docker volume create nginx-html</code></pre>
+<p>Cria um volume chamado <code>nginx-html</code> gerenciado pelo Docker. Neste momento ele está vazio.</p>
+<hr>
+<h3 id="f-10_volume_local_nginx-passo-2--subir-o-nginx-usando-o-volume">Passo 2 — Subir o Nginx Usando o Volume</h3>
+<p>Existem duas formas equivalentes de montar o volume:</p>
+<h4 id="f-10_volume_local_nginx-forma-1---mount-explicita-moderna">Forma 1: <code>--mount</code> (explícita, moderna)</h4>
+<pre><code>docker run -d \
+  --mount type=volume,source=nginx-html,target=/usr/share/nginx/html \
+  nginx</code></pre>
+<ul>
+<li><strong><code>-d</code></strong> — roda o container em background (detached)</li>
+<li><strong><code>--mount type=volume</code></strong> — indica que é um volume Docker gerenciado (não um bind mount)</li>
+<li><strong><code>source=nginx-html</code></strong> — nome do volume criado no passo anterior</li>
+<li><strong><code>target=/usr/share/nginx/html</code></strong> — caminho dentro do container onde o volume é montado</li>
+</ul>
+<h4 id="f-10_volume_local_nginx-forma-2--v-abreviada-mais-comum-em-exemplos">Forma 2: <code>-v</code> (abreviada, mais comum em exemplos)</h4>
+<pre><code>docker run -d \
+  -v nginx-html:/usr/share/nginx/html \
+  nginx</code></pre>
+<ul>
+<li>A sintaxe é <code>&lt;nome-do-volume&gt;:&lt;caminho-no-container&gt;</code></li>
+<li>O Docker identifica que <code>nginx-html</code> é um nome de volume (não um caminho absoluto) e monta como volume gerenciado</li>
+<li>Se o volume não existir, o Docker cria automaticamente</li>
+</ul>
+<p>As duas formas produzem exatamente o mesmo resultado.</p>
+<hr>
+<h2 id="f-10_volume_local_nginx-como-os-dados-fluem">Como os Dados Fluem<span class="mk">zzmk48zz</span></h2>
+<pre class="diagram" style="font-size:7.60pt"><code>Host
+└── /var/lib/docker/volumes/nginx-html/_data/   ← arquivos ficam aqui
+        │
+        └── montado em
+                │
+Container
+└── /usr/share/nginx/html/                       ← Nginx lê daqui</code></pre>
+<p>Qualquer arquivo colocado no volume aparece para o Nginx. Para adicionar seu próprio HTML:</p>
+<pre><code># Copiar um arquivo para dentro do volume via container temporário
+docker run --rm \
+  --mount type=volume,source=nginx-html,target=/usr/share/nginx/html \
+  alpine sh -c &quot;echo '&lt;h1&gt;Meu Site&lt;/h1&gt;' &gt; /usr/share/nginx/html/index.html&quot;
+
+# Ou copiar do host diretamente para um container em execução
+docker cp index.html &lt;id-do-container&gt;:/usr/share/nginx/html/index.html</code></pre>
+<hr>
+<h2 id="f-10_volume_local_nginx-por-que-usar-volume-aqui">Por Que Usar Volume Aqui<span class="mk">zzmk49zz</span></h2>
+<p>Sem volume, o Nginx serve apenas os arquivos que vieram na imagem. Se você remover o container e criar um novo, tudo que foi adicionado some.</p>
+<p>Com o volume montado:</p>
+<ul>
+<li>Os arquivos persistem independentemente do ciclo de vida do container</li>
+<li>Você pode parar, remover e recriar o container apontando para o mesmo volume — o conteúdo continua lá</li>
+<li>Vários containers Nginx podem compartilhar o mesmo volume simultaneamente</li>
+</ul>
+<hr>
+<h2 id="f-10_volume_local_nginx-diferenca-typevolume-vs-typebind">Diferença: <code>type=volume</code> vs <code>type=bind</code><span class="mk">zzmk50zz</span></h2>
+<table>
+<thead>
+<tr>
+<th></th>
+<th><code>type=volume</code></th>
+<th><code>type=bind</code></th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>source</code></td>
+<td>nome do volume Docker</td>
+<td>caminho absoluto no host</td>
+</tr>
+<tr>
+<td>Gerenciado por</td>
+<td>Docker</td>
+<td>você</td>
+</tr>
+<tr>
+<td>Criado automaticamente se não existir</td>
+<td>Sim</td>
+<td>Não (erro)</td>
+</tr>
+<tr>
+<td>Aparece em <code>docker volume ls</code></td>
+<td>Sim</td>
+<td>Não</td>
+</tr>
+<tr>
+<td>Caso de uso com Nginx</td>
+<td>Persistência em produção</td>
+<td>Desenvolvimento com live reload</td>
+</tr>
+</tbody>
+</table>
+<p>Para desenvolvimento, onde você quer editar o HTML no host e ver o resultado imediatamente no browser:</p>
+<pre><code># Bind mount — edições no ./html do host aparecem no Nginx na hora
+docker run -d \
+  --mount type=bind,source=$(pwd)/html,target=/usr/share/nginx/html \
+  -p 8080:80 \
+  nginx</code></pre>
+</section>
+<div class="part"><div class="stripe"></div><div class="num">Parte IV</div><div class="motif"><svg viewBox="0 0 160 70" width="110mm" xmlns="http://www.w3.org/2000/svg"><circle cx="45" cy="35" r="16" fill="none" stroke="#fff" stroke-width="2.4"/><circle cx="45" cy="35" r="5" fill="#4fd0e8"/><path d="M45 15v6M45 49v6M25 35h6M59 35h6" stroke="#fff" stroke-width="3"/><rect x="90" y="12" width="52" height="12" rx="2" fill="#2496ed"/><rect x="90" y="30" width="52" height="12" rx="2" fill="#1d63ed"/><rect x="90" y="48" width="52" height="12" rx="2" fill="#4fd0e8"/></svg></div><h1>Automação e boas práticas</h1><div class="desc">Infraestrutura como código com Ansible e os 12 fatores para apps cloud-native.</div></div>
+<section class="chapter"><h1 data-kicker="Capítulo 10" id="f-07_automacao_infra">Docker — Automação de Infraestrutura<span class="mk">zzmk51zz</span></h1>
+<blockquote>
+<p>Referências:</p>
+<ul>
+<li>https://galaxy.ansible.com/ui/standalone/roles/geerlingguy/docker/</li>
+<li>https://gns3.com/</li>
+</ul>
+</blockquote>
+<hr>
+<h2 id="f-07_automacao_infra-ansible-instalacao-automatizada-do-docker">Ansible: Instalação Automatizada do Docker<span class="mk">zzmk52zz</span></h2>
+<h3 id="f-07_automacao_infra-o-que-e-ansible">O que é Ansible</h3>
+<p>Ansible é uma ferramenta de <strong>automação de infraestrutura</strong> que permite instalar software, configurar sistemas e orquestrar deploys em múltiplos servidores simultaneamente — sem agentes, usando apenas SSH. A configuração é descrita em arquivos YAML chamados <strong>playbooks</strong>.</p>
+<hr>
+<h3 id="f-07_automacao_infra-ansible-galaxy-e-a-role-geerlingguydocker">Ansible Galaxy e a Role <code>geerlingguy.docker</code></h3>
+<p><strong>Ansible Galaxy</strong> é o repositório central de roles Ansible — análogo ao Docker Hub, mas para automação. Roles são pacotes reutilizáveis que encapsulam tarefas, templates e configurações para um propósito específico.</p>
+<p>A role <strong><code>geerlingguy.docker</code></strong>, mantida por Jeff Geerling, é a forma mais utilizada para instalar Docker em servidores Linux via Ansible. Ela suporta:</p>
+<ul>
+<li>Ubuntu (20.04, 22.04, 24.04)</li>
+<li>Debian (10, 11, 12)</li>
+<li>CentOS / RHEL (7, 8, 9)</li>
+<li>Fedora</li>
+<li>Rocky Linux / AlmaLinux</li>
+</ul>
+<p>O que a role faz automaticamente:</p>
+<ol>
+<li>Adiciona o repositório oficial do Docker para a distro correta</li>
+<li>Instala <code>docker-ce</code>, <code>docker-ce-cli</code>, <code>containerd.io</code>, <code>docker-compose-plugin</code></li>
+<li>Inicia e habilita o serviço Docker no systemd</li>
+<li>Adiciona usuários ao grupo <code>docker</code> (opcional)</li>
+<li>Configura opções do Docker daemon via <code>/etc/docker/daemon.json</code></li>
+</ol>
+<hr>
+<h3 id="f-07_automacao_infra-instalacao">Instalação</h3>
+<pre><code># Instalar a role via Ansible Galaxy
+ansible-galaxy install geerlingguy.docker
+
+# Ou declarar em requirements.yml e instalar em lote
+ansible-galaxy install -r requirements.yml</code></pre>
+<pre><code># requirements.yml
+roles:
+  - name: geerlingguy.docker
+    version: &quot;7.4.1&quot;   # fixar versão é boa prática em produção</code></pre>
+<hr>
+<h3 id="f-07_automacao_infra-uso-basico">Uso Básico</h3>
+<pre><code># playbook.yml
+---
+- name: Instalar Docker nos servidores
+  hosts: servidores
+  become: true   # executa com sudo
+
+  roles:
+    - role: geerlingguy.docker</code></pre>
+<pre><code># inventory.ini
+[servidores]
+192.168.1.10
+192.168.1.11
+192.168.1.12</code></pre>
+<pre><code># Executar o playbook
+ansible-playbook -i inventory.ini playbook.yml</code></pre>
+<hr>
+<h3 id="f-07_automacao_infra-variaveis-de-configuracao">Variáveis de Configuração</h3>
+<p>A role expõe variáveis que permitem customizar a instalação sem editar a role em si:</p>
+<pre><code># playbook.yml — com variáveis customizadas
+---
+- name: Instalar e configurar Docker
+  hosts: servidores
+  become: true
+
+  vars:
+    # Versão específica do Docker (padrão: latest)
+    docker_version: &quot;26.1&quot;
+
+    # Usuários que serão adicionados ao grupo docker
+    docker_users:
+      - deploy
+      - ubuntu
+
+    # Instalar Docker Compose plugin
+    docker_install_compose_plugin: true
+
+    # Configurações do daemon
+    docker_daemon_options:
+      log-driver: &quot;json-file&quot;
+      log-opts:
+        max-size: &quot;10m&quot;
+        max-file: &quot;3&quot;
+      default-address-pools:
+        - base: &quot;172.30.0.0/16&quot;
+          size: 24
+
+  roles:
+    - role: geerlingguy.docker</code></pre>
+<table>
+<thead>
+<tr>
+<th>Variável</th>
+<th>Padrão</th>
+<th>Descrição</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>docker_edition</code></td>
+<td><code>ce</code></td>
+<td>Edição: <code>ce</code> (Community) ou <code>ee</code> (Enterprise)</td>
+</tr>
+<tr>
+<td><code>docker_version</code></td>
+<td><code>&quot;&quot;</code></td>
+<td>Versão específica ou vazio para latest</td>
+</tr>
+<tr>
+<td><code>docker_users</code></td>
+<td><code>[]</code></td>
+<td>Usuários adicionados ao grupo <code>docker</code></td>
+</tr>
+<tr>
+<td><code>docker_install_compose_plugin</code></td>
+<td><code>true</code></td>
+<td>Instala o plugin <code>docker compose</code></td>
+</tr>
+<tr>
+<td><code>docker_daemon_options</code></td>
+<td><code>{}</code></td>
+<td>Opções do <code>daemon.json</code></td>
+</tr>
+<tr>
+<td><code>docker_service_state</code></td>
+<td><code>started</code></td>
+<td>Estado do serviço após instalação</td>
+</tr>
+<tr>
+<td><code>docker_service_enabled</code></td>
+<td><code>true</code></td>
+<td>Habilitar no boot</td>
+</tr>
+</tbody>
+</table>
+<hr>
+<h3 id="f-07_automacao_infra-cenario-real-provisionar-um-cluster">Cenário Real: Provisionar um Cluster</h3>
+<pre><code># site.yml
+---
+- name: Provisionar servidores Docker
+  hosts: docker_hosts
+  become: true
+
+  vars_files:
+    - vars/docker.yml
+
+  pre_tasks:
+    - name: Atualizar cache de pacotes
+      apt:
+        update_cache: true
+        cache_valid_time: 3600
+      when: ansible_os_family == &quot;Debian&quot;
+
+  roles:
+    - role: geerlingguy.docker
+
+  post_tasks:
+    - name: Verificar instalação
+      command: docker --version
+      register: docker_version_output
+      changed_when: false
+
+    - name: Exibir versão instalada
+      debug:
+        msg: &quot;{{ docker_version_output.stdout }}&quot;</code></pre>
+<pre><code># vars/docker.yml
+docker_users:
+  - &quot;{{ ansible_user }}&quot;
+
+docker_daemon_options:
+  log-driver: &quot;json-file&quot;
+  log-opts:
+    max-size: &quot;50m&quot;
+    max-file: &quot;5&quot;
+  storage-driver: &quot;overlay2&quot;
+  live-restore: true</code></pre>
+<pre><code>ansible-playbook -i inventory.ini site.yml</code></pre>
+<hr>
+<h2 id="f-07_automacao_infra-gns3-simulacao-de-redes-com-docker">GNS3: Simulação de Redes com Docker<span class="mk">zzmk53zz</span></h2>
+<h3 id="f-07_automacao_infra-o-que-e-gns3">O que é GNS3</h3>
+<p><strong>GNS3 (Graphical Network Simulator 3)</strong> é um simulador de redes de código aberto que permite montar <strong>topologias de rede complexas</strong> em um ambiente virtual — roteadores, switches, firewalls, servidores — e testar configurações sem hardware físico.</p>
+<p>O diferencial do GNS3 é a capacidade de usar imagens reais de dispositivos (Cisco IOS, pfSense, VyOS) e <strong>containers Docker como nós da topologia</strong> — o que permite criar laboratórios que combinam roteamento real com aplicações containerizadas.</p>
+<hr>
+<h3 id="f-07_automacao_infra-integracao-docker--gns3">Integração Docker + GNS3</h3>
+<p>O GNS3 pode usar containers Docker como <strong>appliances de rede</strong> dentro de suas topologias. Isso é especialmente útil para:</p>
+<ul>
+<li>Testar configurações de rede macvlan antes de aplicar em produção</li>
+<li>Simular servidores de aplicação em uma topologia de redes</li>
+<li>Criar laboratórios com múltiplas VLANs, roteadores e serviços Docker reais</li>
+<li>Validar comportamento de redes overlay do Docker Swarm</li>
+<li>Estudar protocolos de roteamento (BGP, OSPF) em combinação com serviços containerizados</li>
+</ul>
+<hr>
+<h3 id="f-07_automacao_infra-arquitetura-do-gns3">Arquitetura do GNS3</h3>
+<pre class="diagram" style="font-size:7.60pt"><code>┌──────────────────────────────────────────┐
+│             GNS3 GUI (cliente)           │
+│          (Windows / macOS / Linux)       │
+└──────────────────┬───────────────────────┘
+                   │ WebSocket API
+┌──────────────────▼───────────────────────┐
+│           GNS3 Server (gns3server)       │
+│     (pode ser local ou remoto via SSH)   │
+│                                          │
+│  ┌──────────────┐  ┌──────────────────┐  │
+│  │  Dynamips    │  │   Docker Engine  │  │
+│  │ (Cisco IOS)  │  │  (containers)    │  │
+│  └──────────────┘  └──────────────────┘  │
+│  ┌──────────────┐  ┌──────────────────┐  │
+│  │  QEMU/KVM    │  │  VirtualBox VMs  │  │
+│  │ (pfSense...) │  │                  │  │
+│  └──────────────┘  └──────────────────┘  │
+└──────────────────────────────────────────┘</code></pre>
+<p>O <strong>GNS3 Server</strong> gerencia todos os emuladores — incluindo o Docker daemon local. O <strong>GNS3 GUI</strong> é apenas a interface visual que se conecta ao servidor.</p>
+<hr>
+<h3 id="f-07_automacao_infra-configurar-um-container-docker-como-appliance-no-gns3">Configurar um Container Docker como Appliance no GNS3</h3>
+<ol>
+<li>No GNS3 GUI: <strong>Edit → Preferences → Docker containers → New</strong></li>
+<li>Informe o nome da imagem Docker (ex: <code>alpine:latest</code>, <code>ubuntu:22.04</code>, <code>nicolaka/netshoot</code>)</li>
+<li>Configure adaptadores de rede (número de interfaces que o container terá)</li>
+<li>Opcionalmente defina variáveis de ambiente e volumes</li>
+<li>O appliance fica disponível na paleta para arrastar para a topologia</li>
+</ol>
+<pre class="diagram" style="font-size:7.60pt"><code>Topologia de exemplo:
+                     
+  [Router pfSense]
+       │
+   [Switch L2]
+   │    │    │
+[web] [db] [monitor]
+(nginx)(postgres)(netshoot)</code></pre>
+<p>Cada nó <code>[web]</code>, <code>[db]</code>, <code>[monitor]</code> é um container Docker gerenciado pelo GNS3. Eles se comunicam através da topologia simulada do GNS3 — podendo testar VLANs, ACLs e roteamento antes de implementar em hardware real.</p>
+<hr>
+<h3 id="f-07_automacao_infra-imagens-docker-uteis-para-redes-no-gns3">Imagens Docker Úteis para Redes no GNS3</h3>
+<table>
+<thead>
+<tr>
+<th>Imagem</th>
+<th>Uso</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>nicolaka/netshoot</code></td>
+<td>Kit completo de diagnóstico de rede (ping, traceroute, tcpdump, curl, nmap)</td>
+</tr>
+<tr>
+<td><code>alpine:latest</code></td>
+<td>Host leve para testes básicos</td>
+</tr>
+<tr>
+<td><code>nginx:alpine</code></td>
+<td>Simular servidor web</td>
+</tr>
+<tr>
+<td><code>appropriate/curl</code></td>
+<td>Testes HTTP em topologias</td>
+</tr>
+<tr>
+<td><code>patrickvannieteghem/openvpn</code></td>
+<td>Gateway VPN na topologia</td>
+</tr>
+</tbody>
+</table>
+<hr>
+<h3 id="f-07_automacao_infra-gns3-vm-recomendado-para-windowsmacos">GNS3 VM (Recomendado para Windows/macOS)</h3>
+<p>Em Windows e macOS, o GNS3 não pode usar o Docker local diretamente (pois o Docker roda dentro de uma VM). A solução é a <strong>GNS3 VM</strong>: uma máquina virtual Linux pré-configurada com Docker e todos os emuladores, que o GNS3 GUI usa como backend.</p>
+<pre><code># A GNS3 VM é distribuída como imagem para:
+# - VMware Workstation / Fusion
+# - VirtualBox
+# - Hyper-V
+# - ESXi (produção)
+# Download: https://gns3.com/software/download-vm</code></pre>
+<p>Com a GNS3 VM, o workflow fica:</p>
+<pre><code>GNS3 GUI (Windows) → GNS3 VM (Linux + Docker) → containers rodando na VM</code></pre>
+<hr>
+<h3 id="f-07_automacao_infra-caso-de-uso-validar-macvlan-8021q-antes-do-deploy">Caso de Uso: Validar macvlan 802.1Q antes do Deploy</h3>
+<p>Um uso prático da combinação GNS3 + Docker é testar configurações de rede macvlan com trunk 802.1Q em laboratório antes de mexer na infraestrutura de produção:</p>
+<ol>
+<li>Montar no GNS3 uma topologia com um switch configurado com VLANs (usando VyOS ou Cisco IOU)</li>
+<li>Conectar containers Docker às portas trunk do switch virtual</li>
+<li>Configurar sub-interfaces e redes macvlan dentro da GNS3 VM</li>
+<li>Validar que containers em VLANs corretas se comunicam — e que o isolamento funciona</li>
+<li>Reproduzir a configuração validada nos servidores físicos</li>
+</ol>
+<p>Isso evita erros de configuração que poderiam causar downtime em redes de produção.</p>
+</section>
+<section class="chapter"><h1 data-kicker="Capítulo 11" id="f-12factor">The Twelve-Factor App<span class="mk">zzmk54zz</span></h1>
+<p>Metodologia para construir aplicações <strong>software-as-a-service</strong> (SaaS) modernas, escaláveis e portáteis. Criada por engenheiros da Heroku com base em experiências práticas com centenas de aplicações em produção.</p>
+<p>Os 12 fatores buscam:</p>
+<ul>
+<li>Minimizar o tempo de onboarding de novos desenvolvedores</li>
+<li>Garantir portabilidade entre ambientes de execução</li>
+<li>Facilitar o deploy em plataformas cloud</li>
+<li>Reduzir a diferença entre desenvolvimento e produção</li>
+<li>Escalar sem grandes mudanças arquiteturais</li>
+</ul>
+<hr>
+<h2 id="f-12factor-i-codebase--uma-base-de-codigo-multiplos-deploys">I. Codebase — Uma base de código, múltiplos deploys<span class="mk">zzmk55zz</span></h2>
+<p>Uma aplicação twelve-factor tem <strong>um único repositório</strong> rastreado em controle de versão (Git). A partir desse único codebase, podem existir múltiplos deploys simultâneos — produção, staging, máquinas de desenvolvedores — cada um rodando commits diferentes, mas todos originados da mesma base.</p>
+<p>Se múltiplos serviços compartilham código, isso é um sistema distribuído — cada componente deve ter seu próprio repositório e ser tratado como uma app separada.</p>
+<pre class="diagram" style="font-size:7.60pt"><code>Codebase (Git)
+    ├── deploy: produção   (commit abc123)
+    ├── deploy: staging    (commit def456)
+    └── deploy: dev local  (commit ghi789)</code></pre>
+<hr>
+<h2 id="f-12factor-ii-dependencies--declare-e-isole-dependencias-explicitamente">II. Dependencies — Declare e isole dependências explicitamente<span class="mk">zzmk56zz</span></h2>
+<p>Nunca assuma que uma biblioteca ou ferramenta estará disponível no sistema operacional do host. Todas as dependências devem ser <strong>declaradas explicitamente</strong> em um manifesto e <strong>isoladas</strong> para não vazar do ambiente externo para dentro da aplicação.</p>
+<table>
+<thead>
+<tr>
+<th>Linguagem</th>
+<th>Declaração</th>
+<th>Isolamento</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Python</td>
+<td><code>requirements.txt</code> / <code>pyproject.toml</code></td>
+<td><code>virtualenv</code></td>
+</tr>
+<tr>
+<td>Node.js</td>
+<td><code>package.json</code></td>
+<td><code>node_modules</code> local</td>
+</tr>
+<tr>
+<td>Ruby</td>
+<td><code>Gemfile</code></td>
+<td><code>bundle exec</code></td>
+</tr>
+<tr>
+<td>Go</td>
+<td><code>go.mod</code></td>
+<td>módulos locais</td>
+</tr>
+</tbody>
+</table>
+<p>Ferramentas do sistema como <code>curl</code>, <code>convert</code> (ImageMagick) ou <code>ffmpeg</code> também não devem ser assumidas — se necessárias, devem ser empacotadas junto com a aplicação ou incluídas na imagem Docker.</p>
+<hr>
+<h2 id="f-12factor-iii-config--armazene-configuracao-no-ambiente">III. Config — Armazene configuração no ambiente<span class="mk">zzmk57zz</span></h2>
+<p>Tudo que varia entre deploys (dev, staging, produção) é <strong>configuração</strong> e não deve estar no código:</p>
+<ul>
+<li>Credenciais de banco de dados, APIs externas</li>
+<li>Hostnames, portas, endpoints</li>
+<li>Flags de comportamento por ambiente</li>
+</ul>
+<p>A configuração deve vir de <strong>variáveis de ambiente</strong> — agnósticas à linguagem e ao OS, e que nunca são commitadas acidentalmente no repositório.</p>
+<p><strong>Teste prático:</strong> o codebase poderia ser publicado como open source agora mesmo sem expor nenhuma credencial? Se não, há configuração misturada com código.</p>
+<pre><code># Errado — config no código
+DATABASE_URL = &quot;postgres://user:senha@localhost/mydb&quot;
+
+# Correto — config no ambiente
+DATABASE_URL = os.environ[&quot;DATABASE_URL&quot;]</code></pre>
+<hr>
+<h2 id="f-12factor-iv-backing-services--trate-servicos-externos-como-recursos-anexados">IV. Backing Services — Trate serviços externos como recursos anexados<span class="mk">zzmk58zz</span></h2>
+<p>Bancos de dados, filas de mensagem, serviços de cache, SMTP, APIs de terceiros — todos são <strong>backing services</strong> e devem ser tratados como recursos intercambiáveis, acessados via URL ou credencial definida na configuração.</p>
+<p>A aplicação não deve distinguir entre um serviço local e um serviço de terceiro. Trocar um MySQL local por um Amazon RDS deve ser uma mudança apenas de configuração, sem alterar código.</p>
+<pre class="diagram" style="font-size:7.60pt"><code>App
+ ├── PostgreSQL (local)      →  pode trocar por  →  Amazon RDS
+ ├── Redis (local)           →  pode trocar por  →  Redis Cloud
+ └── SMTP (Postfix local)    →  pode trocar por  →  SendGrid</code></pre>
+<hr>
+<h2 id="f-12factor-v-build-release-run--separe-rigorosamente-as-etapas">V. Build, Release, Run — Separe rigorosamente as etapas<span class="mk">zzmk59zz</span></h2>
+<p>O ciclo de vida de um deploy é dividido em três etapas distintas e não reversíveis:</p>
+<table>
+<thead>
+<tr>
+<th>Etapa</th>
+<th>O que acontece</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>Build</strong></td>
+<td>Converte o código em um artefato executável — instala dependências, compila assets</td>
+</tr>
+<tr>
+<td><strong>Release</strong></td>
+<td>Combina o artefato do build com a configuração do ambiente — gera uma release imutável com ID único</td>
+</tr>
+<tr>
+<td><strong>Run</strong></td>
+<td>Executa processos a partir de uma release específica</td>
+</tr>
+</tbody>
+</table>
+<p>Código nunca pode ser alterado em runtime — qualquer mudança exige um novo build. Releases são imutáveis e append-only, permitindo rollback rápido para versões anteriores.</p>
+<pre><code>[código] → BUILD → [artefato]
+                        ↓
+              [artefato] + [config] → RELEASE → [release v42]
+                                                      ↓
+                                                    RUN → processos</code></pre>
+<hr>
+<h2 id="f-12factor-vi-processes--execute-a-aplicacao-como-processos-stateless">VI. Processes — Execute a aplicação como processos stateless<span class="mk">zzmk60zz</span></h2>
+<p>Processos da aplicação devem ser <strong>stateless</strong> (sem estado) e <strong>share-nothing</strong> — eles não podem depender de dados armazenados em memória ou disco local para servir requisições futuras.</p>
+<p>Qualquer dado que precisa persistir deve estar em um <strong>backing service</strong> externo (banco de dados, cache distribuído). Sessões de usuário não devem ficar em memória do processo — use Redis ou Memcached.</p>
+<pre><code># Errado
+sessao_usuario = {}  # armazenado em memória do processo
+
+# Correto
+redis.set(f&quot;session:{user_id}&quot;, dados_sessao)</code></pre>
+<p>Isso garante que qualquer instância do processo possa atender qualquer requisição, viabilizando escalonamento horizontal sem problemas de afinidade.</p>
+<hr>
+<h2 id="f-12factor-vii-port-binding--exporte-servicos-via-binding-de-porta">VII. Port Binding — Exporte serviços via binding de porta<span class="mk">zzmk61zz</span></h2>
+<p>A aplicação é <strong>auto-contida</strong> — ela não depende de um servidor web externo (Apache, Nginx, Tomcat) para funcionar. O servidor HTTP é uma dependência declarada que roda dentro do próprio processo da aplicação, que escuta em uma porta específica.</p>
+<pre><code># Python com Gunicorn — a app vincula diretamente à porta
+gunicorn app:application --bind 0.0.0.0:5000</code></pre>
+<p>Em desenvolvimento: <code>http://localhost:5000</code>. Em produção, um roteador ou proxy recebe as requisições e as encaminha para a porta correta. Isso torna a aplicação portável e permite que ela também atue como backing service de outra aplicação.</p>
+<hr>
+<h2 id="f-12factor-viii-concurrency--escale-horizontalmente-via-modelo-de-processos">VIII. Concurrency — Escale horizontalmente via modelo de processos<span class="mk">zzmk62zz</span></h2>
+<p>Em vez de escalar verticalmente (máquina maior), twelve-factor apps escalam <strong>horizontalmente</strong> adicionando mais processos. Diferentes tipos de trabalho devem ser atribuídos a tipos de processo especializados:</p>
+<pre><code>web:    gunicorn app:app          # atende requisições HTTP
+worker: celery worker -A tasks    # processa jobs em background
+clock:  python scheduler.py       # executa tarefas agendadas</code></pre>
+<p>Processos não devem se auto-daemonizar nem gerenciar arquivos PID. O gerenciamento de ciclo de vida (restart, logs, shutdown) deve ser delegado ao sistema operacional ou orquestradores como <strong>systemd</strong>, <strong>Kubernetes</strong>, ou <strong>Docker Compose</strong>.</p>
+<hr>
+<h2 id="f-12factor-ix-disposability--inicializacao-rapida-e-shutdown-gracioso">IX. Disposability — Inicialização rápida e shutdown gracioso<span class="mk">zzmk63zz</span></h2>
+<p>Processos devem ser <strong>descartáveis</strong> — podem ser iniciados ou encerrados a qualquer momento sem impacto na integridade do sistema.</p>
+<p><strong>Startup rápido:</strong> o processo deve estar pronto para atender requisições em segundos, não minutos. Isso agiliza deploys e scaling.</p>
+<p><strong>Shutdown gracioso ao receber <code>SIGTERM</code>:</strong></p>
+<ul>
+<li>Processos web param de aceitar novas requisições e aguardam as em andamento finalizarem</li>
+<li>Workers devolvem jobs incompletos para a fila (NACK no RabbitMQ, return no Beanstalkd)</li>
+<li>Locks devem ser liberados antes de encerrar</li>
+</ul>
+<p><strong>Resiliência a falhas abruptas:</strong> a aplicação deve ser projetada para tolerar terminações inesperadas — jobs devem ser idempotentes ou usar transações para garantir consistência.</p>
+<hr>
+<h2 id="f-12factor-x-devprod-parity--mantenha-os-ambientes-o-mais-similares-possivel">X. Dev/Prod Parity — Mantenha os ambientes o mais similares possível<span class="mk">zzmk64zz</span></h2>
+<p>Historicamente três gaps existiam entre desenvolvimento e produção:</p>
+<table>
+<thead>
+<tr>
+<th>Gap</th>
+<th>Problema</th>
+<th>Solução</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>Tempo</strong></td>
+<td>Semanas entre código e produção</td>
+<td>Deploy contínuo</td>
+</tr>
+<tr>
+<td><strong>Pessoas</strong></td>
+<td>Dev escreve, ops faz deploy</td>
+<td>DevOps — mesmo time</td>
+</tr>
+<tr>
+<td><strong>Ferramentas</strong></td>
+<td>SQLite local, PostgreSQL em prod</td>
+<td>Mesmos serviços em todos os ambientes</td>
+</tr>
+</tbody>
+</table>
+<p>Adapters como SQLAlchemy ou ActiveRecord não eliminam o risco — comportamentos sutis diferem entre SGBDs e causam bugs que só aparecem em produção. Use <strong>os mesmos serviços, nas mesmas versões</strong>, em todos os ambientes.</p>
+<p>Docker facilita isso — a mesma imagem roda em dev, staging e produção.</p>
+<hr>
+<h2 id="f-12factor-xi-logs--trate-logs-como-streams-de-eventos">XI. Logs — Trate logs como streams de eventos<span class="mk">zzmk65zz</span></h2>
+<p>A aplicação não deve se preocupar com roteamento, armazenamento ou rotação de logs. Ela simplesmente escreve tudo em <strong><code>stdout</code></strong> sem buffer — o ambiente de execução captura e roteia.</p>
+<pre><code># A aplicação apenas imprime
+print(&quot;usuário 42 fez login&quot;)
+
+# O ambiente decide para onde vai:
+# → terminal do dev
+# → arquivo em staging
+# → Datadog / Elastic em produção</code></pre>
+<p>Ferramentas como <strong>Fluentd</strong>, <strong>Logplex</strong> e <strong>CloudWatch</strong> agregam os streams de todos os processos e permitem:</p>
+<ul>
+<li>Buscar eventos históricos</li>
+<li>Monitorar tendências</li>
+<li>Configurar alertas automáticos</li>
+</ul>
+<hr>
+<h2 id="f-12factor-xii-admin-processes--execute-tarefas-administrativas-como-processos-pontuais">XII. Admin Processes — Execute tarefas administrativas como processos pontuais<span class="mk">zzmk66zz</span></h2>
+<p>Tarefas de manutenção — migrações de banco, scripts de limpeza, REPLs para inspecionar dados em produção — devem rodar no <strong>mesmo ambiente</strong> que os processos regulares da aplicação: mesmo codebase, mesma release, mesma configuração.</p>
+<pre><code># Migração de banco — roda como processo one-off na mesma release
+docker exec app python manage.py migrate
+
+# REPL interativo em produção
+docker exec -it app python
+
+# Script administrativo
+docker exec app python scripts/recalcular_relatorios.py</code></pre>
+<p>O código administrativo deve estar <strong>dentro do repositório da aplicação</strong> — nunca em scripts externos desatualizados ou procedures manuais.</p>
+<hr>
+<h2 id="f-12factor-relacao-com-docker">Relação com Docker<span class="mk">zzmk67zz</span></h2>
+<p>O Docker facilita a adoção de praticamente todos os 12 fatores:</p>
+<table>
+<thead>
+<tr>
+<th>Fator</th>
+<th>Como o Docker ajuda</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Codebase</td>
+<td>Imagem construída a partir de um commit específico</td>
+</tr>
+<tr>
+<td>Dependencies</td>
+<td><code>Dockerfile</code> declara e isola todas as dependências</td>
+</tr>
+<tr>
+<td>Config</td>
+<td>Variáveis de ambiente via <code>-e</code> ou <code>--env-file</code></td>
+</tr>
+<tr>
+<td>Backing Services</td>
+<td>Serviços como containers separados no Compose</td>
+</tr>
+<tr>
+<td>Build/Release/Run</td>
+<td><code>docker build</code> → tag da imagem → <code>docker run</code></td>
+</tr>
+<tr>
+<td>Processes</td>
+<td>Cada container roda um processo principal</td>
+</tr>
+<tr>
+<td>Port Binding</td>
+<td><code>-p host:container</code> expõe o serviço pela porta</td>
+</tr>
+<tr>
+<td>Concurrency</td>
+<td>Múltiplos containers do mesmo serviço</td>
+</tr>
+<tr>
+<td>Disposability</td>
+<td>Containers iniciam em segundos, SIGTERM nativo</td>
+</tr>
+<tr>
+<td>Dev/Prod Parity</td>
+<td>Mesma imagem em todos os ambientes</td>
+</tr>
+<tr>
+<td>Logs</td>
+<td>Containers escrevem em stdout — <code>docker logs</code> captura</td>
+</tr>
+<tr>
+<td>Admin Processes</td>
+<td><code>docker exec</code> para tarefas one-off</td>
+</tr>
+</tbody>
+</table>
+</section></body></html>
