@@ -59,7 +59,8 @@ function themed(html, t) {
     if (!to) { console.warn(`  aviso: papel '${role}' inexistente`); return null; }
     const alpha = alphaOf(from); // vidro e containers translúcidos: troca a cor, mantém a transparência
     if (alpha !== null && b) return `rgba(${b.join(',')},${alpha})`;
-    if (a && b) { colors[colorKey(toHex(a))] = colorKey(toHex(b)); colors['rgb:' + a.join(',')] = 'rgb:' + b.join(','); }
+    // branco literal (#fff) fica como está: é texto/papel branco por design, e vários papéis on-* partem do mesmo branco
+    if (a && b && colorKey(toHex(a)) !== '#ffffff') { colors[colorKey(toHex(a))] = colorKey(toHex(b)); colors['rgb:' + a.join(',')] = 'rgb:' + b.join(','); }
     return to;
   };
   for (const [v, role] of Object.entries(adapter.vars)) if (v in src) { const to = link(src[v], pick(role)); if (to) vars[v] = to; }
