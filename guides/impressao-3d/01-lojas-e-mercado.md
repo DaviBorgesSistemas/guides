@@ -11,8 +11,6 @@ Antes de comprar uma impressora ou filamento, vale conhecer o mercado nacional: 
 
 ## Lojas recomendadas
 
-* **Loja 3D Print Academy By Tecnocubo 3D** — https://www.loja3dpa.com.br/
-  Ligada à Tecnocubo 3D, referência em conteúdo educacional sobre impressão 3D no Brasil (inclusive é uma das fontes deste guia). Boa opção para quem quer comprar já acompanhado de material de estudo.
 * **GTMAX 3D** — https://www.gtmax3d.com.br/
   Fabricante nacional de impressoras (inclusive modelos profissionais, como a GTMAX 3D H5 citada mais adiante). Vantagem de comprar de fabricante: suporte técnico direto e peças originais.
 * **3D Fila** — https://3dfila.com.br/
@@ -21,8 +19,6 @@ Antes de comprar uma impressora ou filamento, vale conhecer o mercado nacional: 
   Uma das marcas mais tradicionais do mercado brasileiro, com linha própria de impressoras e filamentos.
 * **PRINTALOT** — https://www.printalot.com.br/
   Loja com portfólio amplo de impressoras, filamentos e acessórios.
-* **3D MAKERS** — https://www.3dmakers.com.br/
-  Vende impressoras, filamentos e peças de reposição.
 * **NATIONAL 3D** — https://www.lojanational3d.com.br/
   Outra opção nacional consolidada para equipamentos e insumos.
 * **VOOLT3D** — https://www.voolt3d.com.br/

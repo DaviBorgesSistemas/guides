@@ -14,6 +14,8 @@ Guia completo de impressão 3D (FDM), do primeiro contato com a máquina até ca
 6. [Ferramentas, Acabamento e Tecnologias](06-acessorios-acabamento-tecnologias.md) — kit de ferramentas, pós-processamento, design para impressão 3D, FDM x resina x SLS.
 7. [Calibração e Troubleshooting (guia mestre)](07-calibracao-e-troubleshooting.md) — checklist sequencial de calibração independente do slicer e árvore de decisão de diagnóstico.
 
+8. [Vendendo: MEI, Impostos e Precificação](08-vendendo-mei-e-precificacao.md) — quando abrir CNPJ, classificação (CNAE), obrigações do MEI, DAS, MEI x Microempresa e tabelas de custo, preço e lucro. Acompanha a planilha [planilha-precificacao-3d.xlsx](assets/planilha-precificacao-3d.xlsx).
+
 ## Apêndice — Slicers
 
 Índice: [apendice-slicers/README.md](apendice-slicers/README.md)

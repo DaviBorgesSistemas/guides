@@ -25,6 +25,10 @@ const parts = [
       ['ender3v2/instalacao/extras.md', 'Instalação · Extras'],
       ['ender3v2/guia-venda.md', 'Guia de venda'],
     ] },
+  { num: 'Parte IV', title: 'Vendendo suas peças', desc: 'MEI, classificação, impostos e as tabelas de custo, preço e lucro para transformar a impressora em negócio.',
+    files: [
+      ['08-vendendo-mei-e-precificacao.md', 'Capítulo 8'],
+    ] },
   { num: 'Apêndice', title: 'Slicers', desc: 'Guias específicos de Ultimaker Cura, PrusaSlicer e OrcaSlicer.',
     files: [
       ['apendice-slicers/README.md', 'Apêndice · Visão geral'],
