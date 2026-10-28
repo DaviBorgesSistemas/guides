@@ -18,6 +18,8 @@ mkdirSync(out, { recursive: true });
 
 const browser = await chromium.launch();
 const page = await browser.newPage({ viewport: { width: 800, height: 900 }, deviceScaleFactor: 2 });
+// todos/nfc-lab.html guarda o tema escolhido em localStorage (tela de Configurações): semeia antes de carregar
+if (theme) await page.addInitScript(t => { try { localStorage.setItem('nfclab-settings', JSON.stringify({ theme: t, themeMode: 'manual' })); } catch {} }, theme);
 await page.goto(pathToFileURL(html).href);
 await page.waitForFunction(() => !document.getElementById('splash') || getComputedStyle(document.getElementById('splash')).display === 'none' || getComputedStyle(document.getElementById('splash')).opacity === '0' || document.getElementById('splash').classList.contains('hide'), null, { timeout: 8000 }).catch(() => {});
 await page.evaluate(() => document.fonts.ready);
