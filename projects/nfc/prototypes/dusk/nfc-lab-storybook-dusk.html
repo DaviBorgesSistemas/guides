@@ -502,6 +502,19 @@ body{
   box-shadow:0 0 0 3px rgba(118,90,200,.18);
 }
 .ftarea{resize:none;height:90px;line-height:1.6;}
+/* storybook: Code Actions (id: codeactions) — ações do editor JSON / Wi-Fi, chip tonal como .bt */
+.cacts{display:none;gap:8px;margin-top:8px;}
+.cacts.on{display:flex;}
+.cact{
+  display:inline-flex;align-items:center;gap:6px;cursor:pointer;
+  background:var(--primary-fixed);color:var(--primary);border:none;
+  border-radius:var(--r-xl);padding:8px 14px;min-height:36px;
+  font-family:var(--font);font-size:12px;font-weight:600;letter-spacing:.01em;
+  transition:box-shadow .2s,transform .1s;
+}
+.cact:hover{box-shadow:0 0 0 2px rgba(118,90,200,.25);}
+.cact:active{transform:scale(.97);}
+.cact .mi-icon{font-size:16px;}
 
 /* ══ SENSORES ══ */
 /* storybook: Stat Tile (id: stattile) — base .sn-tile */
@@ -1584,6 +1597,20 @@ def({
     return `<div class="fg"><label class="flabel" for="f1">${E(a.label)}</label>${ctl}</div>`;
   },
   stories: [{ name: 'Área de texto', args: { kind: 'ftarea' } }, { name: 'Campo de uma linha', args: { kind: 'finput', label: 'SSID', value: 'Academia_NFC' } }, { name: 'Seleção', args: { kind: 'fselect', label: 'Segurança', value: 'WPA2,WPA3,Aberta' } }]
+});
+
+def({
+  id: 'codeactions', name: 'Ações de código', group: 'Formulários', status: 'stable',
+  summary: 'Chips tonais abaixo do campo de conteúdo para tipos JSON e Wi-Fi: <b>Formatar JSON</b> indenta o texto e <b>Validar sintaxe</b> avisa por toast se o JSON é válido.',
+  use: ['Campo de conteúdo cujo payload é JSON (tipos JSON e Wi-Fi).'], avoid: ['Tipos Texto, HTTPS e HTTP — o contêiner fica oculto (<code>.cacts</code> sem <code>.on</code>).'],
+  anatomy: [['.cacts(.on)', 'Linha de ações; .on a exibe'], ['.cact', 'Chip tonal: ícone 16px + rótulo 12px']],
+  tokens: ['--primary-fixed', '--primary', '--r-xl'],
+  a11y: ['Use <code>&lt;button&gt;</code> (já é). O resultado vai por toast, que tem <code>role="status"</code>.'],
+  notes: ['Mesma família visual do botão tonal <code>.bt</code>, em tamanho compacto.'],
+  css: ['.cacts', '.cact'],
+  args: { formatLabel: T('Rótulo 1', 'Formatar JSON'), validateLabel: T('Rótulo 2', 'Validar sintaxe') },
+  render: a => `<div class="cacts on"><button class="cact">${I('auto_fix_high', 16)}${E(a.formatLabel)}</button><button class="cact">${I('rule', 16)}${E(a.validateLabel)}</button></div>`,
+  stories: [{ name: 'Padrão', args: {} }]
 });
 
 /* ───────────── INDICADORES ───────────── */

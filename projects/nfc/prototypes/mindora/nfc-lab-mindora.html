@@ -349,6 +349,19 @@ body{
   box-shadow:0 0 0 3px rgba(94,139,126,.18);
 }
 .ftarea{resize:none;height:90px;line-height:1.6;}
+/* ações do editor de código (JSON / Wi-Fi) — chip tonal, como .bt */
+.cacts{display:none;gap:8px;margin-top:8px;}
+.cacts.on{display:flex;}
+.cact{
+  display:inline-flex;align-items:center;gap:6px;cursor:pointer;
+  background:var(--primary-fixed);color:var(--primary);border:none;
+  border-radius:var(--r-xl);padding:8px 14px;min-height:36px;
+  font-family:var(--font);font-size:12px;font-weight:600;letter-spacing:.01em;
+  transition:box-shadow .2s,transform .1s;
+}
+.cact:hover{box-shadow:0 0 0 2px rgba(94,139,126,.25);}
+.cact:active{transform:scale(.97);}
+.cact .mi-icon{font-size:16px;}
 
 /* ══ SENSORES ══ */
 /* storybook: Stat Tile (id: stattile) — base .sn-tile */
@@ -1503,6 +1516,10 @@ body[data-mindora="app"] .phone{
         <div class="fg">
           <span class="flabel">Conteúdo</span>
           <textarea class="ftarea" id="wcont">{\n  "version": 1,\n  "type": "action",\n  "action": "open_screen",\n  "screen": "history"\n}</textarea>
+          <div class="cacts on" id="wcacts">
+            <button class="cact" onclick="formatJson()"><span class="mi-icon">auto_fix_high</span>Formatar JSON</button>
+            <button class="cact" onclick="validateJson()"><span class="mi-icon">rule</span>Validar sintaxe</button>
+          </div>
         </div>
         <!-- storybook: Button (id: btn) -->
         <div class="br" style="margin-bottom:4px">
@@ -3214,6 +3231,26 @@ function setType(el, t) {
   document.getElementById('wtype-mime').textContent  = m.mime;
   document.getElementById('wtype-badge').textContent = m.badge;
   document.getElementById('wcont').value = m.val;
+  document.getElementById('wcacts').classList.toggle('on', t === 'json' || t === 'wifi');
+}
+
+// ── JSON helpers (tipos JSON / Wi-Fi) ────────────────────
+function formatJson() {
+  var ta = document.getElementById('wcont');
+  try {
+    ta.value = JSON.stringify(JSON.parse(ta.value), null, 2);
+    toast('✅ JSON formatado');
+  } catch (e) {
+    toast('❌ JSON inválido — não foi possível formatar');
+  }
+}
+function validateJson() {
+  try {
+    JSON.parse(document.getElementById('wcont').value);
+    toast('✅ JSON válido');
+  } catch (e) {
+    toast('❌ JSON inválido: ' + e.message);
+  }
 }
 
 // ── WRITE SIM ────────────────────────────────────────────
