@@ -4,7 +4,7 @@
 
 - [1. O que é o TaskFlow](#1-o-que-é-o-taskflow)
 - [2. Como ler este livro com o projeto](#2-como-ler-este-livro-com-o-projeto)
-- [3. As 13 etapas](#3-as-13-etapas)
+- [3. As 15 etapas](#3-as-15-etapas)
 - [4. Preparando o ambiente](#4-preparando-o-ambiente)
 - [5. Estrutura final de pastas](#5-estrutura-final-de-pastas)
 - [6. Pacotes e versões](#6-pacotes-e-versões)
@@ -25,9 +25,9 @@ A ideia é a das apostilas passo a passo: você aprende o conceito no capítulo 
 3. Faça um commit por etapa. Assim você pode voltar atrás se algo quebrar.
 4. Se travar, compare seu arquivo com o Apêndice A (código de `lib/`) ou B (testes e configuração).
 
-As etapas seguem a ordem das tabelas abaixo, que **não** é a ordem numérica dos capítulos: Platform Channels (capítulo 29) vem depois de tempo real (capítulo 30) no projeto, porque o app só precisa dele quando chega nos Ajustes.
+As etapas seguem a ordem das tabelas abaixo, que **não** é a ordem numérica dos capítulos: Platform Channels (capítulo 29) vem depois de tempo real (capítulo 30) no projeto, porque o app só precisa dele quando chega nos Ajustes. As etapas 14 e 15 (temas) voltam aos capítulos 3 e 4 e fecham o projeto.
 
-## 3. As 13 etapas
+## 3. As 15 etapas
 
 | Etapa | Tema | Capítulo | O que o app ganha |
 |---|---|---|---|
@@ -44,8 +44,10 @@ As etapas seguem a ordem das tabelas abaixo, que **não** é a ordem numérica d
 | 11 | BLE | 32 e 33 | Scan, permissões, pacote binário de sensor e dashboard |
 | 12 | NFC | 34 | Tarefa gravada em tag e deep link |
 | 13 | BLE + NFC | 35 | Pareamento: encostar a tag e conectar ao sensor |
+| 14 | Tema | 3 | Material 3 claro e escuro e `ThemeExtension` `AppColors` |
+| 15 | Multi-tema | 4 | Escolha de modo e de cor em Ajustes, salva em `shared_preferences` |
 
-Os capítulos que não aparecem na tabela (flavors, temas, animação, monorepo, Firebase, testes, CI/CD, segurança, publicação, Web/Desktop, IA, backend, bancos, sensores, engine e outros) são guias de referência independentes. Você pode aplicá-los ao TaskFlow, mas o livro não depende disso.
+Os capítulos que não aparecem na tabela (flavors, animação, monorepo, Firebase, testes, CI/CD, segurança, publicação, Web/Desktop, IA, backend, bancos, sensores, engine e outros) são guias de referência independentes. Você pode aplicá-los ao TaskFlow, mas o livro não depende disso.
 
 ## 4. Preparando o ambiente
 
@@ -98,6 +100,7 @@ Cada pacote entra na etapa em que é necessário:
 | 09 | `web_socket_channel` |
 | 11 | `flutter_blue_plus`, `permission_handler` |
 | 12 | `nfc_manager`, `nfc_manager_ndef` |
+| 15 | `shared_preferences` |
 
 Duas decisões de versão aparecem no projeto e estão explicadas nas etapas correspondentes:
 
@@ -106,7 +109,7 @@ Duas decisões de versão aparecem no projeto e estão explicadas nas etapas cor
 
 ## 7. O que foi verificado
 
-O código do TaskFlow foi construído etapa por etapa, com `flutter analyze` sem problemas e `flutter test` passando (44 testes na etapa 13).
+O código do TaskFlow foi construído etapa por etapa, com `flutter analyze` sem problemas e `flutter test` passando (50 testes na etapa 15).
 
 Fica fora dessa verificação, e deve ser testado por você:
 

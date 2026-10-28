@@ -13,6 +13,7 @@ Guia para evoluir o sistema de tema único (`AppTheme.light()` / `AppTheme.dark(
 - [7. Como o Flavor entra nisso](#7-como-o-flavor-entra-nisso)
 - [8. Boas práticas](#8-boas-práticas)
 - [9. Checklist](#9-checklist)
+- [10. Projeto TaskFlow – Etapa 15: o usuário escolhe o tema](#10-projeto-taskflow--etapa-15-o-usuário-escolhe-o-tema)
 
 ---
 
@@ -400,3 +401,242 @@ Isso substitui a seção 12 (Theming por flavor) de [02-flavors.md](02-flavors.m
 - [ ] Flavor define a família padrão e o subconjunto de famílias disponível, sem forçar qual está ativa
 - [ ] `prod` expõe só famílias aprovadas; `dev`/`hml` podem expor todas
 - [ ] Transição entre famílias não tenta interpolar forma/sombra de maneira estranha
+
+---
+
+## 10. Projeto TaskFlow – Etapa 15: o usuário escolhe o tema
+
+### Objetivo e resultado
+
+Na etapa 14 o tema seguia só o sistema. Agora o usuário decide: escolhe entre claro, escuro ou sistema, e entre três famílias de cor, e a escolha sobrevive ao fechar o app. É uma versão enxuta da ideia deste capítulo (família + modo como eixos independentes); o eixo de flavor fica de fora.
+
+Ao final desta etapa o TaskFlow:
+
+- tem `Appearance`, um valor imutável com a família (`ThemeSeed`) e o modo (`ThemeMode`);
+- guarda a escolha com `shared_preferences`, atrás de uma interface (`AppearanceStore`);
+- expõe a escolha por um `Notifier` do Riverpod, e o `MaterialApp` reconstrói quando ela muda;
+- tem, na tela Ajustes, um `SegmentedButton` de modo e `ChoiceChip`s de cor;
+- é testado sem tocar o disco (store em memória).
+
+### Passo 1: dependência
+
+```bash
+flutter pub add shared_preferences
+```
+
+### Passo 2: o modelo
+
+Arquivo `lib/features/settings/domain/appearance.dart`. Cada `ThemeSeed` é uma família: um nome para exibir e uma cor semente. Os dois eixos (cor e modo) são independentes, como na seção 2.
+
+```dart
+enum ThemeSeed {
+  indigo('Índigo', Colors.indigo),
+  teal('Verde-água', Colors.teal),
+  orange('Laranja', Colors.deepOrange);
+
+  const ThemeSeed(this.label, this.color);
+
+  final String label;
+  final Color color;
+}
+
+@immutable
+class Appearance {
+  const Appearance({
+    this.seed = ThemeSeed.indigo,
+    this.mode = ThemeMode.system,
+  });
+
+  final ThemeSeed seed;
+  final ThemeMode mode;
+
+  Appearance copyWith({ThemeSeed? seed, ThemeMode? mode}) =>
+      Appearance(seed: seed ?? this.seed, mode: mode ?? this.mode);
+
+  @override
+  bool operator ==(Object other) =>
+      other is Appearance && other.seed == seed && other.mode == mode;
+
+  @override
+  int get hashCode => Object.hash(seed, mode);
+}
+```
+
+O `==` importa: o `Notifier` só avisa a interface quando o valor realmente muda.
+
+### Passo 3: persistência atrás de uma interface
+
+Arquivo `lib/features/settings/data/appearance_store.dart`. Guardamos o `name` dos enums como texto; `asNameMap()[...]` devolve `null` para valor desconhecido (por exemplo, uma família removida numa versão futura), e o `??` cai no padrão em vez de quebrar.
+
+```dart
+abstract interface class AppearanceStore {
+  Appearance load();
+  Future<void> save(Appearance a);
+}
+
+class PrefsAppearanceStore implements AppearanceStore {
+  const PrefsAppearanceStore(this._prefs);
+
+  static const _seedKey = 'theme_seed';
+  static const _modeKey = 'theme_mode';
+
+  final SharedPreferences _prefs;
+
+  @override
+  Appearance load() => Appearance(
+        seed: ThemeSeed.values.asNameMap()[_prefs.getString(_seedKey)] ??
+            ThemeSeed.indigo,
+        mode: ThemeMode.values.asNameMap()[_prefs.getString(_modeKey)] ??
+            ThemeMode.system,
+      );
+
+  @override
+  Future<void> save(Appearance a) async {
+    await _prefs.setString(_seedKey, a.seed.name);
+    await _prefs.setString(_modeKey, a.mode.name);
+  }
+}
+```
+
+### Passo 4: o Notifier
+
+Arquivo `lib/features/settings/presentation/appearance_providers.dart`. `SharedPreferences.getInstance()` é assíncrono, mas `build()` do `Notifier` é síncrono. A solução é criar o store antes do `runApp` e injetá-lo por `override` (passo 5); o provider base lança erro de propósito para que esquecer o override falhe cedo.
+
+```dart
+final appearanceStoreProvider = Provider<AppearanceStore>(
+  (ref) => throw UnimplementedError('Sobrescreva no ProviderScope'),
+);
+
+class AppearanceNotifier extends Notifier<Appearance> {
+  @override
+  Appearance build() => ref.watch(appearanceStoreProvider).load();
+
+  void setSeed(ThemeSeed seed) => _update(state.copyWith(seed: seed));
+
+  void setMode(ThemeMode mode) => _update(state.copyWith(mode: mode));
+
+  void _update(Appearance next) {
+    if (next == state) return;
+    state = next;
+    ref.read(appearanceStoreProvider).save(next);
+  }
+}
+
+final appearanceProvider =
+    NotifierProvider<AppearanceNotifier, Appearance>(AppearanceNotifier.new);
+```
+
+O estado muda na hora (interface instantânea) e a gravação acontece em seguida, sem bloquear.
+
+### Passo 5: carregar antes do runApp
+
+Arquivo `lib/main.dart`. Como o store já está pronto quando o app sobe, não há flash do tema errado (problema citado na seção 6).
+
+```dart
+Future<void> main() async {
+  WidgetsFlutterBinding.ensureInitialized();
+  final prefs = await SharedPreferences.getInstance();
+  runApp(ProviderScope(
+    overrides: [
+      appearanceStoreProvider.overrideWithValue(PrefsAppearanceStore(prefs)),
+    ],
+    child: const TaskFlowApp(),
+  ));
+}
+```
+
+### Passo 6: buildTheme e MaterialApp usam a escolha
+
+Em `lib/app/theme.dart`, `buildTheme` ganha o parâmetro `seed` (com padrão índigo, então a etapa 14 continua válida) e usa `seed.color` no `fromSeed`:
+
+```dart
+ThemeData buildTheme(
+  Brightness brightness, {
+  ThemeSeed seed = ThemeSeed.indigo,
+}) {
+  return ThemeData(
+    useMaterial3: true,
+    colorScheme: ColorScheme.fromSeed(
+      seedColor: seed.color,
+      brightness: brightness,
+    ),
+    // extensions e inputDecorationTheme como na etapa 14
+  );
+}
+```
+
+Em `lib/app/app.dart`, o `build` observa o provider; quando a escolha muda, o app inteiro reconstrói com o novo tema:
+
+```dart
+final appearance = ref.watch(appearanceProvider);
+return MaterialApp.router(
+  title: 'TaskFlow',
+  theme: buildTheme(Brightness.light, seed: appearance.seed),
+  darkTheme: buildTheme(Brightness.dark, seed: appearance.seed),
+  themeMode: appearance.mode,
+  routerConfig: ref.watch(routerProvider),
+);
+```
+
+### Passo 7: o seletor em Ajustes
+
+Em `lib/features/settings/presentation/settings_page.dart`, no topo da lista (o trecho completo está no Apêndice A):
+
+```dart
+SegmentedButton<ThemeMode>(
+  segments: const [
+    ButtonSegment(value: ThemeMode.system, label: Text('Sistema')),
+    ButtonSegment(value: ThemeMode.light, label: Text('Claro')),
+    ButtonSegment(value: ThemeMode.dark, label: Text('Escuro')),
+  ],
+  selected: {appearance.mode},
+  onSelectionChanged: (s) => notifier.setMode(s.first),
+),
+Wrap(
+  spacing: 8,
+  children: [
+    for (final seed in ThemeSeed.values)
+      ChoiceChip(
+        selected: seed == appearance.seed,
+        onSelected: (_) => notifier.setSeed(seed),
+        avatar: CircleAvatar(backgroundColor: seed.color),
+        label: Text(seed.label),
+      ),
+  ],
+),
+```
+
+### Passo 8: testes
+
+Os testes de widget existentes passam a sobrescrever o store com `MemoryAppearanceStore` (em `test/support/fake_backend.dart`, já incluído em `testOverrides`), para não depender do disco. Em `test/features/appearance_test.dart`, testamos o store com `SharedPreferences.setMockInitialValues`, o valor inválido, o `Notifier` e o fato de cada semente gerar um esquema de cores diferente:
+
+```dart
+test('o notifier atualiza o estado e persiste', () {
+  final store = MemoryAppearanceStore();
+  final c = ProviderContainer(
+    overrides: [appearanceStoreProvider.overrideWithValue(store)],
+  );
+  addTearDown(c.dispose);
+
+  c.read(appearanceProvider.notifier)
+    ..setSeed(ThemeSeed.orange)
+    ..setMode(ThemeMode.light);
+
+  expect(c.read(appearanceProvider).seed, ThemeSeed.orange);
+  expect(store.value.mode, ThemeMode.light);
+});
+```
+
+> **Honestidade sobre a verificação:** a etapa passa em `flutter analyze` e `flutter test` (50 testes), mas a tela de Ajustes não tem teste de widget e nada foi executado em aparelho. Confira visualmente a troca de modo e de cor, e que a escolha volta após fechar e reabrir o app.
+
+### O que aprendemos
+
+- Família de cor e modo claro/escuro são eixos independentes, e um valor imutável com `copyWith` e `==` os representa bem.
+- Esconder o `SharedPreferences` atrás de uma interface permite testar sem disco.
+- `SharedPreferences.getInstance()` assíncrono se resolve antes do `runApp`, injetando o resultado por `override`.
+- Ler valores guardados com `asNameMap()` e `??` protege contra dados antigos ou inválidos.
+- O `MaterialApp` reconstrói sozinho quando observa o provider.
+
+### Fim do projeto
+
+Com as etapas 14 e 15 o TaskFlow ganhou identidade visual própria, completando o roteiro de 15 etapas (veja a tabela no capítulo 35). O código final está nos Apêndices A e B.

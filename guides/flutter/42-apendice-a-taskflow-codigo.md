@@ -6,13 +6,13 @@
 - [2. Feature tarefas: domínio](#2-feature-tarefas-domínio)
 - [3. Feature tarefas: dados](#3-feature-tarefas-dados)
 - [4. Feature tarefas: apresentação](#4-feature-tarefas-apresentação)
-- [5. Feature ajustes](#5-feature-ajustes)
+- [5. Feature ajustes (aparência e aparelho)](#5-feature-ajustes-aparência-e-aparelho)
 - [6. Feature sensores (BLE)](#6-feature-sensores-ble)
 - [7. Feature NFC e pareamento](#7-feature-nfc-e-pareamento)
 
 ---
 
-Código final do **TaskFlow** (etapa 13), o app que evolui ao longo do livro. Os arquivos `.g.dart` do Drift são gerados por `dart run build_runner build` e não estão listados. Para ver a evolução passo a passo, use as seções "Projeto TaskFlow – Etapa N" de cada capítulo.
+Código final do **TaskFlow** (etapa 15), o app que evolui ao longo do livro. Os arquivos `.g.dart` do Drift são gerados por `dart run build_runner build` e não estão listados. Para ver a evolução passo a passo, use as seções "Projeto TaskFlow – Etapa N" de cada capítulo.
 
 Árvore dos arquivos de `lib/`:
 
@@ -55,7 +55,12 @@ Código final do **TaskFlow** (etapa 13), o app que evolui ao longo do livro. Os
     │   │       ├── sensor_scan_page.dart
     │   │       └── sensors_providers.dart
     │   ├── settings/
+    │   │   ├── data/
+    │   │   │   └── appearance_store.dart
+    │   │   ├── domain/
+    │   │   │   └── appearance.dart
     │   │   └── presentation/
+    │   │       ├── appearance_providers.dart
     │   │       └── settings_page.dart
     │   └── tasks/
     │       ├── data/
@@ -103,6 +108,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import 'router.dart';
+import '../features/settings/presentation/appearance_providers.dart';
 import 'theme.dart';
 
 class TaskFlowApp extends ConsumerWidget {
@@ -110,10 +116,12 @@ class TaskFlowApp extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
+    final appearance = ref.watch(appearanceProvider);
     return MaterialApp.router(
       title: 'TaskFlow',
-      theme: buildTheme(Brightness.light),
-      darkTheme: buildTheme(Brightness.dark),
+      theme: buildTheme(Brightness.light, seed: appearance.seed),
+      darkTheme: buildTheme(Brightness.dark, seed: appearance.seed),
+      themeMode: appearance.mode,
       routerConfig: ref.watch(routerProvider),
     );
   }
@@ -231,14 +239,89 @@ final routerProvider = Provider<GoRouter>((ref) {
 ```dart
 import 'package:flutter/material.dart';
 
+import '../features/settings/domain/appearance.dart';
+import '../features/tasks/domain/priority.dart';
+
+/// Cores do app que o [ColorScheme] do Material não cobre.
+@immutable
+class AppColors extends ThemeExtension<AppColors> {
+  const AppColors({
+    required this.lowPriority,
+    required this.mediumPriority,
+    required this.highPriority,
+    required this.success,
+  });
+
+  final Color lowPriority;
+  final Color mediumPriority;
+  final Color highPriority;
+  final Color success;
+
+  static const light = AppColors(
+    lowPriority: Color(0xFF2E7D32),
+    mediumPriority: Color(0xFFEF6C00),
+    highPriority: Color(0xFFC62828),
+    success: Color(0xFF2E7D32),
+  );
+
+  static const dark = AppColors(
+    lowPriority: Color(0xFF81C784),
+    mediumPriority: Color(0xFFFFB74D),
+    highPriority: Color(0xFFEF9A9A),
+    success: Color(0xFF81C784),
+  );
+
+  Color forPriority(Priority p) => switch (p) {
+    Priority.low => lowPriority,
+    Priority.medium => mediumPriority,
+    Priority.high => highPriority,
+  };
+
+  @override
+  AppColors copyWith({
+    Color? lowPriority,
+    Color? mediumPriority,
+    Color? highPriority,
+    Color? success,
+  }) {
+    return AppColors(
+      lowPriority: lowPriority ?? this.lowPriority,
+      mediumPriority: mediumPriority ?? this.mediumPriority,
+      highPriority: highPriority ?? this.highPriority,
+      success: success ?? this.success,
+    );
+  }
+
+  @override
+  AppColors lerp(AppColors? other, double t) {
+    if (other == null) return this;
+    return AppColors(
+      lowPriority: Color.lerp(lowPriority, other.lowPriority, t)!,
+      mediumPriority: Color.lerp(mediumPriority, other.mediumPriority, t)!,
+      highPriority: Color.lerp(highPriority, other.highPriority, t)!,
+      success: Color.lerp(success, other.success, t)!,
+    );
+  }
+}
+
+extension AppThemeX on BuildContext {
+  AppColors get appColors => Theme.of(this).extension<AppColors>()!;
+}
+
 /// Tema Material 3 gerado a partir de uma cor semente.
-ThemeData buildTheme(Brightness brightness) {
+ThemeData buildTheme(
+  Brightness brightness, {
+  ThemeSeed seed = ThemeSeed.indigo,
+}) {
   return ThemeData(
     useMaterial3: true,
     colorScheme: ColorScheme.fromSeed(
-      seedColor: Colors.indigo,
+      seedColor: seed.color,
       brightness: brightness,
     ),
+    extensions: [
+      brightness == Brightness.light ? AppColors.light : AppColors.dark,
+    ],
     inputDecorationTheme: const InputDecorationTheme(
       border: OutlineInputBorder(),
     ),
@@ -319,15 +402,19 @@ class HttpLogInterceptor extends Interceptor {
 
   @override
   void onResponse(Response response, ResponseInterceptorHandler handler) {
-    developer.log('<- ${response.statusCode} ${response.requestOptions.uri}',
-        name: 'http');
+    developer.log(
+      '<- ${response.statusCode} ${response.requestOptions.uri}',
+      name: 'http',
+    );
     handler.next(response);
   }
 
   @override
   void onError(DioException err, ErrorInterceptorHandler handler) {
-    developer.log('xx ${err.response?.statusCode} ${err.message}',
-        name: 'http');
+    developer.log(
+      'xx ${err.response?.statusCode} ${err.message}',
+      name: 'http',
+    );
     handler.next(err);
   }
 }
@@ -407,10 +494,24 @@ final class Failure<T> extends Result<T> {
 ```dart
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 
 import 'app/app.dart';
+import 'features/settings/data/appearance_store.dart';
+import 'features/settings/presentation/appearance_providers.dart';
 
-void main() => runApp(const ProviderScope(child: TaskFlowApp()));
+Future<void> main() async {
+  WidgetsFlutterBinding.ensureInitialized();
+  final prefs = await SharedPreferences.getInstance();
+  runApp(
+    ProviderScope(
+      overrides: [
+        appearanceStoreProvider.overrideWithValue(PrefsAppearanceStore(prefs)),
+      ],
+      child: const TaskFlowApp(),
+    ),
+  );
+}
 ```
 
 ---
@@ -674,18 +775,18 @@ class FakeBackendAdapter implements HttpClientAdapter {
 
 /// Dados de demonstração do app.
 List<Task> demoSeed() => [
-      Task(
-        id: 'seed-1',
-        title: 'Estudar Dart',
-        priority: Priority.high,
-        updatedAt: DateTime.utc(2025, 1, 1),
-      ),
-      Task(
-        id: 'seed-2',
-        title: 'Montar o TaskFlow',
-        updatedAt: DateTime.utc(2025, 1, 2),
-      ),
-    ];
+  Task(
+    id: 'seed-1',
+    title: 'Estudar Dart',
+    priority: Priority.high,
+    updatedAt: DateTime.utc(2025, 1, 1),
+  ),
+  Task(
+    id: 'seed-2',
+    title: 'Montar o TaskFlow',
+    updatedAt: DateTime.utc(2025, 1, 2),
+  ),
+];
 ```
 
 ### lib/features/tasks/data/local/app_database.dart
@@ -706,10 +807,7 @@ import 'tasks_dao.dart';
 
 part 'app_database.g.dart';
 
-@DriftDatabase(
-  tables: [TaskRows, OutboxRows, SyncStateRows],
-  daos: [TasksDao],
-)
+@DriftDatabase(tables: [TaskRows, OutboxRows, SyncStateRows], daos: [TasksDao])
 class AppDatabase extends _$AppDatabase {
   AppDatabase(super.executor);
 
@@ -719,14 +817,14 @@ class AppDatabase extends _$AppDatabase {
   // Migração: quem já tinha a v1 ganha as tabelas novas sem perder dados.
   @override
   MigrationStrategy get migration => MigrationStrategy(
-        onCreate: (m) => m.createAll(),
-        onUpgrade: (m, from, to) async {
-          if (from < 2) {
-            await m.createTable(outboxRows);
-            await m.createTable(syncStateRows);
-          }
-        },
-      );
+    onCreate: (m) => m.createAll(),
+    onUpgrade: (m, from, to) async {
+      if (from < 2) {
+        await m.createTable(outboxRows);
+        await m.createTable(syncStateRows);
+      }
+    },
+  );
 }
 
 /// Abre (ou cria) o arquivo SQLite no diretório de documentos do app.
@@ -810,9 +908,9 @@ class TasksDao extends DatabaseAccessor<AppDatabase> with _$TasksDaoMixin {
 
   /// `watch()` devolve um Stream que reemite a cada mudança na tabela.
   Stream<List<TaskRow>> watchAll() {
-    return (select(taskRows)
-          ..orderBy([(t) => OrderingTerm.asc(t.updatedAt)]))
-        .watch();
+    return (select(
+      taskRows,
+    )..orderBy([(t) => OrderingTerm.asc(t.updatedAt)])).watch();
   }
 
   Future<TaskRow?> findById(String id) =>
@@ -829,20 +927,21 @@ class TasksDao extends DatabaseAccessor<AppDatabase> with _$TasksDaoMixin {
   // --- Escritas do usuário: tarefa + outbox na MESMA transação ------------
 
   Future<void> saveLocal(TaskRow row) => transaction(() async {
-        await upsert(row);
-        await _enqueue(row.id, OutboxOp.upsert);
-      });
+    await upsert(row);
+    await _enqueue(row.id, OutboxOp.upsert);
+  });
 
   Future<void> deleteLocal(String id) => transaction(() async {
-        await (delete(taskRows)..where((t) => t.id.equals(id))).go();
-        await _enqueue(id, OutboxOp.delete);
-      });
+    await (delete(taskRows)..where((t) => t.id.equals(id))).go();
+    await _enqueue(id, OutboxOp.delete);
+  });
 
   /// Mantém só a última operação por tarefa (coalescência).
   Future<void> _enqueue(String taskId, OutboxOp op) async {
     await (delete(outboxRows)..where((o) => o.taskId.equals(taskId))).go();
-    await into(outboxRows)
-        .insert(OutboxRowsCompanion.insert(taskId: taskId, op: op));
+    await into(
+      outboxRows,
+    ).insert(OutboxRowsCompanion.insert(taskId: taskId, op: op));
   }
 
   Future<List<OutboxEntry>> pendingOps() =>
@@ -854,9 +953,9 @@ class TasksDao extends DatabaseAccessor<AppDatabase> with _$TasksDaoMixin {
   // --- Estado de sincronização --------------------------------------------
 
   Future<DateTime?> lastSync() async {
-    final row = await (select(syncStateRows)
-          ..where((s) => s.key.equals('lastSync')))
-        .getSingleOrNull();
+    final row = await (select(
+      syncStateRows,
+    )..where((s) => s.key.equals('lastSync'))).getSingleOrNull();
     return row == null ? null : DateTime.parse(row.value);
   }
 
@@ -930,8 +1029,8 @@ class RealtimeListener {
 
   void start() {
     _subscription ??= _source.events().listen(
-          (event) => unawaited(_sync.applyEvent(event)),
-        );
+      (event) => unawaited(_sync.applyEvent(event)),
+    );
   }
 
   void dispose() => _subscription?.cancel();
@@ -973,8 +1072,9 @@ final databaseProvider = Provider<AppDatabase>((ref) {
   return db;
 });
 
-final connectivityProvider =
-    Provider<ConnectivityService>((ref) => ConnectivityPlusService());
+final connectivityProvider = Provider<ConnectivityService>(
+  (ref) => ConnectivityPlusService(),
+);
 
 final syncServiceProvider = Provider<SyncService>((ref) {
   final sync = SyncService(
@@ -994,7 +1094,8 @@ final taskRepositoryProvider = Provider<TaskRepository>(
 );
 
 final taskEventsSourceProvider = Provider<TaskEventsSource>(
-  (ref) => WebSocketTaskEventsSource(Uri.parse('wss://api.taskflow.example/ws')),
+  (ref) =>
+      WebSocketTaskEventsSource(Uri.parse('wss://api.taskflow.example/ws')),
 );
 
 /// Liga o tempo real ao banco local. Quem lê o provider o mantém ativo.
@@ -1064,9 +1165,9 @@ class SyncService {
 
   /// Aplica um evento de tempo real com a mesma regra de conflito do pull.
   Future<void> applyEvent(TaskEvent event) => switch (event) {
-        TaskUpserted(:final task) => _applyRemote(task),
-        TaskDeleted(:final id) => _dao.deleteRemote(id),
-      };
+    TaskUpserted(:final task) => _applyRemote(task),
+    TaskDeleted(:final id) => _dao.deleteRemote(id),
+  };
 
   Future<void> _push() async {
     for (final op in await _dao.pendingOps()) {
@@ -1179,44 +1280,44 @@ class TaskDto {
   final String updatedAt;
 
   factory TaskDto.fromJson(Map<String, dynamic> json) => TaskDto(
-        id: json['id'] as String,
-        title: json['title'] as String,
-        description: json['description'] as String? ?? '',
-        done: json['done'] as bool? ?? false,
-        priority: json['priority'] as String? ?? 'medium',
-        dueDate: json['dueDate'] as String?,
-        updatedAt: json['updatedAt'] as String,
-      );
+    id: json['id'] as String,
+    title: json['title'] as String,
+    description: json['description'] as String? ?? '',
+    done: json['done'] as bool? ?? false,
+    priority: json['priority'] as String? ?? 'medium',
+    dueDate: json['dueDate'] as String?,
+    updatedAt: json['updatedAt'] as String,
+  );
 
   factory TaskDto.fromDomain(Task t) => TaskDto(
-        id: t.id,
-        title: t.title,
-        description: t.description,
-        done: t.done,
-        priority: t.priority.name,
-        dueDate: t.dueDate?.toUtc().toIso8601String(),
-        updatedAt: t.updatedAt.toUtc().toIso8601String(),
-      );
+    id: t.id,
+    title: t.title,
+    description: t.description,
+    done: t.done,
+    priority: t.priority.name,
+    dueDate: t.dueDate?.toUtc().toIso8601String(),
+    updatedAt: t.updatedAt.toUtc().toIso8601String(),
+  );
 
   Map<String, dynamic> toJson() => {
-        'id': id,
-        'title': title,
-        'description': description,
-        'done': done,
-        'priority': priority,
-        'dueDate': dueDate,
-        'updatedAt': updatedAt,
-      };
+    'id': id,
+    'title': title,
+    'description': description,
+    'done': done,
+    'priority': priority,
+    'dueDate': dueDate,
+    'updatedAt': updatedAt,
+  };
 
   Task toDomain() => Task(
-        id: id,
-        title: title,
-        description: description,
-        done: done,
-        priority: Priority.values.byName(priority),
-        dueDate: dueDate == null ? null : DateTime.parse(dueDate!),
-        updatedAt: DateTime.parse(updatedAt),
-      );
+    id: id,
+    title: title,
+    description: description,
+    done: done,
+    priority: Priority.values.byName(priority),
+    dueDate: dueDate == null ? null : DateTime.parse(dueDate!),
+    updatedAt: DateTime.parse(updatedAt),
+  );
 }
 ```
 
@@ -1238,8 +1339,8 @@ TaskEvent? parseTaskEvent(String raw) {
     final json = jsonDecode(raw) as Map<String, dynamic>;
     return switch (json['type']) {
       'task.upserted' => TaskUpserted(
-          TaskDto.fromJson(json['task'] as Map<String, dynamic>).toDomain(),
-        ),
+        TaskDto.fromJson(json['task'] as Map<String, dynamic>).toDomain(),
+      ),
       'task.deleted' => TaskDeleted(json['id'] as String),
       _ => null,
     };
@@ -1270,26 +1371,26 @@ import 'local/app_database.dart';
 
 extension TaskRowMapper on TaskRow {
   Task toDomain() => Task(
-        id: id,
-        title: title,
-        description: description,
-        done: done,
-        priority: priority,
-        dueDate: dueDate?.toUtc(),
-        updatedAt: updatedAt.toUtc(),
-      );
+    id: id,
+    title: title,
+    description: description,
+    done: done,
+    priority: priority,
+    dueDate: dueDate?.toUtc(),
+    updatedAt: updatedAt.toUtc(),
+  );
 }
 
 extension TaskToRow on Task {
   TaskRow toRow() => TaskRow(
-        id: id,
-        title: title,
-        description: description,
-        done: done,
-        priority: priority,
-        dueDate: dueDate,
-        updatedAt: updatedAt,
-      );
+    id: id,
+    title: title,
+    description: description,
+    done: done,
+    priority: priority,
+    dueDate: dueDate,
+    updatedAt: updatedAt,
+  );
 }
 ```
 
@@ -1359,8 +1460,8 @@ class WebSocketTaskEventsSource implements TaskEventsSource {
     this.url, {
     Connector connector = _connectWebSocket,
     Backoff? backoff,
-  })  : _connector = connector,
-        _backoff = backoff ?? Backoff();
+  }) : _connector = connector,
+       _backoff = backoff ?? Backoff();
 
   final Uri url;
   final Connector _connector;
@@ -1447,8 +1548,9 @@ class TaskDetailPage extends ConsumerWidget {
             icon: const Icon(Icons.nfc),
             tooltip: 'Gravar na tag NFC',
             onPressed: () async {
-              final result =
-                  await ref.read(nfcServiceProvider).writeUri(taskUri(id));
+              final result = await ref
+                  .read(nfcServiceProvider)
+                  .writeUri(taskUri(id));
               if (!context.mounted) return;
               ScaffoldMessenger.of(context).showSnackBar(
                 SnackBar(
@@ -1471,7 +1573,9 @@ class TaskDetailPage extends ConsumerWidget {
         ],
       ),
       body: ListTile(
-        title: Text(task.description.isEmpty ? 'Sem descrição' : task.description),
+        title: Text(
+          task.description.isEmpty ? 'Sem descrição' : task.description,
+        ),
         subtitle: Text('Prioridade ${task.priority.label}'),
       ),
     );
@@ -1713,6 +1817,7 @@ class _FilterBar extends ConsumerWidget {
 ```dart
 import 'package:flutter/material.dart';
 
+import '../../../app/theme.dart';
 import '../domain/task.dart';
 
 class TaskTile extends StatelessWidget {
@@ -1735,20 +1840,26 @@ class TaskTile extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final textTheme = Theme.of(context).textTheme;
+    final colors = context.appColors;
     return ListTile(
       onTap: onTap,
       leading: Checkbox(
         value: task.done,
+        activeColor: colors.success,
         onChanged: (v) => onToggle(v ?? false),
       ),
       title: Text(
         task.title,
         style: task.done
-            ? textTheme.bodyLarge
-                ?.copyWith(decoration: TextDecoration.lineThrough)
+            ? textTheme.bodyLarge?.copyWith(
+                decoration: TextDecoration.lineThrough,
+              )
             : textTheme.bodyLarge,
       ),
-      subtitle: Text('Prioridade ${task.priority.label}'),
+      subtitle: Text(
+        'Prioridade ${task.priority.label}',
+        style: TextStyle(color: colors.forPriority(task.priority)),
+      ),
       trailing: IconButton(
         icon: const Icon(Icons.delete_outline),
         tooltip: 'Excluir',
@@ -1803,8 +1914,9 @@ class TasksNotifier extends StreamNotifier<List<Task>> {
   Future<void> remove(String id) => _repo.remove(id);
 }
 
-final tasksProvider =
-    StreamNotifierProvider<TasksNotifier, List<Task>>(TasksNotifier.new);
+final tasksProvider = StreamNotifierProvider<TasksNotifier, List<Task>>(
+  TasksNotifier.new,
+);
 
 class TaskFilterNotifier extends Notifier<TaskFilter> {
   @override
@@ -1813,25 +1925,143 @@ class TaskFilterNotifier extends Notifier<TaskFilter> {
   void select(TaskFilter filter) => state = filter;
 }
 
-final taskFilterProvider =
-    NotifierProvider<TaskFilterNotifier, TaskFilter>(TaskFilterNotifier.new);
+final taskFilterProvider = NotifierProvider<TaskFilterNotifier, TaskFilter>(
+  TaskFilterNotifier.new,
+);
 
 /// Provider derivado: recalcula sozinho quando lista ou filtro mudam.
 final filteredTasksProvider = Provider<AsyncValue<List<Task>>>((ref) {
   final filter = ref.watch(taskFilterProvider);
-  return ref.watch(tasksProvider).whenData(
+  return ref
+      .watch(tasksProvider)
+      .whenData(
         (tasks) => switch (filter) {
           TaskFilter.all => tasks,
           TaskFilter.pending => tasks.pending,
           TaskFilter.completed => tasks.completed,
         },
-  );
+      );
 });
 ```
 
 ---
 
-## 5. Feature ajustes
+## 5. Feature ajustes (aparência e aparelho)
+
+### lib/features/settings/data/appearance_store.dart
+
+```dart
+import 'package:flutter/material.dart';
+import 'package:shared_preferences/shared_preferences.dart';
+
+import '../domain/appearance.dart';
+
+/// Guarda a escolha de aparência do usuário.
+abstract interface class AppearanceStore {
+  Appearance load();
+  Future<void> save(Appearance a);
+}
+
+/// Implementação em SharedPreferences.
+class PrefsAppearanceStore implements AppearanceStore {
+  const PrefsAppearanceStore(this._prefs);
+
+  static const _seedKey = 'theme_seed';
+  static const _modeKey = 'theme_mode';
+
+  final SharedPreferences _prefs;
+
+  @override
+  Appearance load() => Appearance(
+    seed:
+        ThemeSeed.values.asNameMap()[_prefs.getString(_seedKey)] ??
+        ThemeSeed.indigo,
+    mode:
+        ThemeMode.values.asNameMap()[_prefs.getString(_modeKey)] ??
+        ThemeMode.system,
+  );
+
+  @override
+  Future<void> save(Appearance a) async {
+    await _prefs.setString(_seedKey, a.seed.name);
+    await _prefs.setString(_modeKey, a.mode.name);
+  }
+}
+```
+
+### lib/features/settings/domain/appearance.dart
+
+```dart
+import 'package:flutter/material.dart';
+
+/// Famílias de tema: cada uma é uma cor semente do Material 3.
+enum ThemeSeed {
+  indigo('Índigo', Colors.indigo),
+  teal('Verde-água', Colors.teal),
+  orange('Laranja', Colors.deepOrange);
+
+  const ThemeSeed(this.label, this.color);
+
+  final String label;
+  final Color color;
+}
+
+/// Escolha de aparência do usuário: família + modo claro/escuro/sistema.
+@immutable
+class Appearance {
+  const Appearance({
+    this.seed = ThemeSeed.indigo,
+    this.mode = ThemeMode.system,
+  });
+
+  final ThemeSeed seed;
+  final ThemeMode mode;
+
+  Appearance copyWith({ThemeSeed? seed, ThemeMode? mode}) =>
+      Appearance(seed: seed ?? this.seed, mode: mode ?? this.mode);
+
+  @override
+  bool operator ==(Object other) =>
+      other is Appearance && other.seed == seed && other.mode == mode;
+
+  @override
+  int get hashCode => Object.hash(seed, mode);
+}
+```
+
+### lib/features/settings/presentation/appearance_providers.dart
+
+```dart
+import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+
+import '../data/appearance_store.dart';
+import '../domain/appearance.dart';
+
+/// Sobrescrito no `main` com o store já criado (SharedPreferences é assíncrono).
+final appearanceStoreProvider = Provider<AppearanceStore>(
+  (ref) => throw UnimplementedError('Sobrescreva no ProviderScope'),
+);
+
+class AppearanceNotifier extends Notifier<Appearance> {
+  @override
+  Appearance build() => ref.watch(appearanceStoreProvider).load();
+
+  void setSeed(ThemeSeed seed) => _update(state.copyWith(seed: seed));
+
+  void setMode(ThemeMode mode) => _update(state.copyWith(mode: mode));
+
+  void _update(Appearance next) {
+    if (next == state) return;
+    state = next;
+    ref.read(appearanceStoreProvider).save(next);
+  }
+}
+
+final appearanceProvider = NotifierProvider<AppearanceNotifier, Appearance>(
+  AppearanceNotifier.new,
+);
+```
 
 ### lib/features/settings/presentation/settings_page.dart
 
@@ -1841,6 +2071,8 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../core/platform/device_channel.dart';
 import '../../../core/result.dart';
+import '../domain/appearance.dart';
+import 'appearance_providers.dart';
 
 final deviceChannelProvider = Provider((ref) => const DeviceChannel());
 
@@ -1859,11 +2091,42 @@ class SettingsPage extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final model = ref.watch(_modelProvider);
     final battery = ref.watch(_batteryProvider);
+    final appearance = ref.watch(appearanceProvider);
+    final notifier = ref.read(appearanceProvider.notifier);
 
     return Scaffold(
       appBar: AppBar(title: const Text('Ajustes')),
       body: ListView(
         children: [
+          const _SectionTitle('Aparência'),
+          Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 16),
+            child: SegmentedButton<ThemeMode>(
+              segments: const [
+                ButtonSegment(value: ThemeMode.system, label: Text('Sistema')),
+                ButtonSegment(value: ThemeMode.light, label: Text('Claro')),
+                ButtonSegment(value: ThemeMode.dark, label: Text('Escuro')),
+              ],
+              selected: {appearance.mode},
+              onSelectionChanged: (s) => notifier.setMode(s.first),
+            ),
+          ),
+          Padding(
+            padding: const EdgeInsets.all(16),
+            child: Wrap(
+              spacing: 8,
+              children: [
+                for (final seed in ThemeSeed.values)
+                  ChoiceChip(
+                    selected: seed == appearance.seed,
+                    onSelected: (_) => notifier.setSeed(seed),
+                    avatar: CircleAvatar(backgroundColor: seed.color),
+                    label: Text(seed.label),
+                  ),
+              ],
+            ),
+          ),
+          const _SectionTitle('Aparelho'),
           ListTile(
             leading: const Icon(Icons.phone_android),
             title: const Text('Aparelho'),
@@ -1886,6 +2149,18 @@ class SettingsPage extends ConsumerWidget {
       ),
     );
   }
+}
+
+class _SectionTitle extends StatelessWidget {
+  const _SectionTitle(this.text);
+
+  final String text;
+
+  @override
+  Widget build(BuildContext context) => Padding(
+    padding: const EdgeInsets.fromLTRB(16, 16, 16, 8),
+    child: Text(text, style: Theme.of(context).textTheme.titleSmall),
+  );
 }
 ```
 
@@ -1931,7 +2206,9 @@ final sensorCharacteristic = Guid('00002a6e-0000-1000-8000-00805f9b34fb');
 
 class FlutterBluePlusBleRepository implements BleRepository {
   @override
-  Stream<List<BleDevice>> scan({Duration timeout = const Duration(seconds: 8)}) async* {
+  Stream<List<BleDevice>> scan({
+    Duration timeout = const Duration(seconds: 8),
+  }) async* {
     await _ensurePermissions();
     await FlutterBluePlus.startScan(
       withServices: [sensorService],
@@ -1979,8 +2256,10 @@ class FlutterBluePlusBleRepository implements BleRepository {
   }
 
   Future<void> _ensurePermissions() async {
-    final result = await [Permission.bluetoothScan, Permission.bluetoothConnect]
-        .request();
+    final result = await [
+      Permission.bluetoothScan,
+      Permission.bluetoothConnect,
+    ].request();
     if (result.values.any((s) => s.isDenied || s.isPermanentlyDenied)) {
       throw StateError('Permissão de Bluetooth negada');
     }
@@ -2086,7 +2365,8 @@ class SensorReading {
   int get hashCode => Object.hash(sequence, temperatureC, humidityPct);
 
   @override
-  String toString() => 'SensorReading(#$sequence, $temperatureC C, $humidityPct%)';
+  String toString() =>
+      'SensorReading(#$sequence, $temperatureC C, $humidityPct%)';
 }
 ```
 
@@ -2222,13 +2502,10 @@ class SensorScanPage extends ConsumerWidget {
         .read(pairingServiceProvider)
         .writePairing(taskId: taskId, sensorId: sensorId);
     if (!context.mounted) return;
-    _snack(
-      context,
-      switch (result) {
-        Success() => 'Tag gravada!',
-        Failure(:final message) => message,
-      },
-    );
+    _snack(context, switch (result) {
+      Success() => 'Tag gravada!',
+      Failure(:final message) => message,
+    });
   }
 
   @override
@@ -2287,8 +2564,9 @@ import '../data/ble_repository.dart';
 import '../data/flutter_blue_plus_ble_repository.dart';
 import '../domain/sensor_models.dart';
 
-final bleRepositoryProvider =
-    Provider<BleRepository>((ref) => FlutterBluePlusBleRepository());
+final bleRepositoryProvider = Provider<BleRepository>(
+  (ref) => FlutterBluePlusBleRepository(),
+);
 
 /// Scan BLE: começa ao abrir a tela e para ao sair (autoDispose).
 final scanProvider = StreamProvider.autoDispose<List<BleDevice>>(
@@ -2296,13 +2574,13 @@ final scanProvider = StreamProvider.autoDispose<List<BleDevice>>(
 );
 
 /// Conecta, entrega as leituras e desconecta sozinho quando a tela fecha.
-final readingsProvider =
-    StreamProvider.autoDispose.family<SensorReading, String>((ref, id) async* {
-  final ble = ref.watch(bleRepositoryProvider);
-  await ble.connect(id);
-  ref.onDispose(() => ble.disconnect(id));
-  yield* ble.readings(id);
-});
+final readingsProvider = StreamProvider.autoDispose
+    .family<SensorReading, String>((ref, id) async* {
+      final ble = ref.watch(bleRepositoryProvider);
+      await ble.connect(id);
+      ref.onDispose(() => ble.disconnect(id));
+      yield* ble.readings(id);
+    });
 ```
 
 ---
@@ -2328,17 +2606,17 @@ class NfcManagerService implements NfcService {
 
   @override
   Future<Result<String>> readUri() => _withNdef((ndef) async {
-        final message = await ndef.read() ?? ndef.cachedMessage;
-        final uri = message == null ? null : uriFromMessage(message);
-        if (uri == null) throw const FormatException('A tag não tem uma URI');
-        return uri;
-      });
+    final message = await ndef.read() ?? ndef.cachedMessage;
+    final uri = message == null ? null : uriFromMessage(message);
+    if (uri == null) throw const FormatException('A tag não tem uma URI');
+    return uri;
+  });
 
   @override
   Future<Result<void>> writeUri(String uri) => _withNdef((ndef) async {
-        if (!ndef.isWritable) throw const FormatException('Tag somente leitura');
-        await ndef.write(message: buildUriMessage(uri));
-      });
+    if (!ndef.isWritable) throw const FormatException('Tag somente leitura');
+    await ndef.write(message: buildUriMessage(uri));
+  });
 
   /// Abre uma sessão, espera UMA tag e roda [action] nela.
   Future<Result<T>> _withNdef<T>(Future<T> Function(Ndef ndef) action) async {
@@ -2432,8 +2710,7 @@ class PairingService {
   Future<Result<void>> writePairing({
     required String taskId,
     required String sensorId,
-  }) =>
-      _nfc.writeUri(taskUri(taskId, sensorId: sensorId));
+  }) => _nfc.writeUri(taskUri(taskId, sensorId: sensorId));
 }
 ```
 
@@ -2458,7 +2735,10 @@ const _prefixes = {
 Uint8List encodeUriPayload(String uri) {
   for (final MapEntry(:key, :value) in _prefixes.entries) {
     if (uri.startsWith(value)) {
-      return Uint8List.fromList([key, ...utf8.encode(uri.substring(value.length))]);
+      return Uint8List.fromList([
+        key,
+        ...utf8.encode(uri.substring(value.length)),
+      ]);
     }
   }
   return Uint8List.fromList([0x00, ...utf8.encode(uri)]);
@@ -2487,7 +2767,8 @@ NdefMessage buildUriMessage(String uri) {
 /// Primeira URI encontrada na mensagem, ou `null`.
 String? uriFromMessage(NdefMessage message) {
   for (final r in message.records) {
-    final isUri = r.typeNameFormat == TypeNameFormat.wellKnown &&
+    final isUri =
+        r.typeNameFormat == TypeNameFormat.wellKnown &&
         r.type.length == 1 &&
         r.type[0] == 0x55;
     if (isUri) return decodeUriPayload(r.payload);

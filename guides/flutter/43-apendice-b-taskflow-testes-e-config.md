@@ -8,7 +8,7 @@
 
 ---
 
-Testes, `pubspec.yaml` e arquivos de plataforma do **TaskFlow** na etapa 13. Complementa o Apêndice A (código de `lib/`).
+Testes, `pubspec.yaml` e arquivos de plataforma do **TaskFlow** na etapa 15. Complementa o Apêndice A (código de `lib/`).
 
 ---
 
@@ -99,6 +99,7 @@ dependencies:
   permission_handler: ^13.0.2
   nfc_manager: ^4.1.1
   nfc_manager_ndef: ^1.1.0
+  shared_preferences: ^2.5.5
 
 dev_dependencies:
   flutter_test:
@@ -432,6 +433,55 @@ final class BatteryStreamHandler: NSObject, FlutterStreamHandler {
 
 ## 3. Testes
 
+### test/app/theme_test.dart
+
+```dart
+import 'package:flutter/material.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:taskflow/app/theme.dart';
+import 'package:taskflow/features/tasks/domain/priority.dart';
+import 'package:taskflow/features/tasks/domain/task.dart';
+import 'package:taskflow/features/tasks/presentation/task_tile.dart';
+
+Widget _tile(Brightness brightness, Priority priority) => MaterialApp(
+  theme: buildTheme(brightness),
+  home: Scaffold(
+    body: TaskTile(
+      task: Task(
+        id: '1',
+        title: 'Estudar',
+        priority: priority,
+        updatedAt: DateTime(2025),
+      ),
+      onTap: () {},
+      onToggle: (_) {},
+      onDelete: () {},
+    ),
+  ),
+);
+
+void main() {
+  test('temas claro e escuro registram AppColors', () {
+    expect(
+      buildTheme(Brightness.light).extension<AppColors>(),
+      AppColors.light,
+    );
+    expect(buildTheme(Brightness.dark).extension<AppColors>(), AppColors.dark);
+  });
+
+  testWidgets('TaskTile colore a prioridade conforme o tema', (tester) async {
+    await tester.pumpWidget(_tile(Brightness.light, Priority.high));
+    var text = tester.widget<Text>(find.text('Prioridade Alta'));
+    expect(text.style?.color, AppColors.light.highPriority);
+
+    await tester.pumpWidget(_tile(Brightness.dark, Priority.high));
+    await tester.pumpAndSettle(); // termina a animação do tema
+    text = tester.widget<Text>(find.text('Prioridade Alta'));
+    expect(text.style?.color, AppColors.dark.highPriority);
+  });
+}
+```
+
 ### test/device_channel_test.dart
 
 ```dart
@@ -453,9 +503,9 @@ void main() {
       return switch (call.method) {
         'getDeviceModel' => 'Pixel Teste',
         'getBatteryLevel' => throw PlatformException(
-            code: 'UNAVAILABLE',
-            message: 'Bateria indisponível',
-          ),
+          code: 'UNAVAILABLE',
+          message: 'Bateria indisponível',
+        ),
         _ => throw MissingPluginException(),
       };
     });
@@ -468,14 +518,76 @@ void main() {
   test('EventChannel: eventos nativos chegam como Stream', () async {
     messenger.setMockStreamHandler(
       const EventChannel('taskflow/device/battery'),
-      MockStreamHandler.inline(onListen: (_, sink) {
-        sink.success(80);
-        sink.success(79);
-        sink.endOfStream();
-      }),
+      MockStreamHandler.inline(
+        onListen: (_, sink) {
+          sink.success(80);
+          sink.success(79);
+          sink.endOfStream();
+        },
+      ),
     );
 
     expect(await channel.batteryLevels().toList(), [80, 79]);
+  });
+}
+```
+
+### test/features/appearance_test.dart
+
+```dart
+import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:shared_preferences/shared_preferences.dart';
+import 'package:taskflow/app/theme.dart';
+import 'package:taskflow/features/settings/data/appearance_store.dart';
+import 'package:taskflow/features/settings/domain/appearance.dart';
+import 'package:taskflow/features/settings/presentation/appearance_providers.dart';
+
+import '../support/fake_backend.dart';
+
+void main() {
+  test('PrefsAppearanceStore grava e relê a escolha', () async {
+    SharedPreferences.setMockInitialValues({});
+    final store = PrefsAppearanceStore(await SharedPreferences.getInstance());
+    expect(store.load(), const Appearance());
+
+    await store.save(
+      const Appearance(seed: ThemeSeed.teal, mode: ThemeMode.dark),
+    );
+    expect(
+      store.load(),
+      const Appearance(seed: ThemeSeed.teal, mode: ThemeMode.dark),
+    );
+  });
+
+  test('valor desconhecido nas preferências cai no padrão', () async {
+    SharedPreferences.setMockInitialValues({'theme_seed': 'rosa'});
+    final store = PrefsAppearanceStore(await SharedPreferences.getInstance());
+    expect(store.load().seed, ThemeSeed.indigo);
+  });
+
+  test('o notifier atualiza o estado e persiste', () {
+    final store = MemoryAppearanceStore();
+    final c = ProviderContainer(
+      overrides: [appearanceStoreProvider.overrideWithValue(store)],
+    );
+    addTearDown(c.dispose);
+
+    c.read(appearanceProvider.notifier)
+      ..setSeed(ThemeSeed.orange)
+      ..setMode(ThemeMode.light);
+
+    expect(c.read(appearanceProvider).seed, ThemeSeed.orange);
+    expect(store.value.mode, ThemeMode.light);
+  });
+
+  test('cada semente gera um esquema de cores diferente', () {
+    final primaries = {
+      for (final s in ThemeSeed.values)
+        buildTheme(Brightness.light, seed: s).colorScheme.primary,
+    };
+    expect(primaries.length, ThemeSeed.values.length);
   });
 }
 ```
@@ -623,7 +735,11 @@ void main() {
   });
 
   test('temperatura negativa (int16 com sinal)', () {
-    const reading = SensorReading(sequence: 1, temperatureC: -5.25, humidityPct: 80);
+    const reading = SensorReading(
+      sequence: 1,
+      temperatureC: -5.25,
+      humidityPct: 80,
+    );
     final parsed = parseSensorPacket(encodeSensorPacket(reading));
     expect((parsed as Success<SensorReading>).value, reading);
   });
@@ -634,13 +750,16 @@ void main() {
     );
 
     String? error(List<int> p) => switch (parseSensorPacket(p)) {
-          Failure(:final message) => message,
-          Success() => null,
-        };
+      Failure(:final message) => message,
+      Success() => null,
+    };
 
     expect(error(good.sublist(0, 5)), contains('Tamanho'));
     expect(error([0x00, ...good.sublist(1)]), 'Cabeçalho inválido');
-    expect(error([...good.sublist(0, 6), good[6] ^ 0xFF]), 'Checksum incorreto');
+    expect(
+      error([...good.sublist(0, 6), good[6] ^ 0xFF]),
+      'Checksum incorreto',
+    );
   });
 }
 ```
@@ -761,14 +880,18 @@ import 'package:taskflow/features/tasks/domain/task_event.dart';
 import '../../support/fake_connectivity.dart';
 import '../../support/fake_events_source.dart';
 
-const _upserted = '{"type":"task.upserted","task":{"id":"a","title":"Remota",'
+const _upserted =
+    '{"type":"task.upserted","task":{"id":"a","title":"Remota",'
     '"description":"","done":false,"priority":"high","dueDate":null,'
     '"updatedAt":"2025-01-01T10:00:00.000Z"}}';
 
 void main() {
   test('parseTaskEvent entende eventos e ignora lixo', () {
     expect(parseTaskEvent(_upserted), isA<TaskUpserted>());
-    expect(parseTaskEvent('{"type":"task.deleted","id":"a"}'), isA<TaskDeleted>());
+    expect(
+      parseTaskEvent('{"type":"task.deleted","id":"a"}'),
+      isA<TaskDeleted>(),
+    );
     expect(parseTaskEvent('{"type":"outro"}'), isNull);
     expect(parseTaskEvent('isso não é json'), isNull);
   });
@@ -810,30 +933,35 @@ void main() {
       final api = TaskApi(
         buildDio(adapter: FakeBackendAdapter(), readToken: () => 'demo-token'),
       );
-      RealtimeListener(source, SyncService(db.tasksDao, api, FakeConnectivity()))
-          .start();
+      RealtimeListener(
+        source,
+        SyncService(db.tasksDao, api, FakeConnectivity()),
+      ).start();
     });
     tearDown(() => db.close());
 
     Task remote(String title, int minute) => Task(
-          id: 'a',
-          title: title,
-          updatedAt: DateTime.utc(2025, 1, 1, 10, minute),
-        );
+      id: 'a',
+      title: title,
+      updatedAt: DateTime.utc(2025, 1, 1, 10, minute),
+    );
 
-    test('evento remoto atualiza o banco, respeitando last-write-wins', () async {
-      source.emit(TaskUpserted(remote('v2', 5)));
-      await pumpEventQueue();
-      expect((await db.tasksDao.findById('a'))!.title, 'v2');
+    test(
+      'evento remoto atualiza o banco, respeitando last-write-wins',
+      () async {
+        source.emit(TaskUpserted(remote('v2', 5)));
+        await pumpEventQueue();
+        expect((await db.tasksDao.findById('a'))!.title, 'v2');
 
-      source.emit(TaskUpserted(remote('velha', 1))); // mais antiga: ignorada
-      await pumpEventQueue();
-      expect((await db.tasksDao.findById('a'))!.title, 'v2');
+        source.emit(TaskUpserted(remote('velha', 1))); // mais antiga: ignorada
+        await pumpEventQueue();
+        expect((await db.tasksDao.findById('a'))!.title, 'v2');
 
-      source.emit(const TaskDeleted('a'));
-      await pumpEventQueue();
-      expect(await db.tasksDao.findById('a'), isNull);
-    });
+        source.emit(const TaskDeleted('a'));
+        await pumpEventQueue();
+        expect(await db.tasksDao.findById('a'), isNull);
+      },
+    );
   });
 }
 ```
@@ -901,10 +1029,10 @@ void main() {
   late SyncService sync;
 
   Task task(String id, {String title = 'T', int minute = 0}) => Task(
-        id: id,
-        title: title,
-        updatedAt: DateTime.utc(2025, 1, 1, 10, minute),
-      );
+    id: id,
+    title: title,
+    updatedAt: DateTime.utc(2025, 1, 1, 10, minute),
+  );
 
   setUp(() {
     db = AppDatabase(NativeDatabase.memory());
@@ -1035,7 +1163,9 @@ void main() {
   setUp(() {
     db = AppDatabase(NativeDatabase.memory());
     server = FakeBackendAdapter();
-    final api = TaskApi(buildDio(adapter: server, readToken: () => 'demo-token'));
+    final api = TaskApi(
+      buildDio(adapter: server, readToken: () => 'demo-token'),
+    );
     repo = LocalFirstTaskRepository(
       db.tasksDao,
       SyncService(db.tasksDao, api, FakeConnectivity()),
@@ -1212,6 +1342,9 @@ void main() {
 ### test/support/fake_backend.dart
 
 ```dart
+import 'package:taskflow/features/settings/data/appearance_store.dart';
+import 'package:taskflow/features/settings/domain/appearance.dart';
+import 'package:taskflow/features/settings/presentation/appearance_providers.dart';
 import 'package:drift/native.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_riverpod/misc.dart' show Override;
@@ -1232,7 +1365,11 @@ import 'fake_nfc_service.dart';
 List<Override> testOverrides({
   List<Task> seed = const [],
   FakeNfcService? nfc,
+  AppearanceStore? appearance,
 }) => [
+  appearanceStoreProvider.overrideWithValue(
+    appearance ?? MemoryAppearanceStore(),
+  ),
   dioProvider.overrideWithValue(
     buildDio(
       adapter: FakeBackendAdapter(seed: seed),
@@ -1252,6 +1389,19 @@ List<Override> testOverrides({
 
 ProviderContainer containerWithBackend({List<Task> seed = const []}) =>
     ProviderContainer(overrides: testOverrides(seed: seed));
+
+/// Store em memória: os testes não tocam o disco.
+class MemoryAppearanceStore implements AppearanceStore {
+  MemoryAppearanceStore([this.value = const Appearance()]);
+
+  Appearance value;
+
+  @override
+  Appearance load() => value;
+
+  @override
+  Future<void> save(Appearance a) async => value = a;
+}
 ```
 
 ### test/support/fake_ble_repository.dart
@@ -1281,8 +1431,9 @@ class FakeBleRepository implements BleRepository {
   final log = <String>[];
 
   @override
-  Stream<List<BleDevice>> scan({Duration timeout = const Duration(seconds: 8)}) =>
-      Stream.value(devices);
+  Stream<List<BleDevice>> scan({
+    Duration timeout = const Duration(seconds: 8),
+  }) => Stream.value(devices);
 
   @override
   Future<void> connect(String deviceId) async {
@@ -1392,7 +1543,9 @@ import 'package:taskflow/app/app.dart';
 import 'support/fake_backend.dart';
 
 void main() {
-  testWidgets('cria tarefa, abre o detalhe e navega pelas abas', (tester) async {
+  testWidgets('cria tarefa, abre o detalhe e navega pelas abas', (
+    tester,
+  ) async {
     await tester.pumpWidget(
       ProviderScope(overrides: testOverrides(), child: const TaskFlowApp()),
     );

@@ -835,7 +835,7 @@ Conceitos-chave: prioridades e preempção, filas e semáforos, mutex contra con
 
 ### Objetivo e resultado
 
-Chegamos à última etapa do TaskFlow. Nas etapas 11 e 12 construímos duas peças separadas: o BLE, que lista e conecta em sensores, e o NFC, que lê e grava tags com o link de uma tarefa. Agora vamos juntá-las: o usuário encosta o celular na tag, o app descobre qual sensor ela representa e conecta nele, sem varredura manual.
+Chegamos à última etapa de hardware do TaskFlow (as etapas 14 e 15, de tema, estão nos capítulos 3 e 4). Nas etapas 11 e 12 construímos duas peças separadas: o BLE, que lista e conecta em sensores, e o NFC, que lê e grava tags com o link de uma tarefa. Agora vamos juntá-las: o usuário encosta o celular na tag, o app descobre qual sensor ela representa e conecta nele, sem varredura manual.
 
 Ao final desta etapa o TaskFlow:
 
@@ -1031,7 +1031,7 @@ Lembre: os passos 2 a 6 são o roteiro para aparelhos reais e ainda não foram e
 
 ### Fim do projeto
 
-O TaskFlow nasceu como uma lista de tarefas em Dart puro e terminou como um app offline-first com tempo real, código nativo, BLE e NFC. Resumo das 13 etapas:
+O TaskFlow nasceu como uma lista de tarefas em Dart puro e terminou como um app offline-first com tempo real, código nativo, BLE, NFC e tema escolhido pelo usuário. Resumo das 15 etapas:
 
 | Etapa | Tema | Capítulo do livro |
 |---|---|---|
@@ -1048,6 +1048,8 @@ O TaskFlow nasceu como uma lista de tarefas em Dart puro e terminou como um app 
 | 11 | BLE e sensor | 32 e 33 |
 | 12 | NFC | 34 |
 | 13 | BLE + NFC (pareamento) | 35 |
+| 14 | Tema claro e escuro | 3 |
+| 15 | Multi-tema | 4 |
 
 O código final completo do TaskFlow está nos Apêndices A e B.
 

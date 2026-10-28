@@ -420,3 +420,151 @@ textTheme: _textTheme(),
 ```
 
 **Componentes sem override ficam com o padrão do Material.** Só adicione `cardTheme`, `inputDecorationTheme`, `elevatedButtonTheme` etc. quando você realmente precisar divergir do padrão. Menos overrides = menos manutenção.
+
+---
+
+## 9. Projeto TaskFlow – Etapa 14: tema claro e escuro
+
+### Objetivo e resultado
+
+Até a etapa 13 o TaskFlow usava o tema padrão do Material e cores soltas nos widgets. Nesta etapa damos a ele um tema de verdade: Material 3 gerado de uma cor semente, com modo claro e escuro, mais uma `ThemeExtension` (`AppColors`) para as cores que o `ColorScheme` não cobre, como a cor de cada prioridade.
+
+Ao final desta etapa o TaskFlow:
+
+- tem um `ThemeData` claro e um escuro gerados com `ColorScheme.fromSeed`;
+- segue o modo do sistema (`ThemeMode.system`);
+- colore a prioridade das tarefas e o checkbox concluído via `AppColors`, com tons diferentes no claro e no escuro (contraste adequado nos dois);
+- tem testes que provam que o tema registra a extensão e que o `TaskTile` troca de cor junto com o tema.
+
+### Passo 1: AppColors como ThemeExtension
+
+Arquivo `lib/app/theme.dart`. A classe é imutável, tem uma instância `light` e uma `dark` (constantes) e um método `forPriority` que traduz o domínio (`Priority`) em cor. `copyWith` e `lerp` são obrigatórios: o `lerp` é o que permite a animação suave ao trocar de tema.
+
+```dart
+@immutable
+class AppColors extends ThemeExtension<AppColors> {
+  const AppColors({
+    required this.lowPriority,
+    required this.mediumPriority,
+    required this.highPriority,
+    required this.success,
+  });
+
+  final Color lowPriority;
+  final Color mediumPriority;
+  final Color highPriority;
+  final Color success;
+
+  static const light = AppColors(
+    lowPriority: Color(0xFF2E7D32),
+    mediumPriority: Color(0xFFEF6C00),
+    highPriority: Color(0xFFC62828),
+    success: Color(0xFF2E7D32),
+  );
+
+  static const dark = AppColors(
+    lowPriority: Color(0xFF81C784),
+    mediumPriority: Color(0xFFFFB74D),
+    highPriority: Color(0xFFEF9A9A),
+    success: Color(0xFF81C784),
+  );
+
+  Color forPriority(Priority p) => switch (p) {
+        Priority.low => lowPriority,
+        Priority.medium => mediumPriority,
+        Priority.high => highPriority,
+      };
+
+  // copyWith e lerp: veja o Apêndice A
+}
+```
+
+Repare que no escuro os tons são mais claros (`0xFF81C784` em vez de `0xFF2E7D32`): um verde escuro sobre fundo escuro ficaria ilegível.
+
+### Passo 2: buildTheme e um atalho no BuildContext
+
+Um getter em `BuildContext` evita repetir `Theme.of(context).extension<AppColors>()!` em cada widget. A função `buildTheme` monta o `ThemeData` para um `Brightness` e registra a extensão certa.
+
+```dart
+extension AppThemeX on BuildContext {
+  AppColors get appColors => Theme.of(this).extension<AppColors>()!;
+}
+
+ThemeData buildTheme(Brightness brightness) {
+  return ThemeData(
+    useMaterial3: true,
+    colorScheme: ColorScheme.fromSeed(
+      seedColor: Colors.indigo,
+      brightness: brightness,
+    ),
+    extensions: [
+      brightness == Brightness.light ? AppColors.light : AppColors.dark,
+    ],
+    inputDecorationTheme: const InputDecorationTheme(
+      border: OutlineInputBorder(),
+    ),
+  );
+}
+```
+
+### Passo 3: ligar no MaterialApp
+
+Arquivo `lib/app/app.dart`: passamos os dois temas e deixamos o sistema escolher.
+
+```dart
+return MaterialApp.router(
+  title: 'TaskFlow',
+  theme: buildTheme(Brightness.light),
+  darkTheme: buildTheme(Brightness.dark),
+  themeMode: ThemeMode.system,
+  routerConfig: ref.watch(routerProvider),
+);
+```
+
+### Passo 4: consumir no TaskTile
+
+No `TaskTile` trocamos qualquer cor fixa por `context.appColors`:
+
+```dart
+final colors = context.appColors;
+// ...
+leading: Checkbox(
+  value: task.done,
+  activeColor: colors.success,
+  onChanged: (v) => onToggle(v ?? false),
+),
+// ...
+subtitle: Text(
+  'Prioridade ${task.priority.label}',
+  style: TextStyle(color: colors.forPriority(task.priority)),
+),
+```
+
+### Passo 5: testes
+
+Arquivo `test/app/theme_test.dart`. O segundo teste monta o mesmo `TaskTile` nos dois temas e confere a cor do texto. O `pumpAndSettle` é necessário porque a troca de tema é animada (é o `lerp` em ação).
+
+```dart
+testWidgets('TaskTile colore a prioridade conforme o tema', (tester) async {
+  await tester.pumpWidget(_tile(Brightness.light, Priority.high));
+  var text = tester.widget<Text>(find.text('Prioridade Alta'));
+  expect(text.style?.color, AppColors.light.highPriority);
+
+  await tester.pumpWidget(_tile(Brightness.dark, Priority.high));
+  await tester.pumpAndSettle(); // termina a animação do tema
+  text = tester.widget<Text>(find.text('Prioridade Alta'));
+  expect(text.style?.color, AppColors.dark.highPriority);
+});
+```
+
+> **Verificação:** esta etapa passa em `flutter analyze` e `flutter test` (46 testes). Não foi inspecionada visualmente em aparelho: confira o contraste nos dois modos antes de publicar.
+
+### O que aprendemos
+
+- `ColorScheme.fromSeed` gera uma paleta Material 3 completa (claro e escuro) a partir de uma cor.
+- `ThemeExtension` leva as cores do domínio para dentro do tema, com `copyWith` e `lerp`.
+- Um getter em `BuildContext` torna o consumo curto e evita `!` espalhado.
+- Nunca fixe cores nos widgets: as cores do tema trocam sozinhas com o modo.
+- Para testar tema, monte o widget em um `MaterialApp` com o tema desejado e use `pumpAndSettle` após trocar.
+
+Na etapa 15 (capítulo 4) o usuário passa a escolher o modo e a cor do app, e a escolha é salva.
