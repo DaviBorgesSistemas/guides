@@ -12,17 +12,21 @@
   - [2.1 SchedulerBinding e o vsync](#21-schedulerbinding-e-o-vsync)
   - [2.2 Layer tree e rasterização](#22-layer-tree-e-rasterização)
   - [2.3 Skia e Impeller](#23-skia-e-impeller)
+  - [Mini-projeto: Timeline de frames](#mini-projeto-timeline-de-frames)
 - [3. Dart VM por dentro](#3-dart-vm-por-dentro)
   - [3.1 Isolates, heap e GC](#31-isolates-heap-e-gc)
   - [3.2 Event loop e microtasks](#32-event-loop-e-microtasks)
   - [3.3 Tipos de compilação: JIT, AOT e kernel](#33-tipos-de-compilação-jit-aot-e-kernel)
+  - [Mini-projeto: JIT vs AOT vs kernel na linha de comando](#mini-projeto-jit-vs-aot-vs-kernel-na-linha-de-comando)
 - [4. Snapshots e tree shaking](#4-snapshots-e-tree-shaking)
   - [4.1 Tipos de snapshot](#41-tipos-de-snapshot)
   - [4.2 Tree shaking](#42-tree-shaking)
   - [4.3 Inspecionando o tamanho](#43-inspecionando-o-tamanho)
+  - [Mini-projeto: Tree shaking de ícones e --analyze-size](#mini-projeto-tree-shaking-de-ícones-e---analyze-size)
 - [5. Anatomia do repositório e versionamento](#5-anatomia-do-repositório-e-versionamento)
   - [5.1 engine.version e o flutter_tools](#51-engineversion-e-o-flutter_tools)
   - [5.2 Artefatos por plataforma](#52-artefatos-por-plataforma)
+  - [Mini-projeto: Descobrindo a engine do seu SDK](#mini-projeto-descobrindo-a-engine-do-seu-sdk)
 - [6. Compilando uma engine customizada](#6-compilando-uma-engine-customizada)
   - [6.1 Pré-requisitos](#61-pré-requisitos)
   - [6.2 Fluxo gclient, gn e ninja](#62-fluxo-gclient-gn-e-ninja)
@@ -37,16 +41,24 @@
 - [8. Criando RenderObjects próprios](#8-criando-renderobjects-próprios)
   - [8.1 Quando descer da camada de widgets](#81-quando-descer-da-camada-de-widgets)
   - [8.2 RenderBox completo com layout e paint](#82-renderbox-completo-com-layout-e-paint)
+  - [Mini-projeto: RenderBox de barra de progresso](#mini-projeto-renderbox-de-barra-de-progresso)
   - [8.3 Filhos, parentData e hit testing](#83-filhos-parentdata-e-hit-testing)
 - [9. Custom embedder API](#9-custom-embedder-api)
   - [9.1 Conceito](#91-conceito)
   - [9.2 Esboço em C](#92-esboço-em-c)
+  - [Mini-projeto: Embedder "hello" em C++](#mini-projeto-embedder-hello-em-c)
   - [9.3 Entrada, texto e plataforma](#93-entrada-texto-e-plataforma)
 - [10. Quando vale mexer na engine](#10-quando-vale-mexer-na-engine)
   - [10.1 Matriz de decisão](#101-matriz-de-decisão)
   - [10.2 Custo real de manutenção](#102-custo-real-de-manutenção)
-- [11. Erros comuns](#11-erros-comuns)
-- [12. Resumo](#12-resumo)
+- [11. Projeto: Laboratório de performance](#11-projeto-laboratório-de-performance)
+  - [11.1 Estrutura](#111-estrutura)
+  - [11.2 Sondas](#112-sondas)
+  - [11.3 UI e cargas de trabalho](#113-ui-e-cargas-de-trabalho)
+  - [11.4 Script de tamanho](#114-script-de-tamanho)
+  - [11.5 Rodando e lendo o resultado](#115-rodando-e-lendo-o-resultado)
+- [12. Erros comuns](#12-erros-comuns)
+- [13. Resumo](#13-resumo)
 
 ---
 
@@ -180,6 +192,86 @@ flutter:
 
 Para efeitos sem tocar na engine, carregue o programa com `ui.FragmentProgram.fromAsset('shaders/ripple.frag')`, obtenha `program.fragmentShader()`, defina uniforms com `shader.setFloat(i, valor)` e use-o em `Paint()..shader = shader` dentro de um `CustomPainter`.
 
+### Mini-projeto: Timeline de frames
+
+**Objetivo**: ver no DevTools a fatia de uma `build` lenta (UI thread) separada de uma cena cara (raster thread), e coletar `FrameTiming` sem DevTools.
+
+```dart
+import 'dart:developer' as dev;
+import 'dart:ui' show FrameTiming;
+import 'package:flutter/material.dart';
+import 'package:flutter/scheduler.dart';
+
+void main() {
+  SchedulerBinding.instance.addTimingsCallback((List<FrameTiming> frames) {
+    for (final f in frames) {
+      // Aparece como evento instantâneo na aba Performance > Timeline Events.
+      dev.Timeline.instantSync('frame-timing', arguments: {
+        'build_ms': f.buildDuration.inMicroseconds / 1000,
+        'raster_ms': f.rasterDuration.inMicroseconds / 1000,
+        'total_ms': f.totalSpan.inMicroseconds / 1000,
+      });
+    }
+  });
+  runApp(const MaterialApp(home: JankPage()));
+}
+
+class JankPage extends StatefulWidget {
+  const JankPage({super.key});
+  @override
+  State<JankPage> createState() => _JankPageState();
+}
+
+class _JankPageState extends State<JankPage> with SingleTickerProviderStateMixin {
+  late final AnimationController _c =
+      AnimationController(vsync: this, duration: const Duration(seconds: 2))..repeat();
+  bool slowBuild = false, heavyLayers = false;
+
+  @override
+  void dispose() { _c.dispose(); super.dispose(); }
+
+  @override
+  Widget build(BuildContext context) => Scaffold(
+        body: Column(children: [
+          SwitchListTile(title: const Text('build lento (UI)'), value: slowBuild,
+              onChanged: (v) => setState(() => slowBuild = v)),
+          SwitchListTile(title: const Text('muitas camadas (raster)'), value: heavyLayers,
+              onChanged: (v) => setState(() => heavyLayers = v)),
+          Expanded(
+            child: AnimatedBuilder(
+              animation: _c,
+              builder: (_, __) {
+                if (slowBuild) {
+                  // Nomeia a fatia: aparece como bloco "slow-build" na timeline.
+                  dev.Timeline.timeSync('slow-build', () {
+                    final sw = Stopwatch()..start();
+                    while (sw.elapsedMilliseconds < 20) {}
+                  });
+                }
+                return Wrap(children: [
+                  for (var i = 0; i < (heavyLayers ? 80 : 4); i++)
+                    Opacity(
+                      opacity: 0.5 + 0.5 * _c.value,
+                      child: Container(
+                        width: 80, height: 80, margin: const EdgeInsets.all(6),
+                        decoration: BoxDecoration(color: Colors.indigo,
+                            borderRadius: BorderRadius.circular(12),
+                            boxShadow: const [BoxShadow(blurRadius: 24)]),
+                      ),
+                    ),
+                ]);
+              },
+            ),
+          ),
+        ]),
+      );
+}
+```
+
+**Como rodar**: `flutter run --profile` em aparelho real (debug distorce tudo; veja a seção 4.1) e abra o DevTools na aba **Performance**.
+
+**O que observar**: com "build lento", barras vermelhas no gráfico **UI** e blocos `slow-build` de ~20 ms; com "muitas camadas", barras no gráfico **Raster** e UI quase intacta. É a prova prática de que jank tem duas origens (seção 1.3).
+
 ---
 
 ## 3. Dart VM por dentro
@@ -289,6 +381,50 @@ Por que iOS é só AOT: a Apple proíbe memória executável gerada em runtime e
 
 **Hot reload** funciona porque a VM em JIT aceita **reload de código**: o `flutter_tools` compila só as bibliotecas alteradas (compilação incremental com o front-end), manda o `.dill` diferencial à VM, que substitui as classes e preserva o estado dos objetos. Alterações de inicializadores estáticos ou mudança de forma de classe exigem **hot restart**.
 
+### Mini-projeto: JIT vs AOT vs kernel na linha de comando
+
+**Objetivo**: gerar os quatro formatos do mesmo programa e comparar tamanho e tempo de execução. Só precisa do Dart SDK (já vem com o Flutter), sem build de app.
+
+```bash
+mkdir -p lab_vm && cd lab_vm
+
+cat > bench.dart <<'EOF'
+int fib(int n) => n < 2 ? n : fib(n - 1) + fib(n - 2);
+
+void main() {
+  final sw = Stopwatch()..start();
+  final r = fib(38);
+  print('fib(38)=$r em ${sw.elapsedMilliseconds} ms');
+}
+EOF
+
+# 1) Fonte direto: front-end + JIT a cada execução
+dart run bench.dart
+
+# 2) Kernel (.dill): pula o parse, ainda é JIT
+dart compile kernel bench.dart -o bench.dill
+dart run bench.dill
+
+# 3) JIT snapshot: kernel + código já compilado por uma execução de treino
+dart compile jit-snapshot bench.dart -o bench.jit
+dart run bench.jit
+
+# 4) AOT snapshot: código de máquina, roda no runtime sem JIT
+dart compile aot-snapshot bench.dart -o bench.aot
+dartaotruntime bench.aot
+
+# 5) Executável autocontido (runtime AOT embutido)
+dart compile exe bench.dart -o bench.exe
+./bench.exe
+
+# Tamanhos (no Windows use `dir`)
+ls -l bench.dill bench.jit bench.aot bench.exe
+```
+
+**Como rodar**: cole no terminal (Git Bash no Windows; a extensão do executável pode variar). Cada `dart compile` leva segundos.
+
+**O que observar**: o tempo de `fib` é parecido entre JIT e AOT nesse laço (a VM otimiza a função quente), mas o **tempo total até o primeiro resultado** (`time dart run bench.dart` vs `time ./bench.exe`) e o tamanho diferem: `.dill` e `.jit` são pequenos e precisam da VM; `.exe` é maior, mas autocontido. Os números variam por máquina e versão; o que vale é a **relação**. Em app Flutter, o equivalente é debug (Kernel + JIT) vs `--release` (AOT).
+
 ---
 
 ## 4. Snapshots e tree shaking
@@ -341,6 +477,51 @@ flutter build apk --release --analyze-size --target-platform android-arm64
 flutter build appbundle --release --obfuscate --split-debug-info=build/symbols
 ```
 
+### Mini-projeto: Tree shaking de ícones e --analyze-size
+
+**Objetivo**: provar que ícones constantes são encolhidos e que `IconData` dinâmico quebra o tree shaking, lendo o relatório do build.
+
+```dart
+// lib/main.dart de um app novo (flutter create icones_lab)
+import 'package:flutter/material.dart';
+
+// Troque entre as duas variantes e rode o build a cada vez.
+const bool usarDinamico = false;
+
+void main() => runApp(MaterialApp(
+      home: Scaffold(
+        body: Center(
+          child: Row(mainAxisSize: MainAxisSize.min, children: [
+            // Variante A: constantes. O build mantém só estes 2 glifos.
+            if (!usarDinamico) ...const [Icon(Icons.home), Icon(Icons.star)],
+            // Variante B: IconData montado em runtime. O build não consegue
+            // saber quais glifos serão usados e falha, avisando do tree shaking.
+            if (usarDinamico) Icon(IconData(_codigo(), fontFamily: 'MaterialIcons')),
+          ]),
+        ),
+      ),
+    ));
+
+int _codigo() => DateTime.now().second.isEven ? 0xe318 : 0xe5f9;
+```
+
+```bash
+# Variante A (usarDinamico = false)
+flutter build apk --release --analyze-size --target-platform android-arm64
+# Procure no log a linha: "Font asset "MaterialIcons-Regular.otf" was tree-shaken,
+# reducing it from X to Y bytes". Anote X e Y.
+
+# Variante B (usarDinamico = true): o build reclama de IconData não constante
+flutter build apk --release --target-platform android-arm64
+# Para forçar o build mesmo assim (fonte inteira volta ao APK):
+flutter build apk --release --target-platform android-arm64 --no-tree-shake-icons
+ls -l build/app/outputs/flutter-apk/app-release.apk
+```
+
+**Como rodar**: precisa do Android SDK configurado; o primeiro `build apk` demora alguns minutos (Gradle), os seguintes são rápidos. Sem Android, use `flutter build web --release --analyze-size` ou o alvo desktop do seu SO: a mensagem de tree shaking é a mesma.
+
+**O que observar**: na A, a fonte cai de centenas de KB para poucos KB. Com `--analyze-size`, o build imprime onde salvar o JSON `*-code-size-analysis_*.json`; abra-o em DevTools > **App Size** e navegue por `libapp.so` (código Dart AOT), `libflutter.so` (engine) e `assets`. Na B, o erro/aviso confirma a regra da seção 4.2; confira o texto exato na sua versão.
+
 ---
 
 ## 5. Anatomia do repositório e versionamento
@@ -368,6 +549,61 @@ Isso explica por que `flutter upgrade` muda "o Flutter inteiro": framework, engi
 | Windows | `flutter_windows.dll` + cache de ICU | |
 | Linux | `libflutter_linux_gtk.so` + embedder GTK | |
 | Embedder custom | `libflutter_engine.so` (e headers `embedder.h`) | Gerado pelo build da engine; confira o nome na versão |
+
+### Mini-projeto: Descobrindo a engine do seu SDK
+
+**Objetivo**: ler o hash da engine de três formas e conferir que coincidem; esse hash é a chave dos artefatos baixados (útil na seção 6 e no mini embedder da seção 9).
+
+```dart
+// tool/engine_info.dart  ->  dart run tool/engine_info.dart
+import 'dart:convert';
+import 'dart:io';
+
+Future<void> main() async {
+  // `--machine` imprime JSON estável para scripts.
+  final res = await Process.run('flutter', ['--version', '--machine'], runInShell: true);
+  if (res.exitCode != 0) {
+    stderr.writeln('flutter não encontrado no PATH: ${res.stderr}');
+    exit(1);
+  }
+  final info = jsonDecode(res.stdout as String) as Map<String, dynamic>;
+  final engine = info['engineRevision'] as String?;
+  final root = info['flutterRoot'] as String;
+
+  print('Flutter  : ${info['frameworkVersion']} (${info['channel']})');
+  print('Framework: ${info['frameworkRevision']}');
+  print('Engine   : $engine');
+  print('Dart SDK : ${info['dartSdkVersion']}');
+
+  // Arquivo que o script bin/flutter usa para baixar artefatos.
+  final f = File('$root/bin/internal/engine.version');
+  if (f.existsSync()) {
+    final fromFile = f.readAsStringSync().trim();
+    print('engine.version: $fromFile  ${fromFile == engine ? "[coincide]" : "[DIFERE]"}');
+  } else {
+    print('engine.version ausente: layout novo do SDK, confira a documentação.');
+  }
+
+  // Onde os artefatos da engine ficam no cache local.
+  final cache = Directory('$root/bin/cache/artifacts/engine');
+  if (cache.existsSync()) {
+    for (final d in cache.listSync().whereType<Directory>()) {
+      print('artefato: ${d.uri.pathSegments.where((s) => s.isNotEmpty).last}');
+    }
+  }
+}
+```
+
+```bash
+# Equivalentes manuais
+flutter --version          # linha "Engine • revision <hash>"
+flutter doctor -v          # repete versão e caminho do SDK
+cat "$(dirname "$(which flutter)")/internal/engine.version"
+```
+
+**Como rodar**: `dart run tool/engine_info.dart` dentro de qualquer projeto Dart/Flutter.
+
+**O que observar**: os hashes iguais mostram que framework e engine andam juntos (seção 5.1). A listagem do cache mostra quais plataformas já foram baixadas (`android-arm64-release`, `linux-x64` etc.). Troque de canal (`flutter channel beta`) e rode de novo: o hash muda.
 
 ---
 
@@ -614,6 +850,98 @@ Regras de ouro:
 4. `sizedByParent` = true e `performResize()` quando o tamanho depende só das constraints (otimização de layout).
 5. Em debug, use `debugPaintSizeEnabled`/`debugDumpRenderTree()` para inspecionar.
 
+### Mini-projeto: RenderBox de barra de progresso
+
+**Objetivo**: um `RenderBox` que depende de constraints (largura flexível, altura fixa), invalida só o necessário e é animado por fora.
+
+```dart
+import 'package:flutter/material.dart';
+import 'package:flutter/rendering.dart';
+
+class ProgressBar extends LeafRenderObjectWidget {
+  const ProgressBar({super.key, required this.value, this.height = 12,
+      this.color = const Color(0xFF4CAF50)});
+  final double value;   // 0..1
+  final double height;  // afeta layout
+  final Color color;    // afeta só paint
+
+  @override
+  RenderObject createRenderObject(BuildContext c) => RenderProgressBar(value, height, color);
+
+  @override
+  void updateRenderObject(BuildContext c, RenderProgressBar r) =>
+      r..value = value..barHeight = height..color = color;
+}
+
+class RenderProgressBar extends RenderBox {
+  RenderProgressBar(this._value, this._height, this._color);
+  double _value, _height;
+  Color _color;
+
+  set value(double v) {
+    if (v == _value) return;
+    _value = v;
+    markNeedsPaint();
+  }
+
+  set barHeight(double h) {
+    if (h == _height) return;
+    _height = h;
+    markNeedsLayout(); // tamanho mudou: precisa de novo layout (e paint em seguida)
+  }
+
+  set color(Color c) {
+    if (c == _color) return;
+    _color = c;
+    markNeedsPaint();
+  }
+
+  @override
+  void performLayout() {
+    // Largura: ocupa o que o pai permitir (200 se ilimitado). Altura: a configurada.
+    final w = constraints.hasBoundedWidth ? constraints.maxWidth : 200.0;
+    size = constraints.constrain(Size(w, _height));
+  }
+
+  @override
+  bool get isRepaintBoundary => true;
+
+  @override
+  void paint(PaintingContext context, Offset offset) {
+    final r = Radius.circular(size.height / 2);
+    final canvas = context.canvas;
+    final trilho = RRect.fromRectAndRadius(offset & size, r);
+    canvas.drawRRect(trilho, Paint()..color = _color.withValues(alpha: 0.2));
+    final w = size.width * _value.clamp(0.0, 1.0);
+    if (w > 0) {
+      canvas.drawRRect(
+        RRect.fromRectAndRadius(offset & Size(w, size.height), r),
+        Paint()..color = _color,
+      );
+    }
+  }
+}
+
+void main() => runApp(MaterialApp(
+      home: Scaffold(
+        body: Padding(
+          padding: const EdgeInsets.all(24),
+          child: Center(
+            child: TweenAnimationBuilder<double>(
+              tween: Tween(begin: 0, end: 1),
+              duration: const Duration(seconds: 4),
+              builder: (_, v, __) => ProgressBar(value: v),
+            ),
+          ),
+        ),
+      ),
+    ));
+```
+
+**Como rodar**: `flutter run` em qualquer alvo.
+
+**O que observar**: ligue o "Highlight repaints" do DevTools e `debugPaintSizeEnabled = true`: só a barra repinta (por ser repaint boundary) e o `size` respeita a largura do pai. Troque `height` via `setState` e veja `markNeedsLayout` entrar em ação com `debugDumpRenderTree()`.
+
 ### 8.3 Filhos, parentData e hit testing
 
 Com filhos, a receita é: um `ParentData` próprio (`class RadialParentData extends ContainerBoxParentData<RenderBox> {}`), o render object com os mixins `ContainerRenderObjectMixin<RenderBox, RadialParentData>` e `RenderBoxContainerDefaultsMixin<RenderBox, RadialParentData>`, `setupParentData` atribuindo o ParentData, `performLayout` percorrendo `firstChild` e `childParentData.nextSibling` com `child.layout(constraints, parentUsesSize: true)` e gravando `parentData.offset`, e por fim `defaultPaint(context, offset)` e `defaultHitTestChildren(result, position: position)`. O widget herda de `MultiChildRenderObjectWidget`.
@@ -701,6 +1029,78 @@ Elementos que o esboço omite e que **um embedder real precisa**: task runners c
 
 Uma mensagem de platform channel vai do `MethodChannel` Dart ao `platform_message_callback` do embedder (thread de plataforma), que responde com `FlutterEngineSendPlatformMessageResponse`.
 
+### Mini-projeto: Embedder "hello" em C++
+
+**Objetivo**: um programa C++ que sobe a engine com renderer de software, conta quantos frames ela entrega em 3 segundos e encerra. **É um esqueleto**: compila contra o `embedder.h` e a biblioteca da engine, mas você precisa obter esses artefatos (build da engine, seção 6, ou o zip `linux-x64-embedder` do storage de artefatos para o hash da seção 5.1; confira o caminho atual) e um `flutter_assets` compatível.
+
+```cpp
+// hello_embedder.cc
+#include <atomic>
+#include <chrono>
+#include <cstdio>
+#include <thread>
+#include "embedder.h"  // do mesmo build/artefato da libflutter_engine
+
+static std::atomic<int> g_frames{0};
+
+// Chamado a cada frame pronto (renderer de software).
+static bool OnPresent(void*, const void* /*pixels*/, size_t row_bytes, size_t height) {
+  int n = ++g_frames;
+  if (n == 1) std::printf("primeiro frame: %zu bytes por linha, %zu linhas\n", row_bytes, height);
+  return true;  // aqui você copiaria os pixels para um framebuffer
+}
+
+int main(int argc, char** argv) {
+  if (argc < 3) {
+    std::fprintf(stderr, "uso: %s <flutter_assets> <icudtl.dat>\n", argv[0]);
+    return 2;
+  }
+
+  FlutterRendererConfig renderer = {};
+  renderer.type = kSoftware;
+  renderer.software.struct_size = sizeof(FlutterSoftwareRendererConfig);
+  renderer.software.surface_present_callback = OnPresent;
+
+  FlutterProjectArgs args = {};
+  args.struct_size = sizeof(FlutterProjectArgs);
+  args.assets_path = argv[1];     // gerado por `flutter build bundle`
+  args.icu_data_path = argv[2];   // icudtl.dat do pacote da engine
+  // Sem aot_data, a engine precisa ser de debug (JIT) e o bundle conter kernel_blob.bin.
+
+  FlutterEngine engine = nullptr;
+  if (FlutterEngineRun(FLUTTER_ENGINE_VERSION, &renderer, &args, nullptr, &engine) != kSuccess) {
+    std::fprintf(stderr, "FlutterEngineRun falhou\n");
+    return 1;
+  }
+
+  FlutterWindowMetricsEvent m = {};
+  m.struct_size = sizeof(m);
+  m.width = 800;
+  m.height = 480;
+  m.pixel_ratio = 1.0;
+  FlutterEngineSendWindowMetricsEvent(engine, &m);
+
+  // Sem vsync customizado, a engine usa um timer interno: suficiente para o teste.
+  std::this_thread::sleep_for(std::chrono::seconds(3));
+  std::printf("frames em 3 s: %d\n", g_frames.load());
+
+  FlutterEngineShutdown(engine);
+  return 0;
+}
+```
+
+```bash
+# ENGINE_DIR contém embedder.h e libflutter_engine.so
+g++ -std=c++17 hello_embedder.cc -I"$ENGINE_DIR" -L"$ENGINE_DIR" -lflutter_engine \
+    -Wl,-rpath,"$ENGINE_DIR" -pthread -o hello_embedder
+
+# Em um app Flutter qualquer (a engine usada deve casar com o hash do SDK):
+flutter build bundle
+./hello_embedder build/flutter_assets "$ENGINE_DIR/icudtl.dat"
+```
+
+**O que observar**: um app com animação contínua entrega dezenas de frames; um app parado entrega 1 ou 2, confirmando que a engine só agenda frames quando algo muda (seção 2.1). Se `FlutterEngineRun` falhar, o motivo mais comum é incompatibilidade entre engine, `flutter_assets` e modo (JIT vs AOT). O que falta para algo real: janela, vsync, entrada e texto (seção 9.3).
+
 ### 9.3 Entrada, texto e plataforma
 
 | Aspecto | O que implementar |
@@ -751,7 +1151,262 @@ Alternativas frequentemente esquecidas: **contribuir upstream** (o patch vira de
 
 ---
 
-## 11. Erros comuns
+## 11. Projeto: Laboratório de performance
+
+App Flutter que **mede** o que este capítulo descreve: tempos de frame por thread (UI e raster), startup até o primeiro frame, modo de compilação e, por script, tamanho do AOT. Gera um relatório em texto/JSON. Tudo é medição curta e verificável; nenhuma engine é compilada. Reaproveita as ideias dos mini-projetos de frames (seção 2) e tamanho (seção 4).
+
+### 11.1 Estrutura
+
+```text
+perf_lab/
+  lib/
+    main.dart               UI, cargas de trabalho e botões
+    probes/frame_probe.dart coleta FrameTiming e calcula percentis
+    probes/startup_probe.dart main() até o primeiro frame
+    report.dart             modelo do relatório (JSON e texto)
+  tool/measure_size.sh      build debug x release e tamanho dos binários
+```
+
+### 11.2 Sondas
+
+```dart
+// lib/probes/frame_probe.dart
+import 'dart:ui' show FrameTiming;
+import 'package:flutter/scheduler.dart';
+
+class FrameStats {
+  FrameStats(this.frames, this.buildP50, this.buildP95, this.rasterP50, this.rasterP95, this.jank);
+  final int frames, jank;
+  final double buildP50, buildP95, rasterP50, rasterP95; // ms
+  Map<String, Object> toJson() => {
+        'frames': frames, 'jank': jank,
+        'build_ms': {'p50': buildP50, 'p95': buildP95},
+        'raster_ms': {'p50': rasterP50, 'p95': rasterP95},
+      };
+}
+
+class FrameProbe {
+  final _build = <int>[], _raster = <int>[];
+  int _jank = 0;
+  final double budgetMs;
+  FrameProbe({this.budgetMs = 16.7});
+
+  void start() {
+    _build.clear(); _raster.clear(); _jank = 0;
+    SchedulerBinding.instance.addTimingsCallback(_onTimings);
+  }
+
+  void _onTimings(List<FrameTiming> ts) {
+    for (final t in ts) {
+      _build.add(t.buildDuration.inMicroseconds);
+      _raster.add(t.rasterDuration.inMicroseconds);
+      // Jank: a thread mais lenta estourou o orçamento do frame.
+      final worst = t.buildDuration > t.rasterDuration ? t.buildDuration : t.rasterDuration;
+      if (worst.inMicroseconds / 1000 > budgetMs) _jank++;
+    }
+  }
+
+  FrameStats stop() {
+    SchedulerBinding.instance.removeTimingsCallback(_onTimings);
+    return FrameStats(_build.length, _pct(_build, .5), _pct(_build, .95),
+        _pct(_raster, .5), _pct(_raster, .95), _jank);
+  }
+
+  static double _pct(List<int> v, double p) {
+    if (v.isEmpty) return 0;
+    final s = [...v]..sort();
+    return s[((s.length - 1) * p).round()] / 1000;
+  }
+}
+```
+
+```dart
+// lib/probes/startup_probe.dart
+import 'package:flutter/widgets.dart';
+
+/// Mede de main() até o fim do primeiro frame. Não inclui o boot da engine e da VM
+/// (isso acontece antes de main); para isso use `flutter run --trace-startup`.
+class StartupProbe {
+  static final _t0 = Stopwatch();
+  static double? firstFrameMs;
+
+  static void begin() => _t0.start(); // primeira linha de main()
+
+  static void watchFirstFrame() {
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      firstFrameMs ??= _t0.elapsedMicroseconds / 1000;
+    });
+  }
+}
+```
+
+```dart
+// lib/report.dart
+import 'dart:convert';
+import 'package:flutter/foundation.dart';
+import 'probes/frame_probe.dart';
+import 'probes/startup_probe.dart';
+
+String buildMode() => kReleaseMode ? 'release (AOT)' : kProfileMode ? 'profile (AOT)' : 'debug (JIT)';
+
+Map<String, Object?> buildReport(String cenario, FrameStats s) => {
+      'modo': buildMode(),
+      'cenario': cenario,
+      'startup_ate_primeiro_frame_ms': StartupProbe.firstFrameMs,
+      'frames': s.toJson(),
+      'aviso': kDebugMode ? 'debug: números não representam produção' : null,
+    };
+
+String reportAsText(Map<String, Object?> r) => const JsonEncoder.withIndent('  ').convert(r);
+```
+
+### 11.3 UI e cargas de trabalho
+
+```dart
+// lib/main.dart
+import 'dart:async';
+import 'dart:isolate';
+import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
+import 'probes/frame_probe.dart';
+import 'probes/startup_probe.dart';
+import 'report.dart';
+
+void main() {
+  StartupProbe.begin();
+  runApp(const LabApp());
+  StartupProbe.watchFirstFrame();
+}
+
+class LabApp extends StatelessWidget {
+  const LabApp({super.key});
+  @override
+  Widget build(BuildContext context) =>
+      const MaterialApp(debugShowCheckedModeBanner: false, home: LabPage());
+}
+
+class LabPage extends StatefulWidget {
+  const LabPage({super.key});
+  @override
+  State<LabPage> createState() => _LabPageState();
+}
+
+class _LabPageState extends State<LabPage> with SingleTickerProviderStateMixin {
+  late final _anim = AnimationController(vsync: this, duration: const Duration(seconds: 2))..repeat();
+  final _probe = FrameProbe();
+  bool slowBuild = false, layers = false, isolate = false, medindo = false;
+  String relatorio = 'Ative uma carga e toque em "Medir 5 s".';
+
+  @override
+  void dispose() { _anim.dispose(); super.dispose(); }
+
+  // Cenário atual como texto, para rotular o relatório.
+  String get cenario => [
+        if (slowBuild) 'build-lento',
+        if (layers) 'saveLayer',
+        if (isolate) 'isolate',
+        if (!slowBuild && !layers && !isolate) 'baseline',
+      ].join('+');
+
+  Future<void> medir() async {
+    setState(() => medindo = true);
+    _probe.start();
+    final carga = isolate ? Isolate.run(() => _fib(36)) : Future<int>.value(0);
+    await Future.wait([carga, Future<void>.delayed(const Duration(seconds: 5))]);
+    final texto = reportAsText(buildReport(cenario, _probe.stop()));
+    debugPrint('LAB_REPORT $texto'); // fácil de filtrar em `flutter logs`
+    await Clipboard.setData(ClipboardData(text: texto));
+    if (mounted) setState(() { relatorio = texto; medindo = false; });
+  }
+
+  static int _fib(int n) => n < 2 ? n : _fib(n - 1) + _fib(n - 2);
+
+  @override
+  Widget build(BuildContext context) => Scaffold(
+        appBar: AppBar(title: Text('Lab: ${buildMode()}')),
+        body: ListView(padding: const EdgeInsets.all(12), children: [
+          SwitchListTile(title: const Text('build lento (UI, 20 ms)'), value: slowBuild,
+              onChanged: (v) => setState(() => slowBuild = v)),
+          SwitchListTile(title: const Text('muitas camadas (raster)'), value: layers,
+              onChanged: (v) => setState(() => layers = v)),
+          SwitchListTile(title: const Text('fib(36) em Isolate.run'), value: isolate,
+              onChanged: (v) => setState(() => isolate = v)),
+          FilledButton(onPressed: medindo ? null : medir, child: Text(medindo ? 'Medindo...' : 'Medir 5 s')),
+          SizedBox(
+            height: 220,
+            child: AnimatedBuilder(
+              animation: _anim,
+              builder: (_, __) {
+                if (slowBuild) {
+                  final sw = Stopwatch()..start();
+                  while (sw.elapsedMilliseconds < 20) {}
+                }
+                return Wrap(children: [
+                  for (var i = 0; i < (layers ? 60 : 3); i++)
+                    Opacity(
+                      opacity: 0.4 + 0.6 * _anim.value,
+                      child: Container(
+                        width: 60, height: 60, margin: const EdgeInsets.all(4),
+                        decoration: BoxDecoration(color: Colors.teal,
+                            borderRadius: BorderRadius.circular(10),
+                            boxShadow: const [BoxShadow(blurRadius: 20)]),
+                      ),
+                    ),
+                ]);
+              },
+            ),
+          ),
+          SelectableText(relatorio, style: const TextStyle(fontFamily: 'monospace')),
+        ]),
+      );
+}
+```
+
+### 11.4 Script de tamanho
+
+```bash
+#!/usr/bin/env bash
+# tool/measure_size.sh  (Git Bash/Linux/macOS; precisa de Android SDK e unzip)
+set -euo pipefail
+
+build() { # $1=modo $2=flag extra
+  flutter build apk "--$1" --target-platform android-arm64 $2 >/dev/null
+  local apk=build/app/outputs/flutter-apk/app-$1.apk
+  echo "== $1: $(du -k "$apk" | cut -f1) KB (APK total)"
+  # Biblioteca do app (AOT em release/profile) e da engine dentro do APK.
+  unzip -l "$apk" | grep -E 'lib/arm64-v8a/lib(app|flutter)\.so|kernel_blob.bin|isolate_snapshot_data' \
+    | awk '{printf "   %10d bytes  %s\n", $1, $4}' || true
+}
+
+build debug ""
+build release ""
+build release "--obfuscate --split-debug-info=build/symbols"
+echo "Detalhe por pacote/biblioteca: adicione --analyze-size e abra o JSON no DevTools > App Size."
+```
+
+### 11.5 Rodando e lendo o resultado
+
+1. Crie o app (`flutter create perf_lab`), copie os arquivos acima para `lib/` e `tool/` e rode `flutter pub get`.
+2. Meça em **profile** em aparelho real: `flutter run --profile`. Para cada cenário, ative as chaves, toque em "Medir 5 s" e anote o JSON (também vai para a área de transferência e para o log com o prefixo `LAB_REPORT`).
+3. Repita em debug (`flutter run`) para ver a distorção do JIT, e compare.
+4. Rode `bash tool/measure_size.sh` e compare debug, release e release ofuscado.
+
+Leitura esperada (os valores variam por aparelho; o padrão é o que importa):
+
+| Cenário | Onde aparece | Conclusão |
+|---|---|---|
+| baseline | `build_ms` e `raster_ms` baixos, `jank` perto de 0 | App ocioso/animação leve cabe no orçamento |
+| build-lento | `build_ms.p50` ~20 ms, `raster_ms` normal | Gargalo na UI thread (Dart) |
+| saveLayer | `raster_ms` alto, `build_ms` normal | Gargalo na raster thread (cena cara) |
+| isolate | `build_ms` e `jank` parecidos com o baseline | Trabalho pesado fora da UI thread não gera jank |
+| debug vs profile | p95 muito maior em debug | Nunca meça performance em JIT |
+| debug vs release (tamanho) | APK debug traz Kernel e a engine JIT; release traz `libapp.so` AOT | JIT x AOT na prática |
+
+Limitações honestas: `StartupProbe` mede de `main()` ao primeiro frame, não o boot do processo; o jank é uma aproximação por thread (o critério oficial considera o `totalSpan`); poucos frames em 5 s dão percentis ruidosos. Para startup completo, use `flutter run --profile --trace-startup` e leia `build/start_up_info.json`.
+
+---
+
+## 12. Erros comuns
 
 | Erro | Consequência | Correção |
 |---|---|---|
@@ -772,7 +1427,7 @@ Alternativas frequentemente esquecidas: **contribuir upstream** (o patch vira de
 
 ---
 
-## 12. Resumo
+## 13. Resumo
 
 - O Flutter é três camadas: **framework (Dart)**, **engine (C++)** e **embedder (por plataforma)**. A engine é agnóstica de plataforma; o embedder a liga ao SO.
 - A engine usa task runners: **platform**, **UI**, **raster** e **IO**. Jank pode estar na UI thread (Dart) ou na raster thread (cena cara).

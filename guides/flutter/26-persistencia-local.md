@@ -6,11 +6,15 @@
   - [1.1 Tipos de dado](#11-tipos-de-dado)
   - [1.2 Comparativo das opções](#12-comparativo-das-opções)
 - [2. SharedPreferences](#2-sharedpreferences)
+  - [Mini-projeto: Tema persistido e contador de aberturas](#mini-projeto-tema-persistido-e-contador-de-aberturas)
 - [3. flutter_secure_storage](#3-flutter_secure_storage)
+  - [Mini-projeto: Cofre de token](#mini-projeto-cofre-de-token)
 - [4. Hive e Isar](#4-hive-e-isar)
   - [4.1 Hive](#41-hive)
+    - [Mini-projeto: Lista de favoritos reativa](#mini-projeto-lista-de-favoritos-reativa)
   - [4.2 Isar](#42-isar)
 - [5. SQLite com sqflite](#5-sqlite-com-sqflite)
+  - [Mini-projeto: CRUD de notas com SQLite](#mini-projeto-crud-de-notas-com-sqlite)
 - [6. Drift](#6-drift)
   - [6.1 Configuração](#61-configuração)
   - [6.2 Tabelas e banco](#62-tabelas-e-banco)
@@ -21,8 +25,8 @@
 - [8. Benchmarks conceituais](#8-benchmarks-conceituais)
 - [9. Backup e restauração](#9-backup-e-restauração)
 - [10. Criptografia local](#10-criptografia-local)
-- [11. Erros comuns](#11-erros-comuns)
-- [12. Projeto TaskFlow – Etapa 06: persistência local com Drift](#12-projeto-taskflow--etapa-06-persistência-local-com-drift)
+- [11. Projeto: Caderno de notas local](#11-projeto-caderno-de-notas-local)
+- [12. Erros comuns](#12-erros-comuns)
 - [13. Resumo](#13-resumo)
 
 ---
@@ -92,6 +96,83 @@ Boas práticas:
 - Em testes: `SharedPreferences.setMockInitialValues({'onboarded': true});`.
 - Não use para segredos: os dados ficam em texto plano.
 
+### Mini-projeto: Tema persistido e contador de aberturas
+
+**Objetivo:** guardar a escolha de tema e quantas vezes o app foi aberto, restaurando ambos no próximo launch. Mostra o padrão "ler antes do `runApp`, gravar a cada mudança".
+
+Dependência: `shared_preferences`.
+
+```dart
+import 'package:flutter/material.dart';
+import 'package:shared_preferences/shared_preferences.dart';
+
+final _prefs = SharedPreferencesAsync();
+
+Future<void> main() async {
+  WidgetsFlutterBinding.ensureInitialized();
+  final mode = await _prefs.getString('theme_mode') ?? 'system';
+  final launches = (await _prefs.getInt('launch_count') ?? 0) + 1;
+  await _prefs.setInt('launch_count', launches);
+  runApp(PrefsApp(initialMode: mode, launches: launches));
+}
+
+class PrefsApp extends StatefulWidget {
+  const PrefsApp({super.key, required this.initialMode, required this.launches});
+  final String initialMode;
+  final int launches;
+
+  @override
+  State<PrefsApp> createState() => _PrefsAppState();
+}
+
+class _PrefsAppState extends State<PrefsApp> {
+  late String _mode = widget.initialMode;
+
+  Future<void> _setMode(String mode) async {
+    setState(() => _mode = mode);
+    await _prefs.setString('theme_mode', mode);
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return MaterialApp(
+      themeMode: ThemeMode.values.byName(_mode),
+      theme: ThemeData(colorSchemeSeed: Colors.teal),
+      darkTheme: ThemeData(colorSchemeSeed: Colors.teal, brightness: Brightness.dark),
+      home: Scaffold(
+        appBar: AppBar(title: const Text('Preferências')),
+        body: Center(
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              Text('App aberto ${widget.launches} vez(es)'),
+              const SizedBox(height: 16),
+              SegmentedButton<String>(
+                segments: const [
+                  ButtonSegment(value: 'system', label: Text('Sistema')),
+                  ButtonSegment(value: 'light', label: Text('Claro')),
+                  ButtonSegment(value: 'dark', label: Text('Escuro')),
+                ],
+                selected: {_mode},
+                onSelectionChanged: (s) => _setMode(s.first),
+              ),
+              TextButton(
+                onPressed: () => _prefs.clear(),
+                child: const Text('Apagar preferências (vale no próximo launch)'),
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+}
+```
+
+**Como rodar:** `flutter pub add shared_preferences` e `flutter run`.
+
+**O que observar:** escolha "Escuro", feche o app por completo e abra de novo: o tema e o contador voltam como estavam. Os valores são lidos uma única vez antes de `runApp`, evitando o "flash" do tema padrão. Após "Apagar preferências", o próximo launch volta ao padrão com contador 1.
+
 ---
 
 ## 3. flutter_secure_storage
@@ -135,6 +216,96 @@ Pontos de atenção:
 - No Android, backup automático pode restaurar dados criptografados numa chave que não existe mais: configure `android:allowBackup="false"` ou regras de exclusão, e trate `PlatformException` na leitura (limpe e peça novo login).
 - Leituras são assíncronas e relativamente lentas: leia o token uma vez e mantenha em memória no cliente HTTP.
 - Não armazene grandes volumes; é para segredos pequenos.
+
+### Mini-projeto: Cofre de token
+
+**Objetivo:** salvar, ler e apagar um token com `flutter_secure_storage`, mantendo uma cópia em memória para evitar leituras nativas repetidas.
+
+Dependência: `flutter_secure_storage` (no Android, `minSdkVersion` 23 ou superior).
+
+```dart
+import 'package:flutter/material.dart';
+import 'package:flutter_secure_storage/flutter_secure_storage.dart';
+
+const _storage = FlutterSecureStorage(
+  aOptions: AndroidOptions(encryptedSharedPreferences: true),
+);
+
+void main() => runApp(const MaterialApp(home: VaultPage()));
+
+class VaultPage extends StatefulWidget {
+  const VaultPage({super.key});
+
+  @override
+  State<VaultPage> createState() => _VaultPageState();
+}
+
+class _VaultPageState extends State<VaultPage> {
+  final _controller = TextEditingController();
+  String? _cached; // token em memória: lê do storage só uma vez
+  String _status = 'Carregando...';
+
+  @override
+  void initState() {
+    super.initState();
+    _load();
+  }
+
+  Future<void> _load() async {
+    try {
+      _cached = await _storage.read(key: 'access');
+      setState(() => _status = _cached == null ? 'Nenhum token salvo' : 'Token salvo: $_cached');
+    } catch (e) {
+      // chave perdida (ex.: restore de backup): limpa e pede novo login
+      await _storage.deleteAll();
+      setState(() => _status = 'Storage corrompido e limpo: $e');
+    }
+  }
+
+  Future<void> _save() async {
+    await _storage.write(key: 'access', value: _controller.text);
+    _cached = _controller.text;
+    setState(() => _status = 'Gravado no Keychain/Keystore');
+  }
+
+  Future<void> _clear() async {
+    await _storage.delete(key: 'access');
+    _cached = null;
+    setState(() => _status = 'Token removido');
+  }
+
+  @override
+  void dispose() {
+    _controller.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return Scaffold(
+      appBar: AppBar(title: const Text('Cofre de token')),
+      body: Padding(
+        padding: const EdgeInsets.all(16),
+        child: Column(children: [
+          TextField(controller: _controller, decoration: const InputDecoration(labelText: 'Token')),
+          const SizedBox(height: 12),
+          Row(children: [
+            FilledButton(onPressed: _save, child: const Text('Salvar')),
+            const SizedBox(width: 8),
+            OutlinedButton(onPressed: _clear, child: const Text('Apagar')),
+          ]),
+          const SizedBox(height: 24),
+          Text(_status),
+        ]),
+      ),
+    );
+  }
+}
+```
+
+**Como rodar:** `flutter pub add flutter_secure_storage` e `flutter run` em dispositivo ou emulador Android/iOS.
+
+**O que observar:** digite um token, salve, reinicie o app e veja que ele persiste. Diferente do `SharedPreferences`, o valor não fica em texto plano no armazenamento do app. O tratamento do `catch` aplica a recomendação do `PlatformException` acima, e `_cached` mostra o padrão de ler uma vez e manter em memória.
 
 ---
 
@@ -199,6 +370,88 @@ ValueListenableBuilder<Box<Note>>(
 Criptografia: `Hive.openBox('x', encryptionCipher: HiveAesCipher(key))`, com a chave de 32 bytes guardada no `flutter_secure_storage`.
 
 Limites: sem consultas indexadas, a box inteira vai para a memória (para dezenas de milhares de itens isso pesa), e `typeId`/índices de `HiveField` nunca devem ser reaproveitados (corrompe dados).
+
+### Mini-projeto: Lista de favoritos reativa
+
+**Objetivo:** usar uma box do Hive CE com tipo primitivo (`Box<String>`), que dispensa adapters e geração de código, e uma UI que se atualiza sozinha via `listenable()`.
+
+Dependência: `hive_ce_flutter`.
+
+```dart
+import 'package:flutter/material.dart';
+import 'package:hive_ce_flutter/hive_flutter.dart';
+
+Future<void> main() async {
+  WidgetsFlutterBinding.ensureInitialized();
+  await Hive.initFlutter();
+  await Hive.openBox<String>('favoritos');
+  runApp(const MaterialApp(home: FavoritesPage()));
+}
+
+class FavoritesPage extends StatefulWidget {
+  const FavoritesPage({super.key});
+
+  @override
+  State<FavoritesPage> createState() => _FavoritesPageState();
+}
+
+class _FavoritesPageState extends State<FavoritesPage> {
+  final _controller = TextEditingController();
+  final _box = Hive.box<String>('favoritos');
+
+  void _add() {
+    final text = _controller.text.trim();
+    if (text.isEmpty) return;
+    _box.add(text); // sem setState: a UI observa a box
+    _controller.clear();
+  }
+
+  @override
+  void dispose() {
+    _controller.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return Scaffold(
+      appBar: AppBar(title: const Text('Favoritos (Hive)')),
+      body: Column(children: [
+        Padding(
+          padding: const EdgeInsets.all(16),
+          child: TextField(
+            controller: _controller,
+            decoration: InputDecoration(
+              labelText: 'Novo favorito',
+              suffixIcon: IconButton(icon: const Icon(Icons.add), onPressed: _add),
+            ),
+            onSubmitted: (_) => _add(),
+          ),
+        ),
+        Expanded(
+          child: ValueListenableBuilder<Box<String>>(
+            valueListenable: _box.listenable(),
+            builder: (context, box, _) => ListView.builder(
+              itemCount: box.length,
+              itemBuilder: (_, i) => ListTile(
+                title: Text(box.getAt(i)!),
+                trailing: IconButton(
+                  icon: const Icon(Icons.delete_outline),
+                  onPressed: () => box.deleteAt(i),
+                ),
+              ),
+            ),
+          ),
+        ),
+      ]),
+    );
+  }
+}
+```
+
+**Como rodar:** `flutter pub add hive_ce_flutter` e `flutter run`.
+
+**O que observar:** adicione e remova itens sem nenhum `setState`: a lista reage às mudanças da box. Feche e reabra o app e os favoritos continuam lá. Com tipos primitivos não há `typeId` nem `build_runner`; os adapters só entram quando a box guarda classes próprias, como `Note`.
 
 ### 4.2 Isar
 
@@ -324,6 +577,114 @@ Future<void> demo() async {
 ```
 
 Sempre use parâmetros (`where: 'id = ?', whereArgs: [id]`), nunca concatenação de strings (SQL injection e erros de escape). O sqflite roda em Android, iOS e macOS; para desktop e web use `sqflite_common_ffi` / `sqflite_common_ffi_web`, ou Drift, que cobre todas as plataformas.
+
+### Mini-projeto: CRUD de notas com SQLite
+
+**Objetivo:** criar, listar, editar e apagar notas em uma tabela SQLite com `sqflite`, usando parâmetros (`?`) e recarregando a lista a partir do banco.
+
+Dependências: `sqflite` e `path`.
+
+```dart
+import 'package:flutter/material.dart';
+import 'package:path/path.dart' as p;
+import 'package:sqflite/sqflite.dart';
+
+late final Database _db;
+
+Future<void> main() async {
+  WidgetsFlutterBinding.ensureInitialized();
+  _db = await openDatabase(
+    p.join(await getDatabasesPath(), 'notes.db'),
+    version: 1,
+    onCreate: (db, version) => db.execute('''
+      CREATE TABLE notes (
+        id INTEGER PRIMARY KEY AUTOINCREMENT,
+        text TEXT NOT NULL,
+        updated_at INTEGER NOT NULL
+      )'''),
+  );
+  runApp(const MaterialApp(home: NotesPage()));
+}
+
+class NotesPage extends StatefulWidget {
+  const NotesPage({super.key});
+
+  @override
+  State<NotesPage> createState() => _NotesPageState();
+}
+
+class _NotesPageState extends State<NotesPage> {
+  List<Map<String, Object?>> _rows = [];
+
+  @override
+  void initState() {
+    super.initState();
+    _load();
+  }
+
+  Future<void> _load() async {
+    final rows = await _db.query('notes', orderBy: 'updated_at DESC');
+    if (mounted) setState(() => _rows = rows);
+  }
+
+  Future<void> _edit([Map<String, Object?>? row]) async {
+    final controller = TextEditingController(text: row?['text'] as String?);
+    final text = await showDialog<String>(
+      context: context,
+      builder: (ctx) => AlertDialog(
+        title: Text(row == null ? 'Nova nota' : 'Editar nota'),
+        content: TextField(controller: controller, autofocus: true),
+        actions: [
+          TextButton(onPressed: () => Navigator.pop(ctx), child: const Text('Cancelar')),
+          FilledButton(
+            onPressed: () => Navigator.pop(ctx, controller.text.trim()),
+            child: const Text('Salvar'),
+          ),
+        ],
+      ),
+    );
+    if (text == null || text.isEmpty) return;
+    final values = {'text': text, 'updated_at': DateTime.now().millisecondsSinceEpoch};
+    if (row == null) {
+      await _db.insert('notes', values);
+    } else {
+      await _db.update('notes', values, where: 'id = ?', whereArgs: [row['id']]);
+    }
+    await _load();
+  }
+
+  Future<void> _delete(int id) async {
+    setState(() => _rows = List.of(_rows)..removeWhere((r) => r['id'] == id));
+    await _db.delete('notes', where: 'id = ?', whereArgs: [id]);
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return Scaffold(
+      appBar: AppBar(title: const Text('Notas (sqflite)')),
+      floatingActionButton: FloatingActionButton(
+        onPressed: () => _edit(),
+        child: const Icon(Icons.add),
+      ),
+      body: ListView.builder(
+        itemCount: _rows.length,
+        itemBuilder: (_, i) {
+          final row = _rows[i];
+          return Dismissible(
+            key: ValueKey(row['id']),
+            onDismissed: (_) => _delete(row['id'] as int),
+            child: ListTile(title: Text(row['text'] as String), onTap: () => _edit(row)),
+          );
+        },
+      ),
+    );
+  }
+}
+```
+
+**Como rodar:** `flutter pub add sqflite path` e `flutter run` em Android, iOS ou macOS (para desktop/web, veja `sqflite_common_ffi` acima).
+
+**O que observar:** o botão `+` cria (`insert`), o toque edita (`update ... where id = ?`) e deslizar apaga (`delete`). Os dados sobrevivem ao reinício do app. Note que, sem streams, é preciso chamar `_load()` após cada escrita; é exatamente essa fricção que o `watch()` do Drift elimina. Para evoluir o esquema, suba `version` e adicione um passo em `onUpgrade`, como no exemplo anterior.
 
 ---
 
@@ -759,7 +1120,375 @@ Princípios:
 
 ---
 
-## 11. Erros comuns
+## 11. Projeto: Caderno de notas local
+
+Este projeto combina três camadas de persistência em um app pequeno e multi-arquivo, cada uma no papel que lhe cabe:
+
+| Dado | Camada | Motivo |
+|---|---|---|
+| Notas (com fixar) | SQLite (`sqflite`), com migração v1 para v2 | Dados de domínio, ordenação e consultas |
+| Ordem da lista | `SharedPreferences` | Preferência simples, não sensível |
+| PIN de bloqueio | `flutter_secure_storage` | Segredo, exige Keychain/Keystore |
+
+Dependências: `sqflite`, `path`, `shared_preferences`, `flutter_secure_storage` (Android `minSdkVersion` 23+).
+
+Estrutura:
+
+```text
+lib/
+├── main.dart              # composição e "porta" de desbloqueio
+├── data/
+│   ├── notes_repository.dart  # SQLite + ChangeNotifier + migração
+│   ├── settings_store.dart    # SharedPreferences
+│   └── pin_store.dart         # secure storage
+└── ui/
+    ├── lock_page.dart
+    └── notes_page.dart
+```
+
+`lib/data/settings_store.dart`
+
+```dart
+import 'package:shared_preferences/shared_preferences.dart';
+
+class SettingsStore {
+  final _prefs = SharedPreferencesAsync();
+
+  Future<bool> newestFirst() async => await _prefs.getBool('newest_first') ?? true;
+  Future<void> setNewestFirst(bool v) => _prefs.setBool('newest_first', v);
+}
+```
+
+`lib/data/pin_store.dart`
+
+```dart
+import 'package:flutter_secure_storage/flutter_secure_storage.dart';
+
+class PinStore {
+  static const _s = FlutterSecureStorage(
+    aOptions: AndroidOptions(encryptedSharedPreferences: true),
+  );
+
+  Future<String?> read() => _s.read(key: 'pin');
+  Future<void> save(String pin) => _s.write(key: 'pin', value: pin);
+  Future<void> clear() => _s.delete(key: 'pin');
+}
+```
+
+`lib/data/notes_repository.dart`
+
+```dart
+import 'package:flutter/foundation.dart';
+import 'package:path/path.dart' as p;
+import 'package:sqflite/sqflite.dart';
+
+class Note {
+  Note({this.id, required this.text, this.pinned = false, required this.updatedAt});
+  final int? id;
+  final String text;
+  final bool pinned;
+  final int updatedAt;
+
+  factory Note.fromMap(Map<String, Object?> m) => Note(
+        id: m['id'] as int,
+        text: m['text'] as String,
+        pinned: (m['pinned'] as int) == 1,
+        updatedAt: m['updated_at'] as int,
+      );
+
+  Map<String, Object?> toMap() => {
+        if (id != null) 'id': id,
+        'text': text,
+        'pinned': pinned ? 1 : 0,
+        'updated_at': updatedAt,
+      };
+}
+
+class NotesRepository extends ChangeNotifier {
+  NotesRepository._(this._db);
+  final Database _db;
+
+  List<Note> notes = [];
+  bool newestFirst = true;
+
+  static Future<NotesRepository> open() async {
+    final db = await openDatabase(
+      p.join(await getDatabasesPath(), 'caderno.db'),
+      version: 2,
+      // instalações novas já nascem na versão 2
+      onCreate: (db, v) => db.execute('''
+        CREATE TABLE notes (
+          id INTEGER PRIMARY KEY AUTOINCREMENT,
+          text TEXT NOT NULL,
+          pinned INTEGER NOT NULL DEFAULT 0,
+          updated_at INTEGER NOT NULL
+        )'''),
+      // quem tinha a versão 1 (sem "pinned") recebe a coluna, sem perder dados
+      onUpgrade: (db, oldV, newV) async {
+        if (oldV < 2) {
+          await db.execute('ALTER TABLE notes ADD COLUMN pinned INTEGER NOT NULL DEFAULT 0');
+        }
+      },
+    );
+    return NotesRepository._(db);
+  }
+
+  Future<void> refresh() async {
+    final dir = newestFirst ? 'DESC' : 'ASC';
+    final rows = await _db.query('notes', orderBy: 'pinned DESC, updated_at $dir');
+    notes = rows.map(Note.fromMap).toList();
+    notifyListeners();
+  }
+
+  Future<void> setOrder(bool newest) {
+    newestFirst = newest;
+    return refresh();
+  }
+
+  Future<void> save(Note n) async {
+    if (n.id == null) {
+      await _db.insert('notes', n.toMap());
+    } else {
+      await _db.update('notes', n.toMap(), where: 'id = ?', whereArgs: [n.id]);
+    }
+    await refresh();
+  }
+
+  Future<void> delete(int id) async {
+    notes = notes.where((n) => n.id != id).toList();
+    notifyListeners();
+    await _db.delete('notes', where: 'id = ?', whereArgs: [id]);
+  }
+}
+```
+
+`lib/ui/lock_page.dart`
+
+```dart
+import 'package:flutter/material.dart';
+
+class LockPage extends StatefulWidget {
+  const LockPage({super.key, required this.pin, required this.onUnlock});
+  final String pin;
+  final VoidCallback onUnlock;
+
+  @override
+  State<LockPage> createState() => _LockPageState();
+}
+
+class _LockPageState extends State<LockPage> {
+  final _controller = TextEditingController();
+  bool _error = false;
+
+  void _submit() {
+    if (_controller.text == widget.pin) {
+      widget.onUnlock();
+    } else {
+      setState(() => _error = true);
+    }
+  }
+
+  @override
+  void dispose() {
+    _controller.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return Scaffold(
+      body: Center(
+        child: SizedBox(
+          width: 240,
+          child: Column(mainAxisSize: MainAxisSize.min, children: [
+            TextField(
+              controller: _controller,
+              obscureText: true,
+              onSubmitted: (_) => _submit(),
+              decoration: InputDecoration(
+                labelText: 'PIN',
+                errorText: _error ? 'PIN incorreto' : null,
+              ),
+            ),
+            const SizedBox(height: 12),
+            FilledButton(onPressed: _submit, child: const Text('Desbloquear')),
+          ]),
+        ),
+      ),
+    );
+  }
+}
+```
+
+`lib/ui/notes_page.dart`
+
+```dart
+import 'package:flutter/material.dart';
+import '../data/notes_repository.dart';
+import '../data/pin_store.dart';
+import '../data/settings_store.dart';
+
+Future<String?> askText(BuildContext context, String title,
+    {String? initial, bool obscure = false}) {
+  final c = TextEditingController(text: initial);
+  return showDialog<String>(
+    context: context,
+    builder: (ctx) => AlertDialog(
+      title: Text(title),
+      content: TextField(controller: c, autofocus: true, obscureText: obscure),
+      actions: [
+        TextButton(onPressed: () => Navigator.pop(ctx), child: const Text('Cancelar')),
+        FilledButton(onPressed: () => Navigator.pop(ctx, c.text.trim()), child: const Text('OK')),
+      ],
+    ),
+  );
+}
+
+class NotesPage extends StatelessWidget {
+  const NotesPage({super.key, required this.repo, required this.settings, required this.pins});
+  final NotesRepository repo;
+  final SettingsStore settings;
+  final PinStore pins;
+
+  Future<void> _edit(BuildContext context, [Note? n]) async {
+    final text = await askText(context, n == null ? 'Nova nota' : 'Editar nota', initial: n?.text);
+    if (text == null || text.isEmpty) return;
+    await repo.save(Note(
+      id: n?.id,
+      text: text,
+      pinned: n?.pinned ?? false,
+      updatedAt: DateTime.now().millisecondsSinceEpoch,
+    ));
+  }
+
+  Future<void> _toggleOrder() async {
+    final newest = !repo.newestFirst;
+    await settings.setNewestFirst(newest);
+    await repo.setOrder(newest);
+  }
+
+  Future<void> _toggleLock(BuildContext context) async {
+    final messenger = ScaffoldMessenger.of(context);
+    if (await pins.read() == null) {
+      if (!context.mounted) return;
+      final pin = await askText(context, 'Definir PIN', obscure: true);
+      if (pin == null || pin.isEmpty) return;
+      await pins.save(pin);
+      messenger.showSnackBar(const SnackBar(content: Text('PIN definido: vale no próximo launch')));
+    } else {
+      await pins.clear();
+      messenger.showSnackBar(const SnackBar(content: Text('PIN removido')));
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return ListenableBuilder(
+      listenable: repo,
+      builder: (context, _) => Scaffold(
+        appBar: AppBar(title: const Text('Caderno'), actions: [
+          IconButton(
+            tooltip: 'Inverter ordem',
+            icon: Icon(repo.newestFirst ? Icons.arrow_downward : Icons.arrow_upward),
+            onPressed: _toggleOrder,
+          ),
+          IconButton(
+            tooltip: 'PIN',
+            icon: const Icon(Icons.lock_outline),
+            onPressed: () => _toggleLock(context),
+          ),
+        ]),
+        floatingActionButton: FloatingActionButton(
+          onPressed: () => _edit(context),
+          child: const Icon(Icons.add),
+        ),
+        body: ListView.builder(
+          itemCount: repo.notes.length,
+          itemBuilder: (_, i) {
+            final n = repo.notes[i];
+            return Dismissible(
+              key: ValueKey(n.id),
+              onDismissed: (_) => repo.delete(n.id!),
+              child: ListTile(
+                title: Text(n.text),
+                leading: IconButton(
+                  icon: Icon(n.pinned ? Icons.push_pin : Icons.push_pin_outlined),
+                  onPressed: () => repo.save(Note(
+                    id: n.id,
+                    text: n.text,
+                    pinned: !n.pinned,
+                    updatedAt: n.updatedAt,
+                  )),
+                ),
+                onTap: () => _edit(context, n),
+              ),
+            );
+          },
+        ),
+      ),
+    );
+  }
+}
+```
+
+`lib/main.dart`
+
+```dart
+import 'package:flutter/material.dart';
+import 'data/notes_repository.dart';
+import 'data/pin_store.dart';
+import 'data/settings_store.dart';
+import 'ui/lock_page.dart';
+import 'ui/notes_page.dart';
+
+Future<void> main() async {
+  WidgetsFlutterBinding.ensureInitialized();
+  final settings = SettingsStore();
+  final pins = PinStore();
+  final repo = await NotesRepository.open();
+  repo.newestFirst = await settings.newestFirst();
+  await repo.refresh();
+  final pin = await pins.read();
+
+  runApp(MaterialApp(
+    theme: ThemeData(colorSchemeSeed: Colors.indigo),
+    home: Gate(pin: pin, child: NotesPage(repo: repo, settings: settings, pins: pins)),
+  ));
+}
+
+/// Mostra a tela de PIN enquanto houver PIN salvo e o app não foi desbloqueado.
+class Gate extends StatefulWidget {
+  const Gate({super.key, required this.pin, required this.child});
+  final String? pin;
+  final Widget child;
+
+  @override
+  State<Gate> createState() => _GateState();
+}
+
+class _GateState extends State<Gate> {
+  late bool _unlocked = widget.pin == null;
+
+  @override
+  Widget build(BuildContext context) {
+    if (_unlocked) return widget.child;
+    return LockPage(pin: widget.pin!, onUnlock: () => setState(() => _unlocked = true));
+  }
+}
+```
+
+**Como rodar:** em um projeto novo, crie os arquivos acima, rode `flutter pub add sqflite path shared_preferences flutter_secure_storage` e `flutter run` em Android ou iOS.
+
+**O que observar:**
+
+- Crie notas, fixe algumas e inverta a ordem; feche o app e reabra: notas, fixação e ordem persistem, cada uma em sua camada.
+- Defina um PIN pelo cadeado e reabra o app: a tela de bloqueio aparece antes do conteúdo. O PIN vive no Keychain/Keystore, nunca em `SharedPreferences`.
+- Para ver a migração, rode antes uma versão com `version: 1` e sem a coluna `pinned`, crie notas e então atualize para este código: `onUpgrade` adiciona a coluna e as notas antigas continuam aparecendo.
+- O `NotesRepository` é a única classe que conhece o SQL; trocar `sqflite` por Drift afetaria só esse arquivo.
+
+---
+
+## 12. Erros comuns
 
 | Erro | Consequência | Correção |
 |---|---|---|
@@ -775,271 +1504,6 @@ Princípios:
 | Abrir várias instâncias do mesmo banco | Locks e streams inconsistentes | Singleton via injeção |
 | `DateTime` como texto livre | Ordenação e fuso incorretos | Inteiro (epoch) ou `dateTime()` do Drift em UTC |
 | Não limpar dados no logout | Vazamento entre contas | Rotina de limpeza no sign-out |
-
----
-
-## 12. Projeto TaskFlow – Etapa 06: persistência local com Drift
-
-Até a etapa 05 o TaskFlow lia e escrevia tarefas direto na API (com o fake backend). Se o app abrisse sem rede, a lista ficava vazia. Nesta etapa o banco SQLite passa a ser a fonte da verdade da UI: a tela lê do Drift por `Stream` e a API apenas alimenta o banco.
-
-**Resultado:** a lista de tarefas aparece instantaneamente a partir do banco local, e qualquer escrita (adicionar, concluir, remover) atualiza a tela sozinha, sem recarregar nada manualmente.
-
-### Passo 1: dependências no pubspec.yaml
-
-Acrescente os pacotes de banco e o gerador de código. As versões do Drift e do Riverpod são fixas de propósito (veja "Armadilhas da etapa", mais abaixo).
-
-Legenda: trecho alterado de `pubspec.yaml`
-
-```yaml
-dependencies:
-  flutter_riverpod: 3.0.3
-  drift: 2.28.2
-  path_provider: ^2.1.5
-  sqlite3_flutter_libs: ^0.5.42
-  path: ^1.9.1
-
-dev_dependencies:
-  drift_dev: 2.28.2
-  build_runner: ^2.7.1
-```
-
-### Passo 2: a tabela
-
-Cada coluna da classe vira uma coluna SQL. O Drift gera a classe `TaskRow` (uma linha da tabela) a partir do nome informado em `@DataClassName`.
-
-Legenda: arquivo novo `lib/features/tasks/data/local/task_rows.dart`
-
-```dart
-@DataClassName('TaskRow')
-class TaskRows extends Table {
-  @override
-  String get tableName => 'tasks';
-
-  TextColumn get id => text()();
-  TextColumn get title => text()();
-  TextColumn get description => text().withDefault(const Constant(''))();
-  BoolColumn get done => boolean().withDefault(const Constant(false))();
-  IntColumn get priority => intEnum<Priority>()();
-  DateTimeColumn get dueDate => dateTime().nullable()();
-  DateTimeColumn get updatedAt => dateTime()();
-
-  @override
-  Set<Column> get primaryKey => {id};
-}
-```
-
-Repare em `intEnum<Priority>()`: o enum do domínio é gravado como inteiro e volta como `Priority`, sem conversão manual. O `id` é texto porque o cliente gera o identificador, o que será importante na sincronização.
-
-### Passo 3: o DAO
-
-O DAO reúne as consultas da tabela. O método `watchAll` usa `watch()`, que devolve um `Stream` que reemite a lista a cada mudança na tabela.
-
-Legenda: arquivo novo `lib/features/tasks/data/local/tasks_dao.dart`
-
-```dart
-@DriftAccessor(tables: [TaskRows])
-class TasksDao extends DatabaseAccessor<AppDatabase> with _$TasksDaoMixin {
-  TasksDao(super.db);
-
-  Stream<List<TaskRow>> watchAll() {
-    return (select(taskRows)
-          ..orderBy([(t) => OrderingTerm.asc(t.updatedAt)]))
-        .watch();
-  }
-
-  Future<void> upsert(TaskRow row) =>
-      into(taskRows).insertOnConflictUpdate(row);
-
-  Future<void> upsertAll(List<TaskRow> rows) => batch(
-        (b) => b.insertAllOnConflictUpdate(taskRows, rows),
-      );
-
-  Future<void> deleteById(String id) =>
-      (delete(taskRows)..where((t) => t.id.equals(id))).go();
-}
-```
-
-O `upsert` (inserir ou atualizar) evita ter que saber se a tarefa já existe, e o `upsertAll` grava a lista vinda da API em uma única operação em lote.
-
-### Passo 4: o banco e a abertura do arquivo
-
-Legenda: arquivo novo `lib/features/tasks/data/local/app_database.dart`
-
-```dart
-part 'app_database.g.dart';
-
-@DriftDatabase(tables: [TaskRows], daos: [TasksDao])
-class AppDatabase extends _$AppDatabase {
-  AppDatabase(super.executor);
-
-  @override
-  int get schemaVersion => 1;
-}
-
-QueryExecutor openAppDatabase() {
-  return LazyDatabase(() async {
-    final dir = await getApplicationDocumentsDirectory();
-    return NativeDatabase.createInBackground(
-      File(p.join(dir.path, 'taskflow.sqlite')),
-    );
-  });
-}
-```
-
-O `AppDatabase` recebe o executor pelo construtor. No app usamos `openAppDatabase()` (arquivo no diretório de documentos, aberto em um isolate em segundo plano); nos testes, `NativeDatabase.memory()`. Os imports completos estão no Apêndice A, em `lib/features/tasks/data/local/app_database.dart`.
-
-### Passo 5: rodar o gerador
-
-As classes `_$AppDatabase`, `_$TasksDaoMixin` e `TaskRow` não existem até o gerador rodar. Na raiz do projeto:
-
-```bash
-flutter pub get
-flutter pub run build_runner build
-```
-
-Se o seu Dart for compatível com as versões fixadas, `dart run build_runner build` faz o mesmo. Serão criados `app_database.g.dart` e `tasks_dao.g.dart`. Durante o desenvolvimento, `build_runner watch` regenera a cada salvamento.
-
-### Passo 6: o repositório passa a ler do banco
-
-O contrato do repositório muda: em vez de `Future<Result<List<Task>>> list()`, a UI recebe um `Stream`, e a sincronização com o servidor vira um método à parte.
-
-Legenda: trecho alterado de `lib/features/tasks/data/task_repository.dart`
-
-```dart
-abstract interface class TaskRepository {
-  Stream<List<Task>> watchAll();
-  Future<Result<void>> refresh();
-
-  Future<void> add(Task task);
-  Future<void> update(Task task);
-  Future<void> remove(String id);
-}
-```
-
-A implementação `LocalFirstTaskRepository` substitui o antigo `RemoteTaskRepository`. Trecho essencial:
-
-Legenda: trecho de `lib/features/tasks/data/local_first_task_repository.dart`
-
-```dart
-@override
-Stream<List<Task>> watchAll() =>
-    _dao.watchAll().map((rows) => [for (final r in rows) r.toDomain()]);
-
-@override
-Future<Result<void>> refresh() async {
-  try {
-    final dtos = await _api.fetchAll();
-    await _dao.upsertAll([for (final d in dtos) d.toDomain().toRow()]);
-    return const Success(null);
-  } on DioException catch (e) {
-    final status = e.response?.statusCode;
-    return Failure(status == null ? 'Sem conexão' : 'Erro $status na API');
-  }
-}
-
-// Escrita: banco primeiro (a UI atualiza na hora) e depois a API.
-@override
-Future<void> add(Task task) async {
-  await _dao.upsert(task.toRow());
-  await _tryRemote(() => _api.create(TaskDto.fromDomain(task)));
-}
-```
-
-Escrevemos primeiro no banco, então a UI reage na hora; depois tentamos a API. Se a rede falhar, a mudança fica só local e o erro é ignorado por enquanto: resolver isso é o tema da próxima etapa. As extensões `toDomain()` e `toRow()` e os métodos `update`/`remove` (mesmo padrão) estão no Apêndice A, em `lib/features/tasks/data/local_first_task_repository.dart`.
-
-Em `repository_providers.dart`, registre o banco e injete o DAO:
-
-Legenda: trecho alterado de `lib/features/tasks/data/repository_providers.dart`
-
-```dart
-final databaseProvider = Provider<AppDatabase>((ref) {
-  final db = AppDatabase(openAppDatabase());
-  ref.onDispose(db.close);
-  return db;
-});
-
-final taskRepositoryProvider = Provider<TaskRepository>(
-  (ref) => LocalFirstTaskRepository(
-    ref.watch(databaseProvider).tasksDao,
-    TaskApi(ref.watch(dioProvider)),
-  ),
-);
-```
-
-### Passo 7: o notifier vira StreamNotifier
-
-O `TasksNotifier` deixa de manter a lista na mão e de atualizar o estado após cada chamada. Ele apenas expõe o `Stream` do banco.
-
-Legenda: trecho alterado de `lib/features/tasks/presentation/tasks_providers.dart`
-
-```dart
-class TasksNotifier extends StreamNotifier<List<Task>> {
-  TaskRepository get _repo => ref.read(taskRepositoryProvider);
-
-  @override
-  Stream<List<Task>> build() {
-    // Em segundo plano, traz as novidades do servidor para o banco.
-    unawaited(_repo.refresh());
-    return _repo.watchAll();
-  }
-
-  Future<void> add(Task task) => _repo.add(task);
-
-  Future<void> toggle(String id, bool done) async {
-    final task = (await future).firstWhere((t) => t.id == id);
-    await _repo.update(task.copyWith(done: done, updatedAt: DateTime.now()));
-  }
-
-  Future<void> remove(String id) => _repo.remove(id);
-}
-
-final tasksProvider =
-    StreamNotifierProvider<TasksNotifier, List<Task>>(TasksNotifier.new);
-```
-
-Compare com a etapa 05: sumiu o método `_apply` e sumiu o estado atualizado manualmente. Como o estado é o `Stream` do banco, `refresh()` grava no banco, o banco emite, e a tela se atualiza. As telas continuam consumindo `tasksProvider` como um `AsyncValue`.
-
-### Passo 8: testar
-
-Os testes ganham um SQLite em memória. O repositório é testado com `AppDatabase(NativeDatabase.memory())`, e os testes de notifier e de widget usam um `testOverrides()` que sobrescreve `dioProvider` e `databaseProvider` (código completo no Apêndice B, em `test/support/fake_backend.dart`).
-
-Legenda: trecho de `test/features/tasks/task_repository_test.dart`
-
-```dart
-late AppDatabase db;
-setUp(() => db = AppDatabase(NativeDatabase.memory()));
-tearDown(() => db.close());
-
-test('refresh traz o servidor para o banco', () async {
-  final r = repo(seed: [task]);
-  expect(await r.refresh(), isA<Success<void>>());
-  expect(await r.watchAll().first, [task]);
-});
-```
-
-Rode com `flutter test`.
-
-### Armadilhas da etapa
-
-- **Versões fixadas.** O `pubspec.yaml` fixa `flutter_riverpod` em 3.0.3 e `drift`/`drift_dev` em 2.28.2 (sem `^`). Versões mais novas conflitavam entre si e com o SDK Dart 3.9 usado no livro. Se você usa outro SDK, tente relaxar as versões e deixe o `pub get` decidir.
-- **drift_flutter não foi usado.** Para manter a abertura do banco explícita, usamos `sqlite3_flutter_libs` + `path_provider` + `NativeDatabase.createInBackground`. Qualquer um dos caminhos é válido.
-- **Comando do gerador.** Use `flutter pub run build_runner build`; `dart run build_runner build` só funciona se o Dart do PATH for compatível com as dependências.
-- **sqlite3 nos testes.** No Windows, testes com Drift precisam da `sqlite3.dll` no PATH; no Linux e no macOS isso não é necessário.
-- **Arquivos `.g.dart` vão para o git.** Versionar `app_database.g.dart` e `tasks_dao.g.dart` evita que quem clona o repositório (e a CI) precise rodar o gerador antes de compilar.
-
-### O que aprendemos
-
-- Tabela, DAO e banco do Drift são declarados em Dart, e o `build_runner` gera o código tipado.
-- `watch()` transforma o banco em um `Stream`: a UI reage a qualquer escrita sem recarregar manualmente.
-- No padrão local-first, o repositório lê só do banco; a API apenas o alimenta via `refresh()`.
-- Trocar `AsyncNotifier` por `StreamNotifier` simplificou o estado: sai o código que sincronizava a lista na mão.
-- Injetar o executor no `AppDatabase` permite usar SQLite em memória nos testes.
-
-### Próxima etapa
-
-Na etapa 07 resolvemos as escritas que falham sem rede, com Offline-first, outbox e sync.
-
----
 
 ## 13. Resumo
 

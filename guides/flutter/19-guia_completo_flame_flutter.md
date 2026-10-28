@@ -97,9 +97,11 @@
 89. [Onde Flame funciona muito bem](#89-onde-flame-funciona-muito-bem)
 90. [Onde avaliar outras engines](#90-onde-avaliar-outras-engines)
 91. [Ordem recomendada de estudo](#91-ordem-recomendada-de-estudo)
-92. [Projetos recomendados para aprender](#92-projetos-recomendados-para-aprender)
-93. [Mapa mental final](#93-mapa-mental-final)
-94. [A principal mudança de mentalidade](#94-a-principal-mudança-de-mentalidade)
+92. [Projeto: Jogo de nave (Space Shooter)](#92-projeto-jogo-de-nave-space-shooter)
+93. [Projeto: Platformer simples com tilemap e física](#93-projeto-platformer-simples-com-tilemap-e-física)
+94. [Projetos recomendados para aprender](#94-projetos-recomendados-para-aprender)
+95. [Mapa mental final](#95-mapa-mental-final)
+96. [A principal mudança de mentalidade](#96-a-principal-mudança-de-mentalidade)
 
 ---
 
@@ -632,6 +634,60 @@ Independentemente de o jogo rodar a:
 120 FPS
 ```
 
+
+### Mini-projeto: Quadrados que quicam com dt
+
+**Objetivo:** comprovar que `posição += velocidade * dt` mantém a velocidade em pixels por segundo, independentemente do FPS.
+
+```dart
+import 'package:flame/components.dart';
+import 'package:flame/game.dart';
+import 'package:flutter/material.dart';
+
+void main() => runApp(GameWidget(game: BounceGame()));
+
+class BounceGame extends FlameGame {
+  @override
+  Future<void> onLoad() async {
+    add(Box(position: Vector2(20, 100), speed: 120, color: Colors.blue));
+    add(Box(position: Vector2(20, 200), speed: 360, color: Colors.orange));
+  }
+}
+
+class Box extends RectangleComponent {
+  Box({required Vector2 position, required this.speed, required Color color})
+      : super(
+          position: position,
+          size: Vector2.all(50),
+          paint: Paint()..color = color,
+        );
+
+  final double speed; // pixels por segundo
+  double _dir = 1;
+  double _maxX = 300;
+
+  @override
+  void onGameResize(Vector2 size) {
+    super.onGameResize(size);
+    _maxX = size.x - width;
+  }
+
+  @override
+  void update(double dt) {
+    super.update(dt);
+    x += speed * _dir * dt;
+    if (x <= 0 || x >= _maxX) {
+      x = x.clamp(0, _maxX).toDouble();
+      _dir = -_dir;
+    }
+  }
+}
+```
+
+**Como rodar:** Crie o projeto como no [item 7](#7-criando-o-projeto), cole o código em `lib/main.dart` e rode `flutter run -d chrome` (ou desktop/emulador).
+
+**O que observar:** o laranja é 3x mais rápido que o azul. Troque `speed * _dir * dt` por `5 * _dir` e compare em monitores de 60 Hz e 120 Hz: sem `dt`, a velocidade muda com o FPS.
+
 ---
 
 ## 15. Primeiro componente
@@ -1003,6 +1059,70 @@ RPG
 Top-down shooter
 ```
 
+
+### Mini-projeto: Mundo grande com câmera seguindo
+
+**Objetivo:** ver a câmera acompanhar um objeto em um mundo bem maior que a tela, usando `World` e `CameraComponent`.
+
+```dart
+import 'dart:math';
+
+import 'package:flame/components.dart';
+import 'package:flame/game.dart';
+import 'package:flutter/material.dart';
+
+void main() => runApp(GameWidget(game: CameraGame()));
+
+class CameraGame extends FlameGame {
+  late final RectangleComponent player;
+  double _t = 0;
+
+  @override
+  Future<void> onLoad() async {
+    camera.viewfinder.anchor = Anchor.center; // player no centro da tela
+    world.add(Grid());
+    world.add(RectangleComponent(
+      size: Vector2.all(60),
+      anchor: Anchor.center,
+      paint: Paint()..color = Colors.red, // marco zero do mundo
+    ));
+    player = RectangleComponent(
+      size: Vector2.all(40),
+      anchor: Anchor.center,
+      paint: Paint()..color = Colors.blue,
+    );
+    world.add(player);
+    camera.follow(player);
+  }
+
+  @override
+  void update(double dt) {
+    super.update(dt);
+    _t += dt;
+    player.position.setValues(sin(_t * 0.6) * 800, cos(_t * 0.9) * 400);
+  }
+}
+
+class Grid extends Component {
+  final _paint = Paint()
+    ..color = Colors.white24
+    ..strokeWidth = 2;
+
+  @override
+  void render(Canvas canvas) {
+    for (var i = -2000; i <= 2000; i += 100) {
+      final v = i.toDouble();
+      canvas.drawLine(Offset(v, -2000), Offset(v, 2000), _paint);
+      canvas.drawLine(Offset(-2000, v), Offset(2000, v), _paint);
+    }
+  }
+}
+```
+
+**Como rodar:** Crie o projeto como no [item 7](#7-criando-o-projeto), cole o código em `lib/main.dart` e rode `flutter run -d chrome` (ou desktop/emulador).
+
+**O que observar:** o quadrado azul fica parado no centro da tela e a grade (o mundo) é que se move. Comente `camera.follow(player)` e o azul passa a sair da tela.
+
 ---
 
 ## 27. Viewport e Viewfinder
@@ -1182,6 +1302,83 @@ qual animação usar?
 SpriteAnimation
 ```
 
+
+### Mini-projeto: Pac-Man com estados e frames
+
+**Objetivo:** modelar `PlayerState` e escolher o frame de animação pelo tempo, a mesma lógica de uma `SpriteAnimation`, só que desenhada em código (sem arquivos de imagem).
+
+```dart
+import 'dart:math';
+
+import 'package:flame/components.dart';
+import 'package:flame/events.dart';
+import 'package:flame/game.dart';
+import 'package:flutter/material.dart';
+
+void main() => runApp(GameWidget(game: PacGame()));
+
+class PacGame extends FlameGame {
+  @override
+  Future<void> onLoad() async {
+    add(Pac()..position = size / 2);
+  }
+}
+
+enum PacState { idle, walking }
+
+class Pac extends PositionComponent with TapCallbacks {
+  Pac() : super(size: Vector2.all(80), anchor: Anchor.center);
+
+  static const _mouthFrames = [0.02, 0.22, 0.42, 0.22]; // abertura (x pi)
+  static const _frameTime = 0.12; // segundos por frame
+
+  final _paint = Paint()..color = Colors.yellow;
+  PacState state = PacState.idle;
+  double _t = 0;
+  double _screenW = 400;
+
+  @override
+  void onGameResize(Vector2 size) {
+    super.onGameResize(size);
+    _screenW = size.x;
+  }
+
+  @override
+  void update(double dt) {
+    super.update(dt);
+    _t += dt;
+    if (state == PacState.walking) {
+      x += 140 * dt;
+      if (x > _screenW + 40) x = -40;
+    }
+  }
+
+  @override
+  void render(Canvas canvas) {
+    final frame = state == PacState.idle
+        ? 1
+        : (_t / _frameTime).floor() % _mouthFrames.length;
+    final mouth = _mouthFrames[frame] * pi;
+    canvas.drawArc(
+      Rect.fromLTWH(0, 0, width, height),
+      mouth,
+      2 * pi - 2 * mouth,
+      true,
+      _paint,
+    );
+  }
+
+  @override
+  void onTapDown(TapDownEvent event) {
+    state = state == PacState.idle ? PacState.walking : PacState.idle;
+  }
+}
+```
+
+**Como rodar:** Crie o projeto como no [item 7](#7-criando-o-projeto), cole o código em `lib/main.dart` e rode `flutter run -d chrome` (ou desktop/emulador).
+
+**O que observar:** toque no Pac-Man para alternar `idle` e `walking`. Altere `_frameTime` para acelerar a animação sem mexer na velocidade de movimento. Com sprites reais, `render` some e o estado escolhe uma `SpriteAnimation`.
+
 ---
 
 ## 35. Input
@@ -1315,6 +1512,79 @@ Exemplo:
 ```dart
 position.y -= speed * dt;
 ```
+
+
+### Mini-projeto: Teclado, toque e arrastar
+
+**Objetivo:** guardar o estado da entrada e aplicá-lo no `update(dt)`, combinando teclado (no `FlameGame`) com `TapCallbacks` e `DragCallbacks` (no componente).
+
+```dart
+import 'dart:math';
+
+import 'package:flame/components.dart';
+import 'package:flame/events.dart';
+import 'package:flame/game.dart';
+import 'package:flame/input.dart';
+import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
+
+void main() => runApp(GameWidget(game: InputGame()));
+
+class InputGame extends FlameGame with KeyboardEvents {
+  final _dir = Vector2.zero();
+  late final Hero hero;
+
+  @override
+  Future<void> onLoad() async {
+    hero = Hero()..position = size / 2;
+    add(hero);
+  }
+
+  double _axis(Set<LogicalKeyboardKey> keys, LogicalKeyboardKey neg,
+          LogicalKeyboardKey pos) =>
+      (keys.contains(pos) ? 1.0 : 0.0) - (keys.contains(neg) ? 1.0 : 0.0);
+
+  @override
+  KeyEventResult onKeyEvent(KeyEvent event, Set<LogicalKeyboardKey> keys) {
+    _dir.setValues(
+      _axis(keys, LogicalKeyboardKey.arrowLeft, LogicalKeyboardKey.arrowRight),
+      _axis(keys, LogicalKeyboardKey.arrowUp, LogicalKeyboardKey.arrowDown),
+    );
+    return KeyEventResult.handled;
+  }
+
+  @override
+  void update(double dt) {
+    super.update(dt);
+    if (!_dir.isZero()) {
+      hero.position += _dir.normalized() * 220 * dt; // 220 px/s
+    }
+  }
+}
+
+class Hero extends RectangleComponent with TapCallbacks, DragCallbacks {
+  Hero()
+      : super(
+          size: Vector2.all(60),
+          anchor: Anchor.center,
+          paint: Paint()..color = Colors.blue,
+        );
+
+  @override
+  void onTapDown(TapDownEvent event) {
+    paint.color = Colors.primaries[Random().nextInt(Colors.primaries.length)];
+  }
+
+  @override
+  void onDragUpdate(DragUpdateEvent event) {
+    position += event.localDelta;
+  }
+}
+```
+
+**Como rodar:** Crie o projeto como no [item 7](#7-criando-o-projeto), cole o código em `lib/main.dart` e rode `flutter run -d chrome` (ou desktop/emulador). Teclado exige web ou desktop; toque e arrastar funcionam também no celular.
+
+**O que observar:** segurar duas setas move na diagonal com a mesma velocidade (graças ao `normalized()`); clicar troca a cor; arrastar o quadrado o reposiciona.
 
 ---
 
@@ -1454,6 +1724,74 @@ Player
 Enemy
 ```
 
+
+### Mini-projeto: Bolas com colisão e paredes
+
+**Objetivo:** usar `HasCollisionDetection`, `CircleHitbox` e `ScreenHitbox` para rebater nas bordas e reagir ao encontro entre dois componentes.
+
+```dart
+import 'package:flame/collisions.dart';
+import 'package:flame/components.dart';
+import 'package:flame/game.dart';
+import 'package:flutter/material.dart';
+
+void main() => runApp(GameWidget(game: CollisionGame()));
+
+class CollisionGame extends FlameGame with HasCollisionDetection {
+  @override
+  Future<void> onLoad() async {
+    add(ScreenHitbox()); // bordas da tela como hitbox
+    add(Ball(Vector2(60, 100), Vector2(180, 130)));
+    add(Ball(Vector2(300, 220), Vector2(-150, 90)));
+  }
+}
+
+class Ball extends CircleComponent with CollisionCallbacks {
+  Ball(Vector2 position, this.velocity)
+      : super(
+          position: position,
+          radius: 25,
+          paint: Paint()..color = Colors.blue,
+        );
+
+  final Vector2 velocity;
+
+  @override
+  Future<void> onLoad() async {
+    add(CircleHitbox());
+  }
+
+  @override
+  void update(double dt) {
+    super.update(dt);
+    position += velocity * dt;
+  }
+
+  @override
+  void onCollisionStart(Set<Vector2> points, PositionComponent other) {
+    super.onCollisionStart(points, other);
+    if (other is ScreenHitbox) {
+      final p = points.first;
+      if (p.x <= 1 || p.x >= other.size.x - 1) velocity.x = -velocity.x;
+      if (p.y <= 1 || p.y >= other.size.y - 1) velocity.y = -velocity.y;
+    } else if (other is Ball) {
+      paint.color = Colors.red;
+      velocity.negate();
+    }
+  }
+
+  @override
+  void onCollisionEnd(PositionComponent other) {
+    super.onCollisionEnd(other);
+    if (other is Ball) paint.color = Colors.blue;
+  }
+}
+```
+
+**Como rodar:** Crie o projeto como no [item 7](#7-criando-o-projeto), cole o código em `lib/main.dart` e rode `flutter run -d chrome` (ou desktop/emulador).
+
+**O que observar:** o Flame só avisa que houve contato; quem decide o rebote é o seu código em `onCollisionStart` (lembre do [item 46](#46-colisão-não-é-física)). Troque `CircleHitbox` por `RectangleHitbox` e veja o contato mudar.
+
 ---
 
 ## 46. Colisão não é física
@@ -1552,6 +1890,71 @@ Collision Detection
 Forge2D
 ```
 
+
+### Mini-projeto: Caixas caindo com Forge2D
+
+**Objetivo:** ver física de verdade (gravidade, atrito, quique) com `Forge2DGame` e `BodyComponent`, onde a colisão deixa de ser só detecção.
+
+```bash
+flutter pub add flame_forge2d
+```
+
+```dart
+import 'dart:math';
+
+import 'package:flame/components.dart';
+import 'package:flame/game.dart';
+import 'package:flame_forge2d/flame_forge2d.dart';
+import 'package:flutter/material.dart';
+
+void main() => runApp(GameWidget(game: PhysicsGame()));
+
+class PhysicsGame extends Forge2DGame {
+  PhysicsGame() : super(gravity: Vector2(0, 20));
+
+  final _rng = Random();
+
+  @override
+  Future<void> onLoad() async {
+    await super.onLoad();
+    camera.viewfinder.anchor = Anchor.center; // origem no centro da tela
+    camera.viewfinder.zoom = 10; // 1 metro = 10 pixels
+    world.add(Ground());
+    add(TimerComponent(
+      period: 0.6,
+      repeat: true,
+      onTick: () => world.add(Crate(Vector2(_rng.nextDouble() * 10 - 5, -15))),
+    ));
+  }
+}
+
+class Ground extends BodyComponent {
+  @override
+  Body createBody() {
+    final shape = EdgeShape()..set(Vector2(-15, 15), Vector2(15, 15));
+    return world.createBody(BodyDef(type: BodyType.static))
+      ..createFixture(FixtureDef(shape, friction: 0.6));
+  }
+}
+
+class Crate extends BodyComponent {
+  Crate(this.start);
+
+  final Vector2 start;
+
+  @override
+  Body createBody() {
+    final shape = PolygonShape()..setAsBoxXY(1, 1);
+    return world.createBody(BodyDef(type: BodyType.dynamic, position: start))
+      ..createFixture(FixtureDef(shape, density: 1, restitution: 0.3, friction: 0.4));
+  }
+}
+```
+
+**Como rodar:** Crie o projeto como no [item 7](#7-criando-o-projeto), cole o código em `lib/main.dart` e rode `flutter run -d chrome` (ou desktop/emulador). A API do `flame_forge2d` muda entre versões (`world.createBody`, `zoom`, `setAsBoxXY`); este código segue a linha 0.18/0.19, então confira o changelog do pacote se algo não compilar.
+
+**O que observar:** as caixas empilham, tombam e quicam sem nenhuma linha de física escrita por você. Compare com o [item 46](#46-colisão-não-é-física), em que nada reagia sozinho.
+
 ---
 
 ## 51. Effects
@@ -1610,6 +2013,67 @@ player.add(
 ```
 
 O componente cresce suavemente.
+
+
+### Mini-projeto: Efeitos combinados
+
+**Objetivo:** animar propriedades ao longo do tempo com `MoveEffect`, `ScaleEffect`, `RotateEffect`, `OpacityEffect` e `SequenceEffect`, sem escrever `update`.
+
+```dart
+import 'dart:math';
+
+import 'package:flame/components.dart';
+import 'package:flame/effects.dart';
+import 'package:flame/game.dart';
+import 'package:flutter/material.dart';
+
+void main() => runApp(GameWidget(game: EffectsGame()));
+
+class EffectsGame extends FlameGame {
+  @override
+  Future<void> onLoad() async {
+    // Efeitos em paralelo: vai e volta, pulsa e gira.
+    add(
+      RectangleComponent(
+        position: Vector2(80, 150),
+        size: Vector2.all(60),
+        anchor: Anchor.center,
+        paint: Paint()..color = Colors.blue,
+      )
+        ..add(MoveEffect.by(
+          Vector2(160, 0),
+          EffectController(duration: 1.2, alternate: true, infinite: true),
+        ))
+        ..add(ScaleEffect.to(
+          Vector2.all(1.5),
+          EffectController(duration: 0.5, alternate: true, infinite: true),
+        ))
+        ..add(RotateEffect.by(pi * 2, EffectController(duration: 3, infinite: true))),
+    );
+
+    // Efeitos em sequência: desce e depois desaparece, e volta.
+    add(
+      RectangleComponent(
+        position: Vector2(200, 260),
+        size: Vector2.all(50),
+        anchor: Anchor.center,
+        paint: Paint()..color = Colors.orange,
+      )..add(SequenceEffect(
+          [
+            MoveEffect.by(Vector2(0, 120), EffectController(duration: 0.8)),
+            OpacityEffect.fadeOut(EffectController(duration: 0.6)),
+          ],
+          alternate: true,
+          infinite: true,
+        )),
+    );
+  }
+}
+```
+
+**Como rodar:** Crie o projeto como no [item 7](#7-criando-o-projeto), cole o código em `lib/main.dart` e rode `flutter run -d chrome` (ou desktop/emulador).
+
+**O que observar:** o quadrado azul combina três efeitos simultâneos; o laranja executa seus efeitos um após o outro. Remova `alternate: true` e veja o movimento reiniciar do começo em vez de voltar suavemente.
 
 ---
 
@@ -1753,6 +2217,85 @@ GameWidget(
 
 Você pode ativar ou remover overlays durante o jogo.
 
+
+### Mini-projeto: HUD reativo e menu de pausa
+
+**Objetivo:** ligar o Flame ao Flutter com overlays: HUD que se atualiza via `ValueNotifier` e pausa com `pauseEngine()`/`resumeEngine()`.
+
+```dart
+import 'package:flame/components.dart';
+import 'package:flame/effects.dart';
+import 'package:flame/game.dart';
+import 'package:flutter/material.dart';
+
+class PauseGame extends FlameGame {
+  final score = ValueNotifier<int>(0);
+
+  @override
+  Future<void> onLoad() async {
+    add(
+      RectangleComponent(
+        position: Vector2(40, 200),
+        size: Vector2.all(50),
+        paint: Paint()..color = Colors.blue,
+      )..add(MoveEffect.by(
+          Vector2(200, 0),
+          EffectController(duration: 1.5, alternate: true, infinite: true),
+        )),
+    );
+    add(TimerComponent(period: 1, repeat: true, onTick: () => score.value++));
+  }
+}
+
+void main() {
+  final game = PauseGame();
+  runApp(
+    MaterialApp(
+      home: Scaffold(
+        body: GameWidget<PauseGame>(
+          game: game,
+          initialActiveOverlays: const ['hud'],
+          overlayBuilderMap: {
+            'hud': (context, g) => SafeArea(
+                  child: Row(
+                    children: [
+                      const SizedBox(width: 12),
+                      ValueListenableBuilder<int>(
+                        valueListenable: g.score,
+                        builder: (_, value, __) => Text('Score: $value'),
+                      ),
+                      const Spacer(),
+                      IconButton(
+                        icon: const Icon(Icons.pause),
+                        onPressed: () {
+                          g.pauseEngine();
+                          g.overlays.add('pause');
+                        },
+                      ),
+                    ],
+                  ),
+                ),
+            'pause': (context, g) => Center(
+                  child: ElevatedButton(
+                    onPressed: () {
+                      g.overlays.remove('pause');
+                      g.resumeEngine();
+                    },
+                    child: const Text('Continuar'),
+                  ),
+                ),
+          },
+        ),
+      ),
+    ),
+  );
+}
+```
+
+**Como rodar:** Crie o projeto como no [item 7](#7-criando-o-projeto), cole o código em `lib/main.dart` e rode `flutter run -d chrome` (ou desktop/emulador).
+
+**O que observar:** só o `Text` do HUD reconstrói quando o score muda (o jogo não usa `setState`). Ao pausar, o quadrado e o contador congelam; ao continuar, retomam de onde pararam.
+
 ---
 
 ## 59. Flame + Flutter como arquitetura híbrida
@@ -1840,6 +2383,63 @@ Visualmente:
 
 O Flame possui recursos como `SpawnComponent` para esse tipo de necessidade.
 
+
+### Mini-projeto: Chuva de inimigos com SpawnComponent
+
+**Objetivo:** gerar componentes periodicamente, removê-los ao saírem da tela e contá-los com `children.query`.
+
+```dart
+import 'dart:math';
+
+import 'package:flame/components.dart';
+import 'package:flame/game.dart';
+import 'package:flutter/material.dart';
+
+void main() => runApp(GameWidget(game: SpawnGame()));
+
+class SpawnGame extends FlameGame {
+  final _label = TextComponent(
+    position: Vector2(10, 10),
+    textRenderer: TextPaint(style: const TextStyle(color: Colors.white)),
+  );
+
+  @override
+  Future<void> onLoad() async {
+    add(_label);
+    add(SpawnComponent(
+      factory: (i) => Drop(),
+      period: 0.4,
+      area: Rectangle.fromLTWH(20, -30, size.x - 40, 1),
+    ));
+  }
+
+  @override
+  void update(double dt) {
+    super.update(dt);
+    _label.text = 'Gotas na tela: ${children.query<Drop>().length}';
+  }
+}
+
+class Drop extends CircleComponent {
+  Drop()
+      : _speed = 100 + Random().nextDouble() * 150,
+        super(radius: 12, anchor: Anchor.center, paint: Paint()..color = Colors.lightBlue);
+
+  final double _speed;
+
+  @override
+  void update(double dt) {
+    super.update(dt);
+    y += _speed * dt;
+    if (y > (findGame() as FlameGame).size.y + 20) removeFromParent();
+  }
+}
+```
+
+**Como rodar:** Crie o projeto como no [item 7](#7-criando-o-projeto), cole o código em `lib/main.dart` e rode `flutter run -d chrome` (ou desktop/emulador).
+
+**O que observar:** o contador estabiliza, porque cada gota é removida ao sair. Sem o `removeFromParent()` ele cresceria sem parar, o problema de performance do [item 86](#86-performance).
+
 ---
 
 ## 62. Áudio
@@ -1922,6 +2522,99 @@ Cada quadrado pode representar um tile de:
 32×32
 64×64
 ```
+
+
+### Mini-projeto: Tilemap em código com movimento em grade
+
+**Objetivo:** entender como um tile map vira um grid de células, desenhando o mapa a partir de uma lista de strings (sem `.tmx` nem imagens) e andando só por tiles livres.
+
+```dart
+import 'package:flame/components.dart';
+import 'package:flame/game.dart';
+import 'package:flame/input.dart';
+import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
+
+const tile = 48.0;
+const level = [
+  '##########',
+  '#........#',
+  '#..~~~...#',
+  '#..~~~.T.#',
+  '#........#',
+  '#.T......#',
+  '##########',
+];
+
+void main() => runApp(GameWidget(game: TileGame()));
+
+class TileGame extends FlameGame with KeyboardEvents {
+  late final TileMap map;
+  late final RectangleComponent hero;
+  int col = 1, row = 1;
+
+  @override
+  Future<void> onLoad() async {
+    map = TileMap();
+    hero = RectangleComponent(paint: Paint()..color = Colors.orange, size: Vector2.all(tile - 16));
+    map.add(hero); // filho do mapa: usa coordenadas locais
+    add(map);
+    _place();
+  }
+
+  void _place() => hero.position.setValues(col * tile + 8, row * tile + 8);
+
+  @override
+  KeyEventResult onKeyEvent(KeyEvent event, Set<LogicalKeyboardKey> keys) {
+    if (event is! KeyDownEvent) return KeyEventResult.ignored;
+    var dc = 0, dr = 0;
+    if (event.logicalKey == LogicalKeyboardKey.arrowLeft) dc = -1;
+    if (event.logicalKey == LogicalKeyboardKey.arrowRight) dc = 1;
+    if (event.logicalKey == LogicalKeyboardKey.arrowUp) dr = -1;
+    if (event.logicalKey == LogicalKeyboardKey.arrowDown) dr = 1;
+    if (map.walkable(col + dc, row + dr)) {
+      col += dc;
+      row += dr;
+      _place();
+    }
+    return KeyEventResult.handled;
+  }
+}
+
+class TileMap extends PositionComponent {
+  TileMap()
+      : super(
+          position: Vector2(20, 20),
+          size: Vector2(level[0].length * tile, level.length * tile),
+        );
+
+  static final _paints = {
+    '#': Paint()..color = Colors.grey.shade700,
+    '.': Paint()..color = Colors.green.shade400,
+    '~': Paint()..color = Colors.blue,
+    'T': Paint()..color = Colors.green.shade900,
+  };
+
+  bool walkable(int c, int r) =>
+      r >= 0 && r < level.length && c >= 0 && c < level[r].length && level[r][c] == '.';
+
+  @override
+  void render(Canvas canvas) {
+    for (var r = 0; r < level.length; r++) {
+      for (var c = 0; c < level[r].length; c++) {
+        canvas.drawRect(
+          Rect.fromLTWH(c * tile, r * tile, tile - 1, tile - 1),
+          _paints[level[r][c]]!,
+        );
+      }
+    }
+  }
+}
+```
+
+**Como rodar:** Crie o projeto como no [item 7](#7-criando-o-projeto), cole o código em `lib/main.dart` e rode `flutter run -d chrome` (ou desktop/emulador). Use as setas (web ou desktop).
+
+**O que observar:** o mapa é só dados (`level`); o jogo consulta `walkable(col, row)` para decidir se anda. É a mesma ideia de um `.tmx` do Tiled, em que as camadas de objetos/colisão viram essa consulta.
 
 ---
 
@@ -2668,7 +3361,645 @@ Não é recomendável começar diretamente por Forge2D ou por um RPG enorme.
 
 ---
 
-## 92. Projetos recomendados para aprender
+## 92. Projeto: Jogo de nave (Space Shooter)
+
+Um projeto multi-arquivo que junta movimento, tiros, inimigos, colisão, pontuação e game over, com HUD e menu em Flutter. Usa apenas formas desenhadas em código.
+
+**Objetivo:** mover a nave (setas/WASD ou arrastando), atirar automaticamente, destruir inimigos que caem (10 pontos cada) e perder quando as 3 vidas acabarem.
+
+Dependência e estrutura:
+
+```bash
+flutter pub add flame
+```
+
+```text
+lib/
+├── main.dart
+├── game/
+│   ├── space_game.dart
+│   └── components/
+│       ├── player.dart
+│       ├── bullet.dart
+│       └── enemy.dart
+└── ui/
+    └── overlays.dart
+```
+
+### lib/main.dart
+
+```dart
+import 'package:flame/game.dart';
+import 'package:flutter/material.dart';
+
+import 'game/space_game.dart';
+import 'ui/overlays.dart';
+
+void main() {
+  final game = SpaceGame();
+  runApp(
+    MaterialApp(
+      debugShowCheckedModeBanner: false,
+      home: Scaffold(
+        backgroundColor: Colors.black,
+        body: GameWidget<SpaceGame>(
+          game: game,
+          initialActiveOverlays: const ['hud'],
+          overlayBuilderMap: {
+            'hud': (_, g) => HudOverlay(g),
+            'gameOver': (_, g) => GameOverOverlay(g),
+          },
+        ),
+      ),
+    ),
+  );
+}
+```
+
+### lib/game/space_game.dart
+
+```dart
+import 'dart:math';
+
+import 'package:flame/collisions.dart';
+import 'package:flame/components.dart';
+import 'package:flame/game.dart';
+import 'package:flame/input.dart';
+import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
+
+import 'components/bullet.dart';
+import 'components/enemy.dart';
+import 'components/player.dart';
+
+class SpaceGame extends FlameGame with HasCollisionDetection, KeyboardEvents {
+  final score = ValueNotifier<int>(0);
+  final lives = ValueNotifier<int>(3);
+  final input = Vector2.zero(); // direção desejada (-1..1)
+  final _rng = Random();
+  late final Player player;
+
+  @override
+  Color backgroundColor() => const Color(0xFF05060F);
+
+  @override
+  Future<void> onLoad() async {
+    player = Player();
+    add(player);
+    add(SpawnComponent(
+      factory: (_) => Enemy(speed: 90 + _rng.nextDouble() * 120),
+      period: 0.9,
+      area: Rectangle.fromLTWH(30, -30, size.x - 60, 1),
+    ));
+  }
+
+  double _axis(bool neg, bool pos) => (pos ? 1.0 : 0.0) - (neg ? 1.0 : 0.0);
+
+  @override
+  KeyEventResult onKeyEvent(KeyEvent event, Set<LogicalKeyboardKey> keys) {
+    bool any(List<LogicalKeyboardKey> k) => k.any(keys.contains);
+    input.setValues(
+      _axis(any([LogicalKeyboardKey.arrowLeft, LogicalKeyboardKey.keyA]),
+          any([LogicalKeyboardKey.arrowRight, LogicalKeyboardKey.keyD])),
+      _axis(any([LogicalKeyboardKey.arrowUp, LogicalKeyboardKey.keyW]),
+          any([LogicalKeyboardKey.arrowDown, LogicalKeyboardKey.keyS])),
+    );
+    return KeyEventResult.handled;
+  }
+
+  void gameOver() {
+    pauseEngine();
+    overlays.add('gameOver');
+  }
+
+  void restart() {
+    children.whereType<Enemy>().toList().forEach((e) => e.removeFromParent());
+    children.whereType<Bullet>().toList().forEach((b) => b.removeFromParent());
+    score.value = 0;
+    lives.value = 3;
+    player.reset();
+    overlays.remove('gameOver');
+    resumeEngine();
+  }
+}
+```
+
+### lib/game/components/player.dart
+
+```dart
+import 'package:flame/collisions.dart';
+import 'package:flame/components.dart';
+import 'package:flame/events.dart';
+import 'package:flutter/material.dart';
+
+import '../space_game.dart';
+import 'bullet.dart';
+import 'enemy.dart';
+
+class Player extends RectangleComponent
+    with HasGameReference<SpaceGame>, CollisionCallbacks, DragCallbacks {
+  Player()
+      : super(
+          size: Vector2(36, 44),
+          anchor: Anchor.center,
+          paint: Paint()..color = Colors.cyanAccent,
+        );
+
+  static const speed = 300.0;
+  double _cooldown = 0;
+
+  @override
+  Future<void> onLoad() async {
+    add(RectangleHitbox());
+    reset();
+  }
+
+  void reset() => position = Vector2(game.size.x / 2, game.size.y - 80);
+
+  @override
+  void update(double dt) {
+    super.update(dt);
+    if (!game.input.isZero()) {
+      position += game.input.normalized() * speed * dt;
+    }
+    position.clamp(Vector2(20, 20), game.size - Vector2(20, 20));
+
+    _cooldown -= dt;
+    if (_cooldown <= 0) {
+      _cooldown = 0.25; // 4 tiros por segundo
+      game.add(Bullet(position - Vector2(0, height / 2)));
+    }
+  }
+
+  @override
+  void onDragUpdate(DragUpdateEvent event) {
+    position += event.localDelta; // controle por toque
+  }
+
+  @override
+  void onCollisionStart(Set<Vector2> points, PositionComponent other) {
+    super.onCollisionStart(points, other);
+    if (other is Enemy) {
+      other.removeFromParent();
+      game.lives.value--;
+      if (game.lives.value <= 0) game.gameOver();
+    }
+  }
+}
+```
+
+### lib/game/components/bullet.dart
+
+```dart
+import 'package:flame/collisions.dart';
+import 'package:flame/components.dart';
+import 'package:flutter/material.dart';
+
+import '../space_game.dart';
+import 'enemy.dart';
+
+class Bullet extends RectangleComponent
+    with HasGameReference<SpaceGame>, CollisionCallbacks {
+  Bullet(Vector2 start)
+      : super(
+          position: start,
+          size: Vector2(6, 16),
+          anchor: Anchor.center,
+          paint: Paint()..color = Colors.yellow,
+        );
+
+  @override
+  Future<void> onLoad() async {
+    add(RectangleHitbox());
+  }
+
+  @override
+  void update(double dt) {
+    super.update(dt);
+    y -= 520 * dt;
+    if (y < -20) removeFromParent(); // saiu da tela
+  }
+
+  @override
+  void onCollisionStart(Set<Vector2> points, PositionComponent other) {
+    super.onCollisionStart(points, other);
+    if (other is Enemy) {
+      other.removeFromParent();
+      removeFromParent();
+      game.score.value += 10;
+    }
+  }
+}
+```
+
+### lib/game/components/enemy.dart
+
+```dart
+import 'package:flame/collisions.dart';
+import 'package:flame/components.dart';
+import 'package:flutter/material.dart';
+
+import '../space_game.dart';
+
+class Enemy extends CircleComponent with HasGameReference<SpaceGame> {
+  Enemy({required this.speed})
+      : super(radius: 18, anchor: Anchor.center, paint: Paint()..color = Colors.redAccent);
+
+  final double speed;
+
+  @override
+  Future<void> onLoad() async {
+    // passivo: não procura colisões; quem colide com ele são Bullet e Player
+    add(CircleHitbox()..collisionType = CollisionType.passive);
+  }
+
+  @override
+  void update(double dt) {
+    super.update(dt);
+    y += speed * dt;
+    if (y > game.size.y + 30) removeFromParent();
+  }
+}
+```
+
+### lib/ui/overlays.dart
+
+```dart
+import 'package:flutter/material.dart';
+
+import '../game/space_game.dart';
+
+const _style = TextStyle(color: Colors.white, fontSize: 18);
+
+class HudOverlay extends StatelessWidget {
+  const HudOverlay(this.game, {super.key});
+  final SpaceGame game;
+
+  @override
+  Widget build(BuildContext context) {
+    return SafeArea(
+      child: Padding(
+        padding: const EdgeInsets.all(12),
+        child: Row(
+          mainAxisAlignment: MainAxisAlignment.spaceBetween,
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            ValueListenableBuilder<int>(
+              valueListenable: game.score,
+              builder: (_, v, __) => Text('Score: $v', style: _style),
+            ),
+            ValueListenableBuilder<int>(
+              valueListenable: game.lives,
+              builder: (_, v, __) => Text('Vidas: $v', style: _style),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+class GameOverOverlay extends StatelessWidget {
+  const GameOverOverlay(this.game, {super.key});
+  final SpaceGame game;
+
+  @override
+  Widget build(BuildContext context) {
+    return Center(
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          const Text('GAME OVER', style: TextStyle(color: Colors.white, fontSize: 36)),
+          ValueListenableBuilder<int>(
+            valueListenable: game.score,
+            builder: (_, v, __) => Text('Pontuação final: $v', style: _style),
+          ),
+          const SizedBox(height: 16),
+          ElevatedButton(onPressed: game.restart, child: const Text('Jogar de novo')),
+        ],
+      ),
+    );
+  }
+}
+```
+
+**Como rodar:** `flutter run -d chrome` (ou desktop/emulador). Os exemplos usam `HasGameReference`, disponível nas versões recentes do Flame 1.x (nas mais antigas, `HasGameRef` e `gameRef`).
+
+**O que observar:**
+
+```text
+Player ──atira──▶ Bullet ──colide──▶ Enemy  → score += 10
+Enemy  ──colide──▶ Player            → vidas--, 0 = gameOver()
+gameOver() → pauseEngine() + overlay Flutter → restart()
+```
+
+- `SpaceGame` guarda só o estado compartilhado (score, vidas, input); o comportamento fica nos componentes, evitando o [God Object](#76-god-object).
+- O HUD é Flutter, ouvindo `ValueNotifier`; o gameplay não usa `setState`.
+- Para evoluir: adicione `ScaleEffect` ao destruir inimigos, sons com `flame_audio` (item 62), ondas de dificuldade crescente e sprites no lugar dos retângulos.
+
+---
+
+## 93. Projeto: Platformer simples com tilemap e física
+
+Um platformer com mapa em tiles (lista de strings), gravidade, pulo e colisão com o cenário resolvida eixo a eixo, câmera seguindo o herói e coleta de moedas. A "física" é a clássica de plataforma (velocidade, gravidade e AABB contra tiles), suficiente sem Forge2D (veja o [item 50](#50-collision-detection-ou-forge2d)).
+
+**Objetivo:** andar (setas ou A/D), pular (espaço, seta para cima ou W), coletar todas as moedas e não cair no buraco.
+
+```bash
+flutter pub add flame
+```
+
+```text
+lib/
+├── main.dart
+└── game/
+    ├── platformer_game.dart
+    ├── level.dart
+    ├── hero.dart
+    └── coin.dart
+```
+
+### lib/main.dart
+
+```dart
+import 'package:flame/game.dart';
+import 'package:flutter/material.dart';
+
+import 'game/platformer_game.dart';
+
+void main() => runApp(GameWidget(game: PlatformerGame()));
+```
+
+### lib/game/level.dart
+
+```dart
+import 'package:flame/components.dart';
+import 'package:flutter/material.dart';
+
+const tileSize = 32.0;
+
+// '#' = chão/bloco, 'C' = moeda, 'P' = início do herói, '.' = vazio
+const levelMap = [
+  '..............................',
+  '..............................',
+  '..............................',
+  '..............CC....CC........',
+  '.............####..#####......',
+  '.........CC...................',
+  '........####..................',
+  '..P............CC.............',
+  '########################...###',
+  '########################...###',
+];
+
+class Level extends PositionComponent {
+  Level()
+      : super(
+          size: Vector2(levelMap[0].length * tileSize, levelMap.length * tileSize),
+        );
+
+  final _block = Paint()..color = const Color(0xFF6D4C41);
+  final _top = Paint()..color = const Color(0xFF66BB6A);
+
+  /// Fora dos lados do mapa é parede; acima e abaixo é vazio.
+  bool solid(int c, int r) {
+    if (c < 0 || c >= levelMap[0].length) return true;
+    if (r < 0 || r >= levelMap.length) return false;
+    return levelMap[r][c] == '#';
+  }
+
+  Iterable<Vector2> get coins => _find('C');
+
+  Vector2 get spawn => _find('P').first;
+
+  Iterable<Vector2> _find(String char) sync* {
+    for (var r = 0; r < levelMap.length; r++) {
+      for (var c = 0; c < levelMap[r].length; c++) {
+        if (levelMap[r][c] == char) yield Vector2(c * tileSize, r * tileSize);
+      }
+    }
+  }
+
+  @override
+  void render(Canvas canvas) {
+    for (var r = 0; r < levelMap.length; r++) {
+      for (var c = 0; c < levelMap[r].length; c++) {
+        if (levelMap[r][c] != '#') continue;
+        final rect = Rect.fromLTWH(c * tileSize, r * tileSize, tileSize, tileSize);
+        canvas.drawRect(rect, _block);
+        if (!solid(c, r - 1)) {
+          canvas.drawRect(Rect.fromLTWH(rect.left, rect.top, tileSize, 6), _top);
+        }
+      }
+    }
+  }
+}
+```
+
+### lib/game/platformer_game.dart
+
+```dart
+import 'package:flame/collisions.dart';
+import 'package:flame/components.dart';
+import 'package:flame/game.dart';
+import 'package:flame/input.dart';
+import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
+
+import 'coin.dart';
+import 'hero.dart';
+import 'level.dart';
+
+class PlatformerGame extends FlameGame with HasCollisionDetection, KeyboardEvents {
+  double moveX = 0;
+  bool jump = false;
+  int collected = 0;
+  late final int totalCoins;
+  late final Level level;
+  late final Hero hero;
+  final hud = TextComponent(
+    position: Vector2(8, 8),
+    textRenderer: TextPaint(
+      style: const TextStyle(color: Colors.white, fontSize: 16, fontWeight: FontWeight.bold),
+    ),
+  );
+
+  @override
+  Color backgroundColor() => const Color(0xFF87CEEB);
+
+  @override
+  Future<void> onLoad() async {
+    level = Level();
+    world.add(level);
+    final coins = level.coins.toList();
+    totalCoins = coins.length;
+    for (final p in coins) {
+      world.add(Coin(p + Vector2.all(tileSize / 2)));
+    }
+    hero = Hero();
+    world.add(hero);
+
+    camera.viewfinder.visibleGameSize = Vector2(480, 270);
+    camera.viewfinder.anchor = Anchor.center;
+    camera.follow(hero);
+    camera.setBounds(Rectangle.fromLTWH(
+      240, 135, level.width - 480, level.height - 270,
+    ));
+    camera.viewport.add(hud); // HUD fixo na tela
+    addCoin(0);
+  }
+
+  void addCoin(int n) {
+    collected += n;
+    hud.text = 'Moedas: $collected / $totalCoins';
+  }
+
+  @override
+  KeyEventResult onKeyEvent(KeyEvent event, Set<LogicalKeyboardKey> keys) {
+    final left = keys.contains(LogicalKeyboardKey.arrowLeft) || keys.contains(LogicalKeyboardKey.keyA);
+    final right = keys.contains(LogicalKeyboardKey.arrowRight) || keys.contains(LogicalKeyboardKey.keyD);
+    moveX = (right ? 1.0 : 0.0) - (left ? 1.0 : 0.0);
+    jump = keys.contains(LogicalKeyboardKey.space) ||
+        keys.contains(LogicalKeyboardKey.arrowUp) ||
+        keys.contains(LogicalKeyboardKey.keyW);
+    return KeyEventResult.handled;
+  }
+}
+```
+
+### lib/game/hero.dart
+
+```dart
+import 'package:flame/collisions.dart';
+import 'package:flame/components.dart';
+import 'package:flutter/material.dart';
+
+import 'level.dart';
+import 'platformer_game.dart';
+
+class Hero extends RectangleComponent
+    with HasGameReference<PlatformerGame>, CollisionCallbacks {
+  Hero() : super(size: Vector2(24, 28), paint: Paint()..color = Colors.deepOrange);
+
+  static const _speed = 160.0;
+  static const _gravity = 1200.0;
+  static const _jumpSpeed = 480.0;
+
+  final velocity = Vector2.zero();
+  bool _onGround = false;
+
+  @override
+  Future<void> onLoad() async {
+    add(RectangleHitbox());
+    _respawn();
+  }
+
+  void _respawn() {
+    position = game.level.spawn + Vector2(4, tileSize - height);
+    velocity.setZero();
+  }
+
+  @override
+  void update(double dt) {
+    super.update(dt);
+    velocity.x = game.moveX * _speed;
+    velocity.y += _gravity * dt; // gravidade: aceleração constante
+    if (game.jump && _onGround) velocity.y = -_jumpSpeed;
+
+    // Um eixo por vez: evita "agarrar" nas quinas dos tiles.
+    x += velocity.x * dt;
+    _resolve(horizontal: true);
+    y += velocity.y * dt;
+    _onGround = false;
+    _resolve(horizontal: false);
+
+    if (y > game.level.height + 64) _respawn(); // caiu no buraco
+  }
+
+  void _resolve({required bool horizontal}) {
+    final left = (x / tileSize).floor();
+    final right = ((x + width - 0.01) / tileSize).floor();
+    final top = (y / tileSize).floor();
+    final bottom = ((y + height - 0.01) / tileSize).floor();
+    for (var r = top; r <= bottom; r++) {
+      for (var c = left; c <= right; c++) {
+        if (!game.level.solid(c, r)) continue;
+        if (horizontal) {
+          if (velocity.x > 0) x = c * tileSize - width;
+          if (velocity.x < 0) x = (c + 1) * tileSize;
+        } else if (velocity.y > 0) {
+          y = r * tileSize - height; // pousou no chão
+          _onGround = true;
+          velocity.y = 0;
+        } else if (velocity.y < 0) {
+          y = (r + 1) * tileSize; // bateu a cabeça
+          velocity.y = 0;
+        }
+      }
+    }
+  }
+}
+```
+
+### lib/game/coin.dart
+
+```dart
+import 'package:flame/collisions.dart';
+import 'package:flame/components.dart';
+import 'package:flame/effects.dart';
+import 'package:flutter/material.dart';
+
+import 'hero.dart';
+import 'platformer_game.dart';
+
+class Coin extends CircleComponent
+    with HasGameReference<PlatformerGame>, CollisionCallbacks {
+  Coin(Vector2 center)
+      : super(
+          position: center,
+          radius: 9,
+          anchor: Anchor.center,
+          paint: Paint()..color = Colors.amber,
+        );
+
+  @override
+  Future<void> onLoad() async {
+    add(CircleHitbox()..collisionType = CollisionType.passive);
+    add(ScaleEffect.by(
+      Vector2.all(1.25),
+      EffectController(duration: 0.5, alternate: true, infinite: true),
+    ));
+  }
+
+  @override
+  void onCollisionStart(Set<Vector2> points, PositionComponent other) {
+    super.onCollisionStart(points, other);
+    if (other is Hero) {
+      game.addCoin(1);
+      removeFromParent();
+    }
+  }
+}
+```
+
+**Como rodar:** `flutter run -d chrome` (ou desktop). Teclado exige web/desktop.
+
+**O que observar:**
+
+```text
+update(dt):
+  velocity.y += gravidade * dt
+  x += vx * dt  → resolve tiles em X
+  y += vy * dt  → resolve tiles em Y (chão => onGround, teto => vy = 0)
+```
+
+- O mapa é dado (`levelMap`); trocar por um `.tmx` do Tiled significa só trocar a fonte de `solid()` e das moedas (itens 63 e 64).
+- A câmera usa resolução virtual (`visibleGameSize`) e `setBounds` para não mostrar fora do mapa; o HUD vai no `viewport`, por isso não se move com o mundo.
+- Pule mais alto aumentando `_jumpSpeed`: com gravidade 1200, 480 dá ~96 px (3 tiles). Se precisar de rotação, empurrões e objetos soltos, aí sim migre para Forge2D.
+
+---
+
+## 94. Projetos recomendados para aprender
 
 ### Projeto 1 — Pegue as moedas
 
@@ -2746,7 +4077,7 @@ Multiple levels
 
 ---
 
-## 93. Mapa mental final
+## 95. Mapa mental final
 
 ```text
                   FLUTTER
@@ -2789,7 +4120,7 @@ Flutter Overlays
 
 ---
 
-## 94. A principal mudança de mentalidade
+## 96. A principal mudança de mentalidade
 
 No Flutter tradicional, frequentemente pensamos assim:
 

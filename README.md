@@ -100,10 +100,7 @@ guides/
 │   ├── 38-backend-para-flutter.md                     # NestJS, Firebase/Supabase, GraphQL e Dart no servidor
 │   ├── 39-banco-de-dados-remoto.md                    # PostgreSQL, MongoDB, Redis, CQRS e cache
 │   ├── 40-sensores-camera-e-conectividade.md          # Sensores, câmera, AR, USB serial e Wi-Fi
-│   ├── 41-engine-dart-vm-embarcado.md                 # Engine, Dart VM, AOT e Flutter embarcado
-│   ├── 42-apendice-a-taskflow-codigo.md               # Apêndice A: código completo do app TaskFlow (lib/)
-│   ├── 44-projeto-taskflow.md                         # Visão geral do projeto TaskFlow: etapas, pacotes e estrutura
-│   └── 43-apendice-b-taskflow-testes-e-config.md# Apêndice B: testes, pubspec e arquivos de plataforma do TaskFlow
+│   └── 41-engine-dart-vm-embarcado.md                 # Engine, Dart VM, AOT e Flutter embarcado
 ├── docker/
 │   ├── 01_conceitos.md                                # O que são containers, VMs, Docker Engine e Docker Hub
 │   ├── 02_imagens.md                                  # Layers, OverlayFS, Copy-on-Write e comandos docker image

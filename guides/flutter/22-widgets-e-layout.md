@@ -22,8 +22,8 @@ Em Flutter, tudo é widget: a interface é uma árvore de descrições imutávei
 - [12. TextField, Form e validação](#12-textfield-form-e-validação)
 - [13. Projeto sugerido 1: app de notas](#13-projeto-sugerido-1-app-de-notas)
 - [14. Projeto sugerido 2: Pokédex](#14-projeto-sugerido-2-pokédex)
-- [15. Erros comuns de layout](#15-erros-comuns-de-layout)
-- [16. Projeto TaskFlow – Etapa 02: lista, tile e formulário](#16-projeto-taskflow--etapa-02-lista-tile-e-formulário)
+- [15. Projeto: catálogo responsivo](#15-projeto-catálogo-responsivo)
+- [16. Erros comuns de layout](#16-erros-comuns-de-layout)
 - [17. Checklist](#17-checklist)
 
 ---
@@ -60,9 +60,6 @@ Armadilhas:
 - Um context só enxerga **ancestrais**. Para ler um Provider/Scaffold criado no mesmo `build`, use `Builder` ou extraia um widget filho.
 - Não use `context` depois de um `await` sem checar `if (!context.mounted) return;`.
 - `of(context)` registra dependência: o widget reconstrói quando o ancestral muda.
-
-```dart
-```
 
 ---
 
@@ -127,12 +124,6 @@ class _ExemploState extends State<Exemplo> with WidgetsBindingObserver {
   }
 
   @override
-  void didUpdateWidget(covariant Exemplo oldWidget) {
-    super.didUpdateWidget(oldWidget); // o pai reconstruiu com novos parâmetros
-    if (oldWidget.id != widget.id) {/* recarregar dados */}
-  }
-
-  @override
   Widget build(BuildContext context) => TextField(controller: _ctrl);
 
   @override
@@ -160,6 +151,83 @@ Regras: `build` deve ser puro e rápido; `setState` não vale após `dispose` (u
 Keys preservam identidade de Elements em listas reordenáveis ou com itens com estado (ex.: `CheckboxListTile(key: ValueKey(t.id), ...)`).
 
 `ValueKey` para dados com id, `ObjectKey` para objetos, `UniqueKey` para forçar recriação, `GlobalKey` apenas quando precisa acessar State de fora (uso caro, com parcimônia).
+
+### Mini-projeto: Stateless vs Stateful e o efeito das Keys
+
+Objetivo: ver na prática que o `State` pertence ao Element (posição + tipo + key), não ao widget.
+
+Como rodar: `flutter create lab`, substitua `lib/main.dart` pelo código abaixo e execute `flutter run`. Os demais mini-projetos usam o mesmo procedimento.
+
+```dart
+import 'package:flutter/material.dart';
+
+void main() => runApp(const MaterialApp(home: TelaContadores()));
+
+// Stateless: só exibe o que recebe. O log mostra quando é reconstruído.
+class Rotulo extends StatelessWidget {
+  const Rotulo(this.texto, {super.key});
+  final String texto;
+  @override
+  Widget build(BuildContext context) {
+    debugPrint('build Rotulo $texto');
+    return Text(texto, style: Theme.of(context).textTheme.titleMedium);
+  }
+}
+
+// Stateful: guarda _valor no State, que sobrevive aos rebuilds.
+class Contador extends StatefulWidget {
+  const Contador({super.key, required this.nome});
+  final String nome;
+  @override
+  State<Contador> createState() => _ContadorState();
+}
+
+class _ContadorState extends State<Contador> {
+  int _valor = 0;
+  @override
+  Widget build(BuildContext context) {
+    return ListTile(
+      title: Rotulo('Contador ${widget.nome}'),
+      subtitle: Text('valor: $_valor'),
+      trailing: IconButton(
+        icon: const Icon(Icons.add),
+        onPressed: () => setState(() => _valor++),
+      ),
+    );
+  }
+}
+
+class TelaContadores extends StatefulWidget {
+  const TelaContadores({super.key});
+  @override
+  State<TelaContadores> createState() => _TelaContadoresState();
+}
+
+class _TelaContadoresState extends State<TelaContadores> {
+  List<String> _nomes = ['A', 'B'];
+  bool _usarKeys = false;
+  @override
+  Widget build(BuildContext context) {
+    return Scaffold(
+      appBar: AppBar(title: const Text('Stateless vs Stateful')),
+      body: Column(children: [
+        SwitchListTile(
+          title: const Text('Usar ValueKey'),
+          value: _usarKeys,
+          onChanged: (v) => setState(() => _usarKeys = v),
+        ),
+        for (final n in _nomes) Contador(key: _usarKeys ? ValueKey(n) : null, nome: n),
+        FilledButton(
+          onPressed: () => setState(() => _nomes = _nomes.reversed.toList()),
+          child: const Text('Trocar ordem'),
+        ),
+      ]),
+    );
+  }
+}
+```
+
+O que observar: incremente A algumas vezes e toque em "Trocar ordem". Sem keys, os nomes trocam mas os valores ficam na posição (o Element casa por tipo e posição, e reaproveita o State). Com `ValueKey`, o valor acompanha o contador. No log, `Rotulo` é reconstruído a cada `setState` do pai, o que é barato por ser Stateless.
 
 ---
 
@@ -253,6 +321,75 @@ Column(children: [
 // ListView(shrinkWrap: true, physics: const NeverScrollableScrollPhysics())
 ```
 
+### Mini-projeto: laboratório de constraints
+
+Objetivo: enxergar as constraints que o pai entrega ao filho e por que um `SizedBox` às vezes é ignorado.
+
+```dart
+import 'package:flutter/material.dart';
+
+void main() => runApp(const MaterialApp(home: LabConstraints()));
+
+class LabConstraints extends StatefulWidget {
+  const LabConstraints({super.key});
+  @override
+  State<LabConstraints> createState() => _LabConstraintsState();
+}
+
+class _LabConstraintsState extends State<LabConstraints> {
+  double _largura = 150;
+  bool _centro = false;
+
+  @override
+  Widget build(BuildContext context) {
+    // O filho pede _largura x 80 e mostra o que REALMENTE recebeu do pai.
+    final filho = SizedBox(
+      width: _largura,
+      height: 80,
+      child: LayoutBuilder(
+        builder: (_, c) => ColoredBox(
+          color: Colors.indigo,
+          child: Center(
+            child: Text(
+              'w ${c.minWidth.round()}-${c.maxWidth.round()}\n'
+              'h ${c.minHeight.round()}-${c.maxHeight.round()}',
+              textAlign: TextAlign.center,
+              style: const TextStyle(color: Colors.white),
+            ),
+          ),
+        ),
+      ),
+    );
+    return Scaffold(
+      appBar: AppBar(title: const Text('Constraints')),
+      body: Padding(
+        padding: const EdgeInsets.all(16),
+        child: Column(children: [
+          Text('Pede ${_largura.round()} x 80'),
+          Slider(min: 50, max: 400, value: _largura, onChanged: (v) => setState(() => _largura = v)),
+          SwitchListTile(
+            title: const Text('Envolver em Center (constraints loose)'),
+            value: _centro,
+            onChanged: (v) => setState(() => _centro = v),
+          ),
+          // O pai impõe 300x200 tight ao que estiver dentro da borda.
+          SizedBox(
+            width: 300,
+            height: 200,
+            child: DecoratedBox(
+              decoration: BoxDecoration(border: Border.all()),
+              child: _centro ? Center(child: filho) : filho,
+            ),
+          ),
+        ]),
+      ),
+    );
+  }
+}
+```
+
+O que observar: sem `Center`, o filho recebe min = max = 300x200 (tight) e ignora o tamanho pedido. Com `Center`, recebe 0 a 300 x 0 a 200 (loose) e respeita 80 de altura e a largura do slider, limitado a 300. Arrastar o slider acima de 300 nunca passa disso: o filho não ultrapassa as constraints.
+
 ---
 
 ## 5. Row, Column, Expanded e Flexible
@@ -312,6 +449,73 @@ Wrap(
 );
 ```
 
+### Mini-projeto: cartão de perfil
+
+Objetivo: combinar `Row`, `Column`, `Expanded` com `flex` e truncamento de texto sem overflow.
+
+```dart
+import 'package:flutter/material.dart';
+
+void main() => runApp(const MaterialApp(
+      home: Scaffold(body: Center(child: CartaoPerfil())),
+    ));
+
+class CartaoPerfil extends StatelessWidget {
+  const CartaoPerfil({super.key});
+  @override
+  Widget build(BuildContext context) {
+    return Card(
+      margin: const EdgeInsets.all(16),
+      child: Padding(
+        padding: const EdgeInsets.all(16),
+        child: Column(mainAxisSize: MainAxisSize.min, children: [
+          Row(children: [
+            const CircleAvatar(radius: 28, child: Text('AL')),
+            const SizedBox(width: 12),
+            const Expanded(
+              child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                Text(
+                  'Ada Lovelace, matemática e pioneira da computação',
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: TextStyle(fontWeight: FontWeight.bold),
+                ),
+                Text('Engenheira de software'),
+              ]),
+            ),
+            const Chip(label: Text('Pro')),
+          ]),
+          const SizedBox(height: 16),
+          const Row(children: [
+            Expanded(flex: 2, child: Metrica('Projetos', '42')),
+            Expanded(child: Metrica('Seguidores', '1,2k')),
+            Expanded(child: Metrica('Seguindo', '87')),
+          ]),
+          const SizedBox(height: 16),
+          Row(children: [
+            Expanded(child: FilledButton(onPressed: () {}, child: const Text('Seguir'))),
+            const SizedBox(width: 8),
+            OutlinedButton(onPressed: () {}, child: const Text('Mensagem')),
+          ]),
+        ]),
+      ),
+    );
+  }
+}
+
+class Metrica extends StatelessWidget {
+  const Metrica(this.rotulo, this.valor, {super.key});
+  final String rotulo, valor;
+  @override
+  Widget build(BuildContext context) => Column(children: [
+        Text(valor, style: Theme.of(context).textTheme.titleLarge),
+        Text(rotulo, style: Theme.of(context).textTheme.bodySmall),
+      ]);
+}
+```
+
+O que observar: o nome longo é cortado porque está em `Expanded`; sem ele, haveria `RenderFlex overflowed`. Em "Projetos", `flex: 2` dá o dobro de espaço às outras métricas. Remova o `Expanded` do primeiro botão e veja o botão encolher ao tamanho do conteúdo. Estreite a janela (desktop/web) para testar.
+
 ---
 
 ## 6. Stack, Align e Positioned
@@ -331,6 +535,99 @@ Stack(
 ```
 
 `Align`/`Center` posicionam um filho dentro do pai. `FractionallySizedBox` define tamanho proporcional. Para badge sobre ícone existe `Badge` do Material 3.
+
+### Mini-projeto: avatar com badge e legenda sobreposta
+
+Objetivo: usar `Stack`, `Positioned` e `Align` para sobrepor badge de notificação, indicador de status e legenda.
+
+```dart
+import 'package:flutter/material.dart';
+
+void main() => runApp(const MaterialApp(home: TelaAvatar()));
+
+class TelaAvatar extends StatefulWidget {
+  const TelaAvatar({super.key});
+  @override
+  State<TelaAvatar> createState() => _TelaAvatarState();
+}
+
+class _TelaAvatarState extends State<TelaAvatar> {
+  int _notificacoes = 3;
+
+  @override
+  Widget build(BuildContext context) {
+    return Scaffold(
+      appBar: AppBar(title: const Text('Stack')),
+      body: Center(
+        child: Column(mainAxisSize: MainAxisSize.min, children: [
+          Stack(
+            clipBehavior: Clip.none, // permite o badge vazar para fora do avatar
+            children: [
+              const CircleAvatar(radius: 44, child: Text('DB', style: TextStyle(fontSize: 28))),
+              Positioned(
+                top: -4,
+                right: -8,
+                child: Container(
+                  padding: const EdgeInsets.symmetric(horizontal: 7, vertical: 2),
+                  decoration: BoxDecoration(
+                    color: Colors.red,
+                    borderRadius: BorderRadius.circular(12),
+                    border: Border.all(color: Colors.white, width: 2),
+                  ),
+                  child: Text('$_notificacoes', style: const TextStyle(color: Colors.white, fontSize: 12)),
+                ),
+              ),
+              Positioned(
+                bottom: 2,
+                right: 2,
+                child: Container(
+                  width: 18,
+                  height: 18,
+                  decoration: BoxDecoration(
+                    color: Colors.green,
+                    shape: BoxShape.circle,
+                    border: Border.all(color: Colors.white, width: 2),
+                  ),
+                ),
+              ),
+            ],
+          ),
+          const SizedBox(height: 16),
+          FilledButton(
+            onPressed: () => setState(() => _notificacoes++),
+            child: const Text('Nova notificação'),
+          ),
+          const SizedBox(height: 32),
+          // Stack com filho não posicionado dimensiona o conjunto; Align ancora a legenda.
+          ClipRRect(
+            borderRadius: BorderRadius.circular(12),
+            child: Stack(children: [
+              Container(
+                width: 260,
+                height: 120,
+                decoration: const BoxDecoration(
+                  gradient: LinearGradient(colors: [Colors.indigo, Colors.teal]),
+                ),
+              ),
+              const Positioned.fill(
+                child: Align(
+                  alignment: Alignment.bottomLeft,
+                  child: Padding(
+                    padding: EdgeInsets.all(12),
+                    child: Text('Legenda no canto', style: TextStyle(color: Colors.white)),
+                  ),
+                ),
+              ),
+            ]),
+          ),
+        ]),
+      ),
+    );
+  }
+}
+```
+
+O que observar: com `clipBehavior: Clip.none` o badge ultrapassa a borda do avatar; mude para `Clip.hardEdge` e ele é cortado. Os filhos do `Stack` são desenhados na ordem da lista (o último fica por cima). Troque `Positioned.fill` + `Align` por `Positioned(bottom: 0, left: 0, ...)` e compare as duas formas de ancorar.
 
 ---
 
@@ -469,6 +766,131 @@ CustomScrollView(
 
 Para otimização de listas grandes, veja o capítulo de Performance.
 
+### Mini-projeto: galeria com GridView
+
+Objetivo: grid com número de colunas ajustável e seleção de item, sem depender de rede.
+
+```dart
+import 'package:flutter/material.dart';
+
+void main() => runApp(const MaterialApp(home: Galeria()));
+
+class Galeria extends StatefulWidget {
+  const Galeria({super.key});
+  @override
+  State<Galeria> createState() => _GaleriaState();
+}
+
+class _GaleriaState extends State<Galeria> {
+  int _colunas = 3;
+  int? _selecionado;
+
+  @override
+  Widget build(BuildContext context) {
+    return Scaffold(
+      appBar: AppBar(title: const Text('Galeria')),
+      body: Column(children: [
+        Padding(
+          padding: const EdgeInsets.all(12),
+          child: SegmentedButton<int>(
+            segments: const [
+              ButtonSegment(value: 2, label: Text('2')),
+              ButtonSegment(value: 3, label: Text('3')),
+              ButtonSegment(value: 4, label: Text('4')),
+            ],
+            selected: {_colunas},
+            onSelectionChanged: (s) => setState(() => _colunas = s.first),
+          ),
+        ),
+        Expanded( // o grid precisa de altura limitada
+          child: GridView.builder(
+            padding: const EdgeInsets.all(12),
+            gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
+              crossAxisCount: _colunas,
+              mainAxisSpacing: 8,
+              crossAxisSpacing: 8,
+            ),
+            itemCount: 30,
+            itemBuilder: (_, i) {
+              final cor = Colors.primaries[i % Colors.primaries.length];
+              return GestureDetector(
+                onTap: () => setState(() => _selecionado = i),
+                child: AnimatedContainer(
+                  duration: const Duration(milliseconds: 150),
+                  decoration: BoxDecoration(
+                    color: cor.shade300,
+                    borderRadius: BorderRadius.circular(12),
+                    border: _selecionado == i ? Border.all(width: 4) : null,
+                  ),
+                  child: Center(child: Text('${i + 1}')),
+                ),
+              );
+            },
+          ),
+        ),
+      ]),
+    );
+  }
+}
+```
+
+O que observar: trocar `crossAxisCount` reflui os itens sem reiniciar o app. Troque o delegate por `SliverGridDelegateWithMaxCrossAxisExtent(maxCrossAxisExtent: 120, ...)` para que as colunas dependam da largura da tela. Retire o `Expanded` e veja o erro de altura ilimitada.
+
+### Mini-projeto: SliverAppBar com lista
+
+Objetivo: cabeçalho que colapsa e rolagem única combinando widget comum e lista lazy.
+
+```dart
+import 'package:flutter/material.dart';
+
+void main() => runApp(const MaterialApp(home: TelaSlivers()));
+
+class TelaSlivers extends StatelessWidget {
+  const TelaSlivers({super.key});
+  @override
+  Widget build(BuildContext context) {
+    return Scaffold(
+      body: CustomScrollView(
+        slivers: [
+          SliverAppBar(
+            pinned: true,
+            expandedHeight: 180,
+            flexibleSpace: FlexibleSpaceBar(
+              title: const Text('Catálogo'),
+              background: DecoratedBox(
+                decoration: BoxDecoration(
+                  gradient: LinearGradient(
+                    begin: Alignment.topCenter,
+                    end: Alignment.bottomCenter,
+                    colors: [Colors.indigo.shade200, Colors.indigo.shade700],
+                  ),
+                ),
+              ),
+            ),
+          ),
+          const SliverToBoxAdapter(
+            child: Padding(
+              padding: EdgeInsets.all(16),
+              child: Text('Itens recentes', style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold)),
+            ),
+          ),
+          SliverList.builder(
+            itemCount: 40,
+            itemBuilder: (_, i) => ListTile(
+              leading: CircleAvatar(child: Text('${i + 1}')),
+              title: Text('Item ${i + 1}'),
+              subtitle: const Text('Descrição curta'),
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}
+```
+
+O que observar: ao rolar, a barra encolhe até a altura de toolbar e fica fixa (`pinned`). Adicione `floating: true, snap: true` para a barra reaparecer ao rolar para cima. Há um único scroll; não há `ListView` aninhado.
+
 ---
 
 ## 11. Layout responsivo
@@ -488,6 +910,77 @@ class Responsivo extends StatelessWidget {
 ```
 
 `LayoutBuilder` reage ao espaço do pai (preferível para componentes); `MediaQuery.sizeOf(context)` reage à janela. `OrientationBuilder`, `Flexible`, `FittedBox` e `AspectRatio` complementam. Use `MediaQuery.paddingOf(context)` para insets seguros.
+
+### Mini-projeto: shell responsivo com breakpoints
+
+Objetivo: trocar a navegação conforme a largura: barra inferior (celular), rail (tablet) e rail estendido (desktop).
+
+```dart
+import 'package:flutter/material.dart';
+
+void main() => runApp(const MaterialApp(home: ShellResponsivo()));
+
+class ShellResponsivo extends StatefulWidget {
+  const ShellResponsivo({super.key});
+  @override
+  State<ShellResponsivo> createState() => _ShellResponsivoState();
+}
+
+class _ShellResponsivoState extends State<ShellResponsivo> {
+  static const _destinos = [
+    ('Início', Icons.home),
+    ('Buscar', Icons.search),
+    ('Perfil', Icons.person),
+  ];
+  int _i = 0;
+
+  @override
+  Widget build(BuildContext context) {
+    return LayoutBuilder(builder: (context, c) {
+      final w = c.maxWidth;
+      void selecionar(int i) => setState(() => _i = i);
+      final corpo = Center(
+        child: Text(
+          '${_destinos[_i].$1}\nlargura: ${w.round()} dp',
+          textAlign: TextAlign.center,
+          style: Theme.of(context).textTheme.headlineSmall,
+        ),
+      );
+      if (w < 600) {
+        return Scaffold(
+          body: corpo,
+          bottomNavigationBar: NavigationBar(
+            selectedIndex: _i,
+            onDestinationSelected: selecionar,
+            destinations: [
+              for (final d in _destinos) NavigationDestination(icon: Icon(d.$2), label: d.$1),
+            ],
+          ),
+        );
+      }
+      final estendido = w >= 1000;
+      return Scaffold(
+        body: Row(children: [
+          NavigationRail(
+            extended: estendido,
+            labelType: estendido ? NavigationRailLabelType.none : NavigationRailLabelType.all,
+            selectedIndex: _i,
+            onDestinationSelected: selecionar,
+            destinations: [
+              for (final d in _destinos)
+                NavigationRailDestination(icon: Icon(d.$2), label: Text(d.$1)),
+            ],
+          ),
+          const VerticalDivider(width: 1),
+          Expanded(child: corpo),
+        ]),
+      );
+    });
+  }
+}
+```
+
+O que observar: rode no Chrome (`flutter run -d chrome`) ou desktop e redimensione a janela: em 600 e 1000 dp a navegação muda de forma, mantendo o item selecionado, pois o `State` fica fora do `LayoutBuilder`. Use `MediaQuery.sizeOf(context)` no lugar do `LayoutBuilder` e note que ele reage à janela, não ao espaço do pai.
 
 ---
 
@@ -561,6 +1054,111 @@ Pontos-chave:
 - `TextEditingController` e `FocusNode` são criados no `initState`/campo e **descartados no `dispose`**.
 - `keyboardType`, `textInputAction` e `inputFormatters` melhoram a UX (`FilteringTextInputFormatter.digitsOnly`).
 - Formulário em tela rolável: envolva em `SingleChildScrollView` para o teclado não cobrir os campos.
+
+### Mini-projeto: formulário de cadastro com validação
+
+Objetivo: validar campos dependentes (confirmação de senha) e um aceite de termos dentro do mesmo `Form`.
+
+```dart
+import 'package:flutter/material.dart';
+
+void main() => runApp(const MaterialApp(home: CadastroPage()));
+
+class CadastroPage extends StatefulWidget {
+  const CadastroPage({super.key});
+  @override
+  State<CadastroPage> createState() => _CadastroPageState();
+}
+
+class _CadastroPageState extends State<CadastroPage> {
+  final _form = GlobalKey<FormState>();
+  final _nome = TextEditingController();
+  final _email = TextEditingController();
+  final _senha = TextEditingController();
+  final _confirma = TextEditingController();
+
+  @override
+  void dispose() {
+    for (final c in [_nome, _email, _senha, _confirma]) {
+      c.dispose();
+    }
+    super.dispose();
+  }
+
+  String? _obrigatorio(String? v) => (v ?? '').trim().isEmpty ? 'Campo obrigatório' : null;
+
+  void _enviar() {
+    if (!_form.currentState!.validate()) return;
+    ScaffoldMessenger.of(context).showSnackBar(
+      SnackBar(content: Text('Conta criada para ${_nome.text.trim()}')),
+    );
+    _form.currentState!.reset();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return Scaffold(
+      appBar: AppBar(title: const Text('Cadastro')),
+      body: Form(
+        key: _form,
+        autovalidateMode: AutovalidateMode.onUserInteraction,
+        child: ListView(padding: const EdgeInsets.all(16), children: [
+          TextFormField(
+            controller: _nome,
+            textInputAction: TextInputAction.next,
+            decoration: const InputDecoration(labelText: 'Nome', border: OutlineInputBorder()),
+            validator: _obrigatorio,
+          ),
+          const SizedBox(height: 12),
+          TextFormField(
+            controller: _email,
+            keyboardType: TextInputType.emailAddress,
+            textInputAction: TextInputAction.next,
+            decoration: const InputDecoration(labelText: 'E-mail', border: OutlineInputBorder()),
+            validator: (v) => RegExp(r'^[^@\s]+@[^@\s]+\.[^@\s]+$').hasMatch((v ?? '').trim())
+                ? null
+                : 'E-mail inválido',
+          ),
+          const SizedBox(height: 12),
+          TextFormField(
+            controller: _senha,
+            obscureText: true,
+            decoration: const InputDecoration(labelText: 'Senha', border: OutlineInputBorder()),
+            validator: (v) => (v ?? '').length < 8 ? 'Mínimo 8 caracteres' : null,
+          ),
+          const SizedBox(height: 12),
+          TextFormField(
+            controller: _confirma,
+            obscureText: true,
+            decoration: const InputDecoration(labelText: 'Confirmar senha', border: OutlineInputBorder()),
+            validator: (v) => v != _senha.text ? 'As senhas não conferem' : null,
+            onFieldSubmitted: (_) => _enviar(),
+          ),
+          FormField<bool>(
+            initialValue: false,
+            validator: (v) => v == true ? null : 'Aceite os termos para continuar',
+            builder: (campo) => Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+              CheckboxListTile(
+                contentPadding: EdgeInsets.zero,
+                controlAffinity: ListTileControlAffinity.leading,
+                title: const Text('Li e aceito os termos'),
+                value: campo.value,
+                onChanged: campo.didChange,
+              ),
+              if (campo.hasError)
+                Text(campo.errorText!, style: TextStyle(color: Theme.of(context).colorScheme.error)),
+            ]),
+          ),
+          const SizedBox(height: 16),
+          FilledButton(onPressed: _enviar, child: const Text('Criar conta')),
+        ]),
+      ),
+    );
+  }
+}
+```
+
+O que observar: erros aparecem por campo conforme o usuário interage (`onUserInteraction`); ao tocar em "Criar conta" com tudo vazio, todos são validados de uma vez. A confirmação lê `_senha.text` no validator. `reset()` limpa os campos e os erros após o sucesso. O `ListView` mantém o formulário rolável com o teclado aberto.
 
 ---
 
@@ -774,7 +1372,387 @@ No Android, o acesso à internet em release exige `<uses-permission android:name
 
 ---
 
-## 15. Erros comuns de layout
+## 15. Projeto: catálogo responsivo
+
+Junta o que o capítulo cobriu: lista e grade alternáveis, detalhe com layout adaptável, formulário com validação e retorno de dados via `Navigator`. Os dados ficam em memória; sem pacotes externos.
+
+```text
+lib/
+├── main.dart
+├── models/produto.dart
+├── data/produtos_iniciais.dart
+├── widgets/produto_item.dart
+└── pages/
+    ├── catalogo_page.dart
+    ├── detalhe_page.dart
+    └── formulario_page.dart
+```
+
+`lib/models/produto.dart`
+
+```dart
+class Produto {
+  const Produto({
+    required this.id,
+    required this.nome,
+    required this.preco,
+    required this.categoria,
+    this.descricao = '',
+  });
+  final int id;
+  final String nome;
+  final double preco;
+  final String categoria;
+  final String descricao;
+
+  String get precoFmt => 'R\$ ${preco.toStringAsFixed(2).replaceAll('.', ',')}';
+}
+```
+
+`lib/data/produtos_iniciais.dart`
+
+```dart
+import '../models/produto.dart';
+
+const categorias = ['Periféricos', 'Áudio', 'Monitores'];
+
+const produtosIniciais = [
+  Produto(id: 1, nome: 'Teclado mecânico', preco: 349.9, categoria: 'Periféricos', descricao: 'Switches táteis, layout ABNT2 e iluminação por tecla.'),
+  Produto(id: 2, nome: 'Mouse sem fio', preco: 129.0, categoria: 'Periféricos', descricao: 'Sensor de 4000 DPI e bateria de até 12 meses.'),
+  Produto(id: 3, nome: 'Fone over-ear', preco: 459.5, categoria: 'Áudio', descricao: 'Cancelamento de ruído ativo e 30 horas de bateria.'),
+  Produto(id: 4, nome: 'Caixa de som', preco: 219.9, categoria: 'Áudio', descricao: 'Bluetooth 5, resistente a respingos.'),
+  Produto(id: 5, nome: 'Monitor 27" QHD', preco: 1599.0, categoria: 'Monitores', descricao: 'Painel IPS, 144 Hz e entrada USB-C.'),
+];
+```
+
+`lib/widgets/produto_item.dart`
+
+```dart
+import 'package:flutter/material.dart';
+import '../models/produto.dart';
+
+IconData iconeDe(String categoria) => switch (categoria) {
+      'Periféricos' => Icons.keyboard,
+      'Áudio' => Icons.headphones,
+      'Monitores' => Icons.monitor,
+      _ => Icons.inventory_2,
+    };
+
+class ProdutoCard extends StatelessWidget {
+  const ProdutoCard({super.key, required this.produto, required this.onTap});
+  final Produto produto;
+  final VoidCallback onTap;
+  @override
+  Widget build(BuildContext context) {
+    final cores = Theme.of(context).colorScheme;
+    return Card(
+      clipBehavior: Clip.antiAlias,
+      child: InkWell(
+        onTap: onTap,
+        child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+          Expanded(
+            child: ColoredBox(
+              color: cores.primaryContainer,
+              child: Center(child: Icon(iconeDe(produto.categoria), size: 48, color: cores.onPrimaryContainer)),
+            ),
+          ),
+          Padding(
+            padding: const EdgeInsets.all(12),
+            child: Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.start, children: [
+              Text(produto.nome, maxLines: 1, overflow: TextOverflow.ellipsis, style: Theme.of(context).textTheme.titleSmall),
+              Text(produto.precoFmt),
+            ]),
+          ),
+        ]),
+      ),
+    );
+  }
+}
+
+class ProdutoTile extends StatelessWidget {
+  const ProdutoTile({super.key, required this.produto, required this.onTap});
+  final Produto produto;
+  final VoidCallback onTap;
+  @override
+  Widget build(BuildContext context) => ListTile(
+        leading: CircleAvatar(child: Icon(iconeDe(produto.categoria))),
+        title: Text(produto.nome),
+        subtitle: Text(produto.categoria),
+        trailing: Text(produto.precoFmt),
+        onTap: onTap,
+      );
+}
+```
+
+`lib/pages/catalogo_page.dart`
+
+```dart
+import 'package:flutter/material.dart';
+import '../data/produtos_iniciais.dart';
+import '../models/produto.dart';
+import '../widgets/produto_item.dart';
+import 'detalhe_page.dart';
+import 'formulario_page.dart';
+
+class CatalogoPage extends StatefulWidget {
+  const CatalogoPage({super.key});
+  @override
+  State<CatalogoPage> createState() => _CatalogoPageState();
+}
+
+class _CatalogoPageState extends State<CatalogoPage> {
+  final List<Produto> _produtos = [...produtosIniciais];
+  bool _grade = true;
+
+  Future<void> _novo() async {
+    final p = await Navigator.of(context).push<Produto>(
+      MaterialPageRoute(builder: (_) => const FormularioPage()),
+    );
+    if (p != null) setState(() => _produtos.insert(0, p));
+  }
+
+  Future<void> _abrir(Produto p) async {
+    final excluir = await Navigator.of(context).push<bool>(
+      MaterialPageRoute(builder: (_) => DetalhePage(produto: p)),
+    );
+    if (excluir == true) setState(() => _produtos.remove(p));
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final Widget conteudo;
+    if (_produtos.isEmpty) {
+      conteudo = const Center(child: Text('Catálogo vazio'));
+    } else if (_grade) {
+      conteudo = GridView.builder(
+        padding: const EdgeInsets.all(12),
+        gridDelegate: const SliverGridDelegateWithMaxCrossAxisExtent(
+          maxCrossAxisExtent: 220,
+          mainAxisSpacing: 12,
+          crossAxisSpacing: 12,
+          childAspectRatio: 0.9,
+        ),
+        itemCount: _produtos.length,
+        itemBuilder: (_, i) => ProdutoCard(produto: _produtos[i], onTap: () => _abrir(_produtos[i])),
+      );
+    } else {
+      conteudo = ListView.separated(
+        itemCount: _produtos.length,
+        separatorBuilder: (_, __) => const Divider(height: 1),
+        itemBuilder: (_, i) => ProdutoTile(produto: _produtos[i], onTap: () => _abrir(_produtos[i])),
+      );
+    }
+    return Scaffold(
+      appBar: AppBar(
+        title: const Text('Catálogo'),
+        actions: [
+          IconButton(
+            tooltip: _grade ? 'Ver como lista' : 'Ver como grade',
+            icon: Icon(_grade ? Icons.view_list : Icons.grid_view),
+            onPressed: () => setState(() => _grade = !_grade),
+          ),
+        ],
+      ),
+      floatingActionButton: FloatingActionButton.extended(
+        onPressed: _novo,
+        icon: const Icon(Icons.add),
+        label: const Text('Novo'),
+      ),
+      // Em telas largas o conteúdo não se espalha além de 1000 dp.
+      body: Align(
+        alignment: Alignment.topCenter,
+        child: ConstrainedBox(constraints: const BoxConstraints(maxWidth: 1000), child: conteudo),
+      ),
+    );
+  }
+}
+```
+
+`lib/pages/detalhe_page.dart`
+
+```dart
+import 'package:flutter/material.dart';
+import '../models/produto.dart';
+import '../widgets/produto_item.dart';
+
+class DetalhePage extends StatelessWidget {
+  const DetalhePage({super.key, required this.produto});
+  final Produto produto;
+
+  @override
+  Widget build(BuildContext context) {
+    final tema = Theme.of(context);
+    final imagem = SizedBox(
+      height: 220,
+      child: DecoratedBox(
+        decoration: BoxDecoration(
+          color: tema.colorScheme.primaryContainer,
+          borderRadius: BorderRadius.circular(16),
+        ),
+        child: Icon(iconeDe(produto.categoria), size: 96, color: tema.colorScheme.onPrimaryContainer),
+      ),
+    );
+    final texto = Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+      Chip(label: Text(produto.categoria)),
+      const SizedBox(height: 8),
+      Text(produto.nome, style: tema.textTheme.headlineSmall),
+      Text(produto.precoFmt, style: tema.textTheme.titleLarge?.copyWith(color: tema.colorScheme.primary)),
+      const SizedBox(height: 16),
+      Text(produto.descricao.isEmpty ? 'Sem descrição.' : produto.descricao),
+    ]);
+    return Scaffold(
+      appBar: AppBar(
+        title: Text(produto.nome),
+        actions: [
+          IconButton(
+            tooltip: 'Excluir',
+            icon: const Icon(Icons.delete),
+            onPressed: () => Navigator.of(context).pop(true),
+          ),
+        ],
+      ),
+      body: Padding(
+        padding: const EdgeInsets.all(16),
+        child: LayoutBuilder(
+          builder: (_, c) => c.maxWidth >= 700
+              ? Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                  SizedBox(width: 280, child: imagem),
+                  const SizedBox(width: 24),
+                  Expanded(child: texto),
+                ])
+              : ListView(children: [imagem, const SizedBox(height: 16), texto]),
+        ),
+      ),
+    );
+  }
+}
+```
+
+`lib/pages/formulario_page.dart`
+
+```dart
+import 'package:flutter/material.dart';
+import '../data/produtos_iniciais.dart';
+import '../models/produto.dart';
+
+class FormularioPage extends StatefulWidget {
+  const FormularioPage({super.key});
+  @override
+  State<FormularioPage> createState() => _FormularioPageState();
+}
+
+class _FormularioPageState extends State<FormularioPage> {
+  final _form = GlobalKey<FormState>();
+  final _nome = TextEditingController();
+  final _preco = TextEditingController();
+  final _descricao = TextEditingController();
+  String _categoria = categorias.first;
+
+  @override
+  void dispose() {
+    _nome.dispose();
+    _preco.dispose();
+    _descricao.dispose();
+    super.dispose();
+  }
+
+  void _salvar() {
+    if (!_form.currentState!.validate()) return;
+    Navigator.of(context).pop(Produto(
+      id: DateTime.now().millisecondsSinceEpoch,
+      nome: _nome.text.trim(),
+      preco: double.parse(_preco.text.replaceAll(',', '.')),
+      categoria: _categoria,
+      descricao: _descricao.text.trim(),
+    ));
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return Scaffold(
+      appBar: AppBar(title: const Text('Novo produto')),
+      body: Form(
+        key: _form,
+        autovalidateMode: AutovalidateMode.onUserInteraction,
+        child: Align(
+          alignment: Alignment.topCenter,
+          child: ConstrainedBox(
+            constraints: const BoxConstraints(maxWidth: 520),
+            child: ListView(padding: const EdgeInsets.all(16), children: [
+              TextFormField(
+                controller: _nome,
+                textInputAction: TextInputAction.next,
+                decoration: const InputDecoration(labelText: 'Nome', border: OutlineInputBorder()),
+                validator: (v) => (v ?? '').trim().isEmpty ? 'Informe o nome' : null,
+              ),
+              const SizedBox(height: 12),
+              TextFormField(
+                controller: _preco,
+                keyboardType: const TextInputType.numberWithOptions(decimal: true),
+                decoration: const InputDecoration(labelText: 'Preço', prefixText: 'R\$ ', border: OutlineInputBorder()),
+                validator: (v) {
+                  final n = double.tryParse((v ?? '').replaceAll(',', '.'));
+                  return n == null || n <= 0 ? 'Preço inválido' : null;
+                },
+              ),
+              const SizedBox(height: 12),
+              DropdownButtonFormField<String>(
+                initialValue: _categoria,
+                decoration: const InputDecoration(labelText: 'Categoria', border: OutlineInputBorder()),
+                items: [for (final c in categorias) DropdownMenuItem(value: c, child: Text(c))],
+                onChanged: (v) => setState(() => _categoria = v ?? _categoria),
+              ),
+              const SizedBox(height: 12),
+              TextFormField(
+                controller: _descricao,
+                maxLines: 3,
+                decoration: const InputDecoration(labelText: 'Descrição', border: OutlineInputBorder()),
+              ),
+              const SizedBox(height: 16),
+              FilledButton(onPressed: _salvar, child: const Text('Salvar')),
+            ]),
+          ),
+        ),
+      ),
+    );
+  }
+}
+```
+
+`lib/main.dart`
+
+```dart
+import 'package:flutter/material.dart';
+import 'pages/catalogo_page.dart';
+
+void main() => runApp(const CatalogoApp());
+
+class CatalogoApp extends StatelessWidget {
+  const CatalogoApp({super.key});
+  @override
+  Widget build(BuildContext context) {
+    return MaterialApp(
+      title: 'Catálogo',
+      debugShowCheckedModeBanner: false,
+      theme: ThemeData(colorScheme: ColorScheme.fromSeed(seedColor: Colors.indigo)),
+      home: const CatalogoPage(),
+    );
+  }
+}
+```
+
+Como rodar: `flutter create catalogo`, crie as pastas e arquivos acima em `lib/` e execute `flutter run` (use `-d chrome` para redimensionar a janela).
+
+O que observar:
+
+- A grade usa `maxCrossAxisExtent`: o número de colunas cresce com a largura, e o `ConstrainedBox` limita o conteúdo a 1000 dp.
+- O detalhe muda de `Column` para `Row` em 700 dp via `LayoutBuilder`, reaproveitando os mesmos widgets `imagem` e `texto`.
+- Dados trafegam por `Navigator.push<T>`/`pop(valor)`: o formulário devolve um `Produto` e o detalhe devolve `true` para excluir.
+- Evoluções: busca e filtro por categoria, `Hero` entre card e detalhe, persistência local e estado com Riverpod.
+
+---
+
+## 16. Erros comuns de layout
 
 | Mensagem/sintoma | Causa | Solução |
 |---|---|---|
@@ -786,237 +1764,6 @@ No Android, o acesso à internet em release exige `<uses-permission android:name
 | `setState() called after dispose()` | callback assíncrono tardio | checar `mounted`; cancelar timers/streams |
 | Lista perde estado ao reordenar | ausência de `Key` | `ValueKey(id)` |
 | `Future` refeito a cada frame | `FutureBuilder(future: chamada())` no build | guardar o Future no State |
-
----
-
-## 16. Projeto TaskFlow – Etapa 02: lista, tile e formulário
-
-### Objetivo e resultado
-
-Na etapa 01 (capítulo de Dart) criamos o domínio do TaskFlow em Dart puro: `Task`, `Priority`, `Result`, `validateTitle` e a extensão `stats`. Agora damos a ele uma interface. Ao final desta etapa o app terá:
-
-- uma tela de lista com contador de pendentes na barra de título;
-- um `TaskTile` com checkbox, título riscado quando concluída e botão de excluir;
-- um formulário com validação para criar tarefas;
-- tema Material 3 claro e escuro a partir de uma cor semente.
-
-Os dados ficam apenas em memória, dentro do `State`, de propósito.
-
-### Passo 1 – Crie o tema
-
-Crie `lib/app/theme.dart`. Uma função gera o `ThemeData` para cada brilho, evitando duplicar configuração.
-
-```dart
-// lib/app/theme.dart
-import 'package:flutter/material.dart';
-
-/// Tema Material 3 gerado a partir de uma cor semente.
-ThemeData buildTheme(Brightness brightness) {
-  return ThemeData(
-    useMaterial3: true,
-    colorScheme: ColorScheme.fromSeed(
-      seedColor: Colors.indigo,
-      brightness: brightness,
-    ),
-    inputDecorationTheme: const InputDecorationTheme(
-      border: OutlineInputBorder(),
-    ),
-  );
-}
-```
-
-### Passo 2 – Crie o widget raiz do app
-
-Crie `lib/app/app.dart`. O `MaterialApp` recebe os dois temas e o Flutter escolhe conforme a configuração do sistema.
-
-```dart
-// lib/app/app.dart
-import 'package:flutter/material.dart';
-
-import '../features/tasks/presentation/task_list_page.dart';
-import 'theme.dart';
-
-class TaskFlowApp extends StatelessWidget {
-  const TaskFlowApp({super.key});
-
-  @override
-  Widget build(BuildContext context) {
-    return MaterialApp(
-      title: 'TaskFlow',
-      theme: buildTheme(Brightness.light),
-      darkTheme: buildTheme(Brightness.dark),
-      home: const TaskListPage(),
-    );
-  }
-}
-```
-
-Em seguida, simplifique `lib/main.dart`: ele passa a importar `app/app.dart` e executar `void main() => runApp(const TaskFlowApp());`.
-
-### Passo 3 – Crie o TaskTile
-
-Crie `lib/features/tasks/presentation/task_tile.dart`. É um `StatelessWidget` puro: recebe a tarefa e dois callbacks, e não sabe nada sobre onde os dados vivem.
-
-```dart
-// lib/features/tasks/presentation/task_tile.dart
-import 'package:flutter/material.dart';
-
-import '../domain/task.dart';
-
-class TaskTile extends StatelessWidget {
-  const TaskTile({
-    super.key,
-    required this.task,
-    required this.onToggle,
-    required this.onDelete,
-  });
-
-  final Task task;
-  final ValueChanged<bool> onToggle;
-  final VoidCallback onDelete;
-
-  @override
-  Widget build(BuildContext context) {
-    final textTheme = Theme.of(context).textTheme;
-    return ListTile(
-      leading: Checkbox(
-        value: task.done,
-        onChanged: (v) => onToggle(v ?? false),
-      ),
-      title: Text(
-        task.title,
-        style: task.done
-            ? textTheme.bodyLarge
-                ?.copyWith(decoration: TextDecoration.lineThrough)
-            : textTheme.bodyLarge,
-      ),
-      subtitle: Text('Prioridade ${task.priority.label}'),
-      trailing: IconButton(
-        icon: const Icon(Icons.delete_outline),
-        tooltip: 'Excluir',
-        onPressed: onDelete,
-      ),
-    );
-  }
-}
-```
-
-### Passo 4 – Crie a página de lista
-
-Crie `lib/features/tasks/presentation/task_list_page.dart`. Os trechos essenciais estão abaixo; o arquivo completo está no Apêndice A, em `lib/features/tasks/presentation/task_list_page.dart`.
-
-```dart
-// lib/features/tasks/presentation/task_list_page.dart (trecho)
-class _TaskListPageState extends State<TaskListPage> {
-  // Dados em memória: nesta etapa o estado vive no próprio State.
-  final List<Task> _tasks = [];
-
-  Future<void> _openForm() async {
-    final task = await Navigator.of(context).push<Task>(
-      MaterialPageRoute(builder: (_) => const TaskFormPage()),
-    );
-    if (task != null) setState(() => _tasks.add(task));
-  }
-
-  void _toggle(Task task, bool done) {
-    setState(() {
-      final i = _tasks.indexOf(task);
-      _tasks[i] = task.copyWith(done: done, updatedAt: DateTime.now());
-    });
-  }
-  // ...
-}
-```
-
-O `build` usa `_tasks.stats` (extensão criada na etapa 01) para o título e `ListView.builder` para a lista, com `ValueKey(task.id)` em cada tile:
-
-```dart
-// lib/features/tasks/presentation/task_list_page.dart (build)
-final stats = _tasks.stats;
-return Scaffold(
-  appBar: AppBar(
-    title: Text('Tarefas (${stats.pending} pendentes)'),
-  ),
-  body: _tasks.isEmpty
-      ? const Center(child: Text('Nenhuma tarefa ainda'))
-      : ListView.builder(
-          itemCount: _tasks.length,
-          itemBuilder: (context, index) {
-            final task = _tasks[index];
-            return TaskTile(
-              key: ValueKey(task.id),
-              task: task,
-              onToggle: (done) => _toggle(task, done),
-              onDelete: () => setState(() => _tasks.remove(task)),
-            );
-          },
-        ),
-  floatingActionButton: FloatingActionButton(
-    onPressed: _openForm,
-    tooltip: 'Nova tarefa',
-    child: const Icon(Icons.add),
-  ),
-);
-```
-
-A tela do formulário devolve a `Task` criada via `Navigator.pop`, e a lista a recebe como resultado do `push<Task>`. Voltar sem salvar devolve `null`, por isso o teste `if (task != null)`.
-
-### Passo 5 – Crie o formulário
-
-Crie `lib/features/tasks/presentation/task_form_page.dart`. A validação reaproveita `validateTitle` do domínio, que devolve um `Result`; o `switch` converte `Success`/`Failure` na mensagem que o `TextFormField` espera.
-
-O método `_save` valida o formulário e devolve a nova `Task` com `Navigator.of(context).pop(Task(...))`, usando `_title.text.trim()` e a prioridade escolhida.
-
-```dart
-// lib/features/tasks/presentation/task_form_page.dart (campos)
-TextFormField(
-  controller: _title,
-  decoration: const InputDecoration(labelText: 'Título'),
-  validator: (v) => switch (validateTitle(v)) {
-    Success() => null,
-    Failure(:final message) => message,
-  },
-),
-```
-
-A prioridade usa um `DropdownButtonFormField<Priority>` com `Priority.values`. A classe também declara o `GlobalKey<FormState>`, os dois `TextEditingController` e o `dispose` que os libera. O arquivo completo está no Apêndice A, em `lib/features/tasks/presentation/task_form_page.dart`.
-
-### Passo 6 – Teste de widget
-
-Crie `test/widget_test.dart`. Ele percorre o fluxo inteiro: lista vazia, abrir o formulário, validação com título vazio e criação de uma tarefa.
-
-```dart
-// test/widget_test.dart (trecho)
-// Validação: salvar vazio mostra erro.
-await tester.tap(find.text('Salvar'));
-await tester.pump();
-expect(find.text('Informe um título'), findsOneWidget);
-
-await tester.enterText(find.byType(TextFormField).first, 'Estudar Flutter');
-await tester.tap(find.text('Salvar'));
-await tester.pumpAndSettle();
-expect(find.text('Estudar Flutter'), findsOneWidget);
-```
-
-### Como rodar
-
-Rode `flutter analyze`, `flutter test` e, por fim, `flutter run`.
-
-Na tela deve aparecer a barra "Tarefas (0 pendentes)", a mensagem "Nenhuma tarefa ainda" e o botão flutuante "+". Toque nele, tente salvar com o título vazio (aparece "Informe um título"), preencha, escolha a prioridade e salve. A tarefa surge na lista e o contador sobe. Marque o checkbox para ver o título riscado e o contador cair; use a lixeira para excluir.
-
-### O que aprendemos
-
-- Telas viram `StatefulWidget` quando guardam dados que mudam; widgets de apresentação como `TaskTile` ficam `StatelessWidget`, recebendo dados e callbacks.
-- `ListView.builder` com `ValueKey(task.id)` constrói só os itens visíveis e mantém a identidade ao remover ou reordenar.
-- `Form`, `GlobalKey<FormState>` e `validator` centralizam a validação; reusar `validateTitle` do domínio evita regras duplicadas na UI.
-- `Navigator.push<T>` e `pop(valor)` devolvem dados entre telas.
-- Cores e estilos vêm do `Theme` (`ColorScheme.fromSeed`), o que dá tema escuro de graça.
-
-### Próxima etapa
-
-Hoje a lista vive no `State` e se perde ao fechar o app; na etapa 03 vamos mover esse estado para o Riverpod.
-
----
 
 ## 17. Checklist
 

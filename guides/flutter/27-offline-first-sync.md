@@ -4,17 +4,23 @@
 
 - [1. Por que offline-first](#1-por-que-offline-first)
 - [2. Arquitetura: fonte única da verdade local](#2-arquitetura-fonte-única-da-verdade-local)
+  - [Mini-projeto: Repositório que lê do cache e atualiza do remoto](#mini-projeto-repositório-que-lê-do-cache-e-atualiza-do-remoto)
 - [3. Modelagem local para sincronização](#3-modelagem-local-para-sincronização)
 - [4. Outbox: fila de operações pendentes](#4-outbox-fila-de-operações-pendentes)
+  - [Mini-projeto: Outbox em memória com servidor instável](#mini-projeto-outbox-em-memória-com-servidor-instável)
 - [5. Detecção de conectividade](#5-detecção-de-conectividade)
+  - [Mini-projeto: Banner de conectividade com debounce](#mini-projeto-banner-de-conectividade-com-debounce)
 - [6. Retries com backoff exponencial](#6-retries-com-backoff-exponencial)
 - [7. Sync incremental: pull com cursor](#7-sync-incremental-pull-com-cursor)
+  - [Mini-projeto: Pull com cursor paginado](#mini-projeto-pull-com-cursor-paginado)
 - [8. Resolução de conflitos](#8-resolução-de-conflitos)
+  - [Mini-projeto: Dois dispositivos e last-write-wins](#mini-projeto-dois-dispositivos-e-last-write-wins)
 - [9. CRDT: introdução prática](#9-crdt-introdução-prática)
+  - [Mini-projeto: G-Counter entre duas réplicas](#mini-projeto-g-counter-entre-duas-réplicas)
 - [10. CQRS e event sourcing em app móvel](#10-cqrs-e-event-sourcing-em-app-móvel)
 - [11. Orquestração e background sync](#11-orquestração-e-background-sync)
 - [12. Testes](#12-testes)
-- [13. Projeto TaskFlow – Etapa 07: offline-first com outbox e sync](#13-projeto-taskflow--etapa-07-offline-first-com-outbox-e-sync)
+- [13. Projeto: Notas offline-first multi-arquivo](#13-projeto-notas-offline-first-multi-arquivo)
 - [14. Checklist](#14-checklist)
 
 ---
@@ -112,6 +118,106 @@ Pontos importantes:
 - **IDs gerados no cliente** (UUID v4 ou v7). Sem isso, não há como relacionar entidades criadas offline entre si.
 - **Soft delete**: apagar de verdade impede propagar a exclusão aos outros dispositivos.
 - `requestSync()` apenas agenda; o usuário nunca espera a rede.
+
+### Mini-projeto: Repositório que lê do cache e atualiza do remoto
+
+**Objetivo:** ver a regra "a UI lê do local; a rede só alimenta o local" funcionando. A lista aparece instantaneamente a partir do cache, o refresh remoto roda em seguida e, se falhar, a tela continua com o que já tinha.
+
+**Dependências:** nenhuma além do Flutter (a API é um fake em memória).
+
+```dart
+import 'dart:async';
+import 'package:flutter/material.dart';
+
+class FakeApi {
+  int _calls = 0;
+
+  Future<List<String>> fetch() async {
+    await Future.delayed(const Duration(seconds: 1)); // latência simulada
+    if (++_calls % 3 == 0) throw Exception('falha simulada (chamada $_calls)');
+    return [for (var i = 1; i <= _calls + 2; i++) 'Item remoto $i'];
+  }
+}
+
+class Repo {
+  Repo(this._api);
+  final FakeApi _api;
+  final _ctrl = StreamController<List<String>>.broadcast();
+  List<String> current = ['Item em cache (offline)'];
+
+  Stream<List<String>> watch() => _ctrl.stream;
+
+  /// Remoto -> local -> stream. A UI nunca recebe o dado direto da rede.
+  Future<void> refresh() async {
+    final data = await _api.fetch();
+    current = data;
+    _ctrl.add(data);
+  }
+}
+
+void main() => runApp(const MaterialApp(home: ListPage()));
+
+class ListPage extends StatefulWidget {
+  const ListPage({super.key});
+  @override
+  State<ListPage> createState() => _ListPageState();
+}
+
+class _ListPageState extends State<ListPage> {
+  final repo = Repo(FakeApi());
+  bool _loading = false;
+
+  @override
+  void initState() {
+    super.initState();
+    _refresh(); // stale-while-revalidate: mostra o cache e atualiza em seguida
+  }
+
+  Future<void> _refresh() async {
+    setState(() => _loading = true);
+    try {
+      await repo.refresh();
+    } catch (e) {
+      if (mounted) {
+        ScaffoldMessenger.of(context)
+            .showSnackBar(SnackBar(content: Text('Mantendo cache: $e')));
+      }
+    } finally {
+      if (mounted) setState(() => _loading = false);
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return Scaffold(
+      appBar: AppBar(title: const Text('Repositório local-first')),
+      body: Column(children: [
+        if (_loading) const LinearProgressIndicator(),
+        Expanded(
+          child: StreamBuilder<List<String>>(
+            stream: repo.watch(),
+            initialData: repo.current,
+            builder: (_, snap) => RefreshIndicator(
+              onRefresh: _refresh,
+              child: ListView(
+                children: [for (final t in snap.data!) ListTile(title: Text(t))],
+              ),
+            ),
+          ),
+        ),
+      ]),
+    );
+  }
+}
+```
+
+**Como rodar:** crie um projeto (`flutter create mini_repo`), substitua `lib/main.dart` pelo código acima e execute `flutter run`.
+
+**O que observar:**
+
+- A tela abre já com "Item em cache (offline)"; um segundo depois a lista é trocada pela versão remota, sem spinner bloqueando a UI.
+- Puxe para atualizar: a lista cresce a cada chamada. Na terceira chamada o fake falha, aparece o `SnackBar` e a lista **permanece intacta**.
+- Em nenhum ponto o `StreamBuilder` lê da API; só o repositório fala com ela.
 
 ---
 
@@ -301,6 +407,111 @@ Classificação de erros (decide se reenviar adianta):
 
 Entradas `dead` não devem sumir em silêncio: exponha uma tela "itens não sincronizados" com opção de reenviar ou descartar.
 
+### Mini-projeto: Outbox em memória com servidor instável
+
+**Objetivo:** sentir na prática a outbox, o backoff e a idempotência. Você adiciona itens com o "servidor" offline, vê a fila crescer e, ao religar, ela drena em ordem sem duplicar nada, mesmo quando o ack se perde.
+
+**Dependências:** nenhuma além do Flutter. A fila vive em memória; trocar `List<Entry>` por uma tabela é o passo seguinte, como no DAO acima.
+
+```dart
+import 'dart:math';
+import 'package:flutter/material.dart';
+
+class FakeServer {
+  bool online = true;
+  final applied = <String, String>{}; // idempotencyKey -> título
+
+  Future<void> push(String key, String title) async {
+    await Future.delayed(const Duration(milliseconds: 400));
+    if (!online) throw Exception('sem rede');
+    applied.putIfAbsent(key, () => title); // idempotente: mesma chave não duplica
+    if (Random().nextDouble() < 0.3) throw Exception('ack perdido');
+  }
+}
+
+class Entry {
+  Entry(this.key, this.title);
+  final String key;
+  final String title;
+  int attempts = 0;
+}
+
+class Model extends ChangeNotifier {
+  final server = FakeServer();
+  final outbox = <Entry>[];
+  int local = 0, _seq = 0;
+  bool _draining = false;
+
+  void setOnline(bool v) {
+    server.online = v;
+    notifyListeners();
+  }
+
+  void add() {
+    local++;
+    outbox.add(Entry('key-${_seq++}', 'Tarefa $_seq'));
+    notifyListeners();
+    drain();
+  }
+
+  Future<void> drain() async {
+    if (_draining) return;
+    _draining = true;
+    while (outbox.isNotEmpty) {
+      final e = outbox.first; // ordem preservada: não pula entradas
+      try {
+        await server.push(e.key, e.title);
+        outbox.removeAt(0);
+      } catch (_) {
+        e.attempts++;
+        final ceiling = 500 * (1 << min(e.attempts, 4)); // teto de 8 s
+        await Future.delayed(Duration(milliseconds: Random().nextInt(ceiling) + 1));
+      }
+      notifyListeners();
+    }
+    _draining = false;
+  }
+}
+
+void main() => runApp(const MaterialApp(home: Page()));
+
+class Page extends StatefulWidget {
+  const Page({super.key});
+  @override
+  State<Page> createState() => _PageState();
+}
+
+class _PageState extends State<Page> {
+  final m = Model();
+
+  @override
+  Widget build(BuildContext context) => ListenableBuilder(
+        listenable: m,
+        builder: (_, __) => Scaffold(
+          appBar: AppBar(title: const Text('Outbox')),
+          floatingActionButton:
+              FloatingActionButton(onPressed: m.add, child: const Icon(Icons.add)),
+          body: Column(children: [
+            SwitchListTile(
+              title: const Text('Servidor online'),
+              value: m.server.online,
+              onChanged: m.setOnline,
+            ),
+            ListTile(title: Text('Local: ${m.local}  |  Pendentes: ${m.outbox.length}  |  No servidor: ${m.server.applied.length}')),
+            for (final e in m.outbox)
+              ListTile(dense: true, title: Text(e.title), trailing: Text('tentativas: ${e.attempts}')),
+          ]),
+        ),
+      );
+}
+```
+
+**Como rodar:** `flutter create mini_outbox`, substitua `lib/main.dart` e rode `flutter run`.
+**O que observar:**
+
+- Desligue "Servidor online" e toque no `+` várias vezes: o contador local sobe, os pendentes acumulam e as tentativas aumentam com intervalos variáveis (backoff com jitter).
+- Religue: a fila esvazia em ordem. Com 30% de "ack perdido", algumas entradas são reenviadas, mas **No servidor** sempre iguala **Local** — a chave de idempotência impede duplicatas.
+
 ---
 
 ## 5. Detecção de conectividade
@@ -337,6 +548,92 @@ Regras práticas:
 - Não bloqueie escritas por `isOnline == false`; a outbox existe para isso.
 - Debounce de 1–2 s nas mudanças de conectividade: a rede oscila ao trocar de Wi-Fi para 4G.
 - Respeite preferências: opção "sincronizar apenas no Wi-Fi" para grandes uploads.
+
+### Mini-projeto: Banner de conectividade com debounce
+
+**Objetivo:** exibir um banner "sem conexão" que aparece e some com animação, usando o stream do `connectivity_plus` com debounce e registrando o momento do "sync" ao voltar online.
+
+**Dependências:** `connectivity_plus` (v6 ou superior, que emite `List<ConnectivityResult>`): `flutter pub add connectivity_plus`.
+
+```dart
+import 'dart:async';
+import 'package:connectivity_plus/connectivity_plus.dart';
+import 'package:flutter/material.dart';
+
+void main() => runApp(const MaterialApp(home: Home()));
+
+class Home extends StatefulWidget {
+  const Home({super.key});
+  @override
+  State<Home> createState() => _HomeState();
+}
+
+class _HomeState extends State<Home> {
+  final _connectivity = Connectivity();
+  StreamSubscription<List<ConnectivityResult>>? _sub;
+  Timer? _debounce;
+  bool _online = true;
+  String _lastSync = 'nunca';
+
+  @override
+  void initState() {
+    super.initState();
+    _connectivity.checkConnectivity().then(_onChange);
+    _sub = _connectivity.onConnectivityChanged.listen(_onChange);
+  }
+
+  void _onChange(List<ConnectivityResult> results) {
+    final online = !results.contains(ConnectivityResult.none);
+    _debounce?.cancel(); // a rede oscila ao trocar de Wi-Fi para 4G
+    _debounce = Timer(const Duration(seconds: 1), () {
+      if (!mounted) return;
+      setState(() {
+        _online = online;
+        if (online) _lastSync = TimeOfDay.now().format(context); // aqui entraria requestSync()
+      });
+    });
+  }
+
+  @override
+  void dispose() {
+    _debounce?.cancel();
+    _sub?.cancel();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return Scaffold(
+      appBar: AppBar(title: const Text('Conectividade')),
+      body: Column(children: [
+        AnimatedSize(
+          duration: const Duration(milliseconds: 250),
+          child: _online
+              ? const SizedBox(width: double.infinity)
+              : Container(
+                  width: double.infinity,
+                  color: Colors.orange.shade800,
+                  padding: const EdgeInsets.all(10),
+                  child: const Text(
+                    'Sem conexão — alterações ficam na fila',
+                    style: TextStyle(color: Colors.white),
+                  ),
+                ),
+        ),
+        Expanded(child: Center(child: Text('Último sync: $_lastSync'))),
+      ]),
+    );
+  }
+}
+```
+
+**Como rodar:** `flutter create mini_conn`, adicione a dependência, substitua `lib/main.dart` e rode em um emulador ou aparelho (`flutter run`).
+
+**O que observar:**
+
+- Ative o modo avião: após cerca de 1 s o banner desliza para baixo. Desative: o banner some e "Último sync" é atualizado.
+- Alterne rapidamente Wi-Fi e dados móveis: o debounce evita que o banner pisque.
+- Lembre que o banner indica apenas ausência de **interface**; um portal cativo ainda mostraria "online" — por isso o sync real deve confirmar com a própria requisição.
 
 ---
 
@@ -452,6 +749,98 @@ Detalhes que evitam bugs sutis:
 - Primeira sincronização (cursor nulo) pode ser um **snapshot** paginado; mostre progresso.
 - Quando o servidor compacta tombstones antigos, ele deve responder `410 Gone` / `resetRequired` para cursores velhos, e o cliente refaz o snapshot completo.
 
+### Mini-projeto: Pull com cursor paginado
+
+**Objetivo:** reproduzir o pull incremental: o servidor expõe um log de mudanças, o cliente baixa em páginas e só avança o cursor depois de aplicar a página. Um botão simula a morte do app no meio, para provar que reprocessar a página é seguro.
+
+**Dependências:** nenhuma além do Flutter.
+
+```dart
+import 'package:flutter/material.dart';
+
+class Change {
+  Change(this.seq, this.id, this.title);
+  final int seq;
+  final String id, title;
+}
+
+class Server {
+  final log = <Change>[];
+  int _seq = 0;
+
+  void generate() {
+    for (var i = 0; i < 5; i++) {
+      log.add(Change(++_seq, 'nota-${_seq % 4}', 'versão $_seq'));
+    }
+  }
+
+  (List<Change>, bool) page(int cursor, {int limit = 3}) {
+    final all = log.where((c) => c.seq > cursor).toList();
+    return (all.take(limit).toList(), all.length > limit);
+  }
+}
+
+void main() => runApp(const MaterialApp(home: Home()));
+
+class Home extends StatefulWidget {
+  const Home({super.key});
+  @override
+  State<Home> createState() => _HomeState();
+}
+
+class _HomeState extends State<Home> {
+  final server = Server();
+  final local = <String, String>{};
+  final lines = <String>[];
+  int cursor = 0;
+
+  void pull({bool crash = false}) {
+    var pageNo = 0;
+    while (true) {
+      final (items, more) = server.page(cursor);
+      pageNo++;
+      for (final c in items) {
+        local[c.id] = c.title; // aplicação idempotente (upsert)
+      }
+      lines.add('página $pageNo: seq ${items.map((c) => c.seq).toList()}');
+      if (crash && pageNo == 2) {
+        lines.add('CRASH antes de gravar o cursor (continua em $cursor)');
+        return;
+      }
+      if (items.isNotEmpty) cursor = items.last.seq; // "mesma transação" da página
+      if (!more) break;
+    }
+    lines.add('cursor = $cursor');
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return Scaffold(
+      appBar: AppBar(title: const Text('Pull com cursor')),
+      body: ListView(padding: const EdgeInsets.all(16), children: [
+        Wrap(spacing: 8, children: [
+          FilledButton(onPressed: () => setState(server.generate), child: const Text('Gerar 5 mudanças')),
+          FilledButton(onPressed: () => setState(pull), child: const Text('Pull')),
+          FilledButton(onPressed: () => setState(() => pull(crash: true)), child: const Text('Pull com crash')),
+        ]),
+        const SizedBox(height: 12),
+        Text('Local: $local'),
+        const Divider(),
+        for (final l in lines) Text(l),
+      ]),
+    );
+  }
+}
+```
+
+**Como rodar:** `flutter create mini_pull`, substitua `lib/main.dart` e rode `flutter run`.
+
+**O que observar:**
+
+- Gere mudanças e faça o pull: duas páginas (3 + 2 itens) e o cursor termina no último `seq`. Um segundo pull não traz nada.
+- Gere de novo e use "Pull com crash": a página 2 é aplicada mas o cursor não avança. No pull seguinte ela vem de novo e o resultado local é idêntico, porque aplicar é um upsert idempotente.
+- Os ids repetem (`nota-0..3`): o log contém várias versões da mesma nota e a mais recente vence.
+
 ---
 
 ## 8. Resolução de conflitos
@@ -523,6 +912,114 @@ Future<void> _handleConflict(OutboxEntry e, ApiException ex) async {
 
 Compare cada campo com o estado **base** (guardado quando a edição começou): se só um lado mudou, vence quem mudou; se ambos mudaram para valores diferentes, é conflito real e vai para decisão do usuário. Implemente como uma função pura `ThreeWayMerge.run(base, mine, theirs)` que devolve o valor mesclado e um indicador `hasUnresolvable`. Exclusão versus edição é o caso mais traiçoeiro: defina a regra explicitamente ("edição ressuscita" ou "exclusão vence") e documente.
 
+### Mini-projeto: Dois dispositivos e last-write-wins
+
+**Objetivo:** simular dois dispositivos editando o mesmo registro contra um servidor fake, para ver o LWW decidir o vencedor e entender como um relógio errado distorce o resultado.
+
+**Dependências:** nenhuma além do Flutter.
+
+```dart
+import 'package:flutter/material.dart';
+
+class Rec {
+  Rec(this.title, this.at);
+  final String title;
+  final DateTime at;
+}
+
+class Server {
+  Rec rec = Rec('Comprar leite', DateTime.utc(2000));
+}
+
+class Device {
+  Device(this.name) : local = Rec('Comprar leite', DateTime.utc(2000));
+  final String name;
+  Rec local;
+  bool dirty = false, online = true;
+  Duration skew = Duration.zero; // relógio adiantado/atrasado
+
+  void edit(String title) {
+    local = Rec(title, DateTime.now().toUtc().add(skew));
+    dirty = true;
+  }
+
+  void sync(Server s) {
+    if (!online) return;
+    if (dirty && local.at.isAfter(s.rec.at)) s.rec = local; // LWW
+    dirty = false;
+    local = s.rec; // quem perdeu adota o estado do servidor
+  }
+}
+
+void main() => runApp(const MaterialApp(home: Home()));
+
+class Home extends StatefulWidget {
+  const Home({super.key});
+  @override
+  State<Home> createState() => _HomeState();
+}
+
+class _HomeState extends State<Home> {
+  final server = Server();
+  final devices = [Device('A'), Device('B')];
+  int n = 0;
+
+  void act(void Function() f) => setState(f);
+
+  @override
+  Widget build(BuildContext context) {
+    return Scaffold(
+      appBar: AppBar(title: const Text('LWW com dois dispositivos')),
+      body: ListView(padding: const EdgeInsets.all(16), children: [
+        Text('Servidor: ${server.rec.title}', style: Theme.of(context).textTheme.titleMedium),
+        for (final d in devices)
+          Card(
+            child: Column(children: [
+              ListTile(title: Text('${d.name}: ${d.local.title}${d.dirty ? '  (pendente)' : ''}')),
+              SwitchListTile(
+                title: const Text('Online'),
+                value: d.online,
+                onChanged: (v) => act(() {
+                  d.online = v;
+                  d.sync(server);
+                }),
+              ),
+              SwitchListTile(
+                title: const Text('Relógio adiantado 10 min'),
+                value: d.skew != Duration.zero,
+                onChanged: (v) => act(() => d.skew = v ? const Duration(minutes: 10) : Duration.zero),
+              ),
+              TextButton(
+                onPressed: () => act(() {
+                  d.edit('${d.name} editou #${++n}');
+                  d.sync(server);
+                }),
+                child: const Text('Editar'),
+              ),
+            ]),
+          ),
+        FilledButton.tonal(
+          onPressed: () => act(() {
+            for (final d in devices) {
+              d.sync(server);
+            }
+          }),
+          child: const Text('Sincronizar todos'),
+        ),
+      ]),
+    );
+  }
+}
+```
+
+**Como rodar:** `flutter create mini_lww`, substitua `lib/main.dart` e rode `flutter run`.
+
+**O que observar:**
+
+- Coloque A e B offline, edite A e depois B, e religue ambos: B vence (escreveu depois). Repita editando B primeiro e depois A: agora A vence.
+- Ative "Relógio adiantado" em B, edite B e **depois** A: B ainda vence, embora tenha escrito antes. É a fragilidade do LWW baseado no relógio do cliente; a correção é o servidor carimbar o tempo ou usar HLC.
+- Quem perde descarta silenciosamente a própria edição, por isso LWW só serve para campos de baixa disputa.
+
 ## 9. CRDT: introdução prática
 
 CRDT (Conflict-free Replicated Data Type) é uma estrutura cujas operações são projetadas para que **réplicas que receberam o mesmo conjunto de atualizações, em qualquer ordem, convirjam para o mesmo estado**, sem coordenação central. Exige que a função de mesclagem seja **comutativa, associativa e idempotente**.
@@ -541,6 +1038,75 @@ CRDT (Conflict-free Replicated Data Type) é uma estrutura cujas operações sã
 - Evite para dados relacionais com invariantes (saldo não negativo, vagas limitadas): CRDT garante convergência, **não** garante regras de negócio.
 - Custo: metadados crescem (tombstones, vetores); exige compactação e estratégia de garbage collection.
 - Na prática, muitos apps móveis combinam: LWW por campo para a maioria, CRDT só onde há colaboração fina.
+
+### Mini-projeto: G-Counter entre duas réplicas
+
+**Objetivo:** ver a convergência de um CRDT sem coordenação: duas réplicas incrementam offline, trocam estado em qualquer ordem, quantas vezes quiserem, e chegam ao mesmo valor.
+
+**Dependências:** nenhuma além do Flutter.
+
+```dart
+import 'dart:math';
+import 'package:flutter/material.dart';
+
+class GCounter {
+  GCounter(this.id);
+  final String id;
+  final slots = <String, int>{}; // um slot por réplica
+
+  int get value => slots.values.fold(0, (a, b) => a + b);
+
+  void inc() => slots[id] = (slots[id] ?? 0) + 1;
+
+  /// Máximo por slot: comutativo, associativo e idempotente.
+  void merge(GCounter other) =>
+      other.slots.forEach((k, v) => slots[k] = max(slots[k] ?? 0, v));
+}
+
+void main() => runApp(const MaterialApp(home: Home()));
+
+class Home extends StatefulWidget {
+  const Home({super.key});
+  @override
+  State<Home> createState() => _HomeState();
+}
+
+class _HomeState extends State<Home> {
+  final a = GCounter('A'), b = GCounter('B');
+
+  Widget replica(GCounter c, GCounter other) => Card(
+        child: ListTile(
+          title: Text('Réplica ${c.id}: ${c.value}'),
+          subtitle: Text('slots: ${c.slots}'),
+          trailing: Wrap(children: [
+            IconButton(icon: const Icon(Icons.add), onPressed: () => setState(c.inc)),
+            IconButton(
+              icon: const Icon(Icons.sync),
+              tooltip: 'Mesclar com ${other.id}',
+              onPressed: () => setState(() => c.merge(other)),
+            ),
+          ]),
+        ),
+      );
+
+  @override
+  Widget build(BuildContext context) => Scaffold(
+        appBar: AppBar(title: const Text('G-Counter')),
+        body: ListView(padding: const EdgeInsets.all(16), children: [
+          replica(a, b),
+          replica(b, a),
+        ]),
+      );
+}
+```
+
+**Como rodar:** `flutter create mini_crdt`, substitua `lib/main.dart` e rode `flutter run`.
+
+**O que observar:**
+
+- Incremente A três vezes e B duas, sem mesclar: valores 3 e 2 (divergência temporária, sem conflito).
+- Mescle em A, depois em B, em qualquer ordem: ambos chegam a 5. Mesclar de novo não altera nada (idempotência).
+- Como cada réplica escreve só no próprio slot, não existe "perda" de incrementos, ao contrário do LWW sobre um número.
 
 ---
 
@@ -771,328 +1337,353 @@ Cenários que não podem faltar na matriz de testes:
 
 Em testes de integração (`integration_test`), alterne conectividade com um `FakeConnectivity` injetado, não com modo avião real.
 
----
+## 13. Projeto: Notas offline-first multi-arquivo
 
-## 13. Projeto TaskFlow – Etapa 07: offline-first com outbox e sync
+Aplicação completa que junta os conceitos do capítulo: UI lendo só do store local, escrita com outbox, push antes de pull com cursor, backoff com jitter, idempotência por chave e simulação de servidor offline e de outro dispositivo. O "banco" é um store em memória (no app real seria Drift/SQLite, como nas seções 2 a 4) e a API é um fake com latência e falhas.
 
-### Objetivo e resultado
+**Dependências:** nenhuma além do Flutter. Crie com `flutter create notas_sync`, apague o conteúdo de `lib/` e crie a estrutura:
 
-Até a Etapa 06 o TaskFlow lia do Drift, mas escrevia na API "no melhor esforço": se a rede falhasse, a mudança ficava só no aparelho e nunca chegava ao servidor. Nesta etapa aplicamos as ideias deste capítulo ao app. Ao final:
-
-- toda escrita grava a tarefa e uma entrada na outbox na mesma transação, sem depender da rede;
-- um `SyncService` envia a outbox (push) e depois busca novidades (pull incremental);
-- conflitos são resolvidos por last-write-wins;
-- o app sincroniza sozinho quando a rede volta.
-
-### Passo 1: dependência de conectividade
-
-No `pubspec.yaml`, adicione o plugin que informa o estado da rede:
-
-```yaml
-dependencies:
-  connectivity_plus: ^7.3.2
+```text
+lib/
+  main.dart
+  data/
+    note.dart          # modelo com version/dirty/deleted
+    fake_api.dart      # servidor fake: latência, offline, ack perdido
+    local_store.dart   # fonte única da verdade + outbox
+    sync_engine.dart   # push -> pull, backoff, uma execução por vez
+  ui/
+    notes_page.dart
 ```
 
-### Passo 2: abstrair a conectividade
-
-O resto do app não deve conhecer o plugin. Crie uma interface pequena, o que também permite trocá-la por um fake nos testes.
-
-Legenda: `lib/core/connectivity/connectivity_service.dart`
+`lib/data/note.dart`
 
 ```dart
-abstract interface class ConnectivityService {
-  Future<bool> isOnline();
+class Note {
+  const Note({
+    required this.id,
+    required this.title,
+    required this.updatedAt,
+    this.version = 0,
+    this.dirty = false,
+    this.deleted = false,
+  });
 
-  /// Emite `true` quando há rede e `false` quando cai.
-  Stream<bool> get onChanges;
-}
-
-class ConnectivityPlusService implements ConnectivityService {
-  final _connectivity = Connectivity();
-
-  @override
-  Future<bool> isOnline() async =>
-      _hasNetwork(await _connectivity.checkConnectivity());
-
-  @override
-  Stream<bool> get onChanges =>
-      _connectivity.onConnectivityChanged.map(_hasNetwork);
-
-  bool _hasNetwork(List<ConnectivityResult> results) =>
-      results.any((r) => r != ConnectivityResult.none);
+  final String id, title;
+  final DateTime updatedAt;
+  final int version;
+  final bool dirty, deleted;
 }
 ```
 
-### Passo 3: tabelas da outbox e do estado de sync
-
-A outbox guarda apenas "qual tarefa" e "qual operação"; os dados completos continuam na tabela de tarefas. A segunda tabela guarda pares chave/valor, usados para lembrar o cursor do pull.
-
-Legenda: `lib/features/tasks/data/local/outbox_rows.dart`
+`lib/data/fake_api.dart`
 
 ```dart
-enum OutboxOp { upsert, delete }
+import 'dart:math';
+import 'note.dart';
 
-@DataClassName('OutboxEntry')
-class OutboxRows extends Table {
-  IntColumn get id => integer().autoIncrement()();
-  TextColumn get taskId => text()();
-  IntColumn get op => intEnum<OutboxOp>()();
+class NetworkError implements Exception {
+  const NetworkError();
 }
 
-@DataClassName('SyncStateEntry')
-class SyncStateRows extends Table {
-  TextColumn get key => text()();
-  TextColumn get value => text()();
+class FakeApi {
+  bool online = true;
+  final _db = <String, Note>{};
+  final _seqOf = <String, int>{};
+  final _done = <String, Note>{}; // idempotencyKey -> resultado
+  int _seq = 0;
 
-  @override
-  Set<Column> get primaryKey => {key};
+  Future<void> _net() async {
+    await Future.delayed(const Duration(milliseconds: 300));
+    if (!online) throw const NetworkError();
+  }
+
+  Note _put(String id, String title, bool deleted) {
+    final n = Note(
+      id: id,
+      title: title,
+      updatedAt: DateTime.now().toUtc(), // o servidor carimba o tempo
+      version: (_db[id]?.version ?? 0) + 1,
+      deleted: deleted,
+    );
+    _seqOf[id] = ++_seq;
+    return _db[id] = n;
+  }
+
+  Future<Note> push(Note n, String key) async {
+    await _net();
+    final saved = _done[key] ?? (_done[key] = _put(n.id, n.title, n.deleted));
+    if (Random().nextDouble() < 0.2) throw const NetworkError(); // ack perdido
+    return saved;
+  }
+
+  Future<(List<Note>, int)> pull(int cursor) async {
+    await _net();
+    return ([for (final e in _db.entries) if (_seqOf[e.key]! > cursor) e.value], _seq);
+  }
+
+  /// Simula outro dispositivo criando uma nota direto no servidor.
+  void remoteEdit() => _put('remoto-${_seq + 1}', 'Nota de outro dispositivo', false);
 }
 ```
 
-### Passo 4: migração do schema para a versão 2
-
-Quem já instalou o app está na versão 1 do banco. Registre as tabelas novas e suba o `schemaVersion`, criando-as no `onUpgrade` para não perder dados.
-
-Legenda: `lib/features/tasks/data/local/app_database.dart` (trecho alterado)
+`lib/data/local_store.dart`
 
 ```dart
-@DriftDatabase(
-  tables: [TaskRows, OutboxRows, SyncStateRows],
-  daos: [TasksDao],
-)
-class AppDatabase extends _$AppDatabase {
-  AppDatabase(super.executor);
+import 'package:flutter/foundation.dart';
+import 'note.dart';
+
+class OutboxItem {
+  OutboxItem(this.key, this.note);
+  final String key;
+  final Note note;
+}
+
+class LocalStore extends ChangeNotifier {
+  final notes = <String, Note>{};
+  final outbox = <OutboxItem>[];
+  int cursor = 0;
+
+  List<Note> get visible =>
+      notes.values.where((n) => !n.deleted).toList()
+        ..sort((a, b) => b.updatedAt.compareTo(a.updatedAt));
+
+  /// Escrita local + outbox "na mesma transação" (aqui, no mesmo método síncrono).
+  void save(String id, String title, {bool deleted = false}) {
+    final n = Note(
+      id: id,
+      title: title,
+      updatedAt: DateTime.now().toUtc(),
+      version: notes[id]?.version ?? 0,
+      dirty: true,
+      deleted: deleted,
+    );
+    notes[id] = n;
+    outbox.add(OutboxItem('$id-${DateTime.now().microsecondsSinceEpoch}', n));
+    notifyListeners();
+  }
+
+  void ack(OutboxItem o, Note saved) {
+    outbox.remove(o);
+    if (!outbox.any((x) => x.note.id == saved.id)) notes[saved.id] = saved;
+    notifyListeners();
+  }
+
+  void applyPull(List<Note> remote, int newCursor) {
+    for (final r in remote) {
+      final local = notes[r.id];
+      if (local != null && local.dirty) continue; // edição local pendente prevalece
+      if (local == null || r.version > local.version) notes[r.id] = r;
+    }
+    cursor = newCursor; // páginas e cursor aplicados juntos
+    notifyListeners();
+  }
+}
+```
+
+`lib/data/sync_engine.dart`
+
+```dart
+import 'dart:async';
+import 'dart:math';
+import 'package:flutter/foundation.dart';
+import 'fake_api.dart';
+import 'local_store.dart';
+
+class SyncEngine extends ChangeNotifier {
+  SyncEngine(this._store, this._api);
+  final LocalStore _store;
+  final FakeApi _api;
+
+  String status = 'ocioso';
+  bool _running = false, _again = false;
+  int _attempts = 0;
+  Timer? _retry;
+
+  void requestSync() {
+    if (_running) {
+      _again = true;
+      return;
+    }
+    _run();
+  }
+
+  Future<void> _run() async {
+    _running = true;
+    status = 'sincronizando...';
+    notifyListeners();
+    try {
+      do {
+        _again = false;
+        while (_store.outbox.isNotEmpty) {
+          final o = _store.outbox.first; // ordem preservada
+          _store.ack(o, await _api.push(o.note, o.key));
+        }
+        final (changes, cursor) = await _api.pull(_store.cursor);
+        _store.applyPull(changes, cursor);
+      } while (_again);
+      _attempts = 0;
+      status = 'sincronizado';
+    } on NetworkError {
+      _attempts++;
+      final ms = Random().nextInt(1000 * (1 << min(_attempts, 4))) + 1;
+      status = 'sem rede, nova tentativa em $ms ms';
+      _retry?.cancel();
+      _retry = Timer(Duration(milliseconds: ms), requestSync);
+    } finally {
+      _running = false;
+      notifyListeners();
+    }
+  }
 
   @override
-  int get schemaVersion => 2;
+  void dispose() {
+    _retry?.cancel();
+    super.dispose();
+  }
+}
+```
+
+`lib/ui/notes_page.dart`
+
+```dart
+import 'package:flutter/material.dart';
+import '../data/fake_api.dart';
+import '../data/local_store.dart';
+import '../data/sync_engine.dart';
+
+class NotesPage extends StatefulWidget {
+  const NotesPage({super.key, required this.api, required this.store, required this.engine});
+  final FakeApi api;
+  final LocalStore store;
+  final SyncEngine engine;
 
   @override
-  MigrationStrategy get migration => MigrationStrategy(
-        onCreate: (m) => m.createAll(),
-        onUpgrade: (m, from, to) async {
-          if (from < 2) {
-            await m.createTable(outboxRows);
-            await m.createTable(syncStateRows);
-          }
-        },
+  State<NotesPage> createState() => _NotesPageState();
+}
+
+class _NotesPageState extends State<NotesPage> {
+  Future<void> _add() async {
+    final c = TextEditingController();
+    final title = await showDialog<String>(
+      context: context,
+      builder: (ctx) => AlertDialog(
+        title: const Text('Nova nota'),
+        content: TextField(controller: c, autofocus: true),
+        actions: [
+          TextButton(onPressed: () => Navigator.pop(ctx, c.text), child: const Text('Salvar')),
+        ],
+      ),
+    );
+    if (title == null || title.trim().isEmpty) return;
+    widget.store.save('n${DateTime.now().microsecondsSinceEpoch}', title.trim());
+    widget.engine.requestSync(); // não bloqueia a UI
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final api = widget.api, store = widget.store, engine = widget.engine;
+    return ListenableBuilder(
+      listenable: Listenable.merge([store, engine]),
+      builder: (_, __) => Scaffold(
+        appBar: AppBar(title: const Text('Notas'), actions: [
+          IconButton(
+            icon: const Icon(Icons.devices_other),
+            tooltip: 'Simular outro dispositivo',
+            onPressed: () {
+              api.remoteEdit();
+              engine.requestSync();
+            },
+          ),
+          Switch(
+            value: api.online,
+            onChanged: (v) {
+              setState(() => api.online = v);
+              if (v) engine.requestSync();
+            },
+          ),
+        ]),
+        floatingActionButton: FloatingActionButton(onPressed: _add, child: const Icon(Icons.add)),
+        body: Column(children: [
+          ListTile(
+            dense: true,
+            title: Text('Pendentes: ${store.outbox.length}  |  ${engine.status}'),
+          ),
+          Expanded(
+            child: RefreshIndicator(
+              onRefresh: () async => engine.requestSync(),
+              child: ListView(children: [
+                for (final n in store.visible)
+                  ListTile(
+                    title: Text(n.title),
+                    subtitle: Text('v${n.version}'),
+                    leading: Icon(n.dirty ? Icons.cloud_off : Icons.cloud_done),
+                    trailing: IconButton(
+                      icon: const Icon(Icons.delete_outline),
+                      onPressed: () {
+                        store.save(n.id, n.title, deleted: true); // soft delete
+                        engine.requestSync();
+                      },
+                    ),
+                  ),
+              ]),
+            ),
+          ),
+        ]),
+      ),
+    );
+  }
+}
+```
+
+`lib/main.dart`
+
+```dart
+import 'package:flutter/material.dart';
+import 'data/fake_api.dart';
+import 'data/local_store.dart';
+import 'data/sync_engine.dart';
+import 'ui/notes_page.dart';
+
+void main() => runApp(const App());
+
+class App extends StatefulWidget {
+  const App({super.key});
+  @override
+  State<App> createState() => _AppState();
+}
+
+class _AppState extends State<App> {
+  final api = FakeApi();
+  final store = LocalStore();
+  late final engine = SyncEngine(store, api);
+
+  @override
+  void initState() {
+    super.initState();
+    engine.requestSync(); // sync ao abrir o app
+  }
+
+  @override
+  void dispose() {
+    engine.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) => MaterialApp(
+        home: NotesPage(api: api, store: store, engine: engine),
       );
 }
 ```
 
-Em seguida rode `dart run build_runner build` para regenerar o `app_database.g.dart`.
+**Como rodar:** `flutter run` (qualquer plataforma). Para validar a lógica sem UI, o mesmo trio `LocalStore`, `FakeApi` e `SyncEngine` pode ser instanciado em um teste Dart puro, como na seção 12.
 
-### Passo 5: escritas transacionais no DAO
+**O que observar:**
 
-O ponto central do offline-first: tarefa e outbox são gravadas juntas, ou nenhuma das duas. A função `_enqueue` mantém só a última operação por tarefa (coalescência), pois enviar duas edições seguidas da mesma tarefa seria trabalho inútil.
-
-Legenda: `lib/features/tasks/data/local/tasks_dao.dart` (trecho alterado)
-
-```dart
-Future<void> saveLocal(TaskRow row) => transaction(() async {
-      await upsert(row);
-      await _enqueue(row.id, OutboxOp.upsert);
-    });
-
-Future<void> deleteLocal(String id) => transaction(() async {
-      await (delete(taskRows)..where((t) => t.id.equals(id))).go();
-      await _enqueue(id, OutboxOp.delete);
-    });
-
-Future<void> _enqueue(String taskId, OutboxOp op) async {
-  await (delete(outboxRows)..where((o) => o.taskId.equals(taskId))).go();
-  await into(outboxRows)
-      .insert(OutboxRowsCompanion.insert(taskId: taskId, op: op));
-}
-
-Future<List<OutboxEntry>> pendingOps() =>
-    (select(outboxRows)..orderBy([(o) => OrderingTerm.asc(o.id)])).get();
-
-Future<void> removeOp(int id) =>
-    (delete(outboxRows)..where((o) => o.id.equals(id))).go();
-```
-
-O mesmo arquivo ganha também `findById`, `lastSync()` e `setLastSync()`, que guarda o cursor como `lastSync` em `SyncStateRows`. O método `upsert` continua existindo e passa a ser usado apenas para gravar o que veio do servidor, sem entrar na outbox.
-
-### Passo 6: resolução de conflitos
-
-A regra é uma função pura no domínio, fácil de testar: vence quem foi alterado por último. Em empate, a versão local é mantida.
-
-Legenda: `lib/features/tasks/domain/conflict.dart`
-
-```dart
-Task resolveConflict(Task local, Task remote) =>
-    remote.updatedAt.isAfter(local.updatedAt) ? remote : local;
-```
-
-### Passo 7: a API passa a falar "upsert" e "since"
-
-Criar e atualizar viram um único `PUT` idempotente, que devolve a versão guardada pelo servidor. O `GET` aceita `since` para o pull incremental.
-
-Legenda: `lib/features/tasks/data/task_api.dart` (trecho alterado)
-
-```dart
-Future<List<TaskDto>> fetchAll({DateTime? since}) async {
-  final res = await _dio.get<List<dynamic>>(
-    '/tasks',
-    queryParameters: {
-      if (since != null) 'since': since.toUtc().toIso8601String(),
-    },
-  );
-  return [
-    for (final item in res.data!)
-      TaskDto.fromJson(item as Map<String, dynamic>),
-  ];
-}
-
-Future<TaskDto> upsert(TaskDto dto) async {
-  final res = await _dio.put<Map<String, dynamic>>(
-    '/tasks/${dto.id}',
-    data: dto.toJson(),
-  );
-  return TaskDto.fromJson(res.data!);
-}
-```
-
-O `FakeBackendAdapter` acompanha: o `GET` filtra por `since`, o `PUT` ignora uma versão mais antiga que a guardada, e três recursos de teste foram adicionados: `down` (servidor fora do ar), `stored` e `putRemote` (simula outro dispositivo). As conversões entre `TaskRow`, `Task` e DTO foram movidas para `lib/features/tasks/data/task_mappers.dart`.
-
-### Passo 8: o SyncService
-
-Este é o coração da etapa. Note a ordem: push antes do pull, para que exclusões locais não "ressuscitem", e a operação só sai da fila depois de dar certo.
-
-Legenda: `lib/features/tasks/data/sync_service.dart` (trecho essencial)
-
-```dart
-Future<Result<void>> sync() async {
-  if (_running) return const Success(null);
-  if (!await _connectivity.isOnline()) return const Failure('Sem conexão');
-  _running = true;
-  try {
-    await _push();
-    await _pull();
-    return const Success(null);
-  } on DioException catch (e) {
-    final status = e.response?.statusCode;
-    return Failure(status == null ? 'Sem conexão' : 'Erro $status na API');
-  } finally {
-    _running = false;
-  }
-}
-
-Future<void> _push() async {
-  for (final op in await _dao.pendingOps()) {
-    switch (op.op) {
-      case OutboxOp.delete:
-        await _ignoreNotFound(() => _api.delete(op.taskId));
-      case OutboxOp.upsert:
-        final row = await _dao.findById(op.taskId);
-        if (row != null) {
-          final saved = await _api.upsert(TaskDto.fromDomain(row.toDomain()));
-          await _applyRemote(saved.toDomain());
-        }
-    }
-    await _dao.removeOp(op.id);
-  }
-}
-
-Future<void> _applyRemote(Task remote) async {
-  final local = (await _dao.findById(remote.id))?.toDomain();
-  final winner = local == null ? remote : resolveConflict(local, remote);
-  if (winner != local) await _dao.upsert(winner.toRow());
-}
-```
-
-O método `_pull` chama `fetchAll(since: await _dao.lastSync())`, aplica cada item com `_applyRemote` e avança o cursor para o maior `updatedAt` recebido. A classe também tem `start()`, que escuta `onChanges` e dispara `sync()` quando a rede volta, e `dispose()`. O arquivo completo está no Apêndice A, em `lib/features/tasks/data/sync_service.dart`.
-
-### Passo 9: ligar tudo no repositório e nos providers
-
-O repositório fica enxuto: escreve local e pede um `sync()`. A leitura continua sendo o stream do banco.
-
-Legenda: `lib/features/tasks/data/local_first_task_repository.dart` (trecho alterado)
-
-```dart
-@override
-Future<Result<void>> refresh() => _sync.sync();
-
-@override
-Future<void> add(Task task) => _save(task);
-
-@override
-Future<void> update(Task task) => _save(task);
-
-@override
-Future<void> remove(String id) async {
-  await _dao.deleteLocal(id);
-  await _sync.sync();
-}
-
-Future<void> _save(Task task) async {
-  await _dao.saveLocal(task.toRow());
-  await _sync.sync();
-}
-```
-
-Legenda: `lib/features/tasks/data/repository_providers.dart` (trecho alterado)
-
-```dart
-final connectivityProvider =
-    Provider<ConnectivityService>((ref) => ConnectivityPlusService());
-
-final syncServiceProvider = Provider<SyncService>((ref) {
-  final sync = SyncService(
-    ref.watch(databaseProvider).tasksDao,
-    TaskApi(ref.watch(dioProvider)),
-    ref.watch(connectivityProvider),
-  )..start();
-  ref.onDispose(sync.dispose);
-  return sync;
-});
-```
-
-O `taskRepositoryProvider` passa a receber `ref.watch(syncServiceProvider)` no lugar da `TaskApi`.
-
-### Como testar
-
-Os testes usam um banco em memória, o `FakeBackendAdapter` e um `FakeConnectivity` (em `test/support/fake_connectivity.dart`) que o teste controla com `setOnline`. Exemplo do cenário principal:
-
-Legenda: `test/features/tasks/sync_service_test.dart` (trecho)
-
-```dart
-test('offline: escrita fica na outbox e sobe quando a rede volta', () async {
-  network.online = false;
-  await db.tasksDao.saveLocal(task('a').toRow());
-
-  expect(await sync.sync(), isA<Failure<void>>());
-  expect(await db.tasksDao.pendingOps(), hasLength(1));
-  expect(server.stored, isEmpty);
-
-  network.online = true;
-  expect(await sync.sync(), isA<Success<void>>());
-  expect(await db.tasksDao.pendingOps(), isEmpty);
-  expect(server.stored.single.id, 'a');
-});
-```
-
-Rode a suíte:
-
-```bash
-flutter test
-```
-
-O arquivo cobre também servidor fora do ar, pull incremental, os dois sentidos do conflito, exclusão offline e a sincronização automática ao voltar a rede. Para ver na prática, desligue a rede do emulador, crie tarefas, religue e observe a outbox esvaziando.
-
-### O que aprendemos
-
-- A UI lê e escreve só no banco local; a rede passou a ser um detalhe do `SyncService`.
-- Gravar a tarefa e a outbox na mesma transação evita perder ou duplicar operações.
-- Fazer push antes do pull impede que exclusões locais reapareçam, e remover da fila só após o sucesso garante nova tentativa.
-- O cursor `lastSync` torna o pull incremental, trazendo só o que mudou.
-- Last-write-wins é simples e testável como função pura, ao custo de descartar a edição mais antiga.
-
-### Próxima etapa
-
-Na Etapa 08 o foco é Performance: medir o app e otimizar listas, rebuilds e acesso ao banco.
-
----
+- Desligue o switch (servidor offline) e crie notas: aparecem na hora com ícone de nuvem cortada, "Pendentes" sobe e o status mostra o backoff com jitter.
+- Religue: a outbox drena em ordem, os ícones viram nuvem completa e a versão (`v1`) vem do servidor. Mesmo com os 20% de "ack perdido", não surgem notas duplicadas no servidor (idempotência pela chave).
+- Toque em "Simular outro dispositivo": o pull traz a nota remota usando o cursor, sem baixar tudo de novo.
+- Exclua uma nota: é um soft delete que passa pela outbox e sai da lista imediatamente.
 
 ## 14. Checklist
 

@@ -10,22 +10,26 @@
   - [2.2 Pairing instantâneo: NFC para BLE para conexão](#22-pairing-instantâneo-nfc-para-ble-para-conexão)
   - [2.3 Implementação do fluxo em Dart](#23-implementação-do-fluxo-em-dart)
   - [2.4 Conexão automática e reconexão](#24-conexão-automática-e-reconexão)
+  - [Mini-projeto: bootstrap assinado e adulterado](#mini-projeto-bootstrap-assinado-e-adulterado)
 - [3. Arquitetura profissional](#3-arquitetura-profissional)
   - [3.1 Estrutura de pastas](#31-estrutura-de-pastas)
   - [3.2 Camadas e dependências](#32-camadas-e-dependências)
   - [3.3 Injeção de dependências com Riverpod](#33-injeção-de-dependências-com-riverpod)
   - [3.4 Repository e UseCases](#34-repository-e-usecases)
   - [3.5 Arquitetura orientada a eventos](#35-arquitetura-orientada-a-eventos)
+  - [Mini-projeto: caso de uso e reator testados com fakes](#mini-projeto-caso-de-uso-e-reator-testados-com-fakes)
 - [4. Integração com MQTT](#4-integração-com-mqtt)
   - [4.1 Topologia e tópicos](#41-topologia-e-tópicos)
   - [4.2 Cliente MQTT em Dart](#42-cliente-mqtt-em-dart)
   - [4.3 Gateway BLE para MQTT](#43-gateway-ble-para-mqtt)
   - [4.4 Offline-first](#44-offline-first)
+  - [Mini-projeto: ponte MQTT com outbox e broker simulado](#mini-projeto-ponte-mqtt-com-outbox-e-broker-simulado)
 - [5. Segurança profissional](#5-segurança-profissional)
   - [5.1 Escolha de algoritmos](#51-escolha-de-algoritmos)
   - [5.2 ECDH e chave de sessão](#52-ecdh-e-chave-de-sessão)
   - [5.3 Bonding, MITM e secure pairing](#53-bonding-mitm-e-secure-pairing)
   - [5.4 Root detection e armazenamento seguro](#54-root-detection-e-armazenamento-seguro)
+  - [Mini-projeto: comando autenticado com anti-replay](#mini-projeto-comando-autenticado-com-anti-replay)
 - [6. Projeto: Smart Home](#6-projeto-smart-home)
 - [7. Projeto: Sistema antifurto inteligente](#7-projeto-sistema-antifurto-inteligente)
 - [8. Roteiro nível hero](#8-roteiro-nível-hero)
@@ -35,8 +39,8 @@
   - [8.4 Protocolo próprio](#84-protocolo-próprio)
   - [8.5 Bike inteligente](#85-bike-inteligente)
   - [8.6 Firmware com FreeRTOS](#86-firmware-com-freertos)
-- [9. Erros comuns](#9-erros-comuns)
-- [10. Projeto TaskFlow – Etapa 13: pareamento por NFC](#10-projeto-taskflow--etapa-13-pareamento-por-nfc)
+- [9. Projeto: fechadura inteligente com NFC, BLE assinado e MQTT](#9-projeto-fechadura-inteligente-com-nfc-ble-assinado-e-mqtt)
+- [10. Erros comuns](#10-erros-comuns)
 - [11. Resumo](#11-resumo)
 
 ---
@@ -242,6 +246,51 @@ A reconexão automática é um laço: busca o dispositivo salvo (`repo.buscar`),
 | Troca de chave | Novo toque NFC, rotação de credencial |
 | Perda de bonding | Reexecutar bootstrap |
 
+### Mini-projeto: bootstrap assinado e adulterado
+
+Objetivo: gerar o payload de 63 bytes da seção 2.1, assinar com um MAC truncado e mostrar que qualquer byte alterado (tag clonada ou editada) é rejeitado antes de abrir qualquer conexão BLE. Não precisa de hardware.
+
+```dart
+// bin/bootstrap.dart  (dart pub add crypto)
+import 'dart:math';
+import 'dart:typed_data';
+import 'package:crypto/crypto.dart';
+
+final fabrica = Uint8List.fromList(List.generate(32, (i) => i)); // segredo de fábrica (simulado)
+
+List<int> _mac(List<int> corpo) => Hmac(sha256, fabrica).convert(corpo).bytes.sublist(0, 16);
+
+Uint8List montar(List<int> mac, List<int> uuid) {
+  final r = Random.secure();
+  final salt = List.generate(8, (_) => r.nextInt(256));
+  final oob = List.generate(16, (_) => r.nextInt(256));
+  final corpo = [1, ...mac, ...uuid, ...salt, ...oob]; // 47 B
+  return Uint8List.fromList([...corpo, ..._mac(corpo)]); // + 16 B = 63 B
+}
+
+bool validar(Uint8List p) {
+  if (p.length != 63) return false;
+  final esperado = _mac(p.sublist(0, 47));
+  var diff = 0;
+  for (var i = 0; i < 16; i++) {
+    diff |= esperado[i] ^ p[47 + i]; // comparação em tempo constante
+  }
+  return diff == 0;
+}
+
+void main() {
+  final tag = montar([0xAA, 0xBB, 0xCC, 0x01, 0x02, 0x03], List.generate(16, (i) => 0xF0 + i));
+  print('original  : ${validar(tag)}');                                  // true
+  final adulterada = Uint8List.fromList(tag)..[3] ^= 0x01;               // troca 1 bit do MAC
+  print('1 bit      : ${validar(adulterada)}');                          // false
+  print('truncada   : ${validar(tag.sublist(0, 60))}');                  // false
+}
+```
+
+Como rodar: `dart run bin/bootstrap.dart`. Para integrar, use o mesmo `validar` dentro de `CryptoService.validarAssinatura` (seção 2.3) e alimente o `NfcBlePairing` com um `FakeNfcService` que devolve `montar(...)`.
+
+O que observar: a única diferença entre aceitar e rejeitar é 1 bit. Em produção o app não deve guardar o segredo de fábrica (qualquer um extrairia do APK); assine com ECDSA/Ed25519 e embuta apenas a chave pública (seção 5.1).
+
 ---
 
 ## 3. Arquitetura profissional
@@ -387,6 +436,70 @@ final eventBusProvider = Provider<EventBus>((ref) {
 
 Exemplo: a regra "ao desconectar do dispositivo, publicar alerta no MQTT" fica em um reator independente. Ele assina `bus.on<DispositivoDesconectado>()`, publica em `seguranca/{id}/alerta` e emite `AlertaDisparado`; assim a regra não depende de BLE nem de MQTT diretamente.
 
+### Mini-projeto: caso de uso e reator testados com fakes
+
+Objetivo: provar que a regra de negócio (descartar leituras inválidas; alertar ao desconectar) roda e é testada sem BLE, MQTT nem Flutter, apenas com fakes que implementam as interfaces das seções 3.4 e 3.5.
+
+```dart
+// test/camadas_test.dart  (dart pub add --dev test)
+// Copie Leitura, SensorRepository, ObservarLeiturasUseCase, AppEvent e EventBus para lib/.
+import 'dart:async';
+import 'package:test/test.dart';
+import 'package:app/dominio.dart';
+
+class FakeSensorRepository implements SensorRepository {
+  final ctrl = StreamController<Leitura>();
+  @override
+  Stream<Leitura> aoVivo(String deviceId) => ctrl.stream;
+  @override
+  Future<List<Leitura>> historico(String sensorId, {DateTime? desde}) async => [];
+}
+
+class ReatorDesconexao {
+  final EventBus bus;
+  final void Function(String topico, String payload) publicar;
+  late final StreamSubscription<DispositivoDesconectado> _sub;
+
+  ReatorDesconexao(this.bus, this.publicar) {
+    _sub = bus.on<DispositivoDesconectado>().listen((e) {
+      publicar('seguranca/${e.deviceId}/alerta', 'desconectado');
+      bus.emitir(AlertaDisparado('desconexao', e.deviceId));
+    });
+  }
+  Future<void> parar() => _sub.cancel();
+}
+
+void main() {
+  test('descarta leituras não finitas', () async {
+    final repo = FakeSensorRepository();
+    final saida = ObservarLeiturasUseCase(repo)('d1').toList();
+    final t = DateTime(2026);
+    repo.ctrl
+      ..add(Leitura('temp', 21.5, 'C', t))
+      ..add(Leitura('temp', double.nan, 'C', t))
+      ..add(Leitura('temp', 22.0, 'C', t));
+    await repo.ctrl.close();
+    expect((await saida).map((l) => l.valor), [21.5, 22.0]);
+  });
+
+  test('desconexão publica alerta e emite AlertaDisparado', () async {
+    final bus = EventBus();
+    final publicados = <String>[];
+    final reator = ReatorDesconexao(bus, (t, p) => publicados.add('$t=$p'));
+    final alerta = bus.on<AlertaDisparado>().first; // assina antes de emitir
+    bus.emitir(DispositivoDesconectado('porta'));
+    expect((await alerta).detalhe, 'porta');
+    expect(publicados, ['seguranca/porta/alerta=desconectado']);
+    await reator.parar();
+    await bus.dispose();
+  });
+}
+```
+
+Como rodar: `dart test`. No app real, o mesmo teste vira `ProviderContainer(overrides: [...])` (seção 3.3), trocando o `publicar` pelo `MqttService`.
+
+O que observar: nenhum import de `flutter_blue_plus`, `mqtt_client` ou `flutter`. Se o teste precisar deles, a regra está vazando para a camada errada.
+
 ---
 
 ## 4. Integração com MQTT
@@ -486,6 +599,79 @@ O `Outbox` tem três métodos: `enfileirar(topico, payload)` grava no Drift; `dr
 | Cenas críticas | Executam por BLE local, sem depender do broker |
 | Conflitos de estado | Último timestamp do dispositivo vence; estado oficial vem do `retain` |
 | Crescimento do outbox | Limite e descarte de telemetria antiga; nunca descartar alertas |
+
+### Mini-projeto: ponte MQTT com outbox e broker simulado
+
+Objetivo: simular a queda e a volta da rede e ver o outbox publicar tudo em ordem, sem perder nem duplicar mensagens. O broker é um fake em memória; trocá-lo pelo `MqttService` (seção 4.2) não muda a lógica.
+
+```dart
+// bin/ponte.dart
+import 'dart:convert';
+
+abstract interface class MqttPort {
+  void publicar(String topico, String payload); // lança StateError se offline
+}
+
+class BrokerFake implements MqttPort {
+  bool online = true;
+  final recebidas = <String>[];
+  final _vistos = <int>{};
+  @override
+  void publicar(String topico, String payload) {
+    if (!online) throw StateError('offline');
+    final id = (jsonDecode(payload) as Map)['msgId'] as int;
+    if (_vistos.add(id)) recebidas.add('$topico $payload'); // idempotência por msgId
+  }
+}
+
+class Outbox {
+  final MqttPort mqtt;
+  final _fila = <(String, String)>[];
+  int _id = 0;
+  Outbox(this.mqtt);
+
+  int get pendentes => _fila.length;
+
+  void enviar(String topico, Map<String, Object> dados) {
+    _fila.add((topico, jsonEncode({'msgId': ++_id, ...dados})));
+    drenar();
+  }
+
+  void drenar() {
+    while (_fila.isNotEmpty) {
+      final (t, p) = _fila.first;
+      try {
+        mqtt.publicar(t, p);
+      } on StateError {
+        return; // preserva a ordem: tenta de novo na próxima chamada
+      }
+      _fila.removeAt(0); // só remove depois do sucesso
+    }
+  }
+}
+
+void main() {
+  final broker = BrokerFake();
+  final outbox = Outbox(broker);
+  const t = 'casa/1/dispositivo/porta/telemetria';
+
+  outbox.enviar(t, {'aberta': false});
+  broker.online = false;
+  outbox.enviar(t, {'aberta': true});
+  outbox.enviar(t, {'aberta': false});
+  print('pendentes offline: ${outbox.pendentes}'); // 2
+
+  broker.online = true; // connectivity_plus avisaria aqui
+  outbox.drenar();
+  outbox.drenar(); // chamada repetida não duplica
+  print('pendentes: ${outbox.pendentes}, no broker: ${broker.recebidas.length}'); // 0, 3
+  broker.recebidas.forEach(print);
+}
+```
+
+Como rodar: `dart run bin/ponte.dart`. Com broker real: `mosquitto -v` em um terminal, `mosquitto_sub -t 'casa/#' -v` em outro, e troque `BrokerFake` por um adaptador sobre `MqttService.publicar` que lança `StateError` quando `autoReconnect` ainda não restabeleceu.
+
+O que observar: as 3 mensagens chegam na ordem de criação; os `msgId` 1, 2, 3 permitem ao consumidor descartar reentregas (QoS 1 é "pelo menos uma vez").
 
 ---
 
@@ -587,6 +773,73 @@ Pacotes usados: `flutter_secure_storage`, `flutter_jailbreak_detection` e `local
 A classe `SecurityGuard` combina `FlutterJailbreakDetection.jailbroken` e `developerMode` em `ambienteConfiavel()` e usa `FlutterSecureStorage` (com `encryptedSharedPreferences` no Android e `KeychainAccessibility.first_unlock_this_device` no iOS) para `guardarChave`, `lerChave` e `apagarTudo`.
 
 Política sugerida: em ambiente comprometido, bloquear operações críticas (abrir fechadura, desativar alarme) e permitir apenas visualização. Combine com atestação de integridade (Play Integrity, App Attest) validada no backend. Complementos: ofuscação (`--obfuscate`), certificate pinning no Dio/MQTT, e nunca embutir segredos de longo prazo no binário.
+
+### Mini-projeto: comando autenticado com anti-replay
+
+Objetivo: implementar o formato `contador | corpo | HMAC` da seção 5.3 e um "firmware simulado" que rejeita replay, adulteração e bloqueia após 3 falhas. Serve de contrato para o firmware ESP32 real (que faria o mesmo com mbedTLS).
+
+```dart
+// bin/comando.dart  (dart pub add crypto)
+import 'dart:typed_data';
+import 'package:crypto/crypto.dart';
+
+List<int> _hmac(List<int> k, List<int> m) => Hmac(sha256, k).convert(m).bytes;
+
+bool _igual(List<int> a, List<int> b) {
+  if (a.length != b.length) return false;
+  var d = 0;
+  for (var i = 0; i < a.length; i++) {
+    d |= a[i] ^ b[i];
+  }
+  return d == 0;
+}
+
+Uint8List comando(List<int> chave, int contador, List<int> corpo) {
+  final msg = [...(ByteData(4)..setUint32(0, contador)).buffer.asUint8List(), ...corpo];
+  return Uint8List.fromList([...msg, ..._hmac(chave, msg)]); // 4 + corpo + 32
+}
+
+class FirmwareSimulado {
+  final List<int> chave;
+  int ultimo = 0; // em hardware: persistir em NVS a cada aceite
+  int falhas = 0;
+  FirmwareSimulado(this.chave);
+
+  String receber(Uint8List p) {
+    if (falhas >= 3) return 'BLOQUEADO';
+    if (p.length < 37) return 'curto';
+    final msg = p.sublist(0, p.length - 32);
+    if (!_igual(_hmac(chave, msg), p.sublist(p.length - 32))) {
+      falhas++;
+      return 'MAC inválido ($falhas/3)';
+    }
+    final c = ByteData.sublistView(msg, 0, 4).getUint32(0);
+    if (c <= ultimo) return 'replay rejeitado';
+    ultimo = c;
+    falhas = 0;
+    return 'ok corpo=${msg.sublist(4)}';
+  }
+}
+
+void main() {
+  final chave = List.generate(32, (i) => i * 7 % 256);
+  final fw = FirmwareSimulado(chave);
+
+  final abrir = comando(chave, 1, [0x01]); // 0x01 = destrancar
+  print(fw.receber(abrir));                // ok
+  print(fw.receber(abrir));                // replay rejeitado (cópia capturada no ar)
+  print(fw.receber(comando(chave, 2, [0x00]))); // ok
+  final forjado = comando(chave, 3, [0x01])..[4] = 0x00; // altera o corpo
+  for (var i = 0; i < 3; i++) {
+    print(fw.receber(forjado));            // MAC inválido x3
+  }
+  print(fw.receber(comando(chave, 4, [0x01]))); // BLOQUEADO
+}
+```
+
+Como rodar: `dart run bin/comando.dart`. No app, gere o pacote com a chave de sessão da seção 5.2 e incremente o contador persistido; para hardware, porte `receber` para o firmware e envie os mesmos bytes por `conexao.trocar`.
+
+O que observar: a cópia exata do primeiro pacote é válida em MAC, mas morre no contador. Se o contador não for persistido no firmware, um reboot reabre a janela de replay.
 
 ---
 
@@ -814,7 +1067,254 @@ Conceitos-chave: prioridades e preempção, filas e semáforos, mutex contra con
 
 ---
 
-## 9. Erros comuns
+## 9. Projeto: fechadura inteligente com NFC, BLE assinado e MQTT
+
+Objetivo: integrar os conceitos do capítulo em um projeto executável sem hardware: tag NFC assinada entrega o segredo OOB, a sessão BLE é derivada dele, os comandos de trancar e destrancar levam contador e MAC (anti-replay) e cada evento da fechadura vira telemetria MQTT por um outbox. Os três simuladores (tag, fechadura e broker) ficam atrás das mesmas interfaces que o hardware real usaria.
+
+```text
+fechadura/
+  pubspec.yaml            # dependência: crypto
+  lib/
+    protocolo.dart        # HMAC, tag NFC, derivação de sessão, comando selado
+    fechadura_sim.dart    # firmware simulado (GATT de auth + comandos)
+    app_fechadura.dart    # lado do app: valida tag, pareia, envia comandos
+    telemetria.dart       # broker fake + ponte com outbox
+  bin/
+    main.dart             # cenário completo com ataques
+```
+
+```dart
+// lib/protocolo.dart
+import 'dart:math';
+import 'dart:typed_data';
+import 'package:crypto/crypto.dart';
+
+List<int> hmac(List<int> k, List<int> m) => Hmac(sha256, k).convert(m).bytes;
+
+List<int> aleatorio(int n) {
+  final r = Random.secure();
+  return List.generate(n, (_) => r.nextInt(256));
+}
+
+bool igual(List<int> a, List<int> b) {
+  if (a.length != b.length) return false;
+  var d = 0;
+  for (var i = 0; i < a.length; i++) {
+    d |= a[i] ^ b[i];
+  }
+  return d == 0;
+}
+
+/// Tag NFC: salt(8) | oob(16) | mac(16) assinado com o segredo de fábrica.
+class Tag {
+  static Uint8List criar(List<int> fabrica, List<int> salt, List<int> oob) {
+    final corpo = [...salt, ...oob];
+    return Uint8List.fromList([...corpo, ...hmac(fabrica, corpo).sublist(0, 16)]);
+  }
+
+  static ({List<int> salt, List<int> oob})? validar(List<int> fabrica, Uint8List t) {
+    if (t.length != 40) return null;
+    final corpo = t.sublist(0, 24);
+    if (!igual(hmac(fabrica, corpo).sublist(0, 16), t.sublist(24))) return null;
+    return (salt: corpo.sublist(0, 8), oob: corpo.sublist(8));
+  }
+}
+
+/// Chave de sessão: o OOB (só quem encostou na tag conhece) amarra os dois nonces.
+List<int> derivar(List<int> oob, List<int> salt, List<int> na, List<int> nl) =>
+    hmac(oob, [...salt, ...na, ...nl]);
+
+/// Comando: contador(4) | cmd(1) | mac(16). cmd: 1 = trancar, 0 = destrancar.
+Uint8List selar(List<int> chave, int contador, int cmd) {
+  final msg = Uint8List(5)
+    ..buffer.asByteData().setUint32(0, contador)
+    ..[4] = cmd;
+  return Uint8List.fromList([...msg, ...hmac(chave, msg).sublist(0, 16)]);
+}
+```
+
+```dart
+// lib/fechadura_sim.dart
+import 'dart:async';
+import 'dart:typed_data';
+import 'protocolo.dart';
+
+enum Resultado { ok, macInvalido, replay, bloqueada }
+
+class FechaduraSim {
+  final List<int> fabrica, _salt, _oob;
+  List<int>? _chave;
+  int _ultimo = 0, _falhas = 0;
+  bool trancada = true;
+  final _eventos = StreamController<String>.broadcast();
+
+  FechaduraSim(this.fabrica)
+      : _salt = aleatorio(8),
+        _oob = aleatorio(16);
+
+  Stream<String> get eventos => _eventos.stream;
+
+  /// O que estaria gravado na tag NFC colada na porta.
+  Uint8List tag() => Tag.criar(fabrica, _salt, _oob);
+
+  /// Equivale ao write+notify da característica de autenticação.
+  Uint8List autenticar(Uint8List nonceApp) {
+    final nl = Uint8List.fromList(aleatorio(16));
+    _chave = derivar(_oob, _salt, nonceApp, nl);
+    _ultimo = 0;
+    return nl;
+  }
+
+  Resultado comando(Uint8List p) {
+    final k = _chave;
+    if (k == null || p.length != 21) return Resultado.macInvalido;
+    if (_falhas >= 3) return Resultado.bloqueada;
+    final msg = p.sublist(0, 5);
+    if (!igual(hmac(k, msg).sublist(0, 16), p.sublist(5))) {
+      if (++_falhas >= 3) _eventos.add('alerta:bloqueio');
+      return Resultado.macInvalido;
+    }
+    final c = ByteData.sublistView(msg, 0, 4).getUint32(0);
+    if (c <= _ultimo) {
+      _eventos.add('alerta:replay');
+      return Resultado.replay;
+    }
+    _ultimo = c;
+    _falhas = 0;
+    trancada = msg[4] == 1;
+    _eventos.add(trancada ? 'trancada' : 'destrancada');
+    return Resultado.ok;
+  }
+}
+```
+
+```dart
+// lib/app_fechadura.dart
+import 'dart:typed_data';
+import 'fechadura_sim.dart';
+import 'protocolo.dart';
+
+class AppFechadura {
+  final List<int> fabrica;
+  late FechaduraSim _lock;
+  List<int>? _chave;
+  int _contador = 0;
+  Uint8List? ultimoPacote; // permite ao teste simular um atacante que captura o pacote
+
+  AppFechadura(this.fabrica);
+
+  bool parear(Uint8List tagLida, FechaduraSim lock) {
+    final t = Tag.validar(fabrica, tagLida);
+    if (t == null) return false; // tag adulterada: nem tenta conectar
+    _lock = lock;
+    final na = aleatorio(16);
+    final nl = lock.autenticar(na);
+    _chave = derivar(t.oob, t.salt, na, nl);
+    _contador = 0;
+    return true;
+  }
+
+  Resultado enviar({required bool trancar}) {
+    ultimoPacote = selar(_chave!, ++_contador, trancar ? 1 : 0);
+    return _lock.comando(ultimoPacote!);
+  }
+}
+```
+
+```dart
+// lib/telemetria.dart
+import 'dart:convert';
+import 'fechadura_sim.dart';
+
+class BrokerFake {
+  bool online = true;
+  final recebidas = <String>[];
+  void publicar(String topico, String payload) {
+    if (!online) throw StateError('offline');
+    recebidas.add('$topico $payload');
+  }
+}
+
+class PonteMqtt {
+  final BrokerFake broker;
+  final String topico;
+  final _outbox = <(String, String)>[];
+  int _id = 0;
+
+  PonteMqtt(FechaduraSim lock, this.broker, this.topico) {
+    lock.eventos.listen((ev) {
+      _outbox.add((topico, jsonEncode({'msgId': ++_id, 'ev': ev})));
+      drenar();
+    });
+  }
+
+  int get pendentes => _outbox.length;
+
+  void drenar() {
+    while (_outbox.isNotEmpty) {
+      final (t, p) = _outbox.first;
+      try {
+        broker.publicar(t, p);
+      } on StateError {
+        return;
+      }
+      _outbox.removeAt(0);
+    }
+  }
+}
+```
+
+```dart
+// bin/main.dart
+import 'dart:typed_data';
+import 'package:fechadura/app_fechadura.dart';
+import 'package:fechadura/fechadura_sim.dart';
+import 'package:fechadura/protocolo.dart';
+import 'package:fechadura/telemetria.dart';
+
+Future<void> main() async {
+  final fabrica = aleatorio(32);
+  final lock = FechaduraSim(fabrica);
+  final broker = BrokerFake();
+  final ponte = PonteMqtt(lock, broker, 'casa/1/dispositivo/porta/telemetria');
+  final app = AppFechadura(fabrica);
+
+  final adulterada = lock.tag()..[10] ^= 1;
+  print('tag adulterada : ${app.parear(adulterada, lock)}'); // false
+  print('tag legítima   : ${app.parear(lock.tag(), lock)}'); // true
+
+  print('destrancar     : ${app.enviar(trancar: false)}');   // ok
+  final capturado = app.ultimoPacote!;
+  print('trancar        : ${app.enviar(trancar: true)}');    // ok
+  print('replay         : ${lock.comando(capturado)}');      // replay
+
+  broker.online = false; // celular sem internet: BLE continua funcionando
+  print('destrancar     : ${app.enviar(trancar: false)}');   // ok
+  await Future<void>.delayed(Duration.zero);
+  print('pendentes      : ${ponte.pendentes}');
+  broker.online = true;
+  ponte.drenar();
+
+  final forjado = Uint8List.fromList(capturado)..[4] ^= 1;
+  for (var i = 0; i < 4; i++) {
+    print('forjado #$i      : ${lock.comando(forjado)}'); // macInvalido x3, depois bloqueada
+  }
+  await Future<void>.delayed(Duration.zero);
+  broker.recebidas.forEach(print);
+}
+```
+
+No `pubspec.yaml` declare `name: fechadura` e `dependencies: crypto: ^3.0.0` (confira a versão atual no pub.dev).
+
+Como rodar: `dart pub get && dart run bin/main.dart`. Saída esperada: tag adulterada `false`; dois comandos `ok`; `replay`; um comando `ok` offline com `pendentes` maior que zero; três `macInvalido` seguidos de `bloqueada`; e, no fim, a lista do broker com todos os eventos em ordem (`destrancada`, `trancada`, `alerta:replay`, `destrancada`, `alerta:bloqueio`), inclusive o gerado durante a queda.
+
+Para passar ao hardware, mantenha `protocolo.dart` e troque os simuladores: `FechaduraSim` vira um ESP32 que implementa `autenticar` e `comando` como características GATT (capítulo 33), a leitura da tag passa pelo `NfcService` (capítulo 34) e `BrokerFake` vira o `MqttService` da seção 4.2.
+
+O que observar: (1) a sessão BLE só existe para quem leu a tag, pois o OOB não trafega pelo ar; (2) o replay da cópia do pacote falha mesmo com MAC correto; (3) a fechadura abre offline e a telemetria é reconciliada depois; (4) bloqueio após 3 falhas gera alerta. Desafios: persistir `_ultimo` e a chave em `flutter_secure_storage`/NVS, trocar a derivação por HKDF e X25519 (seção 5.2) e exigir biometria antes de `enviar(trancar: false)`.
+
+---
+
+## 10. Erros comuns
 
 | Erro | Consequência | Correção |
 |---|---|---|
@@ -828,238 +1328,6 @@ Conceitos-chave: prioridades e preempção, filas e semáforos, mutex contra con
 | Depender do broker para cenas locais | Casa parada sem internet | BLE local primeiro, MQTT como extra |
 | Outbox sem limite | Banco enorme | Política de descarte por tipo |
 | Ignorar background no iOS e Android | Antifurto para de funcionar | Foreground service e background modes |
-
----
-
-## 10. Projeto TaskFlow – Etapa 13: pareamento por NFC
-
-### Objetivo e resultado
-
-Chegamos à última etapa de hardware do TaskFlow (as etapas 14 e 15, de tema, estão nos capítulos 3 e 4). Nas etapas 11 e 12 construímos duas peças separadas: o BLE, que lista e conecta em sensores, e o NFC, que lê e grava tags com o link de uma tarefa. Agora vamos juntá-las: o usuário encosta o celular na tag, o app descobre qual sensor ela representa e conecta nele, sem varredura manual.
-
-Ao final desta etapa o TaskFlow:
-
-- grava na tag o link da tarefa e o sensor, no formato `taskflow://task/<id>?sensor=<mac>`;
-- tem o botão "Parear por NFC" na tela de sensores (lê a tag e conecta);
-- abre direto a tela `/sensors/<mac>` quando a tag é aberta de fora do app (deep link);
-- tem um `PairingService` que orquestra NFC e BLE e é testado com fakes.
-
-> **Honestidade sobre a verificação:** esta etapa foi verificada com `flutter analyze` e `flutter test`, usando fakes de NFC e de BLE. Ela **não foi testada com tag NFC nem com sensor BLE reais**. Antes de publicar, repita o roteiro em aparelhos físicos.
-
-### O fluxo
-
-```text
-  encostou o celular na tag
-            |
-            v
-   NfcService.readUri()          le o texto da tag
-            |
-            v
-   parseTaskLink(uri)            taskflow://task/t1?sensor=AA%3ABB...
-            |                    -> (taskId: t1, sensorId: AA:BB:...)
-            |-- sem sensor ----> Failure("Esta tag não tem um sensor associado")
-            v
-   BleRepository.connect(sensorId)
-            |-- erro ----------> Failure("Não foi possível conectar ao sensor: ...")
-            v
-   Success(link)  ->  context.push('/sensors/<sensorId>')
-```
-
-### Passo 1: o link passa a carregar o sensor
-
-Até a etapa 12, o link só tinha o id da tarefa. Agora ele aceita um parâmetro opcional `sensor`. Usamos `Uri(...)` para montar o texto, assim o MAC (com dois-pontos) é codificado corretamente.
-
-Arquivo `lib/features/nfc/domain/task_link.dart`:
-
-```dart
-String taskUri(String id, {String? sensorId}) {
-  return Uri(
-    scheme: 'taskflow',
-    host: 'task',
-    pathSegments: [id],
-    queryParameters: sensorId == null ? null : {'sensor': sensorId},
-  ).toString();
-}
-
-typedef TaskLink = ({String taskId, String? sensorId});
-```
-
-O `typedef` é um record nomeado: leve, imutável e sem classe nova. O parser que antes devolvia só o id (`taskIdFromUri`) vira `parseTaskLink`, que devolve o record completo (`taskId` e `sensorId` opcional, lido de `uri.queryParameters['sensor']`). Mantivemos `taskIdFromUri` como atalho, para não quebrar quem já a usava.
-
-### Passo 2: o PairingService
-
-Este é o coração da etapa. Ele depende só de duas abstrações que já existiam (`NfcService` e `BleRepository`), então roda em teste sem hardware.
-
-Arquivo `lib/features/nfc/data/pairing_service.dart`:
-
-```dart
-class PairingService {
-  const PairingService(this._nfc, this._ble);
-
-  final NfcService _nfc;
-  final BleRepository _ble;
-
-  /// "Encostou -> conecta": lê a tag, extrai o sensor e conecta.
-  Future<Result<TaskLink>> pairFromTag() async {
-    final read = await _nfc.readUri();
-    if (read case Failure(:final message)) return Failure(message);
-
-    final link = parseTaskLink(Uri.parse((read as Success<String>).value));
-    final sensorId = link?.sensorId;
-    if (link == null || sensorId == null) {
-      return const Failure('Esta tag não tem um sensor associado');
-    }
-
-    try {
-      await _ble.connect(sensorId);
-    } on Object catch (e) {
-      return Failure('Não foi possível conectar ao sensor: $e');
-    }
-    return Success(link);
-  }
-
-  /// Grava na tag a tarefa e o sensor que andam juntos.
-  Future<Result<void>> writePairing({
-    required String taskId,
-    required String sensorId,
-  }) =>
-      _nfc.writeUri(taskUri(taskId, sensorId: sensorId));
-}
-```
-
-Repare que toda falha vira `Failure` com mensagem pronta para o usuário: nada de exceção escapando para a interface.
-
-### Passo 3: o provider
-
-Arquivo `lib/features/nfc/presentation/nfc_providers.dart`:
-
-```dart
-final pairingServiceProvider = Provider<PairingService>(
-  (ref) => PairingService(
-    ref.watch(nfcServiceProvider),
-    ref.watch(bleRepositoryProvider),
-  ),
-);
-```
-
-Nos testes de widget, basta sobrescrever `nfcServiceProvider` e `bleRepositoryProvider` com os fakes.
-
-### Passo 4: o botão "Parear por NFC"
-
-Na `SensorScanPage`, adicionamos um ícone de NFC na barra superior. O método `_pairByNfc` chama o serviço e decide o que mostrar com um `switch` sobre o `Result`.
-
-Arquivo `lib/features/sensors/presentation/sensor_scan_page.dart`:
-
-```dart
-Future<void> _pairByNfc(BuildContext context, WidgetRef ref) async {
-  final result = await ref.read(pairingServiceProvider).pairFromTag();
-  if (!context.mounted) return;
-  switch (result) {
-    case Success(:final value):
-      context.push('/sensors/${value.sensorId}');
-    case Failure(:final message):
-      _snack(context, message);
-  }
-}
-```
-
-O `context.mounted` evita usar o contexto depois que a tela foi fechada durante a espera pela tag.
-
-### Passo 5: gravar a tag (tarefa + sensor)
-
-Cada sensor listado ganhou um segundo ícone de NFC: "Gravar tag deste sensor". Ao tocar, o app pede para escolher uma tarefa pendente num `showModalBottomSheet` e grava o par na tag.
-
-Arquivo `lib/features/sensors/presentation/sensor_scan_page.dart`:
-
-O método `_writeTag` lê `tasksProvider`, mostra as tarefas pendentes e, com o id escolhido, chama `pairingServiceProvider.writePairing(taskId: taskId, sensorId: sensorId)`; o resultado vira a mensagem "Tag gravada!" ou o erro.
-
-### Passo 6: o redirect do GoRouter
-
-Quando a tag é lida fora do app (o sistema abre o link `taskflow://...`), quem decide a tela é o `redirect` do roteador. Se o link tem sensor, vamos para o sensor; senão, para a tarefa.
-
-Arquivo `lib/app/router.dart`:
-
-```dart
-redirect: (context, state) {
-  if (state.uri.path == '/') return '/tasks'; // raiz cai na lista
-  // Deep link (tag NFC ou intent): taskflow://task/<id>[?sensor=<id>]
-  final link = parseTaskLink(state.uri);
-  if (link == null) return null;
-  final sensor = link.sensorId;
-  return sensor != null ? '/sensors/$sensor' : '/tasks/${link.taskId}';
-},
-```
-
-### Passo 7: os testes
-
-O `FakeBleRepository` ganhou a opção `failOnConnect`, que lança `StateError('sensor fora de alcance')` ao conectar. Com ela e o `FakeNfcService` da etapa 12, cobrimos o caminho feliz e as falhas.
-
-Arquivo `test/features/nfc/pairing_service_test.dart`:
-
-```dart
-test('encostou a tag: lê o sensor e conecta via BLE', () async {
-  final ble = FakeBleRepository();
-  final nfc = FakeNfcService(tag: taskUri('t1', sensorId: mac));
-
-  final result = await PairingService(nfc, ble).pairFromTag();
-
-  expect((result as Success<TaskLink>).value.taskId, 't1');
-  expect(ble.connected, {mac});
-});
-```
-
-O arquivo também testa: ida e volta de `taskUri`/`parseTaskLink` (o MAC sai codificado como `AA%3ABB%3A...`), falha de NFC indisponível, falha de BLE ("fora de alcance") e `writePairing` gravando tarefa e sensor na tag.
-
-### Como testar
-
-1. Na raiz do projeto, rode `flutter analyze` e `flutter test`. Os testes de `pairing_service_test.dart` usam fakes e não precisam de aparelho.
-2. Em um aparelho Android com NFC e um sensor BLE (por exemplo, o ESP32 do capítulo 33), abra a tela Sensores e toque no ícone de NFC ao lado do sensor.
-3. Escolha uma tarefa e aproxime uma tag gravável: deve aparecer "Tag gravada!".
-4. Toque em "Parear por NFC" e encoste a mesma tag: o app deve conectar e abrir a tela do sensor.
-5. Com o app fechado, encoste a tag: o link deve abrir o TaskFlow direto em `/sensors/<mac>`.
-6. Encoste uma tag só de tarefa (sem `?sensor=`): deve aparecer "Esta tag não tem um sensor associado".
-
-Lembre: os passos 2 a 6 são o roteiro para aparelhos reais e ainda não foram executados nesta etapa.
-
-### O que aprendemos
-
-- Um link pode carregar mais de um dado: o parâmetro `?sensor=` transforma a tag em ponte entre tarefa e sensor.
-- Orquestrar duas tecnologias em um serviço (`PairingService`) mantém a interface simples e o fluxo testável.
-- Records nomeados (`TaskLink`) e `Result` com `switch` deixam o código curto e as falhas explícitas.
-- O redirect do GoRouter centraliza o deep link: a mesma regra serve ao botão e à tag lida fora do app.
-- Fakes provam a lógica, mas não substituem o teste com hardware real.
-
-### Fim do projeto
-
-O TaskFlow nasceu como uma lista de tarefas em Dart puro e terminou como um app offline-first com tempo real, código nativo, BLE, NFC e tema escolhido pelo usuário. Resumo das 15 etapas:
-
-| Etapa | Tema | Capítulo do livro |
-|---|---|---|
-| 01 | Dart essencial | 21 |
-| 02 | Widgets e layout | 22 |
-| 03 | Estado | 23 |
-| 04 | Navegação com GoRouter | 24 |
-| 05 | API com Dio | 25 |
-| 06 | Persistência local (Drift) | 26 |
-| 07 | Offline-first e sincronização | 27 |
-| 08 | Performance | 28 |
-| 09 | Tempo real | 30 |
-| 10 | Platform channels | 29 |
-| 11 | BLE e sensor | 32 e 33 |
-| 12 | NFC | 34 |
-| 13 | BLE + NFC (pareamento) | 35 |
-| 14 | Tema claro e escuro | 3 |
-| 15 | Multi-tema | 4 |
-
-O código final completo do TaskFlow está nos Apêndices A e B.
-
-Ideias de próximos passos:
-
-1. **Backend real:** trocar a API simulada por um servidor próprio com autenticação e sincronização de verdade (capítulo 38).
-2. **MQTT:** publicar as leituras do sensor e receber comandos pelo broker, como visto na seção 4 deste capítulo.
-3. **Firmware ESP32:** escrever o firmware do sensor com identificação por NFC e assinatura dos dados, fechando o ciclo de hardware e software.
-
----
 
 ## 11. Resumo
 

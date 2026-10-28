@@ -8,17 +8,23 @@
 - [4. Skia e Impeller](#4-skia-e-impeller)
 - [5. Frame budget e jank](#5-frame-budget-e-jank)
 - [6. Otimizando rebuilds](#6-otimizando-rebuilds)
+  - [Mini-projeto: Rebuilds com e sem const](#mini-projeto-rebuilds-com-e-sem-const)
 - [7. Keys](#7-keys)
+  - [Mini-projeto: O estado que escorrega sem keys](#mini-projeto-o-estado-que-escorrega-sem-keys)
 - [8. RepaintBoundary e camadas](#8-repaintboundary-e-camadas)
+  - [Mini-projeto: Repaint isolado com RepaintBoundary](#mini-projeto-repaint-isolado-com-repaintboundary)
 - [9. Listas grandes e lazy loading](#9-listas-grandes-e-lazy-loading)
+  - [Mini-projeto: Lista lazy vs lista completa](#mini-projeto-lista-lazy-vs-lista-completa)
 - [10. Imagens e cache](#10-imagens-e-cache)
 - [11. Isolates e trabalho pesado](#11-isolates-e-trabalho-pesado)
+  - [Mini-projeto: Tarefa pesada sem travar a UI](#mini-projeto-tarefa-pesada-sem-travar-a-ui)
 - [12. DevTools: Performance, CPU e Memory](#12-devtools-performance-cpu-e-memory)
 - [13. Memory leaks](#13-memory-leaks)
 - [14. CustomPainter](#14-custompainter)
+  - [Mini-projeto: Relógio analógico com repaint sem rebuild](#mini-projeto-relógio-analógico-com-repaint-sem-rebuild)
 - [15. RenderObjects customizados](#15-renderobjects-customizados)
-- [16. Erros comuns](#16-erros-comuns)
-- [17. Projeto TaskFlow – Etapa 08: otimizando a lista](#17-projeto-taskflow--etapa-08-otimizando-a-lista)
+- [16. Projeto: Monitor de sensores em tempo real](#16-projeto-monitor-de-sensores-em-tempo-real)
+- [17. Erros comuns](#17-erros-comuns)
 - [18. Checklist de profiling](#18-checklist-de-profiling)
 
 ---
@@ -303,6 +309,71 @@ final dark = Theme.of(context).brightness == Brightness.dark;
 
 `MediaQuery.sizeOf`, `paddingOf` e similares existem nas versões recentes do Flutter 3; confira a sua.
 
+### Mini-projeto: Rebuilds com e sem const
+
+**Objetivo:** ver, com um contador na tela, que um widget `const` não é reconstruído quando o pai chama `setState`, enquanto o mesmo widget criado sem `const` é.
+
+```dart
+import 'package:flutter/material.dart';
+
+void main() => runApp(const MaterialApp(home: RebuildLab()));
+
+/// Conta quantas vezes o build de cada instância (por rótulo) é executado.
+class Probe extends StatelessWidget {
+  const Probe(this.label, {super.key});
+
+  final String label;
+  static final Map<String, int> _builds = {};
+
+  @override
+  Widget build(BuildContext context) {
+    final n = _builds.update(label, (v) => v + 1, ifAbsent: () => 1);
+    return ListTile(dense: true, title: Text('$label: $n builds'));
+  }
+}
+
+class RebuildLab extends StatefulWidget {
+  const RebuildLab({super.key});
+
+  @override
+  State<RebuildLab> createState() => _RebuildLabState();
+}
+
+class _RebuildLabState extends State<RebuildLab> {
+  int _taps = 0;
+
+  @override
+  Widget build(BuildContext context) {
+    return Scaffold(
+      appBar: AppBar(title: const Text('const vs sem const')),
+      floatingActionButton: FloatingActionButton(
+        onPressed: () => setState(() => _taps++),
+        child: const Icon(Icons.refresh),
+      ),
+      body: Column(
+        children: [
+          Padding(
+            padding: const EdgeInsets.all(16),
+            child: Text('setState chamado $_taps vezes'),
+          ),
+          const Probe('com const'),
+          // ignore: prefer_const_constructors
+          Probe('sem const'),
+        ],
+      ),
+    );
+  }
+}
+```
+
+**Como rodar:** crie um projeto (`flutter create perf_lab`), substitua `lib/main.dart` pelo código acima e execute `flutter run`.
+
+**O que observar:**
+
+- A cada toque no botão, "sem const" sobe de contagem e "com const" permanece em 1.
+- No DevTools > Inspector, ative "Track widget rebuilds" para ver o mesmo resultado em destaque visual.
+- Remova o `// ignore` e aplique o lint `prefer_const_constructors`: o analisador aponta exatamente a linha que desperdiça rebuild.
+
 ## 7. Keys
 
 Keys controlam **se o Element é reaproveitado** quando a posição ou a ordem mudam.
@@ -335,6 +406,80 @@ Cuidados:
 - Não use `UniqueKey()` ou `Key(DateTime.now().toString())` em `build`: destrói o Element a cada frame.
 - `GlobalKey` é caro e mantém um registro global; evite em listas grandes.
 - Em `ListView.builder`, use `findChildIndexCallback` junto com keys para o Flutter reencontrar itens quando a lista é reordenada.
+
+### Mini-projeto: O estado que escorrega sem keys
+
+**Objetivo:** reproduzir o bug clássico de itens stateful em lista sem `key` e vê-lo desaparecer com `ValueKey`.
+
+```dart
+import 'package:flutter/material.dart';
+
+void main() => runApp(const MaterialApp(home: KeysLab()));
+
+class Tile extends StatefulWidget {
+  const Tile(this.label, {super.key});
+
+  final String label;
+
+  @override
+  State<Tile> createState() => _TileState();
+}
+
+class _TileState extends State<Tile> {
+  bool _checked = false; // estado vive no State, não no item da lista
+
+  @override
+  Widget build(BuildContext context) => CheckboxListTile(
+        title: Text(widget.label),
+        value: _checked,
+        onChanged: (v) => setState(() => _checked = v ?? false),
+      );
+}
+
+class KeysLab extends StatefulWidget {
+  const KeysLab({super.key});
+
+  @override
+  State<KeysLab> createState() => _KeysLabState();
+}
+
+class _KeysLabState extends State<KeysLab> {
+  final _items = ['A', 'B', 'C', 'D'];
+  bool _useKeys = false;
+
+  @override
+  Widget build(BuildContext context) {
+    return Scaffold(
+      appBar: AppBar(title: const Text('Keys')),
+      body: Column(
+        children: [
+          SwitchListTile(
+            title: const Text('Usar ValueKey'),
+            value: _useKeys,
+            onChanged: (v) => setState(() => _useKeys = v),
+          ),
+          for (final i in _items) Tile(i, key: _useKeys ? ValueKey(i) : null),
+          const SizedBox(height: 16),
+          FilledButton(
+            onPressed: _items.isEmpty
+                ? null
+                : () => setState(() => _items.removeAt(0)),
+            child: const Text('Remover o primeiro'),
+          ),
+        ],
+      ),
+    );
+  }
+}
+```
+
+**Como rodar:** substitua `lib/main.dart` e execute `flutter run`. Para repetir o teste, use hot restart.
+
+**O que observar:**
+
+- Sem keys: marque o item "A" e remova o primeiro. O item "B" aparece marcado, pois o Element (e o `State`) do primeiro slot foi reaproveitado.
+- Com `ValueKey` ligado (marque "A" depois de ligar o switch): ao remover "A", "B", "C" e "D" mantêm seus próprios estados.
+- No Inspector, note que o `State` acompanha o Element, e o Element é casado por `runtimeType` + `key` (seção 2).
 
 ## 8. RepaintBoundary e camadas
 
@@ -371,6 +516,109 @@ Como verificar: em DevTools > Inspector, ligue "Highlight repaints" (ou `debugRe
 | `ShaderMask`, `ColorFiltered` | `saveLayer` | Usar com parcimônia |
 
 `FadeTransition` é mais barato que `Opacity` porque anima o valor de alpha sem reconstruir a subárvore e aproveita a camada.
+
+### Mini-projeto: Repaint isolado com RepaintBoundary
+
+**Objetivo:** comparar quantas vezes um fundo "caro" é repintado enquanto um spinner anima, com e sem `RepaintBoundary` em volta do spinner.
+
+```dart
+import 'dart:async';
+import 'dart:math' as math;
+import 'package:flutter/material.dart';
+import 'package:flutter/rendering.dart';
+
+void main() {
+  debugRepaintRainbowEnabled = true; // só tem efeito em debug
+  runApp(const MaterialApp(home: RepaintLab()));
+}
+
+class HeavyPainter extends CustomPainter {
+  static int paints = 0;
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    paints++;
+    final p = Paint()..color = Colors.indigo.withValues(alpha: 0.15);
+    for (var i = 0; i < 1500; i++) {
+      final x = size.width * (0.5 + 0.5 * math.sin(i * 0.7));
+      final y = size.height * (0.5 + 0.5 * math.cos(i * 1.3));
+      canvas.drawCircle(Offset(x, y), 20 + (i % 30), p);
+    }
+  }
+
+  @override
+  bool shouldRepaint(covariant CustomPainter old) => false;
+}
+
+class RepaintLab extends StatefulWidget {
+  const RepaintLab({super.key});
+
+  @override
+  State<RepaintLab> createState() => _RepaintLabState();
+}
+
+class _RepaintLabState extends State<RepaintLab>
+    with SingleTickerProviderStateMixin {
+  late final AnimationController _ctrl =
+      AnimationController(vsync: this, duration: const Duration(seconds: 2))
+        ..repeat();
+  late final Timer _timer =
+      Timer.periodic(const Duration(milliseconds: 500), (_) => setState(() {}));
+  bool _isolated = true;
+
+  @override
+  void initState() {
+    super.initState();
+    _timer; // inicia o timer que atualiza o contador na tela
+  }
+
+  @override
+  void dispose() {
+    _timer.cancel();
+    _ctrl.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final spinner = RotationTransition(
+      turns: _ctrl,
+      child: const Icon(Icons.autorenew, size: 72),
+    );
+    return Scaffold(
+      body: Stack(
+        children: [
+          Positioned.fill(child: CustomPaint(painter: HeavyPainter())),
+          Center(child: _isolated ? RepaintBoundary(child: spinner) : spinner),
+          Positioned(
+            top: 48,
+            left: 16,
+            right: 16,
+            child: RepaintBoundary(
+              child: Card(
+                child: SwitchListTile(
+                  title: const Text('RepaintBoundary no spinner'),
+                  subtitle: Text('Pinturas do fundo: ${HeavyPainter.paints}'),
+                  value: _isolated,
+                  onChanged: (v) => setState(() => _isolated = v),
+                ),
+              ),
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}
+```
+
+**Como rodar:** substitua `lib/main.dart` e execute `flutter run` (debug mostra o "arco-íris" de repaint; o contador funciona em qualquer modo, inclusive `--profile`).
+
+**O que observar:**
+
+- Com o switch ligado, "Pinturas do fundo" fica praticamente parado: só o spinner repinta.
+- Desligue o switch: o contador dispara (cerca de 60 por segundo) porque o spinner compartilha a camada com o fundo.
+- No arco-íris de repaint, o fundo troca de cor a cada frame apenas no caso sem `RepaintBoundary`. Na aba Performance do DevTools, compare o tempo de paint por frame nos dois cenários.
 
 ---
 
@@ -409,6 +657,113 @@ Dicas de otimização em listas:
 - `addAutomaticKeepAlives: false` e `addRepaintBoundaries: false` só se medir ganho; os padrões são bons.
 - Evite `shrinkWrap: true` em listas grandes (força medir todos os itens).
 - Evite aninhar `ListView` dentro de `ListView`/`Column` sem `Expanded`; use slivers.
+
+### Mini-projeto: Lista lazy vs lista completa
+
+**Objetivo:** comparar `ListView.builder`, `ListView(children:)` e `Column` em `SingleChildScrollView` com 10 mil itens, medindo quantos widgets de item são criados.
+
+```dart
+import 'dart:async';
+import 'package:flutter/material.dart';
+
+void main() => runApp(const MaterialApp(home: ListLab()));
+
+const total = 10000;
+int created = 0;
+
+Widget makeItem(int i) {
+  created++;
+  return ListTile(key: ValueKey(i), title: Text('Item $i'));
+}
+
+enum Mode { builder, children, column }
+
+class ListLab extends StatefulWidget {
+  const ListLab({super.key});
+
+  @override
+  State<ListLab> createState() => _ListLabState();
+}
+
+class _ListLabState extends State<ListLab> {
+  Mode _mode = Mode.builder;
+  late Widget _list;
+  Timer? _timer;
+
+  @override
+  void initState() {
+    super.initState();
+    _list = _buildList(_mode);
+    _timer = Timer.periodic(
+      const Duration(milliseconds: 500),
+      (_) => setState(() {}), // só atualiza o contador
+    );
+  }
+
+  @override
+  void dispose() {
+    _timer?.cancel();
+    super.dispose();
+  }
+
+  Widget _buildList(Mode m) => switch (m) {
+        Mode.builder => ListView.builder(
+            itemCount: total,
+            itemExtent: 56,
+            itemBuilder: (_, i) => makeItem(i),
+          ),
+        Mode.children => ListView(
+            itemExtent: 56,
+            children: List.generate(total, makeItem),
+          ),
+        Mode.column => SingleChildScrollView(
+            child: Column(children: List.generate(total, makeItem)),
+          ),
+      };
+
+  void _select(Mode m) {
+    created = 0;
+    final list = _buildList(m);
+    setState(() {
+      _mode = m;
+      _list = list;
+    });
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return Scaffold(
+      appBar: AppBar(title: const Text('Lazy vs completa')),
+      body: Column(
+        children: [
+          Padding(
+            padding: const EdgeInsets.all(12),
+            child: SegmentedButton<Mode>(
+              segments: const [
+                ButtonSegment(value: Mode.builder, label: Text('builder')),
+                ButtonSegment(value: Mode.children, label: Text('children')),
+                ButtonSegment(value: Mode.column, label: Text('Column')),
+              ],
+              selected: {_mode},
+              onSelectionChanged: (s) => _select(s.first),
+            ),
+          ),
+          Text('Widgets de item criados: $created de $total'),
+          Expanded(child: _list),
+        ],
+      ),
+    );
+  }
+}
+```
+
+**Como rodar:** substitua `lib/main.dart` e execute `flutter run --profile` em um dispositivo real.
+
+**O que observar:**
+
+- `builder` cria apenas algumas dezenas de itens (os visíveis mais o `cacheExtent`) e o número cresce só ao rolar.
+- `children` aloca os 10 mil widgets de uma vez (a troca de modo demora) e `Column` ainda constrói, layouta e pinta todos os itens, o que pesa na memória (aba Memory) e no tempo do primeiro frame (aba Performance).
+- Aumente `total` para 100000: `builder` continua fluido; os outros modos travam ou estouram memória.
 
 ## 10. Imagens e cache
 
@@ -499,6 +854,85 @@ Limitações:
 | Web | `Isolate` não está disponível; `compute` roda na mesma thread. Use Web Workers para casos reais |
 
 Para trabalho contínuo (processar stream de sensores, indexação), mantenha um isolate vivo (`Isolate.spawn`) e converse por `ReceivePort`/`SendPort`, correlacionando requisições por id. Outras formas de aliviar a UI thread: fatiar o trabalho com `await Future.delayed(Duration.zero)` entre blocos ou mover a lógica para código nativo/FFI.
+
+### Mini-projeto: Tarefa pesada sem travar a UI
+
+**Objetivo:** executar o mesmo cálculo pesado na UI thread e em `Isolate.run`, com um spinner infinito como "detector de jank".
+
+```dart
+import 'dart:isolate';
+import 'package:flutter/material.dart';
+
+void main() => runApp(const MaterialApp(home: IsolateLab()));
+
+const _n = 40; // reduza (ex.: 36) se o aparelho for lento
+
+int fib(int n) => n < 2 ? n : fib(n - 1) + fib(n - 2);
+
+class IsolateLab extends StatefulWidget {
+  const IsolateLab({super.key});
+
+  @override
+  State<IsolateLab> createState() => _IsolateLabState();
+}
+
+class _IsolateLabState extends State<IsolateLab> {
+  String _status = 'pronto';
+  bool _busy = false;
+
+  Future<void> _run({required bool useIsolate}) async {
+    setState(() {
+      _busy = true;
+      _status = 'calculando...';
+    });
+    // Dá tempo de o frame com "calculando..." ser pintado.
+    await Future<void>.delayed(const Duration(milliseconds: 50));
+
+    final sw = Stopwatch()..start();
+    final int result = useIsolate ? await Isolate.run(() => fib(_n)) : fib(_n);
+    if (!mounted) return;
+    setState(() {
+      _busy = false;
+      _status = 'fib($_n) = $result em ${sw.elapsedMilliseconds} ms';
+    });
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return Scaffold(
+      appBar: AppBar(title: const Text('UI thread vs Isolate')),
+      body: Center(
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            const CircularProgressIndicator(), // trava junto com a UI thread
+            const SizedBox(height: 24),
+            Text(_status),
+            const SizedBox(height: 24),
+            FilledButton(
+              onPressed: _busy ? null : () => _run(useIsolate: false),
+              child: const Text('Na UI thread'),
+            ),
+            const SizedBox(height: 12),
+            FilledButton.tonal(
+              onPressed: _busy ? null : () => _run(useIsolate: true),
+              child: const Text('Com Isolate.run'),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+}
+```
+
+**Como rodar:** substitua `lib/main.dart` e execute `flutter run --profile` (em debug o tempo absoluto é maior, mas a diferença de comportamento é a mesma). Não requer dependências externas.
+
+**O que observar:**
+
+- "Na UI thread": o spinner congela durante todo o cálculo e toques não respondem.
+- "Com Isolate.run": o spinner continua girando e o resultado chega por `await`; o tempo total é parecido, mas a UI não perde frames.
+- Na aba Performance do DevTools, o primeiro caso mostra um único frame vermelho gigante; o segundo, frames dentro do orçamento e um novo isolate na aba CPU/Isolates.
 
 ## 12. DevTools: Performance, CPU e Memory
 
@@ -670,6 +1104,121 @@ Boas práticas:
 | `Picture`/`PictureRecorder` para conteúdo estático | Cacheia desenho complexo |
 | `isComplex`/`willChange` em `CustomPaint` | Dicas para cache da raster |
 
+### Mini-projeto: Relógio analógico com repaint sem rebuild
+
+**Objetivo:** desenhar um relógio com `CustomPainter` que se repinta a cada segundo via `repaint:` sem reconstruir nenhum widget.
+
+```dart
+import 'dart:async';
+import 'dart:math' as math;
+import 'package:flutter/foundation.dart';
+import 'package:flutter/material.dart';
+
+void main() => runApp(const MaterialApp(home: ClockPage()));
+
+class ClockPainter extends CustomPainter {
+  ClockPainter(this.time, {required this.color}) : super(repaint: time);
+
+  final ValueListenable<DateTime> time;
+  final Color color;
+
+  late final Paint _paint = Paint()
+    ..color = color
+    ..style = PaintingStyle.stroke
+    ..strokeCap = StrokeCap.round;
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    final c = size.center(Offset.zero);
+    final r = size.shortestSide / 2 - 4;
+    canvas.drawCircle(c, r, _paint..strokeWidth = 4);
+
+    for (var i = 0; i < 12; i++) {
+      final a = i * math.pi / 6;
+      final dir = Offset(math.sin(a), -math.cos(a));
+      canvas.drawLine(c + dir * (r * 0.9), c + dir * r, _paint..strokeWidth = 3);
+    }
+
+    void hand(double angle, double length, double width) {
+      final dir = Offset(math.sin(angle), -math.cos(angle));
+      canvas.drawLine(c, c + dir * length, _paint..strokeWidth = width);
+    }
+
+    final t = time.value;
+    hand((t.hour % 12 + t.minute / 60) * math.pi / 6, r * 0.5, 6);
+    hand((t.minute + t.second / 60) * math.pi / 30, r * 0.75, 4);
+    hand(t.second * math.pi / 30, r * 0.9, 2);
+  }
+
+  @override
+  bool shouldRepaint(covariant ClockPainter old) =>
+      old.time != time || old.color != color;
+}
+
+class ClockPage extends StatefulWidget {
+  const ClockPage({super.key});
+
+  @override
+  State<ClockPage> createState() => _ClockPageState();
+}
+
+class _ClockPageState extends State<ClockPage> {
+  final _now = ValueNotifier(DateTime.now());
+  late final Timer _timer = Timer.periodic(
+    const Duration(seconds: 1),
+    (_) => _now.value = DateTime.now(),
+  );
+  int _builds = 0;
+
+  @override
+  void initState() {
+    super.initState();
+    _timer; // força a criação do timer
+  }
+
+  @override
+  void dispose() {
+    _timer.cancel();
+    _now.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    _builds++;
+    return Scaffold(
+      appBar: AppBar(title: const Text('CustomPainter')),
+      body: Center(
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            RepaintBoundary(
+              child: CustomPaint(
+                size: const Size.square(240),
+                painter: ClockPainter(
+                  _now,
+                  color: Theme.of(context).colorScheme.primary,
+                ),
+              ),
+            ),
+            const SizedBox(height: 16),
+            Text('Builds da página: $_builds'),
+          ],
+        ),
+      ),
+    );
+  }
+}
+```
+
+**Como rodar:** substitua `lib/main.dart` e execute `flutter run`.
+
+**O que observar:**
+
+- Os ponteiros andam todo segundo, mas "Builds da página" permanece em 1: o `repaint:` dispara só a fase de paint.
+- Com "Highlight repaints" ligado, apenas a área do relógio pisca.
+- Experimente trocar `repaint: time` por um `setState` no timer: o contador de builds sobe a cada segundo, mostrando o custo desnecessário.
+
 ## 15. RenderObjects customizados
 
 Crie um RenderObject quando precisar de **layout próprio** que `Stack`, `Flow`, `CustomMultiChildLayout` ou `CustomPainter` não atendem, ou quando quiser controle fino de performance. É mais trabalhoso: poucas telas precisam disso.
@@ -743,7 +1292,271 @@ Evite `IntrinsicHeight`/`IntrinsicWidth` em listas: exigem duas passadas de layo
 
 ---
 
-## 16. Erros comuns
+## 16. Projeto: Monitor de sensores em tempo real
+
+App pequeno e multi-arquivo que combina vários conceitos do capítulo: estado empurrado para baixo (`ValueNotifier` + `ValueListenableBuilder` com `child`), `CustomPainter` com `repaint:` dentro de `RepaintBoundary`, lista lazy com `ValueKey`, `Isolate.run` para análise pesada e `dispose` completo. Os dados são simulados, então não há dependências externas.
+
+Estrutura:
+
+```
+lib/
+  main.dart
+  home_page.dart
+  data/
+    analysis.dart
+  state/
+    monitor_controller.dart
+  widgets/
+    live_chart.dart
+    reading_tile.dart
+```
+
+`lib/data/analysis.dart`
+
+```dart
+import 'dart:isolate';
+import 'dart:math' as math;
+
+class Reading {
+  const Reading(this.id, this.value);
+  final int id;
+  final double value;
+}
+
+class Stats {
+  const Stats(this.min, this.max, this.avg);
+  final double min, max, avg;
+}
+
+/// Gera e ordena [n] amostras fora da UI thread.
+Future<Stats> analyze(int n) => Isolate.run(() {
+      final rnd = math.Random(42);
+      final data = List<double>.generate(n, (_) => 20 + rnd.nextDouble() * 10)
+        ..sort();
+      final sum = data.fold<double>(0, (a, b) => a + b);
+      return Stats(data.first, data.last, sum / n);
+    });
+```
+
+`lib/state/monitor_controller.dart`
+
+```dart
+import 'dart:async';
+import 'dart:math' as math;
+import 'package:flutter/foundation.dart';
+import '../data/analysis.dart';
+
+class MonitorController {
+  /// Janela do gráfico: mutável de propósito, o painter lê direto.
+  final List<double> window = [];
+  final ValueNotifier<int> tick = ValueNotifier(0); // repinta o gráfico
+  final ValueNotifier<List<Reading>> history = ValueNotifier(const []);
+  Timer? _timer;
+  int _id = 0;
+
+  void start() {
+    _timer = Timer.periodic(const Duration(milliseconds: 50), (_) {
+      final v = 25 + 5 * math.sin(_id / 10) + math.Random().nextDouble();
+      window.add(v);
+      if (window.length > 120) window.removeAt(0);
+      tick.value++; // só paint
+      if (_id % 20 == 0) {
+        history.value = [Reading(_id, v), ...history.value.take(199)];
+      }
+      _id++;
+    });
+  }
+
+  void dispose() {
+    _timer?.cancel();
+    tick.dispose();
+    history.dispose();
+  }
+}
+```
+
+`lib/widgets/live_chart.dart`
+
+```dart
+import 'package:flutter/material.dart';
+
+class _ChartPainter extends CustomPainter {
+  _ChartPainter(this.window, Listenable repaint, this.color)
+      : super(repaint: repaint);
+
+  final List<double> window;
+  final Color color;
+
+  late final Paint _line = Paint()
+    ..color = color
+    ..style = PaintingStyle.stroke
+    ..strokeWidth = 2;
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    if (window.length < 2) return;
+    final path = Path();
+    for (var i = 0; i < window.length; i++) {
+      final x = size.width * i / 119;
+      final y = size.height * (1 - (window[i] - 15) / 20);
+      i == 0 ? path.moveTo(x, y) : path.lineTo(x, y);
+    }
+    canvas.drawPath(path, _line);
+  }
+
+  @override
+  bool shouldRepaint(covariant _ChartPainter old) =>
+      old.window != window || old.color != color;
+}
+
+class LiveChart extends StatelessWidget {
+  const LiveChart({super.key, required this.window, required this.repaint});
+
+  final List<double> window;
+  final Listenable repaint;
+
+  @override
+  Widget build(BuildContext context) => RepaintBoundary(
+        child: CustomPaint(
+          size: const Size(double.infinity, 160),
+          painter: _ChartPainter(
+            window,
+            repaint,
+            Theme.of(context).colorScheme.primary,
+          ),
+        ),
+      );
+}
+```
+
+`lib/widgets/reading_tile.dart`
+
+```dart
+import 'package:flutter/material.dart';
+import '../data/analysis.dart';
+
+class ReadingTile extends StatelessWidget {
+  const ReadingTile(this.reading, {super.key});
+
+  final Reading reading;
+
+  @override
+  Widget build(BuildContext context) => ListTile(
+        dense: true,
+        leading: const Icon(Icons.thermostat),
+        title: Text('${reading.value.toStringAsFixed(2)} °C'),
+        trailing: Text('#${reading.id}'),
+      );
+}
+```
+
+`lib/home_page.dart`
+
+```dart
+import 'package:flutter/material.dart';
+import 'data/analysis.dart';
+import 'state/monitor_controller.dart';
+import 'widgets/live_chart.dart';
+import 'widgets/reading_tile.dart';
+
+class HomePage extends StatefulWidget {
+  const HomePage({super.key});
+
+  @override
+  State<HomePage> createState() => _HomePageState();
+}
+
+class _HomePageState extends State<HomePage> {
+  final _ctrl = MonitorController()..start();
+  Stats? _stats;
+  bool _loading = false;
+
+  @override
+  void dispose() {
+    _ctrl.dispose();
+    super.dispose();
+  }
+
+  Future<void> _analyze() async {
+    setState(() => _loading = true);
+    final s = await analyze(300000);
+    if (!mounted) return;
+    setState(() {
+      _stats = s;
+      _loading = false;
+    });
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final s = _stats;
+    return Scaffold(
+      appBar: AppBar(title: const Text('Monitor de sensores')),
+      body: Column(
+        children: [
+          LiveChart(window: _ctrl.window, repaint: _ctrl.tick),
+          ListTile(
+            title: Text(s == null
+                ? 'Sem análise'
+                : 'min ${s.min.toStringAsFixed(2)} · '
+                    'max ${s.max.toStringAsFixed(2)} · '
+                    'média ${s.avg.toStringAsFixed(2)}'),
+            trailing: _loading
+                ? const SizedBox.square(
+                    dimension: 24,
+                    child: CircularProgressIndicator(strokeWidth: 2),
+                  )
+                : FilledButton(
+                    onPressed: _analyze,
+                    child: const Text('Analisar 300 mil'),
+                  ),
+          ),
+          const Divider(height: 1),
+          Expanded(
+            child: ValueListenableBuilder<List<Reading>>(
+              valueListenable: _ctrl.history,
+              builder: (context, list, _) => ListView.builder(
+                itemCount: list.length,
+                itemExtent: 48,
+                itemBuilder: (_, i) =>
+                    ReadingTile(list[i], key: ValueKey(list[i].id)),
+              ),
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}
+```
+
+`lib/main.dart`
+
+```dart
+import 'package:flutter/material.dart';
+import 'home_page.dart';
+
+void main() => runApp(
+      MaterialApp(
+        theme: ThemeData(colorSchemeSeed: Colors.teal, useMaterial3: true),
+        home: const HomePage(),
+      ),
+    );
+```
+
+**Como rodar:** `flutter create monitor_lab`, crie os arquivos acima em `lib/` e execute `flutter run --profile` em um dispositivo real.
+
+**O que observar:**
+
+- Aba Performance: o gráfico anima a 20 Hz sem frames vermelhos, pois `tick` só dispara paint (nenhum `build` de `HomePage`).
+- Clique em "Analisar 300 mil": o gráfico e a lista continuam fluindo enquanto o `Isolate.run` ordena as amostras. Troque `analyze` por uma versão síncrona para ver o jank.
+- Highlight repaints: só o gráfico e a lista pintam; a barra superior e o resumo permanecem estáveis.
+- Inspector > Track widget rebuilds: apenas `ValueListenableBuilder` e os novos `ReadingTile` reconstroem a cada 1 s (20 ticks); itens antigos preservam suas keys.
+- Memory: saia da tela e volte (adicione navegação) para confirmar que `dispose` cancela o timer e os notifiers.
+
+---
+
+## 17. Erros comuns
 
 | Erro | Consequência | Correção |
 |---|---|---|
@@ -761,199 +1574,6 @@ Evite `IntrinsicHeight`/`IntrinsicWidth` em listas: exigem duas passadas de layo
 | `RepaintBoundary` em todo lugar | Mais memória e compositing | Só onde o highlight de repaint justificar |
 | Otimizar sem medir | Complexidade sem ganho | Perfil antes e depois |
 | Logs excessivos (`print`) em loops | Custo de I/O | Remover ou condicionar a `kDebugMode` |
-
----
-
-## 17. Projeto TaskFlow – Etapa 08: otimizando a lista
-
-Até a etapa 07 o TaskFlow já funciona offline-first. Agora vamos deixá-lo barato de renderizar: a lista de tarefas cresce, e cada alteração não pode reconstruir a tela inteira.
-
-**Objetivo:** reduzir rebuilds e custo de layout da lista de tarefas e do detalhe.
-**Resultado:** a página de detalhe reage só à sua tarefa, o título mostra o contador de pendentes sem reconstruir a página, a lista não mede cada item e a animação de carregamento fica em camada própria.
-
-### Passo 1 – Assinar só o que importa com `select`
-
-Em `lib/features/tasks/presentation/task_detail_page.dart`, o detalhe assinava a lista inteira e filtrava dentro do `build`.
-
-Antes:
-
-```dart
-final task = ref
-    .watch(tasksProvider)
-    .value
-    ?.where((t) => t.id == id)
-    .firstOrNull;
-```
-
-Depois:
-
-```dart
-// select: reconstrói só quando ESTA tarefa muda (Task tem ==).
-final task = ref.watch(
-  tasksProvider.select(
-    (a) => a.value?.where((t) => t.id == id).firstOrNull,
-  ),
-);
-```
-
-Antes, qualquer mudança em qualquer tarefa reconstruía o detalhe. Agora o Riverpod compara o valor selecionado com `==` e só notifica quando ele muda. Isso depende de `Task` implementar `==`.
-
-### Passo 2 – Isolar o contador e o filtro em widgets `const`
-
-Em `lib/features/tasks/presentation/task_list_page.dart`, a página observava `filteredTasksProvider` e também `taskFilterProvider`, e montava o filtro inline. Trocar o filtro reconstruía a página toda.
-
-Antes:
-
-```dart
-final tasks = ref.watch(filteredTasksProvider);
-final filter = ref.watch(taskFilterProvider);
-// ...
-appBar: AppBar(title: const Text('Tarefas')),
-body: Column(
-  children: [
-    Padding(
-      padding: const EdgeInsets.all(12),
-      child: SegmentedButton<TaskFilter>(/* ... selected: {filter} ... */),
-    ),
-```
-
-Depois, a página deixa de assinar o filtro e delega a dois widgets próprios:
-
-```dart
-final tasks = ref.watch(filteredTasksProvider);
-// ...
-appBar: AppBar(title: const _PendingTitle()),
-body: Column(
-  children: [
-    const _FilterBar(),
-```
-
-O contador usa `select` para devolver apenas um número:
-
-```dart
-class _PendingTitle extends ConsumerWidget {
-  const _PendingTitle();
-
-  @override
-  Widget build(BuildContext context, WidgetRef ref) {
-    final pending = ref.watch(
-      tasksProvider.select((a) => a.value?.where((t) => !t.done).length ?? 0),
-    );
-    return Text('Tarefas ($pending pendentes)');
-  }
-}
-```
-
-`_FilterBar` assina `taskFilterProvider` e contém o `SegmentedButton` que antes ficava na página. Como ambos têm construtor `const`, a página pode instanciá-los como constantes, e cada um se reconstrói sozinho. O título só reconstrói quando o número de pendentes muda, não a cada edição de título.
-
-### Passo 3 – Altura fixa com `itemExtent`
-
-Em `lib/features/tasks/presentation/task_tile.dart`, declaramos a altura de um `ListTile` de duas linhas:
-
-```dart
-/// Altura de um ListTile de duas linhas (usada no itemExtent da lista).
-static const double height = 72;
-```
-
-E na lista:
-
-```dart
-ListView.builder(
-  itemCount: list.length,
-  // Altura fixa: o Flutter não precisa medir cada item.
-  itemExtent: TaskTile.height,
-```
-
-Com `itemExtent`, o `ListView` calcula posição e tamanho do scroll sem fazer layout de cada filho para descobrir sua altura.
-
-### Passo 4 – Preservar estado com `findChildIndexCallback`
-
-Ainda no `ListView.builder`:
-
-```dart
-// Mantém o estado do item quando a lista muda de ordem.
-findChildIndexCallback: (key) {
-  final id = (key as ValueKey<String>).value;
-  final i = list.indexWhereId(id);
-  return i < 0 ? null : i;
-},
-```
-
-com a extensão auxiliar no mesmo arquivo:
-
-```dart
-extension on List<Task> {
-  int indexWhereId(String id) => indexWhere((t) => t.id == id);
-}
-```
-
-Quando o filtro ou a ordenação mudam, o Flutter usa a key de cada item (um `ValueKey<String>` com o id da tarefa) para achar o novo índice e reaproveitar o Element existente, em vez de recriá-lo. O callback assume que o `TaskTile` usa `ValueKey(task.id)`, como visto na seção de Keys.
-
-### Passo 5 – `RepaintBoundary` na animação contínua
-
-O indicador de carregamento repinta a cada frame. Para que isso não force a repintura do resto da tela, isolamos a animação:
-
-Antes:
-
-```dart
-loading: () => const Center(child: CircularProgressIndicator()),
-```
-
-Depois:
-
-```dart
-// Animação contínua: isolada em sua própria camada de pintura.
-loading: () => const RepaintBoundary(
-  child: Center(child: CircularProgressIndicator()),
-),
-```
-
-Aplicamos o `RepaintBoundary` em um único ponto, onde há animação contínua. Como alertado nos erros comuns, espalhá-lo por toda parte custa memória.
-
-### Como medir com o DevTools
-
-Rode `flutter run --profile` em um dispositivo real e abra o DevTools.
-
-1. Na aba Performance, ative o Performance overlay e role a lista; observe se as barras de UI e raster ficam abaixo do orçamento do frame.
-2. Ainda na aba Performance (Flutter Inspector), ative "Track widget rebuilds" / Rebuild stats e marque uma tarefa como concluída no detalhe e na lista; compare quantas vezes `TaskDetailPage`, `_FilterBar` e `_PendingTitle` reconstroem.
-3. Ative "Highlight repaints" e confira que o indicador de carregamento pisca em sua própria camada sem repintar a tela inteira.
-4. Repita o mesmo cenário na etapa 07 (`git checkout etapa-07`) e na etapa 08 e compare. Registre os seus números; eles dependem do aparelho.
-
-### Como testar
-
-O arquivo `test/features/tasks/select_test.dart` garante que o `select` só notifica quando o valor selecionado muda:
-
-```dart
-container.listen(
-  tasksProvider.select((a) => a.value?.where((t) => !t.done).length ?? 0),
-  (_, _) => pendingNotifications++,
-);
-
-await notifier.add(make('1'));
-await pumpEventQueue();
-expect(pendingNotifications, 1); // 0 -> 1 pendente
-
-// Muda o título (a lista muda), mas o nº de pendentes continua 1.
-await notifier.add(make('1').copyWith(title: 'novo'));
-await pumpEventQueue();
-expect(pendingNotifications, 1);
-```
-
-Rode com `flutter test test/features/tasks/select_test.dart`. A segunda asserção prova a otimização: a lista mudou, mas o contador não foi notificado.
-
-### O que aprendemos
-
-- `select` faz o widget assinar apenas a fatia de estado de que precisa, e depende de `==` nos valores selecionados.
-- Widgets pequenos com construtor `const` isolam rebuilds: filtro e contador reagem sozinhos.
-- `itemExtent` evita medir cada item da lista quando a altura é conhecida.
-- `findChildIndexCallback` com `ValueKey` preserva o estado dos itens ao reordenar.
-- `RepaintBoundary` vale onde há animação contínua; meça antes e depois.
-
-### Próxima etapa
-
-Na etapa 09 vamos atualizar a lista em tempo real com WebSocket.
-
----
 
 ## 18. Checklist de profiling
 

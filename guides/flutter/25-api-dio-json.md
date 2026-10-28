@@ -10,26 +10,34 @@
   - [2.2 Dio](#22-dio)
   - [2.3 Comparativo](#23-comparativo)
 - [3. Configurando o Dio](#3-configurando-o-dio)
+  - [Mini-projeto: Pokédex com GET tipado](#mini-projeto-pokédex-com-get-tipado)
 - [4. Interceptors](#4-interceptors)
   - [4.1 Autenticação](#41-autenticação)
   - [4.2 Refresh token](#42-refresh-token)
   - [4.3 Retry com backoff](#43-retry-com-backoff)
   - [4.4 Log](#44-log)
+  - [Mini-projeto: Interceptor de log com token e tempo](#mini-projeto-interceptor-de-log-com-token-e-tempo)
+  - [Mini-projeto: Retry com backoff e adapter instável](#mini-projeto-retry-com-backoff-e-adapter-instável)
 - [5. Tratamento de erros](#5-tratamento-de-erros)
   - [5.1 Hierarquia de falhas](#51-hierarquia-de-falhas)
   - [5.2 Result com sealed class](#52-result-com-sealed-class)
+  - [Mini-projeto: Busca de CEP com estados loading, erro e sucesso](#mini-projeto-busca-de-cep-com-estados-loading-erro-e-sucesso)
 - [6. Serialização JSON](#6-serialização-json)
   - [6.1 json_serializable](#61-json_serializable)
   - [6.2 freezed](#62-freezed)
+  - [Mini-projeto: Modelo com json_serializable](#mini-projeto-modelo-com-json_serializable)
 - [7. Repository e DataSource](#7-repository-e-datasource)
+  - [Mini-projeto: Lista com paginação infinita](#mini-projeto-lista-com-paginação-infinita)
 - [8. Cancelamento de requisições](#8-cancelamento-de-requisições)
+  - [Mini-projeto: Busca com debounce e cancelamento](#mini-projeto-busca-com-debounce-e-cancelamento)
 - [9. Upload e download](#9-upload-e-download)
   - [9.1 Upload multipart com progresso](#91-upload-multipart-com-progresso)
 - [10. Cache HTTP](#10-cache-http)
+  - [Mini-projeto: Cache em memória com TTL](#mini-projeto-cache-em-memória-com-ttl)
 - [11. Mock e testes](#11-mock-e-testes)
   - [11.1 Unit test com mocktail](#111-unit-test-com-mocktail)
-- [12. Erros comuns](#12-erros-comuns)
-- [13. Projeto TaskFlow – Etapa 05: API com Dio](#13-projeto-taskflow--etapa-05-api-com-dio)
+- [12. Projeto: Leitor de Posts](#12-projeto-leitor-de-posts)
+- [13. Erros comuns](#13-erros-comuns)
 - [14. Checklist](#14-checklist)
 
 ---
@@ -141,6 +149,99 @@ class ApiClient {
 ```
 
 Ambientes: injete `baseUrl` por flavor ou `--dart-define=API_URL=...` e leia com `String.fromEnvironment('API_URL')`.
+
+### Mini-projeto: Pokédex com GET tipado
+
+Objetivo: configurar um `Dio` com `BaseOptions` e converter o JSON da PokéAPI em um modelo tipado, em vez de trabalhar com `Map` solto na UI. Dependência: `dio` (use o `pubspec.yaml` de um app novo).
+
+```dart
+import 'package:dio/dio.dart';
+import 'package:flutter/material.dart';
+
+class Pokemon {
+  const Pokemon({required this.id, required this.name, required this.types, this.sprite});
+
+  factory Pokemon.fromJson(Map<String, dynamic> json) => Pokemon(
+        id: json['id'] as int,
+        name: json['name'] as String,
+        types: [for (final t in json['types'] as List) t['type']['name'] as String],
+        sprite: json['sprites']['front_default'] as String?,
+      );
+
+  final int id;
+  final String name;
+  final List<String> types;
+  final String? sprite;
+}
+
+final dio = Dio(BaseOptions(
+  baseUrl: 'https://pokeapi.co/api/v2/',
+  connectTimeout: const Duration(seconds: 10),
+  receiveTimeout: const Duration(seconds: 15),
+));
+
+Future<Pokemon> fetchPokemon(String name) async {
+  final res = await dio.get<Map<String, dynamic>>('pokemon/${name.toLowerCase().trim()}');
+  return Pokemon.fromJson(res.data!);
+}
+
+void main() => runApp(const MaterialApp(home: PokedexPage()));
+
+class PokedexPage extends StatefulWidget {
+  const PokedexPage({super.key});
+  @override
+  State<PokedexPage> createState() => _PokedexPageState();
+}
+
+class _PokedexPageState extends State<PokedexPage> {
+  final _ctrl = TextEditingController(text: 'pikachu');
+  Future<Pokemon>? _future;
+
+  @override
+  void dispose() {
+    _ctrl.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return Scaffold(
+      appBar: AppBar(title: const Text('Pokédex')),
+      body: Padding(
+        padding: const EdgeInsets.all(16),
+        child: Column(children: [
+          TextField(
+            controller: _ctrl,
+            decoration: const InputDecoration(labelText: 'Nome ou número'),
+            onSubmitted: (_) => setState(() => _future = fetchPokemon(_ctrl.text)),
+          ),
+          const SizedBox(height: 16),
+          if (_future != null)
+            FutureBuilder<Pokemon>(
+              future: _future,
+              builder: (context, snap) {
+                if (snap.connectionState != ConnectionState.done) {
+                  return const CircularProgressIndicator();
+                }
+                if (snap.hasError) return Text('Falhou: ${snap.error}');
+                final p = snap.data!;
+                return Column(children: [
+                  if (p.sprite != null) Image.network(p.sprite!, scale: 0.5),
+                  Text('#${p.id} ${p.name}', style: Theme.of(context).textTheme.headlineSmall),
+                  Text(p.types.join(' / ')),
+                ]);
+              },
+            ),
+        ]),
+      ),
+    );
+  }
+}
+```
+
+Como rodar: `flutter create pokedex`, substitua `lib/main.dart`, rode `flutter pub add dio` e `flutter run`. Digite um nome e confirme no teclado.
+
+O que observar: o `baseUrl` evita repetir o host; `res.data` já chega como `Map` por causa do tipo genérico e do `responseType` json; a UI só conhece `Pokemon`. Digite um nome inexistente (`xyz`) e veja a `DioException` com 404 chegando crua na tela: é o problema que a seção 5 resolve.
 
 ---
 
@@ -329,6 +430,158 @@ api.dio.interceptors.addAll([
 ]);
 ```
 
+### Mini-projeto: Interceptor de log com token e tempo
+
+Objetivo: ver um interceptor em ação, injetando um header `Authorization` fictício e medindo a duração de cada chamada, com o log exibido na própria tela (JSONPlaceholder). Dependência: `dio`.
+
+```dart
+import 'package:dio/dio.dart';
+import 'package:flutter/material.dart';
+
+final logs = ValueNotifier<List<String>>([]);
+
+void _log(String line) => logs.value = [line, ...logs.value];
+
+class TimingLogInterceptor extends Interceptor {
+  @override
+  void onRequest(RequestOptions options, RequestInterceptorHandler handler) {
+    options.headers['Authorization'] = 'Bearer token-de-demo';
+    options.extra['sw'] = Stopwatch()..start();
+    final auth = options.headers['Authorization'].toString().replaceAll(RegExp(r'\S+$'), '***');
+    _log('-> ${options.method} ${options.uri.path} [Authorization: $auth]');
+    handler.next(options);
+  }
+
+  String _ms(RequestOptions o) => '${(o.extra['sw'] as Stopwatch).elapsedMilliseconds}ms';
+
+  @override
+  void onResponse(Response<dynamic> res, ResponseInterceptorHandler handler) {
+    _log('<- ${res.statusCode} ${res.requestOptions.uri.path} (${_ms(res.requestOptions)})');
+    handler.next(res);
+  }
+
+  @override
+  void onError(DioException err, ErrorInterceptorHandler handler) {
+    final code = err.response?.statusCode ?? err.type.name;
+    _log('!! $code ${err.requestOptions.uri.path} (${_ms(err.requestOptions)})');
+    handler.next(err);
+  }
+}
+
+final dio = Dio(BaseOptions(baseUrl: 'https://jsonplaceholder.typicode.com'))
+  ..interceptors.add(TimingLogInterceptor());
+
+void main() => runApp(const MaterialApp(home: LogPage()));
+
+class LogPage extends StatelessWidget {
+  const LogPage({super.key});
+
+  Future<void> _call(String path) async {
+    try {
+      await dio.get<dynamic>(path);
+    } on DioException {
+      // já registrado pelo interceptor
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return Scaffold(
+      appBar: AppBar(title: const Text('Interceptor de log')),
+      body: Column(children: [
+        Wrap(spacing: 8, children: [
+          ElevatedButton(onPressed: () => _call('/posts/1'), child: const Text('200')),
+          ElevatedButton(onPressed: () => _call('/posts/99999'), child: const Text('404')),
+          ElevatedButton(onPressed: () => _call('/posts?_limit=100'), child: const Text('Lista')),
+        ]),
+        Expanded(
+          child: ValueListenableBuilder<List<String>>(
+            valueListenable: logs,
+            builder: (_, lines, __) => ListView(
+              children: [for (final l in lines) ListTile(dense: true, title: Text(l))],
+            ),
+          ),
+        ),
+      ]),
+    );
+  }
+}
+```
+
+Como rodar: `flutter create log_demo`, substitua `lib/main.dart`, `flutter pub add dio`, `flutter run`. Toque nos três botões várias vezes.
+
+O que observar: o token é adicionado em um único lugar e nunca aparece no log (redigido); o `Stopwatch` viaja em `options.extra` da requisição até a resposta ou erro; o 404 passa por `onError`, não por `onResponse`, porque o `validateStatus` padrão rejeita 4xx.
+
+### Mini-projeto: Retry com backoff e adapter instável
+
+Objetivo: testar o retry sem depender de um servidor que falhe de verdade, usando um `HttpClientAdapter` que devolve 503 nas primeiras chamadas. É um programa Dart puro. Dependência: `dio`.
+
+```dart
+import 'dart:typed_data';
+import 'package:dio/dio.dart';
+
+/// Devolve 503 nas primeiras [failures] chamadas e depois delega ao adapter real.
+class FlakyAdapter implements HttpClientAdapter {
+  FlakyAdapter(this._real, {this.failures = 2});
+  final HttpClientAdapter _real;
+  final int failures;
+  int calls = 0;
+
+  @override
+  Future<ResponseBody> fetch(
+    RequestOptions options,
+    Stream<Uint8List>? requestStream,
+    Future<void>? cancelFuture,
+  ) async {
+    calls++;
+    if (calls <= failures) return ResponseBody.fromString('indisponível', 503);
+    return _real.fetch(options, requestStream, cancelFuture);
+  }
+
+  @override
+  void close({bool force = false}) => _real.close(force: force);
+}
+
+class RetryInterceptor extends Interceptor {
+  RetryInterceptor(this.dio, {this.maxRetries = 3});
+  final Dio dio;
+  final int maxRetries;
+
+  @override
+  Future<void> onError(DioException err, ErrorInterceptorHandler handler) async {
+    final attempt = (err.requestOptions.extra['attempt'] as int?) ?? 0;
+    final status = err.response?.statusCode ?? 0;
+    final transient = status == 502 || status == 503 || status == 504;
+    if (!transient || err.requestOptions.method != 'GET' || attempt >= maxRetries) {
+      return handler.next(err);
+    }
+    final delay = Duration(milliseconds: 200 * (1 << attempt)); // 200, 400, 800 ms
+    print('tentativa ${attempt + 1} falhou ($status); nova em ${delay.inMilliseconds}ms');
+    await Future<void>.delayed(delay);
+    err.requestOptions.extra['attempt'] = attempt + 1;
+    try {
+      handler.resolve(await dio.fetch<dynamic>(err.requestOptions));
+    } on DioException catch (e) {
+      handler.next(e);
+    }
+  }
+}
+
+Future<void> main() async {
+  final dio = Dio(BaseOptions(baseUrl: 'https://jsonplaceholder.typicode.com'));
+  final flaky = FlakyAdapter(dio.httpClientAdapter);
+  dio.httpClientAdapter = flaky;
+  dio.interceptors.add(RetryInterceptor(dio));
+
+  final res = await dio.get<dynamic>('/posts/1');
+  print('OK ${res.statusCode} após ${flaky.calls} chamadas: ${res.data['title']}');
+}
+```
+
+Como rodar: `dart create retry_demo`, `dart pub add dio`, substitua `bin/retry_demo.dart` e rode `dart run`. Mude `failures` para 5 e veja o erro final, depois de 3 retentativas.
+
+O que observar: os atrasos dobram a cada tentativa; o contador `extra['attempt']` viaja com a requisição; e o adapter fake é o mesmo recurso usado em testes para simular falhas sem rede.
+
 ---
 
 ## 5. Tratamento de erros
@@ -435,6 +688,113 @@ Widget build(BuildContext context, Result<List<Post>> result) {
 ```
 
 O compilador exige cobertura de todos os casos (exhaustiveness), o que evita estados esquecidos.
+
+### Mini-projeto: Busca de CEP com estados loading, erro e sucesso
+
+Objetivo: modelar o estado da tela como `sealed class` e converter `DioException` em mensagens amigáveis, com a API ViaCEP. Dependência: `dio`.
+
+```dart
+import 'package:dio/dio.dart';
+import 'package:flutter/material.dart';
+
+sealed class CepState {
+  const CepState();
+}
+
+final class Idle extends CepState {
+  const Idle();
+}
+
+final class Loading extends CepState {
+  const Loading();
+}
+
+final class Success extends CepState {
+  const Success(this.address);
+  final String address;
+}
+
+final class Failed extends CepState {
+  const Failed(this.message);
+  final String message;
+}
+
+final _dio = Dio(BaseOptions(
+  baseUrl: 'https://viacep.com.br/ws/',
+  connectTimeout: const Duration(seconds: 8),
+  receiveTimeout: const Duration(seconds: 8),
+));
+
+Future<CepState> lookup(String cep) async {
+  try {
+    final res = await _dio.get<Map<String, dynamic>>('$cep/json/');
+    final d = res.data!;
+    // CEP bem formado mas inexistente volta 200 com {"erro": true}
+    if (d['erro'] != null) return const Failed('CEP não encontrado.');
+    return Success('${d['logradouro']}, ${d['bairro']}\n${d['localidade']} - ${d['uf']}');
+  } on DioException catch (e) {
+    return Failed(switch (e.type) {
+      DioExceptionType.connectionTimeout || DioExceptionType.receiveTimeout => 'Tempo esgotado.',
+      DioExceptionType.connectionError => 'Sem conexão.',
+      DioExceptionType.badResponse => 'Formato de CEP inválido (use 8 dígitos).',
+      _ => 'Erro inesperado.',
+    });
+  }
+}
+
+void main() => runApp(const MaterialApp(home: CepPage()));
+
+class CepPage extends StatefulWidget {
+  const CepPage({super.key});
+  @override
+  State<CepPage> createState() => _CepPageState();
+}
+
+class _CepPageState extends State<CepPage> {
+  final _ctrl = TextEditingController(text: '01001000');
+  CepState _state = const Idle();
+
+  Future<void> _search() async {
+    setState(() => _state = const Loading());
+    final result = await lookup(_ctrl.text.trim());
+    if (!mounted) return;
+    setState(() => _state = result);
+  }
+
+  @override
+  void dispose() {
+    _ctrl.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final body = switch (_state) {
+      Idle() => const Text('Informe um CEP.'),
+      Loading() => const CircularProgressIndicator(),
+      Success(:final address) => Text(address),
+      Failed(:final message) => Text(message, style: const TextStyle(color: Colors.red)),
+    };
+    return Scaffold(
+      appBar: AppBar(title: const Text('Busca de CEP')),
+      body: Padding(
+        padding: const EdgeInsets.all(16),
+        child: Column(children: [
+          TextField(controller: _ctrl, keyboardType: TextInputType.number),
+          const SizedBox(height: 12),
+          FilledButton(onPressed: _state is Loading ? null : _search, child: const Text('Buscar')),
+          const SizedBox(height: 24),
+          body,
+        ]),
+      ),
+    );
+  }
+}
+```
+
+Como rodar: `flutter create cep_demo`, substitua `lib/main.dart`, `flutter pub add dio`, `flutter run`. Teste `01001000` (sucesso), `99999999` (200 com `erro`), `123` (400) e ative o modo avião (sem conexão).
+
+O que observar: o `switch` sobre o `sealed` não compila se faltar um estado; o botão é desabilitado em `Loading`; e uma API pode sinalizar falha dentro de um 200, então só tratar `DioException` não basta.
 
 ## 6. Serialização JSON
 
@@ -554,6 +914,60 @@ Na versão 3 do freezed, classes com construtor `const factory` precisam ser dec
 
 Boa prática: use DTOs (`UserDto`, com `json_serializable`) na camada de dados e converta para entidades de domínio puras com um `toEntity()`, protegendo o domínio de mudanças na API.
 
+### Mini-projeto: Modelo com json_serializable
+
+Objetivo: gerar o `fromJson` com `json_serializable` e extrair um campo aninhado (`company.name`) com `readValue`, consumindo `/users` do JSONPlaceholder. Programa Dart puro com dois arquivos.
+
+```bash
+dart create users_demo && cd users_demo
+dart pub add dio json_annotation
+dart pub add --dev build_runner json_serializable
+```
+
+```dart
+// bin/user.dart
+import 'package:json_annotation/json_annotation.dart';
+
+part 'user.g.dart';
+
+@JsonSerializable(createToJson: false)
+class User {
+  const User({required this.id, required this.name, required this.email, this.company});
+
+  factory User.fromJson(Map<String, dynamic> json) => _$UserFromJson(json);
+
+  final int id;
+  final String name;
+  final String email;
+
+  // "company": {"name": "..."} vira um String? simples
+  @JsonKey(readValue: _companyName)
+  final String? company;
+}
+
+Object? _companyName(Map<dynamic, dynamic> json, String key) =>
+    (json['company'] as Map<dynamic, dynamic>?)?['name'];
+```
+
+```dart
+// bin/users_demo.dart
+import 'package:dio/dio.dart';
+import 'user.dart';
+
+Future<void> main() async {
+  final dio = Dio(BaseOptions(baseUrl: 'https://jsonplaceholder.typicode.com'));
+  final res = await dio.get<List<dynamic>>('/users');
+  final users = res.data!.cast<Map<String, dynamic>>().map(User.fromJson).toList();
+  for (final u in users) {
+    print('${u.id} ${u.name} <${u.email}> ${u.company}');
+  }
+}
+```
+
+Como rodar: `dart run build_runner build --delete-conflicting-outputs` e depois `dart run`. Sem o `build`, o arquivo `user.g.dart` não existe e o projeto não compila.
+
+O que observar: os campos que o modelo não declara (`address`, `phone`) são ignorados; uma mudança no JSON de `company` fica restrita ao `readValue`; e o código gerado fica em `bin/user.g.dart`, que normalmente entra no `.gitignore` ou no commit conforme a política do time.
+
 ## 7. Repository e DataSource
 
 O DataSource conhece HTTP e DTOs; o Repository expõe entidades e `Result`, escondendo a origem dos dados.
@@ -624,6 +1038,104 @@ class ProductRepositoryImpl implements ProductRepository {
 
 Paginação: guarde `page`/`cursor` no estado, não no repository. Prefira cursor a offset em listas que mudam. Para estratégias de cache local e sincronização, veja o capítulo de offline-first.
 
+### Mini-projeto: Lista com paginação infinita
+
+Objetivo: carregar uma lista em páginas conforme o usuário rola, guardando `page` e `hasMore` no estado da tela e protegendo contra chamadas duplicadas (JSONPlaceholder). Dependência: `dio`.
+
+```dart
+import 'package:dio/dio.dart';
+import 'package:flutter/material.dart';
+
+const _pageSize = 15;
+final _dio = Dio(BaseOptions(baseUrl: 'https://jsonplaceholder.typicode.com'));
+
+Future<List<String>> fetchTitles(int page) async {
+  final res = await _dio.get<List<dynamic>>(
+    '/posts',
+    queryParameters: {'_page': page, '_limit': _pageSize},
+  );
+  return [for (final p in res.data!) (p as Map<String, dynamic>)['title'] as String];
+}
+
+void main() => runApp(const MaterialApp(home: PostsPage()));
+
+class PostsPage extends StatefulWidget {
+  const PostsPage({super.key});
+  @override
+  State<PostsPage> createState() => _PostsPageState();
+}
+
+class _PostsPageState extends State<PostsPage> {
+  final _scroll = ScrollController();
+  final _items = <String>[];
+  int _page = 1;
+  bool _loading = false;
+  bool _hasMore = true;
+  String? _error;
+
+  @override
+  void initState() {
+    super.initState();
+    _scroll.addListener(() {
+      if (_scroll.position.extentAfter < 300) _loadMore();
+    });
+    _loadMore();
+  }
+
+  Future<void> _loadMore() async {
+    if (_loading || !_hasMore) return; // evita chamadas duplicadas
+    setState(() {
+      _loading = true;
+      _error = null;
+    });
+    try {
+      final next = await fetchTitles(_page);
+      if (!mounted) return;
+      setState(() {
+        _items.addAll(next);
+        _page++;
+        _hasMore = next.length == _pageSize; // página curta = fim
+      });
+    } on DioException catch (e) {
+      if (mounted) setState(() => _error = e.message ?? 'Falha ao carregar.');
+    } finally {
+      if (mounted) setState(() => _loading = false);
+    }
+  }
+
+  @override
+  void dispose() {
+    _scroll.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return Scaffold(
+      appBar: AppBar(title: Text('Posts (${_items.length})')),
+      body: ListView.builder(
+        controller: _scroll,
+        itemCount: _items.length + 1,
+        itemBuilder: (_, i) {
+          if (i < _items.length) return ListTile(title: Text(_items[i]));
+          if (_error != null) {
+            return TextButton(onPressed: _loadMore, child: Text('$_error. Tentar de novo'));
+          }
+          if (_loading) {
+            return const Padding(padding: EdgeInsets.all(16), child: Center(child: CircularProgressIndicator()));
+          }
+          return _hasMore ? const SizedBox.shrink() : const ListTile(title: Text('Fim da lista'));
+        },
+      ),
+    );
+  }
+}
+```
+
+Como rodar: `flutter create posts_demo`, substitua `lib/main.dart`, `flutter pub add dio`, `flutter run`. Role até o fim; o JSONPlaceholder tem 100 posts, então a lista para na sétima página (a última vem curta, com 10 itens).
+
+O que observar: o contador do `AppBar` cresce de 15 em 15; a guarda `_loading` impede requisições simultâneas durante a rolagem rápida; o erro vira um botão de nova tentativa no fim da lista, sem perder o que já foi carregado. Em dados que mudam, troque `page` por cursor, como indicado acima.
+
 ---
 
 ## 8. Cancelamento de requisições
@@ -652,6 +1164,106 @@ class SearchController {
 ```
 
 Combine com debounce (300 ms) no campo de busca. Cancelar a requisição não garante que o servidor não a processou: não é substituto de idempotência em escritas. Para operações que não podem ser interrompidas, deixe-as concluir e ignore o resultado.
+
+### Mini-projeto: Busca com debounce e cancelamento
+
+Objetivo: ver na prática o `CancelToken` descartando respostas obsoletas e o debounce evitando requisições desnecessárias (busca full-text `?q=` do JSONPlaceholder). Dependência: `dio`.
+
+```dart
+import 'dart:async';
+import 'package:dio/dio.dart';
+import 'package:flutter/material.dart';
+
+final dio = Dio(BaseOptions(baseUrl: 'https://jsonplaceholder.typicode.com'));
+
+void main() => runApp(const MaterialApp(home: SearchPage()));
+
+class SearchPage extends StatefulWidget {
+  const SearchPage({super.key});
+  @override
+  State<SearchPage> createState() => _SearchPageState();
+}
+
+class _SearchPageState extends State<SearchPage> {
+  Timer? _debounce;
+  CancelToken? _token;
+  bool _useDebounce = true;
+  bool _loading = false;
+  int _canceled = 0;
+  List<String> _titles = const [];
+
+  void _onChanged(String term) {
+    _debounce?.cancel();
+    _debounce = Timer(
+      Duration(milliseconds: _useDebounce ? 300 : 0),
+      () => _search(term.trim()),
+    );
+  }
+
+  Future<void> _search(String term) async {
+    _token?.cancel('nova busca');
+    if (term.isEmpty) {
+      setState(() {
+        _titles = const [];
+        _loading = false;
+      });
+      return;
+    }
+    final token = _token = CancelToken();
+    setState(() => _loading = true);
+    try {
+      final res = await dio.get<List<dynamic>>(
+        '/posts',
+        queryParameters: {'q': term, '_limit': 20},
+        cancelToken: token,
+      );
+      if (!mounted) return;
+      setState(() {
+        _titles = [for (final p in res.data!) (p as Map<String, dynamic>)['title'] as String];
+        _loading = false;
+      });
+    } on DioException catch (e) {
+      if (!mounted) return;
+      if (CancelToken.isCancel(e)) {
+        setState(() => _canceled++); // a nova busca assume o loading
+      } else {
+        setState(() => _loading = false);
+      }
+    }
+  }
+
+  @override
+  void dispose() {
+    _debounce?.cancel();
+    _token?.cancel('dispose');
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return Scaffold(
+      appBar: AppBar(title: Text('Busca (canceladas: $_canceled)')),
+      body: Column(children: [
+        SwitchListTile(
+          title: const Text('Debounce de 300 ms'),
+          value: _useDebounce,
+          onChanged: (v) => setState(() => _useDebounce = v),
+        ),
+        Padding(
+          padding: const EdgeInsets.symmetric(horizontal: 16),
+          child: TextField(onChanged: _onChanged, decoration: const InputDecoration(labelText: 'Termo')),
+        ),
+        if (_loading) const LinearProgressIndicator(),
+        Expanded(child: ListView(children: [for (final t in _titles) ListTile(title: Text(t))])),
+      ]),
+    );
+  }
+}
+```
+
+Como rodar: `flutter create search_demo`, substitua `lib/main.dart`, `flutter pub add dio`, `flutter run`. Digite `quia` rapidamente com o debounce ligado e depois desligado.
+
+O que observar: com debounce desligado o contador de canceladas sobe a cada letra (uma requisição por tecla, as anteriores abortadas); ligado, só a última busca sai. A resposta antiga nunca sobrescreve a nova.
 
 ---
 
@@ -703,6 +1315,71 @@ dio.interceptors.add(DioCacheInterceptor(options: options));
 | `noCache` | Ignora o cache |
 
 Nunca cacheie respostas autenticadas de usuários distintos na mesma chave: inclua o id do usuário na chave ou limpe o cache no logout.
+
+### Mini-projeto: Cache em memória com TTL
+
+Objetivo: implementar um interceptor de cache simples (GET, chave pela URL, validade em segundos) para entender o que pacotes como `dio_cache_interceptor` fazem por baixo. Programa Dart puro com a PokéAPI. Dependência: `dio`.
+
+```dart
+import 'package:dio/dio.dart';
+
+class MemoryCacheInterceptor extends Interceptor {
+  MemoryCacheInterceptor({this.ttl = const Duration(seconds: 30)});
+
+  final Duration ttl;
+  final _store = <String, (DateTime, Response<dynamic>)>{};
+
+  @override
+  void onRequest(RequestOptions options, RequestInterceptorHandler handler) {
+    final hit = _store[options.uri.toString()];
+    final fresh = hit != null && DateTime.now().difference(hit.$1) < ttl;
+    if (options.method == 'GET' && options.extra['refresh'] != true && fresh) {
+      // resolve sem tocar a rede
+      handler.resolve(Response<dynamic>(
+        requestOptions: options,
+        data: hit.$2.data,
+        statusCode: hit.$2.statusCode,
+        extra: {'fromCache': true},
+      ));
+      return;
+    }
+    handler.next(options);
+  }
+
+  @override
+  void onResponse(Response<dynamic> response, ResponseInterceptorHandler handler) {
+    if (response.requestOptions.method == 'GET') {
+      _store[response.requestOptions.uri.toString()] = (DateTime.now(), response);
+    }
+    handler.next(response);
+  }
+
+  void clear() => _store.clear(); // chame no logout
+}
+
+Future<void> main() async {
+  final dio = Dio(BaseOptions(baseUrl: 'https://pokeapi.co/api/v2'))
+    ..interceptors.add(MemoryCacheInterceptor());
+
+  Future<void> call(String label, {bool refresh = false}) async {
+    final sw = Stopwatch()..start();
+    final res = await dio.get<dynamic>(
+      '/pokemon/ditto',
+      options: Options(extra: {'refresh': refresh}),
+    );
+    print('$label: cache=${res.extra['fromCache'] ?? false} ${sw.elapsedMilliseconds}ms');
+  }
+
+  await call('1a chamada');
+  await call('2a chamada');
+  await call('3a chamada');
+  await call('refresh', refresh: true);
+}
+```
+
+Como rodar: `dart create cache_demo`, `dart pub add dio`, substitua `bin/cache_demo.dart` e rode `dart run`.
+
+O que observar: a primeira chamada vai à rede (centenas de ms), a segunda e a terceira voltam em ~0 ms com `cache=true`, e o `refresh` força nova ida ao servidor e atualiza a entrada. Note que a chave usa só a URL: com autenticação, inclua o id do usuário nela.
 
 ---
 
@@ -762,7 +1439,364 @@ void main() {
 }
 ```
 
-## 12. Erros comuns
+## 12. Projeto: Leitor de Posts
+
+Objetivo: juntar os conceitos do capítulo em um app pequeno e funcional: cliente Dio configurado com interceptors (retry e log), tratamento de erros com `Failure` e `Result`, repositório, paginação e telas com estados loading/erro/sucesso. API: JSONPlaceholder, sem chave. Dependência: `dio`.
+
+Estrutura:
+
+```text
+lib/
+  main.dart
+  core/failure.dart          # Failure, Result, mapDioError
+  data/api_client.dart       # Dio + interceptors
+  data/post.dart             # modelos Post e Comment
+  data/post_repository.dart  # repositório que devolve Result
+  ui/posts_controller.dart   # estado da lista (sealed) + paginação
+  ui/posts_page.dart         # lista e tela de comentários
+```
+
+```dart
+// lib/core/failure.dart
+import 'package:dio/dio.dart';
+
+sealed class Failure {
+  const Failure(this.message);
+  final String message;
+}
+
+final class NetworkFailure extends Failure {
+  const NetworkFailure() : super('Sem conexão ou tempo esgotado.');
+}
+
+final class ServerFailure extends Failure {
+  const ServerFailure(this.status) : super('Erro do servidor.');
+  final int status;
+}
+
+final class UnknownFailure extends Failure {
+  const UnknownFailure() : super('Erro inesperado.');
+}
+
+sealed class Result<T> {
+  const Result();
+}
+
+final class Ok<T> extends Result<T> {
+  const Ok(this.value);
+  final T value;
+}
+
+final class Err<T> extends Result<T> {
+  const Err(this.failure);
+  final Failure failure;
+}
+
+Failure mapDioError(DioException e) => switch (e.type) {
+      DioExceptionType.connectionTimeout ||
+      DioExceptionType.sendTimeout ||
+      DioExceptionType.receiveTimeout ||
+      DioExceptionType.connectionError =>
+        const NetworkFailure(),
+      DioExceptionType.badResponse => ServerFailure(e.response?.statusCode ?? 0),
+      _ => const UnknownFailure(),
+    };
+```
+
+```dart
+// lib/data/api_client.dart
+import 'package:dio/dio.dart';
+import 'package:flutter/foundation.dart';
+
+Dio buildDio() {
+  final dio = Dio(BaseOptions(
+    baseUrl: 'https://jsonplaceholder.typicode.com',
+    connectTimeout: const Duration(seconds: 10),
+    receiveTimeout: const Duration(seconds: 15),
+  ));
+  dio.interceptors.add(_RetryInterceptor(dio));
+  if (kDebugMode) dio.interceptors.add(LogInterceptor());
+  return dio;
+}
+
+class _RetryInterceptor extends Interceptor {
+  _RetryInterceptor(this.dio);
+  final Dio dio;
+
+  @override
+  Future<void> onError(DioException err, ErrorInterceptorHandler handler) async {
+    final attempt = (err.requestOptions.extra['attempt'] as int?) ?? 0;
+    final transient = err.type == DioExceptionType.connectionTimeout ||
+        err.type == DioExceptionType.connectionError ||
+        (err.response?.statusCode ?? 0) >= 502;
+    if (err.requestOptions.method != 'GET' || !transient || attempt >= 2) {
+      return handler.next(err);
+    }
+    await Future<void>.delayed(Duration(milliseconds: 400 * (1 << attempt)));
+    err.requestOptions.extra['attempt'] = attempt + 1;
+    try {
+      handler.resolve(await dio.fetch<dynamic>(err.requestOptions));
+    } on DioException catch (e) {
+      handler.next(e);
+    }
+  }
+}
+```
+
+```dart
+// lib/data/post.dart
+class Post {
+  const Post({required this.id, required this.title, required this.body});
+  factory Post.fromJson(Map<String, dynamic> j) =>
+      Post(id: j['id'] as int, title: j['title'] as String, body: j['body'] as String);
+  final int id;
+  final String title;
+  final String body;
+}
+
+class Comment {
+  const Comment({required this.name, required this.email, required this.body});
+  factory Comment.fromJson(Map<String, dynamic> j) => Comment(
+      name: j['name'] as String, email: j['email'] as String, body: j['body'] as String);
+  final String name;
+  final String email;
+  final String body;
+}
+```
+
+```dart
+// lib/data/post_repository.dart
+import 'package:dio/dio.dart';
+import '../core/failure.dart';
+import 'post.dart';
+
+class PostRepository {
+  PostRepository(this._dio);
+  final Dio _dio;
+  static const pageSize = 15;
+
+  Future<Result<List<Post>>> posts(int page) => _guard(() async {
+        final res = await _dio.get<List<dynamic>>(
+          '/posts',
+          queryParameters: {'_page': page, '_limit': pageSize},
+        );
+        return [for (final j in res.data!) Post.fromJson(j as Map<String, dynamic>)];
+      });
+
+  Future<Result<List<Comment>>> comments(int postId) => _guard(() async {
+        final res = await _dio.get<List<dynamic>>('/posts/$postId/comments');
+        return [for (final j in res.data!) Comment.fromJson(j as Map<String, dynamic>)];
+      });
+
+  Future<Result<T>> _guard<T>(Future<T> Function() run) async {
+    try {
+      return Ok(await run());
+    } on DioException catch (e) {
+      return Err(mapDioError(e));
+    } on TypeError {
+      return Err(const UnknownFailure());
+    }
+  }
+}
+```
+
+```dart
+// lib/ui/posts_controller.dart
+import 'package:flutter/foundation.dart';
+import '../core/failure.dart';
+import '../data/post.dart';
+import '../data/post_repository.dart';
+
+sealed class PostsState {
+  const PostsState();
+}
+
+final class PostsLoading extends PostsState {
+  const PostsLoading();
+}
+
+final class PostsError extends PostsState {
+  const PostsError(this.failure);
+  final Failure failure;
+}
+
+final class PostsLoaded extends PostsState {
+  const PostsLoaded(this.items, {this.hasMore = true, this.loadingMore = false});
+  final List<Post> items;
+  final bool hasMore;
+  final bool loadingMore;
+}
+
+class PostsController extends ChangeNotifier {
+  PostsController(this._repo);
+  final PostRepository _repo;
+  PostsState state = const PostsLoading();
+  int _page = 1;
+
+  Future<void> refresh() async {
+    _page = 1;
+    if (state is! PostsLoaded) {
+      state = const PostsLoading();
+      notifyListeners();
+    }
+    await _load();
+  }
+
+  Future<void> loadMore() async {
+    final s = state;
+    if (s is! PostsLoaded || s.loadingMore || !s.hasMore) return;
+    state = PostsLoaded(s.items, loadingMore: true);
+    notifyListeners();
+    await _load(previous: s.items);
+  }
+
+  Future<void> _load({List<Post> previous = const []}) async {
+    switch (await _repo.posts(_page)) {
+      case Ok(:final value):
+        _page++;
+        state = PostsLoaded(
+          [...previous, ...value],
+          hasMore: value.length == PostRepository.pageSize,
+        );
+      case Err(:final failure):
+        state = previous.isEmpty ? PostsError(failure) : PostsLoaded(previous);
+    }
+    notifyListeners();
+  }
+}
+```
+
+```dart
+// lib/ui/posts_page.dart
+import 'package:flutter/material.dart';
+import '../core/failure.dart';
+import '../data/post.dart';
+import '../data/post_repository.dart';
+import 'posts_controller.dart';
+
+class PostsPage extends StatefulWidget {
+  const PostsPage({super.key, required this.repo});
+  final PostRepository repo;
+  @override
+  State<PostsPage> createState() => _PostsPageState();
+}
+
+class _PostsPageState extends State<PostsPage> {
+  late final _ctrl = PostsController(widget.repo);
+  final _scroll = ScrollController();
+
+  @override
+  void initState() {
+    super.initState();
+    _scroll.addListener(() {
+      if (_scroll.position.extentAfter < 300) _ctrl.loadMore();
+    });
+    _ctrl.refresh();
+  }
+
+  @override
+  void dispose() {
+    _scroll.dispose();
+    _ctrl.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return Scaffold(
+      appBar: AppBar(title: const Text('Leitor de Posts')),
+      body: ListenableBuilder(
+        listenable: _ctrl,
+        builder: (context, _) => switch (_ctrl.state) {
+          PostsLoading() => const Center(child: CircularProgressIndicator()),
+          PostsError(:final failure) => Center(
+              child: Column(mainAxisSize: MainAxisSize.min, children: [
+                Text(failure.message),
+                TextButton(onPressed: _ctrl.refresh, child: const Text('Tentar de novo')),
+              ]),
+            ),
+          PostsLoaded(:final items, :final hasMore) => RefreshIndicator(
+              onRefresh: _ctrl.refresh,
+              child: ListView.builder(
+                controller: _scroll,
+                itemCount: items.length + (hasMore ? 1 : 0),
+                itemBuilder: (context, i) {
+                  if (i == items.length) {
+                    return const Padding(
+                      padding: EdgeInsets.all(16),
+                      child: Center(child: CircularProgressIndicator()),
+                    );
+                  }
+                  final post = items[i];
+                  return ListTile(
+                    title: Text(post.title, maxLines: 1, overflow: TextOverflow.ellipsis),
+                    onTap: () => Navigator.of(context).push(MaterialPageRoute<void>(
+                      builder: (_) => CommentsPage(post: post, repo: widget.repo),
+                    )),
+                  );
+                },
+              ),
+            ),
+        },
+      ),
+    );
+  }
+}
+
+class CommentsPage extends StatefulWidget {
+  const CommentsPage({super.key, required this.post, required this.repo});
+  final Post post;
+  final PostRepository repo;
+  @override
+  State<CommentsPage> createState() => _CommentsPageState();
+}
+
+class _CommentsPageState extends State<CommentsPage> {
+  late final _future = widget.repo.comments(widget.post.id);
+
+  @override
+  Widget build(BuildContext context) {
+    return Scaffold(
+      appBar: AppBar(title: Text('Post ${widget.post.id}')),
+      body: FutureBuilder<Result<List<Comment>>>(
+        future: _future,
+        builder: (context, snap) {
+          final result = snap.data;
+          if (result == null) return const Center(child: CircularProgressIndicator());
+          return switch (result) {
+            Ok(:final value) => ListView(children: [
+                Padding(padding: const EdgeInsets.all(16), child: Text(widget.post.body)),
+                for (final c in value) ListTile(title: Text(c.name), subtitle: Text('${c.email}\n${c.body}')),
+              ]),
+            Err(:final failure) => Center(child: Text(failure.message)),
+          };
+        },
+      ),
+    );
+  }
+}
+```
+
+```dart
+// lib/main.dart
+import 'package:flutter/material.dart';
+import 'data/api_client.dart';
+import 'data/post_repository.dart';
+import 'ui/posts_page.dart';
+
+void main() {
+  final repo = PostRepository(buildDio()); // um único Dio, injetado
+  runApp(MaterialApp(home: PostsPage(repo: repo)));
+}
+```
+
+Como rodar: `flutter create leitor_posts`, apague `lib/main.dart` gerado, crie os arquivos acima na estrutura indicada, `flutter pub add dio` e `flutter run`. Para ver o erro, desligue a rede e abra o app; para ver a retentativa, observe os logs do `LogInterceptor` no console em modo debug.
+
+O que observar: a UI nunca vê `DioException`, só `Failure` dentro de `Result`; o `switch` sobre `PostsState` e `Result` é exaustivo; a paginação vive no controller, não no repositório; falha ao carregar mais páginas preserva a lista já carregada; e trocar a API exige mexer apenas em `data/`.
+
+---
+
+## 13. Erros comuns
 
 | Erro | Consequência | Correção |
 |---|---|---|
@@ -777,264 +1811,6 @@ void main() {
 | Ignorar `context.mounted` após `await` | Uso de contexto inválido | Checar `mounted` |
 | Deixar certificados inválidos aceitos (`badCertificateCallback`) | Vulnerável a MITM | Nunca em produção; considere certificate pinning |
 | Hardcode de URL e chaves | Difícil trocar ambiente, segredos expostos | `--dart-define`, flavors, nunca segredo no app |
-
----
-
-## 13. Projeto TaskFlow – Etapa 05: API com Dio
-
-### Objetivo e resultado
-
-Até a etapa 04 a lista de tarefas do TaskFlow vivia só na memória do `TasksNotifier`. Nesta etapa ela passa a vir de uma API REST, através de Dio, DTO e repositório. Ao final, o app abre mostrando as tarefas "Estudar Dart" e "Montar o TaskFlow", e criar, concluir e remover tarefas passa a ser feito por chamadas HTTP.
-
-Não temos um servidor. Por isso criamos um `FakeBackendAdapter`: um `HttpClientAdapter` que responde no lugar da rede, guardando as tarefas num mapa em memória. O restante do código (Dio, interceptors, `TaskApi`) é exatamente o que usaríamos com um servidor real. Para migrar, basta ajustar `baseUrl` e remover o adapter fake.
-
-### Passo 1 – Adicionar a dependência
-
-Em `pubspec.yaml`, acrescente o Dio e rode `flutter pub get`:
-
-```yaml
-# pubspec.yaml
-dependencies:
-  flutter_riverpod: ^3.3.2
-  go_router: ^17.2.3
-  dio: ^5.11.1
-```
-
-### Passo 2 – Criar o DTO
-
-O DTO é o formato da tarefa no JSON da API, separado do modelo de domínio `Task`. Datas viajam como texto ISO 8601 em UTC e a prioridade como o nome do enum.
-
-```dart
-// lib/features/tasks/data/task_dto.dart (trecho)
-class TaskDto {
-  const TaskDto({ /* id, title, description, done, priority, dueDate, updatedAt */ });
-
-  factory TaskDto.fromJson(Map<String, dynamic> json) => TaskDto(
-        id: json['id'] as String,
-        title: json['title'] as String,
-        description: json['description'] as String? ?? '',
-        done: json['done'] as bool? ?? false,
-        priority: json['priority'] as String? ?? 'medium',
-        dueDate: json['dueDate'] as String?,
-        updatedAt: json['updatedAt'] as String,
-      );
-
-  // fromDomain(Task t) faz o caminho inverso; toJson() serializa o DTO.
-
-  Task toDomain() => Task(
-        id: id,
-        title: title,
-        description: description,
-        done: done,
-        priority: Priority.values.byName(priority),
-        dueDate: dueDate == null ? null : DateTime.parse(dueDate!),
-        updatedAt: DateTime.parse(updatedAt),
-      );
-}
-```
-
-O arquivo completo, com o `toJson()`, está no Apêndice A, em `lib/features/tasks/data/task_dto.dart`.
-
-### Passo 3 – Interceptors e cliente Dio
-
-Dois interceptors: `AuthInterceptor` injeta o `Authorization: Bearer` em toda requisição e `HttpLogInterceptor` registra requisições, respostas e erros.
-
-O `AuthInterceptor` lê o token com `readToken()` e, se existir, define `options.headers['Authorization'] = 'Bearer $token'` em `onRequest`. O código completo está no Apêndice A, em `lib/core/network/interceptors.dart`.
-
-A função `buildDio` monta o cliente. O parâmetro `adapter` é o ponto de troca entre servidor fake e real:
-
-```dart
-// lib/core/network/dio_client.dart
-const baseUrl = 'https://api.taskflow.example';
-
-Dio buildDio({HttpClientAdapter? adapter, String? Function()? readToken}) {
-  final dio = Dio(
-    BaseOptions(
-      baseUrl: baseUrl,
-      connectTimeout: const Duration(seconds: 10),
-      receiveTimeout: const Duration(seconds: 10),
-    ),
-  );
-  if (adapter != null) dio.httpClientAdapter = adapter;
-  dio.interceptors.addAll([
-    AuthInterceptor(readToken ?? () => null),
-    HttpLogInterceptor(),
-  ]);
-  return dio;
-}
-```
-
-### Passo 4 – TaskApi
-
-A `TaskApi` é um cliente HTTP puro: só conhece rotas e DTOs.
-
-```dart
-// lib/features/tasks/data/task_api.dart
-class TaskApi {
-  const TaskApi(this._dio);
-
-  final Dio _dio;
-
-  Future<List<TaskDto>> fetchAll() async {
-    final res = await _dio.get<List<dynamic>>('/tasks');
-    return [
-      for (final item in res.data!)
-        TaskDto.fromJson(item as Map<String, dynamic>),
-    ];
-  }
-
-  Future<void> create(TaskDto dto) =>
-      _dio.post<void>('/tasks', data: dto.toJson());
-
-  // update (PUT /tasks/:id) e delete (DELETE /tasks/:id) seguem o mesmo molde.
-}
-```
-
-### Passo 5 – Contrato e repositório
-
-O contrato `TaskRepository` é o que o estado enxerga. Nas próximas etapas outra implementação, baseada em banco, usará o mesmo contrato.
-
-```dart
-// lib/features/tasks/data/task_repository.dart
-abstract interface class TaskRepository {
-  Future<Result<List<Task>>> list();
-  Future<Result<void>> add(Task task);
-  Future<Result<void>> update(Task task);
-  Future<Result<void>> remove(String id);
-}
-```
-
-A implementação `RemoteTaskRepository` converte DTO em domínio e transforma `DioException` em `Failure`, sem vazar o Dio para a UI:
-
-```dart
-// lib/features/tasks/data/remote_task_repository.dart (trecho)
-@override
-Future<Result<List<Task>>> list() =>
-    _guard(() async => [for (final d in await _api.fetchAll()) d.toDomain()]);
-
-Future<Result<T>> _guard<T>(Future<T> Function() call) async {
-  try {
-    return Success(await call());
-  } on DioException catch (e) {
-    final status = e.response?.statusCode;
-    return Failure(status == null ? 'Sem conexão' : 'Erro $status na API');
-  }
-}
-```
-
-### Passo 6 – O servidor de mentira
-
-O `FakeBackendAdapter` implementa `HttpClientAdapter.fetch`. Ele confere o token (sem `Bearer demo-token` responde 401) e despacha por método e id com um `switch` sobre um record:
-
-```dart
-// lib/features/tasks/data/fake_backend_adapter.dart (trecho)
-if (options.headers['Authorization'] != 'Bearer $token') {
-  return _json({'error': 'unauthorized'}, 401);
-}
-
-final path = options.uri.path;
-final id = path.startsWith('/tasks/') ? path.substring(7) : null;
-final body = options.data;
-
-switch ((options.method, id)) {
-  case ('GET', null):
-    return _json([for (final d in _db.values) d.toJson()]);
-  case ('POST', null):
-    final dto = TaskDto.fromJson(body as Map<String, dynamic>);
-    _db[dto.id] = dto;
-    return _json(dto.toJson(), 201);
-  // PUT e DELETE seguem o mesmo molde, com `when _db.containsKey(id)`.
-  default:
-    return _json({'error': 'not found'}, 404);
-}
-```
-
-O construtor aceita `seed` (dados iniciais) e `latency` (atraso simulado). O arquivo completo, com `demoSeed()`, está no Apêndice A, em `lib/features/tasks/data/fake_backend_adapter.dart`.
-
-### Passo 7 – Providers e estado
-
-Os providers ligam tudo. É aqui que o adapter fake é escolhido:
-
-```dart
-// lib/features/tasks/data/repository_providers.dart
-final dioProvider = Provider<Dio>((ref) {
-  return buildDio(
-    // Sem servidor real: o adaptador em memória responde no lugar da rede.
-    adapter: FakeBackendAdapter(
-      seed: demoSeed(),
-      latency: const Duration(milliseconds: 300),
-    ),
-    readToken: () => 'demo-token',
-  );
-});
-
-final taskRepositoryProvider = Provider<TaskRepository>(
-  (ref) => RemoteTaskRepository(TaskApi(ref.watch(dioProvider))),
-);
-```
-
-Com servidor real, você removeria o argumento `adapter` e leria o token de um armazenamento seguro. Em seguida o `TasksNotifier` passa a buscar a lista no repositório e a só alterar o estado local quando a chamada tem sucesso:
-
-```dart
-// lib/features/tasks/presentation/tasks_providers.dart (trecho)
-class TasksNotifier extends AsyncNotifier<List<Task>> {
-  @override
-  Future<List<Task>> build() async {
-    return switch (await ref.read(taskRepositoryProvider).list()) {
-      Success(:final value) => value,
-      Failure(:final message) => throw Exception(message),
-    };
-  }
-
-  /// Chama o repositório e, se der certo, atualiza o estado local.
-  Future<void> _apply(
-    Future<Result<void>> Function(TaskRepository) call,
-    List<Task> Function(List<Task>) change,
-  ) async {
-    final tasks = await future;
-    switch (await call(ref.read(taskRepositoryProvider))) {
-      case Success():
-        state = AsyncData(change(tasks));
-      case Failure(:final message):
-        state = AsyncError(Exception(message), StackTrace.current);
-    }
-  }
-}
-```
-
-Os métodos `toggle` e `remove` seguem o mesmo molde de `add`; veja o arquivo completo no Apêndice A, em `lib/features/tasks/presentation/tasks_providers.dart`.
-
-### Como testar
-
-Nos testes usamos o mesmo adapter, sem latência e sem dados iniciais, trocando o `dioProvider` por override:
-
-Em `test/support/fake_backend.dart`, a função `containerWithBackend({seed})` cria um `ProviderContainer` que faz override de `dioProvider` com `buildDio(adapter: FakeBackendAdapter(seed: seed), readToken: () => 'demo-token')`, sem latência e sem dados iniciais (código completo no Apêndice B).
-
-Os testes do repositório cobrem a ida e volta do DTO, o CRUD completo e o interceptor de autenticação (sem token, a API fake responde 401 e o repositório devolve `Failure`):
-
-```dart
-// test/features/tasks/task_repository_test.dart (trecho)
-test('sem token a API responde 401 como Failure', () async {
-  final result = await repo(token: null).list();
-  expect((result as Failure).message, 'Erro 401 na API');
-});
-```
-
-Atualize `tasks_notifier_test.dart` para usar `containerWithBackend()` e `widget_test.dart` para esperar `find.text('Estudar Dart')`, pois agora há tarefas de demonstração. Rode `flutter test` e `flutter run`; no console você verá os logs `-> GET ...` e `<- 200 ...`.
-
-### O que aprendemos
-
-- O DTO isola o formato do JSON do modelo de domínio; a conversão fica em `fromDomain` e `toDomain`.
-- `TaskApi` só fala HTTP; `RemoteTaskRepository` traduz DTO e erros, e a UI nunca vê `DioException`.
-- Interceptors centralizam preocupações transversais, como token e log.
-- Um `HttpClientAdapter` fake permite desenvolver e testar sem servidor, e trocá-lo por rede real não altera o resto do código.
-- O `TasksNotifier` depende do contrato `TaskRepository`, não de Dio.
-
-### Próxima etapa
-
-Na etapa 06, Persistência local com Drift, o TaskFlow passará a guardar as tarefas em um banco no dispositivo.
-
----
 
 ## 14. Checklist
 

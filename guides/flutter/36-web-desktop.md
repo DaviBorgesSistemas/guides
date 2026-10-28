@@ -11,33 +11,44 @@ Este capítulo cobre o uso do Flutter fora do mobile: aplicações web (dashboar
   - [1.2 Quando usar e quando evitar](#12-quando-usar-e-quando-evitar)
 - [2. Flutter Web](#2-flutter-web)
   - [2.1 Renderers: CanvasKit e skwasm](#21-renderers-canvaskit-e-skwasm)
+    - [Mini-projeto: Diagnóstico de renderer](#mini-projeto-diagnóstico-de-renderer)
   - [2.2 WebAssembly](#22-webassembly)
   - [2.3 SEO e limites da web](#23-seo-e-limites-da-web)
   - [2.4 URL strategy](#24-url-strategy)
+    - [Mini-projeto: Rotas com URL limpa](#mini-projeto-rotas-com-url-limpa)
   - [2.5 PWA](#25-pwa)
+    - [Mini-projeto: Aviso online e offline](#mini-projeto-aviso-online-e-offline)
   - [2.6 Deploy](#26-deploy)
   - [2.7 Interop com JavaScript](#27-interop-com-javascript)
   - [2.8 Detectando a plataforma com segurança](#28-detectando-a-plataforma-com-segurança)
 - [3. Responsividade e layout adaptativo](#3-responsividade-e-layout-adaptativo)
   - [3.1 Breakpoints e LayoutBuilder](#31-breakpoints-e-layoutbuilder)
   - [3.2 Navegação adaptativa](#32-navegação-adaptativa)
+    - [Mini-projeto: Shell adaptativo](#mini-projeto-shell-adaptativo)
   - [3.3 Entrada: mouse, teclado e toque](#33-entrada-mouse-teclado-e-toque)
 - [4. Flutter Desktop](#4-flutter-desktop)
   - [4.1 Janela com window_manager](#41-janela-com-window_manager)
+    - [Mini-projeto: Janela customizada](#mini-projeto-janela-customizada)
   - [4.2 File system e file_picker](#42-file-system-e-file_picker)
+    - [Mini-projeto: Soltar arquivos](#mini-projeto-soltar-arquivos)
   - [4.3 Atalhos de teclado](#43-atalhos-de-teclado)
+    - [Mini-projeto: Atalhos com Intents](#mini-projeto-atalhos-com-intents)
   - [4.4 Menus nativos e de aplicação](#44-menus-nativos-e-de-aplicação)
+    - [Mini-projeto: Barra de menus](#mini-projeto-barra-de-menus)
   - [4.5 System tray](#45-system-tray)
+    - [Mini-projeto: Bandeja do sistema](#mini-projeto-bandeja-do-sistema)
   - [4.6 Multi-window](#46-multi-window)
   - [4.7 Integrações nativas](#47-integrações-nativas)
   - [4.8 Empacotamento e distribuição](#48-empacotamento-e-distribuição)
 - [5. Arquitetura adaptativa: um código, várias plataformas](#5-arquitetura-adaptativa-um-código-várias-plataformas)
+  - [Mini-projeto: Capacidades por plataforma](#mini-projeto-capacidades-por-plataforma)
 - [6. Projetos práticos](#6-projetos-práticos)
   - [6.1 Dashboard SaaS](#61-dashboard-saas)
   - [6.2 ERP web](#62-erp-web)
   - [6.3 Editor de código](#63-editor-de-código)
-- [7. Erros comuns](#7-erros-comuns)
-- [8. Checklist](#8-checklist)
+- [7. App adaptativo completo: navegação, atalhos e drag-and-drop](#7-app-adaptativo-completo-navegação-atalhos-e-drag-and-drop)
+- [8. Erros comuns](#8-erros-comuns)
+- [9. Checklist](#9-checklist)
 
 ---
 
@@ -108,6 +119,58 @@ flutter build web --wasm --release
 flutter build web --release --tree-shake-icons
 ```
 
+### Mini-projeto: Diagnóstico de renderer
+
+Objetivo: descobrir em tempo de execução como o app foi compilado (JavaScript/CanvasKit, WebAssembly/skwasm ou nativo) e em qual plataforma roda. Serve para validar o build antes de publicar.
+
+```dart
+import 'package:flutter/foundation.dart';
+import 'package:flutter/material.dart';
+
+const bool _ehWasm = bool.fromEnvironment('dart.tool.dart2wasm');
+
+void main() => runApp(const MaterialApp(home: Diagnostico()));
+
+class Diagnostico extends StatelessWidget {
+  const Diagnostico({super.key});
+
+  @override
+  Widget build(BuildContext context) {
+    final compilado = _ehWasm
+        ? 'WebAssembly (skwasm)'
+        : kIsWeb
+            ? 'JavaScript (CanvasKit)'
+            : 'Código nativo';
+    final linhas = <(String, String)>[
+      ('kIsWeb', '$kIsWeb'),
+      ('Compilado para', compilado),
+      ('Plataforma', defaultTargetPlatform.name),
+      ('Modo', kReleaseMode ? 'release' : (kProfileMode ? 'profile' : 'debug')),
+      ('Pixel ratio', MediaQuery.devicePixelRatioOf(context).toStringAsFixed(2)),
+    ];
+    return Scaffold(
+      appBar: AppBar(title: const Text('Diagnóstico de renderer')),
+      body: ListView(
+        children: [
+          for (final (rotulo, valor) in linhas)
+            ListTile(title: Text(rotulo), trailing: Text(valor)),
+        ],
+      ),
+    );
+  }
+}
+```
+
+Como rodar:
+
+```bash
+flutter run -d chrome            # JavaScript / CanvasKit
+flutter run -d chrome --wasm     # WebAssembly
+flutter run -d windows           # nativo
+```
+
+O que observar: a linha "Compilado para" muda entre os três comandos; em `--wasm` o app só roda em navegadores com WasmGC (caso contrário, o loader cai para JS). Em release (`flutter build web --wasm --release`) o "Modo" passa a `release`.
+
 ### 2.2 WebAssembly
 
 Compilar para WebAssembly (`--wasm`) gera código Dart nativo em WASM (WasmGC), com ganhos de desempenho em operações pesadas. Requisitos:
@@ -156,6 +219,82 @@ flutter build web --release --base-href /painel/
 | Hash (padrão) | `/#/clientes/10` | Não | Hospedagem sem controle de rotas |
 | Path | `/clientes/10` | Sim | Produção com URLs limpas e deep links |
 
+### Mini-projeto: Rotas com URL limpa
+
+Objetivo: trocar `/#/clientes/3` por `/clientes/3` com `usePathUrlStrategy()` e `go_router`, com deep link e botão voltar do navegador funcionando.
+
+```yaml
+dependencies:
+  go_router: ^14.0.0
+  flutter_web_plugins:
+    sdk: flutter
+```
+
+```dart
+import 'package:flutter/material.dart';
+import 'package:flutter_web_plugins/url_strategy.dart';
+import 'package:go_router/go_router.dart';
+
+void main() {
+  usePathUrlStrategy(); // antes do runApp
+  runApp(MaterialApp.router(routerConfig: _router));
+}
+
+final _router = GoRouter(routes: [
+  GoRoute(
+    path: '/',
+    builder: (_, __) => const Lista(),
+    routes: [
+      GoRoute(
+        path: 'clientes/:id',
+        builder: (_, state) => Detalhe(id: state.pathParameters['id']!),
+      ),
+    ],
+  ),
+]);
+
+class Lista extends StatelessWidget {
+  const Lista({super.key});
+
+  @override
+  Widget build(BuildContext context) => Scaffold(
+        appBar: AppBar(title: const Text('Clientes')),
+        body: ListView(
+          children: [
+            for (var i = 1; i <= 5; i++)
+              ListTile(
+                title: Text('Cliente $i'),
+                onTap: () => context.go('/clientes/$i'),
+              ),
+          ],
+        ),
+      );
+}
+
+class Detalhe extends StatelessWidget {
+  const Detalhe({super.key, required this.id});
+  final String id;
+
+  @override
+  Widget build(BuildContext context) => Scaffold(
+        appBar: AppBar(
+          title: Text('Cliente $id'),
+          leading: BackButton(onPressed: () => context.go('/')),
+        ),
+        body: Center(child: Text('Detalhe do cliente $id')),
+      );
+}
+```
+
+Como rodar:
+
+```bash
+flutter run -d chrome --web-port 8080
+# abra http://localhost:8080/clientes/3 direto e dê F5
+```
+
+O que observar: a barra de endereços mostra `/clientes/3` sem `#`; o refresh funciona porque o servidor de desenvolvimento já faz o fallback para `index.html`. Em produção você precisa configurar esse fallback (seção 2.6). Remova `usePathUrlStrategy()` para ver a URL voltar ao formato com hash.
+
 ### 2.5 PWA
 
 O Flutter gera `manifest.json` e um service worker (`flutter_service_worker.js`) que faz cache dos assets. Personalize o manifesto (`web/manifest.json`):
@@ -181,6 +320,78 @@ Boas práticas de PWA:
 - Aviso de nova versão: o service worker baixa a nova versão em segundo plano; o usuário só a vê ao recarregar. Exiba um banner "Nova versão disponível, recarregar".
 - Para funcionar offline de verdade, o app precisa de cache local de dados (veja o capítulo de offline-first), não só de assets.
 - Cabeçalho `Cache-Control: no-cache` em `index.html`, `flutter_bootstrap.js` e `flutter_service_worker.js`; assets com hash podem ter cache longo.
+
+### Mini-projeto: Aviso online e offline
+
+Objetivo: um PWA que reage à perda de conexão, usando `package:web` (compatível com WebAssembly). É a base para um banner "sem conexão" ou "nova versão disponível".
+
+```yaml
+dependencies:
+  web: ^1.0.0
+```
+
+```dart
+import 'dart:js_interop';
+
+import 'package:flutter/material.dart';
+import 'package:web/web.dart' as web;
+
+void main() => runApp(const MaterialApp(home: Estado()));
+
+class Estado extends StatefulWidget {
+  const Estado({super.key});
+
+  @override
+  State<Estado> createState() => _EstadoState();
+}
+
+class _EstadoState extends State<Estado> {
+  bool _online = web.window.navigator.onLine;
+  late final JSFunction _aoLigar;
+  late final JSFunction _aoDesligar;
+
+  @override
+  void initState() {
+    super.initState();
+    _aoLigar = ((web.Event _) => setState(() => _online = true)).toJS;
+    _aoDesligar = ((web.Event _) => setState(() => _online = false)).toJS;
+    web.window.addEventListener('online', _aoLigar);
+    web.window.addEventListener('offline', _aoDesligar);
+  }
+
+  @override
+  void dispose() {
+    web.window.removeEventListener('online', _aoLigar);
+    web.window.removeEventListener('offline', _aoDesligar);
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) => Scaffold(
+        appBar: AppBar(title: const Text('PWA')),
+        body: Column(
+          children: [
+            if (!_online)
+              const MaterialBanner(
+                content: Text('Sem conexão: exibindo dados em cache.'),
+                actions: [SizedBox.shrink()],
+              ),
+            Expanded(
+              child: Center(child: Text(_online ? 'Online' : 'Offline')),
+            ),
+          ],
+        ),
+      );
+}
+```
+
+Como rodar:
+
+```bash
+flutter run -d chrome
+```
+
+O que observar: abra as DevTools do Chrome, aba Network, e alterne "Offline"; o banner aparece e some sem recarregar. Para testar a instalação do PWA, gere `flutter build web --release`, sirva `build/web` por HTTPS (ou `localhost`) e use o ícone de instalar na barra de endereços.
 
 ### 2.6 Deploy
 
@@ -338,6 +549,85 @@ Widget navegacao(BuildContext c, int i, ValueChanged<int> onSel) =>
 
 O pacote `flutter_adaptive_scaffold` (confira no pub.dev se ainda é mantido) encapsula esse padrão, mas a implementação manual acima evita dependência e dá controle total.
 
+### Mini-projeto: Shell adaptativo
+
+Objetivo: alternar entre bottom bar (compacto), rail (médio) e rail estendido (largo) conforme a largura da janela, sem trocar de tela nem perder a seleção.
+
+```dart
+import 'package:flutter/material.dart';
+
+void main() => runApp(MaterialApp(
+      theme: ThemeData(colorSchemeSeed: Colors.teal, useMaterial3: true),
+      home: const Shell(),
+    ));
+
+const _destinos = [
+  (Icons.dashboard_outlined, 'Painel'),
+  (Icons.people_outline, 'Clientes'),
+  (Icons.settings_outlined, 'Ajustes'),
+];
+
+class Shell extends StatefulWidget {
+  const Shell({super.key});
+
+  @override
+  State<Shell> createState() => _ShellState();
+}
+
+class _ShellState extends State<Shell> {
+  int _i = 0;
+
+  @override
+  Widget build(BuildContext context) {
+    final corpo = Center(
+      child: Text(_destinos[_i].$2, style: Theme.of(context).textTheme.headlineMedium),
+    );
+    return LayoutBuilder(builder: (context, box) {
+      final w = box.maxWidth;
+      if (w < 600) {
+        return Scaffold(
+          body: corpo,
+          bottomNavigationBar: NavigationBar(
+            selectedIndex: _i,
+            onDestinationSelected: (i) => setState(() => _i = i),
+            destinations: [
+              for (final d in _destinos)
+                NavigationDestination(icon: Icon(d.$1), label: d.$2),
+            ],
+          ),
+        );
+      }
+      final estendido = w >= 1200;
+      return Scaffold(
+        body: Row(children: [
+          NavigationRail(
+            selectedIndex: _i,
+            onDestinationSelected: (i) => setState(() => _i = i),
+            extended: estendido,
+            labelType: estendido ? NavigationRailLabelType.none : NavigationRailLabelType.all,
+            destinations: [
+              for (final d in _destinos)
+                NavigationRailDestination(icon: Icon(d.$1), label: Text(d.$2)),
+            ],
+          ),
+          const VerticalDivider(width: 1),
+          Expanded(child: corpo),
+        ]),
+      );
+    });
+  }
+}
+```
+
+Como rodar:
+
+```bash
+flutter run -d chrome
+flutter run -d windows
+```
+
+O que observar: arraste a borda da janela (ou redimensione o navegador) atravessando 600 e 1200 px; a navegação muda de forma e o índice selecionado permanece, porque o estado fica fora da árvore que troca.
+
 ### 3.3 Entrada: mouse, teclado e toque
 
 Em desktop e web trate hover (`MouseRegion` com `SystemMouseCursors.click`), foco (`FocusTraversalGroup`), `Scrollbar` visível, `Tooltip` em ícones e arraste de listas com mouse (sobrescreva `dragDevices` de um `MaterialScrollBehavior` incluindo `PointerDeviceKind.mouse`).
@@ -379,6 +669,80 @@ Future<void> main() async {
 }
 ```
 
+### Mini-projeto: Janela customizada
+
+Objetivo: janela desktop sem a barra do sistema, com área de arraste e botões de minimizar, maximizar e fechar próprios.
+
+```yaml
+dependencies:
+  window_manager: ^0.4.0
+```
+
+```dart
+import 'package:flutter/material.dart';
+import 'package:window_manager/window_manager.dart';
+
+Future<void> main() async {
+  WidgetsFlutterBinding.ensureInitialized();
+  await windowManager.ensureInitialized();
+  const opcoes = WindowOptions(
+    size: Size(900, 600),
+    minimumSize: Size(500, 400),
+    center: true,
+    titleBarStyle: TitleBarStyle.hidden,
+  );
+  await windowManager.waitUntilReadyToShow(opcoes, () async {
+    await windowManager.show();
+    await windowManager.focus();
+  });
+  runApp(const MaterialApp(home: Janela()));
+}
+
+class Janela extends StatelessWidget {
+  const Janela({super.key});
+
+  @override
+  Widget build(BuildContext context) {
+    final cor = Theme.of(context).colorScheme.surfaceContainerHighest;
+    return Scaffold(
+      body: Column(children: [
+        Container(
+          height: 40,
+          color: cor,
+          child: Row(children: [
+            const Expanded(
+              child: DragToMoveArea(
+                child: Padding(
+                  padding: EdgeInsets.only(left: 12),
+                  child: Align(alignment: Alignment.centerLeft, child: Text('Minha janela')),
+                ),
+              ),
+            ),
+            IconButton(icon: const Icon(Icons.remove), onPressed: windowManager.minimize),
+            IconButton(
+              icon: const Icon(Icons.crop_square),
+              onPressed: () async => await windowManager.isMaximized()
+                  ? windowManager.unmaximize()
+                  : windowManager.maximize(),
+            ),
+            IconButton(icon: const Icon(Icons.close), onPressed: windowManager.close),
+          ]),
+        ),
+        const Expanded(child: Center(child: Text('Conteúdo'))),
+      ]),
+    );
+  }
+}
+```
+
+Como rodar:
+
+```bash
+flutter run -d windows
+```
+
+O que observar: arraste pela barra para mover a janela, use os três botões e tente reduzir abaixo de 500x400 para ver o `minimumSize`. Sem `titleBarStyle: hidden` você teria duas barras.
+
 ### 4.2 File system e file_picker
 
 No desktop `dart:io` funciona completo. Use `path_provider` para diretórios padrão e `file_picker` para diálogos nativos.
@@ -406,6 +770,86 @@ No macOS, habilite as permissões no sandbox em `macos/Runner/DebugProfile.entit
 <key>com.apple.security.network.client</key>
 <true/>
 ```
+
+### Mini-projeto: Soltar arquivos
+
+Objetivo: receber arquivos arrastados do explorador do sistema (drag and drop) com feedback visual. Funciona em desktop e na web.
+
+```yaml
+dependencies:
+  desktop_drop: ^0.4.4
+```
+
+```dart
+import 'package:desktop_drop/desktop_drop.dart';
+import 'package:flutter/material.dart';
+
+void main() => runApp(const MaterialApp(home: Soltar()));
+
+class Soltar extends StatefulWidget {
+  const Soltar({super.key});
+
+  @override
+  State<Soltar> createState() => _SoltarState();
+}
+
+class _SoltarState extends State<Soltar> {
+  final _arquivos = <(String, int)>[];
+  bool _sobre = false;
+
+  Future<void> _receber(DropDoneDetails d) async {
+    final novos = <(String, int)>[];
+    for (final f in d.files) {
+      novos.add((f.name, await f.length()));
+    }
+    setState(() {
+      _sobre = false;
+      _arquivos.addAll(novos);
+    });
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final cs = Theme.of(context).colorScheme;
+    return Scaffold(
+      appBar: AppBar(title: const Text('Soltar arquivos')),
+      body: DropTarget(
+        onDragEntered: (_) => setState(() => _sobre = true),
+        onDragExited: (_) => setState(() => _sobre = false),
+        onDragDone: _receber,
+        child: AnimatedContainer(
+          duration: const Duration(milliseconds: 150),
+          margin: const EdgeInsets.all(16),
+          decoration: BoxDecoration(
+            color: _sobre ? cs.primaryContainer : null,
+            border: Border.all(color: _sobre ? cs.primary : cs.outlineVariant, width: 2),
+            borderRadius: BorderRadius.circular(16),
+          ),
+          child: _arquivos.isEmpty
+              ? const Center(child: Text('Arraste arquivos para cá'))
+              : ListView(children: [
+                  for (final (nome, bytes) in _arquivos)
+                    ListTile(
+                      leading: const Icon(Icons.insert_drive_file_outlined),
+                      title: Text(nome),
+                      subtitle: Text('${(bytes / 1024).toStringAsFixed(1)} KB'),
+                    ),
+                ]),
+        ),
+      ),
+    );
+  }
+}
+```
+
+Como rodar:
+
+```bash
+flutter run -d windows
+flutter run -d chrome
+```
+
+O que observar: ao entrar com um arquivo sobre a janela a borda e o fundo mudam (`onDragEntered`), ao sair voltam (`onDragExited`); ao soltar, a lista mostra nome e tamanho. Na web o navegador entrega os bytes, mas não o caminho completo (`f.path` não é um caminho de disco).
 
 ### 4.3 Atalhos de teclado
 
@@ -441,6 +885,82 @@ Para atalhos globais do sistema (mesmo com o app em segundo plano) use `hotkey_m
 
 Importante: um `TextField` focado consome teclas de texto. Atalhos com Ctrl/Cmd continuam funcionando; atalhos de letra simples não.
 
+### Mini-projeto: Atalhos com Intents
+
+Objetivo: contador controlado só pelo teclado, com Ctrl (Windows/Linux) ou Cmd (macOS), separando a tecla (`Shortcuts`) do comando (`Actions`).
+
+```dart
+import 'package:flutter/foundation.dart';
+import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
+
+class Incrementar extends Intent {
+  const Incrementar(this.passo);
+  final int passo;
+}
+
+class Zerar extends Intent {
+  const Zerar();
+}
+
+void main() => runApp(const MaterialApp(home: Contador()));
+
+class Contador extends StatefulWidget {
+  const Contador({super.key});
+
+  @override
+  State<Contador> createState() => _ContadorState();
+}
+
+class _ContadorState extends State<Contador> {
+  int _valor = 0;
+  final bool _mac = defaultTargetPlatform == TargetPlatform.macOS;
+
+  SingleActivator _tecla(LogicalKeyboardKey k) =>
+      SingleActivator(k, control: !_mac, meta: _mac);
+
+  @override
+  Widget build(BuildContext context) {
+    return Shortcuts(
+      shortcuts: {
+        _tecla(LogicalKeyboardKey.arrowUp): const Incrementar(1),
+        _tecla(LogicalKeyboardKey.arrowDown): const Incrementar(-1),
+        _tecla(LogicalKeyboardKey.digit0): const Zerar(),
+      },
+      child: Actions(
+        actions: {
+          Incrementar: CallbackAction<Incrementar>(
+            onInvoke: (i) => setState(() => _valor += i.passo),
+          ),
+          Zerar: CallbackAction<Zerar>(onInvoke: (_) => setState(() => _valor = 0)),
+        },
+        child: Focus(
+          autofocus: true,
+          child: Scaffold(
+            appBar: AppBar(title: const Text('Atalhos')),
+            body: Center(
+              child: Column(mainAxisSize: MainAxisSize.min, children: [
+                Text('$_valor', style: Theme.of(context).textTheme.displayLarge),
+                Text('${_mac ? 'Cmd' : 'Ctrl'} + Seta cima/baixo, ${_mac ? 'Cmd' : 'Ctrl'} + 0'),
+              ]),
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+}
+```
+
+Como rodar:
+
+```bash
+flutter run -d chrome
+flutter run -d windows
+```
+
+O que observar: clique na janela e use os atalhos. Note que o mesmo `Incrementar` poderia ser disparado por um botão ou item de menu (`Actions.invoke`), e que remover o `Focus(autofocus: true)` faz os atalhos pararem de responder (erro comum desta página). No navegador, Ctrl+0 pode ser capturado pelo zoom do Chrome.
+
 ### 4.4 Menus nativos e de aplicação
 
 Para menus dentro da janela use `MenuBar` (Material 3), que funciona em todas as plataformas:
@@ -456,6 +976,81 @@ MenuBar(children: [
   ], child: const Text('Arquivo')),
 ])
 ```
+
+### Mini-projeto: Barra de menus
+
+Objetivo: `MenuBar` Material com atalhos exibidos nos itens, uma opção marcável (tema escuro) e registro da última ação.
+
+```dart
+import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
+
+void main() => runApp(const App());
+
+class App extends StatefulWidget {
+  const App({super.key});
+
+  @override
+  State<App> createState() => _AppState();
+}
+
+class _AppState extends State<App> {
+  bool _escuro = false;
+  String _ultima = 'Nenhuma ação';
+
+  void _acao(String nome) => setState(() => _ultima = nome);
+
+  @override
+  Widget build(BuildContext context) {
+    return MaterialApp(
+      themeMode: _escuro ? ThemeMode.dark : ThemeMode.light,
+      theme: ThemeData(colorSchemeSeed: Colors.indigo),
+      darkTheme: ThemeData(colorSchemeSeed: Colors.indigo, brightness: Brightness.dark),
+      home: Scaffold(
+        body: Column(children: [
+          MenuBar(children: [
+            SubmenuButton(
+              menuChildren: [
+                MenuItemButton(
+                  shortcut: const SingleActivator(LogicalKeyboardKey.keyN, control: true),
+                  onPressed: () => _acao('Novo'),
+                  child: const Text('Novo'),
+                ),
+                MenuItemButton(
+                  shortcut: const SingleActivator(LogicalKeyboardKey.keyO, control: true),
+                  onPressed: () => _acao('Abrir'),
+                  child: const Text('Abrir...'),
+                ),
+              ],
+              child: const Text('Arquivo'),
+            ),
+            SubmenuButton(
+              menuChildren: [
+                CheckboxMenuButton(
+                  value: _escuro,
+                  onChanged: (v) => setState(() => _escuro = v ?? false),
+                  child: const Text('Tema escuro'),
+                ),
+              ],
+              child: const Text('Exibir'),
+            ),
+          ]),
+          Expanded(child: Center(child: Text('Última ação: $_ultima'))),
+        ]),
+      ),
+    );
+  }
+}
+```
+
+Como rodar:
+
+```bash
+flutter run -d windows
+flutter run -d chrome
+```
+
+O que observar: Ctrl+N e Ctrl+O disparam os itens mesmo com o menu fechado, e o rótulo do atalho aparece à direita no menu aberto. A mesma árvore roda na web e no desktop; para menu nativo do macOS use `PlatformMenuBar`.
 
 ### 4.5 System tray
 
@@ -487,6 +1082,95 @@ class _TrayState extends State<TrayHost> with TrayListener, WindowListener {
 ```
 
 No Linux, o tray depende de `libayatana-appindicator3-dev`; em algumas distribuições o ícone não aparece sem extensão do GNOME.
+
+### Mini-projeto: Bandeja do sistema
+
+Objetivo: app que "fecha" para a bandeja em vez de encerrar, com menu de contexto para reabrir ou sair.
+
+```yaml
+dependencies:
+  window_manager: ^0.4.0
+  tray_manager: ^0.2.0
+
+flutter:
+  assets:
+    - assets/tray.ico   # Windows; use um .png no Linux/macOS
+```
+
+```dart
+import 'dart:io';
+
+import 'package:flutter/material.dart';
+import 'package:tray_manager/tray_manager.dart';
+import 'package:window_manager/window_manager.dart';
+
+Future<void> main() async {
+  WidgetsFlutterBinding.ensureInitialized();
+  await windowManager.ensureInitialized();
+  await windowManager.setPreventClose(true);
+  runApp(const MaterialApp(home: Bandeja()));
+}
+
+class Bandeja extends StatefulWidget {
+  const Bandeja({super.key});
+
+  @override
+  State<Bandeja> createState() => _BandejaState();
+}
+
+class _BandejaState extends State<Bandeja> with TrayListener, WindowListener {
+  @override
+  void initState() {
+    super.initState();
+    trayManager.addListener(this);
+    windowManager.addListener(this);
+    _configurar();
+  }
+
+  Future<void> _configurar() async {
+    await trayManager.setIcon(Platform.isWindows ? 'assets/tray.ico' : 'assets/tray.png');
+    await trayManager.setToolTip('Meu app');
+    await trayManager.setContextMenu(Menu(items: [
+      MenuItem(key: 'mostrar', label: 'Abrir'),
+      MenuItem.separator(),
+      MenuItem(key: 'sair', label: 'Encerrar'),
+    ]));
+  }
+
+  @override
+  void dispose() {
+    trayManager.removeListener(this);
+    windowManager.removeListener(this);
+    super.dispose();
+  }
+
+  @override
+  void onTrayIconMouseDown() => windowManager.show();
+
+  @override
+  void onTrayIconRightMouseDown() => trayManager.popUpContextMenu();
+
+  @override
+  void onTrayMenuItemClick(MenuItem item) =>
+      item.key == 'sair' ? windowManager.destroy() : windowManager.show();
+
+  @override
+  void onWindowClose() => windowManager.hide();
+
+  @override
+  Widget build(BuildContext context) => const Scaffold(
+        body: Center(child: Text('Feche a janela: o app continua na bandeja')),
+      );
+}
+```
+
+Como rodar:
+
+```bash
+flutter run -d windows
+```
+
+O que observar: ao clicar no X a janela some, mas o processo continua e o ícone permanece na bandeja; clique no ícone para reabrir e use "Encerrar" para sair de fato. Se o ícone não carregar, confira o caminho do asset (um `.ico` válido no Windows).
 
 ### 4.6 Multi-window
 
@@ -607,6 +1291,106 @@ Princípios:
 2. Capacidades (abrir arquivo, notificar, salvar) ficam atrás de interfaces; cada plataforma injeta sua implementação.
 3. A UI decide a apresentação pelo espaço disponível e pelo dispositivo de entrada, não pelo sistema operacional.
 4. Recursos exclusivos de desktop (menus, atalhos, multi-window) são camadas opcionais ativadas por capacidade.
+
+### Mini-projeto: Capacidades por plataforma
+
+Objetivo: mostrar o princípio 2 e 4: a UI depende de uma interface de capacidades e só exibe a barra de menus quando a plataforma a suporta; a escolha da implementação acontece em um único ponto.
+
+```dart
+import 'package:flutter/foundation.dart';
+import 'package:flutter/material.dart';
+
+abstract interface class Capacidades {
+  String get nome;
+  bool get temMenus;
+  bool get temToque;
+  String get salvarEm;
+}
+
+class CapacidadesWeb implements Capacidades {
+  const CapacidadesWeb();
+  @override
+  String get nome => 'Web';
+  @override
+  bool get temMenus => true;
+  @override
+  bool get temToque => false;
+  @override
+  String get salvarEm => 'Download pelo navegador';
+}
+
+class CapacidadesDesktop implements Capacidades {
+  const CapacidadesDesktop();
+  @override
+  String get nome => 'Desktop';
+  @override
+  bool get temMenus => true;
+  @override
+  bool get temToque => false;
+  @override
+  String get salvarEm => 'Arquivo local (file_picker)';
+}
+
+class CapacidadesMobile implements Capacidades {
+  const CapacidadesMobile();
+  @override
+  String get nome => 'Mobile';
+  @override
+  bool get temMenus => false;
+  @override
+  bool get temToque => true;
+  @override
+  String get salvarEm => 'Diretório do app / compartilhar';
+}
+
+// Único ponto que conhece a plataforma.
+Capacidades escolherCapacidades() {
+  if (kIsWeb) return const CapacidadesWeb();
+  return switch (defaultTargetPlatform) {
+    TargetPlatform.windows ||
+    TargetPlatform.macOS ||
+    TargetPlatform.linux =>
+      const CapacidadesDesktop(),
+    _ => const CapacidadesMobile(),
+  };
+}
+
+void main() => runApp(MaterialApp(home: Tela(cap: escolherCapacidades())));
+
+class Tela extends StatelessWidget {
+  const Tela({super.key, required this.cap});
+  final Capacidades cap;
+
+  @override
+  Widget build(BuildContext context) => Scaffold(
+        appBar: cap.temMenus
+            ? null
+            : AppBar(title: const Text('Capacidades')),
+        body: Column(children: [
+          if (cap.temMenus)
+            MenuBar(children: [
+              SubmenuButton(
+                menuChildren: [MenuItemButton(onPressed: () {}, child: const Text('Salvar'))],
+                child: const Text('Arquivo'),
+              ),
+            ]),
+          ListTile(title: const Text('Plataforma'), trailing: Text(cap.nome)),
+          ListTile(title: const Text('Toque'), trailing: Text('${cap.temToque}')),
+          ListTile(title: const Text('Salvar em'), trailing: Text(cap.salvarEm)),
+        ]),
+      );
+}
+```
+
+Como rodar:
+
+```bash
+flutter run -d chrome
+flutter run -d windows
+flutter run -d <emulador-android>
+```
+
+O que observar: a tela não importa `dart:io` nem consulta o sistema; apenas lê `cap`. Nos testes basta passar uma implementação falsa de `Capacidades`. Em um app real, cada implementação vive em seu arquivo (`capacidades_web.dart` etc.) com import condicional.
 
 ---
 
@@ -749,7 +1533,340 @@ Evoluções: destaque de sintaxe com `highlight`, numeração de linhas, busca/s
 
 ---
 
-## 7. Erros comuns
+## 7. App adaptativo completo: navegação, atalhos e drag-and-drop
+
+Objetivo: reunir os conceitos do capítulo em um app multi-arquivo que roda na web, no desktop e no celular: navegação bottom bar/rail/rail estendido, atalhos Ctrl/Cmd, grade de notas responsiva, soltar arquivos e arraste de listas com mouse.
+
+Estrutura:
+
+```text
+adaptativo/
+  pubspec.yaml
+  lib/
+    main.dart
+    core/breakpoints.dart
+    shell/casca.dart
+    features/
+      notas/notas_page.dart
+      arquivos/arquivos_page.dart
+```
+
+`pubspec.yaml` (trecho):
+
+```yaml
+dependencies:
+  flutter:
+    sdk: flutter
+  desktop_drop: ^0.4.4
+```
+
+`lib/core/breakpoints.dart`:
+
+```dart
+import 'package:flutter/foundation.dart';
+
+enum Largura { compacta, media, ampla }
+
+Largura larguraDe(double w) =>
+    w < 600 ? Largura.compacta : (w < 1100 ? Largura.media : Largura.ampla);
+
+bool get ehMac => defaultTargetPlatform == TargetPlatform.macOS;
+```
+
+`lib/shell/casca.dart`:
+
+```dart
+import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
+
+import '../core/breakpoints.dart';
+
+class Destino {
+  const Destino(this.icone, this.rotulo, this.pagina);
+  final IconData icone;
+  final String rotulo;
+  final Widget pagina;
+}
+
+class IrPara extends Intent {
+  const IrPara(this.indice);
+  final int indice;
+}
+
+class NovaNota extends Intent {
+  const NovaNota();
+}
+
+class Casca extends StatefulWidget {
+  const Casca({super.key, required this.destinos, required this.aoCriarNota});
+  final List<Destino> destinos;
+  final VoidCallback aoCriarNota;
+
+  @override
+  State<Casca> createState() => _CascaState();
+}
+
+class _CascaState extends State<Casca> {
+  int _i = 0;
+
+  void _ir(int i) => setState(() => _i = i);
+
+  SingleActivator _tecla(LogicalKeyboardKey k) =>
+      SingleActivator(k, control: !ehMac, meta: ehMac);
+
+  @override
+  Widget build(BuildContext context) {
+    final d = widget.destinos;
+    return Shortcuts(
+      shortcuts: {
+        _tecla(LogicalKeyboardKey.digit1): const IrPara(0),
+        _tecla(LogicalKeyboardKey.digit2): const IrPara(1),
+        _tecla(LogicalKeyboardKey.digit3): const IrPara(2),
+        _tecla(LogicalKeyboardKey.keyN): const NovaNota(),
+      },
+      child: Actions(
+        actions: {
+          IrPara: CallbackAction<IrPara>(onInvoke: (a) {
+            if (a.indice < d.length) _ir(a.indice);
+            return null;
+          }),
+          NovaNota: CallbackAction<NovaNota>(onInvoke: (_) {
+            widget.aoCriarNota();
+            _ir(0);
+            return null;
+          }),
+        },
+        child: Focus(
+          autofocus: true,
+          child: LayoutBuilder(builder: (context, box) {
+            final largura = larguraDe(box.maxWidth);
+            final corpo = d[_i].pagina;
+            if (largura == Largura.compacta) {
+              return Scaffold(
+                body: SafeArea(child: corpo),
+                bottomNavigationBar: NavigationBar(
+                  selectedIndex: _i,
+                  onDestinationSelected: _ir,
+                  destinations: [
+                    for (final x in d)
+                      NavigationDestination(icon: Icon(x.icone), label: x.rotulo),
+                  ],
+                ),
+              );
+            }
+            final ampla = largura == Largura.ampla;
+            return Scaffold(
+              body: Row(children: [
+                NavigationRail(
+                  selectedIndex: _i,
+                  onDestinationSelected: _ir,
+                  extended: ampla,
+                  labelType: ampla
+                      ? NavigationRailLabelType.none
+                      : NavigationRailLabelType.all,
+                  destinations: [
+                    for (final x in d)
+                      NavigationRailDestination(icon: Icon(x.icone), label: Text(x.rotulo)),
+                  ],
+                ),
+                const VerticalDivider(width: 1),
+                Expanded(child: corpo),
+              ]),
+            );
+          }),
+        ),
+      ),
+    );
+  }
+}
+```
+
+`lib/features/notas/notas_page.dart`:
+
+```dart
+import 'package:flutter/material.dart';
+
+class NotasStore extends ChangeNotifier {
+  final itens = <String>['Primeira nota'];
+
+  void adicionar() {
+    itens.insert(0, 'Nota ${itens.length + 1}');
+    notifyListeners();
+  }
+}
+
+class NotasPage extends StatelessWidget {
+  const NotasPage({super.key, required this.store});
+  final NotasStore store;
+
+  @override
+  Widget build(BuildContext context) {
+    return ListenableBuilder(
+      listenable: store,
+      builder: (context, _) => LayoutBuilder(builder: (context, box) {
+        final colunas = (box.maxWidth / 280).floor().clamp(1, 4).toInt();
+        return Padding(
+          padding: const EdgeInsets.all(16),
+          child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+            Row(children: [
+              Text('Notas', style: Theme.of(context).textTheme.headlineSmall),
+              const Spacer(),
+              FilledButton.icon(
+                onPressed: store.adicionar,
+                icon: const Icon(Icons.add),
+                label: const Text('Nova (Ctrl+N)'),
+              ),
+            ]),
+            const SizedBox(height: 12),
+            Expanded(
+              child: GridView.builder(
+                gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
+                  crossAxisCount: colunas,
+                  mainAxisExtent: 80,
+                  crossAxisSpacing: 12,
+                  mainAxisSpacing: 12,
+                ),
+                itemCount: store.itens.length,
+                itemBuilder: (_, i) => Card(
+                  child: ListTile(
+                    leading: const Icon(Icons.sticky_note_2_outlined),
+                    title: Text(store.itens[i]),
+                  ),
+                ),
+              ),
+            ),
+          ]),
+        );
+      }),
+    );
+  }
+}
+```
+
+`lib/features/arquivos/arquivos_page.dart`:
+
+```dart
+import 'package:desktop_drop/desktop_drop.dart';
+import 'package:flutter/material.dart';
+
+class ArquivosPage extends StatefulWidget {
+  const ArquivosPage({super.key});
+
+  @override
+  State<ArquivosPage> createState() => _ArquivosPageState();
+}
+
+class _ArquivosPageState extends State<ArquivosPage> {
+  final _nomes = <String>[];
+  bool _sobre = false;
+
+  @override
+  Widget build(BuildContext context) {
+    final cs = Theme.of(context).colorScheme;
+    return DropTarget(
+      onDragEntered: (_) => setState(() => _sobre = true),
+      onDragExited: (_) => setState(() => _sobre = false),
+      onDragDone: (d) => setState(() {
+        _sobre = false;
+        _nomes.addAll(d.files.map((f) => f.name));
+      }),
+      child: AnimatedContainer(
+        duration: const Duration(milliseconds: 150),
+        margin: const EdgeInsets.all(16),
+        decoration: BoxDecoration(
+          color: _sobre ? cs.primaryContainer : null,
+          border: Border.all(color: _sobre ? cs.primary : cs.outlineVariant, width: 2),
+          borderRadius: BorderRadius.circular(16),
+        ),
+        child: _nomes.isEmpty
+            ? const Center(child: Text('Solte arquivos aqui'))
+            : ListView(children: [
+                for (final n in _nomes)
+                  ListTile(leading: const Icon(Icons.insert_drive_file_outlined), title: Text(n)),
+              ]),
+      ),
+    );
+  }
+}
+```
+
+`lib/main.dart`:
+
+```dart
+import 'package:flutter/gestures.dart';
+import 'package:flutter/material.dart';
+import 'package:flutter/foundation.dart';
+
+import 'core/breakpoints.dart';
+import 'features/arquivos/arquivos_page.dart';
+import 'features/notas/notas_page.dart';
+import 'shell/casca.dart';
+
+final _notas = NotasStore();
+
+void main() => runApp(const App());
+
+class App extends StatelessWidget {
+  const App({super.key});
+
+  @override
+  Widget build(BuildContext context) {
+    return MaterialApp(
+      title: 'App adaptativo',
+      theme: ThemeData(colorSchemeSeed: Colors.indigo),
+      scrollBehavior: const MaterialScrollBehavior().copyWith(
+        dragDevices: {PointerDeviceKind.touch, PointerDeviceKind.mouse},
+      ),
+      home: Casca(
+        aoCriarNota: _notas.adicionar,
+        destinos: [
+          Destino(Icons.note_outlined, 'Notas', NotasPage(store: _notas)),
+          const Destino(Icons.upload_file_outlined, 'Arquivos', ArquivosPage()),
+          const Destino(Icons.info_outline, 'Sobre', _Sobre()),
+        ],
+      ),
+    );
+  }
+}
+
+class _Sobre extends StatelessWidget {
+  const _Sobre();
+
+  @override
+  Widget build(BuildContext context) => LayoutBuilder(
+        builder: (context, box) => Center(
+          child: Text(
+            'Plataforma: ${defaultTargetPlatform.name}\n'
+            'Largura do conteúdo: ${larguraDe(box.maxWidth).name} (${box.maxWidth.round()} px)\n'
+            'Atalhos: ${ehMac ? 'Cmd' : 'Ctrl'}+1/2/3 navegam, +N cria nota',
+            textAlign: TextAlign.center,
+          ),
+        ),
+      );
+}
+```
+
+Como rodar:
+
+```bash
+flutter pub get
+flutter run -d chrome
+flutter run -d windows
+flutter run -d <emulador>      # mesma base de código no celular
+```
+
+O que observar:
+
+- Redimensione a janela: bottom bar (< 600), rail (< 1100) e rail estendido (>= 1100); a grade de notas muda de 1 a 4 colunas sem tocar na casca.
+- Ctrl+N cria uma nota e volta para a aba Notas; Ctrl+1/2/3 trocam de aba (no Chrome, algumas combinações são reservadas pelo navegador).
+- Na aba Arquivos, arraste arquivos do explorador; no celular a aba existe, mas o arraste externo não se aplica.
+- A aba Sobre lê a largura do conteúdo (já descontando o rail), por isso o `LayoutBuilder` e não o `MediaQuery`.
+
+Evoluções: trocar a lista de destinos por `go_router` com `StatefulShellRoute` (seção 6.1), adicionar `MenuBar` quando `ehDesktop` e persistir as notas (capítulo de persistência local).
+
+---
+
+## 8. Erros comuns
 
 | Erro | Causa | Correção |
 |---|---|---|
@@ -771,7 +1888,7 @@ Evoluções: destaque de sintaxe com `highlight`, numeração de linhas, busca/s
 
 ---
 
-## 8. Checklist
+## 9. Checklist
 
 Web:
 

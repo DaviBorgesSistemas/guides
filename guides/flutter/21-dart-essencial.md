@@ -11,26 +11,35 @@ Dart 3 é a linguagem por trás do Flutter. Este capítulo cobre o que você pre
   - [2.3 Coleções](#23-coleções)
   - [2.4 Controle de fluxo](#24-controle-de-fluxo)
 - [3. Null safety](#3-null-safety)
+  - [Mini-projeto: parser de config](#mini-projeto-parser-de-config)
 - [4. Funções](#4-funções)
 - [5. Classes](#5-classes)
   - [5.1 Construtores](#51-construtores)
   - [5.2 Factory constructors](#52-factory-constructors)
   - [5.3 Herança, abstract e interfaces](#53-herança-abstract-e-interfaces)
   - [5.4 Modificadores de classe do Dart 3](#54-modificadores-de-classe-do-dart-3)
+  - [Mini-projeto: formas geométricas](#mini-projeto-formas-geométricas)
 - [6. Mixins](#6-mixins)
+  - [Mini-projeto: zoológico com mixins](#mini-projeto-zoológico-com-mixins)
 - [7. Extensions](#7-extensions)
+  - [Mini-projeto: utilitários com extensions](#mini-projeto-utilitários-com-extensions)
 - [8. Generics](#8-generics)
+  - [Mini-projeto: repositório genérico](#mini-projeto-repositório-genérico)
 - [9. Records](#9-records)
+  - [Mini-projeto: estatísticas com records](#mini-projeto-estatísticas-com-records)
 - [10. Pattern matching e sealed classes](#10-pattern-matching-e-sealed-classes)
+  - [Mini-projeto: ciclo de vida de pedidos](#mini-projeto-ciclo-de-vida-de-pedidos)
 - [11. Programação assíncrona](#11-programação-assíncrona)
   - [11.1 Event loop](#111-event-loop)
   - [11.2 Future e async/await](#112-future-e-asyncawait)
   - [11.3 Streams](#113-streams)
+  - [Mini-projeto: fila de downloads](#mini-projeto-fila-de-downloads)
 - [12. Isolates](#12-isolates)
+  - [Mini-projeto: primos em paralelo](#mini-projeto-primos-em-paralelo)
 - [13. Mini-projeto 1: CLI de tarefas](#13-mini-projeto-1-cli-de-tarefas)
 - [14. Mini-projeto 2: parser JSON tipado](#14-mini-projeto-2-parser-json-tipado)
-- [15. Erros comuns](#15-erros-comuns)
-- [16. Projeto TaskFlow – Etapa 01: domínio em Dart puro](#16-projeto-taskflow--etapa-01-domínio-em-dart-puro)
+- [15. Projeto: biblioteca de tarefas](#15-projeto-biblioteca-de-tarefas)
+- [16. Erros comuns](#16-erros-comuns)
 - [17. Checklist](#17-checklist)
 
 ---
@@ -201,6 +210,55 @@ class Pessoa {
 | Converter `T?` em `T` | `??` com default, ou checagem explícita |
 | `!` | só quando a invariante é garantida e documentada |
 
+### Mini-projeto: parser de config
+
+Objetivo: ler um arquivo `chave = valor` onde tudo pode faltar, usando `?.`, `??` e `tryParse` em vez de `!`.
+
+```dart
+// config_parser.dart
+class Config {
+  const Config({required this.host, required this.porta, this.debug = false, this.token});
+  final String host;
+  final int porta;
+  final bool debug;
+  final String? token;
+
+  @override
+  String toString() => 'Config($host:$porta, debug=$debug, token=${token ?? '-'})';
+}
+
+Config parse(String texto) {
+  final mapa = <String, String>{};
+  for (final linha in texto.split('\n')) {
+    final l = linha.trim();
+    if (l.isEmpty || l.startsWith('#')) continue;
+    final i = l.indexOf('=');
+    if (i < 0) continue;
+    mapa[l.substring(0, i).trim()] = l.substring(i + 1).trim();
+  }
+  return Config(
+    host: mapa['host'] ?? 'localhost',
+    porta: int.tryParse(mapa['porta'] ?? '') ?? 8080,
+    debug: mapa['debug']?.toLowerCase() == 'true',
+    token: mapa['token'],
+  );
+}
+
+void main() {
+  print(parse('# exemplo\nhost = api.exemplo.com\nporta = 443\ndebug = TRUE'));
+  print(parse('porta = abc\ntoken = xyz'));
+}
+```
+
+Rode com `dart run config_parser.dart`. Saída esperada:
+
+```text
+Config(api.exemplo.com:443, debug=true, token=-)
+Config(localhost:8080, debug=false, token=xyz)
+```
+
+Note que nenhum `!` foi necessário: cada ausência virou um valor padrão ou `null` explícito no tipo.
+
 ---
 
 ## 4. Funções
@@ -331,6 +389,65 @@ final class Config {
 }
 ```
 
+### Mini-projeto: formas geométricas
+
+Objetivo: classe abstrata com contrato (`area`, `perimetro`), subclasses e `super` parameters, tratando as formas de modo polimórfico.
+
+```dart
+// formas.dart
+import 'dart:math';
+
+abstract class Forma {
+  const Forma(this.nome);
+  final String nome;
+  double get area;
+  double get perimetro;
+
+  @override
+  String toString() =>
+      '$nome: área=${area.toStringAsFixed(2)}, perímetro=${perimetro.toStringAsFixed(2)}';
+}
+
+class Retangulo extends Forma {
+  const Retangulo(this.largura, this.altura, [super.nome = 'Retângulo']);
+  final double largura, altura;
+  @override
+  double get area => largura * altura;
+  @override
+  double get perimetro => 2 * (largura + altura);
+}
+
+class Quadrado extends Retangulo {
+  const Quadrado(double lado) : super(lado, lado, 'Quadrado');
+}
+
+class Circulo extends Forma {
+  const Circulo(this.raio) : super('Círculo');
+  final double raio;
+  @override
+  double get area => pi * raio * raio;
+  @override
+  double get perimetro => 2 * pi * raio;
+}
+
+void main() {
+  final formas = <Forma>[const Retangulo(3, 4), const Circulo(2), const Quadrado(2.5)]
+    ..sort((a, b) => a.area.compareTo(b.area));
+  formas.forEach(print);
+  final total = formas.fold<double>(0, (acc, f) => acc + f.area);
+  print('Área total: ${total.toStringAsFixed(2)}');
+}
+```
+
+Rode com `dart run formas.dart`. Saída esperada:
+
+```text
+Quadrado: área=6.25, perímetro=10.00
+Retângulo: área=12.00, perímetro=14.00
+Círculo: área=12.57, perímetro=12.57
+Área total: 30.82
+```
+
 ---
 
 ## 6. Mixins
@@ -363,6 +480,66 @@ void main() {
 
 Em conflito, o último mixin da lista vence (linearização). Use mixins para capacidades transversais; não para estado de negócio.
 
+### Mini-projeto: zoológico com mixins
+
+Objetivo: compor capacidades (`Voa`, `Nada`) com `mixin ... on` e consultá-las em runtime com `is`.
+
+```dart
+// zoo.dart
+abstract class Animal {
+  Animal(this.nome);
+  final String nome;
+  String get som;
+}
+
+mixin Voa on Animal {
+  void voa() => print('$nome voa');
+}
+
+mixin Nada on Animal {
+  void nada() => print('$nome nada');
+}
+
+class Pato extends Animal with Voa, Nada {
+  Pato(super.nome);
+  @override
+  String get som => 'Quá';
+}
+
+class Peixe extends Animal with Nada {
+  Peixe(super.nome);
+  @override
+  String get som => 'Blub';
+}
+
+class Morcego extends Animal with Voa {
+  Morcego(super.nome);
+  @override
+  String get som => 'Ski';
+}
+
+void main() {
+  final zoo = <Animal>[Pato('Donald'), Peixe('Nemo'), Morcego('Bat')];
+  for (final a in zoo) {
+    print('${a.nome} faz ${a.som}');
+    if (a is Voa) a.voa();
+    if (a is Nada) a.nada();
+  }
+}
+```
+
+Rode com `dart run zoo.dart`. Saída esperada:
+
+```text
+Donald faz Quá
+Donald voa
+Donald nada
+Nemo faz Blub
+Nemo nada
+Bat faz Ski
+Bat voa
+```
+
 ---
 
 ## 7. Extensions
@@ -389,6 +566,52 @@ void main() {
 ```
 
 No Flutter, extensions em `BuildContext` são muito usadas: `context.theme`, `context.mediaQuery`.
+
+### Mini-projeto: utilitários com extensions
+
+Objetivo: criar uma pequena caixa de ferramentas sobre `String`, `Iterable` (genérica) e `num`, sem herdar de nada.
+
+```dart
+// utils.dart
+extension TextoX on String {
+  String get slug => toLowerCase()
+      .trim()
+      .replaceAll(RegExp(r'[^a-z0-9]+'), '-')
+      .replaceAll(RegExp(r'^-+|-+$'), '');
+
+  String truncar(int max) => length <= max ? this : '${substring(0, max - 1)}…';
+}
+
+extension AgrupaX<T> on Iterable<T> {
+  Map<K, List<T>> agrupaPor<K>(K Function(T) chave) {
+    final mapa = <K, List<T>>{};
+    for (final e in this) {
+      (mapa[chave(e)] ??= []).add(e);
+    }
+    return mapa;
+  }
+}
+
+extension MoedaX on num {
+  String get brl => 'R\$ ${toStringAsFixed(2).replaceAll('.', ',')}';
+}
+
+void main() {
+  print('  Aprendendo Dart 3 - Guia!  '.slug);
+  print('Programação assíncrona'.truncar(12));
+  print(['ana', 'bia', 'alice', 'bruno'].agrupaPor((n) => n[0]));
+  print(1234.5.brl);
+}
+```
+
+Rode com `dart run utils.dart`. Saída esperada:
+
+```text
+aprendendo-dart-3-guia
+Programação…
+{a: [ana, alice], b: [bia, bruno]}
+R$ 1234,50
+```
 
 ---
 
@@ -426,6 +649,73 @@ void main() {
 
 Coleções são genéricas e **covariantes** em runtime: `List<int>` é `List<num>`, mas inserir `double` lança erro em runtime. Sempre declare o tipo (`<int>[]`).
 
+### Mini-projeto: repositório genérico
+
+Objetivo: um `Repositorio<T>` em memória reutilizável para qualquer entidade, com restrição de tipo (`T extends Entidade`).
+
+```dart
+// repositorio.dart
+abstract interface class Entidade {
+  int get id;
+}
+
+class Repositorio<T extends Entidade> {
+  final _itens = <int, T>{};
+
+  void salvar(T e) => _itens[e.id] = e;
+  T? buscar(int id) => _itens[id];
+  bool remover(int id) => _itens.remove(id) != null;
+  List<T> onde(bool Function(T) teste) => _itens.values.where(teste).toList();
+  int get total => _itens.length;
+}
+
+class Produto implements Entidade {
+  const Produto(this.id, this.nome, this.preco);
+  @override
+  final int id;
+  final String nome;
+  final double preco;
+  @override
+  String toString() => 'Produto#$id $nome ($preco)';
+}
+
+class Cliente implements Entidade {
+  const Cliente(this.id, this.nome);
+  @override
+  final int id;
+  final String nome;
+  @override
+  String toString() => 'Cliente#$id $nome';
+}
+
+void main() {
+  final produtos = Repositorio<Produto>()
+    ..salvar(const Produto(1, 'Teclado', 150))
+    ..salvar(const Produto(2, 'Mouse', 80))
+    ..salvar(const Produto(3, 'Monitor', 900));
+  print(produtos.total);
+  print(produtos.buscar(2));
+  print(produtos.onde((p) => p.preco > 100));
+  print(produtos.remover(1));
+  print(produtos.buscar(1));
+
+  final clientes = Repositorio<Cliente>()..salvar(const Cliente(1, 'Ana'));
+  print(clientes.buscar(1));
+  // produtos.salvar(const Cliente(9, 'X')); // erro de compilação: tipo errado
+}
+```
+
+Rode com `dart run repositorio.dart`. Saída esperada:
+
+```text
+3
+Produto#2 Mouse (80.0)
+[Produto#1 Teclado (150.0), Produto#3 Monitor (900.0)]
+true
+null
+Cliente#1 Ana
+```
+
 ---
 
 ## 9. Records
@@ -451,6 +741,61 @@ void main() {
 | retorno temporário de 2-3 valores | o dado tem identidade/comportamento |
 | chave composta de mapa | precisa de métodos, copyWith, serialização |
 | agrupar resultados de `Future.wait` | o conceito aparece na API pública |
+
+### Mini-projeto: estatísticas com records
+
+Objetivo: devolver vários valores sem criar classes (record nomeado e posicional), classificar com record pattern e usar record como chave de mapa.
+
+```dart
+// estatisticas.dart
+({double media, double mediana, int min, int max}) resumo(List<int> v) {
+  final o = [...v]..sort();
+  final meio = o.length ~/ 2;
+  final mediana = o.length.isOdd ? o[meio].toDouble() : (o[meio - 1] + o[meio]) / 2;
+  return (
+    media: v.fold<int>(0, (a, b) => a + b) / v.length,
+    mediana: mediana,
+    min: o.first,
+    max: o.last,
+  );
+}
+
+(String, int) maisFrequente(List<String> palavras) {
+  final contagem = <String, int>{};
+  for (final p in palavras) {
+    contagem[p] = (contagem[p] ?? 0) + 1;
+  }
+  final e = contagem.entries.reduce((a, b) => b.value > a.value ? b : a);
+  return (e.key, e.value);
+}
+
+void main() {
+  final r = resumo([7, 9, 5, 10, 8, 9]);
+  print('média=${r.media.toStringAsFixed(2)} mediana=${r.mediana} min=${r.min} max=${r.max}');
+
+  final classe = switch (r) {
+    (media: >= 7.0, min: >= 5) => 'aprovada',
+    (media: >= 7.0) => 'aprovada com ressalvas',
+    _ => 'reprovada',
+  };
+  print('Turma $classe');
+
+  final (palavra, vezes) = maisFrequente(['a', 'b', 'a', 'c', 'b', 'a']);
+  print('"$palavra" aparece ${vezes}x');
+
+  final mapa = {(0, 0): 'início', (2, 3): 'tesouro'};
+  print(mapa[(2, 3)]);
+}
+```
+
+Rode com `dart run estatisticas.dart`. Saída esperada:
+
+```text
+média=8.00 mediana=8.5 min=5 max=10
+Turma aprovada
+"a" aparece 3x
+tesouro
+```
 
 ---
 
@@ -511,6 +856,71 @@ String render(TelaEstado s) => switch (s) {
 ```
 
 Se adicionar um novo subtipo, todo `switch` sem `_` quebra na compilação: é o ponto. Evite `_` em switches de sealed para manter essa proteção.
+
+### Mini-projeto: ciclo de vida de pedidos
+
+Objetivo: modelar estados com `sealed class` e transições com `switch` exaustivo, sem `_`.
+
+```dart
+// pedidos.dart
+sealed class Pedido {
+  const Pedido(this.id);
+  final int id;
+}
+
+final class Criado extends Pedido {
+  const Criado(super.id, this.itens);
+  final List<String> itens;
+}
+
+final class Pago extends Pedido {
+  const Pago(super.id, this.total);
+  final double total;
+}
+
+final class Enviado extends Pedido {
+  const Enviado(super.id, this.codigo);
+  final String codigo;
+}
+
+final class Cancelado extends Pedido {
+  const Cancelado(super.id, this.motivo);
+  final String motivo;
+}
+
+Pedido avanca(Pedido p) => switch (p) {
+      Criado(:final id, :final itens) => Pago(id, itens.length * 25.0),
+      Pago(:final id) => Enviado(id, 'BR-$id'),
+      Enviado() || Cancelado() => p,
+    };
+
+String descreve(Pedido p) => switch (p) {
+      Criado(:final id, :final itens) => '#$id criado com ${itens.length} itens',
+      Pago(:final id, :final total) => '#$id pago: R\$ ${total.toStringAsFixed(2)}',
+      Enviado(:final id, :final codigo) => '#$id enviado ($codigo)',
+      Cancelado(:final id, :final motivo) => '#$id cancelado: $motivo',
+    };
+
+void main() {
+  Pedido p = const Criado(1, ['livro', 'caneta']);
+  for (var i = 0; i < 3; i++) {
+    print(descreve(p));
+    p = avanca(p);
+  }
+  print(descreve(const Cancelado(2, 'sem estoque')));
+}
+```
+
+Rode com `dart run pedidos.dart`. Saída esperada:
+
+```text
+#1 criado com 2 itens
+#1 pago: R$ 50.00
+#1 enviado (BR-1)
+#2 cancelado: sem estoque
+```
+
+Experimente adicionar `final class Devolvido extends Pedido`: os dois `switch` passam a falhar na compilação até você tratá-lo.
 
 ---
 
@@ -599,6 +1009,66 @@ Future<void> main() async {
 
 Sempre cancele `StreamSubscription` e feche `StreamController` (em Flutter, no `dispose`). Streams alimentam `StreamBuilder` e a camada de estado (Bloc, Riverpod).
 
+### Mini-projeto: fila de downloads
+
+Objetivo: simular downloads com `Stream` de progresso e uma fila com no máximo N trabalhadores concorrentes (`Future.wait`).
+
+```dart
+// fila_downloads.dart
+import 'dart:async';
+
+class Download {
+  const Download(this.nome, this.ms);
+  final String nome;
+  final int ms;
+}
+
+Stream<String> baixa(Download d) async* {
+  yield '${d.nome}: iniciado';
+  for (final p in [50, 100]) {
+    await Future.delayed(Duration(milliseconds: d.ms ~/ 2));
+    yield '${d.nome}: $p%';
+  }
+}
+
+Future<void> fila(List<Download> itens, {int paralelos = 2}) async {
+  final pendentes = [...itens];
+
+  Future<void> trabalhador(int n) async {
+    while (pendentes.isNotEmpty) {
+      final d = pendentes.removeAt(0);
+      await for (final msg in baixa(d)) {
+        print('[w$n] $msg');
+      }
+    }
+  }
+
+  await Future.wait([for (var i = 1; i <= paralelos; i++) trabalhador(i)]);
+}
+
+Future<void> main() async {
+  await fila(const [Download('a.zip', 200), Download('b.zip', 100), Download('c.zip', 100)]);
+  print('Fila concluída');
+}
+```
+
+Rode com `dart run fila_downloads.dart`. Saída esperada (linhas no mesmo instante podem trocar de ordem):
+
+```text
+[w1] a.zip: iniciado
+[w2] b.zip: iniciado
+[w2] b.zip: 50%
+[w1] a.zip: 50%
+[w2] b.zip: 100%
+[w2] c.zip: iniciado
+[w2] c.zip: 50%
+[w1] a.zip: 100%
+[w2] c.zip: 100%
+Fila concluída
+```
+
+Como o Dart é single-thread por isolate, não há corrida em `pendentes`: `isNotEmpty` e `removeAt` rodam sem `await` entre eles.
+
 ---
 
 ## 12. Isolates
@@ -626,6 +1096,55 @@ Future<void> main() async {
 No Flutter existe o atalho `compute(fn, arg)` (de `package:flutter/foundation.dart`), equivalente simples.
 
 Restrições: o closure não pode capturar objetos não enviáveis (sockets, UI, plugins que dependem do isolate principal). Plugins de plataforma em isolates secundários exigem `BackgroundIsolateBinaryMessenger` (veja o capítulo de Platform Channels).
+
+### Mini-projeto: primos em paralelo
+
+Objetivo: comparar um cálculo CPU-bound na main com a divisão em 4 faixas rodando em isolates (`Isolate.run` + `Future.wait`).
+
+```dart
+// primos.dart
+import 'dart:isolate';
+
+/// Conta primos em [ini, fim).
+int contaPrimos(int ini, int fim) {
+  var total = 0;
+  for (var n = ini < 2 ? 2 : ini; n < fim; n++) {
+    var primo = true;
+    for (var d = 2; d * d <= n; d++) {
+      if (n % d == 0) {
+        primo = false;
+        break;
+      }
+    }
+    if (primo) total++;
+  }
+  return total;
+}
+
+Future<void> main() async {
+  const limite = 200000;
+  const faixas = 4;
+  const passo = limite ~/ faixas;
+  final sw = Stopwatch()..start();
+
+  final seq = contaPrimos(0, limite);
+  print('Sequencial: $seq primos em ${sw.elapsedMilliseconds}ms');
+
+  sw.reset();
+  final partes = await Future.wait([
+    for (var i = 0; i < faixas; i++) Isolate.run(() => contaPrimos(i * passo, (i + 1) * passo)),
+  ]);
+  final par = partes.reduce((a, b) => a + b);
+  print('Paralelo:   $par primos em ${sw.elapsedMilliseconds}ms');
+}
+```
+
+Rode com `dart run primos.dart`. Saída esperada (os tempos variam conforme a máquina; o paralelo tende a ser menor, mas o custo de criar isolates pesa em cargas pequenas):
+
+```text
+Sequencial: 17984 primos em 120ms
+Paralelo:   17984 primos em 60ms
+```
 
 ---
 
@@ -769,7 +1288,271 @@ Pontos a observar: `fromJson` é um factory; `Resultado` é sealed, então o `sw
 
 ---
 
-## 15. Erros comuns
+## 15. Projeto: biblioteca de tarefas
+
+Objetivo: juntar o capítulo em um pacote com `lib/` (API pública) e `bin/` (uso): repositório em memória, validação com `Resultado` selado, estatísticas com records e testes com `package:test`.
+
+```bash
+dart create -t console biblioteca_tarefas
+cd biblioteca_tarefas
+dart pub add dev:test        # confira a versão atual no pub.dev
+```
+
+```text
+biblioteca_tarefas/
+  bin/biblioteca_tarefas.dart
+  lib/biblioteca_tarefas.dart      # barrel: reexporta src/
+  lib/src/tarefa.dart
+  lib/src/validacao.dart
+  lib/src/repositorio.dart
+  lib/src/estatisticas.dart
+  test/biblioteca_test.dart
+```
+
+`lib/src/tarefa.dart`: modelo imutável com `copyWith`.
+
+```dart
+enum Prioridade { baixa, media, alta }
+
+class Tarefa {
+  const Tarefa({
+    required this.id,
+    required this.titulo,
+    this.prioridade = Prioridade.media,
+    this.feita = false,
+  });
+
+  final int id;
+  final String titulo;
+  final Prioridade prioridade;
+  final bool feita;
+
+  Tarefa copyWith({String? titulo, Prioridade? prioridade, bool? feita}) => Tarefa(
+        id: id,
+        titulo: titulo ?? this.titulo,
+        prioridade: prioridade ?? this.prioridade,
+        feita: feita ?? this.feita,
+      );
+
+  @override
+  String toString() => '[${feita ? 'x' : ' '}] #$id $titulo (${prioridade.name})';
+}
+```
+
+`lib/src/validacao.dart`: resultado selado (versão própria do projeto) e validação que acumula erros.
+
+```dart
+import 'tarefa.dart';
+
+sealed class Resultado<T> {
+  const Resultado();
+}
+
+final class Ok<T> extends Resultado<T> {
+  const Ok(this.valor);
+  final T valor;
+}
+
+final class Falha<T> extends Resultado<T> {
+  const Falha(this.erros);
+  final List<String> erros;
+}
+
+typedef Dados = ({String titulo, Prioridade prioridade});
+
+Resultado<Dados> valida(String titulo, {Prioridade prioridade = Prioridade.media}) {
+  final t = titulo.trim();
+  final erros = [
+    if (t.isEmpty) 'título vazio',
+    if (t.isNotEmpty && t.length < 3) 'título muito curto (mín. 3)',
+    if (t.length > 60) 'título excede 60 caracteres',
+  ];
+  return erros.isEmpty ? Ok((titulo: t, prioridade: prioridade)) : Falha(erros);
+}
+```
+
+`lib/src/repositorio.dart`: toda operação que pode falhar devolve `Resultado`.
+
+```dart
+import 'tarefa.dart';
+import 'validacao.dart';
+
+class RepositorioTarefas {
+  final _itens = <int, Tarefa>{};
+  var _proximoId = 1;
+
+  Resultado<Tarefa> adiciona(String titulo, {Prioridade prioridade = Prioridade.media}) =>
+      switch (valida(titulo, prioridade: prioridade)) {
+        Ok(:final valor) => _insere(valor),
+        Falha(:final erros) => Falha(erros),
+      };
+
+  Resultado<Tarefa> _insere(Dados d) {
+    final t = Tarefa(id: _proximoId++, titulo: d.titulo, prioridade: d.prioridade);
+    _itens[t.id] = t;
+    return Ok(t);
+  }
+
+  Tarefa? buscar(int id) => _itens[id];
+
+  Resultado<Tarefa> conclui(int id) {
+    final t = _itens[id];
+    if (t == null) return Falha(['tarefa $id não encontrada']);
+    if (t.feita) return Falha(['tarefa $id já concluída']);
+    return Ok(_itens[id] = t.copyWith(feita: true));
+  }
+
+  bool remove(int id) => _itens.remove(id) != null;
+
+  List<Tarefa> todas({bool Function(Tarefa)? filtro}) =>
+      List.unmodifiable(filtro == null ? _itens.values : _itens.values.where(filtro));
+}
+```
+
+`lib/src/estatisticas.dart`: um record nomeado como retorno.
+
+```dart
+import 'tarefa.dart';
+
+typedef Estatisticas = ({
+  int total,
+  int feitas,
+  double percentual,
+  Map<Prioridade, int> pendentesPorPrioridade,
+});
+
+Estatisticas calcula(Iterable<Tarefa> tarefas) {
+  final lista = tarefas.toList();
+  final feitas = lista.where((t) => t.feita).length;
+  final pendentes = {for (final p in Prioridade.values) p: 0};
+  for (final t in lista.where((t) => !t.feita)) {
+    pendentes.update(t.prioridade, (v) => v + 1);
+  }
+  return (
+    total: lista.length,
+    feitas: feitas,
+    percentual: lista.isEmpty ? 0.0 : feitas * 100 / lista.length,
+    pendentesPorPrioridade: pendentes,
+  );
+}
+```
+
+`lib/biblioteca_tarefas.dart`: API pública do pacote.
+
+```dart
+export 'src/estatisticas.dart';
+export 'src/repositorio.dart';
+export 'src/tarefa.dart';
+export 'src/validacao.dart';
+```
+
+`bin/biblioteca_tarefas.dart`: consumidor da biblioteca.
+
+```dart
+import 'package:biblioteca_tarefas/biblioteca_tarefas.dart';
+
+void main() {
+  final repo = RepositorioTarefas();
+
+  for (final (titulo, prio) in [
+    ('Estudar records', Prioridade.alta),
+    ('Ler sobre isolates', Prioridade.media),
+    ('ab', Prioridade.baixa),
+    ('Revisar generics', Prioridade.baixa),
+  ]) {
+    switch (repo.adiciona(titulo, prioridade: prio)) {
+      case Ok(:final valor):
+        print('Criada: $valor');
+      case Falha(:final erros):
+        print('Rejeitada "$titulo": ${erros.join('; ')}');
+    }
+  }
+
+  for (final id in [1, 1, 99]) {
+    final msg = switch (repo.conclui(id)) {
+      Ok(:final valor) => 'Concluída: $valor',
+      Falha(:final erros) => 'Erro: ${erros.first}',
+    };
+    print(msg);
+  }
+
+  final e = calcula(repo.todas());
+  print('${e.feitas}/${e.total} (${e.percentual.toStringAsFixed(0)}%)');
+  print(e.pendentesPorPrioridade);
+}
+```
+
+`test/biblioteca_test.dart`:
+
+```dart
+import 'package:biblioteca_tarefas/biblioteca_tarefas.dart';
+import 'package:test/test.dart';
+
+void main() {
+  late RepositorioTarefas repo;
+  setUp(() => repo = RepositorioTarefas());
+
+  group('validação', () {
+    test('rejeita título vazio', () {
+      final r = valida('   ');
+      expect(r, isA<Falha>());
+      expect((r as Falha).erros, contains('título vazio'));
+    });
+
+    test('apara espaços e aceita título válido', () {
+      final r = valida('  Estudar  ') as Ok<Dados>;
+      expect(r.valor.titulo, 'Estudar');
+    });
+  });
+
+  group('repositório', () {
+    test('gera ids sequenciais e ignora rejeitadas', () {
+      repo.adiciona('x');
+      final a = repo.adiciona('Primeira') as Ok<Tarefa>;
+      expect(a.valor.id, 1);
+    });
+
+    test('concluir duas vezes falha', () {
+      repo.adiciona('Tarefa A');
+      expect(repo.conclui(1), isA<Ok>());
+      expect(repo.conclui(1), isA<Falha>());
+      expect(repo.buscar(1)!.feita, isTrue);
+    });
+  });
+
+  test('estatísticas', () {
+    repo
+      ..adiciona('Tarefa A')
+      ..adiciona('Tarefa B', prioridade: Prioridade.alta)
+      ..conclui(1);
+    final e = calcula(repo.todas());
+    expect(e.total, 2);
+    expect(e.feitas, 1);
+    expect(e.percentual, 50);
+    expect(e.pendentesPorPrioridade[Prioridade.alta], 1);
+  });
+}
+```
+
+Rode `dart run` e `dart test`. Saída esperada de `dart run`:
+
+```text
+Criada: [ ] #1 Estudar records (alta)
+Criada: [ ] #2 Ler sobre isolates (media)
+Rejeitada "ab": título muito curto (mín. 3)
+Criada: [ ] #3 Revisar generics (baixa)
+Concluída: [x] #1 Estudar records (alta)
+Erro: tarefa 1 já concluída
+Erro: tarefa 99 não encontrada
+1/3 (33%)
+{Prioridade.baixa: 1, Prioridade.media: 1, Prioridade.alta: 0}
+```
+
+Pontos a observar: `sealed` torna os `switch` exaustivos; o `Falha` acumula todos os erros de validação em vez de lançar exceção; o repositório expõe lista imutável; `lib/src` fica privado por convenção e só o barrel é público. Desafios: persistir em JSON (seção 13), filtrar por prioridade e adicionar `Prioridade` ao `copyWith` de edição.
+
+---
+
+## 16. Erros comuns
 
 | Erro | Sintoma | Correção |
 |---|---|---|
@@ -783,280 +1566,6 @@ Pontos a observar: `fromJson` é um factory; `Resultado` é sealed, então o `sw
 | `late` sem inicializar | `LateInitializationError` | construtor `required` ou lazy com inicializador |
 | `catch (e)` genérico demais | esconde bugs | capturar tipos específicos com `on` |
 | `switch` com `_` em sealed | perde exaustividade | listar todos os subtipos |
-
----
-
-## 16. Projeto TaskFlow – Etapa 01: domínio em Dart puro
-
-Daqui em diante o livro tem um app único, o TaskFlow (lista de tarefas), que evolui capítulo a capítulo. Nesta etapa você cria o projeto e escreve a camada de domínio usando só Dart: nada de widgets, banco ou rede. Ao final você terá o modelo `Task` imutável, a enumeração `Priority`, um `Result` selado para validações, extensions com um record de estatísticas e testes automatizados passando.
-
-### Passo 1 – crie o projeto
-
-```bash
-flutter create --org br.com.taskflow --project-name taskflow taskflow
-cd taskflow
-```
-
-Depois, no `pubspec.yaml`, troque a `description` por `"TaskFlow - app de tarefas do livro de Flutter."`. As dependências do template (`flutter_test` e `flutter_lints`) já bastam nesta etapa. Crie as pastas `lib/core` e `lib/features/tasks/domain`: o domínio fica separado por funcionalidade (feature), e nada dentro de `domain` importa `package:flutter`.
-
-### Passo 2 – crie lib/core/result.dart
-
-Uma `sealed class` (seção 10) representa sucesso ou falha. O `switch` sobre ela é exaustivo, então o compilador avisa se você esquecer um caso.
-
-```dart
-// lib/core/result.dart
-/// Resultado de uma operação: sucesso com valor ou falha com erro.
-/// `sealed` obriga o `switch` a tratar todos os casos.
-sealed class Result<T> {
-  const Result();
-}
-
-final class Success<T> extends Result<T> {
-  const Success(this.value);
-  final T value;
-}
-
-final class Failure<T> extends Result<T> {
-  const Failure(this.message);
-  final String message;
-}
-```
-
-### Passo 3 – crie lib/features/tasks/domain/priority.dart
-
-Um enum avançado (com campos e construtor `const`) guarda o rótulo exibido e o peso usado na ordenação.
-
-```dart
-// lib/features/tasks/domain/priority.dart
-enum Priority {
-  low('Baixa', 1),
-  medium('Média', 2),
-  high('Alta', 3);
-
-  const Priority(this.label, this.weight);
-
-  final String label;
-  final int weight;
-}
-```
-
-### Passo 4 – crie lib/features/tasks/domain/task.dart
-
-A tarefa é imutável: todos os campos são `final`, o construtor é `const` e a "alteração" acontece por `copyWith`. Igualdade e `hashCode` são por valor, o que será essencial quando a UI comparar estados.
-
-```dart
-// lib/features/tasks/domain/task.dart
-import 'priority.dart';
-
-/// Tarefa imutável: para "alterar", use [copyWith].
-class Task {
-  const Task({
-    required this.id,
-    required this.title,
-    this.description = '',
-    this.done = false,
-    this.priority = Priority.medium,
-    this.dueDate,
-    required this.updatedAt,
-  });
-
-  final String id;
-  final String title;
-  final String description;
-  final bool done;
-  final Priority priority;
-  final DateTime? dueDate;
-  final DateTime updatedAt;
-
-  Task copyWith({
-    String? title,
-    String? description,
-    bool? done,
-    Priority? priority,
-    DateTime? dueDate,
-    DateTime? updatedAt,
-  }) {
-    return Task(
-      id: id,
-      title: title ?? this.title,
-      description: description ?? this.description,
-      done: done ?? this.done,
-      priority: priority ?? this.priority,
-      dueDate: dueDate ?? this.dueDate,
-      updatedAt: updatedAt ?? this.updatedAt,
-    );
-  }
-
-  @override
-  bool operator ==(Object other) =>
-      other is Task &&
-      other.id == id &&
-      other.title == title &&
-      other.description == description &&
-      other.done == done &&
-      other.priority == priority &&
-      other.dueDate == dueDate &&
-      other.updatedAt == updatedAt;
-
-  @override
-  int get hashCode =>
-      Object.hash(id, title, description, done, priority, dueDate, updatedAt);
-
-  @override
-  String toString() => 'Task($id, $title, done: $done)';
-}
-```
-
-### Passo 5 – crie lib/features/tasks/domain/task_extensions.dart
-
-Extensions (seção 7) adicionam comportamento sem mexer na classe, e um record nomeado (seção 9) devolve as estatísticas sem criar uma classe só para isso.
-
-```dart
-// lib/features/tasks/domain/task_extensions.dart
-import 'task.dart';
-
-/// Record nomeado: um tipo leve para devolver vários valores.
-typedef TaskStats = ({int total, int done, int pending});
-
-extension TaskX on Task {
-  bool isOverdue(DateTime now) =>
-      !done && dueDate != null && dueDate!.isBefore(now);
-}
-
-extension TaskListX on List<Task> {
-  List<Task> get pending => where((t) => !t.done).toList();
-  List<Task> get completed => where((t) => t.done).toList();
-
-  /// Mais prioritárias primeiro.
-  List<Task> sortedByPriority() =>
-      [...this]..sort((a, b) => b.priority.weight - a.priority.weight);
-
-  TaskStats get stats {
-    final done = completed.length;
-    return (total: length, done: done, pending: length - done);
-  }
-}
-```
-
-### Passo 6 – crie lib/features/tasks/domain/task_validator.dart
-
-A validação não lança exceção: devolve um `Result`, e quem chamar é obrigado a tratar os dois caminhos. O parâmetro aceita `String?` porque campos de formulário podem vir nulos.
-
-```dart
-// lib/features/tasks/domain/task_validator.dart
-import '../../../core/result.dart';
-
-/// Valida o título e devolve um [Result] em vez de lançar exceção.
-Result<String> validateTitle(String? raw) {
-  final title = raw?.trim() ?? '';
-  if (title.isEmpty) return const Failure('Informe um título');
-  if (title.length > 80) return const Failure('Máximo de 80 caracteres');
-  return Success(title);
-}
-```
-
-### Passo 7 – deixe o main.dart mínimo
-
-Por enquanto o app só mostra o nome. A interface de verdade nasce na próxima etapa.
-
-```dart
-// lib/main.dart
-import 'package:flutter/material.dart';
-
-void main() => runApp(const TaskFlowApp());
-
-class TaskFlowApp extends StatelessWidget {
-  const TaskFlowApp({super.key});
-
-  @override
-  Widget build(BuildContext context) {
-    return const MaterialApp(
-      title: 'TaskFlow',
-      home: Scaffold(body: Center(child: Text('TaskFlow'))),
-    );
-  }
-}
-```
-
-### Passo 8 – escreva os testes
-
-Como o domínio é Dart puro, os testes rodam em milissegundos, sem emulador. Este é o arquivo completo; o Apêndice A traz o projeto inteiro desta etapa.
-
-```dart
-// test/features/tasks/domain_test.dart
-import 'package:flutter_test/flutter_test.dart';
-import 'package:taskflow/core/result.dart';
-import 'package:taskflow/features/tasks/domain/priority.dart';
-import 'package:taskflow/features/tasks/domain/task.dart';
-import 'package:taskflow/features/tasks/domain/task_extensions.dart';
-import 'package:taskflow/features/tasks/domain/task_validator.dart';
-
-void main() {
-  final t0 = DateTime(2025, 1, 1);
-  Task make(String id, {bool done = false, Priority p = Priority.medium}) =>
-      Task(id: id, title: 'T$id', done: done, priority: p, updatedAt: t0);
-
-  test('copyWith preserva o resto e igualdade é por valor', () {
-    final a = make('1');
-    final b = a.copyWith(done: true);
-    expect(b.done, isTrue);
-    expect(b.id, a.id);
-    expect(a == make('1'), isTrue);
-    expect(a.hashCode, make('1').hashCode);
-    expect(a == b, isFalse);
-  });
-
-  test('extensions: filtros, ordenação e record de estatísticas', () {
-    final list = [
-      make('1', p: Priority.low),
-      make('2', done: true),
-      make('3', p: Priority.high),
-    ];
-    expect(list.pending.length, 2);
-    expect(list.sortedByPriority().first.id, '3');
-    final (:total, :done, :pending) = list.stats;
-    expect((total, done, pending), (3, 1, 2));
-  });
-
-  test('isOverdue', () {
-    final t = make('1').copyWith(dueDate: DateTime(2024, 12, 31));
-    expect(t.isOverdue(t0), isTrue);
-    expect(t.copyWith(done: true).isOverdue(t0), isFalse);
-  });
-
-  test('validateTitle usa sealed class', () {
-    final msg = switch (validateTitle('  ')) {
-      Success(:final value) => value,
-      Failure(:final message) => message,
-    };
-    expect(msg, 'Informe um título');
-    expect(validateTitle(' Ok '), isA<Success<String>>());
-  });
-}
-```
-
-### Como rodar e testar
-
-```bash
-flutter analyze
-flutter test
-```
-
-Resultado esperado: `flutter analyze` sem issues e `flutter test` com os 4 testes passando (`All tests passed!`). Se algum teste falhar, confira se o nome do pacote no `pubspec.yaml` é `taskflow`, pois os imports usam `package:taskflow/...`.
-
-### O que aprendemos
-
-- Classes imutáveis com `copyWith`, `==` e `hashCode` por valor são a base do modelo de dados (seção 5).
-- Enums com campos e construtor `const` substituem constantes soltas, como rótulo e peso da prioridade.
-- `sealed class` com `switch` exaustivo (seção 10) modela sucesso e falha sem exceções.
-- Extensions (seção 7) e records nomeados (seção 9) mantêm o domínio enxuto, sem classes auxiliares.
-- Domínio em Dart puro é testável sem emulador e não depende de Flutter.
-
-### Próxima etapa
-
-Na Etapa 02, a partir deste `Task`, construiremos a primeira tela do TaskFlow com Widgets e layout: a lista de tarefas com `ListView`, `Card` e `ListTile`.
-
----
 
 ## 17. Checklist
 

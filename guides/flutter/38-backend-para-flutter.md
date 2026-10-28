@@ -9,17 +9,26 @@
   - [2.3 Paginação](#23-paginação)
   - [2.4 Erros padronizados](#24-erros-padronizados)
   - [2.5 OpenAPI como fonte da verdade](#25-openapi-como-fonte-da-verdade)
+  - [Mini-projeto: Erros padronizados ponta a ponta](#mini-projeto-erros-padronizados-ponta-a-ponta)
 - [3. WebSocket](#3-websocket)
+  - [Mini-projeto: Eventos de tarefas em tempo real](#mini-projeto-eventos-de-tarefas-em-tempo-real)
 - [4. GraphQL](#4-graphql)
+  - [Mini-projeto: GraphQL com DataLoader e limite de profundidade](#mini-projeto-graphql-com-dataloader-e-limite-de-profundidade)
 - [5. Node.js com NestJS](#5-nodejs-com-nestjs)
   - [5.1 Módulos, controllers e DTOs](#51-módulos-controllers-e-dtos)
   - [5.2 Autenticação JWT com refresh token](#52-autenticação-jwt-com-refresh-token)
+  - [Mini-projeto: Rota protegida com JWT no NestJS](#mini-projeto-rota-protegida-com-jwt-no-nestjs)
 - [6. Firebase vs Supabase](#6-firebase-vs-supabase)
+  - [Mini-projeto: Supabase com RLS e stream](#mini-projeto-supabase-com-rls-e-stream)
 - [7. Go e Rust no backend](#7-go-e-rust-no-backend)
 - [8. Dart no servidor](#8-dart-no-servidor)
+  - [Mini-projeto: API de tarefas com shelf](#mini-projeto-api-de-tarefas-com-shelf)
 - [9. BFF – Backend for Frontend](#9-bff--backend-for-frontend)
+  - [Mini-projeto: BFF home com resposta parcial](#mini-projeto-bff-home-com-resposta-parcial)
 - [10. Push notifications com FCM](#10-push-notifications-com-fcm)
+  - [Mini-projeto: Registro de dispositivos e envio de push](#mini-projeto-registro-de-dispositivos-e-envio-de-push)
 - [11. Docker Compose para desenvolvimento](#11-docker-compose-para-desenvolvimento)
+  - [Mini-projeto: Stack local com migração automática](#mini-projeto-stack-local-com-migração-automática)
 - [12. Projeto: API de tarefas consumida pelo app](#12-projeto-api-de-tarefas-consumida-pelo-app)
 - [13. Erros comuns](#13-erros-comuns)
 - [14. Checklist](#14-checklist)
@@ -211,6 +220,105 @@ ApiFailure mapProblem(int status, Map<String, dynamic> body) {
 Escreva (ou gere) o contrato OpenAPI e derive clientes e testes dele.
 Geração de cliente Dart (confira a versão atual das ferramentas): `openapi-generator-cli generate -i openapi.yaml -g dart-dio -o packages/tasks_api`. Alternativas: `swagger_parser` (gera modelos e clientes retrofit) e `chopper`. Prefira gerar apenas os modelos se o cliente gerado ficar pesado.
 
+### Mini-projeto: Erros padronizados ponta a ponta
+
+Objetivo: um servidor Express que responde todo erro em Problem Details com `code` e `traceId`, e um cliente Flutter que converte a resposta em `ApiFailure` (seção 2.4) sem ler texto.
+
+```javascript
+// server.js  (npm i express; package.json com "type": "module")
+import express from 'express';
+import { randomUUID } from 'node:crypto';
+
+class ApiError extends Error {
+  constructor(status, code, title, errors) {
+    super(title);
+    Object.assign(this, { status, code, title, errors });
+  }
+}
+
+const app = express();
+const tasks = new Map();
+app.use(express.json());
+app.use((req, res, next) => {
+  req.traceId = randomUUID();
+  res.set('X-Trace-Id', req.traceId);
+  next();
+});
+
+app.post('/v1/tasks', (req, res) => {
+  const title = req.body?.title;
+  if (typeof title !== 'string' || !title.trim() || title.length > 200) {
+    throw new ApiError(422, 'VALIDATION_FAILED', 'Dados inválidos',
+      [{ field: 'title', message: 'Obrigatório, até 200 caracteres' }]);
+  }
+  const task = { id: randomUUID(), title, done: false };
+  tasks.set(task.id, task);
+  res.status(201).location(`/v1/tasks/${task.id}`).json(task);
+});
+
+app.get('/v1/tasks/:id', (req, res) => {
+  const task = tasks.get(req.params.id);
+  if (!task) throw new ApiError(404, 'TASK_NOT_FOUND', 'Tarefa não encontrada');
+  res.json(task);
+});
+
+app.use((req, res, next) => next(new ApiError(404, 'ROUTE_NOT_FOUND', 'Rota inexistente')));
+
+app.use((err, req, res, _next) => {
+  const status = err.status ?? 500;
+  if (status >= 500) console.error(req.traceId, err);
+  const code = err.code ?? (status === 400 ? 'BAD_REQUEST' : 'INTERNAL');
+  res.status(status).type('application/problem+json').json({
+    type: `https://api.exemplo.com/errors/${code.toLowerCase()}`,
+    title: status < 500 ? (err.title ?? 'Requisição inválida') : 'Erro interno',
+    status,
+    code,
+    traceId: req.traceId,
+    errors: err.errors,
+  });
+});
+
+app.listen(3000, () => console.log('http://localhost:3000'));
+```
+
+Cliente (reaproveita `ApiFailure` e `mapProblem` da seção 2.4):
+
+```dart
+final dio = Dio(BaseOptions(
+  baseUrl: const String.fromEnvironment('API_URL', defaultValue: 'http://10.0.2.2:3000'),
+));
+
+Future<Map<String, dynamic>> createTask(String title) async {
+  try {
+    final r = await dio.post('/v1/tasks', data: {'title': title});
+    return r.data as Map<String, dynamic>;
+  } on DioException catch (e) {
+    final res = e.response;
+    if (res == null) throw const ServerFailure(null); // sem rede ou timeout
+    throw mapProblem(res.statusCode ?? 500, Map<String, dynamic>.from(res.data as Map));
+  }
+}
+
+// na UI
+try {
+  await createTask('');
+} on ValidationFailure catch (f) {
+  setState(() => _titleError = f.fields['title']);
+} on ApiFailure catch (f) {
+  ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(f.message)));
+}
+```
+
+Como rodar: `node server.js` e, em outro terminal:
+
+```bash
+curl -i -X POST localhost:3000/v1/tasks -H 'Content-Type: application/json' -d '{"title":""}'
+curl -i localhost:3000/v1/tasks/nao-existe
+curl -i -X POST localhost:3000/v1/tasks -H 'Content-Type: application/json' -d '{oops'
+```
+
+O que observar: as três respostas têm o mesmo formato (422, 404 e 400), o cabeçalho `X-Trace-Id` repete o `traceId` do corpo (é o que o suporte pede ao usuário), e o app exibe o erro por campo sem parsear mensagem.
+
 ---
 
 ## 3. WebSocket
@@ -265,6 +373,102 @@ class TaskSocket {
 
 Pontos de atenção: autentique na conexão (token por query é visível em logs; prefira mensagem inicial `auth`); envie ping/pong; feche a conexão ao ir para segundo plano; ao reconectar, busque o delta via REST para não perder eventos.
 
+### Mini-projeto: Eventos de tarefas em tempo real
+
+Objetivo: servidor `ws` que exige uma mensagem `auth` no prazo, mantém ping/pong e propaga `task.created` a todos os clientes autenticados; o app mostra a lista atualizando ao vivo.
+
+```javascript
+// ws-server.js  (npm i ws; package.json com "type": "module")
+import { WebSocketServer } from 'ws';
+import { randomUUID } from 'node:crypto';
+
+const wss = new WebSocketServer({ port: 8080 });
+const send = (ws, event, data) =>
+  ws.readyState === 1 && ws.send(JSON.stringify({ event, data }));
+
+wss.on('connection', (ws) => {
+  ws.isAlive = true;
+  ws.authed = false;
+  const timer = setTimeout(() => !ws.authed && ws.close(4401, 'auth timeout'), 5000);
+  ws.on('pong', () => (ws.isAlive = true));
+  ws.on('message', (raw) => {
+    let msg;
+    try { msg = JSON.parse(raw); } catch { return ws.close(4400, 'bad json'); }
+    if (!ws.authed) {
+      if (msg.event === 'auth' && msg.data?.token === 'dev-token') {
+        ws.authed = true;
+        clearTimeout(timer);
+        return send(ws, 'ready', {});
+      }
+      return ws.close(4401, 'unauthorized');
+    }
+    if (msg.event === 'task.create') {
+      const task = {
+        id: randomUUID(),
+        title: String(msg.data?.title ?? '').slice(0, 200),
+        at: new Date().toISOString(),
+      };
+      wss.clients.forEach((c) => c.authed && send(c, 'task.created', task));
+    }
+  });
+});
+
+setInterval(() => wss.clients.forEach((ws) => {
+  if (!ws.isAlive) return ws.terminate();
+  ws.isAlive = false;
+  ws.ping();
+}), 15000);
+```
+
+No `TaskSocket` acima, troque o token por query por uma mensagem inicial e consuma os eventos em um widget:
+
+```dart
+// em connect(): URL sem query e auth logo após abrir o canal
+_channel = WebSocketChannel.connect(url);
+send('auth', {'token': token});
+
+class LiveTasks extends StatefulWidget {
+  const LiveTasks({super.key, required this.socket});
+  final TaskSocket socket;
+  @override
+  State<LiveTasks> createState() => _LiveTasksState();
+}
+
+class _LiveTasksState extends State<LiveTasks> {
+  final _titles = <String>[];
+  late final StreamSubscription _sub;
+
+  @override
+  void initState() {
+    super.initState();
+    _sub = widget.socket.events
+        .where((e) => e['event'] == 'task.created')
+        .listen((e) => setState(() => _titles.insert(0, e['data']['title'] as String)));
+  }
+
+  @override
+  void dispose() {
+    _sub.cancel();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) => Column(children: [
+        TextButton(
+          onPressed: () => widget.socket.send('task.create', {'title': 'Tarefa ${_titles.length + 1}'}),
+          child: const Text('Criar'),
+        ),
+        Expanded(
+          child: ListView(children: [for (final t in _titles) ListTile(title: Text(t))]),
+        ),
+      ]);
+}
+```
+
+Como rodar: `node ws-server.js`, abra o app em dois emuladores (URL `ws://10.0.2.2:8080`, token `dev-token`) e toque em "Criar" em um deles. Também dá para testar com `npx wscat -c ws://localhost:8080`.
+
+O que observar: a tarefa aparece nos dois aparelhos; sem enviar `auth` em 5 s a conexão cai com código 4401; ao derrubar o servidor o app reconecta com backoff (lembre de reenviar `auth` a cada `connect()` e de buscar o delta via REST).
+
 ---
 
 ## 4. GraphQL
@@ -282,6 +486,90 @@ Quando usar: telas que agregam muitas entidades, vários clientes com necessidad
 O `ferry` gera código tipado a partir do schema (`build_runner`), reduz erros de digitação em queries e integra cache normalizado. Subscriptions usam WebSocket (`WebSocketLink`) para tempo real.
 
 Riscos no servidor: consultas profundas (limite de profundidade e de custo), N+1 (DataLoader), introspecção exposta em produção e autorização por campo.
+
+### Mini-projeto: GraphQL com DataLoader e limite de profundidade
+
+Objetivo: servidor Apollo com tarefas e donos, resolvendo o N+1 com DataLoader e barrando consultas profundas; o app busca só os campos da tela.
+
+```javascript
+// gql-server.js  (npm i @apollo/server graphql dataloader graphql-depth-limit; "type": "module")
+import { ApolloServer } from '@apollo/server';
+import { startStandaloneServer } from '@apollo/server/standalone';
+import DataLoader from 'dataloader';
+import depthLimit from 'graphql-depth-limit';
+
+const users = { u1: { id: 'u1', name: 'Ana' }, u2: { id: 'u2', name: 'Bruno' } };
+const tasks = [
+  { id: 't1', title: 'Comprar café', done: false, ownerId: 'u1' },
+  { id: 't2', title: 'Pagar conta', done: true, ownerId: 'u2' },
+  { id: 't3', title: 'Estudar Dart', done: false, ownerId: 'u1' },
+];
+
+const typeDefs = `#graphql
+  type User { id: ID!  name: String!  tasks: [Task!]! }
+  type Task { id: ID!  title: String!  done: Boolean!  owner: User! }
+  type Query { tasks(done: Boolean): [Task!]! }
+`;
+
+const resolvers = {
+  Query: { tasks: (_, { done }) => tasks.filter((t) => done == null || t.done === done) },
+  Task: { owner: (t, _, { loaders }) => loaders.user.load(t.ownerId) },
+  User: { tasks: (u) => tasks.filter((t) => t.ownerId === u.id) },
+};
+
+const server = new ApolloServer({
+  typeDefs,
+  resolvers,
+  validationRules: [depthLimit(4)],
+  introspection: process.env.NODE_ENV !== 'production',
+});
+
+const { url } = await startStandaloneServer(server, {
+  listen: { port: 4000 },
+  // um loader por requisição: agrupa as buscas de usuário em uma só
+  context: async () => ({
+    loaders: {
+      user: new DataLoader(async (ids) => {
+        console.log('batch de usuários:', ids);
+        return ids.map((id) => users[id]);
+      }),
+    },
+  }),
+});
+console.log(url);
+```
+
+Cliente com `graphql_flutter` (confira a versão atual):
+
+```dart
+final client = GraphQLClient(
+  link: HttpLink('http://10.0.2.2:4000/'),
+  cache: GraphQLCache(),
+);
+
+Future<List<Map<String, dynamic>>> openTasks() async {
+  final r = await client.query(QueryOptions(
+    document: gql(r'''
+      query Open($done: Boolean) {
+        tasks(done: $done) { id title owner { name } }
+      }'''),
+    variables: const {'done': false},
+  ));
+  if (r.hasException) throw r.exception!;
+  return (r.data!['tasks'] as List).cast<Map<String, dynamic>>();
+}
+```
+
+Como rodar: `node gql-server.js` e teste com curl:
+
+```bash
+curl -s localhost:4000 -H 'Content-Type: application/json' \
+  -d '{"query":"{ tasks { title owner { name } } }"}'
+curl -s localhost:4000 -H 'Content-Type: application/json' \
+  -d '{"query":"{ tasks { owner { tasks { owner { tasks { owner { name } } } } } } }"}'
+```
+
+O que observar: o log "batch de usuários" aparece uma vez por consulta, com todos os IDs (sem DataLoader seriam N buscas); a segunda consulta é rejeitada por profundidade; a resposta traz apenas `id`, `title` e `owner.name`.
 
 ---
 
@@ -410,6 +698,109 @@ class AuthInterceptor extends QueuedInterceptor {
 
 Segurança: segredo JWT em variável de ambiente (ou par RS256), hash de senha com bcrypt/argon2, rate limit no login (`@nestjs/throttler`), HTTPS obrigatório e nunca registre tokens em log.
 
+### Mini-projeto: Rota protegida com JWT no NestJS
+
+Objetivo: login que emite um access token de 15 min e uma rota `GET /v1/auth/me` protegida por guard, chamada pelo app com Dio. O usuário fica em memória para focar no fluxo.
+
+```bash
+nest new auth-demo && cd auth-demo
+npm i @nestjs/jwt @nestjs/passport passport passport-jwt bcrypt
+npm i -D @types/passport-jwt @types/bcrypt
+```
+
+```typescript
+// src/auth/jwt.strategy.ts
+import { Injectable } from '@nestjs/common';
+import { PassportStrategy } from '@nestjs/passport';
+import { ExtractJwt, Strategy } from 'passport-jwt';
+
+@Injectable()
+export class JwtStrategy extends PassportStrategy(Strategy) {
+  constructor() {
+    super({
+      jwtFromRequest: ExtractJwt.fromAuthHeaderAsBearerToken(),
+      secretOrKey: process.env.JWT_SECRET!,
+    });
+  }
+  validate(payload: { sub: string; email: string }) {
+    return payload; // vira req.user
+  }
+}
+```
+
+```typescript
+// src/auth/auth.controller.ts
+import { Body, Controller, Get, Post, Req, UnauthorizedException, UseGuards } from '@nestjs/common';
+import { JwtService } from '@nestjs/jwt';
+import { AuthGuard } from '@nestjs/passport';
+import * as bcrypt from 'bcrypt';
+
+const USER = { id: 'u1', email: 'ana@exemplo.com', hash: bcrypt.hashSync('123456', 10) };
+
+@Controller('auth')
+export class AuthController {
+  constructor(private readonly jwt: JwtService) {}
+
+  @Post('login')
+  async login(@Body() b: { email: string; password: string }) {
+    const ok = b.email === USER.email && (await bcrypt.compare(b.password ?? '', USER.hash));
+    if (!ok) throw new UnauthorizedException('Credenciais inválidas');
+    return { accessToken: await this.jwt.signAsync({ sub: USER.id, email: USER.email }) };
+  }
+
+  @Get('me')
+  @UseGuards(AuthGuard('jwt'))
+  me(@Req() req) {
+    return { id: req.user.sub, email: req.user.email };
+  }
+}
+```
+
+```typescript
+// src/auth/auth.module.ts  (importe AuthModule no AppModule)
+import { Module } from '@nestjs/common';
+import { JwtModule } from '@nestjs/jwt';
+import { PassportModule } from '@nestjs/passport';
+import { AuthController } from './auth.controller';
+import { JwtStrategy } from './jwt.strategy';
+
+@Module({
+  imports: [
+    PassportModule,
+    JwtModule.register({ secret: process.env.JWT_SECRET, signOptions: { expiresIn: '15m' } }),
+  ],
+  controllers: [AuthController],
+  providers: [JwtStrategy],
+})
+export class AuthModule {}
+```
+
+App:
+
+```dart
+Future<String> login(Dio dio, String email, String senha) async {
+  final r = await dio.post('/auth/login', data: {'email': email, 'password': senha});
+  return r.data['accessToken'] as String;
+}
+
+Future<Map<String, dynamic>> me(Dio dio, String token) async {
+  final r = await dio.get('/auth/me',
+      options: Options(headers: {'Authorization': 'Bearer $token'}));
+  return r.data as Map<String, dynamic>;
+}
+```
+
+Como rodar: `JWT_SECRET=troque-isto npm run start:dev` (no PowerShell: `$env:JWT_SECRET='troque-isto'; npm run start:dev`) e:
+
+```bash
+TOKEN=$(curl -s -X POST localhost:3000/auth/login -H 'Content-Type: application/json' \
+  -d '{"email":"ana@exemplo.com","password":"123456"}' | node -pe 'JSON.parse(require("fs").readFileSync(0)).accessToken')
+curl -i localhost:3000/auth/me -H "Authorization: Bearer $TOKEN"
+curl -i localhost:3000/auth/me
+```
+
+O que observar: com o token o `/me` devolve 200; sem ele, 401. Troque `expiresIn` para `'5s'` e repita após esperar para ver o 401 que o `AuthInterceptor` desta seção transforma em refresh.
+
 ---
 
 ## 6. Firebase vs Supabase
@@ -479,6 +870,75 @@ service cloud.firestore {
 
 Erro grave comum: deixar tabela sem RLS ou regras em modo de teste (`allow read, write: if true`) em produção.
 
+### Mini-projeto: Supabase com RLS e stream
+
+Objetivo: lista de tarefas por usuário, sem servidor próprio, em que a RLS garante o isolamento e o `stream` atualiza a tela em tempo real.
+
+```sql
+-- SQL Editor do Supabase
+create table tasks (
+  id uuid primary key default gen_random_uuid(),
+  owner_id uuid not null default auth.uid() references auth.users(id) on delete cascade,
+  title text not null check (length(title) between 1 and 200),
+  done boolean not null default false,
+  created_at timestamptz not null default now()
+);
+
+alter table tasks enable row level security;
+
+create policy "dono le e escreve" on tasks for all
+  using (owner_id = auth.uid()) with check (owner_id = auth.uid());
+
+alter publication supabase_realtime add table tasks;
+```
+
+```dart
+// supabase_flutter: confira a versão atual
+class TasksScreen extends StatelessWidget {
+  const TasksScreen({super.key});
+
+  SupabaseClient get _db => Supabase.instance.client;
+
+  @override
+  Widget build(BuildContext context) {
+    final stream = _db
+        .from('tasks')
+        .stream(primaryKey: ['id'])
+        .order('created_at', ascending: false);
+
+    return Scaffold(
+      appBar: AppBar(
+        title: const Text('Tarefas'),
+        actions: [IconButton(icon: const Icon(Icons.logout), onPressed: () => _db.auth.signOut())],
+      ),
+      floatingActionButton: FloatingActionButton(
+        onPressed: () => _db.from('tasks').insert({'title': 'Nova ${DateTime.now().second}'}),
+        child: const Icon(Icons.add),
+      ),
+      body: StreamBuilder<List<Map<String, dynamic>>>(
+        stream: stream,
+        builder: (context, snap) {
+          if (snap.hasError) return Center(child: Text('Erro: ${snap.error}'));
+          if (!snap.hasData) return const Center(child: CircularProgressIndicator());
+          return ListView(children: [
+            for (final t in snap.data!)
+              CheckboxListTile(
+                value: t['done'] as bool,
+                title: Text(t['title'] as String),
+                onChanged: (v) => _db.from('tasks').update({'done': v}).eq('id', t['id']),
+              ),
+          ]);
+        },
+      ),
+    );
+  }
+}
+```
+
+Como rodar: crie o projeto no Supabase, rode o SQL, crie dois usuários em Authentication, chame `Supabase.initialize` com a URL e a chave anon (via `--dart-define`) e faça login com `signInWithPassword`.
+
+O que observar: o usuário A não vê nem altera as tarefas do B, mesmo usando a mesma chave anon; o `insert` não envia `owner_id` (vem de `auth.uid()`); remova a policy no SQL e veja a lista esvaziar (RLS ligada sem policy nega tudo), depois desligue a RLS para ver o vazamento que o capítulo alerta.
+
 ---
 
 ## 7. Go e Rust no backend
@@ -543,6 +1003,87 @@ Future<Response> _create(RequestContext context) async {
 
 Deploy: `dart_frog build` gera um Dockerfile pronto. Dart compila para executável nativo (`dart compile exe`), com inicialização rápida.
 
+### Mini-projeto: API de tarefas com shelf
+
+Objetivo: API mínima em Dart puro com `shelf` e `shelf_router`, com middleware que converte falhas em JSON padronizado; roda sem Flutter e pode importar o mesmo pacote de modelos do app.
+
+```yaml
+# pubspec.yaml
+name: tasks_shelf
+environment: { sdk: ^3.5.0 }
+dependencies:
+  shelf: ^1.4.0
+  shelf_router: ^1.1.0
+```
+
+```dart
+// bin/server.dart
+import 'dart:convert';
+import 'dart:io';
+import 'package:shelf/shelf.dart';
+import 'package:shelf/shelf_io.dart' as io;
+import 'package:shelf_router/shelf_router.dart';
+
+final _tasks = <String, Map<String, dynamic>>{};
+var _seq = 0; // demo: em produção use UUID
+
+Response _json(Object body, {int status = 200}) => Response(
+      status,
+      body: jsonEncode(body),
+      headers: {'content-type': 'application/json'},
+    );
+
+Response _problem(int status, String code) => _json({'status': status, 'code': code}, status: status);
+
+Middleware problems() => (inner) => (req) async {
+      try {
+        return await inner(req);
+      } on FormatException {
+        return _problem(400, 'BAD_REQUEST');
+      } catch (e, s) {
+        stderr.writeln('$e\n$s');
+        return _problem(500, 'INTERNAL');
+      }
+    };
+
+Future<void> main() async {
+  final router = Router()
+    ..get('/v1/tasks', (Request req) => _json({'data': _tasks.values.toList()}))
+    ..post('/v1/tasks', (Request req) async {
+      final body = jsonDecode(await req.readAsString());
+      final title = body is Map ? body['title'] : null;
+      if (title is! String || title.isEmpty) return _problem(422, 'VALIDATION_FAILED');
+      final id = '${++_seq}';
+      return _json(_tasks[id] = {'id': id, 'title': title, 'done': false}, status: 201);
+    })
+    ..post('/v1/tasks/<id>/complete', (Request req, String id) {
+      final task = _tasks[id];
+      if (task == null) return _problem(404, 'TASK_NOT_FOUND');
+      task['done'] = true;
+      return _json(task);
+    });
+
+  final handler = const Pipeline()
+      .addMiddleware(logRequests())
+      .addMiddleware(problems())
+      .addHandler(router.call);
+
+  final server = await io.serve(handler, InternetAddress.anyIPv4, 8081);
+  print('http://localhost:${server.port}');
+}
+```
+
+Como rodar: `dart pub get && dart run bin/server.dart` e:
+
+```bash
+curl -i -X POST localhost:8081/v1/tasks -H 'Content-Type: application/json' -d '{"title":"Comprar café"}'
+curl -i -X POST localhost:8081/v1/tasks/1/complete
+curl -i -X POST localhost:8081/v1/tasks -d '{oops'
+curl localhost:8081/v1/tasks
+```
+
+O que observar: o JSON inválido cai no middleware e vira 400 padronizado em vez de derrubar a requisição; o `logRequests` imprime cada chamada; `dart compile exe bin/server.dart -o server` gera um binário único para o Dockerfile. O app consome com o mesmo `TasksApi` das seções anteriores, apontando `API_URL` para a porta 8081.
+
 ---
 
 ## 9. BFF – Backend for Frontend
@@ -570,6 +1111,83 @@ async home(@Req() req) {
 ```
 
 Use quando há vários serviços ou clientes distintos (mobile e web). Evite em sistemas pequenos: é mais um componente para manter. Proteja a latência com timeouts por serviço e resposta parcial (a home carrega mesmo se "notificações" falhar).
+
+### Mini-projeto: BFF home com resposta parcial
+
+Objetivo: endpoint `GET /v1/home` em NestJS que agrega três serviços internos em paralelo, com timeout individual; só o serviço de usuário é essencial, os demais degradam para um valor padrão e a resposta indica que veio parcial.
+
+```typescript
+// src/home/clients.ts  (Node 18+, fetch nativo)
+async function getJson<T>(url: string, ms: number): Promise<T> {
+  const res = await fetch(url, { signal: AbortSignal.timeout(ms) });
+  if (!res.ok) throw new Error(`${url} -> ${res.status}`);
+  return res.json() as Promise<T>;
+}
+
+const USERS = process.env.USERS_URL ?? 'http://localhost:4001';
+const TASKS = process.env.TASKS_URL ?? 'http://localhost:4002';
+const NOTIFS = process.env.NOTIFS_URL ?? 'http://localhost:4003';
+
+export const services = {
+  user: (id: string) => getJson<{ name: string; avatarUrl: string }>(`${USERS}/users/${id}`, 1500),
+  openTasks: (id: string) => getJson<{ id: string; title: string }[]>(`${TASKS}/users/${id}/tasks?open=1&limit=5`, 800),
+  unread: (id: string) => getJson<{ count: number }>(`${NOTIFS}/users/${id}/unread`, 800),
+};
+```
+
+```typescript
+// src/home/home.controller.ts
+import { Controller, Get, Req, UseGuards } from '@nestjs/common';
+import { AuthGuard } from '@nestjs/passport';
+import { services } from './clients';
+
+@Controller({ path: 'home', version: '1' })
+@UseGuards(AuthGuard('jwt'))
+export class HomeController {
+  @Get()
+  async home(@Req() req) {
+    const uid: string = req.user.sub;
+    const [user, tasks, unread] = await Promise.allSettled([
+      services.user(uid),
+      services.openTasks(uid),
+      services.unread(uid),
+    ]);
+    if (user.status === 'rejected') throw user.reason; // essencial: vira 5xx padronizado
+    return {
+      user: { name: user.value.name, avatar: user.value.avatarUrl },
+      tasks: tasks.status === 'fulfilled' ? tasks.value : [],
+      unread: unread.status === 'fulfilled' ? unread.value.count : null,
+      partial: tasks.status === 'rejected' || unread.status === 'rejected',
+    };
+  }
+}
+```
+
+```dart
+class HomeData {
+  HomeData.fromJson(Map<String, dynamic> j)
+      : name = j['user']['name'] as String,
+        tasks = [for (final t in j['tasks'] as List) t['title'] as String],
+        unread = j['unread'] as int?,
+        partial = j['partial'] as bool;
+  final String name;
+  final List<String> tasks;
+  final int? unread; // null = indisponível, não "zero"
+  final bool partial;
+}
+
+// na AppBar
+Badge(
+  isLabelVisible: (home.unread ?? 0) > 0,
+  label: Text('${home.unread}'),
+  child: const Icon(Icons.notifications),
+)
+// aviso discreto quando home.partial == true: "Alguns dados não carregaram"
+```
+
+Como rodar: suba três servidores simples nas portas 4001, 4002 e 4003 (podem ser `npx json-server` ou o servidor Express da seção 2 adaptado), inicie o BFF com o guard JWT do mini-projeto da seção 5 e chame `curl localhost:3000/v1/home -H "Authorization: Bearer $TOKEN"`.
+
+O que observar: com tudo no ar, `partial` é `false`; derrube o serviço de notificações e a home ainda responde 200 com `unread: null` e `partial: true`; derrube o de usuários e a resposta passa a ser erro. O app faz uma chamada em vez de três.
 
 ---
 
@@ -612,6 +1230,83 @@ Future<void> firebaseBackgroundHandler(RemoteMessage m) async {
 | Tópicos | Difusão por assunto | Inscrição via `subscribeToTopic` |
 
 Boas práticas: guarde vários tokens por usuário (um por dispositivo); apague tokens inválidos; no iOS configure a chave APNs no console Firebase; peça permissão no momento certo, não na abertura do app; não envie dados sensíveis no payload.
+
+### Mini-projeto: Registro de dispositivos e envio de push
+
+Objetivo: o app registra o token FCM de cada aparelho; o servidor envia uma notificação a todos os dispositivos do usuário e remove tokens inválidos; tocar na notificação abre a rota indicada.
+
+```javascript
+// push-server.js  (npm i express firebase-admin; "type": "module")
+// GOOGLE_APPLICATION_CREDENTIALS apontando para a chave de serviço do Firebase
+import express from 'express';
+import { initializeApp, applicationDefault } from 'firebase-admin/app';
+import { getMessaging } from 'firebase-admin/messaging';
+
+initializeApp({ credential: applicationDefault() });
+const devices = new Map(); // userId -> Set<token>; em produção, tabela com índice único no token
+
+const app = express();
+app.use(express.json());
+// demo: o usuário vem do cabeçalho; em produção, do JWT
+app.use((req, _res, next) => { req.userId = req.get('x-user-id') ?? 'u1'; next(); });
+
+app.post('/v1/devices', (req, res) => {
+  const { token } = req.body ?? {};
+  if (typeof token !== 'string' || !token) return res.status(422).json({ code: 'VALIDATION_FAILED' });
+  if (!devices.has(req.userId)) devices.set(req.userId, new Set());
+  devices.get(req.userId).add(token);
+  res.sendStatus(204);
+});
+
+const DEAD = ['messaging/registration-token-not-registered', 'messaging/invalid-registration-token'];
+
+async function notifyUser(userId, title, body, route) {
+  const tokens = [...(devices.get(userId) ?? [])];
+  if (!tokens.length) return { sent: 0 };
+  const r = await getMessaging().sendEachForMulticast({
+    tokens,
+    notification: { title, body },
+    data: { route },
+  });
+  r.responses.forEach((x, i) => {
+    if (!x.success && DEAD.includes(x.error?.code)) devices.get(userId).delete(tokens[i]);
+  });
+  return { sent: r.successCount, failed: r.failureCount };
+}
+
+app.post('/v1/tasks/:id/remind', async (req, res) => {
+  res.json(await notifyUser(req.userId, 'Tarefa vencendo', 'Toque para abrir', `/tasks/${req.params.id}`));
+});
+
+app.listen(3000);
+```
+
+App (complementa o `setupPush` da seção; o roteador é um `GoRouter` global):
+
+```dart
+Future<void> registerDevice(Dio dio, String token) =>
+    dio.post('/v1/devices', data: {'token': token});
+
+Future<void> wirePushNavigation(GoRouter router) async {
+  // app fechado: a notificação que o abriu
+  final initial = await FirebaseMessaging.instance.getInitialMessage();
+  if (initial?.data['route'] != null) router.go(initial!.data['route'] as String);
+
+  // app em segundo plano: usuário tocou
+  FirebaseMessaging.onMessageOpenedApp.listen((m) {
+    final route = m.data['route'] as String?;
+    if (route != null) router.go(route);
+  });
+}
+```
+
+Como rodar: configure o Firebase no app (`flutterfire configure`), rode o app em um aparelho real ou emulador com Google Play, chame `registerDevice` com o token e dispare:
+
+```bash
+curl -X POST localhost:3000/v1/tasks/42/remind -H 'x-user-id: u1'
+```
+
+O que observar: com o app em segundo plano a notificação aparece e o toque abre `/tasks/42`; registrar dois aparelhos no mesmo usuário entrega nos dois (`sent: 2`); desinstale o app em um deles e, após o próximo envio, o token morto sai do conjunto.
 
 ---
 
@@ -657,6 +1352,83 @@ const baseUrl = String.fromEnvironment('API_URL', defaultValue: 'http://10.0.2.2
 ```
 
 Android bloqueia HTTP sem TLS por padrão em releases; para desenvolvimento use `android:usesCleartextTraffic="true"` apenas no manifesto de debug. No iOS, exceções de ATS também só em debug.
+
+### Mini-projeto: Stack local com migração automática
+
+Objetivo: um `docker compose up` que entrega Postgres já com o esquema e dados de exemplo, mais uma interface web (Adminer) para inspecionar, e o app apontando para a máquina host.
+
+```text
+backend/
+├── docker-compose.yml
+├── .env
+└── db/init/
+    ├── 01-schema.sql
+    └── 02-seed.sql
+```
+
+```yaml
+# docker-compose.yml
+services:
+  db:
+    image: postgres:16
+    env_file: .env
+    ports: ["5432:5432"]
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+      - ./db/init:/docker-entrypoint-initdb.d:ro   # roda só na primeira criação do volume
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U $${POSTGRES_USER} -d $${POSTGRES_DB}"]
+      interval: 5s
+      retries: 10
+  adminer:
+    image: adminer
+    ports: ["8080:8080"]
+    depends_on:
+      db: { condition: service_healthy }
+volumes:
+  pgdata:
+```
+
+```text
+# .env
+POSTGRES_USER=app
+POSTGRES_PASSWORD=app
+POSTGRES_DB=tasks
+```
+
+```sql
+-- db/init/01-schema.sql
+create table tasks (
+  id uuid primary key default gen_random_uuid(),
+  title text not null check (length(title) between 1 and 200),
+  done boolean not null default false,
+  created_at timestamptz not null default now()
+);
+
+-- db/init/02-seed.sql
+insert into tasks (title, done) values
+  ('Comprar café', false), ('Pagar conta', true), ('Estudar Dart', false);
+```
+
+```dart
+// o app escolhe o host conforme a plataforma, sem editar código
+const _env = String.fromEnvironment('API_URL');
+String get baseUrl {
+  if (_env.isNotEmpty) return _env;
+  return Platform.isAndroid ? 'http://10.0.2.2:3000' : 'http://localhost:3000';
+}
+```
+
+Como rodar:
+
+```bash
+docker compose up -d
+docker compose exec db psql -U app -d tasks -c 'select title, done from tasks;'
+# Adminer em http://localhost:8080 (sistema PostgreSQL, servidor "db")
+docker compose down -v   # apaga o volume e refaz o esquema na próxima subida
+```
+
+O que observar: as três tarefas já existem na primeira subida; alterar os `.sql` não tem efeito enquanto o volume `pgdata` existir (por isso o `down -v`); a API em Node ou Dart roda no host na porta 3000 e conecta em `localhost:5432`, e o emulador Android a alcança por `10.0.2.2`.
 
 ---
 

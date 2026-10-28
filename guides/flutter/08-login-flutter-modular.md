@@ -566,6 +566,98 @@ Quem usa o módulo decide se vai:
 
 ---
 
+### Mini-projeto: validação de formulário isolada
+
+**Objetivo:** praticar `Form`, `GlobalKey<FormState>` e validadores puros, sem controller nem repositório.
+
+```dart
+import 'package:flutter/material.dart';
+
+String? validateEmail(String? v) {
+  final value = v?.trim() ?? '';
+  if (value.isEmpty) return 'Informe o e-mail';
+  if (!RegExp(r'^[^@\s]+@[^@\s]+\.[^@\s]+$').hasMatch(value)) {
+    return 'E-mail inválido';
+  }
+  return null;
+}
+
+String? validatePassword(String? v) {
+  if (v == null || v.isEmpty) return 'Informe a senha';
+  if (v.length < 6) return 'Mínimo de 6 caracteres';
+  return null;
+}
+
+void main() => runApp(const MaterialApp(home: FormDemo()));
+
+class FormDemo extends StatefulWidget {
+  const FormDemo({super.key});
+
+  @override
+  State<FormDemo> createState() => _FormDemoState();
+}
+
+class _FormDemoState extends State<FormDemo> {
+  final _formKey = GlobalKey<FormState>();
+  final _email = TextEditingController();
+  final _password = TextEditingController();
+  String _result = '';
+
+  @override
+  void dispose() {
+    _email.dispose();
+    _password.dispose();
+    super.dispose();
+  }
+
+  void _submit() {
+    if (!_formKey.currentState!.validate()) return;
+    setState(() => _result = 'Válido: ${_email.text.trim()}');
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return Scaffold(
+      appBar: AppBar(title: const Text('Validação')),
+      body: Padding(
+        padding: const EdgeInsets.all(16),
+        child: Form(
+          key: _formKey,
+          autovalidateMode: AutovalidateMode.onUserInteraction,
+          child: Column(children: [
+            TextFormField(
+              controller: _email,
+              keyboardType: TextInputType.emailAddress,
+              decoration: const InputDecoration(labelText: 'E-mail'),
+              validator: validateEmail,
+            ),
+            TextFormField(
+              controller: _password,
+              obscureText: true,
+              decoration: const InputDecoration(labelText: 'Senha'),
+              validator: validatePassword,
+            ),
+            const SizedBox(height: 16),
+            FilledButton(onPressed: _submit, child: const Text('Entrar')),
+            Text(_result),
+          ]),
+        ),
+      ),
+    );
+  }
+}
+```
+
+**Como rodar:** crie um app com `flutter create demo`, substitua `lib/main.dart` por este código e execute `flutter run`.
+
+**O que observar:**
+
+- os validadores são funções puras e testáveis sem widget
+- `validate()` bloqueia o envio e exibe todos os erros de uma vez
+- com `onUserInteraction`, o erro some assim que o campo fica válido
+
+---
+
 ## 6.7 `lib/modules/login/login_module.dart`
 
 ```dart
@@ -690,6 +782,90 @@ class MyApp extends StatelessWidget {
 ### O que esse exemplo mostra?
 
 Mostra o uso completo do módulo em um app host.
+
+### Mini-projeto: injeção de dependência trocando o repositório
+
+**Objetivo:** ver o contrato `AuthRepository` sendo trocado (sucesso x falha) sem alterar a tela nem o caso de uso.
+
+```dart
+import 'package:flutter/material.dart';
+
+abstract class AuthRepository {
+  Future<String> signIn(String email, String password);
+}
+
+class FakeOkRepository implements AuthRepository {
+  @override
+  Future<String> signIn(String email, String password) async {
+    await Future.delayed(const Duration(milliseconds: 600));
+    return 'token-de-$email';
+  }
+}
+
+class FakeFailRepository implements AuthRepository {
+  @override
+  Future<String> signIn(String email, String password) async {
+    await Future.delayed(const Duration(milliseconds: 600));
+    throw Exception('Servidor indisponível');
+  }
+}
+
+class LoginDemoModule {
+  final AuthRepository repository;
+  const LoginDemoModule(this.repository);
+
+  Widget createPage() => LoginDemoPage(repository: repository);
+}
+
+void main() {
+  const useFailure = false; // troque para true e faça hot restart
+  final AuthRepository repo =
+      useFailure ? FakeFailRepository() : FakeOkRepository();
+  runApp(MaterialApp(home: LoginDemoModule(repo).createPage()));
+}
+
+class LoginDemoPage extends StatefulWidget {
+  final AuthRepository repository;
+  const LoginDemoPage({super.key, required this.repository});
+
+  @override
+  State<LoginDemoPage> createState() => _LoginDemoPageState();
+}
+
+class _LoginDemoPageState extends State<LoginDemoPage> {
+  String _status = 'Aguardando';
+
+  Future<void> _login() async {
+    setState(() => _status = 'Carregando...');
+    try {
+      final token = await widget.repository.signIn('a@b.com', '123456');
+      if (mounted) setState(() => _status = 'Sucesso: $token');
+    } catch (e) {
+      if (mounted) setState(() => _status = 'Erro: $e');
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return Scaffold(
+      body: Center(
+        child: Column(mainAxisSize: MainAxisSize.min, children: [
+          Text(_status),
+          const SizedBox(height: 12),
+          FilledButton(onPressed: _login, child: const Text('Entrar')),
+        ]),
+      ),
+    );
+  }
+}
+```
+
+**Como rodar:** `flutter run` com este `main.dart`; alterne `useFailure` e reinicie.
+
+**O que observar:**
+
+- a página só conhece a interface; quem escolhe a implementação é o `main`
+- é o mesmo princípio que o `flutter_modular` aplica com binds, mas feito à mão
 
 ---
 
@@ -954,6 +1130,115 @@ Isso permite trocar armazenamento sem mexer no domínio principal.
 
 ---
 
+### Mini-projeto: sessão persistida e guard de rotas
+
+**Objetivo:** proteger a rota `/home`: sem sessão, o usuário é redirecionado para `/login`. O armazenamento fica atrás de um contrato (aqui em memória; em produção, `flutter_secure_storage`).
+
+```dart
+import 'package:flutter/material.dart';
+
+abstract class SessionStore {
+  Future<String?> read();
+  Future<void> save(String token);
+  Future<void> clear();
+}
+
+class MemorySessionStore implements SessionStore {
+  String? _token;
+  @override
+  Future<String?> read() async => _token;
+  @override
+  Future<void> save(String token) async => _token = token;
+  @override
+  Future<void> clear() async => _token = null;
+}
+
+final store = MemorySessionStore();
+final session = ValueNotifier<String?>(null);
+
+void main() async {
+  WidgetsFlutterBinding.ensureInitialized();
+  session.value = await store.read(); // restaura sessão no boot
+  runApp(const GuardApp());
+}
+
+class GuardApp extends StatelessWidget {
+  const GuardApp({super.key});
+
+  @override
+  Widget build(BuildContext context) {
+    return MaterialApp(
+      initialRoute: '/home',
+      onGenerateRoute: (settings) {
+        final logged = session.value != null;
+        final name = (settings.name == '/home' && !logged)
+            ? '/login' // guard
+            : settings.name;
+        return MaterialPageRoute(
+          settings: RouteSettings(name: name),
+          builder: (_) => name == '/home' ? const HomePage() : const LoginPage(),
+        );
+      },
+    );
+  }
+}
+
+class LoginPage extends StatelessWidget {
+  const LoginPage({super.key});
+
+  @override
+  Widget build(BuildContext context) {
+    return Scaffold(
+      body: Center(
+        child: FilledButton(
+          onPressed: () async {
+            await store.save('token-123');
+            session.value = 'token-123';
+            if (context.mounted) {
+              Navigator.pushReplacementNamed(context, '/home');
+            }
+          },
+          child: const Text('Entrar'),
+        ),
+      ),
+    );
+  }
+}
+
+class HomePage extends StatelessWidget {
+  const HomePage({super.key});
+
+  @override
+  Widget build(BuildContext context) {
+    return Scaffold(
+      appBar: AppBar(title: const Text('Área protegida')),
+      body: Center(
+        child: FilledButton(
+          onPressed: () async {
+            await store.clear();
+            session.value = null;
+            if (context.mounted) {
+              Navigator.pushReplacementNamed(context, '/login');
+            }
+          },
+          child: const Text('Sair'),
+        ),
+      ),
+    );
+  }
+}
+```
+
+**Como rodar:** `flutter run`. O app abre em `/home`, mas cai em `/login` por não haver sessão.
+
+**O que observar:**
+
+- a decisão de acesso fica em um único ponto (`onGenerateRoute`), não nas telas
+- trocar `MemorySessionStore` por uma versão persistente não altera guard nem páginas
+- no `flutter_modular`, esse papel é do `RouteGuard`/`redirect` da rota
+
+---
+
 ## 13.3 Transformar em package local
 
 Estrutura:
@@ -980,6 +1265,130 @@ dependencies:
 - reaproveitamento entre vários apps
 - versionamento independente
 - manutenção centralizada
+
+---
+
+## 13.4 Projeto de extensão: login com refresh de token e logout global
+
+**Objetivo:** simular uma API cujo `accessToken` expira. Ao receber 401, o cliente tenta renovar com o `refreshToken` uma única vez; se falhar, dispara logout global que leva o app ao login de qualquer tela.
+
+```dart
+import 'package:flutter/material.dart';
+
+class Unauthorized implements Exception {}
+
+class FakeApi {
+  String validAccess = 'access-1';
+  final String validRefresh = 'refresh-1';
+
+  Future<String> getData(String access) async {
+    await Future.delayed(const Duration(milliseconds: 300));
+    if (access != validAccess) throw Unauthorized();
+    return 'dados secretos';
+  }
+
+  Future<String> refresh(String refresh) async {
+    await Future.delayed(const Duration(milliseconds: 300));
+    if (refresh != validRefresh) throw Unauthorized();
+    return validAccess = 'access-${DateTime.now().millisecondsSinceEpoch}';
+  }
+
+  void expireAccess() => validAccess = 'expirado';
+}
+
+class AuthClient {
+  final FakeApi api;
+  final VoidCallback onLogout;
+  String access = 'access-1';
+  String refreshToken = 'refresh-1';
+  AuthClient(this.api, this.onLogout);
+
+  Future<String> fetch() async {
+    try {
+      return await api.getData(access);
+    } on Unauthorized {
+      try {
+        access = await api.refresh(refreshToken);
+        return await api.getData(access); // retenta uma única vez
+      } on Unauthorized {
+        onLogout(); // refresh inválido: logout global
+        rethrow;
+      }
+    }
+  }
+}
+
+final navKey = GlobalKey<NavigatorState>();
+final api = FakeApi();
+final client = AuthClient(api, () {
+  navKey.currentState?.pushNamedAndRemoveUntil('/login', (_) => false);
+});
+
+void main() => runApp(MaterialApp(
+      navigatorKey: navKey,
+      initialRoute: '/login',
+      routes: {
+        '/login': (_) => Scaffold(
+              body: Center(
+                child: FilledButton(
+                  onPressed: () => navKey.currentState!.pushNamed('/home'),
+                  child: const Text('Entrar'),
+                ),
+              ),
+            ),
+        '/home': (_) => const HomePage(),
+      },
+    ));
+
+class HomePage extends StatefulWidget {
+  const HomePage({super.key});
+
+  @override
+  State<HomePage> createState() => _HomePageState();
+}
+
+class _HomePageState extends State<HomePage> {
+  String _out = '-';
+
+  Future<void> _load() async {
+    try {
+      final r = await client.fetch();
+      setState(() => _out = r);
+    } on Unauthorized {
+      // o logout global já navegou
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return Scaffold(
+      appBar: AppBar(title: const Text('Home')),
+      body: Center(
+        child: Column(mainAxisSize: MainAxisSize.min, children: [
+          Text(_out),
+          FilledButton(onPressed: _load, child: const Text('Buscar')),
+          TextButton(
+            onPressed: api.expireAccess,
+            child: const Text('Expirar access token'),
+          ),
+          TextButton(
+            onPressed: () => client.refreshToken = 'invalido',
+            child: const Text('Invalidar refresh token'),
+          ),
+        ]),
+      ),
+    );
+  }
+}
+```
+
+**Como rodar:** `flutter run`, entre e toque em "Buscar".
+
+**O que observar:**
+
+- "Expirar access token" e depois "Buscar": o refresh acontece em silêncio e os dados voltam
+- "Invalidar refresh token", expirar e buscar: o app volta ao login via `navigatorKey`, sem depender da tela atual
+- em produção, serialize refreshes concorrentes (um único `Future` compartilhado) e limpe o `SessionStore` no logout
 
 ---
 

@@ -11,9 +11,9 @@ Guia para evoluir o sistema de tema único (`AppTheme.light()` / `AppTheme.dark(
 - [5. Seletor de tema (UI)](#5-seletor-de-tema-ui)
 - [6. Persistência da escolha](#6-persistência-da-escolha)
 - [7. Como o Flavor entra nisso](#7-como-o-flavor-entra-nisso)
-- [8. Boas práticas](#8-boas-práticas)
-- [9. Checklist](#9-checklist)
-- [10. Projeto TaskFlow – Etapa 15: o usuário escolhe o tema](#10-projeto-taskflow--etapa-15-o-usuário-escolhe-o-tema)
+- [8. Projeto: App com 3 famílias de tema selecionáveis e persistidas](#8-projeto-app-com-3-famílias-de-tema-selecionáveis-e-persistidas)
+- [9. Boas práticas](#9-boas-práticas)
+- [10. Checklist](#10-checklist)
 
 ---
 
@@ -292,6 +292,102 @@ String _labelFor(ThemeFamily f) => switch (f) {
 
 O toggle de dark/light (ícone de lua no print) é separado, e mexe só em `themeController.setMode(...)` — não interage com `setFamily`.
 
+### Mini-projeto: Seletor de família de tema
+
+**Objetivo:** trocar a família (cores e forma) e o brightness em runtime, em um único arquivo, com famílias definidas por seed e raio.
+
+```dart
+import 'package:flutter/material.dart';
+
+enum Family {
+  material('Material', Color(0xFF6750A4), 16),
+  ocean('Ocean', Color(0xFF0061A4), 8),
+  brutal('Brutal', Color(0xFFFFB300), 0);
+
+  const Family(this.label, this.seed, this.radius);
+  final String label;
+  final Color seed;
+  final double radius;
+}
+
+ThemeData build(Family f, Brightness b) {
+  final shape = RoundedRectangleBorder(
+    borderRadius: BorderRadius.circular(f.radius),
+    side: f == Family.brutal ? const BorderSide(width: 2) : BorderSide.none,
+  );
+  return ThemeData(
+    useMaterial3: true,
+    colorScheme: ColorScheme.fromSeed(seedColor: f.seed, brightness: b),
+    cardTheme: CardThemeData(shape: shape),
+    filledButtonTheme: FilledButtonThemeData(style: FilledButton.styleFrom(shape: shape)),
+  );
+}
+
+void main() => runApp(const App());
+
+class App extends StatefulWidget {
+  const App({super.key});
+  @override
+  State<App> createState() => _AppState();
+}
+
+class _AppState extends State<App> {
+  Family family = Family.material;
+  ThemeMode mode = ThemeMode.light;
+
+  @override
+  Widget build(BuildContext context) => MaterialApp(
+        theme: build(family, Brightness.light),
+        darkTheme: build(family, Brightness.dark),
+        themeMode: mode,
+        home: Scaffold(
+          appBar: AppBar(
+            title: const Text('Famílias de tema'),
+            actions: [
+              IconButton(
+                icon: const Icon(Icons.brightness_6),
+                onPressed: () => setState(() =>
+                    mode = mode == ThemeMode.light ? ThemeMode.dark : ThemeMode.light),
+              ),
+            ],
+          ),
+          body: Padding(
+            padding: const EdgeInsets.all(16),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Wrap(spacing: 8, children: [
+                  for (final f in Family.values)
+                    ChoiceChip(
+                      label: Text(f.label),
+                      avatar: CircleAvatar(backgroundColor: f.seed),
+                      selected: f == family,
+                      onSelected: (_) => setState(() => family = f),
+                    ),
+                ]),
+                const SizedBox(height: 24),
+                Card(
+                  child: Padding(
+                    padding: const EdgeInsets.all(16),
+                    child: Column(children: [
+                      const Text('Card de exemplo'),
+                      const SizedBox(height: 12),
+                      FilledButton(onPressed: () {}, child: const Text('Ação')),
+                    ]),
+                  ),
+                ),
+              ],
+            ),
+          ),
+        ),
+      );
+}
+```
+
+**Como rodar:** `flutter run`.
+
+**O que observar:** família e brightness são eixos independentes (3 x 2 = 6 combinações); "Brutal" troca raio e borda, não só a cor. Ainda não há persistência: reiniciar volta ao padrão.
+
 ---
 
 ## 6. Persistência da escolha
@@ -324,6 +420,89 @@ class ThemeController extends ChangeNotifier {
 ```
 
 Carregue antes do `runApp` (ou mostre a tela inicial já com o padrão e aplique assim que o `Future` resolver) para evitar flash do tema errado.
+
+### Mini-projeto: Persistência com shared_preferences
+
+**Objetivo:** guardar família e modo escolhidos e restaurá-los no boot, sem flash do tema errado.
+
+Dependência: `flutter pub add shared_preferences`.
+
+```dart
+import 'package:flutter/material.dart';
+import 'package:shared_preferences/shared_preferences.dart';
+
+class PrefsTheme extends ChangeNotifier {
+  PrefsTheme(SharedPreferences prefs)
+      : _prefs = prefs,
+        seedIndex = prefs.getInt('seed') ?? 0,
+        mode = ThemeMode.values.asNameMap()[prefs.getString('mode')] ?? ThemeMode.system;
+
+  static const seeds = [Colors.indigo, Colors.teal, Colors.deepOrange];
+  final SharedPreferences _prefs;
+  int seedIndex;
+  ThemeMode mode;
+
+  Future<void> setSeed(int i) async {
+    seedIndex = i;
+    notifyListeners();
+    await _prefs.setInt('seed', i);
+  }
+
+  Future<void> setMode(ThemeMode m) async {
+    mode = m;
+    notifyListeners();
+    await _prefs.setString('mode', m.name);
+  }
+}
+
+Future<void> main() async {
+  WidgetsFlutterBinding.ensureInitialized();
+  final theme = PrefsTheme(await SharedPreferences.getInstance());
+  runApp(ListenableBuilder(
+    listenable: theme,
+    builder: (_, __) {
+      final seed = PrefsTheme.seeds[theme.seedIndex];
+      return MaterialApp(
+        theme: ThemeData(colorScheme: ColorScheme.fromSeed(seedColor: seed)),
+        darkTheme: ThemeData(
+          colorScheme: ColorScheme.fromSeed(seedColor: seed, brightness: Brightness.dark),
+        ),
+        themeMode: theme.mode,
+        home: Scaffold(
+          appBar: AppBar(title: const Text('Tema persistido')),
+          body: Padding(
+            padding: const EdgeInsets.all(16),
+            child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+              Wrap(spacing: 8, children: [
+                for (var i = 0; i < PrefsTheme.seeds.length; i++)
+                  ChoiceChip(
+                    label: Text('Tema ${i + 1}'),
+                    selected: i == theme.seedIndex,
+                    onSelected: (_) => theme.setSeed(i),
+                  ),
+              ]),
+              const SizedBox(height: 16),
+              SegmentedButton<ThemeMode>(
+                segments: const [
+                  ButtonSegment(value: ThemeMode.system, label: Text('Sistema')),
+                  ButtonSegment(value: ThemeMode.light, label: Text('Claro')),
+                  ButtonSegment(value: ThemeMode.dark, label: Text('Escuro')),
+                ],
+                selected: {theme.mode},
+                onSelectionChanged: (s) => theme.setMode(s.first),
+              ),
+            ]),
+          ),
+        ),
+      );
+    },
+  ));
+}
+```
+
+**Como rodar:** `flutter run`, escolha um tema e um modo, feche o app por completo e abra de novo.
+
+**O que observar:** o app abre já com a escolha anterior, pois as preferências são lidas antes do `runApp`; salvar é assíncrono, mas a UI muda primeiro (`notifyListeners` antes do `await`).
 
 ---
 
@@ -379,9 +558,270 @@ Isso substitui a seção 12 (Theming por flavor) de [02-flavors.md](02-flavors.m
 
 > Em builds white-label simples (um tema fixo por cliente, sem seletor), a abordagem do [02-flavors.md §12](02-flavors.md#12-theming-por-flavor) continua sendo a mais simples — não migre para este modelo sem necessidade real de múltiplos temas em runtime.
 
+### Mini-projeto: Tema por flavor via `--dart-define`
+
+**Objetivo:** simular flavors sem configurar Gradle/Xcode: o valor de `FLAVOR` define a família padrão e quais famílias o seletor mostra.
+
+```dart
+import 'package:flutter/material.dart';
+
+enum Family { material, ocean, brutal }
+
+const flavor = String.fromEnvironment('FLAVOR', defaultValue: 'dev');
+
+List<Family> availableFor(String f) =>
+    f == 'prod' ? [Family.material, Family.ocean] : Family.values;
+
+Family defaultFor(String f) => f == 'dev' ? Family.brutal : Family.material;
+
+const seeds = {
+  Family.material: Colors.deepPurple,
+  Family.ocean: Colors.blue,
+  Family.brutal: Colors.amber,
+};
+
+void main() => runApp(const App());
+
+class App extends StatefulWidget {
+  const App({super.key});
+  @override
+  State<App> createState() => _AppState();
+}
+
+class _AppState extends State<App> {
+  Family family = defaultFor(flavor);
+
+  @override
+  Widget build(BuildContext context) => MaterialApp(
+        theme: ThemeData(colorScheme: ColorScheme.fromSeed(seedColor: seeds[family]!)),
+        home: Scaffold(
+          appBar: AppBar(title: Text('Flavor: $flavor')),
+          body: Padding(
+            padding: const EdgeInsets.all(16),
+            child: Wrap(spacing: 8, children: [
+              for (final f in availableFor(flavor))
+                ChoiceChip(
+                  label: Text(f.name),
+                  selected: f == family,
+                  onSelected: (_) => setState(() => family = f),
+                ),
+            ]),
+          ),
+        ),
+      );
+}
+```
+
+**Como rodar:** `flutter run --dart-define=FLAVOR=dev`, depois `--dart-define=FLAVOR=prod`.
+
+**O que observar:** em `dev` aparecem 3 famílias e o padrão é "brutal"; em `prod` só 2, com padrão "material". O flavor filtra e define o padrão, mas não fixa o tema ativo.
+
 ---
 
-## 8. Boas práticas
+## 8. Projeto: App com 3 famílias de tema selecionáveis e persistidas
+
+**Objetivo:** juntar tudo em um app multi-arquivo: famílias com cor e forma, `ThemeController` persistido, tela de configurações e tela de demonstração.
+
+Estrutura de pastas:
+
+```
+lib/
+├── main.dart
+├── core/theme/
+│   ├── theme_family.dart       # enum com seed, raio e borda
+│   ├── app_theme_builder.dart  # ThemeData por família + brightness
+│   └── theme_controller.dart   # estado + persistência
+└── features/
+    ├── home/home_page.dart     # demonstração
+    └── settings/settings_page.dart
+```
+
+Dependência: `flutter pub add shared_preferences`.
+
+```dart
+// lib/core/theme/theme_family.dart
+import 'package:flutter/material.dart';
+
+enum ThemeFamily {
+  material('Material', Color(0xFF6750A4), 16, 0),
+  ocean('Ocean', Color(0xFF0061A4), 8, 1),
+  brutal('Brutal', Color(0xFFFFB300), 0, 2);
+
+  const ThemeFamily(this.label, this.seed, this.radius, this.border);
+  final String label;
+  final Color seed;
+  final double radius;
+  final double border;
+}
+```
+
+```dart
+// lib/core/theme/app_theme_builder.dart
+import 'package:flutter/material.dart';
+import 'theme_family.dart';
+
+ThemeData buildTheme(ThemeFamily f, Brightness b) {
+  final scheme = ColorScheme.fromSeed(seedColor: f.seed, brightness: b);
+  final shape = RoundedRectangleBorder(
+    borderRadius: BorderRadius.circular(f.radius),
+    side: f.border == 0 ? BorderSide.none : BorderSide(color: scheme.outline, width: f.border),
+  );
+  return ThemeData(
+    useMaterial3: true,
+    colorScheme: scheme,
+    cardTheme: CardThemeData(shape: shape, elevation: f.border > 1 ? 0 : 1),
+    filledButtonTheme: FilledButtonThemeData(style: FilledButton.styleFrom(shape: shape)),
+  );
+}
+```
+
+```dart
+// lib/core/theme/theme_controller.dart
+import 'package:flutter/material.dart';
+import 'package:shared_preferences/shared_preferences.dart';
+import 'theme_family.dart';
+
+class ThemeController extends ChangeNotifier {
+  ThemeController(SharedPreferences prefs)
+      : _prefs = prefs,
+        family = ThemeFamily.values.asNameMap()[prefs.getString('family')] ?? ThemeFamily.material,
+        mode = ThemeMode.values.asNameMap()[prefs.getString('mode')] ?? ThemeMode.system;
+
+  final SharedPreferences _prefs;
+  ThemeFamily family;
+  ThemeMode mode;
+
+  Future<void> setFamily(ThemeFamily f) async {
+    if (f == family) return;
+    family = f;
+    notifyListeners();
+    await _prefs.setString('family', f.name);
+  }
+
+  Future<void> setMode(ThemeMode m) async {
+    if (m == mode) return;
+    mode = m;
+    notifyListeners();
+    await _prefs.setString('mode', m.name);
+  }
+}
+```
+
+```dart
+// lib/features/settings/settings_page.dart
+import 'package:flutter/material.dart';
+import '../../core/theme/theme_controller.dart';
+import '../../core/theme/theme_family.dart';
+
+class SettingsPage extends StatelessWidget {
+  const SettingsPage({super.key, required this.controller});
+  final ThemeController controller;
+
+  @override
+  Widget build(BuildContext context) => ListenableBuilder(
+        listenable: controller,
+        builder: (context, _) => Scaffold(
+          appBar: AppBar(title: const Text('Aparência')),
+          body: ListView(padding: const EdgeInsets.all(16), children: [
+            Text('Família', style: Theme.of(context).textTheme.titleMedium),
+            const SizedBox(height: 8),
+            Wrap(spacing: 8, children: [
+              for (final f in ThemeFamily.values)
+                ChoiceChip(
+                  avatar: CircleAvatar(backgroundColor: f.seed),
+                  label: Text(f.label),
+                  selected: f == controller.family,
+                  onSelected: (_) => controller.setFamily(f),
+                ),
+            ]),
+            const SizedBox(height: 24),
+            Text('Modo', style: Theme.of(context).textTheme.titleMedium),
+            const SizedBox(height: 8),
+            SegmentedButton<ThemeMode>(
+              segments: const [
+                ButtonSegment(value: ThemeMode.system, label: Text('Sistema')),
+                ButtonSegment(value: ThemeMode.light, label: Text('Claro')),
+                ButtonSegment(value: ThemeMode.dark, label: Text('Escuro')),
+              ],
+              selected: {controller.mode},
+              onSelectionChanged: (s) => controller.setMode(s.first),
+            ),
+          ]),
+        ),
+      );
+}
+```
+
+```dart
+// lib/features/home/home_page.dart
+import 'package:flutter/material.dart';
+import '../../core/theme/theme_controller.dart';
+import '../settings/settings_page.dart';
+
+class HomePage extends StatelessWidget {
+  const HomePage({super.key, required this.controller});
+  final ThemeController controller;
+
+  @override
+  Widget build(BuildContext context) => Scaffold(
+        appBar: AppBar(
+          title: const Text('Início'),
+          actions: [
+            IconButton(
+              icon: const Icon(Icons.palette_outlined),
+              onPressed: () => Navigator.of(context).push(MaterialPageRoute<void>(
+                builder: (_) => SettingsPage(controller: controller),
+              )),
+            ),
+          ],
+        ),
+        body: Padding(
+          padding: const EdgeInsets.all(16),
+          child: Card(
+            child: Padding(
+              padding: const EdgeInsets.all(16),
+              child: Column(mainAxisSize: MainAxisSize.min, children: [
+                const Text('Toque na paleta para trocar a aparência.'),
+                const SizedBox(height: 12),
+                FilledButton(onPressed: () {}, child: const Text('Botão')),
+              ]),
+            ),
+          ),
+        ),
+      );
+}
+```
+
+```dart
+// lib/main.dart
+import 'package:flutter/material.dart';
+import 'package:shared_preferences/shared_preferences.dart';
+import 'core/theme/app_theme_builder.dart';
+import 'core/theme/theme_controller.dart';
+import 'features/home/home_page.dart';
+
+Future<void> main() async {
+  WidgetsFlutterBinding.ensureInitialized();
+  final controller = ThemeController(await SharedPreferences.getInstance());
+  runApp(ListenableBuilder(
+    listenable: controller,
+    builder: (_, __) => MaterialApp(
+      theme: buildTheme(controller.family, Brightness.light),
+      darkTheme: buildTheme(controller.family, Brightness.dark),
+      themeMode: controller.mode,
+      home: HomePage(controller: controller),
+    ),
+  ));
+}
+```
+
+**Como rodar:** copie os arquivos para um projeto novo, adicione a dependência e rode `flutter run`.
+
+**O que observar:** a tela de configurações reage ao mesmo `ThemeController` do `MaterialApp`, então a troca é imediata; após reiniciar, família e modo voltam como estavam. Para incluir uma 4ª família, basta um novo valor no enum: o builder, o seletor e a persistência (`byName`) não mudam.
+
+---
+
+## 9. Boas práticas
 
 - **Não interpole entre `ThemeFamily` diferentes.** `lerp` suave faz sentido entre light/dark da mesma família; entre famílias, troque de forma abrupta (efeito de "recriar" a tela é aceitável e mais previsível visualmente).
 - **Sempre teste os 2×N combinações.** N famílias × 2 brightness = 2N combinações reais; um bug de contraste pode existir só em "Capri dark", por exemplo.
@@ -391,7 +831,7 @@ Isso substitui a seção 12 (Theming por flavor) de [02-flavors.md](02-flavors.m
 
 ---
 
-## 9. Checklist
+## 10. Checklist
 
 - [ ] Existe um enum `ThemeFamily` com todas as famílias suportadas
 - [ ] Cada família tem um par `light`/`dark` completo (`ThemePair`)
@@ -401,242 +841,3 @@ Isso substitui a seção 12 (Theming por flavor) de [02-flavors.md](02-flavors.m
 - [ ] Flavor define a família padrão e o subconjunto de famílias disponível, sem forçar qual está ativa
 - [ ] `prod` expõe só famílias aprovadas; `dev`/`hml` podem expor todas
 - [ ] Transição entre famílias não tenta interpolar forma/sombra de maneira estranha
-
----
-
-## 10. Projeto TaskFlow – Etapa 15: o usuário escolhe o tema
-
-### Objetivo e resultado
-
-Na etapa 14 o tema seguia só o sistema. Agora o usuário decide: escolhe entre claro, escuro ou sistema, e entre três famílias de cor, e a escolha sobrevive ao fechar o app. É uma versão enxuta da ideia deste capítulo (família + modo como eixos independentes); o eixo de flavor fica de fora.
-
-Ao final desta etapa o TaskFlow:
-
-- tem `Appearance`, um valor imutável com a família (`ThemeSeed`) e o modo (`ThemeMode`);
-- guarda a escolha com `shared_preferences`, atrás de uma interface (`AppearanceStore`);
-- expõe a escolha por um `Notifier` do Riverpod, e o `MaterialApp` reconstrói quando ela muda;
-- tem, na tela Ajustes, um `SegmentedButton` de modo e `ChoiceChip`s de cor;
-- é testado sem tocar o disco (store em memória).
-
-### Passo 1: dependência
-
-```bash
-flutter pub add shared_preferences
-```
-
-### Passo 2: o modelo
-
-Arquivo `lib/features/settings/domain/appearance.dart`. Cada `ThemeSeed` é uma família: um nome para exibir e uma cor semente. Os dois eixos (cor e modo) são independentes, como na seção 2.
-
-```dart
-enum ThemeSeed {
-  indigo('Índigo', Colors.indigo),
-  teal('Verde-água', Colors.teal),
-  orange('Laranja', Colors.deepOrange);
-
-  const ThemeSeed(this.label, this.color);
-
-  final String label;
-  final Color color;
-}
-
-@immutable
-class Appearance {
-  const Appearance({
-    this.seed = ThemeSeed.indigo,
-    this.mode = ThemeMode.system,
-  });
-
-  final ThemeSeed seed;
-  final ThemeMode mode;
-
-  Appearance copyWith({ThemeSeed? seed, ThemeMode? mode}) =>
-      Appearance(seed: seed ?? this.seed, mode: mode ?? this.mode);
-
-  @override
-  bool operator ==(Object other) =>
-      other is Appearance && other.seed == seed && other.mode == mode;
-
-  @override
-  int get hashCode => Object.hash(seed, mode);
-}
-```
-
-O `==` importa: o `Notifier` só avisa a interface quando o valor realmente muda.
-
-### Passo 3: persistência atrás de uma interface
-
-Arquivo `lib/features/settings/data/appearance_store.dart`. Guardamos o `name` dos enums como texto; `asNameMap()[...]` devolve `null` para valor desconhecido (por exemplo, uma família removida numa versão futura), e o `??` cai no padrão em vez de quebrar.
-
-```dart
-abstract interface class AppearanceStore {
-  Appearance load();
-  Future<void> save(Appearance a);
-}
-
-class PrefsAppearanceStore implements AppearanceStore {
-  const PrefsAppearanceStore(this._prefs);
-
-  static const _seedKey = 'theme_seed';
-  static const _modeKey = 'theme_mode';
-
-  final SharedPreferences _prefs;
-
-  @override
-  Appearance load() => Appearance(
-        seed: ThemeSeed.values.asNameMap()[_prefs.getString(_seedKey)] ??
-            ThemeSeed.indigo,
-        mode: ThemeMode.values.asNameMap()[_prefs.getString(_modeKey)] ??
-            ThemeMode.system,
-      );
-
-  @override
-  Future<void> save(Appearance a) async {
-    await _prefs.setString(_seedKey, a.seed.name);
-    await _prefs.setString(_modeKey, a.mode.name);
-  }
-}
-```
-
-### Passo 4: o Notifier
-
-Arquivo `lib/features/settings/presentation/appearance_providers.dart`. `SharedPreferences.getInstance()` é assíncrono, mas `build()` do `Notifier` é síncrono. A solução é criar o store antes do `runApp` e injetá-lo por `override` (passo 5); o provider base lança erro de propósito para que esquecer o override falhe cedo.
-
-```dart
-final appearanceStoreProvider = Provider<AppearanceStore>(
-  (ref) => throw UnimplementedError('Sobrescreva no ProviderScope'),
-);
-
-class AppearanceNotifier extends Notifier<Appearance> {
-  @override
-  Appearance build() => ref.watch(appearanceStoreProvider).load();
-
-  void setSeed(ThemeSeed seed) => _update(state.copyWith(seed: seed));
-
-  void setMode(ThemeMode mode) => _update(state.copyWith(mode: mode));
-
-  void _update(Appearance next) {
-    if (next == state) return;
-    state = next;
-    ref.read(appearanceStoreProvider).save(next);
-  }
-}
-
-final appearanceProvider =
-    NotifierProvider<AppearanceNotifier, Appearance>(AppearanceNotifier.new);
-```
-
-O estado muda na hora (interface instantânea) e a gravação acontece em seguida, sem bloquear.
-
-### Passo 5: carregar antes do runApp
-
-Arquivo `lib/main.dart`. Como o store já está pronto quando o app sobe, não há flash do tema errado (problema citado na seção 6).
-
-```dart
-Future<void> main() async {
-  WidgetsFlutterBinding.ensureInitialized();
-  final prefs = await SharedPreferences.getInstance();
-  runApp(ProviderScope(
-    overrides: [
-      appearanceStoreProvider.overrideWithValue(PrefsAppearanceStore(prefs)),
-    ],
-    child: const TaskFlowApp(),
-  ));
-}
-```
-
-### Passo 6: buildTheme e MaterialApp usam a escolha
-
-Em `lib/app/theme.dart`, `buildTheme` ganha o parâmetro `seed` (com padrão índigo, então a etapa 14 continua válida) e usa `seed.color` no `fromSeed`:
-
-```dart
-ThemeData buildTheme(
-  Brightness brightness, {
-  ThemeSeed seed = ThemeSeed.indigo,
-}) {
-  return ThemeData(
-    useMaterial3: true,
-    colorScheme: ColorScheme.fromSeed(
-      seedColor: seed.color,
-      brightness: brightness,
-    ),
-    // extensions e inputDecorationTheme como na etapa 14
-  );
-}
-```
-
-Em `lib/app/app.dart`, o `build` observa o provider; quando a escolha muda, o app inteiro reconstrói com o novo tema:
-
-```dart
-final appearance = ref.watch(appearanceProvider);
-return MaterialApp.router(
-  title: 'TaskFlow',
-  theme: buildTheme(Brightness.light, seed: appearance.seed),
-  darkTheme: buildTheme(Brightness.dark, seed: appearance.seed),
-  themeMode: appearance.mode,
-  routerConfig: ref.watch(routerProvider),
-);
-```
-
-### Passo 7: o seletor em Ajustes
-
-Em `lib/features/settings/presentation/settings_page.dart`, no topo da lista (o trecho completo está no Apêndice A):
-
-```dart
-SegmentedButton<ThemeMode>(
-  segments: const [
-    ButtonSegment(value: ThemeMode.system, label: Text('Sistema')),
-    ButtonSegment(value: ThemeMode.light, label: Text('Claro')),
-    ButtonSegment(value: ThemeMode.dark, label: Text('Escuro')),
-  ],
-  selected: {appearance.mode},
-  onSelectionChanged: (s) => notifier.setMode(s.first),
-),
-Wrap(
-  spacing: 8,
-  children: [
-    for (final seed in ThemeSeed.values)
-      ChoiceChip(
-        selected: seed == appearance.seed,
-        onSelected: (_) => notifier.setSeed(seed),
-        avatar: CircleAvatar(backgroundColor: seed.color),
-        label: Text(seed.label),
-      ),
-  ],
-),
-```
-
-### Passo 8: testes
-
-Os testes de widget existentes passam a sobrescrever o store com `MemoryAppearanceStore` (em `test/support/fake_backend.dart`, já incluído em `testOverrides`), para não depender do disco. Em `test/features/appearance_test.dart`, testamos o store com `SharedPreferences.setMockInitialValues`, o valor inválido, o `Notifier` e o fato de cada semente gerar um esquema de cores diferente:
-
-```dart
-test('o notifier atualiza o estado e persiste', () {
-  final store = MemoryAppearanceStore();
-  final c = ProviderContainer(
-    overrides: [appearanceStoreProvider.overrideWithValue(store)],
-  );
-  addTearDown(c.dispose);
-
-  c.read(appearanceProvider.notifier)
-    ..setSeed(ThemeSeed.orange)
-    ..setMode(ThemeMode.light);
-
-  expect(c.read(appearanceProvider).seed, ThemeSeed.orange);
-  expect(store.value.mode, ThemeMode.light);
-});
-```
-
-> **Honestidade sobre a verificação:** a etapa passa em `flutter analyze` e `flutter test` (50 testes), mas a tela de Ajustes não tem teste de widget e nada foi executado em aparelho. Confira visualmente a troca de modo e de cor, e que a escolha volta após fechar e reabrir o app.
-
-### O que aprendemos
-
-- Família de cor e modo claro/escuro são eixos independentes, e um valor imutável com `copyWith` e `==` os representa bem.
-- Esconder o `SharedPreferences` atrás de uma interface permite testar sem disco.
-- `SharedPreferences.getInstance()` assíncrono se resolve antes do `runApp`, injetando o resultado por `override`.
-- Ler valores guardados com `asNameMap()` e `??` protege contra dados antigos ou inválidos.
-- O `MaterialApp` reconstrói sozinho quando observa o provider.
-
-### Fim do projeto
-
-Com as etapas 14 e 15 o TaskFlow ganhou identidade visual própria, completando o roteiro de 15 etapas (veja a tabela no capítulo 35). O código final está nos Apêndices A e B.

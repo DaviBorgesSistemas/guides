@@ -8,26 +8,35 @@
 - [2. Permissões e ciclo de vida](#2-permissões-e-ciclo-de-vida)
   - [2.1 Declarando permissões](#21-declarando-permissões)
   - [2.2 Pedindo permissão em runtime](#22-pedindo-permissão-em-runtime)
+  - [Mini-projeto: Porteiro de permissões](#mini-projeto-porteiro-de-permissões)
 - [3. Sensores de movimento](#3-sensores-de-movimento)
   - [3.1 sensors_plus](#31-sensors_plus)
   - [3.2 Filtros e fusão de sensores](#32-filtros-e-fusão-de-sensores)
+  - [Mini-projeto: Nível digital (bolha)](#mini-projeto-nível-digital-bolha)
 - [4. Localização e GPS](#4-localização-e-gps)
   - [4.1 geolocator](#41-geolocator)
   - [4.2 Precisão, bateria e segundo plano](#42-precisão-bateria-e-segundo-plano)
+  - [Mini-projeto: Gravador de trilha](#mini-projeto-gravador-de-trilha)
 - [5. Câmera avançada](#5-câmera-avançada)
   - [5.1 Inicialização e preview](#51-inicialização-e-preview)
   - [5.2 Foco, zoom, exposição e gravação](#52-foco-zoom-exposição-e-gravação)
   - [5.3 ImageStream e processamento de frames](#53-imagestream-e-processamento-de-frames)
   - [5.4 Processando frames em isolate](#54-processando-frames-em-isolate)
+  - [Mini-projeto: Luxímetro com zoom por pinça](#mini-projeto-luxímetro-com-zoom-por-pinça)
 - [6. Realidade aumentada](#6-realidade-aumentada)
+  - [Mini-projeto: Provador de produto em AR (Scene Viewer / Quick Look)](#mini-projeto-provador-de-produto-em-ar-scene-viewer--quick-look)
 - [7. USB Serial](#7-usb-serial)
+  - [Mini-projeto: Monitor serial de sensor](#mini-projeto-monitor-serial-de-sensor)
 - [8. Wi-Fi local e Wi-Fi Direct](#8-wi-fi-local-e-wi-fi-direct)
   - [8.1 Informações de rede](#81-informações-de-rede)
   - [8.2 Descoberta com mDNS](#82-descoberta-com-mdns)
   - [8.3 Sockets UDP e TCP](#83-sockets-udp-e-tcp)
   - [8.4 Wi-Fi Direct e conexão a Access Point](#84-wi-fi-direct-e-conexão-a-access-point)
+  - [Mini-projeto: Ping UDP e informações da rede](#mini-projeto-ping-udp-e-informações-da-rede)
 - [9. Overlay e Accessibility APIs](#9-overlay-e-accessibility-apis)
+  - [Mini-projeto: Cronômetro flutuante](#mini-projeto-cronômetro-flutuante)
 - [10. Economia de bateria](#10-economia-de-bateria)
+  - [Mini-projeto: Telemetria adaptativa à bateria](#mini-projeto-telemetria-adaptativa-à-bateria)
 - [11. Projeto: telemetria e controle de drone ou robô via UDP](#11-projeto-telemetria-e-controle-de-drone-ou-robô-via-udp)
   - [11.1 Arquitetura](#111-arquitetura)
   - [11.2 Protocolo](#112-protocolo)
@@ -127,6 +136,85 @@ Use `permission_handler` (confira a versão atual) ou o fluxo do próprio plugin
 
 Boas práticas: peça a permissão **no momento do uso**, com uma tela de contexto antes do diálogo do sistema; nunca peça tudo no `main()`.
 
+### Mini-projeto: Porteiro de permissões
+
+**Objetivo:** pedir a câmera no contexto de uso, tratar `denied`/`permanentlyDenied` e reagir ao retorno das Configurações do sistema via ciclo de vida.
+
+```yaml
+dependencies:
+  permission_handler: ^11.3.0   # confira a versão atual
+```
+
+```dart
+import 'package:flutter/material.dart';
+import 'package:permission_handler/permission_handler.dart';
+
+void main() => runApp(const MaterialApp(home: Gate()));
+
+class Gate extends StatefulWidget {
+  const Gate({super.key});
+  @override
+  State<Gate> createState() => _GateState();
+}
+
+class _GateState extends State<Gate> with WidgetsBindingObserver {
+  PermissionStatus? _status;
+
+  @override
+  void initState() {
+    super.initState();
+    WidgetsBinding.instance.addObserver(this);
+    _refresh();
+  }
+
+  @override
+  void dispose() {
+    WidgetsBinding.instance.removeObserver(this);
+    super.dispose();
+  }
+
+  // Ao voltar das Configurações, reavalia sem pedir de novo.
+  @override
+  void didChangeAppLifecycleState(AppLifecycleState s) {
+    if (s == AppLifecycleState.resumed) _refresh();
+  }
+
+  Future<void> _refresh() async {
+    final st = await Permission.camera.status;
+    if (mounted) setState(() => _status = st);
+  }
+
+  Future<void> _request() async {
+    final st = await Permission.camera.request();
+    if (mounted) setState(() => _status = st);
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final st = _status;
+    final Widget body;
+    if (st == null) {
+      body = const CircularProgressIndicator();
+    } else if (st.isGranted) {
+      body = const Text('Câmera liberada: abra o preview aqui.');
+    } else if (st.isPermanentlyDenied) {
+      body = Column(mainAxisSize: MainAxisSize.min, children: [
+        const Text('Permissão negada. Habilite nas Configurações.'),
+        FilledButton(onPressed: openAppSettings, child: const Text('Abrir Configurações')),
+      ]);
+    } else {
+      body = Column(mainAxisSize: MainAxisSize.min, children: [
+        const Text('Usamos a câmera para escanear o ambiente.'),
+        FilledButton(onPressed: _request, child: const Text('Permitir câmera')),
+      ]);
+    }
+    return Scaffold(appBar: AppBar(title: const Text('Porteiro')), body: Center(child: body));
+  }
+}
+```
+
+**Como rodar:** declare `CAMERA` no manifest e `NSCameraUsageDescription` no `Info.plist` (seção 2.1) e rode em um aparelho real: `flutter run`. **O que observar:** negue duas vezes (Android) para chegar a `permanentlyDenied`; abra as Configurações, conceda e volte: a tela muda sozinha porque o `resumed` reavalia o status.
+
 ## 3. Sensores de movimento
 
 ### 3.1 sensors_plus
@@ -157,6 +245,91 @@ double lowPass(double prev, double input, {double k = 0.15}) => prev + k * (inpu
 
 Para orientação absoluta robusta (rotation vector), prefira a fusão do próprio SO via código nativo (`TYPE_ROTATION_VECTOR` no Android, `CMDeviceMotion` no iOS), quando precisar de qualidade de produção.
 
+### Mini-projeto: Nível digital (bolha)
+
+**Objetivo:** mostrar uma bolha que se move conforme a inclinação, combinando `accelerometerEventStream`, filtro passa-baixa e `cancel()` em segundo plano.
+
+```dart
+import 'dart:async';
+import 'package:flutter/material.dart';
+import 'package:sensors_plus/sensors_plus.dart';
+
+void main() => runApp(const MaterialApp(home: Level()));
+
+class Level extends StatefulWidget {
+  const Level({super.key});
+  @override
+  State<Level> createState() => _LevelState();
+}
+
+class _LevelState extends State<Level> with WidgetsBindingObserver {
+  StreamSubscription<AccelerometerEvent>? _sub;
+  double _x = 0, _y = 0;
+  String? _erro;
+
+  double _low(double prev, double v) => prev + 0.15 * (v - prev);
+
+  void _start() {
+    _sub ??= accelerometerEventStream(samplingPeriod: SensorInterval.uiInterval).listen(
+      (e) => setState(() {
+        _x = _low(_x, e.x);
+        _y = _low(_y, e.y);
+      }),
+      onError: (_) => setState(() => _erro = 'Sem acelerômetro neste aparelho'),
+    );
+  }
+
+  void _stop() {
+    _sub?.cancel();
+    _sub = null;
+  }
+
+  @override
+  void initState() {
+    super.initState();
+    WidgetsBinding.instance.addObserver(this);
+    _start();
+  }
+
+  @override
+  void didChangeAppLifecycleState(AppLifecycleState s) =>
+      s == AppLifecycleState.resumed ? _start() : _stop();
+
+  @override
+  void dispose() {
+    WidgetsBinding.instance.removeObserver(this);
+    _stop();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    if (_erro != null) return Scaffold(body: Center(child: Text(_erro!)));
+    // Gravidade ~9,8 m/s²: normaliza para -1..1 e inverte x (sinais variam por plataforma).
+    final dx = (-_x / 9.8).clamp(-1.0, 1.0), dy = (_y / 9.8).clamp(-1.0, 1.0);
+    final nivelado = dx.abs() < 0.03 && dy.abs() < 0.03;
+    return Scaffold(
+      appBar: AppBar(title: const Text('Nível')),
+      body: Center(
+        child: LayoutBuilder(builder: (_, c) {
+          final r = c.biggest.shortestSide / 2 - 24;
+          return Stack(alignment: Alignment.center, children: [
+            Container(width: r * 2, height: r * 2,
+                decoration: BoxDecoration(shape: BoxShape.circle, border: Border.all(width: 3))),
+            Transform.translate(
+              offset: Offset(dx * r, dy * r),
+              child: CircleAvatar(radius: 18, backgroundColor: nivelado ? Colors.green : Colors.orange),
+            ),
+          ]);
+        }),
+      ),
+    );
+  }
+}
+```
+
+**Como rodar:** `flutter run` em aparelho real (adicione `NSMotionUsageDescription` no iOS). **O que observar:** a bolha fica verde com o celular plano; sem o `lowPass` ela treme; ao minimizar o app a assinatura é cancelada (confirme colocando um `debugPrint` em `_stop`). Se a bolha andar ao contrário, troque o sinal do eixo.
+
 ---
 
 ## 4. Localização e GPS
@@ -182,6 +355,94 @@ Fluxo: `Geolocator.isLocationServiceEnabled()`, depois `checkPermission()`/`requ
 - Android 10+ separa permissão "enquanto em uso" de "o tempo todo" (`ACCESS_BACKGROUND_LOCATION`); a Play Store exige justificativa e vídeo de demonstração.
 - Rastreamento em segundo plano no Android exige **foreground service** com notificação; o `geolocator` oferece `AndroidSettings(foregroundNotificationConfig: ...)`. No iOS é preciso o capability "Location updates" em Background Modes e `allowBackgroundLocationUpdates` nas configurações Apple. Confira os nomes exatos na documentação do pacote.
 - Considere precisão aproximada: Android 12+ e iOS 14+ permitem ao usuário conceder só localização aproximada; trate `Position.accuracy` alto.
+
+### Mini-projeto: Gravador de trilha
+
+**Objetivo:** gravar uma rota com `getPositionStream` (filtro de 5 m), somando a distância percorrida e tratando serviço desligado e permissão negada.
+
+```dart
+import 'dart:async';
+import 'package:flutter/material.dart';
+import 'package:geolocator/geolocator.dart';
+
+void main() => runApp(const MaterialApp(home: Track()));
+
+class Track extends StatefulWidget {
+  const Track({super.key});
+  @override
+  State<Track> createState() => _TrackState();
+}
+
+class _TrackState extends State<Track> {
+  final _points = <Position>[];
+  StreamSubscription<Position>? _sub;
+  double _meters = 0;
+  String? _msg;
+
+  Future<bool> _allowed() async {
+    if (!await Geolocator.isLocationServiceEnabled()) {
+      _msg = 'Ative o GPS do aparelho.';
+      return false;
+    }
+    var p = await Geolocator.checkPermission();
+    if (p == LocationPermission.denied) p = await Geolocator.requestPermission();
+    if (p == LocationPermission.denied || p == LocationPermission.deniedForever) {
+      _msg = 'Permissão de localização negada.';
+      return false;
+    }
+    return true;
+  }
+
+  Future<void> _toggle() async {
+    if (_sub != null) {
+      await _sub!.cancel();
+      setState(() => _sub = null);
+      return;
+    }
+    if (!await _allowed()) {
+      setState(() {});
+      return;
+    }
+    _msg = null;
+    _sub = Geolocator.getPositionStream(
+      locationSettings: const LocationSettings(accuracy: LocationAccuracy.high, distanceFilter: 5),
+    ).listen((pos) {
+      if (_points.isNotEmpty) {
+        final a = _points.last;
+        _meters += Geolocator.distanceBetween(a.latitude, a.longitude, pos.latitude, pos.longitude);
+      }
+      setState(() => _points.add(pos));
+    });
+    setState(() {});
+  }
+
+  @override
+  void dispose() {
+    _sub?.cancel();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final last = _points.isEmpty ? null : _points.last;
+    return Scaffold(
+      appBar: AppBar(title: const Text('Trilha')),
+      body: ListView(padding: const EdgeInsets.all(16), children: [
+        if (_msg != null) Text(_msg!, style: const TextStyle(color: Colors.red)),
+        Text('Pontos: ${_points.length}'),
+        Text('Distância: ${_meters.toStringAsFixed(0)} m'),
+        if (last != null)
+          Text('Última: ${last.latitude.toStringAsFixed(5)}, '
+              '${last.longitude.toStringAsFixed(5)} (±${last.accuracy.toStringAsFixed(0)} m)'),
+        const SizedBox(height: 16),
+        FilledButton(onPressed: _toggle, child: Text(_sub == null ? 'Iniciar' : 'Parar')),
+      ]),
+    );
+  }
+}
+```
+
+**Como rodar:** declare `ACCESS_FINE_LOCATION` e `NSLocationWhenInUseUsageDescription` (seção 2.1) e caminhe ao ar livre com o app aberto. **O que observar:** pontos só surgem a cada ~5 m; dentro de casa a `accuracy` explode; troque para `LocationAccuracy.low` e compare precisão e consumo. Segundo plano exige foreground service (veja acima), fora do escopo deste exemplo.
 
 ---
 
@@ -349,6 +610,108 @@ Câmera (thread nativa) --CameraImage--> isolate principal --TransferableTypedDa
                                       preview (GPU)                          resultado (SendPort)
 ```
 
+### Mini-projeto: Luxímetro com zoom por pinça
+
+**Objetivo:** exibir o preview, calcular o brilho médio do plano Y processando 1 a cada 5 frames e controlar o zoom com pinça, descartando o controller no ciclo de vida.
+
+```dart
+import 'package:camera/camera.dart';
+import 'package:flutter/material.dart';
+
+void main() => runApp(const MaterialApp(home: Lux()));
+
+class Lux extends StatefulWidget {
+  const Lux({super.key});
+  @override
+  State<Lux> createState() => _LuxState();
+}
+
+class _LuxState extends State<Lux> with WidgetsBindingObserver {
+  CameraController? _c;
+  double _min = 1, _max = 1, _zoom = 1, _base = 1, _brilho = 0;
+  int _n = 0;
+
+  Future<void> _setup() async {
+    final cams = await availableCameras();
+    final c = CameraController(cams.first, ResolutionPreset.medium,
+        enableAudio: false, imageFormatGroup: ImageFormatGroup.yuv420);
+    await c.initialize();
+    _min = await c.getMinZoomLevel();
+    _max = await c.getMaxZoomLevel();
+    await c.startImageStream((img) {
+      if (_n++ % 5 != 0) return; // processa 1 a cada 5 frames
+      final y = img.planes[0];
+      var soma = 0, k = 0;
+      for (var row = 0; row < img.height; row += 8) {
+        for (var col = 0; col < img.width; col += 8) {
+          soma += y.bytes[row * y.bytesPerRow + col]; // stride, nunca width
+          k++;
+        }
+      }
+      if (mounted) setState(() => _brilho = soma / k);
+    });
+    if (mounted) setState(() => _c = c);
+  }
+
+  Future<void> _teardown() async {
+    final c = _c;
+    _c = null;
+    if (c == null) return;
+    if (c.value.isStreamingImages) await c.stopImageStream();
+    await c.dispose();
+  }
+
+  @override
+  void initState() {
+    super.initState();
+    WidgetsBinding.instance.addObserver(this);
+    _setup();
+  }
+
+  @override
+  void didChangeAppLifecycleState(AppLifecycleState s) {
+    if (s == AppLifecycleState.inactive) {
+      _teardown();
+      setState(() {});
+    } else if (s == AppLifecycleState.resumed && _c == null) {
+      _setup();
+    }
+  }
+
+  @override
+  void dispose() {
+    WidgetsBinding.instance.removeObserver(this);
+    _teardown();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final c = _c;
+    if (c == null) return const Scaffold(body: Center(child: CircularProgressIndicator()));
+    return Scaffold(
+      body: GestureDetector(
+        onScaleStart: (_) => _base = _zoom,
+        onScaleUpdate: (d) {
+          _zoom = (_base * d.scale).clamp(_min, _max);
+          c.setZoomLevel(_zoom);
+        },
+        child: Stack(fit: StackFit.expand, children: [
+          CameraPreview(c),
+          Positioned(
+            top: 48, left: 16,
+            child: Text('Brilho: ${(_brilho / 255 * 100).toStringAsFixed(0)}%  zoom ${_zoom.toStringAsFixed(1)}x',
+                style: const TextStyle(color: Colors.white, fontSize: 20, backgroundColor: Colors.black54)),
+          ),
+        ]),
+      ),
+    );
+  }
+}
+```
+
+**Como rodar:** permissão de câmera (seção 2.1) e `flutter run` em aparelho real. **O que observar:** cubra a lente e o brilho cai a ~0%; aponte para uma lâmpada e sobe. Remova o `% 5` e veja o custo no DevTools; mova o loop para o `FrameWorker` (5.4) para tirar o cálculo do isolate principal.
+
 ---
 
 ## 6. Realidade aumentada
@@ -380,6 +743,44 @@ Pontos específicos:
 - **LiDAR (iOS)**: iPhones Pro e iPads Pro têm LiDAR. Habilita `sceneReconstruction` (malha do ambiente) e `ARDepthData` (mapa de profundidade) em ARKit. Isso só é acessível em Swift; exponha o resultado ao Dart por EventChannel (por exemplo, distância ao objeto no centro da tela) em vez de tentar renderizar tudo em Flutter.
 - AR é **pesado em CPU/GPU e bateria**; combine com `ResolutionPreset` baixa e limite de tempo de sessão.
 - Platform views têm custo de composição; evite sobrepor muitos widgets Flutter sobre a view AR.
+
+### Mini-projeto: Provador de produto em AR (Scene Viewer / Quick Look)
+
+**Objetivo:** "ver o objeto no ambiente" sem escrever AR, delegando ao visualizador do sistema via `model_viewer_plus`.
+
+```yaml
+dependencies:
+  model_viewer_plus: ^1.9.0   # confira a versão atual
+```
+
+```dart
+import 'package:flutter/material.dart';
+import 'package:model_viewer_plus/model_viewer_plus.dart';
+
+void main() => runApp(const MaterialApp(home: Provador()));
+
+class Provador extends StatelessWidget {
+  const Provador({super.key});
+
+  @override
+  Widget build(BuildContext context) => Scaffold(
+        appBar: AppBar(title: const Text('Modelo em AR')),
+        body: const ModelViewer(
+          src: 'https://modelviewer.dev/shared-assets/models/Astronaut.glb',
+          iosSrc: 'https://modelviewer.dev/shared-assets/models/Astronaut.usdz',
+          alt: 'Modelo 3D de exemplo',
+          ar: true,                                  // botão "ver no seu espaço"
+          arModes: ['scene-viewer', 'quick-look'],   // Android / iOS
+          autoRotate: true,
+          cameraControls: true,
+        ),
+      );
+}
+```
+
+Android: adicione `<uses-permission android:name="android.permission.INTERNET" />` e, para o Scene Viewer, um bloco `<queries>` com `<intent><action android:name="android.intent.action.VIEW"/><data android:scheme="https"/></intent>` no manifest.
+
+**Como rodar:** `flutter run` em aparelho com ARCore (Android) ou iPhone/iPad com ARKit. **O que observar:** o modelo gira no app e o botão de AR abre o visualizador nativo, que cuida de rastreio e iluminação. Troque as URLs por `.glb`/`.usdz` do seu produto; o `.usdz` é obrigatório para o Quick Look.
 
 ---
 
@@ -459,6 +860,105 @@ Do lado Arduino/ESP32, o firmware imprime linhas (`Serial.println`), por exemplo
 - Fluxo serial é de bytes sem fronteiras: sempre enquadre mensagens (delimitador `\n` ou comprimento + CRC).
 - Alimentar a placa pelo celular consome bateria; use um hub com alimentação (OTG Y).
 
+### Mini-projeto: Monitor serial de sensor
+
+**Objetivo:** abrir a porta a 115200 baud, exibir as linhas JSON enviadas pelo firmware e permitir enviar comandos (por exemplo `LED:1`).
+
+```dart
+import 'dart:async';
+import 'dart:convert';
+import 'dart:typed_data';
+import 'package:flutter/material.dart';
+import 'package:usb_serial/transaction.dart';
+import 'package:usb_serial/usb_serial.dart';
+
+void main() => runApp(const MaterialApp(home: Monitor()));
+
+class Monitor extends StatefulWidget {
+  const Monitor({super.key});
+  @override
+  State<Monitor> createState() => _MonitorState();
+}
+
+class _MonitorState extends State<Monitor> {
+  UsbPort? _port;
+  StreamSubscription<String>? _sub;
+  final _log = <String>[];
+  final _cmd = TextEditingController();
+
+  Future<void> _connect() async {
+    final devs = await UsbSerial.listDevices();
+    if (devs.isEmpty) return _add('Nenhum dispositivo USB.');
+    final port = await devs.first.create(); // pede permissão USB
+    if (port == null || !await port.open()) return _add('Falha ao abrir.');
+    await port.setDTR(true);
+    await port.setRTS(true);
+    await port.setPortParameters(115200, UsbPort.DATABITS_8, UsbPort.STOPBITS_1, UsbPort.PARITY_NONE);
+    _sub = port.inputStream!
+        .transform(Transaction.stringTerminated(Uint8List.fromList([10])))
+        .listen((l) => _add(l.trim()));
+    setState(() => _port = port);
+    _add('Conectado a ${devs.first.productName}');
+  }
+
+  void _add(String s) {
+    if (!mounted) return;
+    setState(() {
+      _log.insert(0, s);
+      if (_log.length > 200) _log.removeLast();
+    });
+  }
+
+  Future<void> _disconnect() async {
+    await _sub?.cancel();
+    await _port?.close();
+    setState(() => _port = null);
+  }
+
+  @override
+  void dispose() {
+    _sub?.cancel();
+    _port?.close();
+    _cmd.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) => Scaffold(
+        appBar: AppBar(title: const Text('Monitor serial'), actions: [
+          IconButton(
+            icon: Icon(_port == null ? Icons.usb : Icons.usb_off),
+            onPressed: _port == null ? _connect : _disconnect,
+          ),
+        ]),
+        body: Column(children: [
+          Expanded(
+            child: ListView(reverse: true, children: [for (final l in _log) ListTile(dense: true, title: Text(l))]),
+          ),
+          Padding(
+            padding: const EdgeInsets.all(8),
+            child: Row(children: [
+              Expanded(child: TextField(controller: _cmd, decoration: const InputDecoration(hintText: 'Comando'))),
+              IconButton(
+                icon: const Icon(Icons.send),
+                onPressed: _port == null
+                    ? null
+                    : () {
+                        _port!.write(Uint8List.fromList(utf8.encode('${_cmd.text}\n')));
+                        _cmd.clear();
+                      },
+              ),
+            ]),
+          ),
+        ]),
+      );
+}
+```
+
+Firmware de teste (Arduino/ESP32), com `Serial.begin(115200)`: `void loop(){ Serial.println("{\"t\":23.4}"); delay(1000); }`, e `Serial.readStringUntil('\n')` para ler os comandos.
+
+**Como rodar:** só Android, com cabo OTG, o `device_filter.xml` e o intent-filter acima; `flutter run`. **O que observar:** o diálogo de permissão USB, o reset da placa ao conectar (aguarde ~1,5 s antes de enviar) e linhas íntegras mesmo com bytes chegando fragmentados.
+
 ---
 
 ## 8. Wi-Fi local e Wi-Fi Direct
@@ -532,6 +1032,86 @@ Muitos robôs, drones e câmeras criam o próprio AP (por exemplo `192.168.4.1`)
 
 Armadilha clássica: ao conectar ao AP do robô (sem internet), o Android pode **migrar automaticamente** o tráfego para dados móveis. Vincular o processo à rede Wi-Fi (`ConnectivityManager.bindProcessToNetwork`) resolve; exponha isso por platform channel.
 
+### Mini-projeto: Ping UDP e informações da rede
+
+**Objetivo:** mostrar SSID/IP/gateway da rede e medir o RTT de um eco UDP contra o robô (ou um servidor eco no PC), com timeout e entrada manual de IP.
+
+```dart
+import 'dart:async';
+import 'dart:io';
+import 'dart:typed_data';
+import 'package:flutter/material.dart';
+import 'package:network_info_plus/network_info_plus.dart';
+
+void main() => runApp(const MaterialApp(home: Ping()));
+
+class Ping extends StatefulWidget {
+  const Ping({super.key});
+  @override
+  State<Ping> createState() => _PingState();
+}
+
+class _PingState extends State<Ping> {
+  final _ip = TextEditingController(text: '192.168.4.1');
+  static const _porta = 8888;
+  String _info = '...', _rtt = '-';
+
+  @override
+  void initState() {
+    super.initState();
+    _carregar();
+  }
+
+  Future<void> _carregar() async {
+    final i = NetworkInfo();
+    final txt = 'SSID: ${await i.getWifiName()}\nIP: ${await i.getWifiIP()}\n'
+        'Gateway: ${await i.getWifiGatewayIP()}';
+    if (mounted) setState(() => _info = txt);
+  }
+
+  Future<void> _ping() async {
+    final sock = await RawDatagramSocket.bind(InternetAddress.anyIPv4, 0);
+    final t0 = Stopwatch()..start();
+    final done = Completer<String>();
+    final sub = sock.listen((e) {
+      if (e == RawSocketEvent.read && sock.receive() != null && !done.isCompleted) {
+        done.complete('${t0.elapsedMilliseconds} ms');
+      }
+    });
+    sock.send(Uint8List.fromList([0x50]), InternetAddress(_ip.text.trim()), _porta);
+    final r = await done.future.timeout(const Duration(seconds: 2), onTimeout: () => 'sem resposta');
+    await sub.cancel();
+    sock.close();
+    if (mounted) setState(() => _rtt = r);
+  }
+
+  @override
+  void dispose() {
+    _ip.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) => Scaffold(
+        appBar: AppBar(title: const Text('Rede local')),
+        body: Padding(
+          padding: const EdgeInsets.all(16),
+          child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+            Text(_info),
+            TextField(controller: _ip, decoration: const InputDecoration(labelText: 'IP do alvo')),
+            const SizedBox(height: 12),
+            FilledButton(onPressed: _ping, child: const Text('Enviar ping UDP')),
+            Text('RTT: $_rtt', style: Theme.of(context).textTheme.headlineSmall),
+          ]),
+        ),
+      );
+}
+```
+
+Servidor eco no PC (Python): `import socket; s=socket.socket(socket.AF_INET,socket.SOCK_DGRAM); s.bind(("0.0.0.0",8888)); [s.sendto(d,a) for d,a in iter(lambda:s.recvfrom(64),None)]`.
+
+**Como rodar:** `ACCESS_FINE_LOCATION` (para o SSID) e `NSLocalNetworkUsageDescription` no iOS; celular e PC na mesma rede, com o IP do PC no campo. **O que observar:** RTT típico de poucos ms em Wi-Fi; "sem resposta" com firewall do PC ativo, AP isolation ou IP errado; o SSID vem `null` sem a permissão de localização.
+
 ---
 
 ## 9. Overlay e Accessibility APIs
@@ -565,6 +1145,80 @@ Limites realistas:
 
 Para acessibilidade do seu próprio app (leitores de tela, `Semantics`, contraste, escala de fonte), veja o capítulo de Widgets.
 
+### Mini-projeto: Cronômetro flutuante
+
+**Objetivo:** abrir uma bolha sobre outros apps com `flutter_overlay_window`, tratando o pedido manual da permissão "Exibir sobre outros apps". Somente Android.
+
+```dart
+import 'dart:async';
+import 'package:flutter/material.dart';
+import 'package:flutter_overlay_window/flutter_overlay_window.dart';
+
+void main() => runApp(const MaterialApp(home: Home()));
+
+// Segundo entrypoint: roda dentro da janela flutuante.
+@pragma('vm:entry-point')
+void overlayMain() => runApp(const MaterialApp(debugShowCheckedModeBanner: false, home: Bolha()));
+
+class Home extends StatelessWidget {
+  const Home({super.key});
+
+  Future<void> _abrir() async {
+    if (!await FlutterOverlayWindow.isPermissionGranted()) {
+      await FlutterOverlayWindow.requestPermission(); // abre as Configurações
+      return;
+    }
+    await FlutterOverlayWindow.showOverlay(height: 160, width: 160, enableDrag: true);
+  }
+
+  @override
+  Widget build(BuildContext context) => Scaffold(
+        appBar: AppBar(title: const Text('Overlay')),
+        body: Center(
+          child: Column(mainAxisSize: MainAxisSize.min, children: [
+            FilledButton(onPressed: _abrir, child: const Text('Mostrar bolha')),
+            TextButton(onPressed: FlutterOverlayWindow.closeOverlay, child: const Text('Fechar bolha')),
+          ]),
+        ),
+      );
+}
+
+class Bolha extends StatefulWidget {
+  const Bolha({super.key});
+  @override
+  State<Bolha> createState() => _BolhaState();
+}
+
+class _BolhaState extends State<Bolha> {
+  int _s = 0;
+  Timer? _t;
+
+  @override
+  void initState() {
+    super.initState();
+    _t = Timer.periodic(const Duration(seconds: 1), (_) => setState(() => _s++));
+  }
+
+  @override
+  void dispose() {
+    _t?.cancel();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) => Material(
+        color: Colors.transparent,
+        child: Center(
+          child: CircleAvatar(radius: 60, child: Text('${_s ~/ 60}:${(_s % 60).toString().padLeft(2, '0')}')),
+        ),
+      );
+}
+```
+
+No manifest, dentro de `<application>`: `<service android:name="flutter.overlay.window.flutter_overlay_window.OverlayService" android:exported="false" />`, além da permissão `SYSTEM_ALERT_WINDOW` (confira o README da versão do plugin).
+
+**Como rodar:** `flutter run` em Android real, conceda a permissão, toque em "Mostrar bolha" e vá para a tela inicial. **O que observar:** a bolha continua contando sobre outros apps e pode ser arrastada. Note o fluxo manual de permissão e por que a Play exige justificativa para esse recurso.
+
 ---
 
 ## 10. Economia de bateria
@@ -583,6 +1237,98 @@ Sensores, GPS, câmera e rádio Wi-Fi são os maiores consumidores. Estratégias
 | Respeite o modo economia | Detecte e reduza atividade quando a bateria está baixa (`battery_plus`) |
 
 Meça, não adivinhe: use Android Studio Energy Profiler, `adb shell dumpsys batterystats` e o Instruments (Energy Log) no Xcode.
+
+### Mini-projeto: Telemetria adaptativa à bateria
+
+**Objetivo:** reduzir a taxa de amostragem do acelerômetro quando a bateria está baixa ou o modo economia está ativo, e pausar tudo em segundo plano.
+
+```yaml
+dependencies:
+  battery_plus: ^6.0.0   # confira a versão atual
+  sensors_plus: ^6.0.0
+```
+
+```dart
+import 'dart:async';
+import 'package:battery_plus/battery_plus.dart';
+import 'package:flutter/material.dart';
+import 'package:sensors_plus/sensors_plus.dart';
+
+void main() => runApp(const MaterialApp(home: Adaptive()));
+
+class Adaptive extends StatefulWidget {
+  const Adaptive({super.key});
+  @override
+  State<Adaptive> createState() => _AdaptiveState();
+}
+
+class _AdaptiveState extends State<Adaptive> with WidgetsBindingObserver {
+  final _bat = Battery();
+  StreamSubscription<AccelerometerEvent>? _acc;
+  StreamSubscription<BatteryState>? _batSub;
+  Duration _intervalo = SensorInterval.gameInterval;
+  int _eventos = 0, _nivel = 100;
+  bool _economia = false;
+
+  Future<void> _avaliar() async {
+    _nivel = await _bat.batteryLevel;
+    _economia = await _bat.isInBatterySaveMode;
+    final baixo = _economia || _nivel < 20;
+    _intervalo = baixo ? const Duration(seconds: 1) : SensorInterval.gameInterval;
+    _ligar(); // recria a assinatura com o novo intervalo
+  }
+
+  void _ligar() {
+    _acc?.cancel();
+    _acc = accelerometerEventStream(samplingPeriod: _intervalo).listen((_) {
+      _eventos++;
+      if (_eventos % 20 == 0 && mounted) setState(() {});
+    });
+    if (mounted) setState(() {});
+  }
+
+  @override
+  void initState() {
+    super.initState();
+    WidgetsBinding.instance.addObserver(this);
+    _batSub = _bat.onBatteryStateChanged.listen((_) => _avaliar());
+    _avaliar();
+  }
+
+  @override
+  void didChangeAppLifecycleState(AppLifecycleState s) {
+    if (s == AppLifecycleState.resumed) {
+      _avaliar();
+    } else {
+      _acc?.cancel();
+      _acc = null;
+    }
+  }
+
+  @override
+  void dispose() {
+    WidgetsBinding.instance.removeObserver(this);
+    _acc?.cancel();
+    _batSub?.cancel();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) => Scaffold(
+        appBar: AppBar(title: const Text('Taxa adaptativa')),
+        body: Center(
+          child: Text(
+            'Bateria $_nivel%${_economia ? ' (economia)' : ''}\n'
+            'Intervalo: ${_intervalo.inMilliseconds} ms\nEventos: $_eventos',
+            textAlign: TextAlign.center,
+            style: Theme.of(context).textTheme.titleLarge,
+          ),
+        ),
+      );
+}
+```
+
+**Como rodar:** `flutter run` em aparelho real. **O que observar:** com o modo economia ligado nas Configurações, o intervalo salta para 1000 ms e o contador de eventos desacelera; ao minimizar o app o contador congela (assinatura cancelada). Meça a diferença com `adb shell dumpsys batterystats`.
 
 ---
 

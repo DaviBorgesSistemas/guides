@@ -14,6 +14,7 @@
 - [10. Versionamento automático](#10-versionamento-automático)
 - [11. Publicação no pub.dev](#11-publicação-no-pubdev)
 - [12. Integração com CI/CD](#12-integração-com-cicd)
+- [13. Projeto: Monorepo com app, design system e core, scripts de CI](#13-projeto-monorepo-com-app-design-system-e-core-scripts-de-ci)
 
 ---
 
@@ -147,6 +148,98 @@ environment:
 
 O campo `resolution: workspace` instrui o Dart a usar as versões resolvidas pelo workspace raiz, garantindo consistência entre todos os packages.
 
+### Mini-projeto: workspace com 2 pacotes e 1 app
+
+**Objetivo:** montar o menor monorepo possível (`core`, `ui_kit` e `cli_app`), ver o Pub Workspaces resolvendo tudo de uma vez e o `melos bootstrap` ligando os pacotes locais sem `path:`.
+
+Crie os projetos **antes** do `pubspec.yaml` da raiz (funciona em PowerShell e Git Bash):
+
+```bash
+dart create -t package packages/core
+dart create -t package packages/ui_kit
+dart create -t console apps/cli_app
+```
+
+Árvore final:
+
+```
+mini_workspace/
+ ├─ pubspec.yaml
+ ├─ packages/core/      (pubspec.yaml, lib/core.dart)
+ ├─ packages/ui_kit/    (pubspec.yaml, lib/ui_kit.dart)
+ └─ apps/cli_app/       (pubspec.yaml, bin/cli_app.dart)
+```
+
+`pubspec.yaml` (raiz):
+
+```yaml
+name: mini_workspace
+publish_to: none
+
+environment:
+  sdk: ^3.6.0
+
+workspace:
+  - packages/core
+  - packages/ui_kit
+  - apps/cli_app
+
+dev_dependencies:
+  melos: ^7.0.0
+```
+
+`packages/core/pubspec.yaml` (o de `ui_kit` é igual, mudando `name` e acrescentando `core:` em `dependencies`):
+
+```yaml
+name: core
+description: Utilitários compartilhados.
+version: 1.0.0
+resolution: workspace
+
+environment:
+  sdk: ^3.6.0
+
+dev_dependencies:
+  test: ^1.25.0
+```
+
+`packages/core/lib/core.dart`:
+
+```dart
+String slugify(String text) =>
+    text.trim().toLowerCase().replaceAll(RegExp(r'\s+'), '-');
+```
+
+`packages/ui_kit/lib/ui_kit.dart` e `apps/cli_app/bin/cli_app.dart`:
+
+```dart
+// ui_kit.dart
+import 'package:core/core.dart';
+
+String badge(String text) => '[${slugify(text)}]';
+
+// cli_app.dart
+import 'package:ui_kit/ui_kit.dart';
+
+void main() => print(badge('Olá Melos'));
+```
+
+No `pubspec.yaml` do `ui_kit` declare `core: any` e no do `cli_app` declare `core: any` e `ui_kit: any` em `dependencies` (os dois com `resolution: workspace`). Não há `path:`: o workspace resolve os membros pelo nome.
+
+Rodar:
+
+```bash
+dart pub get
+dart run melos bootstrap
+dart run melos list --graph
+dart run apps/cli_app/bin/cli_app.dart
+```
+
+**O que observar:**
+- Existe **um só** `pubspec.lock` e um só `.dart_tool/` na raiz, não um por pacote.
+- `melos list --graph` mostra `cli_app` → `ui_kit` → `core`.
+- Editar `slugify` reflete na hora no `cli_app`, sem republicar nada.
+
 ---
 
 ## 7. Comandos principais
@@ -219,6 +312,49 @@ melos run test:coverage
 melos run gen
 ```
 
+### Mini-projeto: `melos run test` em todos os pacotes
+
+**Objetivo:** um único comando que roda `dart test` em cada pacote que tenha `test/`, pulando o app. Continua o workspace do mini-projeto anterior.
+
+Acrescente ao `pubspec.yaml` da raiz:
+
+```yaml
+melos:
+  scripts:
+    test:
+      description: Testes em todos os pacotes que têm test/
+      run: dart test
+      exec:
+        concurrency: 1
+        failFast: true
+      packageFilters:
+        dirExists: test
+```
+
+`packages/core/test/core_test.dart` (crie algo análogo em `ui_kit/test/`):
+
+```dart
+import 'package:core/core.dart';
+import 'package:test/test.dart';
+
+void main() {
+  test('slugify troca espaços por hífen', () {
+    expect(slugify('  Olá Melos '), 'olá-melos');
+  });
+}
+```
+
+Rodar:
+
+```bash
+dart run melos run test
+dart run melos run test --no-select
+```
+
+**O que observar:**
+- O Melos imprime um bloco por pacote; `cli_app` não aparece, pois não tem `test/`.
+- Quebre um teste do `core`: com `failFast: true` a execução para no primeiro erro e o comando sai com código diferente de zero (é isso que o CI usa).
+
 ---
 
 ## 9. Filtrando packages com exec
@@ -283,6 +419,54 @@ O que ele faz:
 3. Atualiza o `version` no `pubspec.yaml` de cada package afetado
 4. Gera ou atualiza o `CHANGELOG.md` de cada package
 5. Cria commits e tags git automaticamente
+
+### Mini-projeto: versionamento com Conventional Commits
+
+**Objetivo:** ver o `melos version` calcular versões diferentes por pacote a partir do histórico. Use o workspace anterior com todos os pacotes em `version: 1.0.0` e **sem** `publish_to: none` (pacotes privados são ignorados pelo `version`).
+
+Acrescente em `melos:` na raiz:
+
+```yaml
+melos:
+  command:
+    version:
+      message: "chore(release): publish packages"
+      linkToCommits: false
+```
+
+Preparar a linha de base:
+
+```bash
+git init
+git add .
+git commit -m "chore: initial workspace"
+git tag core-v1.0.0
+git tag ui_kit-v1.0.0
+git tag cli_app-v1.0.0
+```
+
+Fazer mudanças e commits convencionais:
+
+```bash
+# edite packages/core/lib/core.dart: adicione uma função titleCase()
+git commit -am "feat(core): add titleCase"
+# edite packages/ui_kit/lib/ui_kit.dart: corrija um detalhe no badge
+git commit -am "fix(ui_kit): trim badge text"
+```
+
+Calcular as versões sem criar tags (use um branch descartável):
+
+```bash
+git switch -c teste-release
+dart run melos version --yes --no-git-tag-version
+git diff --stat
+```
+
+**O que observar:**
+- `core` sobe para `1.1.0` (`feat`) e ganha `CHANGELOG.md` com a entrada.
+- `ui_kit` sobe por causa do `fix` e ainda recebe a restrição atualizada para o novo `core`.
+- `cli_app` não teve commit próprio, mas depende dos dois: sofre bump de dependência (patch).
+- Descarte o teste com `git switch master` e `git branch -D teste-release` (ou o nome do seu branch principal).
 
 ---
 
@@ -355,3 +539,225 @@ jobs:
       - run: melos version --no-git-tag-version
       - run: melos publish --no-dry-run --yes
 ```
+
+---
+
+## 13. Projeto: Monorepo com app, design system e core, scripts de CI
+
+**Objetivo:** um monorepo realista com três camadas (`core` em Dart puro, `design_system` em Flutter, `shop_app`), um script `check` que reúne formatação, análise e testes, e um workflow de CI que apenas chama esse script. Requer Flutter com Dart 3.6 ou superior.
+
+Criar (antes do `pubspec.yaml` da raiz):
+
+```bash
+dart create -t package packages/core
+flutter create --template=package packages/design_system
+flutter create --empty --org com.acme apps/shop_app
+```
+
+Árvore resultante:
+
+```
+acme_monorepo/
+ ├─ .github/workflows/ci.yaml
+ ├─ pubspec.yaml
+ ├─ packages/
+ │   ├─ core/            lib/core.dart, lib/src/money.dart, test/money_test.dart
+ │   └─ design_system/   lib/design_system.dart, lib/src/price_tag.dart, test/price_tag_test.dart
+ └─ apps/shop_app/       lib/main.dart
+```
+
+`pubspec.yaml` (raiz):
+
+```yaml
+name: acme_monorepo
+publish_to: none
+
+environment:
+  sdk: ^3.6.0
+
+workspace:
+  - packages/core
+  - packages/design_system
+  - apps/shop_app
+
+dev_dependencies:
+  melos: ^7.0.0
+
+melos:
+  scripts:
+    format:check:
+      description: Falha se algo não estiver formatado
+      run: dart format --output=none --set-exit-if-changed .
+      exec:
+        concurrency: 4
+
+    analyze:
+      description: Análise estática, infos também falham
+      run: dart analyze --fatal-infos
+      exec:
+        concurrency: 4
+
+    test:dart:
+      description: Testes dos pacotes Dart puros
+      run: dart test
+      exec:
+        failFast: true
+      packageFilters:
+        flutter: false
+        dirExists: test
+
+    test:flutter:
+      description: Testes dos pacotes Flutter
+      run: flutter test
+      exec:
+        failFast: true
+      packageFilters:
+        flutter: true
+        dirExists: test
+
+    check:
+      description: Tudo que o CI exige, na ordem
+      steps:
+        - format:check
+        - analyze
+        - test:dart
+        - test:flutter
+```
+
+`packages/core/pubspec.yaml` (o `design_system` troca `name`, usa `flutter: sdk: flutter` em `dependencies`, `flutter_test` em `dev_dependencies` e acrescenta `core: any`):
+
+```yaml
+name: core
+version: 0.1.0
+publish_to: none
+resolution: workspace
+
+environment:
+  sdk: ^3.6.0
+
+dev_dependencies:
+  test: ^1.25.0
+```
+
+`packages/core/lib/core.dart` e `lib/src/money.dart`:
+
+```dart
+// core.dart
+export 'src/money.dart';
+
+// src/money.dart
+String formatBrl(int cents) {
+  final reais = (cents ~/ 100).toString();
+  final resto = (cents % 100).toString().padLeft(2, '0');
+  return 'R\$ $reais,$resto';
+}
+```
+
+`packages/core/test/money_test.dart`:
+
+```dart
+import 'package:core/core.dart';
+import 'package:test/test.dart';
+
+void main() {
+  test('formata centavos em reais', () => expect(formatBrl(1990), r'R$ 19,90'));
+}
+```
+
+`packages/design_system/lib/design_system.dart` e `lib/src/price_tag.dart`:
+
+```dart
+// design_system.dart
+export 'src/price_tag.dart';
+
+// src/price_tag.dart
+import 'package:core/core.dart';
+import 'package:flutter/material.dart';
+
+class PriceTag extends StatelessWidget {
+  const PriceTag({super.key, required this.cents});
+  final int cents;
+
+  @override
+  Widget build(BuildContext context) => Text(
+        formatBrl(cents),
+        style: Theme.of(context).textTheme.titleLarge,
+      );
+}
+```
+
+`packages/design_system/test/price_tag_test.dart`:
+
+```dart
+import 'package:design_system/design_system.dart';
+import 'package:flutter/material.dart';
+import 'package:flutter_test/flutter_test.dart';
+
+void main() {
+  testWidgets('mostra o preço formatado', (tester) async {
+    await tester.pumpWidget(
+      const MaterialApp(home: Scaffold(body: PriceTag(cents: 500))),
+    );
+    expect(find.text(r'R$ 5,00'), findsOneWidget);
+  });
+}
+```
+
+`apps/shop_app/pubspec.yaml` (trecho; deixe o restante gerado pelo `flutter create`) e `lib/main.dart`:
+
+```yaml
+resolution: workspace
+dependencies:
+  flutter:
+    sdk: flutter
+  core: any
+  design_system: any
+```
+
+```dart
+import 'package:design_system/design_system.dart';
+import 'package:flutter/material.dart';
+
+void main() => runApp(
+      const MaterialApp(home: Scaffold(body: Center(child: PriceTag(cents: 2990)))),
+    );
+```
+
+`.github/workflows/ci.yaml`:
+
+```yaml
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: subosito/flutter-action@v2
+        with:
+          channel: stable
+          cache: true
+      - run: dart pub global activate melos
+      - run: melos bootstrap
+      - run: melos run check
+```
+
+Rodar localmente:
+
+```bash
+dart pub get
+dart run melos bootstrap
+dart run melos run check
+dart run melos run test:dart
+```
+
+**O que observar:**
+- A ordem do `check` é de falha rápida: formatação e análise (baratas) antes dos testes.
+- `flutter: false/true` separa `dart test` de `flutter test` sem listar pacotes na mão; um novo pacote entra no fluxo só por ter `test/`.
+- O CI não repete comandos: o que roda no terminal é exatamente o que roda no GitHub Actions.
+- Mude `formatBrl` no `core`: o teste do `design_system` quebra, mostrando o efeito cascata entre camadas.

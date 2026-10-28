@@ -3,14 +3,21 @@
 ## Índice
 
 - [1. Autenticação e Autorização](#1-autenticação-e-autorização)
+  - [Mini-projeto: Armazenamento seguro de token](#mini-projeto-armazenamento-seguro-de-token)
 - [2. Segurança do Código-Fonte](#2-segurança-do-código-fonte)
+  - [Mini-projeto: Ofuscação e verificação](#mini-projeto-ofuscação-e-verificação)
 - [3. Criptografia de Dados](#3-criptografia-de-dados)
+  - [Mini-projeto: Criptografia local com AES-GCM](#mini-projeto-criptografia-local-com-aes-gcm)
 - [4. Comunicação com Servidores](#4-comunicação-com-servidores)
+  - [Mini-projeto: Certificate pinning com Dio](#mini-projeto-certificate-pinning-com-dio)
 - [5. Validação de Entrada](#5-validação-de-entrada)
+  - [Mini-projeto: Validação de entrada e proteção contra injeção](#mini-projeto-validação-de-entrada-e-proteção-contra-injeção)
 - [6. Segurança na API Backend](#6-segurança-na-api-backend)
 - [7. Proteção contra Engenharia Reversa](#7-proteção-contra-engenharia-reversa)
+  - [Mini-projeto: Detecção de root e jailbreak](#mini-projeto-detecção-de-root-e-jailbreak)
 - [8. Conformidade: LGPD e GDPR](#8-conformidade-lgpd-e-gdpr)
 - [9. Testes e Monitoramento](#9-testes-e-monitoramento)
+- [10. Projeto: App com login seguro: token no secure storage, pinning, biometria e ofuscação](#10-projeto-app-com-login-seguro-token-no-secure-storage-pinning-biometria-e-ofuscação)
 
 ---
 
@@ -72,6 +79,85 @@
 | Roubo de token | Expiração curta + armazenamento seguro |
 | Sessões paralelas suspeitas | Detecção de múltiplos dispositivos + invalidação |
 
+### Mini-projeto: Armazenamento seguro de token
+
+**Objetivo:** guardar access/refresh token no Keystore/Keychain e provar que não ficam legíveis no disco.
+
+`pubspec.yaml`: `flutter_secure_storage` (use a versão mais recente do pub.dev).
+
+Arquivo: `lib/auth/token_store.dart`
+
+```dart
+import 'package:flutter_secure_storage/flutter_secure_storage.dart';
+
+class TokenStore {
+  TokenStore([FlutterSecureStorage? storage])
+      : _s = storage ??
+            const FlutterSecureStorage(
+              iOptions: IOSOptions(
+                accessibility: KeychainAccessibility.first_unlock_this_device,
+              ),
+            );
+
+  final FlutterSecureStorage _s;
+  static const _access = 'access_token';
+  static const _refresh = 'refresh_token';
+
+  Future<void> save({required String access, required String refresh}) async {
+    await _s.write(key: _access, value: access);
+    await _s.write(key: _refresh, value: refresh);
+  }
+
+  Future<String?> get access => _s.read(key: _access);
+  Future<String?> get refresh => _s.read(key: _refresh);
+  Future<void> clear() => _s.deleteAll();
+}
+```
+
+Arquivo: `lib/main.dart` (tela de teste)
+
+```dart
+import 'package:flutter/material.dart';
+import 'auth/token_store.dart';
+
+void main() => runApp(const MaterialApp(home: Demo()));
+
+class Demo extends StatefulWidget {
+  const Demo({super.key});
+  @override
+  State<Demo> createState() => _DemoState();
+}
+
+class _DemoState extends State<Demo> {
+  final store = TokenStore();
+  String out = '-';
+
+  Future<void> _read() async {
+    final t = await store.access;
+    setState(() => out = t == null ? 'vazio' : '${t.substring(0, 4)}...');
+  }
+
+  @override
+  Widget build(BuildContext context) => Scaffold(
+        body: Center(
+          child: Column(mainAxisSize: MainAxisSize.min, children: [
+            Text('Token: $out'),
+            FilledButton(
+              onPressed: () => store.save(access: 'eyJ-token-de-teste', refresh: 'r-123'),
+              child: const Text('Salvar'),
+            ),
+            FilledButton(onPressed: _read, child: const Text('Ler')),
+            TextButton(onPressed: () async { await store.clear(); _read(); }, child: const Text('Limpar')),
+          ]),
+        ),
+      );
+}
+```
+
+**Como rodar/verificar:** `flutter run`, toque em *Salvar* e depois *Ler*; reinicie o app e leia de novo (persiste). Para comparar, em um build debug: `adb shell run-as <applicationId> cat shared_prefs/FlutterSecureStorage.xml`.
+
+**O que observar:** o XML contém apenas blobs cifrados, sem `eyJ-token-de-teste`. Desative o auto backup (`android:allowBackup="false"` no `AndroidManifest.xml`) para o arquivo cifrado não ir para o backup do Google. No iOS, `first_unlock_this_device` impede migração do item para outro aparelho. Nunca logue o token (aqui só os 4 primeiros caracteres).
+
 ---
 
 ## 2. Segurança do Código-Fonte
@@ -127,6 +213,54 @@ buildTypes {
 | Sem credenciais no código | Sem chaves, tokens ou URLs sensíveis hardcoded |
 | Permissões mínimas | Apenas as necessárias, com justificativas |
 | Logs limpos | Nenhuma informação crítica em produção |
+
+### Mini-projeto: Ofuscação e verificação
+
+**Objetivo:** comprovar com um script que o nome de uma classe sensível aparece no binário sem ofuscação e some com `--obfuscate`.
+
+Arquivo: `lib/main.dart`
+
+```dart
+import 'package:flutter/material.dart';
+
+class SegredoDeNegocioService {
+  int desconto(int valor) => valor - 7; // lógica "sensível"
+}
+
+void main() {
+  final v = SegredoDeNegocioService().desconto(100);
+  runApp(MaterialApp(home: Scaffold(body: Center(child: Text('Valor: $v')))));
+}
+```
+
+Arquivo: `scripts/verify_obfuscation.sh`
+
+```bash
+#!/usr/bin/env bash
+set -euo pipefail
+
+MARK="SegredoDeNegocioService"
+APK=build/app/outputs/flutter-apk/app-release.apk
+
+count_marker() {   # $1 = flags extras do build
+  flutter build apk --release --split-debug-info=build/symbols $1 >/dev/null
+  rm -rf build/_so && mkdir -p build/_so
+  unzip -oq "$APK" 'lib/arm64-v8a/libapp.so' -d build/_so
+  grep -ac "$MARK" build/_so/lib/arm64-v8a/libapp.so || true
+}
+
+PLAIN=$(count_marker "")
+OBF=$(count_marker "--obfuscate")
+echo "sem ofuscação: $PLAIN ocorrência(s) | com ofuscação: $OBF"
+
+[ "$PLAIN" -gt 0 ] || { echo "sanity falhou: marcador deveria existir sem ofuscar"; exit 1; }
+[ "$OBF" -eq 0 ]   || { echo "FALHA: nome da classe vazou no binário ofuscado"; exit 1; }
+echo "OK: ofuscação efetiva. Guarde build/symbols (necessário para symbolize)."
+```
+
+**Como rodar/verificar:** `bash scripts/verify_obfuscation.sh` na raiz do projeto. Para decodificar um stack trace de produção: `flutter symbolize -i crash.txt -d build/symbols`.
+
+**O que observar:** o script falha se o marcador continuar no binário e também se aparecer ausente no build sem ofuscação (para garantir que o teste é válido). Cada build ofuscado gera `symbols` diferentes: arquive-os por versão (no CI, como artifact). Ofuscação não protege strings literais: não coloque segredos no código.
 
 ---
 
@@ -185,6 +319,85 @@ Fixa o certificado do servidor no app. Mesmo que o dispositivo tenha uma CA comp
 - Proteja o acesso à chave com biometria quando possível.
 - Rotacione chaves periodicamente, especialmente após suspeita de vazamento.
 
+### Mini-projeto: Criptografia local com AES-GCM
+
+**Objetivo:** cifrar dados pessoais antes de gravá-los (SQLite, arquivo, Hive) usando AES-256-GCM, com a chave guardada no secure storage.
+
+Dependências: `cryptography`, `flutter_secure_storage`.
+
+Arquivo: `lib/security/local_cipher.dart`
+
+```dart
+import 'dart:convert';
+import 'package:cryptography/cryptography.dart';
+import 'package:flutter_secure_storage/flutter_secure_storage.dart';
+
+class LocalCipher {
+  LocalCipher(this._storage);
+  final FlutterSecureStorage _storage;
+  final _algo = AesGcm.with256bits();
+  static const _keyName = 'aes_key';
+
+  Future<SecretKey> _key() async {
+    final b64 = await _storage.read(key: _keyName);
+    if (b64 != null) return SecretKey(base64Decode(b64));
+    final key = await _algo.newSecretKey();
+    await _storage.write(key: _keyName, value: base64Encode(await key.extractBytes()));
+    return key;
+  }
+
+  /// Retorna base64(nonce | ciphertext | mac). O nonce é novo a cada chamada.
+  Future<String> encrypt(String plain) async {
+    final box = await _algo.encrypt(utf8.encode(plain), secretKey: await _key());
+    return base64Encode(box.concatenation());
+  }
+
+  Future<String> decrypt(String payload) async {
+    final box = SecretBox.fromConcatenation(
+      base64Decode(payload),
+      nonceLength: _algo.nonceLength,
+      macLength: _algo.macAlgorithm.macLength,
+    );
+    return utf8.decode(await _algo.decrypt(box, secretKey: await _key()));
+  }
+}
+```
+
+Arquivo: `test/local_cipher_test.dart`
+
+```dart
+import 'dart:convert';
+import 'package:cryptography/cryptography.dart';
+import 'package:flutter_secure_storage/flutter_secure_storage.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:meu_app/security/local_cipher.dart';
+
+void main() {
+  TestWidgetsFlutterBinding.ensureInitialized();
+  FlutterSecureStorage.setMockInitialValues({});
+  final cipher = LocalCipher(const FlutterSecureStorage());
+
+  test('ida e volta', () async {
+    expect(await cipher.decrypt(await cipher.encrypt('123.456.789-09')), '123.456.789-09');
+  });
+
+  test('nonce aleatório: mesmo texto gera payloads diferentes', () async {
+    expect(await cipher.encrypt('x'), isNot(await cipher.encrypt('x')));
+  });
+
+  test('adulteração é detectada pelo MAC', () async {
+    final bytes = base64Decode(await cipher.encrypt('segredo'));
+    bytes[bytes.length - 1] ^= 1; // altera 1 bit da tag
+    expect(() => cipher.decrypt(base64Encode(bytes)),
+        throwsA(isA<SecretBoxAuthenticationError>()));
+  });
+}
+```
+
+**Como rodar/verificar:** `flutter test test/local_cipher_test.dart` (troque `meu_app` pelo nome do pacote).
+
+**O que observar:** GCM é autenticado: qualquer bit alterado faz `decrypt` falhar em vez de devolver lixo. Nunca reutilize o mesmo nonce com a mesma chave (a lib gera um aleatório de 12 bytes). Perder a chave (reinstalar o app, limpar o Keystore) torna os dados irrecuperáveis: planeje o fallback (ressincronizar do servidor).
+
 ---
 
 ## 4. Comunicação com Servidores
@@ -234,6 +447,69 @@ Remova headers que revelam detalhes do servidor: `X-Powered-By`, `Server`.
 | Requisições forjadas | Autenticação + assinatura de payload |
 | Replay attack | Nonce + timestamp |
 | Tokens roubados | Expiração curta + revogação + armazenamento seguro |
+
+### Mini-projeto: Certificate pinning com Dio
+
+**Objetivo:** aceitar apenas conexões cujo certificado do servidor tenha um SHA-256 conhecido, mesmo que a CA seja confiável para o sistema.
+
+Dependências: `dio`, `crypto`.
+
+Passo 1 - obter o hash do certificado do servidor:
+
+```bash
+openssl s_client -connect api.exemplo.com:443 -servername api.exemplo.com </dev/null 2>/dev/null \
+  | openssl x509 -outform DER | openssl dgst -sha256
+```
+
+Arquivo: `lib/net/pinned_dio.dart`
+
+```dart
+import 'dart:io';
+import 'package:crypto/crypto.dart';
+import 'package:dio/dio.dart';
+import 'package:dio/io.dart';
+
+/// [pins]: SHA-256 (hex minúsculo) do certificado DER. Inclua um pin de backup.
+Dio pinnedDio(String baseUrl, Set<String> pins) {
+  final dio = Dio(BaseOptions(
+    baseUrl: baseUrl,
+    connectTimeout: const Duration(seconds: 10),
+    receiveTimeout: const Duration(seconds: 20),
+  ));
+
+  dio.httpClientAdapter = IOHttpClientAdapter(
+    createHttpClient: () => HttpClient(context: SecurityContext(withTrustedRoots: true)),
+    validateCertificate: (cert, host, port) {
+      if (cert == null) return false;
+      return pins.contains(sha256.convert(cert.der).toString());
+    },
+  );
+  return dio;
+}
+```
+
+Arquivo: `lib/main.dart`
+
+```dart
+import 'package:dio/dio.dart';
+import 'net/pinned_dio.dart';
+
+const pin = String.fromEnvironment('PIN');
+
+Future<void> main() async {
+  final dio = pinnedDio('https://api.exemplo.com', {pin});
+  try {
+    final r = await dio.get('/health');
+    print('OK ${r.statusCode}');
+  } on DioException catch (e) {
+    print('BLOQUEADO: ${e.type} ${e.error}');
+  }
+}
+```
+
+**Como rodar/verificar:** `dart run --define=PIN=<hash> lib/main.dart` (ou `flutter run --dart-define=PIN=<hash>` num app Flutter). Repita com um pin errado e, depois, com um proxy de inspeção (mitmproxy/Charles) com a CA instalada no aparelho.
+
+**O que observar:** com o pin correto sai `OK 200`; com pin errado ou com proxy MITM sai `BLOQUEADO`, mesmo com a CA do proxy confiada no sistema. Certificados *leaf* são renovados (a cada ~90 dias com Let's Encrypt): fixe também o certificado da CA intermediária, ou o hash da chave pública (SPKI), e tenha um pin de backup e um plano de atualização do app, senão uma renovação derruba todos os usuários. Pinning não protege contra dispositivo comprometido (Frida pode desativá-lo).
 
 ---
 
@@ -288,6 +564,100 @@ if (error) return res.status(400).json({ message: 'Dados inválidos.' });
   - ❌ `"O campo X falhou na consulta ao banco de dados"`
   - ✅ `"Dados inválidos. Verifique o campo X."`
 - Use os status HTTP corretos: `400 Bad Request` para entrada inválida, `422 Unprocessable Entity` para erros de validação semântica.
+
+### Mini-projeto: Validação de entrada e proteção contra injeção
+
+**Objetivo:** validar campos no app (UX) e consultar SQLite apenas com parâmetros, provando que um payload de SQL injection vira dado inofensivo.
+
+Arquivo: `lib/security/validators.dart`
+
+```dart
+final _email = RegExp(r'^[\w.+-]+@[\w-]+(\.[\w-]+)+$');
+
+String? validateEmail(String? v) {
+  final t = v?.trim() ?? '';
+  if (t.isEmpty) return 'Informe o e-mail.';
+  if (t.length > 254 || !_email.hasMatch(t)) return 'E-mail inválido.';
+  return null;
+}
+
+String? validatePassword(String? v) =>
+    (v == null || v.length < 8) ? 'Mínimo de 8 caracteres.' : null;
+
+bool isValidCpf(String input) {
+  final d = input.replaceAll(RegExp(r'\D'), '');
+  if (d.length != 11 || RegExp(r'^(\d)\1{10}$').hasMatch(d)) return false;
+  int dv(int len) {
+    var sum = 0;
+    for (var i = 0; i < len; i++) {
+      sum += int.parse(d[i]) * (len + 1 - i);
+    }
+    final r = (sum * 10) % 11;
+    return r == 10 ? 0 : r;
+  }
+  return dv(9) == int.parse(d[9]) && dv(10) == int.parse(d[10]);
+}
+
+/// Escapa curingas do LIKE para que o usuário não controle o padrão.
+String escapeLike(String s) =>
+    s.replaceAll(r'\', r'\\').replaceAll('%', r'\%').replaceAll('_', r'\_');
+```
+
+Arquivo: `lib/data/notes_dao.dart` (dependência `sqflite`)
+
+```dart
+import 'package:sqflite/sqflite.dart';
+import '../security/validators.dart';
+
+class NotesDao {
+  NotesDao(this.db);
+  final Database db;
+
+  // VULNERÁVEL - nunca faça:
+  // db.rawQuery("SELECT * FROM notes WHERE title LIKE '%$term%'");
+
+  Future<List<Map<String, Object?>>> search(String term) => db.query(
+        'notes',
+        where: r"title LIKE ? ESCAPE '\'",
+        whereArgs: ['%${escapeLike(term)}%'],
+      );
+}
+```
+
+Arquivo: `test/security_test.dart` (dependência de dev `sqflite_common_ffi`)
+
+```dart
+import 'package:flutter_test/flutter_test.dart';
+import 'package:meu_app/data/notes_dao.dart';
+import 'package:meu_app/security/validators.dart';
+import 'package:sqflite_common_ffi/sqflite_ffi.dart';
+
+void main() {
+  sqfliteFfiInit();
+
+  test('validadores', () {
+    expect(isValidCpf('529.982.247-25'), isTrue);
+    expect(isValidCpf('111.111.111-11'), isFalse);
+    expect(validateEmail('a@b.com'), isNull);
+    expect(validateEmail('a@@b'), isNotNull);
+  });
+
+  test('payload de injeção é tratado como texto', () async {
+    final db = await databaseFactoryFfi.openDatabase(inMemoryDatabasePath);
+    await db.execute('CREATE TABLE notes(id INTEGER PRIMARY KEY, title TEXT)');
+    await db.insert('notes', {'title': 'compras'});
+
+    final r = await NotesDao(db).search("'; DROP TABLE notes;--");
+
+    expect(r, isEmpty);                                   // nada casou
+    expect(await db.query('notes'), hasLength(1));        // tabela intacta
+  });
+}
+```
+
+**Como rodar/verificar:** `flutter test test/security_test.dart`. Para ver o contraste, troque temporariamente `search` pela versão com interpolação (comentada) e rode `term = "x' OR '1'='1"`: ela passa a retornar todas as linhas.
+
+**O que observar:** o SQLite recebe o payload como valor de parâmetro, nunca como SQL. A validação no app é conveniência: o backend precisa repetir tudo (seção 5.3). Mensagens de erro genéricas, sem detalhes do banco (seção 5.5).
 
 ---
 
@@ -417,6 +787,63 @@ if (isDebugMode) {
 | ProGuard/R8 | Android | Ofuscação gratuita (nativo) |
 
 > Nenhuma proteção é 100% infalível. O objetivo é aumentar o custo e esforço de um ataque. Combine múltiplas técnicas.
+
+### Mini-projeto: Detecção de root e jailbreak
+
+**Objetivo:** detectar dispositivo comprometido e bloquear a área sensível do app, tratando o resultado como sinal de risco.
+
+Dependência: `flutter_jailbreak_detection` (alternativa mais completa: `freerasp`).
+
+Arquivo: `lib/security/device_integrity.dart`
+
+```dart
+import 'package:flutter/foundation.dart';
+import 'package:flutter_jailbreak_detection/flutter_jailbreak_detection.dart';
+
+class DeviceIntegrity {
+  /// true = root/jailbreak detectado. Em debug sempre false (emuladores).
+  Future<bool> isCompromised() async {
+    if (kDebugMode) return false;
+    try {
+      return await FlutterJailbreakDetection.jailbroken;
+    } catch (_) {
+      return false; // fail-open: erro de plugin não deve travar todos os usuários
+    }
+  }
+}
+```
+
+Arquivo: `lib/main.dart`
+
+```dart
+import 'package:flutter/material.dart';
+import 'security/device_integrity.dart';
+
+void main() => runApp(const MaterialApp(home: Gate()));
+
+class Gate extends StatelessWidget {
+  const Gate({super.key});
+
+  @override
+  Widget build(BuildContext context) => FutureBuilder<bool>(
+        future: DeviceIntegrity().isCompromised(),
+        builder: (context, snap) {
+          if (!snap.hasData) return const Scaffold(body: Center(child: CircularProgressIndicator()));
+          return Scaffold(
+            body: Center(
+              child: Text(snap.data!
+                  ? 'Dispositivo modificado detectado.\nFunções sensíveis desativadas.'
+                  : 'Dispositivo íntegro. Conteúdo liberado.'),
+            ),
+          );
+        },
+      );
+}
+```
+
+**Como rodar/verificar:** `flutter run --release` num aparelho comum (deve liberar) e em um emulador Android com imagem *Google APIs* (não *Google Play*) com `adb root`, ou aparelho com Magisk (deve bloquear). Em debug o gate sempre libera.
+
+**O que observar:** o `DenyList` do Magisk ou o Frida contornam a detecção: use o resultado como um sinal e reforce no servidor (Play Integrity API / App Attest). Decida a política por risco: bloquear só operações sensíveis (pagamento) costuma ser melhor que bloquear o app inteiro. `fail-open` vs `fail-closed` é uma decisão de produto.
 
 ---
 
@@ -550,3 +977,289 @@ O que **não** registrar:
 - [ ] Alertas em tempo real para tentativas de autenticação suspeitas
 - [ ] PenTest realizado ao menos trimestralmente
 - [ ] Política de resposta a incidentes documentada
+
+---
+
+## 10. Projeto: App com login seguro: token no secure storage, pinning, biometria e ofuscação
+
+**Objetivo:** montar um app que faz login numa API, guarda tokens no Keystore/Keychain, usa HTTPS com pinning, renova o token em 401, reexige biometria ao reabrir e é publicado ofuscado. Reutiliza os arquivos dos mini-projetos (não repetidos aqui): `lib/auth/token_store.dart` (seção 1), `lib/net/pinned_dio.dart` (seção 4), `lib/security/validators.dart` (seção 5) e `lib/security/device_integrity.dart` (seção 7).
+
+Estrutura:
+
+```
+lib/
+├── main.dart
+├── auth/{token_store, biometric_gate, auth_repository}.dart   # token_store: seção 1
+├── net/{pinned_dio, api_client}.dart                           # pinned_dio: seção 4
+├── security/{validators, device_integrity}.dart                # seções 5 e 7
+└── ui/pages.dart
+scripts/build_release.sh
+```
+
+Dependências: `dio`, `crypto`, `flutter_secure_storage`, `local_auth`, `flutter_jailbreak_detection`.
+
+### 10.1 Cliente HTTP com pinning e refresh
+
+Arquivo: `lib/net/api_client.dart`
+
+```dart
+import 'package:dio/dio.dart';
+import '../auth/token_store.dart';
+import 'pinned_dio.dart';
+
+const _baseUrl = String.fromEnvironment('API_URL', defaultValue: 'https://api.exemplo.com');
+const _pinsRaw = String.fromEnvironment('API_PINS'); // "hash1,hash2"
+
+class ApiClient {
+  ApiClient(this.tokens) {
+    dio.interceptors.add(_AuthInterceptor(this));
+  }
+
+  final TokenStore tokens;
+  static final _pins = _pinsRaw.split(',').where((e) => e.isNotEmpty).toSet();
+  final Dio dio = pinnedDio(_baseUrl, _pins);
+  final Dio _plain = pinnedDio(_baseUrl, _pins); // sem interceptor, para o refresh
+
+  Future<bool> _refresh() async {
+    final rt = await tokens.refresh;
+    if (rt == null) return false;
+    try {
+      final r = await _plain.post('/auth/refresh', data: {'refresh_token': rt});
+      await tokens.save(access: r.data['access_token'], refresh: r.data['refresh_token']);
+      return true;
+    } on DioException {
+      await tokens.clear(); // refresh inválido/revogado: sessão encerrada
+      return false;
+    }
+  }
+}
+
+class _AuthInterceptor extends Interceptor {
+  _AuthInterceptor(this._c);
+  final ApiClient _c;
+  Future<bool>? _refreshing; // uma renovação por vez (single-flight)
+
+  @override
+  Future<void> onRequest(RequestOptions o, RequestInterceptorHandler h) async {
+    final t = await _c.tokens.access;
+    if (t != null) o.headers['Authorization'] = 'Bearer $t';
+    h.next(o);
+  }
+
+  @override
+  Future<void> onError(DioException e, ErrorInterceptorHandler h) async {
+    if (e.response?.statusCode != 401 || e.requestOptions.extra['retried'] == true) {
+      return h.next(e);
+    }
+    final ok = await (_refreshing ??= _c._refresh().whenComplete(() => _refreshing = null));
+    if (!ok) return h.next(e);
+    try {
+      h.resolve(await _c.dio.fetch(e.requestOptions..extra['retried'] = true));
+    } on DioException catch (x) {
+      h.next(x);
+    }
+  }
+}
+```
+
+### 10.2 Repositório e biometria
+
+Arquivo: `lib/auth/auth_repository.dart`
+
+```dart
+import '../net/api_client.dart';
+import 'token_store.dart';
+
+class AuthRepository {
+  AuthRepository(this._api, this._tokens);
+  final ApiClient _api;
+  final TokenStore _tokens;
+
+  Future<void> login(String email, String password) async {
+    final r = await _api.dio.post('/auth/login', data: {'email': email, 'password': password});
+    await _tokens.save(access: r.data['access_token'], refresh: r.data['refresh_token']);
+  }
+
+  Future<bool> get hasSession async => await _tokens.refresh != null;
+
+  Future<Map<String, dynamic>> me() async => (await _api.dio.get('/me')).data;
+
+  Future<void> logout() async {
+    try {
+      await _api.dio.post('/auth/logout', data: {'refresh_token': await _tokens.refresh});
+    } catch (_) {} // mesmo offline, limpamos o local
+    await _tokens.clear();
+  }
+}
+```
+
+Arquivo: `lib/auth/biometric_gate.dart` (`local_auth` 3.x; na 2.x use `options: AuthenticationOptions(...)`)
+
+```dart
+import 'package:local_auth/local_auth.dart';
+
+class BiometricGate {
+  final _auth = LocalAuthentication();
+
+  /// false = sem suporte, cancelado ou falhou: o app volta ao login com senha.
+  Future<bool> unlock() async {
+    try {
+      if (!await _auth.isDeviceSupported()) return false;
+      return await _auth.authenticate(localizedReason: 'Confirme sua identidade para abrir o app');
+    } catch (_) {
+      return false;
+    }
+  }
+}
+```
+
+Pré-requisitos nativos: Android `MainActivity` deve estender `FlutterFragmentActivity` e o manifesto precisa de `USE_BIOMETRIC`; iOS exige `NSFaceIDUsageDescription` no `Info.plist`.
+
+### 10.3 Telas e inicialização
+
+Arquivo: `lib/ui/pages.dart`
+
+```dart
+import 'package:flutter/material.dart';
+import '../auth/auth_repository.dart';
+import '../security/validators.dart';
+
+class LoginPage extends StatefulWidget {
+  const LoginPage({super.key, required this.repo, required this.onLogged});
+  final AuthRepository repo;
+  final VoidCallback onLogged;
+  @override
+  State<LoginPage> createState() => _LoginPageState();
+}
+
+class _LoginPageState extends State<LoginPage> {
+  final _form = GlobalKey<FormState>();
+  final _email = TextEditingController();
+  final _pass = TextEditingController();
+  String? _error;
+
+  Future<void> _submit() async {
+    if (!_form.currentState!.validate()) return;
+    try {
+      await widget.repo.login(_email.text.trim(), _pass.text);
+      widget.onLogged();
+    } catch (_) {
+      setState(() => _error = 'Credenciais inválidas.'); // mensagem genérica
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) => Scaffold(
+        body: Form(
+          key: _form,
+          child: ListView(padding: const EdgeInsets.all(24), children: [
+            TextFormField(controller: _email, validator: validateEmail,
+                keyboardType: TextInputType.emailAddress, autofillHints: const [AutofillHints.email]),
+            TextFormField(controller: _pass, validator: validatePassword, obscureText: true,
+                autofillHints: const [AutofillHints.password]),
+            if (_error != null) Text(_error!, style: const TextStyle(color: Colors.red)),
+            FilledButton(onPressed: _submit, child: const Text('Entrar')),
+          ]),
+        ),
+      );
+}
+
+class HomePage extends StatelessWidget {
+  const HomePage({super.key, required this.repo, required this.onLogout});
+  final AuthRepository repo;
+  final VoidCallback onLogout;
+
+  @override
+  Widget build(BuildContext context) => Scaffold(
+        appBar: AppBar(title: const Text('Perfil'), actions: [
+          IconButton(icon: const Icon(Icons.logout),
+              onPressed: () async { await repo.logout(); onLogout(); }),
+        ]),
+        body: FutureBuilder(
+          future: repo.me(),
+          builder: (_, s) => Center(child: Text(s.hasData ? '${s.data!['name']}' : 'Carregando...')),
+        ),
+      );
+}
+```
+
+Arquivo: `lib/main.dart`
+
+```dart
+import 'package:flutter/material.dart';
+import 'auth/auth_repository.dart';
+import 'auth/biometric_gate.dart';
+import 'auth/token_store.dart';
+import 'net/api_client.dart';
+import 'security/device_integrity.dart';
+import 'ui/pages.dart';
+
+final _tokens = TokenStore();
+final _repo = AuthRepository(ApiClient(_tokens), _tokens);
+
+void main() => runApp(const MaterialApp(home: Boot()));
+
+class Boot extends StatefulWidget {
+  const Boot({super.key});
+  @override
+  State<Boot> createState() => _BootState();
+}
+
+class _BootState extends State<Boot> {
+  late Future<Widget> _screen = _decide();
+
+  void _reload() => setState(() => _screen = _decide());
+
+  Future<Widget> _decide() async {
+    if (await DeviceIntegrity().isCompromised()) {
+      return const Scaffold(body: Center(child: Text('Dispositivo não suportado.')));
+    }
+    if (await _repo.hasSession && await BiometricGate().unlock()) {
+      return HomePage(repo: _repo, onLogout: _reload);
+    }
+    return LoginPage(repo: _repo, onLogged: _reload);
+  }
+
+  @override
+  Widget build(BuildContext context) => FutureBuilder<Widget>(
+        future: _screen,
+        builder: (_, s) => s.data ?? const Scaffold(body: Center(child: CircularProgressIndicator())),
+      );
+}
+```
+
+### 10.4 Build de release ofuscado
+
+Arquivo: `scripts/build_release.sh`
+
+```bash
+#!/usr/bin/env bash
+set -euo pipefail
+
+: "${API_PINS:?defina API_PINS=hash1,hash2}"
+VERSION=$(grep '^version:' pubspec.yaml | awk '{print $2}')
+SYMBOLS="symbols/$VERSION"
+
+flutter build appbundle --release \
+  --obfuscate --split-debug-info="$SYMBOLS" \
+  --dart-define=API_URL=https://api.exemplo.com \
+  --dart-define=API_PINS="$API_PINS"
+
+echo "AAB pronto. Arquive $SYMBOLS (não commite no repositório público)."
+```
+
+### 10.5 Como rodar e verificar
+
+1. Suba uma API de teste (ou um mock HTTPS) com `POST /auth/login`, `/auth/refresh`, `/auth/logout` e `GET /me`; obtenha o hash do certificado (seção 4) e rode: `flutter run --dart-define=API_PINS=<hash>`.
+2. Faça login, feche e reabra o app: a biometria é pedida antes do perfil. Cancele: volta ao login.
+3. Faça o servidor responder `401` ao `access_token` (expire-o): a chamada a `/me` deve funcionar após um único `POST /auth/refresh`, mesmo com várias requisições simultâneas.
+4. Rode com um pin errado ou atrás de um proxy MITM: o login falha com a mensagem genérica.
+5. `API_PINS=<hash> bash scripts/build_release.sh` e rode `bash scripts/verify_obfuscation.sh` (seção 2) para comprovar a ofuscação.
+
+**O que observar:**
+
+- Os tokens só existem no Keystore/Keychain; nenhuma tela ou log os exibe.
+- O refresh é *single-flight*: o `_refreshing` evita corrida entre requisições que recebem 401 ao mesmo tempo, e `extra['retried']` impede loop infinito.
+- Refresh inválido limpa a sessão e leva ao login.
+- Biometria só destrava o acesso local; a autorização continua no servidor.
+- `symbols/<versão>` é necessário para `flutter symbolize` dos crashes de produção.

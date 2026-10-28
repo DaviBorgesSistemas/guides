@@ -1,6 +1,6 @@
 # Flutter + Spotify Premium – Guia de Referência
 
-**Stack:** `spotify_sdk` (controle de reprodução + token), `mobile_scanner` (QR), `http` (Web API do Spotify), `url_launcher` (fallback para instalação do app).
+**Stack:** `spotify_sdk` (controle de reprodução + token), `mobile_scanner` (QR), `http` (Web API do Spotify), `url_launcher` (fallback para instalação do app). Nos mini-projetos: `dio`, `crypto`, `flutter_web_auth_2`, `flutter_secure_storage` e `app_links`.
 
 ## Índice
 
@@ -12,8 +12,9 @@
 - [6. Reprodução de áudio](#6-reprodução-de-áudio)
 - [7. Orquestração do fluxo completo](#7-orquestração-do-fluxo-completo)
 - [8. Tratamento de erros](#8-tratamento-de-erros)
-- [9. Próximos passos](#9-próximos-passos)
-- [10. Checklist](#10-checklist)
+- [9. Projeto: mini player com busca, fila e perfil](#9-projeto-mini-player-com-busca-fila-e-perfil)
+- [10. Próximos passos](#10-próximos-passos)
+- [11. Checklist](#11-checklist)
 
 ---
 
@@ -55,6 +56,107 @@ gs3flutter://callback
 5. Salve as alterações.
 
 > **Sobre tokens:** o `spotify_sdk` obtém um access token temporário (válido ~1 hora), suficiente para validar o fluxo. Para produção, use Authorization Code com **refresh token** via backend para manter o token renovado sem intervenção do usuário.
+
+### Mini-projeto: login OAuth com PKCE
+
+**Objetivo:** fazer o Authorization Code com PKCE direto no app (sem Client Secret e sem backend) e ver o `access_token`, o `refresh_token` e a validade. PKCE troca o segredo por um par `code_verifier`/`code_challenge` gerado a cada login.
+
+```bash
+flutter pub add dio crypto flutter_web_auth_2
+```
+
+`lib/main.dart`:
+
+```dart
+import 'dart:convert';
+import 'dart:math';
+import 'package:crypto/crypto.dart';
+import 'package:dio/dio.dart';
+import 'package:flutter/material.dart';
+import 'package:flutter_web_auth_2/flutter_web_auth_2.dart';
+
+const clientId = String.fromEnvironment('SPOTIFY_CLIENT_ID');
+const redirect = 'gs3flutter://callback';
+
+String _b64(List<int> b) => base64UrlEncode(b).replaceAll('=', '');
+String _rand() {
+  final r = Random.secure();
+  return _b64(List.generate(64, (_) => r.nextInt(256)));
+}
+
+Future<Map<String, dynamic>> loginPkce() async {
+  final verifier = _rand();
+  final state = _rand();
+  final challenge = _b64(sha256.convert(utf8.encode(verifier)).bytes);
+  final url = Uri.https('accounts.spotify.com', '/authorize', {
+    'response_type': 'code',
+    'client_id': clientId,
+    'redirect_uri': redirect,
+    'scope': 'user-read-private user-read-playback-state',
+    'code_challenge_method': 'S256',
+    'code_challenge': challenge,
+    'state': state,
+  });
+  final result = await FlutterWebAuth2.authenticate(
+    url: url.toString(),
+    callbackUrlScheme: 'gs3flutter',
+  );
+  final q = Uri.parse(result).queryParameters;
+  if (q['state'] != state) throw Exception('state inválido (possível CSRF)');
+  if (q['code'] == null) throw Exception('Negado: ${q['error']}');
+  final res = await Dio().post<Map<String, dynamic>>(
+    'https://accounts.spotify.com/api/token',
+    data: {
+      'grant_type': 'authorization_code',
+      'code': q['code'],
+      'redirect_uri': redirect,
+      'client_id': clientId,
+      'code_verifier': verifier,
+    },
+    options: Options(contentType: Headers.formUrlEncodedContentType),
+  );
+  return res.data!;
+}
+
+void main() => runApp(const MaterialApp(home: Home()));
+
+class Home extends StatefulWidget {
+  const Home({super.key});
+  @override
+  State<Home> createState() => _HomeState();
+}
+
+class _HomeState extends State<Home> {
+  String out = 'Toque em Entrar';
+  Future<void> _go() async {
+    try {
+      final t = await loginPkce();
+      setState(() => out = 'expires_in: ${t['expires_in']}s\n'
+          'scope: ${t['scope']}\n'
+          'refresh: ${t['refresh_token'] != null}\n'
+          'access: ${(t['access_token'] as String).substring(0, 12)}...');
+    } catch (e) {
+      setState(() => out = 'Erro: $e');
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) => Scaffold(
+        appBar: AppBar(title: const Text('PKCE')),
+        body: Center(child: Text(out)),
+        floatingActionButton:
+            FloatingActionButton.extended(onPressed: _go, label: const Text('Entrar')),
+      );
+}
+```
+
+**Como rodar:**
+
+1. No Dashboard, adicione `gs3flutter://callback` em **Redirect URIs** (igualdade exata) e salve.
+2. Android: o `flutter_web_auth_2` exige, dentro de `<application>`, a activity `com.linusu.flutter_web_auth_2.CallbackActivity` com `<data android:scheme="gs3flutter" />` (intent-filter VIEW/BROWSABLE). No iOS o esquema do `Info.plist` da seção 3 basta.
+3. `flutter run --dart-define=SPOTIFY_CLIENT_ID=seu_client_id`
+
+**O que observar:** não existe Client Secret em lugar nenhum; o `verifier` nunca sai do app (só o `challenge` vai na URL); alterar o `state` na volta faz o login falhar; o `refresh_token` só vem porque o fluxo é Authorization Code. Esse login independe de Premium, mas apps em *Development mode* só autorizam usuários cadastrados em **User Management** no Dashboard.
 
 ---
 
@@ -111,6 +213,89 @@ android {
     </dict>
 </array>
 ```
+
+### Mini-projeto: capturar o deep link de retorno
+
+**Objetivo:** enxergar exatamente o que o Spotify devolve no redirect (`?code=...&state=...` ou `?error=access_denied`) e validar o intent-filter sem depender de login. Útil quando o retorno "não volta" para o app.
+
+```bash
+flutter pub add app_links
+```
+
+No `AndroidManifest.xml`, dentro da `MainActivity`, adicione (além do filtro da `LoginActivity` acima):
+
+```xml
+<intent-filter>
+    <action android:name="android.intent.action.VIEW" />
+    <category android:name="android.intent.category.DEFAULT" />
+    <category android:name="android.intent.category.BROWSABLE" />
+    <data android:scheme="gs3flutter" android:host="callback" />
+</intent-filter>
+```
+
+`lib/main.dart`:
+
+```dart
+import 'dart:async';
+import 'package:app_links/app_links.dart';
+import 'package:flutter/material.dart';
+
+void main() => runApp(const MaterialApp(home: LinkPage()));
+
+class LinkPage extends StatefulWidget {
+  const LinkPage({super.key});
+  @override
+  State<LinkPage> createState() => _LinkPageState();
+}
+
+class _LinkPageState extends State<LinkPage> {
+  final _links = AppLinks();
+  StreamSubscription<Uri>? _sub;
+  final log = <String>[];
+
+  @override
+  void initState() {
+    super.initState();
+    // uriLinkStream cobre o app aberto; o link inicial (app frio) vem de getInitialLink.
+    _sub = _links.uriLinkStream.listen(_onUri);
+    _links.getInitialLink().then((u) => u == null ? null : _onUri(u));
+  }
+
+  void _onUri(Uri u) {
+    final q = u.queryParameters;
+    setState(() => log.insert(
+        0,
+        q.containsKey('error')
+            ? 'NEGADO: ${q['error']}'
+            : 'code=${q['code']?.substring(0, 6)}... state=${q['state']}'));
+  }
+
+  @override
+  void dispose() {
+    _sub?.cancel();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) => Scaffold(
+        appBar: AppBar(title: const Text('Deep link')),
+        body: ListView(children: [for (final l in log) ListTile(title: Text(l))]),
+      );
+}
+```
+
+**Como rodar:** `flutter run` e, em outro terminal, simule o retorno do Spotify:
+
+```bash
+adb shell am start -a android.intent.action.VIEW \
+  -d "gs3flutter://callback?code=abcdef123456&state=xyz"
+adb shell am start -a android.intent.action.VIEW \
+  -d "gs3flutter://callback?error=access_denied&state=xyz"
+```
+
+No iOS: `xcrun simctl openurl booted "gs3flutter://callback?code=abcdef123456&state=xyz"`.
+
+**O que observar:** o log recebe as duas variações (sucesso e erro); se nada chegar, esquema/host do manifest não batem com o Redirect URI. Não use este mini-projeto junto do `flutter_web_auth_2` no mesmo esquema: ele já captura o retorno sozinho e os dois disputariam o link.
 
 ---
 
@@ -173,6 +358,107 @@ final spotify = SpotifyService(
 final connected = await spotify.connect();
 final token = await spotify.getAccessToken();
 ```
+
+### Mini-projeto: token com validade e refresh automático
+
+**Objetivo:** guardar o token de forma segura e renová-lo sozinho 60 s antes de expirar, usando o `refresh_token` (obtido no mini-projeto de PKCE). Aqui o refresh é um `POST` sem Client Secret, possível porque o login foi PKCE.
+
+```bash
+flutter pub add dio flutter_secure_storage
+```
+
+`lib/main.dart`:
+
+```dart
+import 'package:dio/dio.dart';
+import 'package:flutter/material.dart';
+import 'package:flutter_secure_storage/flutter_secure_storage.dart';
+
+const clientId = String.fromEnvironment('SPOTIFY_CLIENT_ID');
+const _store = FlutterSecureStorage();
+
+class TokenManager {
+  Future<void> save(Map<String, dynamic> t) async {
+    final exp = DateTime.now().add(Duration(seconds: t['expires_in'] as int));
+    await _store.write(key: 'access', value: t['access_token']);
+    await _store.write(key: 'exp', value: exp.toIso8601String());
+    // a resposta do refresh pode omitir o refresh_token: mantenha o anterior
+    if (t['refresh_token'] != null) {
+      await _store.write(key: 'refresh', value: t['refresh_token']);
+    }
+  }
+
+  Future<String> validToken() async {
+    final exp = DateTime.tryParse(await _store.read(key: 'exp') ?? '');
+    final access = await _store.read(key: 'access');
+    if (access != null && exp != null &&
+        exp.isAfter(DateTime.now().add(const Duration(seconds: 60)))) {
+      return access;
+    }
+    final res = await Dio().post<Map<String, dynamic>>(
+      'https://accounts.spotify.com/api/token',
+      data: {
+        'grant_type': 'refresh_token',
+        'refresh_token': await _store.read(key: 'refresh'),
+        'client_id': clientId,
+      },
+      options: Options(contentType: Headers.formUrlEncodedContentType),
+    );
+    await save(res.data!);
+    return res.data!['access_token'] as String;
+  }
+}
+
+void main() => runApp(const MaterialApp(home: Page()));
+
+class Page extends StatefulWidget {
+  const Page({super.key});
+  @override
+  State<Page> createState() => _PageState();
+}
+
+class _PageState extends State<Page> {
+  final tm = TokenManager();
+  final field = TextEditingController();
+  String out = 'Cole o refresh_token e toque em Semear';
+
+  Future<void> _run(Future<String> Function() f) async {
+    try {
+      final t = await f();
+      setState(() => out = 'token: ${t.substring(0, 12)}...');
+    } catch (e) {
+      setState(() => out = 'Erro: $e');
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) => Scaffold(
+        appBar: AppBar(title: const Text('Token manager')),
+        body: Padding(
+          padding: const EdgeInsets.all(16),
+          child: Column(children: [
+            TextField(controller: field),
+            Row(children: [
+              TextButton(
+                onPressed: () async {
+                  await _store.write(key: 'refresh', value: field.text.trim());
+                  await _store.write(key: 'exp', value: '2000-01-01'); // força expirado
+                  setState(() => out = 'Semeado (expirado)');
+                },
+                child: const Text('Semear'),
+              ),
+              TextButton(onPressed: () => _run(tm.validToken), child: const Text('validToken()')),
+            ]),
+            Text(out),
+          ]),
+        ),
+      );
+}
+```
+
+**Como rodar:** `flutter run --dart-define=SPOTIFY_CLIENT_ID=seu_client_id`. Cole o `refresh_token` do login PKCE (imprima-o uma vez no console do mini-projeto anterior; é só para estudo).
+
+**O que observar:** 1ª chamada após "Semear" renova (rede); a 2ª devolve o token do cache sem rede. Um `refresh_token` revogado retorna `400 invalid_grant` e exige novo login, esse é o caso em que o app deve voltar à tela de entrada.
 
 ---
 
@@ -329,6 +615,89 @@ Future<String?> findTrackUriFromQr({
 }
 ```
 
+### Mini-projeto: Web API com Dio, interceptor e rate limit
+
+**Objetivo:** trocar o `http` cru por um `Dio` configurado uma vez: `baseUrl`, header `Authorization` e tratamento de `429 Too Many Requests` respeitando o header `Retry-After`. A tela busca faixas e mostra o resultado.
+
+```bash
+flutter pub add dio
+```
+
+`lib/main.dart`:
+
+```dart
+import 'package:dio/dio.dart';
+import 'package:flutter/material.dart';
+
+const token = String.fromEnvironment('SPOTIFY_TOKEN');
+
+final dio = Dio(BaseOptions(baseUrl: 'https://api.spotify.com/v1'))
+  ..interceptors.add(InterceptorsWrapper(
+    onRequest: (o, h) {
+      o.headers['Authorization'] = 'Bearer $token';
+      h.next(o);
+    },
+    onError: (e, h) async {
+      if (e.response?.statusCode == 429 && e.requestOptions.extra['retried'] != true) {
+        final wait = int.tryParse(e.response!.headers.value('retry-after') ?? '') ?? 1;
+        await Future.delayed(Duration(seconds: wait));
+        e.requestOptions.extra['retried'] = true;
+        try {
+          return h.resolve(await dio.fetch(e.requestOptions));
+        } on DioException catch (e2) {
+          return h.next(e2);
+        }
+      }
+      h.next(e);
+    },
+  ));
+
+Future<List<String>> search(String q) async {
+  final res = await dio.get<Map<String, dynamic>>('/search',
+      queryParameters: {'q': q, 'type': 'track', 'limit': 10});
+  return [
+    for (final t in res.data!['tracks']['items'] as List)
+      '${t['name']} - ${(t['artists'] as List).first['name']}'
+  ];
+}
+
+void main() => runApp(const MaterialApp(home: SearchPage()));
+
+class SearchPage extends StatefulWidget {
+  const SearchPage({super.key});
+  @override
+  State<SearchPage> createState() => _SearchPageState();
+}
+
+class _SearchPageState extends State<SearchPage> {
+  Future<List<String>>? future;
+
+  @override
+  Widget build(BuildContext context) => Scaffold(
+        appBar: AppBar(
+          title: TextField(
+            decoration: const InputDecoration(hintText: 'Buscar faixa'),
+            onSubmitted: (q) => setState(() => future = search(q)),
+          ),
+        ),
+        body: FutureBuilder<List<String>>(
+          future: future,
+          builder: (_, s) {
+            if (s.connectionState == ConnectionState.waiting) {
+              return const Center(child: CircularProgressIndicator());
+            }
+            if (s.hasError) return Center(child: Text('${s.error}'));
+            return ListView(children: [for (final t in s.data ?? []) ListTile(title: Text(t))]);
+          },
+        ),
+      );
+}
+```
+
+**Como rodar:** gere um token pelo mini-projeto de PKCE (vale ~1 h) e rode `flutter run --dart-define=SPOTIFY_TOKEN=<access_token>`. Esse token só existe para estudo; em app real ele vem do `TokenManager`, nunca de `--dart-define`.
+
+**O que observar:** passe um token inválido e veja `401` no erro; dispare muitas buscas seguidas (ou simule com um loop de 50 chamadas) e veja o `429` ser repetido uma vez após o `Retry-After`. O `Retry-After` vem em **segundos**; ignorá-lo e insistir prolonga o bloqueio. A busca é leitura e funciona sem Premium, mas o Spotify vem restringindo endpoints e `limit` para apps em *Development mode*; se um endpoint responder `403` com token válido, consulte a documentação e o *Quota mode* do app.
+
 ---
 
 ## 6. Reprodução de áudio
@@ -414,6 +783,90 @@ class _PlayerScreenState extends State<PlayerScreen> {
   }
 }
 ```
+
+### Mini-projeto: controle remoto do player com o SDK
+
+**Objetivo:** conectar ao App Remote, tocar uma URI e refletir o estado (faixa, pausado, posição) em tempo real via `subscribePlayerState()`.
+
+> **Requer Premium:** `play`, `pause`, `resume` e `skipNext` do App Remote só funcionam com conta Premium; em conta gratuita o SDK conecta, mas os comandos falham. O app do Spotify também precisa estar instalado e logado (a SDK não toca áudio sozinha: ela controla o app).
+
+`lib/main.dart`:
+
+```dart
+import 'package:flutter/material.dart';
+import 'package:spotify_sdk/models/player_state.dart';
+import 'package:spotify_sdk/spotify_sdk.dart';
+
+const clientId = String.fromEnvironment('SPOTIFY_CLIENT_ID');
+const redirect = 'gs3flutter://callback';
+
+void main() => runApp(const MaterialApp(home: Remote()));
+
+class Remote extends StatefulWidget {
+  const Remote({super.key});
+  @override
+  State<Remote> createState() => _RemoteState();
+}
+
+class _RemoteState extends State<Remote> {
+  bool connected = false;
+  String? error;
+
+  Future<void> _connect() async {
+    try {
+      final ok = await SpotifySdk.connectToSpotifyRemote(
+        clientId: clientId,
+        redirectUrl: redirect,
+        scope: 'app-remote-control,user-read-playback-state',
+      );
+      setState(() {
+        connected = ok;
+        error = null;
+      });
+    } catch (e) {
+      setState(() => error = '$e');
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) => Scaffold(
+        appBar: AppBar(title: const Text('App Remote')),
+        body: !connected
+            ? Center(
+                child: Column(mainAxisSize: MainAxisSize.min, children: [
+                  ElevatedButton(onPressed: _connect, child: const Text('Conectar')),
+                  if (error != null) Text(error!),
+                ]),
+              )
+            : StreamBuilder<PlayerState>(
+                stream: SpotifySdk.subscribePlayerState(),
+                builder: (_, s) {
+                  final st = s.data;
+                  return Column(children: [
+                    ListTile(
+                      title: Text(st?.track?.name ?? '(nada tocando)'),
+                      subtitle: Text(st?.track?.artist.name ?? ''),
+                      trailing: Text('${(st?.playbackPosition ?? 0) ~/ 1000}s'),
+                    ),
+                    Wrap(children: [
+                      TextButton(
+                        onPressed: () => SpotifySdk.play(spotifyUri: 'spotify:track:4cOdK2wGLETKBW3PvgPWqT'),
+                        child: const Text('Tocar'),
+                      ),
+                      TextButton(onPressed: SpotifySdk.pause, child: const Text('Pausar')),
+                      TextButton(onPressed: SpotifySdk.resume, child: const Text('Retomar')),
+                      TextButton(onPressed: SpotifySdk.skipNext, child: const Text('Próxima')),
+                    ]),
+                  ]);
+                },
+              ),
+      );
+}
+```
+
+**Como rodar:** com o Redirect URI cadastrado e o app do Spotify logado no aparelho, `flutter run --dart-define=SPOTIFY_CLIENT_ID=seu_client_id` (dispositivo físico, o emulador raramente tem o app do Spotify). Na 1ª conexão o Spotify pede autorização.
+
+**O que observar:** ao pausar pelo próprio app do Spotify, o `StreamBuilder` atualiza sozinho (a fonte de verdade é o player, não o seu `setState`). Em conta gratuita o `connect` passa e o `play` retorna erro: trate-o como na seção 8.
 
 ---
 
@@ -543,9 +996,370 @@ Future<void> openSpotifyStore() async {
 }
 ```
 
+### Mini-projeto: central de erros do Spotify
+
+**Objetivo:** converter falhas técnicas (`DioException`, `PlatformException`) em mensagens úteis para o usuário em um único lugar, e provocar cada uma para ver o resultado.
+
+`lib/main.dart`:
+
+```dart
+import 'package:dio/dio.dart';
+import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
+
+String friendly(Object e) {
+  if (e is DioException) {
+    return switch (e.response?.statusCode) {
+      401 => 'Sessão expirada. Entre novamente.',
+      403 => 'Sem permissão: falta escopo, usuário não cadastrado ou exige Premium.',
+      404 => 'Item ou dispositivo ativo não encontrado.',
+      429 => 'Muitas requisições. Tente em ${e.response!.headers.value('retry-after') ?? '?'}s.',
+      _ => e.type == DioExceptionType.connectionError
+          ? 'Sem conexão com a internet.'
+          : 'Falha na API (${e.response?.statusCode}).',
+    };
+  }
+  if (e is PlatformException) {
+    return 'Não foi possível falar com o app do Spotify (${e.code}). '
+        'Ele está instalado e logado? Premium é exigido para controlar a reprodução.';
+  }
+  return 'Erro inesperado: $e';
+}
+
+void main() => runApp(const MaterialApp(home: Demo()));
+
+class Demo extends StatefulWidget {
+  const Demo({super.key});
+  @override
+  State<Demo> createState() => _DemoState();
+}
+
+class _DemoState extends State<Demo> {
+  String msg = 'Escolha um cenário';
+
+  Future<void> _try(Future<void> Function() f) async {
+    try {
+      await f();
+    } catch (e) {
+      setState(() => msg = friendly(e));
+    }
+  }
+
+  Future<void> _get(String path) => Dio(BaseOptions(
+        baseUrl: 'https://api.spotify.com/v1',
+        headers: {'Authorization': 'Bearer token-invalido'},
+      )).get(path);
+
+  @override
+  Widget build(BuildContext context) => Scaffold(
+        appBar: AppBar(title: const Text('Erros')),
+        body: Column(children: [
+          TextButton(onPressed: () => _try(() => _get('/me')), child: const Text('401: token inválido')),
+          TextButton(
+              onPressed: () => _try(() => throw PlatformException(code: 'CouldNotFindSpotifyApp')),
+              child: const Text('Spotify ausente')),
+          TextButton(
+              onPressed: () => _try(() => Dio().get('http://127.0.0.1:1')),
+              child: const Text('Sem conexão')),
+          Padding(padding: const EdgeInsets.all(16), child: Text(msg)),
+        ]),
+      );
+}
+```
+
+**Como rodar:** `flutter run` (não precisa de credenciais: o token falso é proposital, a API responde `401`).
+
+**O que observar:** a UI nunca mostra `DioException [bad response]...`; cada ramo vira uma ação clara para o usuário. Distinga `403` (permissão/Premium, refazer login não resolve) de `401` (token, refazer login resolve).
+
 ---
 
-## 9. Próximos passos
+## 9. Projeto: mini player com busca, fila e perfil
+
+Junta os conceitos anteriores em um app pequeno: login PKCE, tokens renovados automaticamente, busca, fila e perfil, tudo pela Web API com Dio (sem `spotify_sdk`, então controla qualquer dispositivo Spotify ativo do usuário).
+
+> **Premium:** perfil e busca funcionam em conta gratuita. Tocar e enfileirar (`/me/player/play` e `/me/player/queue`) exigem Premium e um **dispositivo ativo** (abra o app do Spotify e toque algo antes); sem isso a API responde `403` ou `404 NO_ACTIVE_DEVICE`.
+
+```
+lib/
+├── main.dart
+├── auth/auth_service.dart
+├── data/spotify_api.dart
+└── ui/home_page.dart
+```
+
+```bash
+flutter pub add dio crypto flutter_web_auth_2 flutter_secure_storage
+```
+
+`lib/auth/auth_service.dart`:
+
+```dart
+import 'dart:convert';
+import 'dart:math';
+import 'package:crypto/crypto.dart';
+import 'package:dio/dio.dart';
+import 'package:flutter_web_auth_2/flutter_web_auth_2.dart';
+import 'package:flutter_secure_storage/flutter_secure_storage.dart';
+
+const clientId = String.fromEnvironment('SPOTIFY_CLIENT_ID');
+const redirect = 'gs3flutter://callback';
+const scopes = 'user-read-private user-read-playback-state user-modify-playback-state';
+
+class AuthService {
+  final _store = const FlutterSecureStorage();
+  final _dio = Dio(BaseOptions(
+    baseUrl: 'https://accounts.spotify.com',
+    contentType: Headers.formUrlEncodedContentType,
+  ));
+
+  String _b64(List<int> b) => base64UrlEncode(b).replaceAll('=', '');
+  String _rand() {
+    final r = Random.secure();
+    return _b64(List.generate(64, (_) => r.nextInt(256)));
+  }
+
+  Future<bool> get hasSession async => await _store.read(key: 'refresh') != null;
+
+  Future<void> login() async {
+    final verifier = _rand(), state = _rand();
+    final url = Uri.https('accounts.spotify.com', '/authorize', {
+      'response_type': 'code',
+      'client_id': clientId,
+      'redirect_uri': redirect,
+      'scope': scopes,
+      'state': state,
+      'code_challenge_method': 'S256',
+      'code_challenge': _b64(sha256.convert(utf8.encode(verifier)).bytes),
+    });
+    final back = await FlutterWebAuth2.authenticate(
+        url: url.toString(), callbackUrlScheme: 'gs3flutter');
+    final q = Uri.parse(back).queryParameters;
+    if (q['state'] != state || q['code'] == null) throw Exception('Login negado');
+    await _save(await _post({
+      'grant_type': 'authorization_code',
+      'code': q['code'],
+      'redirect_uri': redirect,
+      'code_verifier': verifier,
+    }));
+  }
+
+  /// Renova o token. Chame quando a API responder 401.
+  Future<String> refresh() async {
+    final t = await _post({
+      'grant_type': 'refresh_token',
+      'refresh_token': await _store.read(key: 'refresh'),
+    });
+    await _save(t);
+    return t['access_token'];
+  }
+
+  Future<String?> get accessToken => _store.read(key: 'access');
+  Future<void> logout() => _store.deleteAll();
+
+  Future<Map<String, dynamic>> _post(Map<String, dynamic> body) async =>
+      (await _dio.post<Map<String, dynamic>>('/api/token',
+              data: {...body, 'client_id': clientId}))
+          .data!;
+
+  Future<void> _save(Map<String, dynamic> t) async {
+    await _store.write(key: 'access', value: t['access_token']);
+    if (t['refresh_token'] != null) {
+      await _store.write(key: 'refresh', value: t['refresh_token']);
+    }
+  }
+}
+```
+
+`lib/data/spotify_api.dart`:
+
+```dart
+import 'package:dio/dio.dart';
+import '../auth/auth_service.dart';
+
+class Track {
+  final String uri, name, artist;
+  Track(Map<String, dynamic> j)
+      : uri = j['uri'],
+        name = j['name'],
+        artist = (j['artists'] as List).first['name'];
+}
+
+class SpotifyApi {
+  final AuthService auth;
+  late final Dio _dio = Dio(BaseOptions(baseUrl: 'https://api.spotify.com/v1'))
+    ..interceptors.add(QueuedInterceptorsWrapper(
+      onRequest: (o, h) async {
+        o.headers['Authorization'] = 'Bearer ${await auth.accessToken}';
+        h.next(o);
+      },
+      onError: (e, h) async {
+        final r = e.requestOptions;
+        if (e.response?.statusCode == 401 && r.extra['retried'] != true) {
+          try {
+            r.headers['Authorization'] = 'Bearer ${await auth.refresh()}';
+            r.extra['retried'] = true;
+            return h.resolve(await _dio.fetch(r));
+          } on DioException catch (e2) {
+            return h.next(e2);
+          }
+        }
+        if (e.response?.statusCode == 429 && r.extra['retried'] != true) {
+          final s = int.tryParse(e.response!.headers.value('retry-after') ?? '') ?? 1;
+          await Future.delayed(Duration(seconds: s));
+          r.extra['retried'] = true;
+          return h.resolve(await _dio.fetch(r));
+        }
+        h.next(e);
+      },
+    ));
+
+  SpotifyApi(this.auth);
+
+  Future<String> displayName() async =>
+      ((await _dio.get('/me')).data['display_name'] ?? 'usuário').toString();
+
+  Future<List<Track>> search(String q) async {
+    final r = await _dio.get('/search',
+        queryParameters: {'q': q, 'type': 'track', 'limit': 10});
+    return [for (final t in r.data['tracks']['items']) Track(t)];
+  }
+
+  // Premium + dispositivo ativo
+  Future<void> play(Track t) =>
+      _dio.put('/me/player/play', data: {'uris': [t.uri]});
+
+  Future<void> enqueue(Track t) =>
+      _dio.post('/me/player/queue', queryParameters: {'uri': t.uri});
+}
+```
+
+`lib/ui/home_page.dart`:
+
+```dart
+import 'package:dio/dio.dart';
+import 'package:flutter/material.dart';
+import '../data/spotify_api.dart';
+
+class HomePage extends StatefulWidget {
+  final SpotifyApi api;
+  final VoidCallback onLogout;
+  const HomePage({super.key, required this.api, required this.onLogout});
+  @override
+  State<HomePage> createState() => _HomePageState();
+}
+
+class _HomePageState extends State<HomePage> {
+  String name = '...';
+  List<Track> tracks = [];
+
+  @override
+  void initState() {
+    super.initState();
+    widget.api.displayName().then((n) => setState(() => name = n));
+  }
+
+  void _say(String m) =>
+      ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(m)));
+
+  Future<void> _act(Future<void> Function() f, String ok) async {
+    try {
+      await f();
+      _say(ok);
+    } on DioException catch (e) {
+      _say(e.response?.statusCode == 403 || e.response?.statusCode == 404
+          ? 'Exige Premium e um dispositivo Spotify ativo.'
+          : 'Falha (${e.response?.statusCode}).');
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) => Scaffold(
+        appBar: AppBar(
+          title: TextField(
+            decoration: InputDecoration(hintText: 'Olá, $name. Buscar...'),
+            onSubmitted: (q) async {
+              final r = await widget.api.search(q);
+              setState(() => tracks = r);
+            },
+          ),
+          actions: [IconButton(icon: const Icon(Icons.logout), onPressed: widget.onLogout)],
+        ),
+        body: ListView(children: [
+          for (final t in tracks)
+            ListTile(
+              title: Text(t.name),
+              subtitle: Text(t.artist),
+              onTap: () => _act(() => widget.api.play(t), 'Tocando'),
+              trailing: IconButton(
+                icon: const Icon(Icons.queue_music),
+                onPressed: () => _act(() => widget.api.enqueue(t), 'Na fila'),
+              ),
+            ),
+        ]),
+      );
+}
+```
+
+`lib/main.dart`:
+
+```dart
+import 'package:flutter/material.dart';
+import 'auth/auth_service.dart';
+import 'data/spotify_api.dart';
+import 'ui/home_page.dart';
+
+void main() => runApp(const App());
+
+class App extends StatefulWidget {
+  const App({super.key});
+  @override
+  State<App> createState() => _AppState();
+}
+
+class _AppState extends State<App> {
+  final auth = AuthService();
+  late final api = SpotifyApi(auth);
+  bool? logged;
+
+  @override
+  void initState() {
+    super.initState();
+    auth.hasSession.then((v) => setState(() => logged = v));
+  }
+
+  @override
+  Widget build(BuildContext context) => MaterialApp(
+        home: switch (logged) {
+          null => const Scaffold(body: Center(child: CircularProgressIndicator())),
+          true => HomePage(
+              api: api,
+              onLogout: () async {
+                await auth.logout();
+                setState(() => logged = false);
+              }),
+          false => Scaffold(
+              body: Center(
+                child: ElevatedButton(
+                  onPressed: () async {
+                    await auth.login();
+                    setState(() => logged = true);
+                  },
+                  child: const Text('Entrar com Spotify'),
+                ),
+              ),
+            ),
+        },
+      );
+}
+```
+
+**Como rodar:** Redirect URI `gs3flutter://callback` cadastrado e, em *Development mode*, seu usuário adicionado em **User Management**; configure a `CallbackActivity` do `flutter_web_auth_2` no Android (mini-projeto da seção 2); depois `flutter run --dart-define=SPOTIFY_CLIENT_ID=seu_client_id`.
+
+**O que observar:** fechar e reabrir o app pula o login (sessão no armazenamento seguro); após ~1 h o primeiro `401` dispara `refresh()` e a requisição original é refeita sem o usuário perceber; a `QueuedInterceptor` serializa chamadas simultâneas para não renovar o token várias vezes; em conta gratuita, busca e perfil funcionam e tocar/enfileirar exibem o aviso de Premium.
+
+---
+
+## 10. Próximos passos
 
 - **Backend com Authorization Code + refresh token:** substitui o token temporário por um fluxo permanente, sem expiração de ~1h.
 - **Loop de scanner:** após a reprodução, retornar automaticamente ao scanner para o próximo QR.
@@ -553,7 +1367,7 @@ Future<void> openSpotifyStore() async {
 
 ---
 
-## 10. Checklist
+## 11. Checklist
 
 - [ ] App criado no Dashboard com redirect URI `gs3flutter://callback`
 - [ ] `clientId` e `redirectUrl` configurados no código

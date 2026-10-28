@@ -130,6 +130,51 @@ Cada pasta tem uma responsabilidade única:
 | `brand/`   | Whitelabel              | Isola tudo que muda por marca                  |
 | `utils/`   | Extensions e helpers    | Utilitários sem estado                         |
 
+### Mini-projeto: pacote com API pública e `src/` privado
+
+**Objetivo:** provar, antes de escrever o framework, que só o que o barrel exporta é visível para quem consome.
+
+`kite_lab/pubspec.yaml`:
+
+```yaml
+name: kite_lab
+environment:
+  sdk: ^3.4.0
+dev_dependencies:
+  test: ^1.25.0
+```
+
+`kite_lab/lib/src/versao.dart`:
+
+```dart
+const kiteVersao = '0.1.0';
+String _segredo() => 'interno'; // privado ao arquivo
+String descricao() => 'Kite $kiteVersao (${_segredo()})';
+```
+
+`kite_lab/lib/kite_lab.dart`:
+
+```dart
+export 'src/versao.dart' show descricao; // kiteVersao fica escondido
+```
+
+`kite_lab/bin/main.dart`:
+
+```dart
+import 'package:kite_lab/kite_lab.dart';
+
+void main() => print(descricao());
+```
+
+**Como rodar:**
+
+```bash
+dart pub get
+dart run bin/main.dart   # Kite 0.1.0 (interno)
+```
+
+**O que observar:** troque a chamada por `print(kiteVersao)` e o analyzer acusa `undefined_identifier`, porque o `show` do barrel não o exporta. É assim que você controla o que vira contrato público.
+
 ---
 
 ## FASE 2 — Estado: o coração do framework
@@ -260,6 +305,92 @@ switch (ref.watch(produtosProvider)) {
 
 O dev não escreveu uma linha de lógica de estado — só chamou `run()`.
 
+### Mini-projeto: `AppState` e `run()` sem Flutter
+
+**Objetivo:** validar a máquina de estados isoladamente, sem Riverpod nem widgets.
+
+`kite_lab/lib/state_lab.dart`:
+
+```dart
+sealed class AppState<T> {
+  const AppState();
+}
+
+class Initial<T> extends AppState<T> {
+  const Initial();
+}
+
+class Loading<T> extends AppState<T> {
+  const Loading();
+}
+
+class Success<T> extends AppState<T> {
+  final T data;
+  const Success(this.data);
+}
+
+class Failure<T> extends AppState<T> {
+  final String message;
+  const Failure(this.message);
+}
+
+class MiniNotifier<T> {
+  AppState<T> state = const Initial();
+  final historico = <AppState<T>>[];
+
+  void _set(AppState<T> s) {
+    state = s;
+    historico.add(s);
+  }
+
+  Future<void> run(Future<T> Function() action) async {
+    _set(const Loading());
+    try {
+      _set(Success(await action()));
+    } catch (e) {
+      _set(Failure('$e'));
+    }
+  }
+}
+```
+
+`kite_lab/test/state_lab_test.dart`:
+
+```dart
+import 'package:kite_lab/state_lab.dart';
+import 'package:test/test.dart';
+
+void main() {
+  test('sucesso passa por Loading', () async {
+    final n = MiniNotifier<int>();
+    await n.run(() async => 42);
+    expect(n.historico.map((s) => s.runtimeType.toString()),
+        ['Loading<int>', 'Success<int>']);
+    expect((n.state as Success<int>).data, 42);
+  });
+
+  test('erro vira Failure', () async {
+    final n = MiniNotifier<int>();
+    await n.run(() async => throw StateError('boom'));
+    expect(n.state, isA<Failure<int>>());
+  });
+
+  test('switch é exaustivo', () {
+    String f(AppState<int> s) => switch (s) {
+          Initial() => 'i',
+          Loading() => 'l',
+          Success(:final data) => 'ok $data',
+          Failure(:final message) => 'erro $message',
+        };
+    expect(f(const Success(1)), 'ok 1');
+  });
+}
+```
+
+**Como rodar:** `dart test`.
+
+**O que observar:** apague o caso `Failure()` do `switch` e o compilador recusa, que é a garantia que o `sealed` dá ao dev que usa o framework.
+
 ---
 
 ## FASE 3 — Erros tipados
@@ -319,6 +450,59 @@ class ServerException extends AppException {
   const ServerException(super.message, {super.statusCode});
 }
 ```
+
+### Mini-projeto: mapear status HTTP em exceções
+
+**Objetivo:** testar a tradução código HTTP para exceção tipada sem subir servidor.
+
+`kite_lab/lib/error_lab.dart`:
+
+```dart
+class AppException implements Exception {
+  final String message;
+  final int? statusCode;
+  const AppException(this.message, {this.statusCode});
+}
+
+class AuthException extends AppException {
+  const AuthException() : super('Sessão expirada', statusCode: 401);
+}
+
+class NotFoundException extends AppException {
+  const NotFoundException() : super('Não encontrado', statusCode: 404);
+}
+
+class ServerException extends AppException {
+  const ServerException(int code) : super('Erro no servidor', statusCode: code);
+}
+
+AppException fromStatus(int code) => switch (code) {
+      401 => const AuthException(),
+      404 => const NotFoundException(),
+      >= 500 => ServerException(code),
+      _ => AppException('Erro $code', statusCode: code),
+    };
+```
+
+`kite_lab/test/error_lab_test.dart`:
+
+```dart
+import 'package:kite_lab/error_lab.dart';
+import 'package:test/test.dart';
+
+void main() {
+  test('mapeia códigos', () {
+    expect(fromStatus(401), isA<AuthException>());
+    expect(fromStatus(404), isA<NotFoundException>());
+    expect(fromStatus(503), isA<ServerException>());
+    expect(fromStatus(418).statusCode, 418);
+  });
+}
+```
+
+**Como rodar:** `dart test test/error_lab_test.dart`.
+
+**O que observar:** o `catch` do dev passa a decidir por tipo (`e is AuthException`), nunca por número mágico.
 
 ---
 
@@ -517,6 +701,52 @@ class ProdutosRepository extends BaseRepository {
 }
 ```
 
+### Mini-projeto: pipeline de interceptors com transporte falso
+
+**Objetivo:** entender interceptors (token no header, log) sem rede.
+
+`kite_lab/bin/http_lab.dart`:
+
+```dart
+typedef Req = Map<String, String>;
+typedef Transport = Future<int> Function(Req headers);
+typedef Interceptor = Future<int> Function(Req headers, Transport next);
+
+Interceptor authInterceptor(String Function() token) => (h, next) {
+      h['Authorization'] = 'Bearer ${token()}';
+      return next(h);
+    };
+
+Interceptor logInterceptor(List<String> log) => (h, next) async {
+      log.add('-> ${h.keys.join(',')}');
+      final status = await next(h);
+      log.add('<- $status');
+      return status;
+    };
+
+Transport compose(List<Interceptor> chain, Transport base) =>
+    chain.reversed.fold(base, (next, i) => (h) => i(h, next));
+
+Future<void> main() async {
+  final log = <String>[];
+  var token = 'abc';
+
+  final send = compose(
+    [logInterceptor(log), authInterceptor(() => token)],
+    (h) async => h['Authorization'] == 'Bearer abc' ? 200 : 401,
+  );
+
+  print(await send({})); // 200
+  token = 'velho';
+  print(await send({})); // 401
+  log.forEach(print);
+}
+```
+
+**Como rodar:** `dart run bin/http_lab.dart`.
+
+**O que observar:** o token é lido a cada requisição (função, não valor), então trocar de sessão não exige recriar o cliente. A ordem da lista define a ordem de execução.
+
 ---
 
 ## FASE 5 — Brand System (Whitelabel)
@@ -713,6 +943,37 @@ flutter run -t brands/marca_a/main.dart
 flutter run -t brands/marca_b/main.dart
 ```
 
+### Mini-projeto: whitelabel por injeção, sem `if` de marca
+
+**Objetivo:** mostrar que o mesmo código de negócio produz resultados diferentes só trocando a marca injetada.
+
+`kite_lab/bin/brand_lab.dart`:
+
+```dart
+class Brand {
+  final String nome;
+  final int corPrimaria; // 0xAARRGGBB
+  final Map<String, Object> config;
+  const Brand(this.nome, this.corPrimaria, {this.config = const {}});
+}
+
+const marcaA = Brand('Loja A', 0xFF1E88E5, config: {'suporte': 'a@x.com'});
+const marcaB = Brand('Loja B', 0xFFE53935, config: {'suporte': 'b@x.com'});
+
+// "Código de negócio": recebe a marca, nunca pergunta qual é.
+String cabecalho(Brand b) =>
+    '${b.nome} #${b.corPrimaria.toRadixString(16)} (${b.config['suporte']})';
+
+void main(List<String> args) {
+  final brand = args.contains('b') ? marcaB : marcaA; // único ponto de decisão
+  print(cabecalho(brand));
+}
+```
+
+**Como rodar:** `dart run bin/brand_lab.dart` e depois `dart run bin/brand_lab.dart b`.
+
+**O que observar:** o único ramo está no `main`; `cabecalho` não tem `if`. No Kite real esse ponto é o `KiteApp(brand: ...)`.
+
 ---
 
 ## FASE 6 — O barrel file (exportando tudo)
@@ -749,6 +1010,35 @@ import 'package:kite_core/kite_core.dart';
 ```
 
 E tem acesso a tudo.
+
+### Mini-projeto: teste de contrato do barrel
+
+**Objetivo:** impedir que alguém esqueça (ou exponha sem querer) um export.
+
+`kite_lab/test/api_publica_test.dart`:
+
+```dart
+import 'package:kite_lab/kite_lab.dart'; // só o barrel, nunca src/
+import 'package:test/test.dart';
+
+void main() {
+  test('API pública acessível pelo barrel', () {
+    expect(descricao(), contains('Kite'));
+  });
+}
+```
+
+Ative o lint que barra imports de `src/` em quem consome, em `analysis_options.yaml`:
+
+```yaml
+linter:
+  rules:
+    - implementation_imports
+```
+
+**Como rodar:** `dart test && dart analyze`.
+
+**O que observar:** no pacote que consome, `import 'package:kite_lab/src/versao.dart'` gera o aviso `implementation_imports`. O teste não compila se um export sumir, funcionando como contrato.
 
 ---
 
@@ -1001,6 +1291,69 @@ go build -o bin/kite ./
 ./bin/kite --help
 ./bin/kite add brand minha_marca
 ```
+
+### Mini-projeto: gerador de arquivos a partir de template
+
+**Objetivo:** o núcleo da CLI (template + nome vira arquivo) em um único `main.go`.
+
+`kitelab/main.go`:
+
+```go
+package main
+
+import (
+	"fmt"
+	"os"
+	"path/filepath"
+	"strings"
+	"text/template"
+)
+
+const tpl = `class {{.Pascal}}Notifier extends BaseNotifier<List<{{.Pascal}}>> {}
+`
+
+func pascal(s string) string {
+	var b strings.Builder
+	for _, p := range strings.Split(s, "_") {
+		if p != "" {
+			b.WriteString(strings.ToUpper(p[:1]) + p[1:])
+		}
+	}
+	return b.String()
+}
+
+func main() {
+	if len(os.Args) < 3 || os.Args[1] != "add" {
+		fmt.Println("uso: kitelab add <nome_snake>")
+		os.Exit(1)
+	}
+	nome := os.Args[2]
+	out := filepath.Join("out", nome+"_notifier.dart")
+	if err := os.MkdirAll("out", 0o755); err != nil {
+		panic(err)
+	}
+	f, err := os.Create(out)
+	if err != nil {
+		panic(err)
+	}
+	defer f.Close()
+	t := template.Must(template.New("n").Parse(tpl))
+	if err := t.Execute(f, map[string]string{"Pascal": pascal(nome)}); err != nil {
+		panic(err)
+	}
+	fmt.Println("criado:", out)
+}
+```
+
+**Como rodar:**
+
+```bash
+go mod init kitelab
+go run . add minha_marca
+cat out/minha_marca_notifier.dart
+```
+
+**O que observar:** a saída é `class MinhaMarcaNotifier extends ...`. Rodar de novo sobrescreve o arquivo; tratar "já existe" é o próximo passo natural da CLI real.
 
 ---
 

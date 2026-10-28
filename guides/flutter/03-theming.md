@@ -50,6 +50,90 @@ abstract final class AppSpacing {
 }
 ```
 
+### Mini-projeto: Tokens + ColorScheme alternando light/dark
+
+**Objetivo:** ver tokens (`AppSpacing`, `AppRadius`) e um `ColorScheme` gerado por seed funcionando juntos, com um botão que alterna light/dark.
+
+```dart
+import 'package:flutter/material.dart';
+
+abstract final class AppSpacing {
+  static const double sm = 8, md = 16;
+}
+
+abstract final class AppRadius {
+  static const BorderRadius md = BorderRadius.all(Radius.circular(12));
+}
+
+final ValueNotifier<ThemeMode> mode = ValueNotifier(ThemeMode.light);
+
+ThemeData _theme(Brightness b) => ThemeData(
+      useMaterial3: true,
+      colorScheme: ColorScheme.fromSeed(seedColor: const Color(0xFF6750A4), brightness: b),
+    );
+
+void main() => runApp(const DemoApp());
+
+class DemoApp extends StatelessWidget {
+  const DemoApp({super.key});
+
+  @override
+  Widget build(BuildContext context) => ValueListenableBuilder<ThemeMode>(
+        valueListenable: mode,
+        builder: (_, m, __) => MaterialApp(
+          theme: _theme(Brightness.light),
+          darkTheme: _theme(Brightness.dark),
+          themeMode: m,
+          home: const Home(),
+        ),
+      );
+}
+
+class Home extends StatelessWidget {
+  const Home({super.key});
+
+  @override
+  Widget build(BuildContext context) {
+    final s = Theme.of(context).colorScheme;
+    final pares = [
+      ('primary', s.primary, s.onPrimary),
+      ('primaryContainer', s.primaryContainer, s.onPrimaryContainer),
+      ('secondaryContainer', s.secondaryContainer, s.onSecondaryContainer),
+      ('surface', s.surface, s.onSurface),
+      ('error', s.error, s.onError),
+    ];
+    return Scaffold(
+      appBar: AppBar(
+        title: const Text('Tokens + ColorScheme'),
+        actions: [
+          IconButton(
+            icon: const Icon(Icons.brightness_6),
+            onPressed: () => mode.value =
+                mode.value == ThemeMode.light ? ThemeMode.dark : ThemeMode.light,
+          ),
+        ],
+      ),
+      body: ListView(
+        padding: const EdgeInsets.all(AppSpacing.md),
+        children: [
+          for (final (nome, fundo, texto) in pares)
+            Container(
+              margin: const EdgeInsets.only(bottom: AppSpacing.sm),
+              padding: const EdgeInsets.all(AppSpacing.md),
+              decoration: BoxDecoration(color: fundo, borderRadius: AppRadius.md),
+              child: Text(nome, style: TextStyle(color: texto)),
+            ),
+        ],
+      ),
+    );
+  }
+}
+```
+
+**Como rodar:** `flutter create demo`, substitua `lib/main.dart` e execute `flutter run`.
+
+**O que observar:** nenhuma cor está hardcoded nos widgets; ao tocar no ícone, todos os blocos trocam de par `fundo/texto` mantendo contraste, e espaçamentos/raios vêm só dos tokens.
+
 ---
 
 ## 2. AppColors como ThemeExtension
@@ -182,6 +266,79 @@ class AppColors extends ThemeExtension<AppColors> {
 
 > `lerp` é o que permite animações suaves ao trocar de tema em runtime.
 
+### Mini-projeto: ThemeExtension com cores de status
+
+**Objetivo:** complementar o `ColorScheme` com cores que ele não tem (`success`, `warning`), via uma `ThemeExtension` enxuta com `copyWith` e `lerp`.
+
+```dart
+import 'package:flutter/material.dart';
+
+class StatusColors extends ThemeExtension<StatusColors> {
+  const StatusColors({required this.success, required this.warning});
+  final Color success;
+  final Color warning;
+
+  static const light = StatusColors(success: Color(0xFF2E7D32), warning: Color(0xFFED6C02));
+  static const dark = StatusColors(success: Color(0xFF81C784), warning: Color(0xFFFFB74D));
+
+  @override
+  StatusColors copyWith({Color? success, Color? warning}) =>
+      StatusColors(success: success ?? this.success, warning: warning ?? this.warning);
+
+  @override
+  StatusColors lerp(StatusColors? other, double t) => other == null
+      ? this
+      : StatusColors(
+          success: Color.lerp(success, other.success, t)!,
+          warning: Color.lerp(warning, other.warning, t)!,
+        );
+}
+
+void main() => runApp(const DemoApp());
+
+class DemoApp extends StatelessWidget {
+  const DemoApp({super.key});
+
+  @override
+  Widget build(BuildContext context) => MaterialApp(
+        theme: ThemeData(
+          colorScheme: ColorScheme.fromSeed(seedColor: Colors.indigo),
+          extensions: const [StatusColors.light],
+        ),
+        darkTheme: ThemeData(
+          colorScheme: ColorScheme.fromSeed(seedColor: Colors.indigo, brightness: Brightness.dark),
+          extensions: const [StatusColors.dark],
+        ),
+        themeMode: ThemeMode.system,
+        home: const Home(),
+      );
+}
+
+class Home extends StatelessWidget {
+  const Home({super.key});
+
+  @override
+  Widget build(BuildContext context) {
+    final status = Theme.of(context).extension<StatusColors>()!;
+    return Scaffold(
+      body: Center(
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            Chip(avatar: Icon(Icons.check_circle, color: status.success), label: const Text('Sincronizado')),
+            Chip(avatar: Icon(Icons.warning, color: status.warning), label: const Text('Pendente')),
+          ],
+        ),
+      ),
+    );
+  }
+}
+```
+
+**Como rodar:** `flutter run` e alterne o tema do sistema (ou do emulador) entre claro e escuro.
+
+**O que observar:** os ícones mudam de tom entre os modos sem nenhum `if (isDark)` no widget; `extension<StatusColors>()` devolve a instância registrada no tema ativo.
+
 ---
 
 ## 3. AppTextStyles
@@ -235,6 +392,72 @@ abstract final class AppTextStyles {
   );
 }
 ```
+
+### Mini-projeto: Escala tipográfica navegável
+
+**Objetivo:** visualizar cada slot do `TextTheme` ao lado do estilo que o alimenta, usando uma `AppTextStyles` mínima.
+
+```dart
+import 'package:flutter/material.dart';
+
+abstract final class AppTextStyles {
+  static const display = TextStyle(fontSize: 32, fontWeight: FontWeight.w700, height: 1.2);
+  static const header = TextStyle(fontSize: 24, fontWeight: FontWeight.w700, height: 1.3);
+  static const title = TextStyle(fontSize: 18, fontWeight: FontWeight.w600, height: 1.4);
+  static const body = TextStyle(fontSize: 14, fontWeight: FontWeight.w400, height: 1.5);
+  static const label = TextStyle(fontSize: 12, fontWeight: FontWeight.w500, letterSpacing: 0.4);
+}
+
+void main() => runApp(
+      MaterialApp(
+        theme: ThemeData(
+          useMaterial3: true,
+          colorScheme: ColorScheme.fromSeed(seedColor: Colors.teal),
+          textTheme: const TextTheme(
+            displayLarge: AppTextStyles.display,
+            headlineLarge: AppTextStyles.header,
+            titleLarge: AppTextStyles.title,
+            bodyMedium: AppTextStyles.body,
+            labelSmall: AppTextStyles.label,
+          ),
+        ),
+        home: const TypeScale(),
+      ),
+    );
+
+class TypeScale extends StatelessWidget {
+  const TypeScale({super.key});
+
+  @override
+  Widget build(BuildContext context) {
+    final t = Theme.of(context).textTheme;
+    final slots = [
+      ('displayLarge', t.displayLarge),
+      ('headlineLarge', t.headlineLarge),
+      ('titleLarge', t.titleLarge),
+      ('bodyMedium', t.bodyMedium),
+      ('labelSmall', t.labelSmall),
+    ];
+    return Scaffold(
+      appBar: AppBar(title: const Text('Escala tipográfica')),
+      body: ListView(
+        padding: const EdgeInsets.all(16),
+        children: [
+          for (final (nome, estilo) in slots)
+            Padding(
+              padding: const EdgeInsets.only(bottom: 12),
+              child: Text('$nome · ${estilo?.fontSize?.toInt()}px', style: estilo),
+            ),
+        ],
+      ),
+    );
+  }
+}
+```
+
+**Como rodar:** `flutter run`.
+
+**O que observar:** a cor dos textos vem do `ColorScheme` (não está nos estilos); troque o `fontSize` em `AppTextStyles.title` e veja o slot `titleLarge` mudar sem tocar na tela.
 
 ---
 
@@ -335,6 +558,75 @@ abstract final class AppTheme {
 }
 ```
 
+### Mini-projeto: Botão e card tematizados
+
+**Objetivo:** centralizar a aparência de `FilledButton` e `Card` no tema, de modo que os widgets de tela fiquem sem estilo local.
+
+```dart
+import 'package:flutter/material.dart';
+
+void main() => runApp(const DemoApp());
+
+class DemoApp extends StatelessWidget {
+  const DemoApp({super.key});
+
+  ThemeData _theme(Brightness b) {
+    final scheme = ColorScheme.fromSeed(seedColor: const Color(0xFF6750A4), brightness: b);
+    const radius = BorderRadius.all(Radius.circular(16));
+    return ThemeData(
+      useMaterial3: true,
+      colorScheme: scheme,
+      cardTheme: CardThemeData(
+        elevation: 0,
+        margin: EdgeInsets.zero,
+        shape: RoundedRectangleBorder(borderRadius: radius, side: BorderSide(color: scheme.outlineVariant)),
+      ),
+      filledButtonTheme: FilledButtonThemeData(
+        style: FilledButton.styleFrom(
+          minimumSize: const Size.fromHeight(48),
+          shape: const RoundedRectangleBorder(borderRadius: radius),
+        ),
+      ),
+    );
+  }
+
+  @override
+  Widget build(BuildContext context) => MaterialApp(
+        theme: _theme(Brightness.light),
+        darkTheme: _theme(Brightness.dark),
+        home: Scaffold(
+          appBar: AppBar(title: const Text('Componentes')),
+          body: const Padding(padding: EdgeInsets.all(16), child: PlanCard()),
+        ),
+      );
+}
+
+class PlanCard extends StatelessWidget {
+  const PlanCard({super.key});
+
+  @override
+  Widget build(BuildContext context) => Card(
+        child: Padding(
+          padding: const EdgeInsets.all(16),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Text('Plano Pro', style: Theme.of(context).textTheme.titleLarge),
+              const SizedBox(height: 8),
+              const Text('Projetos ilimitados e suporte prioritário.'),
+              const SizedBox(height: 16),
+              FilledButton(onPressed: () {}, child: const Text('Assinar')),
+            ],
+          ),
+        ),
+      );
+}
+```
+
+**Como rodar:** `flutter run`.
+
+**O que observar:** `PlanCard` não define cor, borda nem raio; mude o `radius` em `_theme` e todos os `Card`/`FilledButton` do app acompanham.
+
 ---
 
 ## 5. Registrando no MaterialApp
@@ -397,7 +689,218 @@ Text('Corpo', style: Theme.of(context).textTheme.bodyMedium)
 
 ---
 
-## 8. Dicas e armadilhas comuns
+## 8. Projeto: Galeria de componentes com design system próprio
+
+**Objetivo:** montar um mini design system (tokens, cores, tema, componente próprio) e uma tela de galeria que exibe tudo em light e dark, útil como "storybook" do app.
+
+Estrutura de pastas:
+
+```
+lib/
+├── main.dart
+├── core/theme/
+│   ├── tokens.dart          # AppSpacing, AppRadius
+│   ├── app_colors.dart      # ThemeExtension (success)
+│   └── app_theme.dart       # light() e dark()
+├── widgets/
+│   └── app_badge.dart       # componente do design system
+└── gallery/
+    └── gallery_page.dart    # tela de demonstração
+```
+
+```dart
+// lib/core/theme/tokens.dart
+import 'package:flutter/material.dart';
+
+abstract final class AppSpacing {
+  static const double sm = 8, md = 16, lg = 24;
+}
+
+abstract final class AppRadius {
+  static const BorderRadius sm = BorderRadius.all(Radius.circular(8));
+  static const BorderRadius lg = BorderRadius.all(Radius.circular(16));
+  static const BorderRadius pill = BorderRadius.all(Radius.circular(999));
+}
+```
+
+```dart
+// lib/core/theme/app_colors.dart
+import 'package:flutter/material.dart';
+
+class AppColors extends ThemeExtension<AppColors> {
+  const AppColors({required this.success, required this.onSuccess});
+  final Color success;
+  final Color onSuccess;
+
+  static const light = AppColors(success: Color(0xFF2E7D32), onSuccess: Colors.white);
+  static const dark = AppColors(success: Color(0xFF81C784), onSuccess: Color(0xFF0B2E0E));
+
+  @override
+  AppColors copyWith({Color? success, Color? onSuccess}) =>
+      AppColors(success: success ?? this.success, onSuccess: onSuccess ?? this.onSuccess);
+
+  @override
+  AppColors lerp(AppColors? other, double t) => other == null
+      ? this
+      : AppColors(
+          success: Color.lerp(success, other.success, t)!,
+          onSuccess: Color.lerp(onSuccess, other.onSuccess, t)!,
+        );
+}
+```
+
+```dart
+// lib/core/theme/app_theme.dart
+import 'package:flutter/material.dart';
+import 'app_colors.dart';
+import 'tokens.dart';
+
+abstract final class AppTheme {
+  static ThemeData light() => _build(Brightness.light, AppColors.light);
+  static ThemeData dark() => _build(Brightness.dark, AppColors.dark);
+
+  static ThemeData _build(Brightness b, AppColors colors) {
+    final scheme = ColorScheme.fromSeed(seedColor: const Color(0xFF3F51B5), brightness: b);
+    return ThemeData(
+      useMaterial3: true,
+      colorScheme: scheme,
+      extensions: [colors],
+      cardTheme: CardThemeData(
+        elevation: 0,
+        shape: RoundedRectangleBorder(
+          borderRadius: AppRadius.lg,
+          side: BorderSide(color: scheme.outlineVariant),
+        ),
+      ),
+      filledButtonTheme: FilledButtonThemeData(
+        style: FilledButton.styleFrom(
+          shape: const RoundedRectangleBorder(borderRadius: AppRadius.sm),
+        ),
+      ),
+      inputDecorationTheme: const InputDecorationTheme(
+        border: OutlineInputBorder(borderRadius: AppRadius.sm),
+      ),
+    );
+  }
+}
+```
+
+```dart
+// lib/widgets/app_badge.dart
+import 'package:flutter/material.dart';
+import '../core/theme/app_colors.dart';
+import '../core/theme/tokens.dart';
+
+enum BadgeKind { neutral, success, error }
+
+class AppBadge extends StatelessWidget {
+  const AppBadge(this.label, {super.key, this.kind = BadgeKind.neutral});
+  final String label;
+  final BadgeKind kind;
+
+  @override
+  Widget build(BuildContext context) {
+    final scheme = Theme.of(context).colorScheme;
+    final colors = Theme.of(context).extension<AppColors>()!;
+    final (bg, fg) = switch (kind) {
+      BadgeKind.neutral => (scheme.secondaryContainer, scheme.onSecondaryContainer),
+      BadgeKind.success => (colors.success, colors.onSuccess),
+      BadgeKind.error => (scheme.error, scheme.onError),
+    };
+    return Container(
+      padding: const EdgeInsets.symmetric(horizontal: AppSpacing.md, vertical: 4),
+      decoration: BoxDecoration(color: bg, borderRadius: AppRadius.pill),
+      child: Text(label, style: Theme.of(context).textTheme.labelMedium?.copyWith(color: fg)),
+    );
+  }
+}
+```
+
+```dart
+// lib/gallery/gallery_page.dart
+import 'package:flutter/material.dart';
+import '../core/theme/tokens.dart';
+import '../widgets/app_badge.dart';
+
+class GalleryPage extends StatelessWidget {
+  const GalleryPage({super.key, required this.mode});
+  final ValueNotifier<ThemeMode> mode;
+
+  @override
+  Widget build(BuildContext context) {
+    final t = Theme.of(context).textTheme;
+    return Scaffold(
+      appBar: AppBar(
+        title: const Text('Galeria'),
+        actions: [
+          IconButton(
+            icon: const Icon(Icons.brightness_6),
+            onPressed: () => mode.value =
+                mode.value == ThemeMode.dark ? ThemeMode.light : ThemeMode.dark,
+          ),
+        ],
+      ),
+      body: ListView(
+        padding: const EdgeInsets.all(AppSpacing.md),
+        children: [
+          Text('Badges', style: t.titleLarge),
+          const SizedBox(height: AppSpacing.sm),
+          const Wrap(spacing: AppSpacing.sm, children: [
+            AppBadge('Neutro'),
+            AppBadge('Ok', kind: BadgeKind.success),
+            AppBadge('Erro', kind: BadgeKind.error),
+          ]),
+          const SizedBox(height: AppSpacing.lg),
+          Text('Botões e campos', style: t.titleLarge),
+          const SizedBox(height: AppSpacing.sm),
+          const TextField(decoration: InputDecoration(labelText: 'E-mail')),
+          const SizedBox(height: AppSpacing.sm),
+          FilledButton(onPressed: () {}, child: const Text('Enviar')),
+          const SizedBox(height: AppSpacing.lg),
+          Text('Card', style: t.titleLarge),
+          const SizedBox(height: AppSpacing.sm),
+          const Card(
+            child: Padding(
+              padding: EdgeInsets.all(AppSpacing.md),
+              child: Text('Card sem estilo local: tudo vem do tema.'),
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}
+```
+
+```dart
+// lib/main.dart
+import 'package:flutter/material.dart';
+import 'core/theme/app_theme.dart';
+import 'gallery/gallery_page.dart';
+
+final mode = ValueNotifier(ThemeMode.system);
+
+void main() => runApp(
+      ValueListenableBuilder<ThemeMode>(
+        valueListenable: mode,
+        builder: (_, m, __) => MaterialApp(
+          debugShowCheckedModeBanner: false,
+          theme: AppTheme.light(),
+          darkTheme: AppTheme.dark(),
+          themeMode: m,
+          home: GalleryPage(mode: mode),
+        ),
+      ),
+    );
+```
+
+**Como rodar:** crie as pastas acima em um projeto novo (`flutter create galeria`), copie os arquivos e rode `flutter run`.
+
+**O que observar:** nenhum widget da galeria usa `Color(...)` literal; `AppBadge` combina `ColorScheme` e `AppColors`; ao alternar o modo, tudo muda de uma vez. Para adicionar um novo componente ao design system, crie-o em `widgets/` e mostre-o na galeria, assim regressões visuais aparecem em um só lugar.
+
+---
+
+## 9. Dicas e armadilhas comuns
 
 **Nunca hardcode cores nos widgets.** Sempre consuma via `Theme.of(context)` ou `AppColors`. Hardcodar quebra o dark mode silenciosamente.
 
@@ -420,151 +923,3 @@ textTheme: _textTheme(),
 ```
 
 **Componentes sem override ficam com o padrão do Material.** Só adicione `cardTheme`, `inputDecorationTheme`, `elevatedButtonTheme` etc. quando você realmente precisar divergir do padrão. Menos overrides = menos manutenção.
-
----
-
-## 9. Projeto TaskFlow – Etapa 14: tema claro e escuro
-
-### Objetivo e resultado
-
-Até a etapa 13 o TaskFlow usava o tema padrão do Material e cores soltas nos widgets. Nesta etapa damos a ele um tema de verdade: Material 3 gerado de uma cor semente, com modo claro e escuro, mais uma `ThemeExtension` (`AppColors`) para as cores que o `ColorScheme` não cobre, como a cor de cada prioridade.
-
-Ao final desta etapa o TaskFlow:
-
-- tem um `ThemeData` claro e um escuro gerados com `ColorScheme.fromSeed`;
-- segue o modo do sistema (`ThemeMode.system`);
-- colore a prioridade das tarefas e o checkbox concluído via `AppColors`, com tons diferentes no claro e no escuro (contraste adequado nos dois);
-- tem testes que provam que o tema registra a extensão e que o `TaskTile` troca de cor junto com o tema.
-
-### Passo 1: AppColors como ThemeExtension
-
-Arquivo `lib/app/theme.dart`. A classe é imutável, tem uma instância `light` e uma `dark` (constantes) e um método `forPriority` que traduz o domínio (`Priority`) em cor. `copyWith` e `lerp` são obrigatórios: o `lerp` é o que permite a animação suave ao trocar de tema.
-
-```dart
-@immutable
-class AppColors extends ThemeExtension<AppColors> {
-  const AppColors({
-    required this.lowPriority,
-    required this.mediumPriority,
-    required this.highPriority,
-    required this.success,
-  });
-
-  final Color lowPriority;
-  final Color mediumPriority;
-  final Color highPriority;
-  final Color success;
-
-  static const light = AppColors(
-    lowPriority: Color(0xFF2E7D32),
-    mediumPriority: Color(0xFFEF6C00),
-    highPriority: Color(0xFFC62828),
-    success: Color(0xFF2E7D32),
-  );
-
-  static const dark = AppColors(
-    lowPriority: Color(0xFF81C784),
-    mediumPriority: Color(0xFFFFB74D),
-    highPriority: Color(0xFFEF9A9A),
-    success: Color(0xFF81C784),
-  );
-
-  Color forPriority(Priority p) => switch (p) {
-        Priority.low => lowPriority,
-        Priority.medium => mediumPriority,
-        Priority.high => highPriority,
-      };
-
-  // copyWith e lerp: veja o Apêndice A
-}
-```
-
-Repare que no escuro os tons são mais claros (`0xFF81C784` em vez de `0xFF2E7D32`): um verde escuro sobre fundo escuro ficaria ilegível.
-
-### Passo 2: buildTheme e um atalho no BuildContext
-
-Um getter em `BuildContext` evita repetir `Theme.of(context).extension<AppColors>()!` em cada widget. A função `buildTheme` monta o `ThemeData` para um `Brightness` e registra a extensão certa.
-
-```dart
-extension AppThemeX on BuildContext {
-  AppColors get appColors => Theme.of(this).extension<AppColors>()!;
-}
-
-ThemeData buildTheme(Brightness brightness) {
-  return ThemeData(
-    useMaterial3: true,
-    colorScheme: ColorScheme.fromSeed(
-      seedColor: Colors.indigo,
-      brightness: brightness,
-    ),
-    extensions: [
-      brightness == Brightness.light ? AppColors.light : AppColors.dark,
-    ],
-    inputDecorationTheme: const InputDecorationTheme(
-      border: OutlineInputBorder(),
-    ),
-  );
-}
-```
-
-### Passo 3: ligar no MaterialApp
-
-Arquivo `lib/app/app.dart`: passamos os dois temas e deixamos o sistema escolher.
-
-```dart
-return MaterialApp.router(
-  title: 'TaskFlow',
-  theme: buildTheme(Brightness.light),
-  darkTheme: buildTheme(Brightness.dark),
-  themeMode: ThemeMode.system,
-  routerConfig: ref.watch(routerProvider),
-);
-```
-
-### Passo 4: consumir no TaskTile
-
-No `TaskTile` trocamos qualquer cor fixa por `context.appColors`:
-
-```dart
-final colors = context.appColors;
-// ...
-leading: Checkbox(
-  value: task.done,
-  activeColor: colors.success,
-  onChanged: (v) => onToggle(v ?? false),
-),
-// ...
-subtitle: Text(
-  'Prioridade ${task.priority.label}',
-  style: TextStyle(color: colors.forPriority(task.priority)),
-),
-```
-
-### Passo 5: testes
-
-Arquivo `test/app/theme_test.dart`. O segundo teste monta o mesmo `TaskTile` nos dois temas e confere a cor do texto. O `pumpAndSettle` é necessário porque a troca de tema é animada (é o `lerp` em ação).
-
-```dart
-testWidgets('TaskTile colore a prioridade conforme o tema', (tester) async {
-  await tester.pumpWidget(_tile(Brightness.light, Priority.high));
-  var text = tester.widget<Text>(find.text('Prioridade Alta'));
-  expect(text.style?.color, AppColors.light.highPriority);
-
-  await tester.pumpWidget(_tile(Brightness.dark, Priority.high));
-  await tester.pumpAndSettle(); // termina a animação do tema
-  text = tester.widget<Text>(find.text('Prioridade Alta'));
-  expect(text.style?.color, AppColors.dark.highPriority);
-});
-```
-
-> **Verificação:** esta etapa passa em `flutter analyze` e `flutter test` (46 testes). Não foi inspecionada visualmente em aparelho: confira o contraste nos dois modos antes de publicar.
-
-### O que aprendemos
-
-- `ColorScheme.fromSeed` gera uma paleta Material 3 completa (claro e escuro) a partir de uma cor.
-- `ThemeExtension` leva as cores do domínio para dentro do tema, com `copyWith` e `lerp`.
-- Um getter em `BuildContext` torna o consumo curto e evita `!` espalhado.
-- Nunca fixe cores nos widgets: as cores do tema trocam sozinhas com o modo.
-- Para testar tema, monte o widget em um `MaterialApp` com o tema desejado e use `pumpAndSettle` após trocar.
-
-Na etapa 15 (capítulo 4) o usuário passa a escolher o modo e a cor do app, e a escolha é salva.

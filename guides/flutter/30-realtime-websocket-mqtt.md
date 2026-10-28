@@ -17,8 +17,8 @@
 - [13. Projeto: chat em tempo real](#13-projeto-chat-em-tempo-real)
 - [14. Projeto: rastreamento GPS](#14-projeto-rastreamento-gps)
 - [15. Projeto: home automation com MQTT](#15-projeto-home-automation-com-mqtt)
-- [16. Testes e erros comuns](#16-testes-e-erros-comuns)
-- [17. Projeto TaskFlow – Etapa 09: tempo real com WebSocket](#17-projeto-taskflow--etapa-09-tempo-real-com-websocket)
+- [16. Projeto: cliente de chat resiliente](#16-projeto-cliente-de-chat-resiliente)
+- [17. Testes e erros comuns](#17-testes-e-erros-comuns)
 - [18. Checklist](#18-checklist)
 
 ---
@@ -85,6 +85,102 @@ Defina um envelope com `type` e `data`, e converta uma vez, em um só lugar.
 Converta o JSON em tipos Dart **uma vez**, em um só lugar: um `sealed class WsMessage` com subclasses (`ChatMessage`, `PresenceUpdate`) e uma factory `fromJson` com `switch` sobre `json['type']`.
 
 Tipos desconhecidos viram `UnknownMessage` em vez de exceção: o servidor evolui sem quebrar versões antigas do app.
+
+### Mini-projeto: eco WebSocket
+
+Objetivo: ver o ciclo completo (handshake, envio, recebimento, fechamento) contra um servidor local, sem terceiros.
+
+`server/echo.dart`:
+
+```dart
+import 'dart:io';
+
+Future<void> main() async {
+  final server = await HttpServer.bind(InternetAddress.anyIPv4, 8080);
+  print('eco em ws://localhost:8080');
+  await for (final req in server) {
+    if (!WebSocketTransformer.isUpgradeRequest(req)) {
+      req.response
+        ..statusCode = HttpStatus.notFound
+        ..close();
+      continue;
+    }
+    final ws = await WebSocketTransformer.upgrade(req);
+    ws.listen((m) => ws.add('eco: $m'));
+  }
+}
+```
+
+`lib/main.dart`:
+
+```dart
+import 'package:flutter/material.dart';
+import 'package:web_socket_channel/web_socket_channel.dart';
+
+void main() => runApp(const MaterialApp(home: EcoPage()));
+
+class EcoPage extends StatefulWidget {
+  const EcoPage({super.key});
+  @override
+  State<EcoPage> createState() => _EcoPageState();
+}
+
+class _EcoPageState extends State<EcoPage> {
+  // Emulador Android: troque localhost por 10.0.2.2
+  final _channel = WebSocketChannel.connect(Uri.parse('ws://localhost:8080'));
+  final _ctrl = TextEditingController();
+  final _log = <String>[];
+
+  @override
+  void initState() {
+    super.initState();
+    _channel.stream.listen(
+      (m) => setState(() => _log.add('< $m')),
+      onDone: () => setState(() => _log.add('fechado: ${_channel.closeCode}')),
+    );
+  }
+
+  @override
+  void dispose() {
+    _channel.sink.close(1000);
+    _ctrl.dispose();
+    super.dispose();
+  }
+
+  void _send() {
+    _channel.sink.add(_ctrl.text);
+    setState(() => _log.add('> ${_ctrl.text}'));
+    _ctrl.clear();
+  }
+
+  @override
+  Widget build(BuildContext context) => Scaffold(
+        appBar: AppBar(title: const Text('Eco WebSocket')),
+        body: Column(children: [
+          Expanded(
+            child: ListView(children: [for (final l in _log) ListTile(title: Text(l))]),
+          ),
+          Padding(
+            padding: const EdgeInsets.all(8),
+            child: Row(children: [
+              Expanded(child: TextField(controller: _ctrl, onSubmitted: (_) => _send())),
+              IconButton(onPressed: _send, icon: const Icon(Icons.send)),
+            ]),
+          ),
+        ]),
+      );
+}
+```
+
+Como rodar:
+
+```bash
+flutter create eco && cd eco && flutter pub add web_socket_channel
+dart server/echo.dart          # terminal 1 (crie a pasta server/)
+flutter run -d chrome          # terminal 2
+```
+
+O que observar: cada mensagem volta com o prefixo `eco:`; ao parar o servidor aparece `fechado:` com o close code. Sem reconexão, o app fica mudo: é o problema que a próxima seção resolve.
 
 ---
 
@@ -211,6 +307,105 @@ WebSocket não entrega nada durante a desconexão. Estratégia padrão:
 
 Mensagens enviadas pelo cliente durante a queda vão para uma **fila local** (a outbox do capítulo de offline-first), com `clientMsgId` para deduplicação no servidor.
 
+### Mini-projeto: painel que sobrevive a quedas e conexões zumbis
+
+Objetivo: provocar quedas e silêncio de rede e ver o `RealtimeClient` desta seção reconectar sozinho.
+
+Estrutura: `lib/realtime_client.dart` (copie a classe `RealtimeClient` e o `enum WsState` acima), `lib/main.dart` e `server/flaky.dart`.
+
+`server/flaky.dart` (derruba a conexão a cada 10 s; com `MUDO=1` fica calado e finge estar vivo):
+
+```dart
+import 'dart:async';
+import 'dart:convert';
+import 'dart:io';
+
+Future<void> main() async {
+  final mudo = Platform.environment['MUDO'] == '1';
+  final server = await HttpServer.bind(InternetAddress.anyIPv4, 8081);
+  print('ws://localhost:8081 (mudo=$mudo)');
+  await for (final req in server) {
+    final ws = await WebSocketTransformer.upgrade(req);
+    var n = 0;
+    final timers = <Timer>[
+      if (!mudo) ...[
+        Timer.periodic(const Duration(seconds: 1),
+            (_) => ws.add(jsonEncode({'type': 'tick', 'n': ++n}))),
+        Timer(const Duration(seconds: 10), () => ws.close(4000, 'reinício')),
+      ],
+    ];
+    ws.listen((raw) {
+      if (!mudo && jsonDecode(raw as String)['type'] == 'ping') {
+        ws.add('{"type":"pong"}');
+      }
+    }, onDone: () {
+      for (final t in timers) {
+        t.cancel();
+      }
+    });
+  }
+}
+```
+
+`lib/main.dart`:
+
+```dart
+import 'package:flutter/material.dart';
+import 'realtime_client.dart';
+
+void main() => runApp(const MaterialApp(home: Painel()));
+
+class Painel extends StatefulWidget {
+  const Painel({super.key});
+  @override
+  State<Painel> createState() => _PainelState();
+}
+
+class _PainelState extends State<Painel> {
+  final _log = <String>[];
+  final _client = RealtimeClient(
+    urlBuilder: () async => Uri.parse('ws://localhost:8081'),
+    pingInterval: const Duration(seconds: 3),
+    pongTimeout: const Duration(seconds: 2),
+  );
+
+  void _add(String s) {
+    final t = DateTime.now().toIso8601String().substring(11, 19);
+    if (mounted) setState(() => _log.insert(0, '$t  $s'));
+  }
+
+  @override
+  void initState() {
+    super.initState();
+    _client.state.listen((s) => _add('estado: ${s.name}'));
+    _client.messages.listen((m) => _add('msg: $m'));
+    _client.connect();
+  }
+
+  @override
+  void dispose() {
+    _client.disconnect();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) => Scaffold(
+        appBar: AppBar(title: const Text('Reconexão')),
+        body: ListView(children: [for (final l in _log) ListTile(dense: true, title: Text(l))]),
+      );
+}
+```
+
+Como rodar:
+
+```bash
+dart server/flaky.dart            # queda a cada 10 s
+MUDO=1 dart server/flaky.dart     # conexão zumbi (PowerShell: $env:MUDO=1; dart server/flaky.dart)
+flutter run -d chrome
+```
+
+O que observar: no modo normal, o log alterna `connecting`, `connected` e `disconnected` com os `tick`; os intervalos entre tentativas crescem após falhas seguidas (backoff com jitter) e voltam a zero ao conectar. No modo `MUDO`, a conexão abre mas não há tráfego: cerca de 5 s depois o heartbeat derruba e reconecta, algo que só `onDone` nunca detectaria.
+
 ---
 
 ## 4. Socket.IO
@@ -262,6 +457,123 @@ No servidor, responda com `Content-Type: text/event-stream`, `Cache-Control: no-
 
 Use SSE para notificações, progresso de jobs e cotações. Evite quando precisa de baixa latência bidirecional ou binário.
 
+### Mini-projeto: ticker de cotação com retomada por Last-Event-ID
+
+Objetivo: consumir SSE sem pacotes extras (apenas `dart:io`), reconectar sozinho e retomar do último evento recebido. Funciona em mobile e desktop (não na web, que não tem `dart:io`).
+
+`server/sse.dart`:
+
+```dart
+import 'dart:async';
+import 'dart:convert';
+import 'dart:io';
+import 'dart:math';
+
+String frame(int id, String data) => 'id: $id\nevent: cotacao\ndata: $data\n\n';
+
+Future<void> main() async {
+  final eventos = <String>[]; // id = índice + 1
+  final clientes = <HttpResponse>[];
+  Timer.periodic(const Duration(seconds: 1), (_) {
+    final data = jsonEncode({'preco': (100 + Random().nextDouble() * 5).toStringAsFixed(2)});
+    eventos.add(data);
+    for (final r in clientes) {
+      r.write(frame(eventos.length, data));
+    }
+  });
+  final server = await HttpServer.bind(InternetAddress.anyIPv4, 8082);
+  print('http://localhost:8082');
+  await for (final req in server) {
+    final r = req.response
+      ..bufferOutput = false
+      ..headers.contentType = ContentType('text', 'event-stream')
+      ..headers.set('Cache-Control', 'no-cache');
+    final ultimo = int.tryParse(req.headers.value('last-event-id') ?? '') ?? eventos.length;
+    for (var i = ultimo; i < eventos.length; i++) {
+      r.write(frame(i + 1, eventos[i])); // replay do que o cliente perdeu
+    }
+    clientes.add(r);
+    r.done.catchError((_) {}).whenComplete(() => clientes.remove(r));
+  }
+}
+```
+
+`lib/main.dart`:
+
+```dart
+import 'dart:convert';
+import 'dart:io';
+import 'package:flutter/material.dart';
+
+Stream<Map<String, String>> sse(Uri url) async* {
+  String? ultimo;
+  while (true) {
+    final http = HttpClient();
+    try {
+      final req = await http.getUrl(url);
+      req.headers.set('Accept', 'text/event-stream');
+      if (ultimo != null) req.headers.set('Last-Event-ID', ultimo);
+      final res = await req.close();
+      var ev = <String, String>{};
+      await for (final linha in res.transform(utf8.decoder).transform(const LineSplitter())) {
+        if (linha.isEmpty) {
+          if (ev.containsKey('data')) yield ev;
+          ev = {};
+          continue;
+        }
+        final i = linha.indexOf(':');
+        if (i <= 0) continue; // comentário (keep-alive) ou linha inválida
+        final k = linha.substring(0, i), v = linha.substring(i + 1).trimLeft();
+        ev[k] = k == 'data' && ev.containsKey(k) ? '${ev[k]}\n$v' : v;
+        if (k == 'id') ultimo = v;
+      }
+    } catch (_) {
+      // cai no atraso abaixo e tenta de novo
+    } finally {
+      http.close(force: true);
+    }
+    await Future.delayed(const Duration(seconds: 2));
+  }
+}
+
+void main() => runApp(const MaterialApp(home: Ticker()));
+
+class Ticker extends StatefulWidget {
+  const Ticker({super.key});
+  @override
+  State<Ticker> createState() => _TickerState();
+}
+
+class _TickerState extends State<Ticker> {
+  // Emulador Android: 10.0.2.2
+  final _stream = sse(Uri.parse('http://localhost:8082'));
+
+  @override
+  Widget build(BuildContext context) => Scaffold(
+        appBar: AppBar(title: const Text('Cotação (SSE)')),
+        body: Center(
+          child: StreamBuilder<Map<String, String>>(
+            stream: _stream,
+            builder: (_, s) => Text(
+              s.hasData ? 'id ${s.data!['id']}: ${s.data!['data']}' : 'aguardando...',
+              style: const TextStyle(fontSize: 22),
+            ),
+          ),
+        ),
+      );
+}
+```
+
+Como rodar:
+
+```bash
+dart server/sse.dart
+flutter run -d windows        # ou um emulador, com o host 10.0.2.2
+curl -N http://localhost:8082 # opcional: ver os frames crus
+```
+
+O que observar: o `id` sobe de 1 em 1. Pare o servidor e suba de novo: o app reconecta em 2 s, enviando `Last-Event-ID` (o servidor novo recomeça a contagem; em produção o histórico é persistido). Para ver o replay sem reiniciar o servidor, desligue a rede do cliente por alguns segundos (modo avião): na volta, os `id` perdidos chegam em sequência.
+
 ---
 
 ## 6. MQTT: conceitos
@@ -305,6 +617,33 @@ O QoS efetivo é o **menor** entre o da publicação e o da assinatura.
 | **Client ID** | Identidade única; duplicado derruba a conexão anterior | `app-<userId>-<deviceId>` |
 
 Padrão de presença: o dispositivo conecta, publica `online` (retain) em `.../status` e configura LWT `offline` (retain) no mesmo tópico. O app só assina e sempre vê o estado correto.
+
+### Mini-projeto: laboratório de tópicos, retain, QoS e LWT no terminal
+
+Objetivo: observar wildcards, retain, QoS e LWT com um broker descartável e só a linha de comando, antes de escrever código Dart.
+
+```bash
+# broker local sem autenticação (somente laboratório)
+docker run -d --rm --name mq -p 1883:1883 eclipse-mosquitto:2 mosquitto -c /mosquitto-no-auth.conf
+
+# terminal A: assinatura com wildcards (-v mostra o tópico)
+docker exec -it mq mosquitto_sub -t 'casa/+/temp/state' -t 'casa/+/luz/status' -v -q 1
+
+# terminal B: publicações
+docker exec mq mosquitto_pub -t casa/sala/temp/state -m '{"value":23.4}'
+docker exec mq mosquitto_pub -t casa/quarto/temp/state -m '{"value":21.0}'
+docker exec mq mosquitto_pub -t casa/sala/luz/status -r -m online      # retain
+
+# terminal C: assinante tardio já recebe o retain
+docker exec mq mosquitto_sub -t 'casa/+/luz/status' -v -C 1
+
+# LWT: "dispositivo" com testamento; matá-lo sem DISCONNECT dispara o offline
+docker exec -d mq mosquitto_sub -i luz1 -t casa/sala/luz/cmd \
+  --will-topic casa/sala/luz/status --will-payload offline --will-retain
+docker exec mq pkill -9 -f 'mosquitto_sub -i luz1'
+```
+
+O que observar: o `+` casa um nível (`sala` e `quarto`); o assinante tardio recebe `online` por causa do `-r`; ao matar `luz1` com `kill -9`, o broker publica `offline` (retain) no mesmo tópico, e o terminal A mostra a troca sem polling. Um Ctrl+C limpo envia DISCONNECT e **não** dispara o LWT. Para ver o QoS em ação, repita as publicações com `-q 0` e `-q 2` e compare com a assinatura em `-q 1`: vale o menor dos dois. Encerre com `docker stop mq`.
 
 ---
 
@@ -494,6 +833,137 @@ EMQX traz dashboard, autenticação via banco/HTTP/JWT, regras e cluster. Suba c
 
 Em produção, termine TLS no broker com certificado válido (Let's Encrypt) ou atrás de um proxy TCP. Nunca exponha a porta 1883 sem TLS na internet.
 
+### Mini-projeto: lâmpada MQTT com estado reportado e presença
+
+Objetivo: app que comanda uma lâmpada simulada, mostra o estado reportado (retain), a presença (LWT) e marca falha se o comando não for confirmado. Broker local sem TLS, só para desenvolvimento.
+
+`docker-compose.yml` (com `command` o Mosquitto 2 usa a config sem autenticação da imagem):
+
+```yaml
+services:
+  mq:
+    image: eclipse-mosquitto:2
+    container_name: mq
+    command: mosquitto -c /mosquitto-no-auth.conf
+    ports: ["1883:1883"]
+```
+
+Dispositivo simulado (`lampada.sh`): anuncia `online`, obedece `cmd`, reporta `state` (retain) e deixa o LWT `offline`:
+
+```bash
+docker exec mq mosquitto_pub -t casa/sala/luz/status -r -m online
+docker exec -i mq sh -c 'mosquitto_sub -i luz1 -q 1 -t casa/sala/luz/cmd \
+  --will-topic casa/sala/luz/status --will-payload offline --will-retain \
+  | while read c; do mosquitto_pub -t casa/sala/luz/state -r -m "$c"; done'
+```
+
+`lib/main.dart` (`flutter pub add mqtt_client`; mobile e desktop):
+
+```dart
+import 'dart:async';
+import 'package:flutter/material.dart';
+import 'package:mqtt_client/mqtt_client.dart';
+import 'package:mqtt_client/mqtt_server_client.dart';
+
+const host = String.fromEnvironment('HOST', defaultValue: 'localhost'); // emulador: 10.0.2.2
+
+void main() => runApp(const MaterialApp(home: LuzPage()));
+
+class LuzPage extends StatefulWidget {
+  const LuzPage({super.key});
+  @override
+  State<LuzPage> createState() => _LuzPageState();
+}
+
+class _LuzPageState extends State<LuzPage> {
+  final _client = MqttServerClient.withPort(
+      host, 'app-${DateTime.now().millisecondsSinceEpoch}', 1883);
+  Timer? _timeout;
+  bool ligada = false, pendente = false;
+  String status = 'conectando...';
+
+  @override
+  void initState() {
+    super.initState();
+    _init();
+  }
+
+  Future<void> _init() async {
+    _client
+      ..keepAlivePeriod = 20
+      ..autoReconnect = true
+      ..resubscribeOnAutoReconnect = true
+      ..logging(on: false)
+      ..connectionMessage =
+          MqttConnectMessage().withClientIdentifier(_client.clientIdentifier).startClean();
+    try {
+      await _client.connect();
+    } catch (_) {
+      _client.disconnect();
+      setState(() => status = 'sem broker');
+      return;
+    }
+    _client.subscribe('casa/sala/luz/state', MqttQos.atLeastOnce);
+    _client.subscribe('casa/sala/luz/status', MqttQos.atLeastOnce);
+    _client.updates!.listen(_onMsg);
+    setState(() => status = 'aguardando dispositivo');
+  }
+
+  void _onMsg(List<MqttReceivedMessage<MqttMessage?>> evs) {
+    for (final e in evs) {
+      final p = MqttPublishPayload.bytesToStringAsString(
+          (e.payload as MqttPublishMessage).payload.message);
+      setState(() {
+        if (e.topic.endsWith('/state')) {
+          ligada = p == 'ON';
+          pendente = false;
+          _timeout?.cancel();
+        } else {
+          status = p;
+        }
+      });
+    }
+  }
+
+  void _set(bool on) {
+    final b = MqttClientPayloadBuilder()..addString(on ? 'ON' : 'OFF');
+    _client.publishMessage('casa/sala/luz/cmd', MqttQos.atLeastOnce, b.payload!);
+    setState(() => pendente = true);
+    _timeout?.cancel();
+    _timeout = Timer(const Duration(seconds: 3), () {
+      if (mounted) setState(() => pendente = false); // sem confirmação: volta ao estado reportado
+    });
+  }
+
+  @override
+  void dispose() {
+    _timeout?.cancel();
+    _client.disconnect();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) => Scaffold(
+        appBar: AppBar(title: Text('Luz da sala: $status')),
+        body: Center(
+          child: pendente
+              ? const CircularProgressIndicator()
+              : Switch(value: ligada, onChanged: status == 'online' ? _set : null),
+        ),
+      );
+}
+```
+
+Como rodar:
+
+```bash
+docker compose up -d
+bash lampada.sh          # terminal 2 (deixe aberto)
+flutter run -d windows
+```
+
+O que observar: com o dispositivo rodando, o título mostra `online` e o Switch funciona; ele só muda quando o tópico `state` chega (spinner no meio). Abra o app depois de acionar a luz: o retain entrega o estado atual de imediato. Mate o dispositivo (`docker exec mq pkill -9 -f 'mosquitto_sub -i luz1'`): o LWT publica `offline` e o Switch desabilita. Pare o dispositivo e comande a luz: o spinner some após 3 s sem alterar o estado.
+
 ---
 
 ## 9. Noções de WebRTC
@@ -586,6 +1056,72 @@ final sub = mqtt
 ```
 
 No envio, aplique o mesmo raciocínio: acumule posições GPS e envie em lote a cada poucos segundos. Cancele assinaturas quando a tela não está visível e peça um **snapshot** ao voltar, em vez de processar o que passou.
+
+### Mini-projeto: 500 eventos por segundo com e sem batching
+
+Objetivo: medir o custo de reconstruir a UI a cada evento versus agrupar em lotes de 100 ms.
+
+`flutter pub add rxdart`, depois `lib/main.dart`:
+
+```dart
+import 'dart:async';
+import 'package:flutter/material.dart';
+import 'package:rxdart/rxdart.dart';
+
+void main() {
+  // fonte simulada: um evento a cada 2 ms (~500/s), compartilhada pelos dois painéis
+  final fonte = Stream<int>.periodic(const Duration(milliseconds: 2), (i) => i).asBroadcastStream();
+  runApp(MaterialApp(
+    home: Scaffold(
+      appBar: AppBar(title: const Text('Batching')),
+      body: Column(children: [
+        Contador('Um setState por evento', fonte.map((_) => 1)),
+        Contador('Lotes de 100 ms', fonte.bufferTime(const Duration(milliseconds: 100))
+            .where((l) => l.isNotEmpty)
+            .map((l) => l.length)),
+      ]),
+    ),
+  ));
+}
+
+class Contador extends StatefulWidget {
+  const Contador(this.titulo, this.lotes, {super.key});
+  final String titulo;
+  final Stream<int> lotes; // cada item = quantos eventos chegaram juntos
+  @override
+  State<Contador> createState() => _ContadorState();
+}
+
+class _ContadorState extends State<Contador> {
+  int eventos = 0, rebuilds = 0;
+  late final StreamSubscription<int> _sub;
+
+  @override
+  void initState() {
+    super.initState();
+    _sub = widget.lotes.listen((n) => setState(() {
+          eventos += n;
+          rebuilds++;
+        }));
+  }
+
+  @override
+  void dispose() {
+    _sub.cancel();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) => ListTile(
+        title: Text(widget.titulo),
+        subtitle: Text('eventos: $eventos | rebuilds: $rebuilds'),
+      );
+}
+```
+
+Como rodar: `flutter run --profile` (em debug o resultado engana) e abra o DevTools em Performance.
+
+O que observar: os dois contadores de `eventos` crescem no mesmo ritmo, mas os `rebuilds` do primeiro chegam perto de 500 por segundo contra ~10 do segundo. Nenhum dado se perdeu: só a UI foi atualizada com menos frequência. Com `sampleTime` no lugar de `bufferTime`, os intermediários seriam descartados (drop), o que serve para posição, mas não para contagem.
 
 ---
 
@@ -729,7 +1265,339 @@ Os capítulos de BLE e IoT cobrem o lado do dispositivo (ESP32) que publica ness
 
 ---
 
-## 16. Testes e erros comuns
+## 16. Projeto: cliente de chat resiliente
+
+Objetivo: juntar reconexão com backoff, heartbeat, fila offline (outbox), resume por `seq` e presença em um app pequeno que roda sem terceiros (servidor Dart local). Complementa os projetos anteriores, que mostram só trechos.
+
+```text
+resilient_chat/
+  server/bin/server.dart          # servidor WebSocket: seq, histórico, dedupe, presença
+  app/pubspec.yaml
+  app/lib/main.dart               # UI
+  app/lib/net/resilient_socket.dart   # conexão, backoff, heartbeat
+  app/lib/data/chat_repository.dart   # outbox, resume, presença
+```
+
+`server/bin/server.dart`:
+
+```dart
+import 'dart:convert';
+import 'dart:io';
+
+final history = <Map<String, dynamic>>[];
+final byClientId = <String, Map<String, dynamic>>{};
+final clients = <WebSocket, String>{};
+
+void broadcast(Object msg) {
+  final s = jsonEncode(msg);
+  for (final c in clients.keys) {
+    c.add(s);
+  }
+}
+
+void presence() =>
+    broadcast({'type': 'presence', 'users': clients.values.toSet().toList()});
+
+Future<void> main() async {
+  final server = await HttpServer.bind(InternetAddress.anyIPv4, 8080);
+  print('ws://localhost:8080/ws');
+  await for (final req in server) {
+    if (req.uri.path != '/ws' || !WebSocketTransformer.isUpgradeRequest(req)) {
+      req.response
+        ..statusCode = HttpStatus.notFound
+        ..close();
+      continue;
+    }
+    final ws = await WebSocketTransformer.upgrade(req);
+    ws.listen((raw) {
+      final m = jsonDecode(raw as String) as Map<String, dynamic>;
+      switch (m['type']) {
+        case 'ping':
+          ws.add('{"type":"pong"}');
+        case 'hello':
+          clients[ws] = m['user'] as String;
+          final last = (m['lastSeq'] as int?) ?? 0;
+          for (final h in history.where((h) => (h['seq'] as int) > last)) {
+            ws.add(jsonEncode(h)); // resume: só o que o cliente perdeu
+          }
+          presence();
+        case 'chat.send':
+          if (!clients.containsKey(ws)) return;
+          final id = m['clientMsgId'] as String;
+          final dup = byClientId[id];
+          if (dup != null) {
+            ws.add(jsonEncode(dup)); // reenvio: reconfirma sem duplicar
+            return;
+          }
+          final msg = {
+            'type': 'chat.message',
+            'seq': history.length + 1,
+            'clientMsgId': id,
+            'user': clients[ws],
+            'text': m['text'],
+          };
+          history.add(msg);
+          byClientId[id] = msg;
+          broadcast(msg);
+      }
+    }, onDone: () {
+      clients.remove(ws);
+      presence();
+    });
+  }
+}
+```
+
+`app/pubspec.yaml` (trecho; crie com `flutter create app` e rode `flutter pub add web_socket_channel`):
+
+```yaml
+dependencies:
+  flutter:
+    sdk: flutter
+  web_socket_channel: ^3.0.0
+```
+
+`app/lib/net/resilient_socket.dart`:
+
+```dart
+import 'dart:async';
+import 'dart:convert';
+import 'dart:math';
+import 'package:flutter/foundation.dart';
+import 'package:web_socket_channel/web_socket_channel.dart';
+
+enum Link { offline, connecting, online }
+
+class ResilientSocket {
+  ResilientSocket(this.url);
+  final Uri url;
+  final link = ValueNotifier(Link.offline);
+  void Function()? onOpen;
+
+  final _in = StreamController<Map<String, dynamic>>.broadcast();
+  Stream<Map<String, dynamic>> get messages => _in.stream;
+  WebSocketChannel? _ch;
+  Timer? _ping, _dead, _retry;
+  int _attempt = 0;
+  bool _stopped = true;
+
+  void start() {
+    _stopped = false;
+    _connect();
+  }
+
+  void stop() {
+    _stopped = true;
+    _retry?.cancel();
+    _drop();
+  }
+
+  Future<void> _connect() async {
+    if (link.value != Link.offline) return;
+    link.value = Link.connecting;
+    try {
+      final ch = WebSocketChannel.connect(url);
+      await ch.ready.timeout(const Duration(seconds: 5));
+      _ch = ch;
+      _attempt = 0;
+      link.value = Link.online;
+      ch.stream.listen(_onData,
+          onError: (_) => _lost(ch), onDone: () => _lost(ch), cancelOnError: true);
+      _ping = Timer.periodic(const Duration(seconds: 5), (_) {
+        send({'type': 'ping'});
+        _dead ??= Timer(const Duration(seconds: 4), () => _lost(ch));
+      });
+      onOpen?.call();
+    } catch (_) {
+      _lost(null);
+    }
+  }
+
+  void _onData(dynamic raw) {
+    _dead?.cancel();
+    _dead = null; // qualquer tráfego prova que a conexão está viva
+    final m = jsonDecode(raw as String) as Map<String, dynamic>;
+    if (m['type'] != 'pong') _in.add(m);
+  }
+
+  /// Retorna false se estiver offline: quem chama decide enfileirar.
+  bool send(Map<String, dynamic> m) {
+    if (link.value != Link.online) return false;
+    _ch?.sink.add(jsonEncode(m));
+    return true;
+  }
+
+  void _lost(WebSocketChannel? ch) {
+    if (ch != null && ch != _ch) return; // evento de um canal antigo
+    _drop();
+    if (_stopped) return;
+    _attempt++;
+    final cap = min(10000, 500 * pow(2, min(_attempt, 5)).toInt());
+    _retry = Timer(Duration(milliseconds: 250 + Random().nextInt(cap)), _connect);
+  }
+
+  void _drop() {
+    _ping?.cancel();
+    _dead?.cancel();
+    _dead = null;
+    _ch?.sink.close();
+    _ch = null;
+    link.value = Link.offline;
+  }
+}
+```
+
+`app/lib/data/chat_repository.dart`:
+
+```dart
+import 'dart:math';
+import 'package:flutter/foundation.dart';
+import '../net/resilient_socket.dart';
+
+class Msg {
+  Msg(this.id, this.user, this.text, {this.seq});
+  final String id, user, text;
+  final int? seq;
+  bool get pending => seq == null; // sem ack do servidor: ainda na outbox
+}
+
+class ChatRepository {
+  ChatRepository(this.user, this.socket) {
+    socket.onOpen = _hello;
+    socket.messages.listen(_onMessage);
+  }
+  final String user;
+  final ResilientSocket socket;
+  final messages = ValueNotifier<List<Msg>>([]);
+  final online = ValueNotifier<List<String>>([]);
+  int _lastSeq = 0;
+
+  void _hello() {
+    socket.send({'type': 'hello', 'user': user, 'lastSeq': _lastSeq});
+    for (final m in messages.value.where((m) => m.pending)) {
+      _push(m); // esvazia a outbox; o servidor deduplica por clientMsgId
+    }
+  }
+
+  void _push(Msg m) =>
+      socket.send({'type': 'chat.send', 'clientMsgId': m.id, 'text': m.text});
+
+  void send(String text) {
+    final m = Msg('${DateTime.now().microsecondsSinceEpoch}-$user', user, text);
+    messages.value = [...messages.value, m];
+    _push(m); // offline: send devolve false e a mensagem fica pending
+  }
+
+  void _onMessage(Map<String, dynamic> j) {
+    switch (j['type']) {
+      case 'presence':
+        online.value = (j['users'] as List).cast<String>();
+      case 'chat.message':
+        final msg = Msg(j['clientMsgId'] as String, j['user'] as String,
+            j['text'] as String, seq: j['seq'] as int);
+        final list = [...messages.value];
+        final i = list.indexWhere((m) => m.id == msg.id);
+        i >= 0 ? list[i] = msg : list.add(msg); // upsert: pending vira confirmada
+        _lastSeq = max(_lastSeq, msg.seq!);
+        messages.value = list;
+    }
+  }
+}
+```
+
+`app/lib/main.dart`:
+
+```dart
+import 'package:flutter/material.dart';
+import 'data/chat_repository.dart';
+import 'net/resilient_socket.dart';
+
+const _host = String.fromEnvironment('HOST', defaultValue: 'localhost');
+const _user = String.fromEnvironment('USER', defaultValue: 'ana');
+
+void main() {
+  final socket = ResilientSocket(Uri.parse('ws://$_host:8080/ws'))..start();
+  runApp(MaterialApp(home: ChatPage(ChatRepository(_user, socket), socket)));
+}
+
+class ChatPage extends StatefulWidget {
+  const ChatPage(this.repo, this.socket, {super.key});
+  final ChatRepository repo;
+  final ResilientSocket socket;
+  @override
+  State<ChatPage> createState() => _ChatPageState();
+}
+
+class _ChatPageState extends State<ChatPage> {
+  final _ctrl = TextEditingController();
+
+  void _send() {
+    if (_ctrl.text.trim().isEmpty) return;
+    widget.repo.send(_ctrl.text.trim());
+    _ctrl.clear();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final repo = widget.repo;
+    return Scaffold(
+      appBar: AppBar(
+        title: ValueListenableBuilder(
+          valueListenable: widget.socket.link,
+          builder: (_, link, _) => Text('Chat (${link.name})'),
+        ),
+        bottom: PreferredSize(
+          preferredSize: const Size.fromHeight(24),
+          child: ValueListenableBuilder(
+            valueListenable: repo.online,
+            builder: (_, users, _) => Text('Online: ${users.join(', ')}'),
+          ),
+        ),
+      ),
+      body: Column(children: [
+        Expanded(
+          child: ValueListenableBuilder(
+            valueListenable: repo.messages,
+            builder: (_, msgs, _) => ListView(children: [
+              for (final m in msgs)
+                ListTile(
+                  title: Text(m.text),
+                  subtitle: Text(m.user),
+                  trailing: Icon(m.pending ? Icons.schedule : Icons.done, size: 16),
+                ),
+            ]),
+          ),
+        ),
+        Padding(
+          padding: const EdgeInsets.all(8),
+          child: Row(children: [
+            Expanded(child: TextField(controller: _ctrl, onSubmitted: (_) => _send())),
+            IconButton(onPressed: _send, icon: const Icon(Icons.send)),
+          ]),
+        ),
+      ]),
+    );
+  }
+}
+```
+
+Como rodar:
+
+```bash
+dart server/bin/server.dart
+cd app && flutter run -d chrome --dart-define=USER=ana
+flutter run -d windows --dart-define=USER=bia   # segundo cliente (emulador Android: --dart-define=HOST=10.0.2.2)
+```
+
+O que observar:
+
+- O título mostra `connecting`/`online`/`offline` e a lista "Online" muda quando o segundo cliente entra ou sai.
+- Pare o servidor (Ctrl+C) e envie mensagens: ficam com o relógio (`pending`). Suba o servidor de novo: o cliente reconecta com backoff, esvazia a outbox e o relógio vira check, sem duplicar.
+- O servidor guarda o histórico em memória; reiniciá-lo zera o `seq`. Em produção, persista o histórico (e a outbox do cliente em banco local, como no capítulo de offline-first).
+
+---
+
+## 17. Testes e erros comuns
 
 Isole o transporte atrás de uma interface para testar sem rede e teste o protocolo real contra um servidor local.
 
@@ -775,237 +1643,6 @@ Erros comuns:
 | Usar WebSocket para acordar app fechado | Não funciona | Push (FCM/APNs) |
 | Esquecer timeouts do proxy/LB | Conexões cortadas a cada 60 s | Aumentar idle timeout e manter heartbeat |
 | Cliente Socket.IO com servidor `ws` (ou o inverso) | Handshake falha | Mesmo protocolo nos dois lados |
-
----
-
-## 17. Projeto TaskFlow – Etapa 09: tempo real com WebSocket
-
-### Objetivo e resultado
-
-Até a etapa 08 o TaskFlow só via mudanças feitas por outras pessoas quando sincronizava (push da outbox e pull). Nesta etapa o app passa a ouvir o servidor: quando alguém cria, altera ou remove uma tarefa, o evento chega por WebSocket, é aplicado no banco local com last-write-wins (LWW) e a lista atualiza sozinha, porque a UI já observa o banco.
-
-Não há servidor WebSocket neste projeto. O app é testado com um fake de `TaskEventsSource`, controlado pelo teste, e a implementação real (`WebSocketTaskEventsSource`) é verificada com um conector falso que simula quedas. Para apontar para um servidor real, basta trocar a URL no provider (Passo 6) e fazer o servidor enviar os dois formatos de mensagem do Passo 2.
-
-### Passo 1 – Adicionar o pacote
-
-```bash
-flutter pub add web_socket_channel
-```
-
-O comando acrescenta a linha abaixo ao `pubspec.yaml`:
-
-```yaml
-# pubspec.yaml
-dependencies:
-  web_socket_channel: ^3.0.3
-```
-
-### Passo 2 – Modelar os eventos e o codec
-
-Dois eventos bastam: tarefa criada ou alterada, e tarefa removida. Uma `sealed class` faz o compilador exigir que todo `switch` trate os dois casos.
-
-```dart
-// lib/features/tasks/domain/task_event.dart
-import 'task.dart';
-
-/// Evento recebido do servidor em tempo real.
-sealed class TaskEvent {
-  const TaskEvent();
-}
-
-final class TaskUpserted extends TaskEvent {
-  const TaskUpserted(this.task);
-  final Task task;
-}
-
-final class TaskDeleted extends TaskEvent {
-  const TaskDeleted(this.id);
-  final String id;
-}
-```
-
-O codec converte o texto JSON em `TaskEvent`. Mensagem inválida ou de tipo desconhecido vira `null`, para que um dado ruim não derrube a conexão. O servidor deve enviar `{"type":"task.upserted","task":{...}}` ou `{"type":"task.deleted","id":"..."}`.
-
-```dart
-// lib/features/tasks/data/task_event_codec.dart
-TaskEvent? parseTaskEvent(String raw) {
-  try {
-    final json = jsonDecode(raw) as Map<String, dynamic>;
-    return switch (json['type']) {
-      'task.upserted' => TaskUpserted(
-          TaskDto.fromJson(json['task'] as Map<String, dynamic>).toDomain(),
-        ),
-      'task.deleted' => TaskDeleted(json['id'] as String),
-      _ => null,
-    };
-  } on Object {
-    return null;
-  }
-}
-```
-
-### Passo 3 – Criar a abstração da origem dos eventos
-
-O restante do app conhece apenas esta interface. O WebSocket é um detalhe de implementação, e é isso que permite testar sem servidor.
-
-```dart
-// lib/features/tasks/data/task_events_source.dart
-import '../domain/task_event.dart';
-
-abstract interface class TaskEventsSource {
-  /// Stream "para sempre": reconecta sozinho até o listener cancelar.
-  Stream<TaskEvent> events();
-}
-```
-
-### Passo 4 – Implementar o WebSocket com backoff
-
-O `Backoff` espera 1 s, 2 s, 4 s... até o teto de 30 s. O `Connector` é a costura de teste: por padrão abre um `WebSocketChannel`, mas o teste injeta um stream qualquer.
-
-```dart
-// lib/features/tasks/data/websocket_task_events_source.dart (trecho)
-class Backoff {
-  // base = 1 s e max = 30 s por padrão; _attempt começa em 0.
-  Duration next() {
-    final delay = base * (1 << _attempt);
-    if (delay < max) _attempt++;
-    return delay < max ? delay : max;
-  }
-
-  void reset() => _attempt = 0;
-}
-
-typedef Connector = Stream<String> Function(Uri url);
-
-Stream<String> _connectWebSocket(Uri url) {
-  final channel = WebSocketChannel.connect(url);
-  // Falha de conexão também chega pelo stream; evita erro "não tratado".
-  channel.ready.catchError((Object _) {});
-  return channel.stream.map((m) => m.toString());
-}
-```
-
-A fonte em si liga o stream da conexão ao de eventos. Erro ou fim da conexão agenda uma nova tentativa depois do backoff; qualquer mensagem recebida zera o backoff, pois indica conexão saudável. O `StreamController` chama `connect` em `onListen` e, em `onCancel`, cancela o timer e a assinatura e fecha o controller.
-
-```dart
-// lib/features/tasks/data/websocket_task_events_source.dart (trecho de events())
-void connect() {
-  // Conexão perdida: espera o backoff e tenta de novo.
-  void retry() {
-    if (!controller.isClosed) retryTimer = Timer(_backoff.next(), connect);
-  }
-
-  subscription = _connector(url).listen(
-    (raw) {
-      _backoff.reset(); // recebeu dado: a conexão está saudável
-      final event = parseTaskEvent(raw);
-      if (event != null) controller.add(event);
-    },
-    onError: (Object _) => retry(),
-    onDone: retry,
-    cancelOnError: true,
-  );
-}
-```
-
-### Passo 5 – Aplicar os eventos com last-write-wins
-
-O `SyncService` ganha o método `applyEvent`, que reaproveita o `_applyRemote` do pull (e portanto o `resolveConflict`). Uma exclusão remota usa o novo `deleteRemote` do DAO, que não entra na outbox, para não devolver ao servidor o que ele mesmo mandou.
-
-```dart
-// lib/features/tasks/data/sync_service.dart (trecho)
-/// Aplica um evento de tempo real com a mesma regra de conflito do pull.
-Future<void> applyEvent(TaskEvent event) => switch (event) {
-      TaskUpserted(:final task) => _applyRemote(task),
-      TaskDeleted(:final id) => _dao.deleteRemote(id),
-    };
-```
-
-O `RealtimeListener` é a ponte: assina a origem e entrega cada evento ao `SyncService`.
-
-```dart
-// lib/features/tasks/data/realtime_listener.dart
-class RealtimeListener {
-  RealtimeListener(this._source, this._sync);
-
-  void start() {
-    _subscription ??= _source.events().listen(
-          (event) => unawaited(_sync.applyEvent(event)),
-        );
-  }
-
-  void dispose() => _subscription?.cancel();
-}
-```
-
-### Passo 6 – Registrar os providers
-
-Em `repository_providers.dart`, o provider da origem aponta para a URL do servidor. Esta é a única linha a mudar para usar um servidor real.
-
-```dart
-// lib/features/tasks/data/repository_providers.dart (trecho)
-final taskEventsSourceProvider = Provider<TaskEventsSource>(
-  (ref) => WebSocketTaskEventsSource(Uri.parse('wss://api.taskflow.example/ws')),
-);
-
-/// Liga o tempo real ao banco local. Quem lê o provider o mantém ativo.
-final realtimeProvider = Provider<RealtimeListener>((ref) {
-  final listener = RealtimeListener(
-    ref.watch(taskEventsSourceProvider),
-    ref.watch(syncServiceProvider),
-  )..start();
-  ref.onDispose(listener.dispose);
-  return listener;
-});
-```
-
-Para ativar a escuta, o `TasksNotifier` lê o provider em `build()`:
-
-```dart
-// lib/features/tasks/presentation/tasks_providers.dart (trecho)
-// dentro de TasksNotifier.build():
-ref.read(realtimeProvider); // começa a ouvir o servidor em tempo real
-```
-
-### Como testar
-
-Nos testes, o `taskEventsSourceProvider` é sobrescrito em `testOverrides` por `FakeTaskEventsSource` (`test/support/fake_events_source.dart`), que expõe um `StreamController` broadcast e o método `emit(event)` para o teste injetar eventos. O arquivo `test/features/tasks/realtime_test.dart` cobre o codec, o backoff, a reconexão e o listener. O teste de reconexão faz a primeira conexão cair com erro e a segunda entregar uma mensagem:
-
-```dart
-// test/features/tasks/realtime_test.dart (trecho)
-test('WebSocketTaskEventsSource reconecta depois de uma queda', () async {
-  var connections = 0;
-  final source = WebSocketTaskEventsSource(
-    Uri.parse('wss://x'),
-    backoff: Backoff(base: const Duration(milliseconds: 1)),
-    connector: (_) {
-      connections++;
-      return connections == 1
-          ? Stream<String>.error(Exception('queda'))
-          : Stream.value(_upserted);
-    },
-  );
-
-  expect(await source.events().first, isA<TaskUpserted>());
-  expect(connections, 2);
-});
-```
-
-O teste do listener emite uma versão nova, uma versão mais antiga (ignorada pelo LWW) e uma exclusão, conferindo o banco a cada passo. Rode tudo com `flutter test`.
-
-### O que aprendemos
-
-- Uma interface (`TaskEventsSource`) isola o transporte: trocar WebSocket por SSE ou MQTT não afeta o listener nem os testes.
-- Backoff exponencial com `reset()` ao receber dados evita martelar o servidor e recupera rápido depois de uma queda.
-- Eventos de tempo real passam pelo mesmo `resolveConflict` do pull, então o resultado é consistente, qualquer que seja o canal.
-- O tempo real escreve no banco local e a UI só observa o banco; não existe um segundo caminho de atualização de tela.
-- Um `Connector` injetável permite testar reconexão sem rede nem servidor.
-
-### Próxima etapa
-
-Na etapa 10, em Código nativo com Platform Channels, o TaskFlow passa a chamar código nativo de cada plataforma.
-
----
 
 ## 18. Checklist
 

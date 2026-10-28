@@ -6,12 +6,15 @@
   - [1.1 Como o NFC funciona](#11-como-o-nfc-funciona)
   - [1.2 Modos de operação](#12-modos-de-operação)
   - [1.3 Tipos de tags e UID](#13-tipos-de-tags-e-uid)
+    - [Mini-projeto: Detector de tipo de tag](#mini-projeto-detector-de-tipo-de-tag)
 - [2. NDEF na prática](#2-ndef-na-prática)
   - [2.1 Estrutura de mensagem e registro](#21-estrutura-de-mensagem-e-registro)
   - [2.2 Tipos de registro mais usados](#22-tipos-de-registro-mais-usados)
+    - [Mini-projeto: Inspetor de registros NDEF](#mini-projeto-inspetor-de-registros-ndef)
 - [3. Configuração de plataforma](#3-configuração-de-plataforma)
   - [3.1 Android](#31-android)
   - [3.2 iOS](#32-ios)
+    - [Mini-projeto: Leitor Core NFC com tratamento de sessão iOS](#mini-projeto-leitor-core-nfc-com-tratamento-de-sessão-ios)
   - [3.3 Diferenças entre Android e iOS](#33-diferenças-entre-android-e-ios)
 - [4. Pacotes Flutter](#4-pacotes-flutter)
   - [4.1 nfc_manager](#41-nfc_manager)
@@ -21,21 +24,25 @@
   - [5.1 Sessões: startSession e stopSession](#51-sessões-startsession-e-stopsession)
   - [5.2 Lendo texto e URL](#52-lendo-texto-e-url)
   - [5.3 Escrevendo texto, URL e MIME](#53-escrevendo-texto-url-e-mime)
+    - [Mini-projeto: Gravador de texto, URI e MIME](#mini-projeto-gravador-de-texto-uri-e-mime)
   - [5.4 Lendo o UID](#54-lendo-o-uid)
   - [5.5 Camada de serviço testável](#55-camada-de-serviço-testável)
 - [6. Host Card Emulation no Android](#6-host-card-emulation-no-android)
   - [6.1 Conceitos: APDU e AID](#61-conceitos-apdu-e-aid)
+    - [Mini-projeto: Cliente APDU ISO-DEP](#mini-projeto-cliente-apdu-iso-dep)
   - [6.2 Serviço HCE em Kotlin](#62-serviço-hce-em-kotlin)
   - [6.3 Ponte com Flutter via MethodChannel](#63-ponte-com-flutter-via-methodchannel)
+    - [Mini-projeto: Celular como cartão (HCE "Olá")](#mini-projeto-celular-como-cartão-hce-olá)
 - [7. Segurança](#7-segurança)
   - [7.1 Ameaças comuns](#71-ameaças-comuns)
   - [7.2 Challenge-response com nonce](#72-challenge-response-com-nonce)
+    - [Mini-projeto: Laboratório anticlonagem (UID, clone e replay)](#mini-projeto-laboratório-anticlonagem-uid-clone-e-replay)
   - [7.3 Criptografia do payload](#73-criptografia-do-payload)
 - [8. NFC e banco local](#8-nfc-e-banco-local)
 - [9. Projeto: NFC Toolkit](#9-projeto-nfc-toolkit)
 - [10. Projeto: Sistema de acesso NFC](#10-projeto-sistema-de-acesso-nfc)
-- [11. Erros comuns](#11-erros-comuns)
-- [12. Projeto TaskFlow – Etapa 12: tarefas em tags NFC](#12-projeto-taskflow--etapa-12-tarefas-em-tags-nfc)
+- [11. Projeto: Cartão de visita NFC: ler, gravar, proteger com senha e validar](#11-projeto-cartão-de-visita-nfc-ler-gravar-proteger-com-senha-e-validar)
+- [12. Erros comuns](#12-erros-comuns)
 - [13. Checklist](#13-checklist)
 
 ---
@@ -100,6 +107,90 @@ Escolha de chip para projetos de hobby e prototipação:
 
 O **UID** é o identificador único gravado de fábrica (4, 7 ou 10 bytes). Ele é útil para identificar a tag, mas **não é segredo e pode ser clonado**: existem tags "magic" com UID regravável. Nunca use somente o UID como credencial de acesso; veja a seção de segurança.
 
+### Mini-projeto: Detector de tipo de tag
+
+Objetivo: aproximar qualquer tag e descobrir se é NTAG/Ultralight, MIFARE Classic ou ISO-DEP, mostrando UID, ATQA/SAK e, para NTAG21x, o modelo (213/215/216) via comando `GET_VERSION`.
+
+`lib/main.dart` (dependência: `nfc_manager`):
+
+```dart
+import 'dart:typed_data';
+import 'package:flutter/material.dart';
+import 'package:nfc_manager/nfc_manager.dart';
+
+void main() => runApp(const MaterialApp(home: Detector()));
+
+class Detector extends StatefulWidget {
+  const Detector({super.key});
+  @override
+  State<Detector> createState() => _DetectorState();
+}
+
+class _DetectorState extends State<Detector> {
+  String saida = 'Toque em Detectar';
+
+  String hex(List<int> b) =>
+      b.map((e) => e.toRadixString(16).padLeft(2, '0')).join(':');
+
+  Future<void> detectar() async {
+    if (!await NfcManager.instance.isAvailable()) {
+      setState(() => saida = 'NFC indisponível');
+      return;
+    }
+    await NfcManager.instance.startSession(
+      alertMessage: 'Aproxime a tag',
+      onDiscovered: (tag) async {
+        final nfca = NfcA.from(tag); // null no iOS
+        final uid = nfca?.identifier ?? MiFare.from(tag)?.identifier;
+        var tipo = 'Desconhecido';
+        if (MifareUltralight.from(tag) != null) {
+          tipo = 'NTAG / Ultralight (Tipo 2)';
+          try {
+            final v = await nfca!.transceive(data: Uint8List.fromList([0x60]));
+            tipo += switch (v[6]) {
+              0x0F => ' - NTAG213 (144 B)',
+              0x11 => ' - NTAG215 (504 B)',
+              0x13 => ' - NTAG216 (888 B)',
+              _ => '',
+            };
+          } catch (_) {}
+        } else if (MifareClassic.from(tag) != null) {
+          tipo = 'MIFARE Classic (CRYPTO1, não use para segurança)';
+        } else if (IsoDep.from(tag) != null) {
+          tipo = 'ISO-DEP / Tipo 4 (DESFire, JCOP)';
+        }
+        final ndef = Ndef.from(tag);
+        final texto = [
+          'Tipo: $tipo',
+          'UID: ${uid == null ? '?' : hex(uid)}',
+          if (nfca != null) 'ATQA: ${hex(nfca.atqa)}  SAK: ${nfca.sak}',
+          'NDEF: ${ndef == null ? 'não' : 'sim, ${ndef.maxSize} B, gravável=${ndef.isWritable}'}',
+        ].join('\n');
+        await NfcManager.instance.stopSession();
+        if (mounted) setState(() => saida = texto);
+      },
+      onError: (e) async => setState(() => saida = 'Erro: ${e.message}'),
+    );
+  }
+
+  @override
+  Widget build(BuildContext context) => Scaffold(
+        appBar: AppBar(title: const Text('Detector de tag')),
+        body: Padding(padding: const EdgeInsets.all(16), child: Text(saida)),
+        floatingActionButton: FloatingActionButton.extended(
+            onPressed: detectar, icon: const Icon(Icons.nfc), label: const Text('Detectar')),
+      );
+}
+```
+
+Como rodar e testar: `flutter run` em um aparelho físico com NFC, com as configurações da seção 3. Teste com NTAG213/215 e, se tiver, um cartão de transporte ou bancário (aparece como ISO-DEP).
+
+O que observar:
+
+- O ATQA/SAK identifica a família: SAK `0x00` costuma ser NTAG/Ultralight; `0x08` e `0x18`, MIFARE Classic 1K/4K; `0x20`, ISO-DEP.
+- No iOS `NfcA`, `MifareClassic` e `MifareUltralight` são `null` (são classes de Android): o app mostra apenas UID e NDEF, e MIFARE Classic nunca é lido.
+- Emuladores não têm NFC: `isAvailable()` retorna falso e a tela mostra "NFC indisponível".
+
 ---
 
 ## 2. NDEF na prática
@@ -137,6 +228,89 @@ Cada registro contém flags (MB/ME/SR/IL), TNF, tamanhos de tipo e payload, ID o
 | Android Application Record (AAR) | Abre ou instala seu app | Somente Android |
 
 Dica: para dados da sua aplicação, prefira MIME ou external type. Isso permite que o Android roteie a tag direto para o seu app via intent filter.
+
+### Mini-projeto: Inspetor de registros NDEF
+
+Objetivo: ler uma tag e mostrar, para cada registro, o TNF, o tipo, o tamanho e o payload em hexadecimal, decodificando texto (`T`), URI (`U`) e MIME. Serve para enxergar a estrutura da seção 2.1 em uma tag real.
+
+`lib/main.dart` (dependência: `nfc_manager`):
+
+```dart
+import 'dart:convert';
+import 'package:flutter/material.dart';
+import 'package:nfc_manager/nfc_manager.dart';
+
+void main() => runApp(const MaterialApp(home: Inspetor()));
+
+class Inspetor extends StatefulWidget {
+  const Inspetor({super.key});
+  @override
+  State<Inspetor> createState() => _InspetorState();
+}
+
+class _InspetorState extends State<Inspetor> {
+  List<String> linhas = ['Toque em Ler e aproxime uma tag'];
+
+  String hex(List<int> b) =>
+      b.map((e) => e.toRadixString(16).padLeft(2, '0')).join(' ');
+
+  String decodificar(NdefRecord r) {
+    final tipo = utf8.decode(r.type, allowMalformed: true);
+    final p = r.payload;
+    if (r.typeNameFormat == NdefTypeNameFormat.nfcWellknown && tipo == 'T') {
+      return 'Texto (${utf8.decode(p.sublist(1, 1 + (p[0] & 0x3F)))}): '
+          '${utf8.decode(p.sublist(1 + (p[0] & 0x3F)))}';
+    }
+    if (r.typeNameFormat == NdefTypeNameFormat.nfcWellknown && tipo == 'U') {
+      const pref = ['', 'http://www.', 'https://www.', 'http://', 'https://', 'tel:', 'mailto:'];
+      return 'URI: ${p[0] < pref.length ? pref[p[0]] : ''}${utf8.decode(p.sublist(1))}';
+    }
+    return utf8.decode(p, allowMalformed: true);
+  }
+
+  Future<void> ler() async {
+    if (!await NfcManager.instance.isAvailable()) {
+      setState(() => linhas = ['NFC indisponível']);
+      return;
+    }
+    await NfcManager.instance.startSession(
+      alertMessage: 'Aproxime a tag',
+      onDiscovered: (tag) async {
+        final msg = Ndef.from(tag)?.cachedMessage;
+        final out = <String>[
+          if (msg == null || msg.records.isEmpty) 'Tag sem mensagem NDEF',
+          for (final r in msg?.records ?? <NdefRecord>[]) ...[
+            'TNF: ${r.typeNameFormat.name}  tipo: ${utf8.decode(r.type, allowMalformed: true)}'
+                '  (${r.payload.length} B)',
+            'hex: ${hex(r.payload)}',
+            decodificar(r),
+            '',
+          ],
+        ];
+        await NfcManager.instance.stopSession();
+        if (mounted) setState(() => linhas = out);
+      },
+      onError: (e) async => setState(() => linhas = ['Erro: ${e.message}']),
+    );
+  }
+
+  @override
+  Widget build(BuildContext context) => Scaffold(
+        appBar: AppBar(title: const Text('Inspetor NDEF')),
+        body: ListView(padding: const EdgeInsets.all(16), children: [for (final l in linhas) Text(l)]),
+        floatingActionButton: FloatingActionButton.extended(
+            onPressed: ler, icon: const Icon(Icons.nfc), label: const Text('Ler')),
+      );
+}
+```
+
+Como rodar e testar: aparelho físico com NFC; grave antes uma tag com um app como o NFC Tools ou com o mini-projeto da seção 5.3.
+
+O que observar:
+
+- O byte `0x04` no início de um registro `U` vira `https://`; o primeiro byte do registro `T` carrega o tamanho do código de idioma.
+- Tag virgem ou não formatada mostra "Tag sem mensagem NDEF" (e `Ndef.from` pode ser nulo, ver Erros comuns).
+- No iOS a folha do sistema aparece a cada leitura e some ao chamar `stopSession`; em emulador nada acontece, pois não há NFC.
 
 ---
 
@@ -209,6 +383,86 @@ Requisitos: iPhone 7 ou superior, iOS 13+ para leitura e escrita de tags NDEF, c
 ```
 
 Sem o AID listado em `select-identifiers`, o CoreNFC recusa a conexão ISO 7816 com o cartão.
+
+### Mini-projeto: Leitor Core NFC com tratamento de sessão iOS
+
+Objetivo: ler NDEF no iPhone (e no Android com o mesmo código), distinguindo cancelamento do usuário, timeout de 60 s e erro real, e bloqueando o botão enquanto a folha do sistema está aberta.
+
+Configuração (já mostrada acima): capability **Near Field Communication Tag Reading**, `Runner.entitlements` com `NDEF` e `NFCReaderUsageDescription` no `Info.plist`.
+
+`lib/main.dart` (dependência: `nfc_manager`):
+
+```dart
+import 'dart:convert';
+import 'dart:io' show Platform;
+import 'package:flutter/material.dart';
+import 'package:nfc_manager/nfc_manager.dart';
+
+void main() => runApp(const MaterialApp(home: LeitorIos()));
+
+class LeitorIos extends StatefulWidget {
+  const LeitorIos({super.key});
+  @override
+  State<LeitorIos> createState() => _LeitorIosState();
+}
+
+class _LeitorIosState extends State<LeitorIos> {
+  String status = 'Pronto';
+  bool lendo = false;
+
+  Future<void> escanear() async {
+    if (lendo) return; // nunca duas sessões
+    if (!await NfcManager.instance.isAvailable()) {
+      setState(() => status = 'NFC indisponível ou desligado');
+      return;
+    }
+    setState(() { lendo = true; status = 'Aguardando tag...'; });
+    await NfcManager.instance.startSession(
+      alertMessage: 'Aproxime a tag do topo do iPhone', // folha do iOS
+      onDiscovered: (tag) async {
+        final msg = Ndef.from(tag)?.cachedMessage;
+        final texto = msg == null
+            ? 'Sem NDEF'
+            : msg.records.map((r) => utf8.decode(r.payload, allowMalformed: true)).join(' | ');
+        await NfcManager.instance.stopSession(alertMessage: 'Tag lida');
+        if (mounted) setState(() { lendo = false; status = texto; });
+      },
+      onError: (e) async {
+        final cancelou = e.type == NfcErrorType.userCanceled;
+        final timeout = e.type == NfcErrorType.sessionTimeout;
+        if (mounted) {
+          setState(() {
+            lendo = false;
+            status = cancelou ? 'Cancelado' : timeout ? 'Tempo esgotado, tente de novo' : 'Erro: ${e.message}';
+          });
+        }
+      },
+    );
+  }
+
+  @override
+  void dispose() {
+    NfcManager.instance.stopSession();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) => Scaffold(
+        appBar: AppBar(title: Text('Core NFC (${Platform.operatingSystem})')),
+        body: Center(child: Text(status)),
+        floatingActionButton: FloatingActionButton.extended(
+            onPressed: lendo ? null : escanear, icon: const Icon(Icons.nfc), label: const Text('Escanear')),
+      );
+}
+```
+
+Como rodar e testar: iPhone 7 ou superior, iOS 13+, build assinado com conta de desenvolvedor paga (`flutter run --release` ou pelo Xcode). Aproxime uma NTAG gravada com NDEF.
+
+O que observar:
+
+- A leitura só começa com um toque do usuário; não existe loop automático, e a sessão encerra sozinha em 60 s (`sessionTimeout`).
+- O toque em "Cancelar" na folha do sistema chega como `userCanceled` em `onError`: trate como fluxo normal.
+- O simulador do iOS não tem NFC; o teste exige aparelho físico. O mesmo código roda no Android, onde a leitura é silenciosa e sem folha.
 
 ### 3.3 Diferenças entre Android e iOS
 
@@ -405,6 +659,93 @@ Para payload customizado, grave `registroMime('application/vnd.meuapp.badge', {'
 
 Dicas de capacidade: um registro de texto ou URI adiciona de 4 a 7 bytes de overhead; uma NTAG213 (144 B) comporta uma URL curta, mas não um JSON grande.
 
+### Mini-projeto: Gravador de texto, URI e MIME
+
+Objetivo: gravar na tag um registro de texto, de URL ou MIME (JSON), conferindo gravabilidade e capacidade antes de escrever e relendo a tag para confirmar.
+
+`lib/main.dart` (dependência: `nfc_manager`):
+
+```dart
+import 'dart:convert';
+import 'dart:typed_data';
+import 'package:flutter/material.dart';
+import 'package:nfc_manager/nfc_manager.dart';
+
+void main() => runApp(const MaterialApp(home: Gravador()));
+
+enum Tipo { texto, url, mime }
+
+class Gravador extends StatefulWidget {
+  const Gravador({super.key});
+  @override
+  State<Gravador> createState() => _GravadorState();
+}
+
+class _GravadorState extends State<Gravador> {
+  final campo = TextEditingController(text: 'Olá, NFC');
+  Tipo tipo = Tipo.texto;
+  String status = 'Escolha o tipo, digite e grave';
+
+  NdefRecord montar() => switch (tipo) {
+        Tipo.texto => NdefRecord.createText(campo.text, languageCode: 'pt'),
+        Tipo.url => NdefRecord.createUri(Uri.parse(campo.text)),
+        Tipo.mime => NdefRecord.createMime('application/vnd.meuapp.badge',
+            Uint8List.fromList(utf8.encode(jsonEncode({'v': 1, 'nome': campo.text})))),
+      };
+
+  Future<void> gravar() async {
+    final msg = NdefMessage([montar()]);
+    await NfcManager.instance.startSession(
+      alertMessage: 'Aproxime a tag para gravar',
+      onDiscovered: (tag) async {
+        final ndef = Ndef.from(tag);
+        try {
+          if (ndef == null || !ndef.isWritable) throw 'Tag protegida ou sem NDEF';
+          if (msg.byteLength > ndef.maxSize) {
+            throw 'Mensagem de ${msg.byteLength} B excede ${ndef.maxSize} B';
+          }
+          await ndef.write(msg);
+          await NfcManager.instance.stopSession(alertMessage: 'Gravado');
+          if (mounted) setState(() => status = 'Gravado: ${msg.byteLength} B');
+        } catch (e) {
+          await NfcManager.instance.stopSession(errorMessage: '$e');
+          if (mounted) setState(() => status = 'Falha: $e');
+        }
+      },
+      onError: (e) async => setState(() => status = 'Sessão encerrada: ${e.message}'),
+    );
+  }
+
+  @override
+  Widget build(BuildContext context) => Scaffold(
+        appBar: AppBar(title: const Text('Gravador NDEF')),
+        body: Padding(
+          padding: const EdgeInsets.all(16),
+          child: Column(children: [
+            SegmentedButton<Tipo>(
+              segments: [for (final t in Tipo.values) ButtonSegment(value: t, label: Text(t.name))],
+              selected: {tipo},
+              onSelectionChanged: (s) => setState(() => tipo = s.first),
+            ),
+            TextField(controller: campo, decoration: const InputDecoration(labelText: 'Conteúdo')),
+            const SizedBox(height: 16),
+            FilledButton.icon(onPressed: gravar, icon: const Icon(Icons.edit), label: const Text('Gravar')),
+            const SizedBox(height: 16),
+            Text(status),
+          ]),
+        ),
+      );
+}
+```
+
+Como rodar e testar: aparelho físico; use NTAG213/215 virgem. Depois de gravar, abra a tag no Inspetor da seção 2.2 ou num leitor do sistema.
+
+O que observar:
+
+- Em tipo `url`, informe a URL completa (`https://exemplo.com`); o helper `createUri` aplica o prefixo abreviado.
+- Um JSON longo em NTAG213 (144 B) falha com a mensagem de capacidade, sem corromper a tag.
+- No iOS a gravação também exige toque do usuário e sessão ativa (iOS 13+). Emuladores não gravam: exigem hardware.
+
 ### 5.4 Lendo o UID
 
 O UID vem das tecnologias de baixo nível. Em Android, o `NfcTag` expõe `tag.data` com mapas por tecnologia.
@@ -468,6 +809,84 @@ Leitor                                  Celular (HCE)
 ```
 
 O sistema Android roteia o APDU `SELECT` para o seu serviço apenas se o AID declarado coincidir. Escolha AIDs proprietários iniciando com `F0` (faixa livre para uso privado).
+
+### Mini-projeto: Cliente APDU ISO-DEP
+
+Objetivo: enviar um `SELECT` de AID a um cartão ISO-DEP (ou a outro celular rodando HCE, ver mini-projeto da seção 6) e exibir a resposta e o status SW1 SW2.
+
+`lib/main.dart` (dependência: `nfc_manager`; Android):
+
+```dart
+import 'dart:typed_data';
+import 'package:flutter/material.dart';
+import 'package:nfc_manager/nfc_manager.dart';
+
+void main() => runApp(const MaterialApp(home: ClienteApdu()));
+
+class ClienteApdu extends StatefulWidget {
+  const ClienteApdu({super.key});
+  @override
+  State<ClienteApdu> createState() => _ClienteApduState();
+}
+
+class _ClienteApduState extends State<ClienteApdu> {
+  String log = 'Aproxime um cartão ISO-DEP ou outro celular com HCE';
+
+  // CLA INS P1 P2 Lc  AID (F0010203040506)        Le
+  static final selectAid = Uint8List.fromList(
+      [0x00, 0xA4, 0x04, 0x00, 0x07, 0xF0, 0x01, 0x02, 0x03, 0x04, 0x05, 0x06, 0x00]);
+
+  String hex(List<int> b) =>
+      b.map((e) => e.toRadixString(16).padLeft(2, '0')).join(' ').toUpperCase();
+
+  String status(Uint8List r) => switch (r.length < 2 ? '' : hex(r.sublist(r.length - 2))) {
+        '90 00' => 'sucesso',
+        '6A 82' => 'AID não encontrado',
+        '69 85' => 'condição não satisfeita',
+        '6D 00' => 'INS não suportada',
+        _ => 'status desconhecido',
+      };
+
+  Future<void> enviar() async {
+    await NfcManager.instance.startSession(
+      alertMessage: 'Aproxime o cartão',
+      onDiscovered: (tag) async {
+        final iso = IsoDep.from(tag);
+        String saida;
+        if (iso == null) {
+          saida = 'Tag sem ISO-DEP (não é Tipo 4)';
+        } else {
+          try {
+            final r = await iso.transceive(data: selectAid);
+            saida = '-> ${hex(selectAid)}\n<- ${hex(r)}\n${status(r)}';
+          } catch (e) {
+            saida = 'Falha na troca de APDU: $e';
+          }
+        }
+        await NfcManager.instance.stopSession();
+        if (mounted) setState(() => log = saida);
+      },
+      onError: (e) async => setState(() => log = 'Erro: ${e.message}'),
+    );
+  }
+
+  @override
+  Widget build(BuildContext context) => Scaffold(
+        appBar: AppBar(title: const Text('Cliente APDU')),
+        body: Padding(padding: const EdgeInsets.all(16), child: Text(log)),
+        floatingActionButton: FloatingActionButton.extended(
+            onPressed: enviar, icon: const Icon(Icons.send), label: const Text('SELECT AID')),
+      );
+}
+```
+
+Como rodar e testar: aparelho Android físico. Contra um cartão bancário o AID `F0...` volta `6A 82`, o que já prova que o canal ISO-DEP funciona; contra o celular com o serviço HCE da seção 6 volta `90 00`.
+
+O que observar:
+
+- `6A 82` não é falha do app: o cartão respondeu dizendo que não tem aquele AID.
+- No iOS a troca de APDU usa `Iso7816` (e não `IsoDep`) com o AID declarado em `select-identifiers`; o código acima é Android.
+- Dois celulares: o leitor precisa estar em sessão de leitura e o outro com tela desbloqueada e ligada (`requireDeviceUnlock`). Emulador não troca APDU.
 
 ### 6.2 Serviço HCE em Kotlin
 
@@ -582,6 +1001,76 @@ Do lado Dart, uma classe `HceBridge` usa `MethodChannel('app/hce')` e chama `inv
 
 Observação: o iOS não oferece HCE aberto. Se a sua solução precisa de credencial no celular em ambas as plataformas, prefira BLE como canal alternativo (assunto do capítulo 35) e deixe HCE como otimização no Android.
 
+### Mini-projeto: Celular como cartão (HCE "Olá")
+
+Objetivo: transformar um celular Android em um cartão que responde ao `SELECT` do AID `F0010203040506` com a string "Ola HCE" e status `9000`. Teste-o com o Cliente APDU da seção 6.1 em outro aparelho.
+
+Reaproveite o `apduservice.xml` e a declaração no Manifest mostrados acima, trocando o nome do serviço para `.HelloHceService` e criando em `res/values/strings.xml` as strings `hce_description` e `hce_aid_group`.
+
+`android/app/src/main/kotlin/.../HelloHceService.kt`:
+
+```kotlin
+package com.exemplo.nfc_hce
+
+import android.nfc.cardemulation.HostApduService
+import android.os.Bundle
+
+class HelloHceService : HostApduService() {
+    private val ok = byteArrayOf(0x90.toByte(), 0x00)
+
+    override fun processCommandApdu(apdu: ByteArray, extras: Bundle?): ByteArray {
+        val ehSelect = apdu.size >= 5 && apdu[0] == 0x00.toByte() && apdu[1] == 0xA4.toByte()
+        return if (ehSelect) "Ola HCE".toByteArray() + ok
+        else byteArrayOf(0x6D, 0x00) // INS não suportada
+    }
+
+    override fun onDeactivated(reason: Int) {}
+}
+```
+
+`lib/main.dart` (usa o `MainActivity.kt` da seção 6.3, que responde a `isSupported`):
+
+```dart
+import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
+
+void main() => runApp(const MaterialApp(home: HcePage()));
+
+class HcePage extends StatefulWidget {
+  const HcePage({super.key});
+  @override
+  State<HcePage> createState() => _HcePageState();
+}
+
+class _HcePageState extends State<HcePage> {
+  static const canal = MethodChannel('app/hce');
+  String status = 'Verificando HCE...';
+
+  @override
+  void initState() {
+    super.initState();
+    canal.invokeMethod<bool>('isSupported').then((ok) => setState(() => status = ok == true
+        ? 'HCE ativo. Deixe a tela ligada e desbloqueada e aproxime o leitor.'
+        : 'Este aparelho não suporta HCE'))
+        .catchError((_) => setState(() => status = 'HCE só existe no Android'));
+  }
+
+  @override
+  Widget build(BuildContext context) => Scaffold(
+        appBar: AppBar(title: const Text('Celular como cartão')),
+        body: Center(child: Padding(padding: const EdgeInsets.all(24), child: Text(status))),
+      );
+}
+```
+
+Como rodar e testar: dois aparelhos Android físicos. No aparelho A, `flutter run` deste projeto; no B, o Cliente APDU. Encoste os dois e toque em "SELECT AID" no B: deve aparecer `4F 6C 61 20 48 43 45 90 00` ("Ola HCE" + `9000`).
+
+O que observar:
+
+- O serviço responde mesmo com o app fechado, desde que a tela esteja ligada e desbloqueada (`requireDeviceScreenOn`/`requireDeviceUnlock`).
+- Se outro app declarar o mesmo AID, o Android pode mostrar a escolha de app; use AID único.
+- iPhone não faz HCE (restrito por entitlement e região) e emuladores não têm antena NFC.
+
 ---
 
 ## 7. Segurança
@@ -648,6 +1137,97 @@ class ChallengeResponseVerifier {
 ```
 
 Anti-replay: além do nonce de uso único, inclua contador monotônico ou timestamp no payload e rejeite valores menores ou iguais ao último aceito.
+
+### Mini-projeto: Laboratório anticlonagem (UID, clone e replay)
+
+Objetivo: demonstrar, sem hardware, por que o UID sozinho não protege: um "clone" copia o UID e passa na checagem ingênua, mas falha no challenge-response; um replay de resposta antiga também é rejeitado.
+
+`lib/main.dart` (dependência: `crypto`; roda em qualquer plataforma, inclusive emulador):
+
+```dart
+import 'dart:math';
+import 'dart:typed_data';
+import 'package:crypto/crypto.dart';
+import 'package:flutter/material.dart';
+
+void main() => runApp(const MaterialApp(home: Laboratorio()));
+
+String hex(List<int> b) => b.map((e) => e.toRadixString(16).padLeft(2, '0')).join();
+
+class Cartao {
+  final Uint8List uid, chave;
+  Cartao(this.uid, this.chave);
+  List<int> responder(Uint8List nonce) => Hmac(sha256, chave).convert([...nonce, ...uid]).bytes;
+}
+
+class Laboratorio extends StatefulWidget {
+  const Laboratorio({super.key});
+  @override
+  State<Laboratorio> createState() => _LaboratorioState();
+}
+
+class _LaboratorioState extends State<Laboratorio> {
+  final rng = Random.secure();
+  late final original = Cartao(Uint8List.fromList([4, 0xA1, 0xB2, 0xC3, 0xD4, 0xE5, 0x80]),
+      Uint8List.fromList(List.generate(32, (_) => rng.nextInt(256))));
+  late final clone = Cartao(original.uid, Uint8List(32)); // mesmo UID, sem a chave
+  final emitidos = <String>{};
+  List<int>? gravada; // resposta capturada por um atacante
+  final log = <String>[];
+
+  Uint8List novoNonce() {
+    final n = Uint8List.fromList(List.generate(16, (_) => rng.nextInt(256)));
+    emitidos.add(hex(n));
+    return n;
+  }
+
+  bool uidIngenuo(Cartao c) => hex(c.uid) == hex(original.uid);
+
+  bool desafio(List<int> resposta, Uint8List nonce) {
+    if (!emitidos.remove(hex(nonce))) return false; // nonce usado ou desconhecido
+    final esperado = Hmac(sha256, original.chave).convert([...nonce, ...original.uid]).bytes;
+    var d = esperado.length ^ resposta.length;
+    for (var i = 0; i < esperado.length && i < resposta.length; i++) {
+      d |= esperado[i] ^ resposta[i];
+    }
+    return d == 0;
+  }
+
+  void testar(String nome, Cartao c) {
+    final n = novoNonce();
+    final r = c.responder(n);
+    if (c == original) gravada = r;
+    setState(() => log.insert(0, '$nome: UID-só=${uidIngenuo(c)}  challenge=${desafio(r, n)}'));
+  }
+
+  void replay() {
+    // reenvia a resposta antiga para um nonce novo
+    final n = novoNonce();
+    setState(() => log.insert(0, 'Replay: challenge=${desafio(gravada ?? [], n)}'));
+  }
+
+  @override
+  Widget build(BuildContext context) => Scaffold(
+        appBar: AppBar(title: const Text('Laboratório anticlonagem')),
+        body: ListView(padding: const EdgeInsets.all(16), children: [
+          Wrap(spacing: 8, children: [
+            FilledButton(onPressed: () => testar('Original', original), child: const Text('Original')),
+            FilledButton(onPressed: () => testar('Clone', clone), child: const Text('Clone (só UID)')),
+            FilledButton(onPressed: replay, child: const Text('Replay')),
+          ]),
+          for (final l in log) Text(l),
+        ]),
+      );
+}
+```
+
+Como rodar e testar: `flutter run` em qualquer dispositivo. Toque em Original (primeiro, para capturar uma resposta), depois em Clone e em Replay.
+
+O que observar:
+
+- Original: `UID-só=true` e `challenge=true`. Clone: `UID-só=true` (a checagem ingênua é enganada) e `challenge=false`.
+- Replay: falha porque o nonce novo difere do usado na resposta capturada; um nonce reaproveitado também é recusado, pois é removido de `emitidos` na primeira verificação.
+- Na prática a chave deve ficar em Keystore/Keychain e o cartão real é HCE ou DESFire; no iOS o papel de cartão não existe, então use este verificador apenas como leitor.
 
 ### 7.3 Criptografia do payload
 
@@ -813,7 +1393,284 @@ Requisitos de segurança do projeto: chaves nunca em texto claro, nonce por tent
 
 ---
 
-## 11. Erros comuns
+## 11. Projeto: Cartão de visita NFC: ler, gravar, proteger com senha e validar
+
+Objetivo: gravar um cartão de visita (nome, cargo, telefone, e-mail) em uma NTAG215 como registro MIME assinado com HMAC, proteger a escrita com senha derivada do UID (PWD_AUTH) e, na leitura, validar a assinatura para detectar tags adulteradas ou de outro emissor. Junta NDEF, MIME, NTAG e segurança deste capítulo.
+
+Estrutura:
+
+```text
+lib/
+  main.dart
+  models/cartao.dart
+  nfc/ntag_lock.dart
+  nfc/cartao_service.dart
+  ui/cartao_page.dart
+```
+
+Dependências: `nfc_manager`, `crypto`. Configure o Android como na seção 3.1; a proteção por senha usa `NfcA` e só existe no Android (no iOS o app lê e valida, mas não grava com senha).
+
+`lib/models/cartao.dart`:
+
+```dart
+import 'dart:convert';
+import 'package:crypto/crypto.dart';
+
+class Cartao {
+  static const mime = 'application/vnd.meuapp.cartao';
+  final String nome, cargo, fone, email;
+  const Cartao(this.nome, this.cargo, this.fone, this.email);
+
+  Map<String, dynamic> toJson() => {'n': nome, 'c': cargo, 't': fone, 'e': email};
+
+  static String _assinar(Map<String, dynamic> d, List<int> chave) =>
+      Hmac(sha256, chave).convert(utf8.encode(jsonEncode(d))).toString().substring(0, 32);
+
+  /// Payload gravado na tag: dados + assinatura.
+  String empacotar(List<int> chave) =>
+      jsonEncode({'v': 1, 'd': toJson(), 's': _assinar(toJson(), chave)});
+
+  /// Retorna null se o payload for inválido ou a assinatura não bater.
+  static Cartao? validar(String payload, List<int> chave) {
+    try {
+      final m = jsonDecode(payload) as Map<String, dynamic>;
+      final d = m['d'] as Map<String, dynamic>;
+      final esperado = _assinar(d, chave), recebido = m['s'] as String;
+      var diff = esperado.length ^ recebido.length;
+      for (var i = 0; i < esperado.length && i < recebido.length; i++) {
+        diff |= esperado.codeUnitAt(i) ^ recebido.codeUnitAt(i);
+      }
+      if (diff != 0) return null;
+      return Cartao(d['n'], d['c'], d['t'], d['e']);
+    } catch (_) {
+      return null;
+    }
+  }
+}
+```
+
+`lib/nfc/ntag_lock.dart` (NTAG213/215/216 via `NfcA`):
+
+```dart
+import 'dart:typed_data';
+import 'package:nfc_manager/nfc_manager.dart';
+
+class NtagLock {
+  static final _pack = [0x12, 0x34]; // PACK: resposta esperada após PWD_AUTH
+
+  static Uint8List _b(List<int> l) => Uint8List.fromList(l);
+
+  /// Página de configuração conforme o modelo (byte 6 do GET_VERSION).
+  static Future<int> _cfg(NfcA a) async {
+    final v = await a.transceive(data: _b([0x60]));
+    return switch (v[6]) {
+      0x0F => 0x29, // NTAG213
+      0x11 => 0x83, // NTAG215
+      0x13 => 0xE3, // NTAG216
+      _ => throw 'Chip não é NTAG21x',
+    };
+  }
+
+  static Future<void> _escrever(NfcA a, int pagina, List<int> d) =>
+      a.transceive(data: _b([0xA2, pagina, ...d]));
+
+  /// Protege a escrita: página 4 em diante exige senha; leitura continua livre.
+  static Future<void> proteger(NfcA a, Uint8List senha) async {
+    final cfg = await _cfg(a);
+    final c = await a.transceive(data: _b([0x30, cfg])); // lê 16 B (4 páginas)
+    await _escrever(a, cfg + 2, senha);                  // PWD
+    await _escrever(a, cfg + 3, [..._pack, 0, 0]);       // PACK
+    await _escrever(a, cfg + 1,                          // ACCESS: PROT=0, AUTHLIM=3
+        [(c[4] & 0x78) | 0x03, c[5], c[6], c[7]]);
+    await _escrever(a, cfg, [c[0], c[1], c[2], 0x04]);   // AUTH0 por último
+  }
+
+  /// Autentica com PWD_AUTH; retorna true se o PACK confere.
+  static Future<bool> autenticar(NfcA a, Uint8List senha) async {
+    try {
+      final r = await a.transceive(data: _b([0x1B, ...senha]));
+      return r.length >= 2 && r[0] == _pack[0] && r[1] == _pack[1];
+    } catch (_) {
+      return false; // tag sem proteção ou senha errada
+    }
+  }
+}
+```
+
+`lib/nfc/cartao_service.dart`:
+
+```dart
+import 'dart:async';
+import 'dart:convert';
+import 'dart:typed_data';
+import 'package:crypto/crypto.dart';
+import 'package:nfc_manager/nfc_manager.dart';
+import '../models/cartao.dart';
+import 'ntag_lock.dart';
+
+class CartaoService {
+  final List<int> chave; // em produção: Keystore/Keychain, nunca constante
+  CartaoService(this.chave);
+
+  /// Senha de 4 bytes diferente por tag: HMAC(chave, UID).
+  Uint8List _senha(List<int> uid) =>
+      Uint8List.fromList(Hmac(sha256, chave).convert(uid).bytes.sublist(0, 4));
+
+  Future<T> _sessao<T>(String msg, Future<T> Function(NfcTag) acao) {
+    final c = Completer<T>();
+    NfcManager.instance.startSession(
+      alertMessage: msg,
+      onDiscovered: (tag) async {
+        try {
+          final r = await acao(tag);
+          await NfcManager.instance.stopSession(alertMessage: 'Concluído');
+          if (!c.isCompleted) c.complete(r);
+        } catch (e) {
+          await NfcManager.instance.stopSession(errorMessage: '$e');
+          if (!c.isCompleted) c.completeError('$e');
+        }
+      },
+      onError: (e) async {
+        if (!c.isCompleted) c.completeError(e.message);
+      },
+    );
+    return c.future.timeout(const Duration(seconds: 30), onTimeout: () {
+      NfcManager.instance.stopSession();
+      throw TimeoutException('Nenhuma tag encontrada');
+    });
+  }
+
+  Future<Cartao> ler() => _sessao('Aproxime o cartão', (tag) async {
+        final msg = Ndef.from(tag)?.cachedMessage;
+        final regs = (msg?.records ?? <NdefRecord>[]).where((r) =>
+            r.typeNameFormat == NdefTypeNameFormat.media &&
+            utf8.decode(r.type) == Cartao.mime);
+        if (regs.isEmpty) throw 'Tag sem cartão de visita';
+        final c = Cartao.validar(utf8.decode(regs.first.payload), chave);
+        if (c == null) throw 'Assinatura inválida: tag adulterada ou de outro emissor';
+        return c;
+      });
+
+  Future<void> gravar(Cartao cartao, {required bool proteger}) =>
+      _sessao('Aproxime a tag para gravar', (tag) async {
+        final ndef = Ndef.from(tag);
+        final nfca = NfcA.from(tag);
+        if (ndef == null) throw 'Tag sem suporte a NDEF';
+        if (proteger && nfca == null) throw 'Proteção por senha só no Android';
+        final senha = nfca == null ? null : _senha(nfca.identifier);
+        // se a tag já foi protegida por nós, autentica antes de regravar
+        if (nfca != null) await NtagLock.autenticar(nfca, senha!);
+        final msg = NdefMessage([
+          NdefRecord.createMime(
+              Cartao.mime, Uint8List.fromList(utf8.encode(cartao.empacotar(chave)))),
+        ]);
+        if (msg.byteLength > ndef.maxSize) {
+          throw 'Payload de ${msg.byteLength} B excede ${ndef.maxSize} B (use NTAG215+)';
+        }
+        await ndef.write(msg);
+        if (proteger) await NtagLock.proteger(nfca!, senha!); // por último
+      });
+}
+```
+
+`lib/ui/cartao_page.dart`:
+
+```dart
+import 'package:flutter/material.dart';
+import '../models/cartao.dart';
+import '../nfc/cartao_service.dart';
+
+class CartaoPage extends StatefulWidget {
+  final CartaoService service;
+  const CartaoPage(this.service, {super.key});
+  @override
+  State<CartaoPage> createState() => _CartaoPageState();
+}
+
+class _CartaoPageState extends State<CartaoPage> {
+  final nome = TextEditingController(text: 'Ana Souza');
+  final cargo = TextEditingController(text: 'Engenheira');
+  final fone = TextEditingController(text: '+55 11 90000-0000');
+  final email = TextEditingController(text: 'ana@exemplo.com');
+  bool proteger = true, ocupado = false;
+  String status = 'Preencha e grave, ou toque em Ler';
+
+  Future<void> _rodar(Future<String> Function() acao) async {
+    if (ocupado) return;
+    setState(() { ocupado = true; status = 'Aproxime a tag...'; });
+    try {
+      status = await acao();
+    } catch (e) {
+      status = 'Falha: $e';
+    }
+    if (mounted) setState(() => ocupado = false);
+  }
+
+  void gravar() => _rodar(() async {
+        await widget.service.gravar(
+            Cartao(nome.text, cargo.text, fone.text, email.text), proteger: proteger);
+        return proteger ? 'Gravado e protegido com senha' : 'Gravado (sem senha)';
+      });
+
+  void ler() => _rodar(() async {
+        final c = await widget.service.ler();
+        return 'Válido\n${c.nome} - ${c.cargo}\n${c.fone}\n${c.email}';
+      });
+
+  @override
+  Widget build(BuildContext context) => Scaffold(
+        appBar: AppBar(title: const Text('Cartão de visita NFC')),
+        body: ListView(padding: const EdgeInsets.all(16), children: [
+          for (final (c, r) in [(nome, 'Nome'), (cargo, 'Cargo'), (fone, 'Telefone'), (email, 'E-mail')])
+            TextField(controller: c, decoration: InputDecoration(labelText: r)),
+          SwitchListTile(
+              title: const Text('Proteger escrita com senha'),
+              value: proteger,
+              onChanged: (v) => setState(() => proteger = v)),
+          Row(children: [
+            FilledButton(onPressed: ocupado ? null : gravar, child: const Text('Gravar')),
+            const SizedBox(width: 12),
+            OutlinedButton(onPressed: ocupado ? null : ler, child: const Text('Ler e validar')),
+          ]),
+          const SizedBox(height: 16),
+          Text(status),
+        ]),
+      );
+}
+```
+
+`lib/main.dart`:
+
+```dart
+import 'dart:convert';
+import 'package:flutter/material.dart';
+import 'nfc/cartao_service.dart';
+import 'ui/cartao_page.dart';
+
+// DEMO: em produção, leia a chave do Keystore/Keychain (flutter_secure_storage).
+final _chave = utf8.encode('troque-esta-chave-no-app-real');
+
+void main() => runApp(MaterialApp(home: CartaoPage(CartaoService(_chave))));
+```
+
+Como rodar e testar:
+
+1. `flutter run` em um Android físico com NFC e uma NTAG215 virgem.
+2. Preencha os campos, deixe "Proteger" ligado e toque em Gravar; aproxime a tag.
+3. Toque em "Ler e validar": os dados aparecem com "Válido".
+4. Regrave a mesma tag: o serviço autentica com a senha derivada do UID e a gravação funciona. Tente com outro app de NFC (por exemplo NFC Tools): a leitura funciona, a escrita é recusada.
+5. Para provar a assinatura, edite o JSON da tag com outro app (se a tag não estiver protegida) e leia de novo: aparece "Assinatura inválida".
+
+O que observar:
+
+- A proteção é só de escrita (`PROT=0`): qualquer leitor lê o cartão, o que é desejado em um cartão de visita; para sigilo, cifre o payload (seção 7.3).
+- Com `AUTHLIM=3`, três senhas erradas seguidas bloqueiam a autenticação da tag; teste com tags de descarte.
+- A assinatura HMAC garante autoria, não impede cópia: um atacante pode copiar a tag inteira para outra. Para anticlonagem real, use o challenge-response da seção 7.2 com DESFire ou HCE.
+- No iOS leitura e validação funcionam (iOS 13+), mas `NfcA` não existe: a gravação com senha é recusada pelo serviço. Emuladores não têm NFC; teste sempre em aparelhos físicos.
+
+---
+
+## 12. Erros comuns
 
 | Erro | Causa | Solução |
 |---|---|---|
@@ -830,241 +1687,6 @@ Requisitos de segurança do projeto: chaves nunca em texto claro, nonce por tent
 | Chave no código-fonte | Facilita engenharia reversa | Keystore, Keychain, chaves por dispositivo |
 | Teste só em emulador | Emuladores não têm NFC real | Testar em aparelhos físicos de cada plataforma |
 
----
-
-## 12. Projeto TaskFlow – Etapa 12: tarefas em tags NFC
-
-Até a etapa 11 o TaskFlow lista tarefas, sincroniza, mostra sensores BLE e tem um roteador go_router. Nesta etapa vamos ligar o mundo físico ao app: gravar o link de uma tarefa numa tag NFC e, ao encostar o celular nela, abrir a tarefa.
-
-**Objetivo e resultado.** Ao final, o detalhe da tarefa tem um botão "Gravar na tag NFC"; a lista tem um botão "Ler tag NFC"; e o link `taskflow://task/<id>` abre a tarefa também quando vem de fora do app (intent do sistema).
-
-**Verificação honesta.** O código passa em `flutter analyze` e `flutter test`, com um `NfcService` falso nos testes. Ele não foi testado com tag NFC real nem em aparelho. A conversão do deep link com host em esquema próprio (`taskflow://task/<id>`) foi tratada de forma defensiva e também não foi testada em aparelho. No iOS, as entitlements foram ligadas pelo `CODE_SIGN_ENTITLEMENTS` no `project.pbxproj`; confirme com seu provisioning profile.
-
-### Passo 1 – Dependências
-
-No `pubspec.yaml` entram dois pacotes. A partir da série 4.x, o `nfc_manager` separou o acesso ao NDEF em um pacote próprio, o `nfc_manager_ndef`:
-
-```yaml
-# pubspec.yaml
-  nfc_manager: ^4.1.1
-  nfc_manager_ndef: ^1.1.0
-```
-
-### Passo 2 – Permissões e deep link no Android
-
-No Manifest declaramos a permissão, o recurso (com `required="false"`, para o app continuar instalável em aparelhos sem NFC) e um `intent-filter` para o link `taskflow://task/...`:
-
-```xml
-<!-- android/app/src/main/AndroidManifest.xml -->
-<uses-permission android:name="android.permission.NFC" />
-<uses-feature android:name="android.hardware.nfc" android:required="false" />
-
-<!-- dentro da <activity> principal -->
-<intent-filter>
-    <action android:name="android.intent.action.VIEW" />
-    <action android:name="android.nfc.action.NDEF_DISCOVERED" />
-    <category android:name="android.intent.category.DEFAULT" />
-    <category android:name="android.intent.category.BROWSABLE" />
-    <data android:scheme="taskflow" android:host="task" />
-</intent-filter>
-```
-
-O mesmo filtro atende um link comum (`VIEW`) e uma tag lida pelo sistema com o app fechado (`NDEF_DISCOVERED`).
-
-### Passo 3 – Configuração do iOS
-
-No `Info.plist` entram a justificativa de uso do NFC e o URL scheme do app:
-
-```xml
-<!-- ios/Runner/Info.plist -->
-<key>NFCReaderUsageDescription</key>
-<string>O TaskFlow lê e grava tags NFC para abrir tarefas e parear sensores.</string>
-<key>CFBundleURLTypes</key>
-<array>
-	<dict>
-		<key>CFBundleURLSchemes</key>
-		<array>
-			<string>taskflow</string>
-		</array>
-	</dict>
-</array>
-```
-
-Criamos o arquivo de entitlements e o ligamos ao projeto com `CODE_SIGN_ENTITLEMENTS = Runner/Runner.entitlements;` nas configurações de build do `project.pbxproj` (Debug, Release e Profile):
-
-```xml
-<!-- ios/Runner/Runner.entitlements -->
-<dict>
-	<key>com.apple.developer.nfc.readersession.formats</key>
-	<array>
-		<string>NDEF</string>
-		<string>TAG</string>
-	</array>
-</dict>
-```
-
-### Passo 4 – O codec NDEF URI em Dart puro
-
-Uma URI no NDEF é um record well-known do tipo `U` (0x55). O primeiro byte do payload é um código que abrevia prefixos comuns. Como o esquema `taskflow://` não tem abreviação, ele usa o código 0x00. Esta lógica não depende de plugin, então é fácil de testar:
-
-```dart
-// lib/features/nfc/domain/ndef_uri.dart
-const _prefixes = {
-  0x01: 'http://www.',
-  0x02: 'https://www.',
-  0x03: 'http://',
-  0x04: 'https://',
-};
-
-Uint8List encodeUriPayload(String uri) {
-  for (final MapEntry(:key, :value) in _prefixes.entries) {
-    if (uri.startsWith(value)) {
-      return Uint8List.fromList([key, ...utf8.encode(uri.substring(value.length))]);
-    }
-  }
-  return Uint8List.fromList([0x00, ...utf8.encode(uri)]);
-}
-```
-
-O arquivo também tem `decodeUriPayload` (o caminho inverso), `buildUriMessage` (monta o `NdefMessage` com um record `U`, `TypeNameFormat.wellKnown` e `type` 0x55) e `uriFromMessage` (devolve a primeira URI da mensagem ou `null`). O arquivo completo está no Apêndice A, em `lib/features/nfc/domain/ndef_uri.dart`.
-
-### Passo 5 – O link da tarefa
-
-Um arquivo pequeno concentra a criação e a leitura do link. `taskIdFromUri` aceita `taskflow://task/<id>` (com host) e `/task/<id>`, porque algumas plataformas entregam só o caminho:
-
-```dart
-// lib/features/nfc/domain/task_link.dart
-String taskUri(String id) => 'taskflow://task/$id';
-
-String? taskIdFromUri(Uri uri) {
-  final segments = uri.pathSegments;
-  if (uri.host == 'task' && segments.length == 1) return segments.first;
-  if (uri.host.isEmpty && segments.length == 2 && segments.first == 'task') {
-    return segments[1];
-  }
-  return null;
-}
-```
-
-### Passo 6 – NfcService, a implementação real e o provider
-
-O app conhece apenas o contrato; o plugin fica escondido na implementação:
-
-```dart
-// lib/features/nfc/data/nfc_service.dart
-abstract interface class NfcService {
-  Future<bool> isAvailable();
-  Future<Result<String>> readUri();
-  Future<Result<void>> writeUri(String uri);
-}
-```
-
-A implementação `NfcManagerService` abre uma sessão, espera uma tag, roda a ação e sempre fecha a sessão em `finally`, com timeout de 30 segundos. Trecho essencial:
-
-```dart
-// lib/features/nfc/data/nfc_manager_service.dart
-@override
-Future<Result<String>> readUri() => _withNdef((ndef) async {
-      final message = await ndef.read() ?? ndef.cachedMessage;
-      final uri = message == null ? null : uriFromMessage(message);
-      if (uri == null) throw const FormatException('A tag não tem uma URI');
-      return uri;
-    });
-
-@override
-Future<Result<void>> writeUri(String uri) => _withNdef((ndef) async {
-      if (!ndef.isWritable) throw const FormatException('Tag somente leitura');
-      await ndef.write(message: buildUriMessage(uri));
-    });
-```
-
-O privado `_withNdef` chama `NfcManager.instance.startSession(...)`, converte a tag com `Ndef.from(tag)` e devolve `Failure` para NFC desligado, tag sem NDEF, erro de acesso ou tempo esgotado. O arquivo completo está no Apêndice A, em `lib/features/nfc/data/nfc_manager_service.dart`. O provider é uma linha:
-
-```dart
-// lib/features/nfc/presentation/nfc_providers.dart
-final nfcServiceProvider = Provider<NfcService>((ref) => NfcManagerService());
-```
-
-### Passo 7 – Gravar e ler nas telas
-
-No detalhe da tarefa, um botão grava o link da tarefa atual:
-
-```dart
-// lib/features/tasks/presentation/task_detail_page.dart
-IconButton(
-  icon: const Icon(Icons.nfc),
-  tooltip: 'Gravar na tag NFC',
-  onPressed: () async {
-    final result = await ref.read(nfcServiceProvider).writeUri(taskUri(id));
-    if (!context.mounted) return;
-    ScaffoldMessenger.of(context).showSnackBar(
-      SnackBar(
-        content: Text(switch (result) {
-          Success() => 'Tag gravada!',
-          Failure(:final message) => message,
-        }),
-      ),
-    );
-  },
-),
-```
-
-Na lista, o botão "Ler tag NFC" faz o caminho inverso (encostou, abre):
-
-```dart
-// lib/features/tasks/presentation/task_list_page.dart
-final result = await ref.read(nfcServiceProvider).readUri();
-final id = switch (result) {
-  Success(:final value) => taskIdFromUri(Uri.parse(value)),
-  Failure() => null,
-};
-if (id != null) context.push('/tasks/$id');
-```
-
-Sem id válido, o método `_scanTag` mostra a mensagem de erro numa SnackBar.
-
-### Passo 8 – Deep link no redirect do go_router
-
-Quando o sistema abre o app com `taskflow://task/<id>`, o go_router recebe essa URI. O `redirect` a converte na rota `/tasks/<id>`:
-
-```dart
-// lib/app/router.dart
-redirect: (context, state) {
-  if (state.uri.path == '/') return '/tasks'; // raiz cai na lista
-  // Deep link (tag NFC ou intent): taskflow://task/<id> -> /tasks/<id>
-  final id = taskIdFromUri(state.uri);
-  return id == null ? null : '/tasks/$id';
-},
-```
-
-Esse trecho cobre o host `task` em esquema próprio de forma defensiva, mas não foi validado em aparelho.
-
-### Como testar
-
-Os testes não precisam de hardware. O `FakeNfcService` guarda "a tag" numa variável e é injetado com `nfcServiceProvider.overrideWithValue(...)` em `testOverrides` (`test/support/fake_nfc_service.dart`).
-
-Rode:
-
-```bash
-flutter analyze && flutter test
-```
-
-Os testes de `test/features/nfc/ndef_uri_test.dart` cobrem o prefixo 0x02 de `https://www.`, o esquema próprio com código 0x00, o record `U` com ida e volta e `taskIdFromUri`. Os de `test/nfc_flow_test.dart` cobrem o deep link abrindo o detalhe, a leitura da tag abrindo a tarefa e a gravação no detalhe. Os arquivos completos estão no Apêndice B. Para testar de verdade, use um aparelho com NFC e uma tag NTAG: grave pelo detalhe, feche o app e encoste a tag.
-
-### O que aprendemos
-
-- O `nfc_manager` 4.x separa o NDEF em `nfc_manager_ndef`; os dois pacotes entram no `pubspec.yaml`.
-- A lógica de NDEF URI (prefixo + UTF-8) é Dart puro e se testa sem plugin nem hardware.
-- Esconder o plugin atrás de `NfcService` permite testar o fluxo inteiro com um fake.
-- Um mesmo link serve ao app (leitura em primeiro plano) e ao sistema (intent-filter no Android, URL scheme no iOS).
-- No iOS, o NFC exige `NFCReaderUsageDescription` e a entitlement ligada ao projeto.
-
-### Próxima etapa
-
-Na próxima etapa, combinamos BLE e NFC: encostar a tag do sensor para parear o dispositivo.
-
----
-
 ## 13. Checklist
 
 - [ ] `uses-feature` e permissão NFC no Manifest; entitlement e `NFCReaderUsageDescription` no iOS.
@@ -1079,5 +1701,6 @@ Na próxima etapa, combinamos BLE e NFC: encostar a tag do sensor para parear o 
 - [ ] Histórico e logs persistidos em Drift/Isar, com fila de sincronização.
 - [ ] HCE somente no Android, com AID privado iniciado em `F0`; plano alternativo para iOS.
 - [ ] Biometria exigida para recursos críticos.
+- [ ] Escrita de NTAG protegida com senha derivada do UID quando o conteúdo não puder ser alterado por terceiros.
 - [ ] Testado em aparelhos físicos Android e iOS.
 - [ ] Versões dos pacotes conferidas no pub.dev.

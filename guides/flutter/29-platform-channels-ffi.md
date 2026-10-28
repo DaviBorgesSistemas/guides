@@ -10,24 +10,31 @@
   - [2.2 Lado Android em Kotlin](#22-lado-android-em-kotlin)
   - [2.3 Lado iOS em Swift](#23-lado-ios-em-swift)
   - [2.4 Retornando erros e métodos não implementados](#24-retornando-erros-e-métodos-não-implementados)
+  - [Mini-projeto: Vibração tátil](#mini-projeto-vibração-tátil)
 - [3. EventChannel](#3-eventchannel)
   - [3.1 Lado Dart](#31-lado-dart)
   - [3.2 Kotlin](#32-kotlin)
+  - [Mini-projeto: Acelerômetro em tempo real](#mini-projeto-acelerômetro-em-tempo-real)
 - [4. BasicMessageChannel](#4-basicmessagechannel)
+  - [Mini-projeto: Eco de mensagens](#mini-projeto-eco-de-mensagens)
 - [5. Pigeon](#5-pigeon)
+  - [Mini-projeto: Contrato tipado de relógio](#mini-projeto-contrato-tipado-de-relógio)
 - [6. Threading nas plataformas](#6-threading-nas-plataformas)
 - [7. FFI com dart:ffi e ffigen](#7-ffi-com-dartffi-e-ffigen)
   - [7.1 Fundamentos](#71-fundamentos)
   - [7.2 Memória e strings](#72-memória-e-strings)
   - [7.3 Geração de bindings com ffigen e empacotamento](#73-geração-de-bindings-com-ffigen-e-empacotamento)
+  - [Mini-projeto: Fibonacci em C](#mini-projeto-fibonacci-em-c)
 - [8. Rust com flutter_rust_bridge](#8-rust-com-flutter_rust_bridge)
 - [9. JNI e interoperabilidade com Kotlin e Swift](#9-jni-e-interoperabilidade-com-kotlin-e-swift)
 - [10. Background e foreground service no Android](#10-background-e-foreground-service-no-android)
 - [11. WorkManager e BGTaskScheduler](#11-workmanager-e-bgtaskscheduler)
+  - [Mini-projeto: Coleta periódica](#mini-projeto-coleta-periódica)
 - [12. Widgets de home Android e iOS](#12-widgets-de-home-android-e-ios)
+  - [Mini-projeto: Widget de contador](#mini-projeto-widget-de-contador)
 - [13. Plugins federados](#13-plugins-federados)
-- [14. Erros comuns](#14-erros-comuns)
-- [15. Projeto TaskFlow – Etapa 10: Platform Channels no app](#15-projeto-taskflow--etapa-10-platform-channels-no-app)
+- [14. Projeto: Monitor de dispositivo](#14-projeto-monitor-de-dispositivo)
+- [15. Erros comuns](#15-erros-comuns)
 - [16. Checklist](#16-checklist)
 
 ---
@@ -218,6 +225,97 @@ import Flutter
 
 Chame `result` exatamente uma vez. Chamar duas vezes lança exceção; nunca chamar deixa o `Future` pendente para sempre.
 
+### Mini-projeto: Vibração tátil
+
+Objetivo: um segundo MethodChannel, com argumento e sem retorno, para disparar feedback tátil nativo (complementa o exemplo de bateria).
+
+`lib/haptic.dart`:
+
+```dart
+import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
+
+class Haptic {
+  static const _channel = MethodChannel('com.exemplo.app/haptic');
+
+  static Future<void> vibrate({int ms = 80}) async {
+    try {
+      await _channel.invokeMethod<void>('vibrate', {'ms': ms});
+    } on MissingPluginException {
+      // sem implementação nativa (web, testes)
+    }
+  }
+}
+
+class HapticPage extends StatelessWidget {
+  const HapticPage({super.key});
+
+  @override
+  Widget build(BuildContext context) => Scaffold(
+        body: Center(
+          child: FilledButton(
+            onPressed: () => Haptic.vibrate(ms: 120),
+            child: const Text('Vibrar'),
+          ),
+        ),
+      );
+}
+```
+
+`android/app/src/main/kotlin/com/exemplo/app/HapticChannel.kt` (declare `<uses-permission android:name="android.permission.VIBRATE" />` no `AndroidManifest.xml`):
+
+```kotlin
+package com.exemplo.app
+
+import android.content.Context
+import android.os.Build
+import android.os.VibrationEffect
+import android.os.Vibrator
+import android.os.VibratorManager
+import io.flutter.plugin.common.BinaryMessenger
+import io.flutter.plugin.common.MethodChannel
+
+object HapticChannel {
+    fun register(messenger: BinaryMessenger, context: Context) {
+        MethodChannel(messenger, "com.exemplo.app/haptic").setMethodCallHandler { call, result ->
+            if (call.method != "vibrate") return@setMethodCallHandler result.notImplemented()
+            val ms = (call.argument<Int>("ms") ?: 80).toLong()
+            val vibrator = if (Build.VERSION.SDK_INT >= 31) {
+                (context.getSystemService(Context.VIBRATOR_MANAGER_SERVICE) as VibratorManager).defaultVibrator
+            } else {
+                @Suppress("DEPRECATION")
+                context.getSystemService(Context.VIBRATOR_SERVICE) as Vibrator
+            }
+            if (Build.VERSION.SDK_INT >= 26) {
+                vibrator.vibrate(VibrationEffect.createOneShot(ms, VibrationEffect.DEFAULT_AMPLITUDE))
+            } else {
+                @Suppress("DEPRECATION")
+                vibrator.vibrate(ms)
+            }
+            result.success(null)
+        }
+    }
+}
+```
+
+Em `MainActivity.configureFlutterEngine`, adicione `HapticChannel.register(flutterEngine.dartExecutor.binaryMessenger, this)`. No iOS, dentro do `didFinishLaunchingWithOptions` do `AppDelegate`, junto do canal de bateria:
+
+```swift
+let haptic = FlutterMethodChannel(
+  name: "com.exemplo.app/haptic",
+  binaryMessenger: controller.binaryMessenger
+)
+haptic.setMethodCallHandler { call, result in
+  guard call.method == "vibrate" else { return result(FlutterMethodNotImplemented) }
+  UIImpactFeedbackGenerator(style: .medium).impactOccurred()
+  result(nil)
+}
+```
+
+Como rodar: `flutter run` em um aparelho físico (emuladores não vibram).
+
+O que observar: o botão vibra; no iOS o argumento `ms` é ignorado (o sistema define a duração do impacto); no `flutter test` o `MissingPluginException` é absorvido.
+
 ## 3. EventChannel
 
 Para fluxos contínuos (acelerômetro, estado de rede, progresso). O Dart assina um `Stream`; o nativo empurra eventos por um `EventSink`.
@@ -280,6 +378,119 @@ class ConnectivityStreamHandler(private val context: Context) : EventChannel.Str
 //     .setStreamHandler(ConnectivityStreamHandler(applicationContext))
 ```
 
+### Mini-projeto: Acelerômetro em tempo real
+
+Objetivo: transmitir leituras do acelerômetro como `Stream` contínuo, liberando o sensor quando a tela deixa de ouvir.
+
+`lib/accelerometer.dart`:
+
+```dart
+import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
+
+class Accelerometer {
+  static const _events = EventChannel('com.exemplo.app/accelerometer');
+
+  static Stream<List<double>> get stream => _events
+      .receiveBroadcastStream()
+      .map((e) => (e as List).cast<double>());
+}
+
+class AccelerometerPage extends StatelessWidget {
+  const AccelerometerPage({super.key});
+
+  @override
+  Widget build(BuildContext context) => Scaffold(
+        body: Center(
+          child: StreamBuilder<List<double>>(
+            stream: Accelerometer.stream,
+            builder: (context, snap) {
+              final v = snap.data;
+              if (v == null) return const Text('Aguardando sensor...');
+              return Text(
+                'x ${v[0].toStringAsFixed(2)}\ny ${v[1].toStringAsFixed(2)}\nz ${v[2].toStringAsFixed(2)}',
+                style: Theme.of(context).textTheme.headlineMedium,
+              );
+            },
+          ),
+        ),
+      );
+}
+```
+
+`android/app/src/main/kotlin/com/exemplo/app/AccelerometerHandler.kt`:
+
+```kotlin
+package com.exemplo.app
+
+import android.content.Context
+import android.hardware.Sensor
+import android.hardware.SensorEvent
+import android.hardware.SensorEventListener
+import android.hardware.SensorManager
+import io.flutter.plugin.common.EventChannel
+
+class AccelerometerHandler(context: Context) : EventChannel.StreamHandler, SensorEventListener {
+    private val manager = context.getSystemService(Context.SENSOR_SERVICE) as SensorManager
+    private var sink: EventChannel.EventSink? = null
+
+    override fun onListen(arguments: Any?, events: EventChannel.EventSink) {
+        sink = events
+        val sensor = manager.getDefaultSensor(Sensor.TYPE_ACCELEROMETER)
+        if (sensor == null) {
+            events.error("UNAVAILABLE", "Sem acelerômetro", null)
+            return
+        }
+        manager.registerListener(this, sensor, SensorManager.SENSOR_DELAY_UI)
+    }
+
+    override fun onCancel(arguments: Any?) {
+        manager.unregisterListener(this)
+        sink = null
+    }
+
+    override fun onSensorChanged(e: SensorEvent) {
+        sink?.success(listOf(e.values[0].toDouble(), e.values[1].toDouble(), e.values[2].toDouble()))
+    }
+
+    override fun onAccuracyChanged(sensor: Sensor?, accuracy: Int) {}
+}
+```
+
+Registro em `configureFlutterEngine`: `EventChannel(flutterEngine.dartExecutor.binaryMessenger, "com.exemplo.app/accelerometer").setStreamHandler(AccelerometerHandler(applicationContext))`.
+
+`ios/Runner/AccelerometerHandler.swift` (registre com `FlutterEventChannel(name:binaryMessenger:).setStreamHandler(AccelerometerHandler())`):
+
+```swift
+import Flutter
+import CoreMotion
+
+class AccelerometerHandler: NSObject, FlutterStreamHandler {
+  private let motion = CMMotionManager()
+
+  func onListen(withArguments arguments: Any?, eventSink events: @escaping FlutterEventSink) -> FlutterError? {
+    guard motion.isAccelerometerAvailable else {
+      return FlutterError(code: "UNAVAILABLE", message: "Sem acelerômetro", details: nil)
+    }
+    motion.accelerometerUpdateInterval = 0.1
+    motion.startAccelerometerUpdates(to: .main) { data, _ in
+      guard let a = data?.acceleration else { return }
+      events([a.x, a.y, a.z])
+    }
+    return nil
+  }
+
+  func onCancel(withArguments arguments: Any?) -> FlutterError? {
+    motion.stopAccelerometerUpdates()
+    return nil
+  }
+}
+```
+
+Como rodar: `flutter run` em aparelho físico e incline o celular.
+
+O que observar: os valores variam com a inclinação (cerca de 9,8 em um eixo com o aparelho parado no Android); ao sair da tela, `onCancel` é chamado e o sensor para (confira com um `Log.d` no Kotlin). O iOS reporta em unidades de g e o Android em m/s2, então normalize se exibir nas duas plataformas.
+
 ## 4. BasicMessageChannel
 
 Troca de mensagens simples, sem noção de "método", com codec configurável: `StringCodec`, `JSONMessageCodec`, `BinaryCodec`, `StandardMessageCodec`.
@@ -301,6 +512,54 @@ void listenFromNative() {
 ```
 
 Use `BinaryCodec` para blobs grandes (imagens, buffers) evitando a cópia extra do codec padrão.
+
+### Mini-projeto: Eco de mensagens
+
+Objetivo: troca bidirecional com `StringCodec`: o Dart envia texto e o nativo responde; o nativo também inicia mensagens para o Dart.
+
+`lib/echo.dart`:
+
+```dart
+import 'package:flutter/services.dart';
+
+class Echo {
+  static const _channel = BasicMessageChannel<String>('com.exemplo.app/echo', StringCodec());
+
+  static Future<String?> send(String texto) => _channel.send(texto);
+
+  static void onNative(Future<String> Function(String?) handler) =>
+      _channel.setMessageHandler(handler);
+}
+```
+
+Android (`configureFlutterEngine`):
+
+```kotlin
+import io.flutter.plugin.common.BasicMessageChannel
+import io.flutter.plugin.common.StringCodec
+
+val echo = BasicMessageChannel(
+    flutterEngine.dartExecutor.binaryMessenger, "com.exemplo.app/echo", StringCodec.INSTANCE
+)
+echo.setMessageHandler { message, reply -> reply.reply("eco: $message") }
+// mensagem iniciada pelo nativo, respondida pelo handler Dart:
+echo.send("olá do Kotlin") { resposta -> android.util.Log.d("echo", "Dart respondeu: $resposta") }
+```
+
+iOS (`AppDelegate`):
+
+```swift
+let echo = FlutterBasicMessageChannel(
+  name: "com.exemplo.app/echo",
+  binaryMessenger: controller.binaryMessenger,
+  codec: FlutterStringCodec.sharedInstance()
+)
+echo.setMessageHandler { message, reply in reply("eco: \(message as? String ?? "")") }
+```
+
+Como rodar: chame `Echo.send('oi')` em um botão e registre `Echo.onNative((m) async => 'ack')` no `initState`.
+
+O que observar: `Echo.send` devolve `eco: oi`; o Logcat mostra `Dart respondeu: ack`. Diferente do MethodChannel, não há nome de método nem `notImplemented`: o protocolo da mensagem é inteiramente seu.
 
 ---
 
@@ -357,6 +616,77 @@ dart run pigeon --input pigeons/messages.dart
 | Streams | EventChannel | `EventChannelApi` (versões recentes) |
 
 Commite os arquivos `.g.*` ou gere no CI, mas seja consistente.
+
+### Mini-projeto: Contrato tipado de relógio
+
+Objetivo: o menor ciclo completo do Pigeon (contrato, geração, implementação nativa, chamada tipada), sem nenhuma string de método.
+
+`pigeons/clock.dart`:
+
+```dart
+import 'package:pigeon/pigeon.dart';
+
+@ConfigurePigeon(PigeonOptions(
+  dartOut: 'lib/clock.g.dart',
+  kotlinOut: 'android/app/src/main/kotlin/com/exemplo/app/Clock.g.kt',
+  kotlinOptions: KotlinOptions(package: 'com.exemplo.app'),
+  swiftOut: 'ios/Runner/Clock.g.swift',
+))
+class ClockInfo {
+  ClockInfo({required this.timezone, required this.utcOffsetMinutes});
+  String timezone;
+  int utcOffsetMinutes;
+}
+
+@HostApi()
+abstract class ClockApi {
+  ClockInfo now();
+}
+```
+
+Gere com `dart run pigeon --input pigeons/clock.dart`. Implementação Android (`ClockImpl.kt`) e registro em `configureFlutterEngine` com `ClockApi.setUp(flutterEngine.dartExecutor.binaryMessenger, ClockImpl())`:
+
+```kotlin
+package com.exemplo.app
+
+import java.util.TimeZone
+
+class ClockImpl : ClockApi {
+    override fun now(): ClockInfo {
+        val tz = TimeZone.getDefault()
+        return ClockInfo(tz.id, tz.getOffset(System.currentTimeMillis()) / 60000L)
+    }
+}
+```
+
+Implementação iOS (`ClockImpl.swift`) e registro com `ClockApiSetup.setUp(binaryMessenger: controller.binaryMessenger, api: ClockImpl())`:
+
+```swift
+import Foundation
+
+class ClockImpl: ClockApi {
+  func now() throws -> ClockInfo {
+    let tz = TimeZone.current
+    return ClockInfo(timezone: tz.identifier, utcOffsetMinutes: Int64(tz.secondsFromGMT() / 60))
+  }
+}
+```
+
+Chamada no Dart:
+
+```dart
+import 'clock.g.dart';
+
+Future<String> descreverFuso() async {
+  final info = await ClockApi().now(); // todo método do Pigeon no Dart é Future
+  final h = info.utcOffsetMinutes ~/ 60;
+  return '${info.timezone} (UTC${h >= 0 ? '+' : ''}$h)';
+}
+```
+
+Como rodar: gere o código, `flutter run` e exiba o resultado em um `Text`.
+
+O que observar: renomeie `now` no contrato e regere; o Kotlin e o Swift deixam de compilar até você ajustar a implementação, ou seja, a quebra acontece em compilação e não em runtime.
 
 ---
 
@@ -468,6 +798,70 @@ Callbacks do C para o Dart: `NativeCallable.listener` (assíncrono, qualquer thr
 ### 7.3 Geração de bindings com ffigen e empacotamento
 
 Escrever bindings manualmente não escala. O `ffigen` lê o header `.h` e gera o Dart.
+
+### Mini-projeto: Fibonacci em C
+
+Objetivo: empacotar C no Android com CMake e comparar a execução nativa com Dart puro, rodando fora da UI com `Isolate.run`.
+
+`native/fib.c`:
+
+```c
+#include <stdint.h>
+
+__attribute__((visibility("default"))) __attribute__((used))
+int64_t fib(int32_t n) { return n < 2 ? n : fib(n - 1) + fib(n - 2); }
+```
+
+`native/CMakeLists.txt`:
+
+```cmake
+cmake_minimum_required(VERSION 3.10)
+project(fib)
+add_library(fib SHARED fib.c)
+```
+
+Em `android/app/build.gradle.kts`, dentro de `android { }`:
+
+```kotlin
+externalNativeBuild {
+    cmake { path = file("../../native/CMakeLists.txt") }
+}
+```
+
+`lib/fib_ffi.dart`:
+
+```dart
+import 'dart:ffi';
+import 'dart:isolate';
+
+import 'package:flutter/foundation.dart';
+
+typedef _FibC = Int64 Function(Int32);
+typedef _FibDart = int Function(int);
+
+int fibNativo(int n) {
+  final f = DynamicLibrary.open('libfib.so').lookupFunction<_FibC, _FibDart>('fib');
+  return f(n);
+}
+
+int fibDart(int n) => n < 2 ? n : fibDart(n - 1) + fibDart(n - 2);
+
+Future<int> fibNativoIsolate(int n) => Isolate.run(() => fibNativo(n));
+
+Future<void> comparar() async {
+  final a = Stopwatch()..start();
+  final r1 = fibDart(40);
+  a.stop();
+  final b = Stopwatch()..start();
+  final r2 = await fibNativoIsolate(40);
+  b.stop();
+  debugPrint('Dart: $r1 em ${a.elapsedMilliseconds} ms | C: $r2 em ${b.elapsedMilliseconds} ms');
+}
+```
+
+Como rodar: chame `comparar()` de um botão e rode com `flutter run --release` em um aparelho Android (o modo debug distorce o tempo do Dart).
+
+O que observar: o C costuma ser de 2 a 10 vezes mais rápido; a UI continua fluida porque o cálculo está em outro isolate. A biblioteca é aberta dentro do isolate, pois cada isolate tem seu próprio estado.
 
 ## 8. Rust com flutter_rust_bridge
 
@@ -661,6 +1055,79 @@ O callback roda em um isolate novo: não compartilha memória com a UI. Iniciali
 
 Quando usar: sincronização oportunista e relatórios. Quando evitar: qualquer coisa que dependa de horário exato (use `AlarmManager` exato no Android e notificações locais agendadas) ou execução contínua (foreground service).
 
+### Mini-projeto: Coleta periódica
+
+Objetivo: uma tarefa em background que grava um carimbo de data/hora, e uma tela que mostra a última execução (prova de que o isolate roda sem a UI).
+
+`pubspec.yaml`: adicione `workmanager` e `shared_preferences`.
+
+`lib/main.dart`:
+
+```dart
+import 'package:flutter/material.dart';
+import 'package:shared_preferences/shared_preferences.dart';
+import 'package:workmanager/workmanager.dart';
+
+const coletaTask = 'coleta_task';
+const _kUltima = 'ultima_coleta';
+
+@pragma('vm:entry-point')
+void callbackDispatcher() {
+  Workmanager().executeTask((task, inputData) async {
+    final prefs = await SharedPreferences.getInstance();
+    await prefs.setString(_kUltima, DateTime.now().toIso8601String());
+    return true;
+  });
+}
+
+Future<void> main() async {
+  WidgetsFlutterBinding.ensureInitialized();
+  await Workmanager().initialize(callbackDispatcher);
+  await Workmanager().registerPeriodicTask(
+    'coleta-periodic',
+    coletaTask,
+    frequency: const Duration(minutes: 15), // mínimo do Android
+    existingWorkPolicy: ExistingWorkPolicy.keep,
+  );
+  runApp(const MaterialApp(home: ColetaPage()));
+}
+
+class ColetaPage extends StatefulWidget {
+  const ColetaPage({super.key});
+  @override
+  State<ColetaPage> createState() => _ColetaPageState();
+}
+
+class _ColetaPageState extends State<ColetaPage> {
+  String _ultima = 'nunca';
+
+  Future<void> _ler() async {
+    final prefs = await SharedPreferences.getInstance();
+    await prefs.reload(); // o valor foi gravado por outro isolate
+    setState(() => _ultima = prefs.getString(_kUltima) ?? 'nunca');
+  }
+
+  @override
+  void initState() {
+    super.initState();
+    _ler();
+  }
+
+  @override
+  Widget build(BuildContext context) => Scaffold(
+        body: Center(child: Text('Última coleta: $_ultima')),
+        floatingActionButton: FloatingActionButton(
+          onPressed: _ler,
+          child: const Icon(Icons.refresh),
+        ),
+      );
+}
+```
+
+Como rodar: `flutter run` no Android, feche o app e aguarde. Para forçar a execução: `adb shell cmd jobscheduler run -f <applicationId> <jobId>` (o `jobId` aparece em `adb shell dumpsys jobscheduler`). No iOS, registre o identificador em `Info.plist` (`BGTaskSchedulerPermittedIdentifiers`) conforme o README do pacote e teste pelo comando do Xcode da tabela acima.
+
+O que observar: após reabrir o app e tocar no botão de refresh, o carimbo é mais recente que a abertura anterior; sem `reload()`, a UI mostraria o valor em cache.
+
 ---
 
 ## 12. Widgets de home Android e iOS
@@ -717,6 +1184,86 @@ class MeuWidgetProvider : HomeWidgetProvider() {
 }
 ```
 
+### Mini-projeto: Widget de contador
+
+Objetivo: widget de home Android que exibe um contador incrementado pelo app Flutter, completando o provider da seção 12.2 com layout, metadados e manifest.
+
+`lib/main.dart`:
+
+```dart
+import 'package:flutter/material.dart';
+import 'package:home_widget/home_widget.dart';
+
+void main() => runApp(const MaterialApp(home: ContadorPage()));
+
+class ContadorPage extends StatefulWidget {
+  const ContadorPage({super.key});
+  @override
+  State<ContadorPage> createState() => _ContadorPageState();
+}
+
+class _ContadorPageState extends State<ContadorPage> {
+  int _n = 0;
+
+  Future<void> _incrementar() async {
+    setState(() => _n++);
+    await HomeWidget.saveWidgetData<String>('titulo', 'Cliques');
+    await HomeWidget.saveWidgetData<int>('contador', _n);
+    await HomeWidget.updateWidget(androidName: 'MeuWidgetProvider');
+  }
+
+  @override
+  Widget build(BuildContext context) => Scaffold(
+        body: Center(child: Text('$_n', style: Theme.of(context).textTheme.displayLarge)),
+        floatingActionButton: FloatingActionButton(onPressed: _incrementar, child: const Icon(Icons.add)),
+      );
+}
+```
+
+`android/app/src/main/res/layout/meu_widget.xml`:
+
+```xml
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:orientation="vertical"
+    android:gravity="center"
+    android:background="#FF1E1E2E">
+    <TextView android:id="@+id/titulo" android:layout_width="wrap_content"
+        android:layout_height="wrap_content" android:textColor="#FFFFFFFF" />
+    <TextView android:id="@+id/contador" android:layout_width="wrap_content"
+        android:layout_height="wrap_content" android:textSize="32sp" android:textColor="#FFFFFFFF" />
+</LinearLayout>
+```
+
+`android/app/src/main/res/xml/meu_widget_info.xml`:
+
+```xml
+<?xml version="1.0" encoding="utf-8"?>
+<appwidget-provider xmlns:android="http://schemas.android.com/apk/res/android"
+    android:minWidth="110dp"
+    android:minHeight="110dp"
+    android:updatePeriodMillis="0"
+    android:initialLayout="@layout/meu_widget" />
+```
+
+No `AndroidManifest.xml`, dentro de `<application>`:
+
+```xml
+<receiver android:name=".MeuWidgetProvider" android:exported="true">
+    <intent-filter>
+        <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
+    </intent-filter>
+    <meta-data android:name="android.appwidget.provider"
+        android:resource="@xml/meu_widget_info" />
+</receiver>
+```
+
+Como rodar: `flutter run`, pressione e segure a home do Android, escolha Widgets e arraste "meu_widget"; volte ao app e toque em `+`.
+
+O que observar: o número no widget acompanha o app sem reabrir nada; o app grava em `SharedPreferences` e `updateWidget` apenas dispara o `onUpdate` do provider, que relê os dados. Se o widget mostrar "Sem dados", confira o nome da classe no manifest.
+
 ## 13. Plugins federados
 
 Um plugin federado divide a implementação em pacotes independentes por plataforma, permitindo que terceiros adicionem suporte sem alterar o pacote principal.
@@ -739,7 +1286,222 @@ Para código interno do app (não publicável), prefira plugin local via `path:`
 
 ---
 
-## 14. Erros comuns
+## 14. Projeto: Monitor de dispositivo
+
+App Android que combina os três estilos de canal: Pigeon para um retrato tipado do aparelho, EventChannel para o estado da bateria em tempo real e o MethodChannel de vibração do mini-projeto para alertar bateria baixa.
+
+Estrutura:
+
+```text
+monitor/
+├── pubspec.yaml                 # dev_dependencies: pigeon
+├── pigeons/monitor.dart         # contrato Pigeon
+├── lib/
+│   ├── main.dart                # UI
+│   ├── battery_stream.dart      # EventChannel
+│   ├── haptic.dart              # classe Haptic do mini-projeto de vibração
+│   └── monitor.g.dart           # gerado
+└── android/app/src/main/kotlin/com/exemplo/app/
+    ├── MainActivity.kt          # registra tudo
+    ├── MonitorHost.kt           # implementa MonitorApi e BatteryHandler
+    ├── HapticChannel.kt         # do mini-projeto de vibração
+    └── Monitor.g.kt             # gerado
+```
+
+`pigeons/monitor.dart`:
+
+```dart
+import 'package:pigeon/pigeon.dart';
+
+@ConfigurePigeon(PigeonOptions(
+  dartOut: 'lib/monitor.g.dart',
+  kotlinOut: 'android/app/src/main/kotlin/com/exemplo/app/Monitor.g.kt',
+  kotlinOptions: KotlinOptions(package: 'com.exemplo.app'),
+))
+class DeviceSnapshot {
+  DeviceSnapshot({required this.model, required this.osVersion, required this.cpuCores});
+  String model;
+  String osVersion;
+  int cpuCores;
+}
+
+@HostApi()
+abstract class MonitorApi {
+  DeviceSnapshot snapshot();
+}
+```
+
+Gere com `dart run pigeon --input pigeons/monitor.dart`.
+
+`lib/battery_stream.dart`:
+
+```dart
+import 'package:flutter/services.dart';
+
+class BatteryState {
+  const BatteryState(this.level, this.charging);
+  final int level;
+  final bool charging;
+}
+
+class BatteryStream {
+  static const _events = EventChannel('com.exemplo.app/battery_state');
+
+  static Stream<BatteryState> get stream => _events.receiveBroadcastStream().map((e) {
+        final m = Map<String, dynamic>.from(e as Map);
+        return BatteryState(m['level'] as int, m['charging'] as bool);
+      });
+}
+```
+
+`lib/main.dart`:
+
+```dart
+import 'dart:async';
+
+import 'package:flutter/material.dart';
+
+import 'battery_stream.dart';
+import 'haptic.dart';
+import 'monitor.g.dart';
+
+void main() => runApp(const MaterialApp(home: MonitorPage()));
+
+class MonitorPage extends StatefulWidget {
+  const MonitorPage({super.key});
+  @override
+  State<MonitorPage> createState() => _MonitorPageState();
+}
+
+class _MonitorPageState extends State<MonitorPage> {
+  DeviceSnapshot? _info;
+  BatteryState? _battery;
+  StreamSubscription<BatteryState>? _sub;
+  bool _alertado = false;
+
+  @override
+  void initState() {
+    super.initState();
+    MonitorApi().snapshot().then((s) => setState(() => _info = s));
+    _sub = BatteryStream.stream.listen(_onBattery);
+  }
+
+  void _onBattery(BatteryState b) {
+    final baixa = b.level <= 20 && !b.charging;
+    if (baixa && !_alertado) Haptic.vibrate(ms: 300); // alerta uma vez por queda
+    _alertado = baixa;
+    setState(() => _battery = b);
+  }
+
+  @override
+  void dispose() {
+    _sub?.cancel(); // dispara onCancel no Kotlin
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final i = _info;
+    final b = _battery;
+    return Scaffold(
+      appBar: AppBar(title: const Text('Monitor')),
+      body: ListView(
+        padding: const EdgeInsets.all(16),
+        children: [
+          ListTile(title: const Text('Modelo'), subtitle: Text(i?.model ?? '...')),
+          ListTile(title: const Text('Android'), subtitle: Text(i?.osVersion ?? '...')),
+          ListTile(title: const Text('Núcleos'), subtitle: Text('${i?.cpuCores ?? '...'}')),
+          const Divider(),
+          if (b != null) ...[
+            LinearProgressIndicator(value: b.level / 100),
+            const SizedBox(height: 8),
+            Text('${b.level}% ${b.charging ? '(carregando)' : ''}'),
+          ],
+        ],
+      ),
+    );
+  }
+}
+```
+
+`MonitorHost.kt`:
+
+```kotlin
+package com.exemplo.app
+
+import android.content.BroadcastReceiver
+import android.content.Context
+import android.content.Intent
+import android.content.IntentFilter
+import android.os.BatteryManager
+import android.os.Build
+import io.flutter.plugin.common.EventChannel
+
+class MonitorHost : MonitorApi {
+    override fun snapshot() = DeviceSnapshot(
+        model = "${Build.MANUFACTURER} ${Build.MODEL}",
+        osVersion = "${Build.VERSION.RELEASE} (API ${Build.VERSION.SDK_INT})",
+        cpuCores = Runtime.getRuntime().availableProcessors().toLong()
+    )
+}
+
+class BatteryHandler(private val context: Context) : EventChannel.StreamHandler {
+    private var receiver: BroadcastReceiver? = null
+
+    private fun toMap(i: Intent): Map<String, Any> {
+        val level = i.getIntExtra(BatteryManager.EXTRA_LEVEL, -1)
+        val scale = i.getIntExtra(BatteryManager.EXTRA_SCALE, 100)
+        val status = i.getIntExtra(BatteryManager.EXTRA_STATUS, -1)
+        val charging = status == BatteryManager.BATTERY_STATUS_CHARGING ||
+            status == BatteryManager.BATTERY_STATUS_FULL
+        return mapOf("level" to level * 100 / scale, "charging" to charging)
+    }
+
+    override fun onListen(arguments: Any?, events: EventChannel.EventSink) {
+        receiver = object : BroadcastReceiver() {
+            override fun onReceive(c: Context, intent: Intent) = events.success(toMap(intent))
+        }
+        // ACTION_BATTERY_CHANGED é "sticky": o retorno já traz o estado atual
+        val sticky = context.registerReceiver(receiver, IntentFilter(Intent.ACTION_BATTERY_CHANGED))
+        sticky?.let { events.success(toMap(it)) }
+    }
+
+    override fun onCancel(arguments: Any?) {
+        receiver?.let { context.unregisterReceiver(it) }
+        receiver = null
+    }
+}
+```
+
+`MainActivity.kt`:
+
+```kotlin
+package com.exemplo.app
+
+import io.flutter.embedding.android.FlutterActivity
+import io.flutter.embedding.engine.FlutterEngine
+import io.flutter.plugin.common.EventChannel
+
+class MainActivity : FlutterActivity() {
+    override fun configureFlutterEngine(flutterEngine: FlutterEngine) {
+        super.configureFlutterEngine(flutterEngine)
+        val messenger = flutterEngine.dartExecutor.binaryMessenger
+
+        MonitorApi.setUp(messenger, MonitorHost())
+        EventChannel(messenger, "com.exemplo.app/battery_state")
+            .setStreamHandler(BatteryHandler(applicationContext))
+        HapticChannel.register(messenger, this)
+    }
+}
+```
+
+Como rodar: crie o projeto, copie `haptic.dart` e `HapticChannel.kt` do mini-projeto de vibração (com a permissão `VIBRATE`), gere o Pigeon e execute `flutter run` em um aparelho Android. Para simular a bateria: `adb shell dumpsys battery set level 15` e `adb shell dumpsys battery unplug`; volte ao normal com `adb shell dumpsys battery reset`.
+
+O que observar: o retrato do aparelho chega tipado (sem `Map`); o indicador de bateria muda em tempo real e o aparelho vibra uma única vez ao cruzar 20%; ao sair da tela, o receiver é removido em `onCancel`. Para o iOS, o equivalente é implementar `MonitorApi` em Swift (`UIDevice`), um `FlutterStreamHandler` com `UIDevice.batteryLevelDidChangeNotification` e reutilizar o canal de vibração do mini-projeto.
+
+---
+
+## 15. Erros comuns
 
 | Erro | Causa | Correção |
 |---|---|---|
@@ -760,298 +1522,6 @@ Para código interno do app (não publicável), prefira plugin local via `path:`
 | Handler duplicado | Canal registrado duas vezes (ex.: dois engines) | Registrar uma única vez por `BinaryMessenger` |
 
 Depuração: `flutter run -v`, Logcat (`adb logcat -s flutter`) e o console do Xcode; no Pigeon, regenere sempre que alterar o contrato.
-
----
-
-## 15. Projeto TaskFlow – Etapa 10: Platform Channels no app
-
-Até a etapa 09 o TaskFlow já conversa em tempo real com o servidor. Agora ele vai conversar com o próprio aparelho: a tela de Ajustes mostrará o modelo do dispositivo e o nível de bateria, lidos por código nativo.
-
-**Objetivo:** ler dados do aparelho que o Dart não alcança sozinho, usando um `MethodChannel` (pergunta e resposta) e um `EventChannel` (fluxo contínuo).
-**Resultado:** a página de Ajustes exibe "Aparelho" (consulta única) e "Bateria" (atualizada a cada mudança), com Kotlin no Android e Swift no iOS.
-
-### Passo 1 – A ponte no Dart
-
-Os nomes dos canais e dos métodos precisam ser idênticos nos três lados (Dart, Kotlin e Swift). Por isso concentramos tudo em uma classe.
-
-Arquivo `lib/core/platform/device_channel.dart`:
-
-```dart
-import 'package:flutter/services.dart';
-
-import '../result.dart';
-
-/// Ponte Dart <-> código nativo (Kotlin no Android, Swift no iOS).
-/// Os nomes dos canais e dos métodos precisam ser idênticos nos 3 lados.
-class DeviceChannel {
-  const DeviceChannel();
-
-  static const _methods = MethodChannel('taskflow/device');
-  static const _battery = EventChannel('taskflow/device/battery');
-
-  Future<Result<String>> deviceModel() => _call('getDeviceModel');
-
-  Future<Result<int>> batteryLevel() => _call('getBatteryLevel');
-
-  /// Stream de níveis (0-100), emitido pelo nativo a cada mudança.
-  Stream<int> batteryLevels() => _battery.receiveBroadcastStream().cast<int>();
-
-  Future<Result<T>> _call<T>(String method) async {
-    try {
-      final value = await _methods.invokeMethod<T>(method);
-      return Success(value as T);
-    } on PlatformException catch (e) {
-      return Failure(e.message ?? e.code);
-    } on MissingPluginException {
-      return const Failure('Recurso nativo indisponível nesta plataforma');
-    }
-  }
-}
-```
-
-Repare que o `Result` criado nas etapas anteriores reaparece: o erro nativo (`PlatformException`) e a ausência de implementação (`MissingPluginException`) viram `Failure`, e a interface nunca lida com exceções de canal.
-
-### Passo 2 – Mostrar os dados em Ajustes
-
-Arquivo `lib/features/settings/presentation/settings_page.dart` (imports e o `ListTile` do modelo, análogo ao da bateria, omitidos para abreviar):
-
-```dart
-final deviceChannelProvider = Provider((ref) => const DeviceChannel());
-
-final _modelProvider = FutureProvider<Result<String>>(
-  (ref) => ref.watch(deviceChannelProvider).deviceModel(),
-);
-
-final _batteryProvider = StreamProvider<int>(
-  (ref) => ref.watch(deviceChannelProvider).batteryLevels(),
-);
-
-class SettingsPage extends ConsumerWidget {
-  const SettingsPage({super.key});
-
-  @override
-  Widget build(BuildContext context, WidgetRef ref) {
-    final model = ref.watch(_modelProvider);
-    final battery = ref.watch(_batteryProvider);
-
-    return Scaffold(
-      appBar: AppBar(title: const Text('Ajustes')),
-      body: ListView(
-        children: [
-          ListTile(
-            leading: const Icon(Icons.phone_android),
-            title: const Text('Aparelho'),
-            subtitle: Text(switch (model) {
-              AsyncData(value: Success(:final value)) => value,
-              AsyncData(value: Failure(:final message)) => message,
-              _ => 'Consultando...',
-            }),
-          ),
-          ListTile(
-            leading: const Icon(Icons.battery_std),
-            title: const Text('Bateria'),
-            subtitle: Text(switch (battery) {
-              AsyncData(:final value) => '$value%',
-              AsyncError() => 'Indisponível',
-              _ => 'Consultando...',
-            }),
-          ),
-        ],
-      ),
-    );
-  }
-}
-```
-
-O modelo vem de um `FutureProvider` (uma pergunta, uma resposta) e a bateria de um `StreamProvider` (o nativo empurra cada mudança). Expor o `DeviceChannel` por um provider também permite trocá-lo por um falso em testes de widget.
-
-### Passo 3 – O lado Android em Kotlin
-
-Arquivo `android/app/src/main/kotlin/br/com/taskflow/taskflow/MainActivity.kt` (package `br.com.taskflow.taskflow`):
-
-```kotlin
-// imports omitidos: android.content.*, android.os.BatteryManager, android.os.Build,
-// FlutterActivity, FlutterEngine, EventChannel e MethodChannel
-class MainActivity : FlutterActivity() {
-    override fun configureFlutterEngine(flutterEngine: FlutterEngine) {
-        super.configureFlutterEngine(flutterEngine)
-        val messenger = flutterEngine.dartExecutor.binaryMessenger
-
-        // MethodChannel: pergunta e resposta (uma vez).
-        MethodChannel(messenger, "taskflow/device").setMethodCallHandler { call, result ->
-            when (call.method) {
-                "getDeviceModel" -> result.success("${Build.MANUFACTURER} ${Build.MODEL}")
-                "getBatteryLevel" -> {
-                    val level = batteryLevel()
-                    if (level >= 0) result.success(level)
-                    else result.error("UNAVAILABLE", "Bateria indisponível", null)
-                }
-                else -> result.notImplemented()
-            }
-        }
-
-        // EventChannel: fluxo contínuo (cada mudança de bateria vira um evento).
-        EventChannel(messenger, "taskflow/device/battery").setStreamHandler(
-            object : EventChannel.StreamHandler {
-                private var receiver: BroadcastReceiver? = null
-
-                override fun onListen(arguments: Any?, events: EventChannel.EventSink) {
-                    receiver = object : BroadcastReceiver() {
-                        override fun onReceive(context: Context, intent: Intent) {
-                            events.success(levelFrom(intent))
-                        }
-                    }
-                    registerReceiver(receiver, IntentFilter(Intent.ACTION_BATTERY_CHANGED))
-                }
-
-                override fun onCancel(arguments: Any?) {
-                    receiver?.let { unregisterReceiver(it) }
-                    receiver = null
-                }
-            }
-        )
-    }
-
-    private fun batteryLevel(): Int {
-        val intent = registerReceiver(null, IntentFilter(Intent.ACTION_BATTERY_CHANGED))
-        return if (intent == null) -1 else levelFrom(intent)
-    }
-
-    private fun levelFrom(intent: Intent): Int {
-        val level = intent.getIntExtra(BatteryManager.EXTRA_LEVEL, -1)
-        val scale = intent.getIntExtra(BatteryManager.EXTRA_SCALE, -1)
-        return if (level < 0 || scale <= 0) -1 else level * 100 / scale
-    }
-}
-```
-
-Todo ramo do `when` responde uma vez: sucesso, erro com código `UNAVAILABLE` ou `notImplemented()`. No `EventChannel`, o `BroadcastReceiver` é registrado em `onListen` e removido em `onCancel`, para não vazar quando a tela de Ajustes fechar.
-
-### Passo 4 – O lado iOS em Swift
-
-Arquivo `ios/Runner/AppDelegate.swift` (trecho dentro de `didFinishLaunchingWithOptions`):
-
-```swift
-    GeneratedPluginRegistrant.register(with: self)
-
-    if let controller = window?.rootViewController as? FlutterViewController {
-      let messenger = controller.binaryMessenger
-      UIDevice.current.isBatteryMonitoringEnabled = true
-
-      // MethodChannel: pergunta e resposta (uma vez).
-      FlutterMethodChannel(name: "taskflow/device", binaryMessenger: messenger)
-        .setMethodCallHandler { call, result in
-          switch call.method {
-          case "getDeviceModel":
-            result("\(UIDevice.current.name) (\(UIDevice.current.model))")
-          case "getBatteryLevel":
-            let level = UIDevice.current.batteryLevel
-            if level < 0 {
-              result(FlutterError(code: "UNAVAILABLE", message: "Bateria indisponível", details: nil))
-            } else {
-              result(Int(level * 100))
-            }
-          default:
-            result(FlutterMethodNotImplemented)
-          }
-        }
-
-      // EventChannel: fluxo contínuo de níveis de bateria.
-      FlutterEventChannel(name: "taskflow/device/battery", binaryMessenger: messenger)
-        .setStreamHandler(BatteryStreamHandler())
-    }
-```
-
-Arquivo `ios/Runner/AppDelegate.swift` (classe nova, ao final do arquivo):
-
-```swift
-final class BatteryStreamHandler: NSObject, FlutterStreamHandler {
-  private var observer: NSObjectProtocol?
-
-  func onListen(withArguments arguments: Any?, eventSink events: @escaping FlutterEventSink) -> FlutterError? {
-    observer = NotificationCenter.default.addObserver(
-      forName: UIDevice.batteryLevelDidChangeNotification, object: nil, queue: .main
-    ) { _ in events(Int(UIDevice.current.batteryLevel * 100)) }
-    return nil
-  }
-
-  func onCancel(withArguments arguments: Any?) -> FlutterError? {
-    if let observer = observer { NotificationCenter.default.removeObserver(observer) }
-    observer = nil
-    return nil
-  }
-}
-```
-
-No iOS é preciso ligar `isBatteryMonitoringEnabled`; sem isso `batteryLevel` retorna `-1`, que o código trata como `UNAVAILABLE`.
-
-### Passo 5 – Testar com mock de canal
-
-Arquivo `test/device_channel_test.dart`:
-
-```dart
-// imports: services.dart, flutter_test.dart, device_channel.dart e result.dart
-void main() {
-  final binding = TestWidgetsFlutterBinding.ensureInitialized();
-  final messenger = binding.defaultBinaryMessenger;
-  const channel = DeviceChannel();
-  const methods = MethodChannel('taskflow/device');
-
-  tearDown(() => messenger.setMockMethodCallHandler(methods, null));
-
-  test('MethodChannel: sucesso e erro nativos viram Result', () async {
-    messenger.setMockMethodCallHandler(methods, (call) async {
-      return switch (call.method) {
-        'getDeviceModel' => 'Pixel Teste',
-        'getBatteryLevel' => throw PlatformException(
-            code: 'UNAVAILABLE',
-            message: 'Bateria indisponível',
-          ),
-        _ => throw MissingPluginException(),
-      };
-    });
-
-    expect(await channel.deviceModel(), isA<Success<String>>());
-    final battery = await channel.batteryLevel();
-    expect((battery as Failure).message, 'Bateria indisponível');
-  });
-
-  test('EventChannel: eventos nativos chegam como Stream', () async {
-    messenger.setMockStreamHandler(
-      const EventChannel('taskflow/device/battery'),
-      MockStreamHandler.inline(onListen: (_, sink) {
-        sink.success(80);
-        sink.success(79);
-        sink.endOfStream();
-      }),
-    );
-
-    expect(await channel.batteryLevels().toList(), [80, 79]);
-  });
-}
-```
-
-### Como testar
-
-Rode `flutter analyze` e `flutter test`. Os testes não dependem de Kotlin nem de Swift: o mock substitui o lado nativo e confirma o contrato do Dart (nomes de canal, conversão de erro em `Failure`, eventos como `Stream`).
-
-Para ver o resultado real, execute `flutter run` em um aparelho ou emulador, abra Ajustes e confira modelo e bateria. Se aparecer `MissingPluginException`, faça rebuild completo e confira os nomes dos canais.
-
-Nota de honestidade: esta etapa foi verificada com `flutter analyze` e `flutter test` (mock de canal). O código Kotlin e Swift não foi executado em aparelho nem emulador durante a escrita do livro; valide-o no seu ambiente.
-
-### O que aprendemos
-
-- `MethodChannel` serve para perguntas pontuais (modelo, bateria agora) e `EventChannel` para fluxos contínuos (cada mudança de bateria).
-- Nomes de canal e de método precisam coincidir em Dart, Kotlin e Swift; um erro de digitação só aparece em execução.
-- Erros nativos viram `PlatformException` e ausência de implementação vira `MissingPluginException`; ambos foram convertidos em `Result` para a interface.
-- O `EventChannel` deve liberar recursos em `onCancel` (receiver no Android, observer no iOS).
-- Canais são testáveis sem o nativo, com `setMockMethodCallHandler` e `setMockStreamHandler`.
-
-### Próxima etapa
-
-Na etapa 11 vamos usar Bluetooth Low Energy e um sensor para levar o TaskFlow além do aparelho.
-
----
 
 ## 16. Checklist
 

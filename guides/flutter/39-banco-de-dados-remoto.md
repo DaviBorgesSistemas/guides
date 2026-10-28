@@ -21,8 +21,13 @@
 - [13. Segurança](#13-segurança)
 - [14. Relação com o app Flutter e sincronização](#14-relação-com-o-app-flutter-e-sincronização)
 - [15. Docker para desenvolvimento](#15-docker-para-desenvolvimento)
-- [16. Erros comuns](#16-erros-comuns)
-- [17. Checklist](#17-checklist)
+- [16. Projeto: API de pedidos com Postgres, Redis e cursor](#16-projeto-api-de-pedidos-com-postgres-redis-e-cursor)
+- [17. Erros comuns](#17-erros-comuns)
+- [18. Checklist](#18-checklist)
+
+Mini-projetos (cada um no fim da seção do conceito): [Postgres com índice e EXPLAIN](#mini-projeto-postgres-local-com-índice-e-explain), [MongoDB](#mini-projeto-pedido-como-documento-no-mongodb), [rate limit](#mini-projeto-rate-limit-com-janela-deslizante), [cache-aside](#mini-projeto-cache-aside-com-trava-contra-stampede), [CQRS](#mini-projeto-cqrs-enxuto-com-outbox), [cursor](#mini-projeto-paginação-por-cursor-em-node), [RLS](#mini-projeto-isolamento-por-tenant-com-rls).
+
+Os mini-projetos 2.2, CQRS, cursor e RLS compartilham o mesmo ambiente Postgres (pasta `lab-pg`, criada no mini-projeto da seção 2.2).
 
 ---
 
@@ -146,6 +151,77 @@ select id, title from tasks
 
 Procure `Index Scan` ou `Index Only Scan` em vez de `Seq Scan` em tabelas grandes. Cada índice custa escrita e espaço: crie para consultas reais, remova os que `pg_stat_user_indexes` mostra sem uso.
 
+### Mini-projeto: Postgres local com índice e EXPLAIN
+
+Objetivo: subir um Postgres com 200 mil pedidos e comparar o plano de execução de uma consulta antes e depois de criar o índice composto.
+
+```text
+lab-pg/
+  docker-compose.yml
+  init/01-schema.sql
+  sql/explain.sql
+```
+
+```yaml
+# lab-pg/docker-compose.yml
+services:
+  postgres:
+    image: postgres:16
+    environment: { POSTGRES_USER: app, POSTGRES_PASSWORD: app, POSTGRES_DB: lab }
+    ports: ["5432:5432"]
+    volumes:
+      - ./init:/docker-entrypoint-initdb.d:ro
+      - ./sql:/sql:ro
+```
+
+```sql
+-- lab-pg/init/01-schema.sql
+create table orders (
+  id uuid primary key default gen_random_uuid(),
+  customer_id uuid not null,
+  status text not null default 'pending' check (status in ('pending', 'paid', 'shipped')),
+  total numeric(12,2) not null,
+  created_at timestamptz not null default now()
+);
+
+insert into orders (customer_id, status, total, created_at)
+select ('00000000-0000-0000-0000-' || lpad((n % 50)::text, 12, '0'))::uuid,
+       (array['pending', 'paid', 'shipped'])[1 + n % 3],
+       round((random() * 500)::numeric, 2),
+       now() - (n || ' minutes')::interval
+  from generate_series(1, 200000) n;
+
+analyze orders;
+```
+
+```sql
+-- lab-pg/sql/explain.sql
+\echo '--- SEM índice'
+explain (analyze, buffers)
+select id, total from orders
+ where customer_id = '00000000-0000-0000-0000-000000000007'
+ order by created_at desc, id desc limit 20;
+
+create index orders_cust_idx on orders (customer_id, created_at desc, id desc);
+analyze orders;
+
+\echo '--- COM índice'
+explain (analyze, buffers)
+select id, total from orders
+ where customer_id = '00000000-0000-0000-0000-000000000007'
+ order by created_at desc, id desc limit 20;
+```
+
+Como rodar:
+
+```bash
+cd lab-pg
+docker compose up -d
+docker compose exec postgres psql -U app -d lab -f /sql/explain.sql
+```
+
+O que observar: sem índice o plano mostra `Seq Scan` (possivelmente paralelo) sobre as 200 mil linhas seguido de `Sort`/`top-N heapsort`, com dezenas de milhares de buffers lidos. Com o índice aparece `Index Scan using orders_cust_idx` sem nenhum `Sort` (a ordem já vem do índice) e poucas dezenas de buffers. Os tempos exatos variam por máquina; compare `Execution Time` e `Buffers: shared hit/read` entre os dois planos. Para recomeçar do zero: `docker compose down -v`.
+
 ### 2.3 Migrações
 
 Nunca altere o esquema à mão em produção. Versione scripts em ordem e rode-os no CI e no deploy.
@@ -258,6 +334,64 @@ const page = await products.find({ price: { $lt: 100 } }).sort({ _id: 1 }).limit
 
 Evite expor o MongoDB diretamente ao app (Atlas Device Sync e Realm foram descontinuados; confira o estado atual antes de depender). Passe sempre por uma API.
 
+### Mini-projeto: pedido como documento no MongoDB
+
+Objetivo: modelar o pedido com itens incorporados (embed), validar o formato com `$jsonSchema`, indexar a consulta principal e conferir no `explain` que o índice é usado.
+
+```javascript
+// orders.js
+db.orders.drop();
+db.createCollection('orders', {
+  validator: { $jsonSchema: {
+    bsonType: 'object',
+    required: ['customerId', 'items', 'total', 'createdAt'],
+    properties: {
+      customerId: { bsonType: 'string' },
+      items: { bsonType: 'array', minItems: 1 },
+      total: { bsonType: 'decimal' },
+      createdAt: { bsonType: 'date' }
+    }
+  } }
+});
+db.orders.createIndex({ customerId: 1, createdAt: -1 });
+
+db.orders.insertMany(Array.from({ length: 5000 }, (_, i) => {
+  const qty = 1 + (i % 3);
+  return {
+    customerId: `c${i % 50}`,
+    // preço copiado para o pedido: o histórico não muda se o catálogo mudar
+    items: [{ sku: `SKU-${i % 10}`, name: 'Camiseta', unitPrice: NumberDecimal('59.90'), qty }],
+    total: NumberDecimal((59.9 * qty).toFixed(2)),
+    createdAt: new Date(Date.now() - i * 60000)
+  };
+}));
+
+const ex = db.orders.find({ customerId: 'c7' }).sort({ createdAt: -1 }).limit(20)
+  .explain('executionStats').executionStats;
+printjson({ nReturned: ex.nReturned, keys: ex.totalKeysExamined,
+            docs: ex.totalDocsExamined, ms: ex.executionTimeMillis });
+
+db.orders.aggregate([
+  { $unwind: '$items' },
+  { $group: { _id: '$items.sku', qtd: { $sum: '$items.qty' } } },
+  { $sort: { qtd: -1 } },
+  { $limit: 3 }
+]).forEach(printjson);
+
+try { db.orders.insertOne({ customerId: 'x' }); }
+catch (e) { print('rejeitado pela validação: ' + e.codeName); }
+```
+
+Como rodar:
+
+```bash
+docker run -d --name lab-mongo -p 27017:27017 mongo:7
+docker exec -i lab-mongo mongosh --quiet lab < orders.js
+docker rm -f lab-mongo   # limpeza
+```
+
+O que observar: `keys` e `docs` ficam em 20 (o índice entrega os 20 pedidos já ordenados, sem varrer a coleção); remova o `createIndex` e rode de novo para ver `docs` igual ao número de pedidos do cliente ou da coleção inteira. A última linha mostra `DocumentValidationFailure`: o esquema flexível continua podendo ser protegido.
+
 ---
 
 ## 4. Redis
@@ -315,6 +449,48 @@ XACK jobs workers 1700000000000-0
 ```
 
 Configuração importante: `maxmemory` e `maxmemory-policy allkeys-lru` para cache; AOF (`appendonly yes`) se houver dados que não podem sumir. Nunca exponha Redis sem senha e sem rede privada. Filas em Node costumam usar BullMQ sobre Redis (confira a versão atual).
+
+### Mini-projeto: rate limit com janela deslizante
+
+Objetivo: complementar o contador de janela fixa acima com uma janela deslizante em Sorted Set, que não permite rajada dobrada na virada da janela.
+
+```javascript
+// ratelimit.mjs  (npm i ioredis)
+import Redis from 'ioredis';
+const redis = new Redis();
+const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
+
+// Cada requisição é um membro do ZSET com score = instante. A MULTI executa em bloco.
+export async function allowSliding(key, limit, windowMs) {
+  const now = Date.now();
+  const res = await redis.multi()
+    .zremrangebyscore(key, 0, now - windowMs)
+    .zadd(key, now, `${now}-${Math.random()}`)
+    .zcard(key)
+    .pexpire(key, windowMs)
+    .exec();
+  return res[2][1] <= limit; // res[i] = [erro, valor]
+}
+
+await redis.del('rl:demo');
+const out = [];
+for (let i = 1; i <= 7; i++) out.push(await allowSliding('rl:demo', 5, 1000));
+console.log('rajada :', out.join(' '));
+
+await sleep(1100);
+console.log('depois :', await allowSliding('rl:demo', 5, 1000));
+await redis.quit();
+```
+
+Como rodar:
+
+```bash
+docker run -d --name lab-redis -p 6379:6379 redis:7-alpine
+npm init -y && npm i ioredis && node ratelimit.mjs
+docker rm -f lab-redis
+```
+
+O que observar: saída `true true true true true false false` na rajada e `true` depois de 1,1 s. Neste desenho, tentativas rejeitadas também entram no ZSET (quem insiste continua bloqueado); para não penalizá-las, remova o último membro quando `zcard > limit`. Inspecione com `docker exec lab-redis redis-cli ZRANGE rl:demo 0 -1 WITHSCORES` e `TTL`.
 
 ---
 
@@ -433,6 +609,63 @@ Problemas clássicos:
 
 HTTP também é cache: envie `ETag` e `Cache-Control`; o Dio responde 304 sem baixar o corpo. No app, o cache local (banco, `dio_cache_interceptor`) reduz rede e permite abrir offline.
 
+### Mini-projeto: cache-aside com trava contra stampede
+
+Objetivo: medir o efeito de 50 requisições simultâneas a uma chave fria, com e sem trava por chave, e aplicar TTL com jitter.
+
+```javascript
+// cache.mjs  (npm i ioredis)
+import Redis from 'ioredis';
+const redis = new Redis();
+const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
+
+let dbHits = 0;
+async function loadFromDb(id) {
+  dbHits++;
+  await sleep(200); // simula consulta lenta
+  return { id, name: 'Ana' };
+}
+
+export async function cached(key, ttl, loader) {
+  for (let i = 0; i < 20; i++) {
+    const hit = await redis.get(key);
+    if (hit) return JSON.parse(hit);
+
+    // só um processo ganha a trava (NX); a trava expira sozinha (EX) se ele cair
+    if (await redis.set(`lock:${key}`, '1', 'EX', 5, 'NX')) {
+      try {
+        const again = await redis.get(key); // rechecagem: outro pode ter preenchido
+        if (again) return JSON.parse(again);
+        const value = await loader();
+        const jitter = Math.floor(Math.random() * ttl * 0.1); // evita expirações em massa
+        await redis.set(key, JSON.stringify(value), 'EX', ttl + jitter);
+        return value;
+      } finally {
+        await redis.del(`lock:${key}`);
+      }
+    }
+    await sleep(50); // quem perdeu a trava espera e tenta ler o cache de novo
+  }
+  return loader(); // fallback: não trava o usuário se algo der errado
+}
+
+await redis.del('user:1');
+await Promise.all(Array.from({ length: 50 }, () => cached('user:1', 60, () => loadFromDb(1))));
+console.log('acessos ao banco:', dbHits);
+console.log('TTL da chave:', await redis.ttl('user:1'));
+await redis.quit();
+```
+
+Como rodar:
+
+```bash
+docker run -d --name lab-redis -p 6379:6379 redis:7-alpine
+node cache.mjs
+docker rm -f lab-redis
+```
+
+O que observar: `acessos ao banco: 1` e um TTL entre 54 e 66 s. Troque `cached(...)` por uma versão sem trava (só `get`, `loader`, `set`) para ver o contador chegar perto de 50: é o stampede que a trava evita.
+
 ---
 
 ## 9. CQRS
@@ -470,6 +703,81 @@ refresh materialized view concurrently project_stats;
 
 Preço: consistência eventual entre escrita e leitura. O app precisa tolerar que um dado recém-criado demore a aparecer nas listas agregadas (atualize o estado local de forma otimista).
 
+### Mini-projeto: CQRS enxuto com outbox
+
+Objetivo: separar escrita (`orders`) de leitura (`customer_stats`) usando uma tabela outbox e uma projeção em lote, mostrando a consistência eventual na prática. Usa o ambiente `lab-pg` da seção 2.2.
+
+```sql
+-- lab-pg/sql/cqrs.sql
+create table if not exists customer_stats (
+  customer_id uuid primary key,
+  orders_count integer not null default 0,
+  revenue numeric(14,2) not null default 0
+);
+
+create table if not exists outbox (
+  id bigserial primary key,
+  customer_id uuid not null,
+  total numeric(12,2) not null,
+  processed boolean not null default false
+);
+
+-- lado da escrita: cada pedido gera um evento na MESMA transação
+create or replace function orders_to_outbox() returns trigger as $$
+begin
+  insert into outbox (customer_id, total) values (new.customer_id, new.total);
+  return new;
+end $$ language plpgsql;
+
+drop trigger if exists orders_outbox on orders;
+create trigger orders_outbox after insert on orders
+for each row execute function orders_to_outbox();
+
+-- lado da leitura: consome eventos em lote e atualiza o modelo de leitura
+create or replace function project_outbox() returns integer as $$
+declare n integer;
+begin
+  with batch as (
+    update outbox set processed = true
+     where id in (select id from outbox where not processed
+                   order by id limit 1000 for update skip locked)
+    returning customer_id, total
+  ), agg as (
+    select customer_id, count(*) c, sum(total) s from batch group by customer_id
+  )
+  insert into customer_stats (customer_id, orders_count, revenue)
+  select customer_id, c, s from agg
+  on conflict (customer_id) do update
+    set orders_count = customer_stats.orders_count + excluded.orders_count,
+        revenue = customer_stats.revenue + excluded.revenue;
+  get diagnostics n = row_count;
+  return n;
+end $$ language plpgsql;
+
+\echo '--- comandos'
+insert into orders (customer_id, total) values
+  ('00000000-0000-0000-0000-0000000000aa', 100.00),
+  ('00000000-0000-0000-0000-0000000000aa', 50.50),
+  ('00000000-0000-0000-0000-0000000000bb', 20.00);
+
+\echo '--- leitura ANTES da projeção (vazia)'
+select * from customer_stats;
+
+\echo '--- projeção'
+select project_outbox() as clientes_atualizados;
+
+\echo '--- leitura DEPOIS'
+select * from customer_stats order by customer_id;
+```
+
+Como rodar:
+
+```bash
+docker compose exec postgres psql -U app -d lab -f /sql/cqrs.sql
+```
+
+O que observar: a primeira leitura volta vazia e a segunda mostra `aa` com 2 pedidos e 150.50, `bb` com 1 pedido e 20.00. Esse intervalo é a consistência eventual. Em produção, `project_outbox()` roda em um worker a cada poucos segundos (ou o evento vai a um broker). Rodar a função duas vezes seguidas não duplica nada, pois a marca `processed` é gravada na mesma instrução que lê o lote.
+
 ---
 
 ## 10. Paginação por cursor
@@ -499,6 +807,64 @@ Pega-se `limit + 1` para saber se há mais páginas sem uma consulta de contagem
 | Estabilidade com inserções | Itens duplicados ou pulados | Estável |
 | Total de páginas | Fácil (`count`) | Não disponível |
 | Ordenação arbitrária | Fácil | Requer índice por ordenação |
+
+### Mini-projeto: paginação por cursor em Node
+
+Objetivo: implementar um cursor opaco sobre a tabela `orders` do `lab-pg` e percorrer todas as páginas de um cliente, conferindo que nada se repete nem se perde. Requer o índice `orders_cust_idx` criado em `explain.sql` (seção 2.2).
+
+```javascript
+// lab-pg/pages.mjs  (npm i pg)
+import pg from 'pg';
+const pool = new pg.Pool({ connectionString: 'postgres://app:app@localhost:5432/lab' });
+
+const encode = (r) => Buffer.from(JSON.stringify([r.ts, r.id])).toString('base64url');
+const decode = (c) => JSON.parse(Buffer.from(c, 'base64url').toString());
+
+// created_at vai como texto: o timestamptz do Postgres tem microssegundos, o Date do JS só milissegundos
+export async function page(customerId, cursor, limit = 500) {
+  const params = [customerId, limit + 1];
+  let where = '';
+  if (cursor) {
+    const [ts, id] = decode(cursor);
+    params.push(ts, id);
+    where = 'and (created_at, id) < ($3::timestamptz, $4::uuid)';
+  }
+  const { rows } = await pool.query(
+    `select id, total, created_at::text as ts from orders
+      where customer_id = $1 ${where}
+      order by created_at desc, id desc limit $2`, params);
+  const hasMore = rows.length > limit;
+  const items = rows.slice(0, limit);
+  return { items, nextCursor: hasMore ? encode(items.at(-1)) : null };
+}
+
+const cust = '00000000-0000-0000-0000-000000000007';
+const seen = new Set();
+let cursor = null, pages = 0;
+do {
+  const p = await page(cust, cursor);
+  p.items.forEach((o) => seen.add(o.id));
+  pages++;
+  cursor = p.nextCursor;
+} while (cursor);
+
+console.log({ paginas: pages, distintos: seen.size }); // 4000 pedidos = 8 páginas de 500
+console.log(await pool.query(
+  `explain select id from orders where customer_id = $1
+    and (created_at, id) < (now(), gen_random_uuid()) order by created_at desc, id desc limit 501`,
+  [cust]).then((r) => r.rows.map((x) => x['QUERY PLAN']).join('\n')));
+await pool.end();
+```
+
+Como rodar:
+
+```bash
+cd lab-pg && npm init -y && npm i pg
+docker compose exec postgres psql -U app -d lab -f /sql/explain.sql   # garante o índice
+node pages.mjs
+```
+
+O que observar: `{ paginas: 8, distintos: 4000 }` (200 mil pedidos divididos por 50 clientes), sem duplicatas; o plano final usa `Index Scan using orders_cust_idx` com a comparação de tupla em `Index Cond`, o que mantém o custo da página 8 igual ao da página 1. Experimente trocar para `offset` e `limit` e compare `Execution Time` nas páginas profundas.
 
 ---
 
@@ -536,6 +902,69 @@ await client.query('commit');
 ```
 
 O `true` limita o valor à transação, o que é essencial com pool de conexões. O `tenant_id` deve vir do JWT validado no servidor, nunca de um parâmetro enviado pelo app. Inclua `tenant_id` como primeira coluna dos índices e das chaves únicas (`unique (tenant_id, email)`).
+
+### Mini-projeto: isolamento por tenant com RLS
+
+Objetivo: provar, com dois tenants, que a política bloqueia leitura e escrita cruzadas. Usa o `lab-pg` da seção 2.2.
+
+Dois detalhes que costumam quebrar o teste: o superusuário ignora RLS (por isso o script usa `set local role` para um papel comum) e, depois de um `set_config(..., true)`, o parâmetro volta como texto vazio, não como `null` (por isso o `nullif`).
+
+```sql
+-- lab-pg/sql/rls.sql
+do $$ begin
+  if not exists (select from pg_roles where rolname = 'api_user') then
+    create role api_user nologin;
+  end if;
+end $$;
+
+drop table if exists notes;
+create table notes (
+  id uuid primary key default gen_random_uuid(),
+  tenant_id uuid not null,
+  body text not null
+);
+create index on notes (tenant_id);
+
+alter table notes enable row level security;
+alter table notes force row level security;
+create policy tenant_isolation on notes
+  using (tenant_id = nullif(current_setting('app.tenant_id', true), '')::uuid)
+  with check (tenant_id = nullif(current_setting('app.tenant_id', true), '')::uuid);
+grant select, insert, update, delete on notes to api_user;
+
+-- dados de dois tenants (superusuário ignora a RLS)
+insert into notes (tenant_id, body) values
+  ('11111111-1111-1111-1111-111111111111', 'nota da empresa A'),
+  ('22222222-2222-2222-2222-222222222222', 'nota da empresa B');
+
+\echo '--- tenant A lê: só vê a dele'
+begin;
+set local role api_user;
+select set_config('app.tenant_id', '11111111-1111-1111-1111-111111111111', true);
+select body from notes;
+commit;
+
+\echo '--- sem tenant definido: nenhuma linha'
+begin;
+set local role api_user;
+select count(*) from notes;
+commit;
+
+\echo '--- tenant A tenta gravar no tenant B: ERRO esperado'
+begin;
+set local role api_user;
+select set_config('app.tenant_id', '11111111-1111-1111-1111-111111111111', true);
+insert into notes (tenant_id, body) values ('22222222-2222-2222-2222-222222222222', 'invasão');
+rollback;
+```
+
+Como rodar:
+
+```bash
+docker compose exec postgres psql -U app -d lab -f /sql/rls.sql
+```
+
+O que observar: a primeira consulta devolve só `nota da empresa A`; a segunda, `count = 0`; a terceira falha com `new row violates row-level security policy for table "notes"`. Na API real, o `set_config` recebe o `tenant_id` do JWT validado e a conexão usa o papel `api_user`, nunca o dono das tabelas.
 
 ---
 
@@ -760,7 +1189,340 @@ Scripts em `db/init/*.sql` rodam apenas na primeira criação do volume. Para o 
 
 ---
 
-## 16. Erros comuns
+## 16. Projeto: API de pedidos com Postgres, Redis e cursor
+
+Objetivo: um sistema funcional que combina modelagem e índice (seção 2), cache com invalidação por versão (8), paginação por cursor (10), controle otimista (2.4) e rate limit (4), consumido por um app Flutter com rolagem infinita. A API é didática: sem autenticação (em produção, JWT e RLS como nas seções 11 e 13).
+
+```text
+pedidos/
+  docker-compose.yml
+  db/init/01-schema.sql
+  api/
+    package.json
+    src/infra.mjs
+    src/cursor.mjs
+    src/orders.mjs
+    src/server.mjs
+  app/
+    pubspec.yaml          (dependência: dio)
+    lib/orders_api.dart
+    lib/main.dart
+```
+
+Infraestrutura e esquema:
+
+```yaml
+# pedidos/docker-compose.yml
+services:
+  postgres:
+    image: postgres:16
+    environment: { POSTGRES_USER: app, POSTGRES_PASSWORD: app, POSTGRES_DB: orders }
+    ports: ["5432:5432"]
+    volumes: ["./db/init:/docker-entrypoint-initdb.d:ro"]
+  redis:
+    image: redis:7-alpine
+    command: ["redis-server", "--maxmemory", "128mb", "--maxmemory-policy", "allkeys-lru"]
+    ports: ["6379:6379"]
+```
+
+```sql
+-- pedidos/db/init/01-schema.sql
+create table orders (
+  id uuid primary key default gen_random_uuid(),
+  customer_id uuid not null,
+  status text not null default 'pending' check (status in ('pending', 'paid', 'shipped')),
+  total numeric(12,2) not null check (total >= 0),
+  version integer not null default 1,
+  created_at timestamptz not null default now()
+);
+
+create index orders_customer_cursor_idx on orders (customer_id, created_at desc, id desc);
+
+insert into orders (customer_id, total, created_at)
+select '00000000-0000-0000-0000-000000000001',
+       round((random() * 300)::numeric, 2),
+       now() - (n || ' minutes')::interval
+  from generate_series(1, 5000) n;
+```
+
+API Node (Express):
+
+```json
+{
+  "name": "pedidos-api",
+  "type": "module",
+  "scripts": { "start": "node src/server.mjs" },
+  "dependencies": { "express": "^4.19.2", "ioredis": "^5.4.1", "pg": "^8.12.0" }
+}
+```
+
+```javascript
+// api/src/infra.mjs
+import pg from 'pg';
+import Redis from 'ioredis';
+
+export const pool = new pg.Pool({
+  connectionString: process.env.DATABASE_URL ?? 'postgres://app:app@localhost:5432/orders',
+  max: 10
+});
+export const redis = new Redis(process.env.REDIS_URL ?? 'redis://localhost:6379');
+```
+
+```javascript
+// api/src/cursor.mjs
+export const encode = (row) =>
+  Buffer.from(JSON.stringify([row.ts, row.id])).toString('base64url');
+
+export function decode(cursor) {
+  try {
+    const [ts, id] = JSON.parse(Buffer.from(cursor, 'base64url').toString());
+    return typeof ts === 'string' && typeof id === 'string' ? { ts, id } : null;
+  } catch {
+    return null;
+  }
+}
+```
+
+```javascript
+// api/src/orders.mjs
+import { pool, redis } from './infra.mjs';
+import { encode, decode } from './cursor.mjs';
+
+// Invalidação por versão: toda escrita incrementa o contador do cliente e as chaves
+// antigas (que embutem a versão) simplesmente deixam de ser lidas e expiram pelo TTL.
+const verKey = (cid) => `orders:${cid}:ver`;
+const bad = (msg) => Object.assign(new Error(msg), { code: '22000' });
+
+export async function list(customerId, cursor, limit) {
+  const ver = (await redis.get(verKey(customerId))) ?? '0';
+  const key = `v1:orders:${customerId}:${ver}:${cursor ?? 'first'}:${limit}`;
+  const hit = await redis.get(key);
+  if (hit) return { ...JSON.parse(hit), cached: true };
+
+  const c = cursor ? decode(cursor) : null;
+  if (cursor && !c) throw bad('cursor inválido');
+
+  const params = [customerId, limit + 1];
+  let where = '';
+  if (c) {
+    params.push(c.ts, c.id);
+    where = 'and (created_at, id) < ($3::timestamptz, $4::uuid)';
+  }
+  const { rows } = await pool.query(
+    `select id, status, total, version, created_at::text as ts
+       from orders where customer_id = $1 ${where}
+      order by created_at desc, id desc limit $2`, params);
+
+  const items = rows.slice(0, limit);
+  const page = {
+    items: items.map(({ ts, ...o }) => ({ ...o, createdAt: ts })),
+    nextCursor: rows.length > limit ? encode(items.at(-1)) : null
+  };
+  await redis.set(key, JSON.stringify(page), 'EX', 60);
+  return { ...page, cached: false };
+}
+
+export async function create(customerId, total) {
+  const { rows: [o] } = await pool.query(
+    'insert into orders (customer_id, total) values ($1, $2) returning id, status, total, version',
+    [customerId, total]);
+  await redis.incr(verKey(customerId));
+  return o;
+}
+
+// controle otimista: null significa conflito (versão antiga ou pedido inexistente)
+export async function setStatus(id, status, version) {
+  const { rows: [o] } = await pool.query(
+    `update orders set status = $1, version = version + 1
+      where id = $2 and version = $3
+      returning id, customer_id, status, total, version`, [status, id, version]);
+  if (!o) return null;
+  await redis.incr(verKey(o.customer_id));
+  return o;
+}
+```
+
+```javascript
+// api/src/server.mjs
+import express from 'express';
+import { redis } from './infra.mjs';
+import * as orders from './orders.mjs';
+
+const app = express();
+app.use(express.json());
+const ah = (fn) => (req, res, next) => fn(req, res).catch(next);
+
+// rate limit por IP: 60 requisições por minuto (janela fixa)
+app.use(ah(async (req, res, next) => {
+  const key = `rl:${req.ip}:${Math.floor(Date.now() / 60000)}`;
+  const n = await redis.incr(key);
+  if (n === 1) await redis.expire(key, 60);
+  if (n > 60) return res.status(429).json({ error: 'muitas requisições' });
+  next();
+}));
+
+app.get('/customers/:cid/orders', ah(async (req, res) => {
+  const limit = Math.min(Number(req.query.limit) || 20, 100);
+  res.json(await orders.list(req.params.cid, req.query.cursor, limit));
+}));
+
+app.post('/customers/:cid/orders', ah(async (req, res) => {
+  const total = Number(req.body.total);
+  if (!(total >= 0)) return res.status(400).json({ error: 'total inválido' });
+  res.status(201).json(await orders.create(req.params.cid, total));
+}));
+
+app.patch('/orders/:id', ah(async (req, res) => {
+  const { status, version } = req.body;
+  const o = await orders.setStatus(req.params.id, status, version);
+  if (!o) return res.status(409).json({ error: 'conflito de versão' });
+  res.json(o);
+}));
+
+// erros de dados (classe 22/23 do Postgres) viram 400; o resto, 500
+app.use((err, _req, res, _next) => {
+  const bad = ['22', '23'].includes(String(err.code ?? '').slice(0, 2));
+  if (!bad) console.error(err);
+  res.status(bad ? 400 : 500).json({ error: bad ? err.message : 'erro interno' });
+});
+
+app.listen(3000, () => console.log('API em http://localhost:3000'));
+```
+
+App Flutter (confira a versão atual do `dio`):
+
+```dart
+// app/lib/orders_api.dart
+import 'package:dio/dio.dart';
+
+class Order {
+  Order.fromJson(Map<String, dynamic> j)
+      : id = j['id'] as String,
+        status = j['status'] as String,
+        total = double.parse('${j['total']}'), // numeric chega como texto
+        createdAt = DateTime.parse(j['createdAt'] as String);
+  final String id;
+  final String status;
+  final double total;
+  final DateTime createdAt;
+}
+
+class OrdersPage {
+  OrdersPage(this.items, this.nextCursor);
+  final List<Order> items;
+  final String? nextCursor;
+}
+
+class OrdersApi {
+  OrdersApi(String baseUrl) : _dio = Dio(BaseOptions(baseUrl: baseUrl));
+  final Dio _dio;
+
+  Future<OrdersPage> list(String customerId, {String? cursor}) async {
+    final r = await _dio.get<Map<String, dynamic>>(
+      '/customers/$customerId/orders',
+      queryParameters: {'limit': 20, if (cursor != null) 'cursor': cursor},
+    );
+    final d = r.data!;
+    return OrdersPage(
+      (d['items'] as List).map((e) => Order.fromJson(e as Map<String, dynamic>)).toList(),
+      d['nextCursor'] as String?,
+    ); // o cursor é opaco: o app só o devolve
+  }
+}
+```
+
+```dart
+// app/lib/main.dart
+import 'package:flutter/material.dart';
+import 'orders_api.dart';
+
+const customerId = '00000000-0000-0000-0000-000000000001';
+// 10.0.2.2 é o host visto pelo emulador Android; em iOS/desktop use localhost
+final api = OrdersApi('http://10.0.2.2:3000');
+
+void main() => runApp(const MaterialApp(home: OrdersScreen()));
+
+class OrdersScreen extends StatefulWidget {
+  const OrdersScreen({super.key});
+  @override
+  State<OrdersScreen> createState() => _OrdersScreenState();
+}
+
+class _OrdersScreenState extends State<OrdersScreen> {
+  final _items = <Order>[];
+  final _scroll = ScrollController();
+  String? _cursor;
+  bool _loading = false, _done = false;
+
+  @override
+  void initState() {
+    super.initState();
+    _scroll.addListener(() {
+      if (_scroll.position.pixels >= _scroll.position.maxScrollExtent - 300) _loadMore();
+    });
+    _loadMore();
+  }
+
+  Future<void> _loadMore() async {
+    if (_loading || _done) return;
+    setState(() => _loading = true);
+    try {
+      final page = await api.list(customerId, cursor: _cursor);
+      setState(() {
+        _items.addAll(page.items);
+        _cursor = page.nextCursor;
+        _done = page.nextCursor == null;
+      });
+    } finally {
+      if (mounted) setState(() => _loading = false);
+    }
+  }
+
+  @override
+  void dispose() {
+    _scroll.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) => Scaffold(
+        appBar: AppBar(title: Text('Pedidos (${_items.length})')),
+        body: ListView.builder(
+          controller: _scroll,
+          itemCount: _items.length + (_done ? 0 : 1),
+          itemBuilder: (_, i) => i == _items.length
+              ? const Padding(padding: EdgeInsets.all(16), child: Center(child: CircularProgressIndicator()))
+              : ListTile(
+                  title: Text('R\$ ${_items[i].total.toStringAsFixed(2)}'),
+                  subtitle: Text('${_items[i].status} - ${_items[i].createdAt.toLocal()}'),
+                ),
+        ),
+      );
+}
+```
+
+Como rodar:
+
+```bash
+cd pedidos && docker compose up -d
+cd api && npm install && npm start
+# em outro terminal
+curl -s "localhost:3000/customers/00000000-0000-0000-0000-000000000001/orders?limit=2"
+cd ../app && flutter create . --platforms=android && flutter pub add dio && flutter run
+```
+
+O que observar:
+
+1. Primeira chamada com `"cached":false`; repetida em seguida, `"cached":true` (veja a chave com `docker compose exec redis redis-cli KEYS 'v1:*'`).
+2. Copie o `nextCursor` e passe em `?cursor=...`: a página seguinte começa exatamente onde a anterior terminou. Na última página, `nextCursor` vem `null`.
+3. Crie um pedido (`curl -X POST -H 'content-type: application/json' -d '{"total":99.9}' localhost:3000/customers/00000000-0000-0000-0000-000000000001/orders`) e repita a primeira página: `cached` volta a `false` e o pedido novo aparece no topo, porque a versão do cliente mudou.
+4. Atualize um pedido com `PATCH /orders/<id>` enviando `{"status":"paid","version":1}`; repetir o mesmo corpo devolve 409, pois a versão agora é 2.
+5. Faça mais de 60 chamadas em um minuto para receber 429.
+6. No app, role a lista: cada página extra é uma chamada com o cursor da anterior; com `docker compose exec postgres psql -U app -d orders` e `explain` da consulta, confirme `Index Scan using orders_customer_cursor_idx`.
+
+---
+
+## 17. Erros comuns
 
 | Erro | Consequência | Correção |
 |---|---|---|
@@ -781,7 +1543,7 @@ Scripts em `db/init/*.sql` rodam apenas na primeira criação do volume. Para o 
 
 ---
 
-## 17. Checklist
+## 18. Checklist
 
 - [ ] PostgreSQL como padrão; outro banco só com requisito claro e justificado.
 - [ ] Tipos corretos (`uuid`, `timestamptz`, `numeric`) e restrições (`check`, FK, `unique`).

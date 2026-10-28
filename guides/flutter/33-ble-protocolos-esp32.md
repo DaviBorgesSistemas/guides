@@ -11,8 +11,8 @@
 - [7. Projeto: Dashboard de sensor BLE](#7-projeto-dashboard-de-sensor-ble)
 - [8. Projeto extra: BLE Terminal com Nordic UART Service](#8-projeto-extra-ble-terminal-com-nordic-uart-service)
 - [9. Visão geral: BLE Mesh, peripheral mode e multi-device](#9-visão-geral-ble-mesh-peripheral-mode-e-multi-device)
-- [10. Erros comuns](#10-erros-comuns)
-- [11. Projeto TaskFlow – Etapa 11 (parte 2): pacote de sensor e dashboard](#11-projeto-taskflow--etapa-11-parte-2-pacote-de-sensor-e-dashboard)
+- [10. Projeto: Pacote de sensores com parser binário testado](#10-projeto-pacote-de-sensores-com-parser-binário-testado)
+- [11. Erros comuns](#11-erros-comuns)
 - [12. Checklist](#12-checklist)
 
 ---
@@ -35,6 +35,72 @@ Um helper mínimo: `Stream<Uint8List> notifications(BluetoothCharacteristic c) a
 
 Para streams intensos, prefira PHY 2M e Data Length Extension no firmware, write sem resposta e MTU alto: com MTU 247 e intervalo de 15 ms é possível chegar a dezenas de kB/s.
 
+### Mini-projeto: Medidor de taxa de notificações
+
+Objetivo: consumir o notify como `Stream`, medir quantas notificações por segundo chegam e contar as perdidas pela sequência. Usa o LabBLE do capítulo anterior (seção 5.2 do capítulo 32, com `lab.dart` e `mini_log.dart` em `lib/mini/`).
+
+```dart
+// lib/mini/taxa_notify.dart
+import 'dart:collection';
+import 'dart:typed_data';
+
+import 'package:flutter/material.dart';
+import 'package:flutter_blue_plus/flutter_blue_plus.dart';
+
+import 'lab.dart';
+import 'mini_log.dart';
+
+Stream<Uint8List> notifications(BluetoothCharacteristic c) async* {
+  await c.setNotifyValue(true);
+  yield* c.onValueReceived.map(Uint8List.fromList);
+}
+
+void main() => runApp(MiniLogApp(
+      title: 'Taxa de notify',
+      run: (log) async {
+        final d = await findDevice(service: kLabService);
+        await d.connect(timeout: const Duration(seconds: 15), mtu: 247);
+        try {
+          final counter = (await d.discoverServices())
+              .firstWhere((s) => s.uuid == kLabService)
+              .characteristics
+              .firstWhere((c) => c.uuid == kLabCounter);
+
+          final window = Queue<DateTime>(); // chegadas dos últimos 5 s
+          final clock = Stopwatch()..start();
+          int? last;
+          var lost = 0, total = 0, lastReport = 0;
+
+          await for (final b in notifications(counter)
+              .takeWhile((_) => clock.elapsed < const Duration(seconds: 30))) {
+            final now = DateTime.now();
+            window.addLast(now);
+            while (now.difference(window.first) > const Duration(seconds: 5)) {
+              window.removeFirst();
+            }
+            final n = ByteData.sublistView(b).getUint32(0, Endian.little);
+            if (last != null && n > last + 1) lost += n - last - 1;
+            last = n;
+            total++;
+
+            if (clock.elapsed.inSeconds >= lastReport + 5) {
+              lastReport = clock.elapsed.inSeconds;
+              log('${(window.length / 5).toStringAsFixed(1)} notif/s | '
+                  'recebidas=$total perdidas=$lost');
+            }
+          }
+          await counter.setNotifyValue(false);
+        } finally {
+          await d.disconnect();
+        }
+      },
+    ));
+```
+
+Como testar: `flutter run -t lib/mini/taxa_notify.dart` com o LabBLE. No sketch, troque o intervalo de `1000` por `20` (50 notify/s) e regrave. Sem ESP32, o nRF Connect só notifica manualmente; use-o apenas para validar a decodificação e use o ESP32 para medir taxa.
+
+O que observar: com 1 Hz a taxa fica em 1,0 e nada se perde; com 50 Hz a taxa efetiva depende do connection interval do sistema (muitos Android entregam em rajadas), e `perdidas` mostra o custo do notify sem ACK. Se a taxa real ficar abaixo da esperada, agrupe várias amostras por pacote.
+
 ---
 
 ## 2. Protocolos binários customizados
@@ -49,7 +115,70 @@ Tipos: `getUint8`/`getInt8` (1 byte), `getUint16`/`getInt16` (2), `getUint32`/`g
 
 Prefira **inteiros escalados** (centésimos de grau) a floats: são determinísticos e menores. A especificação do Bluetooth e as CPUs ESP32, ARM e nRF usam **little-endian** (0x1234 vai no fio como `34 12`); use `Endian.little` em todo o protocolo e registre isso na documentação. Em `ByteData`, índice fora do buffer lança `RangeError`: capture no parser.
 
-### 2.2 Estrutura de um frame
+### Mini-projeto: Payload com round trip e endianness
+
+Objetivo: empacotar e desempacotar o payload de 8 bytes do frame (temperatura, umidade, bateria, uptime) e provar, com teste, os bytes exatos no fio, os negativos e o erro de ler com a endianness errada.
+
+```dart
+// lib/mini/payload.dart
+import 'dart:typed_data';
+
+typedef Payload = ({double tempC, double humidity, int batteryMv, int uptimeS});
+
+Uint8List encodePayload(Payload p) => (ByteData(8)
+      ..setInt16(0, (p.tempC * 100).round(), Endian.little)
+      ..setUint16(2, (p.humidity * 100).round(), Endian.little)
+      ..setUint16(4, p.batteryMv, Endian.little)
+      ..setUint16(6, p.uptimeS, Endian.little))
+    .buffer
+    .asUint8List();
+
+Payload decodePayload(Uint8List b) {
+  final bd = ByteData.sublistView(b); // RangeError se faltar byte
+  return (
+    tempC: bd.getInt16(0, Endian.little) / 100,
+    humidity: bd.getUint16(2, Endian.little) / 100,
+    batteryMv: bd.getUint16(4, Endian.little),
+    uptimeS: bd.getUint16(6, Endian.little),
+  );
+}
+```
+
+```dart
+// test/payload_test.dart
+import 'dart:typed_data';
+
+import 'package:flutter_test/flutter_test.dart';
+import 'package:meu_app/mini/payload.dart'; // troque meu_app pelo name do pubspec
+
+void main() {
+  const p = (tempC: 24.5, humidity: 60.0, batteryMv: 3700, uptimeS: 100);
+
+  test('bytes exatos no fio (little-endian)', () {
+    expect(encodePayload(p), [0x92, 0x09, 0x70, 0x17, 0x74, 0x0E, 0x64, 0x00]);
+  });
+
+  test('round trip e temperatura negativa', () {
+    expect(decodePayload(encodePayload(p)), p);
+    final neg = (tempC: -5.25, humidity: 60.0, batteryMv: 3700, uptimeS: 100);
+    expect(encodePayload(neg).sublist(0, 2), [0xF3, 0xFD]); // -525 = 0xFDF3
+    expect(decodePayload(encodePayload(neg)).tempC, -5.25);
+  });
+
+  test('ler em big-endian dá outro valor', () {
+    final wrong = ByteData.sublistView(encodePayload(p)).getInt16(0, Endian.big);
+    expect(wrong, isNot(2450));
+  });
+
+  test('payload curto lança RangeError', () {
+    expect(() => decodePayload(Uint8List(4)), throwsRangeError);
+  });
+}
+```
+
+Como testar: `flutter test test/payload_test.dart`, sem hardware. Para ver o mesmo valor no ar, publique `92 09 70 17 74 0E 64 00` numa characteristic do nRF Connect e leia no app.
+
+O que observar: 24,50 °C vira `2450 = 0x0992` e vai como `92 09`; o `-5,25` vira `F3 FD` (complemento de dois); trocar a endianness muda o valor sem nenhum erro, o pior tipo de bug de protocolo.
 
 ```text
 Offset  Tam   Campo    Descrição
@@ -80,7 +209,62 @@ uint16_t crc16_ccitt(const uint8_t* d, size_t len) {
 }
 ```
 
-### 2.4 Codec em Dart
+### Mini-projeto: CRC conferido entre Dart e C++
+
+Objetivo: garantir que o app e o firmware calculam o mesmo CRC, comparando o vetor padrão e um frame real. O sketch imprime os valores na Serial e o teste Dart verifica os mesmos números.
+
+```cpp
+// crc_check.ino
+#include <Arduino.h>
+
+uint16_t crc16_ccitt(const uint8_t* d, size_t len) {
+  uint16_t crc = 0xFFFF;
+  for (size_t i = 0; i < len; i++) {
+    crc ^= (uint16_t)d[i] << 8;
+    for (int b = 0; b < 8; b++)
+      crc = (crc & 0x8000) ? (uint16_t)((crc << 1) ^ 0x1021) : (uint16_t)(crc << 1);
+  }
+  return crc;
+}
+
+void setup() {
+  Serial.begin(115200);
+  delay(500);
+  const char* s = "123456789";
+  Serial.printf("CRC(\"123456789\") = 0x%04X (esperado 0x29B1)\n",
+                crc16_ccitt((const uint8_t*)s, 9));
+  // VER TYPE SEQ LEN + payload de 8 bytes: bytes 1..12 do frame
+  const uint8_t body[] = {0x01, 0x01, 0x01, 0x08, 0x92, 0x09, 0x70, 0x17,
+                          0x74, 0x0E, 0x64, 0x00};
+  uint16_t c = crc16_ccitt(body, sizeof(body));
+  Serial.printf("CRC(frame) = 0x%04X (esperado 0x0F59) -> bytes %02X %02X\n",
+                c, c & 0xFF, c >> 8);  // little-endian: 59 0F
+}
+
+void loop() {}
+```
+
+```dart
+// test/crc_test.dart
+import 'package:flutter_test/flutter_test.dart';
+import 'package:meu_app/features/sensor_dashboard/domain/protocol.dart';
+
+void main() {
+  const body = [0x01, 0x01, 0x01, 0x08, 0x92, 0x09, 0x70, 0x17, 0x74, 0x0E, 0x64, 0x00];
+
+  test('vetor padrão', () => expect(crc16Ccitt('123456789'.codeUnits), 0x29B1));
+
+  test('frame de referência (igual ao do firmware)', () {
+    final c = crc16Ccitt(body);
+    expect(c, 0x0F59);
+    expect([c & 0xFF, c >> 8], [0x59, 0x0F]); // little-endian no fio
+  });
+}
+```
+
+Como testar: `flutter test test/crc_test.dart`; grave o sketch e abra o monitor serial a 115200. Sem ESP32, compile o mesmo `crc16_ccitt` com um compilador C++ qualquer e imprima com `printf`.
+
+O que observar: os três valores (0x29B1, 0x0F59, `59 0F`) iguais nos dois lados. Se divergirem, confira polinômio (0x1021), valor inicial (0xFFFF), ausência de reflexão e o intervalo dos bytes (do VER até o fim do payload, sem o SOF).
 
 ```dart
 import 'dart:typed_data';
@@ -156,7 +340,80 @@ class SensorCodec {
 
 Teste unitário, sem BLE: `expect(crc16Ccitt('123456789'.codeUnits), 0x29B1)`; monte um frame com `ByteData`, confira `decode` e verifique que alterar um byte do payload faz `decode` lançar `ProtocolException`.
 
-### 2.5 Framing para mensagens grandes
+### Mini-projeto: Inspetor de frames hexadecimais
+
+Objetivo: tela onde você cola o hex de um frame (copiado do nRF Connect, de um log ou da Serial) e vê a mensagem decodificada ou o motivo da rejeição. Reaproveita o `SensorCodec` acima e é a ferramenta de depuração do protocolo.
+
+```dart
+// lib/mini/frame_inspector.dart
+import 'dart:typed_data';
+
+import 'package:flutter/material.dart';
+
+import '../features/sensor_dashboard/domain/protocol.dart';
+
+Uint8List parseHex(String s) {
+  final h = s.replaceAll(RegExp(r'[^0-9a-fA-F]'), '');
+  if (h.length.isOdd) throw const FormatException('quantidade ímpar de dígitos');
+  return Uint8List.fromList([
+    for (var i = 0; i < h.length; i += 2) int.parse(h.substring(i, i + 2), radix: 16),
+  ]);
+}
+
+String describe(String hex) {
+  try {
+    return switch (const SensorCodec().decode(parseHex(hex))) {
+      ReadingMessage r => 'LEITURA seq=${r.seq}  T=${r.temperatureC} C  '
+          'U=${r.humidity} %  bateria=${r.batteryMv} mV  uptime=${r.uptimeS} s',
+      AlarmMessage a => 'ALARME seq=${a.seq}  código=${a.code}',
+    };
+  } on ProtocolException catch (e) {
+    return 'INVÁLIDO: ${e.message}';
+  } on FormatException catch (e) {
+    return 'HEX inválido: ${e.message}';
+  }
+}
+
+void main() => runApp(const MaterialApp(home: FrameInspector()));
+
+class FrameInspector extends StatefulWidget {
+  const FrameInspector({super.key});
+  @override
+  State<FrameInspector> createState() => _FrameInspectorState();
+}
+
+class _FrameInspectorState extends State<FrameInspector> {
+  final _ctrl = TextEditingController(text: 'A5 01 01 01 08 92 09 70 17 74 0E 64 00 59 0F');
+
+  @override
+  void dispose() {
+    _ctrl.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) => Scaffold(
+        appBar: AppBar(title: const Text('Inspetor de frames')),
+        body: Padding(
+          padding: const EdgeInsets.all(16),
+          child: Column(children: [
+            TextField(
+              controller: _ctrl,
+              onChanged: (_) => setState(() {}),
+              style: const TextStyle(fontFamily: 'monospace'),
+              decoration: const InputDecoration(labelText: 'Frame em hexadecimal'),
+            ),
+            const SizedBox(height: 16),
+            Text(describe(_ctrl.text)),
+          ]),
+        ),
+      );
+}
+```
+
+Como testar: `flutter run -t lib/mini/frame_inspector.dart` (no desktop ou no celular). O frame de exemplo é válido (24,5 C, 60 %, 3700 mV, 100 s). Altere um dígito, apague os dois últimos bytes ou mude o `01` do tipo para `7F`. Para o caminho completo, crie no nRF Connect (Configure GATT server) a characteristic do sensor com esse valor, conecte pelo Dashboard da seção 7 e envie o notify.
+
+O que observar: alterar um byte do payload dá `CRC inválido`; cortar bytes dá `frame curto` ou `LEN inconsistente`; só com um frame válido o app mostra a leitura. Ou seja, nenhuma entrada corrompida chega ao estado da UI.
 
 Quando a mensagem passa de `MTU - 3` bytes, ela chega fragmentada em várias notificações.
 
@@ -197,7 +454,53 @@ class FrameAssembler {
 
 Para escrever blocos grandes (comandos, OTA), fragmente por `device.mtuNow - 3`. Em `withoutResponse` o Android pode descartar escritas se o buffer do controlador encher; para garantia, use write com resposta ou ACK por janela no protocolo.
 
-### 2.6 Versionamento
+### Mini-projeto: Simulador de fragmentação
+
+Objetivo: reproduzir, sem rádio, o que o MTU faz com os frames (pedaços de 20 bytes no MTU 23, até 1 byte) e provar que o `FrameAssembler` entrega os mesmos frames, mesmo com lixo e falso SOF no fluxo.
+
+```dart
+// test/fragmentacao_test.dart
+import 'dart:math';
+import 'dart:typed_data';
+
+import 'package:flutter_test/flutter_test.dart';
+import 'package:meu_app/features/sensor_dashboard/domain/protocol.dart';
+
+final frame = Uint8List.fromList(
+    [0xA5, 0x01, 0x01, 0x01, 0x08, 0x92, 0x09, 0x70, 0x17, 0x74, 0x0E, 0x64, 0x00, 0x59, 0x0F]);
+
+List<List<int>> chunkify(List<int> data, int size) => [
+      for (var i = 0; i < data.length; i += size)
+        data.sublist(i, min(i + size, data.length)),
+    ];
+
+List<Uint8List> run(List<List<int>> chunks) {
+  final asm = FrameAssembler();
+  return [for (final c in chunks) ...asm.add(c)];
+}
+
+void main() {
+  final three = [...frame, ...frame, ...frame]; // 45 bytes: passa de um notify de 20
+
+  test('MTU 23 (20 bytes por notify)', () {
+    expect(run(chunkify(three, 20)), [frame, frame, frame]);
+  });
+
+  test('qualquer tamanho de pedaço de 1 a 45 bytes', () {
+    for (var size = 1; size <= 45; size++) {
+      expect(run(chunkify(three, size)), [frame, frame, frame], reason: 'size $size');
+    }
+  });
+
+  test('lixo e falso SOF antes do frame', () {
+    expect(run(chunkify([0x00, 0xA5, 0x00, ...frame], 7)), [frame]);
+  });
+}
+```
+
+Como testar: `flutter test test/fragmentacao_test.dart`. Para ver fragmentação real, publique o frame de 15 bytes pelo nRF Connect com MTU 23 e depois um valor de 60 bytes (quatro frames concatenados): o Android pode entregar em um ou vários `onValueReceived`, e o resultado do assembler é o mesmo.
+
+O que observar: o frame de 15 bytes cabe em um notify de 20, mas três frames colados não; o assembler deve ser indiferente à fronteira dos pacotes. Se algum caso falhar depois de você alterar o formato, o framing quebrou.
 
 - Byte `VER` em cada frame e, opcionalmente, uma characteristic de versão lida após conectar para escolher o codec.
 - Campos novos só no fim do payload: o parser antigo ignora o resto (por isso `len < 8`, não `len != 8`); tipos novos viram "desconhecido" em vez de quebrar.
@@ -288,6 +591,60 @@ class ResilientLink {
 
 No iOS, prefira `autoConnect` (pedido pendente do CoreBluetooth, que funciona até com o app suspenso) a laços de retry em Dart quando o app vai para background.
 
+### Mini-projeto: Backoff com jitter testável
+
+Objetivo: extrair o cálculo de espera do `ResilientLink` para uma função pura, testá-la e imprimir a tabela de esperas por tentativa. Funções puras como esta se testam sem BLE.
+
+```dart
+// lib/features/sensor_dashboard/data/backoff.dart
+import 'dart:math';
+
+/// 1ª tentativa: 1 s; dobra até 30 s; soma até 25% de jitter.
+Duration backoffDelay(int attempt, Random rnd) {
+  final base = min(30000, 500 * (1 << min(attempt, 6)));
+  return Duration(milliseconds: base + rnd.nextInt(base ~/ 4 + 1));
+}
+```
+
+No `_loop` do `ResilientLink`, troque o cálculo inline por `await Future<void>.delayed(backoffDelay(++_attempt, Random()));`.
+
+```dart
+// test/backoff_test.dart
+import 'dart:math';
+
+import 'package:flutter_test/flutter_test.dart';
+import 'package:meu_app/features/sensor_dashboard/data/backoff.dart';
+
+void main() {
+  test('base dobra até o teto de 30 s', () {
+    final rnd = Random(1);
+    final bases = [for (var a = 1; a <= 8; a++) backoffDelay(a, rnd).inMilliseconds];
+    // Cada valor está entre a base e a base + 25%
+    const expected = [1000, 2000, 4000, 8000, 16000, 30000, 30000, 30000];
+    for (var i = 0; i < expected.length; i++) {
+      expect(bases[i], inInclusiveRange(expected[i], expected[i] * 5 ~/ 4));
+    }
+    // ignore: avoid_print
+    print(bases);
+  });
+
+  test('jitter varia e nunca ultrapassa 25%', () {
+    final rnd = Random(7);
+    final samples = {for (var i = 0; i < 200; i++) backoffDelay(3, rnd).inMilliseconds};
+    expect(samples.length, greaterThan(10));
+    expect(samples.every((ms) => ms >= 4000 && ms <= 5000), isTrue);
+  });
+
+  test('tentativas muito altas não estouram', () {
+    expect(backoffDelay(1000, Random()).inMilliseconds, lessThanOrEqualTo(37500));
+  });
+}
+```
+
+Como testar: `flutter test test/backoff_test.dart --reporter expanded`. Para ver o efeito real, rode o Dashboard da seção 7 e desligue o ESP32 por um minuto.
+
+O que observar: a tabela `[1000..1250, 2000..2500, ...]` mostra o crescimento e o teto; com `Random` semeado o teste é determinístico. O jitter impede que vários celulares reconectem no mesmo milissegundo após uma queda coletiva.
+
 ---
 
 ## 4. BLE em background
@@ -313,10 +670,61 @@ No `flutter_blue_plus`, a restauração é habilitada com `FlutterBluePlus.setOp
 
 Estratégia prática: conecte com `autoConnect`, mantenha o notify ligado, trate cada notificação rapidamente (grave localmente) e dispare uma notificação local para alertas. No Android o Dart roda continuamente no foreground service (com notificação persistente obrigatória); no iOS só há intervalos curtos por evento.
 
----|---|---|
+| Aspecto | Android | iOS |
+|---|---|---|
 | Conexão com tela desligada | Sim (foreground service) | Sim (`bluetooth-central`) |
 | Dart rodando continuamente | Sim, no serviço | Não; só intervalos curtos por evento |
 | Notificação persistente obrigatória | Sim | Não |
+
+### Mini-projeto: Conexão persistente com autoConnect e restauração de estado
+
+Objetivo: manter um notify ativo com `autoConnect: true`, reinscrevendo-o a cada reconexão, e registrar com horário cada mudança de estado para comprovar o comportamento com a tela apagada. No iOS ativa também a restauração de estado.
+
+```dart
+// lib/mini/auto_connect.dart
+import 'dart:async';
+
+import 'package:flutter/material.dart';
+import 'package:flutter_blue_plus/flutter_blue_plus.dart';
+
+import 'lab.dart';
+import 'mini_log.dart';
+
+String _t() => DateTime.now().toIso8601String().substring(11, 19);
+
+Future<void> _subscribe(BluetoothDevice d, void Function(String) log) async {
+  final counter = (await d.discoverServices())
+      .firstWhere((s) => s.uuid == kLabService)
+      .characteristics
+      .firstWhere((c) => c.uuid == kLabCounter);
+  final sub = counter.onValueReceived.listen((b) => log('${_t()} dado: $b'));
+  d.cancelWhenDisconnected(sub);
+  await counter.setNotifyValue(true); // a inscrição não sobrevive à queda
+}
+
+Future<void> main() async {
+  WidgetsFlutterBinding.ensureInitialized();
+  await FlutterBluePlus.setOptions(restoreState: true); // iOS e macOS
+  runApp(MiniLogApp(
+    title: 'autoConnect',
+    run: (log) async {
+      final d = await findDevice(service: kLabService); // só na 1ª vez
+      final sub = d.connectionState.listen((s) async {
+        log('${_t()} estado: ${s.name}');
+        if (s == BluetoothConnectionState.connected) await _subscribe(d, log);
+      });
+      await d.connect(autoConnect: true, mtu: null); // mtu deve ser null com autoConnect
+      await Future<void>.delayed(const Duration(minutes: 5));
+      await sub.cancel();
+      await d.disconnect();
+    },
+  ));
+}
+```
+
+Como testar: LabBLE ligado, `flutter run -t lib/mini/auto_connect.dart`, toque em Executar e aguarde os primeiros dados. Apague a tela por alguns minutos, depois reinicie o ESP32 (EN) e acenda a tela. No iOS, habilite `bluetooth-central` em Background Modes (seção 3.2 do capítulo anterior). No Android, sem foreground service o Dart pode ser suspenso com a tela apagada: o registro mostra a diferença entre os horários.
+
+O que observar: o `connect` com `autoConnect` volta sem esperar a conexão; a reconexão após o reset do ESP32 é feita pelo sistema, e o `_subscribe` roda de novo a cada `connected`. No iOS os eventos continuam chegando em segundo plano por curtos intervalos; no Android, só com o serviço em primeiro plano (seção 4.1).
 
 ---
 
@@ -413,6 +821,132 @@ void loop() {
 
 A biblioteca cria o descriptor 0x2902 automaticamente para characteristics com NOTIFY. Não bloqueie callbacks: elas rodam na task do host BLE. Para o alarme (`TYPE 0x02`), monte outro frame com `buildFrame` e notifique da mesma forma.
 
+### Mini-projeto: Alarme por botão (TYPE 0x02)
+
+Objetivo: o firmware envia um frame de alarme quando o botão BOOT (GPIO 0) é pressionado e o app o decodifica com `FrameAssembler` e `SensorCodec`, tratando alarme e leitura pelo mesmo `switch`. O sketch é completo e independente do da seção 5.1.
+
+```cpp
+// alarme_botao.ino
+#include <NimBLEDevice.h>
+
+#define SERVICE_UUID "4fafc201-1fb5-459e-8fcc-c5c9c331914b"
+#define SENSOR_UUID  "beb5483e-36e1-4688-b7f5-ea07361b26a8"
+const int kButtonPin = 0;  // botão BOOT, ativo em LOW
+
+NimBLECharacteristic* sensorChar;
+volatile bool connected = false;
+uint8_t seq = 0;
+
+uint16_t crc16_ccitt(const uint8_t* d, size_t len) {
+  uint16_t crc = 0xFFFF;
+  for (size_t i = 0; i < len; i++) {
+    crc ^= (uint16_t)d[i] << 8;
+    for (int b = 0; b < 8; b++)
+      crc = (crc & 0x8000) ? (uint16_t)((crc << 1) ^ 0x1021) : (uint16_t)(crc << 1);
+  }
+  return crc;
+}
+
+size_t buildFrame(uint8_t type, const uint8_t* p, uint8_t len, uint8_t* out) {
+  out[0] = 0xA5; out[1] = 1; out[2] = type; out[3] = seq++; out[4] = len;
+  memcpy(&out[5], p, len);
+  uint16_t crc = crc16_ccitt(&out[1], 4 + len);
+  out[5 + len] = crc & 0xFF;
+  out[6 + len] = crc >> 8;
+  return 7 + len;
+}
+
+class ServerCb : public NimBLEServerCallbacks {
+  void onConnect(NimBLEServer*, NimBLEConnInfo&) override { connected = true; }
+  void onDisconnect(NimBLEServer*, NimBLEConnInfo&, int) override {
+    connected = false;
+    NimBLEDevice::startAdvertising();
+  }
+};
+
+void setup() {
+  pinMode(kButtonPin, INPUT_PULLUP);
+  NimBLEDevice::init("ESP32-Sensor");
+  NimBLEDevice::setMTU(247);
+  NimBLEServer* server = NimBLEDevice::createServer();
+  server->setCallbacks(new ServerCb());
+  NimBLEService* svc = server->createService(SERVICE_UUID);
+  sensorChar = svc->createCharacteristic(SENSOR_UUID,
+      NIMBLE_PROPERTY::READ | NIMBLE_PROPERTY::NOTIFY);  // use INDICATE para exigir ACK
+  svc->start();
+  NimBLEAdvertising* adv = NimBLEDevice::getAdvertising();
+  adv->addServiceUUID(SERVICE_UUID);
+  adv->start();
+}
+
+void loop() {
+  static bool prev = HIGH;
+  static uint32_t lastMs = 0;
+  bool now = digitalRead(kButtonPin);
+  if (connected && prev == HIGH && now == LOW && millis() - lastMs > 200) {  // borda + debounce
+    lastMs = millis();
+    uint8_t code = 1;  // 1 = botão pressionado
+    uint8_t frame[16];
+    size_t n = buildFrame(0x02, &code, 1, frame);
+    sensorChar->setValue(frame, n);
+    sensorChar->notify();
+  }
+  prev = now;
+  delay(5);
+}
+```
+
+```dart
+// lib/mini/alarme_botao.dart  (usa lab.dart e mini_log.dart do capítulo 32)
+import 'package:flutter/material.dart';
+import 'package:flutter_blue_plus/flutter_blue_plus.dart';
+
+import '../features/sensor_dashboard/domain/protocol.dart';
+import 'lab.dart';
+import 'mini_log.dart';
+
+final _sensor = Guid('beb5483e-36e1-4688-b7f5-ea07361b26a8');
+
+void main() => runApp(MiniLogApp(
+      title: 'Alarme por botão',
+      run: (log) async {
+        final d = await findDevice(service: kLabService);
+        await d.connect(timeout: const Duration(seconds: 15), mtu: 247);
+        try {
+          final c = (await d.discoverServices())
+              .firstWhere((s) => s.uuid == kLabService)
+              .characteristics
+              .firstWhere((c) => c.uuid == _sensor);
+          final assembler = FrameAssembler();
+          final sub = c.onValueReceived.listen((bytes) {
+            for (final f in assembler.add(bytes)) {
+              try {
+                switch (const SensorCodec().decode(f)) {
+                  case AlarmMessage(:final seq, :final code):
+                    log('ALARME seq=$seq código=$code');
+                  case ReadingMessage r:
+                    log('leitura ${r.temperatureC} C');
+                }
+              } on ProtocolException catch (e) {
+                log('frame inválido: ${e.message}');
+              }
+            }
+          });
+          d.cancelWhenDisconnected(sub);
+          await c.setNotifyValue(true);
+          log('Aperte o botão BOOT do ESP32 (60 s)...');
+          await Future<void>.delayed(const Duration(seconds: 60));
+        } finally {
+          await d.disconnect();
+        }
+      },
+    ));
+```
+
+Como testar: grave o sketch, `flutter run -t lib/mini/alarme_botao.dart` e aperte BOOT. Sem ESP32: no nRF Connect, publique a characteristic `beb5483e-...` com notify e envie o alarme `A5 01 02 05 01 01 D5 9E` (seq 5, código 1) ou o frame de leitura `A5 01 01 01 08 92 09 70 17 74 0E 64 00 59 0F`.
+
+O que observar: cada aperto gera um `ALARME` com `seq` incrementado; se o aparelho estiver longe e um aperto sumir, o salto no `seq` revela a perda. Para alarmes que não podem se perder, troque `NOTIFY` por `INDICATE` e use `sensorChar->indicate()`.
+
 ### 5.2 Alternativa com ESP-IDF e FreeRTOS
 
 No ESP-IDF, uma task FreeRTOS lê o sensor e publica em uma fila, enquanto o host NimBLE (outra task) envia as notificações. Parta do exemplo oficial `bluetooth/nimble/bleprph` (advertising e eventos GAP) e acrescente o service. Trecho essencial (UUID de 128 bits em little-endian, ordem inversa da string):
@@ -436,6 +970,93 @@ Em `app_main`: `nvs_flash_init()`, `nimble_port_init()`, `ble_svc_gap_init()`, `
 ### 5.3 Boas práticas de firmware
 
 Reinicie o advertising ao desconectar (senão o device some até o reset), inclua service UUID e nome curto no advertising (31 bytes), use advertising de 100 a 500 ms, ajuste os connection params após conectar, use light/deep sleep entre amostras, mantenha o watchdog (TWDT) ativo, exponha o Device Information Service e nunca bloqueie callbacks BLE.
+
+### Mini-projeto: Characteristic protegida com bonding
+
+Objetivo: expor um valor que só pode ser lido por um central pareado (criptografia com LE Secure Connections, modo Just Works) e ver o app disparar o pairing, o sistema guardar as chaves (bond) e a reconexão seguinte dispensar o diálogo.
+
+```cpp
+// seguro.ino
+#include <NimBLEDevice.h>
+
+#define SERVICE_UUID "4fafc201-1fb5-459e-8fcc-c5c9c331914b"
+#define SECRET_UUID  "5d2e0001-7a1b-4c3d-8e9f-0a1b2c3d4e5f"
+
+class ServerCb : public NimBLEServerCallbacks {
+  void onDisconnect(NimBLEServer*, NimBLEConnInfo&, int) override {
+    NimBLEDevice::startAdvertising();
+  }
+};
+
+void setup() {
+  Serial.begin(115200);
+  NimBLEDevice::init("ESP32-Seguro");
+  // bonding, sem MITM (Just Works), Secure Connections
+  NimBLEDevice::setSecurityAuth(true, false, true);
+  NimBLEDevice::setSecurityIOCap(BLE_HS_IO_NO_INPUT_OUTPUT);
+  // Com passkey: setSecurityAuth(true, true, true), IOCap DISPLAY_ONLY,
+  // NimBLEDevice::setSecurityPasskey(123456) e a flag READ_AUTHEN abaixo.
+
+  NimBLEServer* server = NimBLEDevice::createServer();
+  server->setCallbacks(new ServerCb());
+  NimBLEService* svc = server->createService(SERVICE_UUID);
+  NimBLECharacteristic* secret = svc->createCharacteristic(
+      SECRET_UUID, NIMBLE_PROPERTY::READ | NIMBLE_PROPERTY::READ_ENC);  // exige link criptografado
+  secret->setValue("codigo-da-fechadura-1234");
+  svc->start();
+
+  NimBLEAdvertising* adv = NimBLEDevice::getAdvertising();
+  adv->addServiceUUID(SERVICE_UUID);
+  adv->start();
+  // Para repetir o teste do zero: NimBLEDevice::deleteAllBonds(); no setup.
+}
+
+void loop() { delay(1000); }
+```
+
+```dart
+// lib/mini/bonding.dart  (usa lab.dart e mini_log.dart do capítulo 32)
+import 'dart:convert';
+import 'dart:io';
+
+import 'package:flutter/material.dart';
+import 'package:flutter_blue_plus/flutter_blue_plus.dart';
+
+import 'lab.dart';
+import 'mini_log.dart';
+
+final _secret = Guid('5d2e0001-7a1b-4c3d-8e9f-0a1b2c3d4e5f');
+
+void main() => runApp(MiniLogApp(
+      title: 'Bonding',
+      run: (log) async {
+        final d = await findDevice(service: kLabService);
+        await d.connect(timeout: const Duration(seconds: 15));
+        try {
+          final c = (await d.discoverServices())
+              .firstWhere((s) => s.uuid == kLabService)
+              .characteristics
+              .firstWhere((c) => c.uuid == _secret);
+
+          if (Platform.isAndroid) {
+            log('bond antes: ${(await d.bondState.first).name}');
+            await d.createBond(); // abre o diálogo de pareamento
+            log('bond depois: ${(await d.bondState.first).name}');
+          }
+          // No iOS o pairing é disparado pela própria leitura protegida.
+          log('segredo: ${utf8.decode(await c.read())}');
+        } on FlutterBluePlusException catch (e) {
+          log('falha ${e.code}: ${e.description}'); // 5 = INSUFFICIENT_AUTHENTICATION
+        } finally {
+          await d.disconnect();
+        }
+      },
+    ));
+```
+
+Como testar: grave o sketch e rode `flutter run -t lib/mini/bonding.dart`. Aceite o diálogo de pareamento e execute de novo: agora não há diálogo. Para repetir, remova o dispositivo nas configurações de Bluetooth do celular (ou `d.removeBond()` no Android) e chame `NimBLEDevice::deleteAllBonds()` no `setup`. No nRF Connect, conectar e ler a characteristic também dispara o pairing, o que serve como referência.
+
+O que observar: sem bond, a leitura falha com `INSUFFICIENT_AUTHENTICATION` (código 5) ou aciona o pairing; depois do bond, a leitura funciona e persiste entre reinícios, pois o NimBLE guarda as chaves na NVS. Just Works protege contra escuta passiva, mas não contra MITM: para fechaduras e dados de saúde use passkey (`READ_AUTHEN`) ou comparação numérica.
 
 ---
 
@@ -461,6 +1082,195 @@ App                                         ESP32
 - **Integridade**: CRC32 ou SHA-256 verificado no firmware antes de ativar. Em produção, Secure Boot e assinatura de imagem.
 - **Rollback**: `CONFIG_BOOTLOADER_APP_ROLLBACK_ENABLE` e `esp_ota_mark_app_valid_cancel_rollback()` só após o auto-teste do novo firmware.
 - **Controle de fluxo**: o app escreve blocos de `mtuNow - 3` bytes com `withoutResponse: true`, mantém no máximo uma janela de blocos sem ACK e reenvia a partir do offset confirmado. Use MTU alto, `wakelock_plus` e exija bateria mínima antes de iniciar.
+
+### Mini-projeto: Transferência em janelas com ACK (receptor e emissor)
+
+Objetivo: implementar o núcleo do fluxo de OTA: START com o tamanho, blocos sem resposta, ACK por janela, END e confirmação. O firmware grava na partição inativa com a biblioteca `Update` do Arduino-ESP32; o app envia um `.bin` de teste incluído como asset. É um ensaio de laboratório: sem autenticação, sem CRC32 e sem assinatura, não use em produto.
+
+```cpp
+// ota_ble.ino  (Arduino-ESP32 + NimBLE-Arduino 2.x; esquema de partições com OTA, o padrão)
+#include <NimBLEDevice.h>
+#include <Update.h>
+
+#define SERVICE_UUID "4fafc201-1fb5-459e-8fcc-c5c9c331914b"
+#define CTRL_UUID    "8a1f0001-5c3e-4f6b-9a0e-3b6f2c9d7e11"  // write + notify
+#define DATA_UUID    "8a1f0002-5c3e-4f6b-9a0e-3b6f2c9d7e11"  // write sem resposta
+// CTRL (app): 01 START(size u32 LE) | 03 END.  CTRL (notify): 11 READY | 10 ACK(offset) | 20 OK | 21 ERRO
+const uint32_t kWindow = 4096;
+
+NimBLECharacteristic* ctrl;
+uint32_t total = 0, received = 0, acked = 0;
+bool active = false;
+volatile bool rebootNow = false;
+
+void sendCtrl(uint8_t op, uint32_t v) {
+  uint8_t m[5] = {op, (uint8_t)v, (uint8_t)(v >> 8), (uint8_t)(v >> 16), (uint8_t)(v >> 24)};
+  ctrl->setValue(m, 5);
+  ctrl->notify();
+}
+
+class CtrlCb : public NimBLECharacteristicCallbacks {
+  void onWrite(NimBLECharacteristic* c, NimBLEConnInfo&) override {
+    NimBLEAttValue v = c->getValue();
+    const uint8_t* d = v.data();
+    if (v.size() == 5 && d[0] == 0x01) {
+      total = d[1] | (d[2] << 8) | (d[3] << 16) | ((uint32_t)d[4] << 24);
+      received = acked = 0;
+      active = Update.begin(total);       // grava na partição OTA inativa
+      sendCtrl(active ? 0x11 : 0x21, total);
+    } else if (v.size() >= 1 && d[0] == 0x03 && active) {
+      active = false;
+      bool ok = Update.end(true);         // valida a imagem
+      sendCtrl(ok ? 0x20 : 0x21, received);
+      rebootNow = ok;
+    }
+  }
+};
+
+class DataCb : public NimBLECharacteristicCallbacks {
+  void onWrite(NimBLECharacteristic* c, NimBLEConnInfo&) override {
+    if (!active) return;
+    NimBLEAttValue v = c->getValue();
+    if (Update.write((uint8_t*)v.data(), v.size()) != v.size()) {
+      active = false;
+      Update.abort();
+      sendCtrl(0x21, received);
+      return;
+    }
+    received += v.size();
+    if (received - acked >= kWindow || received == total) {
+      acked = received;
+      sendCtrl(0x10, received);
+    }
+  }
+};
+
+class ServerCb : public NimBLEServerCallbacks {
+  void onDisconnect(NimBLEServer*, NimBLEConnInfo&, int) override {
+    if (active) { Update.abort(); active = false; }
+    NimBLEDevice::startAdvertising();
+  }
+};
+
+void setup() {
+  NimBLEDevice::init("ESP32-OTA");
+  NimBLEDevice::setMTU(247);
+  NimBLEServer* server = NimBLEDevice::createServer();
+  server->setCallbacks(new ServerCb());
+  NimBLEService* svc = server->createService(SERVICE_UUID);
+  ctrl = svc->createCharacteristic(CTRL_UUID, NIMBLE_PROPERTY::WRITE | NIMBLE_PROPERTY::NOTIFY);
+  ctrl->setCallbacks(new CtrlCb());
+  svc->createCharacteristic(DATA_UUID, NIMBLE_PROPERTY::WRITE_NR)->setCallbacks(new DataCb());
+  svc->start();
+  NimBLEAdvertising* adv = NimBLEDevice::getAdvertising();
+  adv->addServiceUUID(SERVICE_UUID);
+  adv->start();
+}
+
+void loop() {
+  if (rebootNow) { delay(500); ESP.restart(); }
+  delay(10);
+}
+```
+
+```dart
+// lib/mini/ota_sender.dart  (pubspec: assets: [assets/firmware.bin])
+import 'dart:async';
+import 'dart:math';
+import 'dart:typed_data';
+
+import 'package:flutter/material.dart';
+import 'package:flutter/services.dart' show rootBundle;
+import 'package:flutter_blue_plus/flutter_blue_plus.dart';
+
+import 'lab.dart';
+import 'mini_log.dart';
+
+class OtaSender {
+  OtaSender(this.ctrl, this.data);
+  final BluetoothCharacteristic ctrl, data;
+  static const window = 8192; // bytes em voo; o firmware confirma a cada 4096
+  int _acked = 0;
+  bool _ready = false, _done = false;
+  String? _error;
+
+  Future<void> send(Uint8List fw, {required int mtu, void Function(double)? onProgress}) async {
+    final sub = ctrl.onValueReceived.listen((m) {
+      final off = m.length >= 5
+          ? ByteData.sublistView(Uint8List.fromList(m)).getUint32(1, Endian.little)
+          : 0;
+      switch (m[0]) {
+        case 0x11: _ready = true;
+        case 0x10: _acked = off;
+        case 0x20: _done = true;
+        case 0x21: _error = 'firmware recusou (offset $off)';
+      }
+    });
+    ctrl.device.cancelWhenDisconnected(sub);
+    await ctrl.setNotifyValue(true);
+
+    final start = ByteData(5)
+      ..setUint8(0, 0x01)
+      ..setUint32(1, fw.length, Endian.little);
+    await ctrl.write(start.buffer.asUint8List());
+    await _until(() => _ready, 'READY');
+
+    final chunk = mtu - 3;
+    var sent = 0;
+    while (sent < fw.length) {
+      await _until(() => sent - _acked < window, 'ACK'); // controle de fluxo
+      final end = min(sent + chunk, fw.length);
+      await data.write(fw.sublist(sent, end), withoutResponse: true);
+      sent = end;
+      onProgress?.call(sent / fw.length);
+    }
+    await ctrl.write([0x03]);
+    await _until(() => _done, 'OK');
+    await sub.cancel();
+  }
+
+  Future<void> _until(bool Function() ok, String what) async {
+    final limit = DateTime.now().add(const Duration(seconds: 10));
+    while (!ok()) {
+      if (_error != null) throw StateError(_error!);
+      if (DateTime.now().isAfter(limit)) throw TimeoutException('sem $what do firmware');
+      await Future<void>.delayed(const Duration(milliseconds: 5));
+    }
+  }
+}
+
+void main() => runApp(MiniLogApp(
+      title: 'OTA via BLE',
+      run: (log) async {
+        final fw = (await rootBundle.load('assets/firmware.bin')).buffer.asUint8List();
+        log('Firmware: ${fw.length} bytes');
+        final d = await findDevice(service: kLabService);
+        await d.connect(timeout: const Duration(seconds: 15), mtu: 247);
+        try {
+          final svc = (await d.discoverServices()).firstWhere((s) => s.uuid == kLabService);
+          BluetoothCharacteristic ch(String u) =>
+              svc.characteristics.firstWhere((c) => c.uuid == Guid(u));
+          var lastPct = -1;
+          await OtaSender(ch('8a1f0001-5c3e-4f6b-9a0e-3b6f2c9d7e11'),
+                  ch('8a1f0002-5c3e-4f6b-9a0e-3b6f2c9d7e11'))
+              .send(fw, mtu: d.mtuNow, onProgress: (p) {
+            final pct = (p * 100).floor() ~/ 10 * 10;
+            if (pct != lastPct) {
+              lastPct = pct;
+              log('$pct %');
+            }
+          });
+          log('OTA concluída: o ESP32 vai reiniciar.');
+        } finally {
+          await d.disconnect();
+        }
+      },
+    ));
+```
+
+Como testar: no Arduino IDE, gere o binário do próprio sketch (Sketch > Exportar binário compilado) e copie o arquivo `.ino.bin` (não o `bootloader` nem o `merged`) para `assets/firmware.bin`. Grave o sketch por USB uma vez, depois rode `flutter run -t lib/mini/ota_sender.dart`. O ESP32 reinicia com a imagem recebida; para ver a diferença, grave antes uma versão que imprima "v1" na Serial e envie por BLE a que imprime "v2". Não há alternativa com nRF Connect, pois o fluxo exige o par de characteristics e o `Update` do ESP32.
+
+O que observar: o progresso anda por janelas (o emissor para quando há 8 KB sem ACK); desconectar no meio aborta o `Update` e o firmware antigo continua intacto; um `.bin` truncado faz o `Update.end` falhar e vem `0x21`. Em produto acrescente CRC32 ou SHA-256 no START e no END, rollback e autenticação, como na lista acima.
 
 ---
 
@@ -799,11 +1609,9 @@ class Terminal {
     await tx.setNotifyValue(true);
   }
 
-  // send(): utf8.encode('$text
-'), fragmentado em blocos de device.mtuNow - 3 bytes
+  // Envia "texto\n", fragmentado em blocos de device.mtuNow - 3 bytes
   Future<void> send(String text) async {
-    final data = utf8.encode('$text
-'), n = device.mtuNow - 3;
+    final data = utf8.encode('$text\n'), n = device.mtuNow - 3;
     for (var i = 0; i < data.length; i += n) {
       await _rx.write(data.sublist(i, (i + n).clamp(0, data.length)));
     }
@@ -827,286 +1635,355 @@ Para múltiplos dispositivos: um repository por device (`family` do Riverpod, co
 
 ---
 
-## 10. Erros comuns
+## 10. Projeto: Pacote de sensores com parser binário testado
+
+Objetivo: transformar o protocolo das seções 2.3 a 2.5 em um pacote Dart puro (`sensor_protocol`), sem dependência de Flutter nem de BLE, com `encode` e `decode`, remontagem de frames e uma suíte de testes que serve de contrato entre app e firmware. O Dashboard da seção 7 passa a depender do pacote, e o frame golden dos testes é o mesmo usado nos mini-projetos (inspetor, nRF Connect, firmware).
+
+```text
+sensor_protocol/
+  pubspec.yaml
+  lib/
+    sensor_protocol.dart          (exporta a API pública)
+    src/
+      crc16.dart
+      messages.dart
+      codec.dart                  (encode + decode)
+      frame_assembler.dart
+  test/
+    crc16_test.dart
+    codec_test.dart
+    frame_assembler_test.dart
+```
+
+```yaml
+# sensor_protocol/pubspec.yaml
+name: sensor_protocol
+description: Codec binário do sensor BLE (frame com SOF, CRC-16 e payload tipado).
+version: 1.0.0
+publish_to: none
+
+environment:
+  sdk: ^3.4.0
+
+dev_dependencies:
+  test: ^1.25.0
+```
+
+```dart
+// lib/sensor_protocol.dart
+export 'src/codec.dart';
+export 'src/crc16.dart';
+export 'src/frame_assembler.dart';
+export 'src/messages.dart';
+```
+
+```dart
+// lib/src/crc16.dart
+/// CRC-16/CCITT-FALSE: poly 0x1021, init 0xFFFF, sem reflexão, sem XOR final.
+int crc16Ccitt(List<int> data, {int start = 0, int? end}) {
+  var crc = 0xFFFF;
+  for (var k = start; k < (end ?? data.length); k++) {
+    crc ^= (data[k] & 0xFF) << 8;
+    for (var i = 0; i < 8; i++) {
+      crc = ((crc & 0x8000) != 0 ? (crc << 1) ^ 0x1021 : crc << 1) & 0xFFFF;
+    }
+  }
+  return crc;
+}
+```
+
+```dart
+// lib/src/messages.dart
+const kSof = 0xA5;
+const kVersion = 1;
+const typeReading = 0x01;
+const typeAlarm = 0x02;
+
+sealed class SensorMessage {
+  const SensorMessage(this.seq);
+  final int seq;
+}
+
+class ReadingMessage extends SensorMessage {
+  const ReadingMessage(super.seq,
+      {required this.temperatureC,
+      required this.humidity,
+      required this.batteryMv,
+      required this.uptimeS});
+  final double temperatureC, humidity;
+  final int batteryMv, uptimeS;
+}
+
+class AlarmMessage extends SensorMessage {
+  const AlarmMessage(super.seq, this.code);
+  final int code;
+}
+
+class ProtocolException implements Exception {
+  const ProtocolException(this.message);
+  final String message;
+  @override
+  String toString() => 'ProtocolException: $message';
+}
+```
+
+```dart
+// lib/src/codec.dart
+import 'dart:typed_data';
+
+import 'crc16.dart';
+import 'messages.dart';
+
+class SensorCodec {
+  const SensorCodec();
+  static const headerLength = 5; // SOF VER TYPE SEQ LEN
+
+  Uint8List encode(SensorMessage m) {
+    final (type, payload) = switch (m) {
+      ReadingMessage r => (typeReading, _readingPayload(r)),
+      AlarmMessage a => (typeAlarm, Uint8List.fromList([a.code])),
+    };
+    final end = headerLength + payload.length;
+    final bd = ByteData(end + 2)
+      ..setUint8(0, kSof)
+      ..setUint8(1, kVersion)
+      ..setUint8(2, type)
+      ..setUint8(3, m.seq & 0xFF)
+      ..setUint8(4, payload.length);
+    final bytes = bd.buffer.asUint8List()..setRange(headerLength, end, payload);
+    bd.setUint16(end, crc16Ccitt(bytes, start: 1, end: end), Endian.little);
+    return bytes;
+  }
+
+  Uint8List _readingPayload(ReadingMessage r) => (ByteData(8)
+        ..setInt16(0, (r.temperatureC * 100).round(), Endian.little)
+        ..setUint16(2, (r.humidity * 100).round(), Endian.little)
+        ..setUint16(4, r.batteryMv, Endian.little)
+        ..setUint16(6, r.uptimeS, Endian.little))
+      .buffer
+      .asUint8List();
+
+  SensorMessage decode(Uint8List f) {
+    if (f.length < headerLength + 2) throw const ProtocolException('frame curto');
+    final bd = ByteData.sublistView(f);
+    if (bd.getUint8(0) != kSof) throw const ProtocolException('SOF inválido');
+    if (bd.getUint8(1) != kVersion) {
+      throw const ProtocolException('versão não suportada');
+    }
+    final type = bd.getUint8(2), seq = bd.getUint8(3), len = bd.getUint8(4);
+    if (f.length != headerLength + len + 2) {
+      throw const ProtocolException('LEN inconsistente');
+    }
+    if (bd.getUint16(headerLength + len, Endian.little) !=
+        crc16Ccitt(f, start: 1, end: headerLength + len)) {
+      throw const ProtocolException('CRC inválido');
+    }
+    final p = ByteData.sublistView(f, headerLength, headerLength + len);
+    switch (type) {
+      case typeReading:
+        if (len < 8) throw const ProtocolException('payload curto');
+        return ReadingMessage(seq,
+            temperatureC: p.getInt16(0, Endian.little) / 100,
+            humidity: p.getUint16(2, Endian.little) / 100,
+            batteryMv: p.getUint16(4, Endian.little),
+            uptimeS: p.getUint16(6, Endian.little));
+      case typeAlarm:
+        if (len < 1) throw const ProtocolException('payload curto');
+        return AlarmMessage(seq, p.getUint8(0));
+      default:
+        throw ProtocolException('tipo desconhecido: $type');
+    }
+  }
+}
+```
+
+```dart
+// lib/src/frame_assembler.dart
+import 'dart:typed_data';
+
+import 'codec.dart';
+import 'crc16.dart';
+import 'messages.dart';
+
+/// Remonta frames a partir de fragmentos; descarta lixo e falsos SOF.
+class FrameAssembler {
+  FrameAssembler({this.maxBuffer = 1024});
+  final int maxBuffer;
+  List<int> _buf = [];
+
+  List<Uint8List> add(List<int> chunk) {
+    _buf = [..._buf, ...chunk];
+    final frames = <Uint8List>[];
+    while (true) {
+      final start = _buf.indexOf(kSof);
+      if (start < 0) {
+        _buf = [];
+        break;
+      }
+      _buf = _buf.sublist(start);
+      if (_buf.length < SensorCodec.headerLength) break;
+      final total = SensorCodec.headerLength + _buf[4] + 2;
+      if (_buf.length < total) break;
+      final f = Uint8List.fromList(_buf.sublist(0, total));
+      if (crc16Ccitt(f, start: 1, end: total - 2) ==
+          ByteData.sublistView(f).getUint16(total - 2, Endian.little)) {
+        frames.add(f);
+        _buf = _buf.sublist(total);
+      } else {
+        _buf = _buf.sublist(1);
+      }
+    }
+    if (_buf.length > maxBuffer) _buf = []; // proteção contra fluxo corrompido
+    return frames;
+  }
+
+  void reset() => _buf = [];
+}
+```
+
+Testes (o contrato do protocolo):
+
+```dart
+// test/crc16_test.dart
+import 'package:sensor_protocol/sensor_protocol.dart';
+import 'package:test/test.dart';
+
+void main() {
+  test('vetor padrão CRC-16/CCITT-FALSE', () {
+    expect(crc16Ccitt('123456789'.codeUnits), 0x29B1);
+  });
+  test('entrada vazia devolve o valor inicial', () {
+    expect(crc16Ccitt(const []), 0xFFFF);
+  });
+}
+```
+
+```dart
+// test/codec_test.dart
+import 'dart:typed_data';
+
+import 'package:sensor_protocol/sensor_protocol.dart';
+import 'package:test/test.dart';
+
+const codec = SensorCodec();
+// Mesmo frame que o firmware e o nRF Connect usam nos testes manuais.
+final golden = Uint8List.fromList([
+  0xA5, 0x01, 0x01, 0x01, 0x08, 0x92, 0x09, 0x70, 0x17, 0x74, 0x0E, 0x64, 0x00, 0x59, 0x0F,
+]);
+
+Uint8List reading({double t = 24.5}) => codec.encode(ReadingMessage(1,
+    temperatureC: t, humidity: 60, batteryMv: 3700, uptimeS: 100));
+
+void main() {
+  test('encode gera o frame de referência (golden)', () {
+    expect(reading(), golden);
+  });
+
+  test('decode do golden', () {
+    final m = codec.decode(golden) as ReadingMessage;
+    expect([m.seq, m.temperatureC, m.humidity, m.batteryMv, m.uptimeS],
+        [1, 24.5, 60.0, 3700, 100]);
+  });
+
+  test('temperatura negativa faz round trip', () {
+    final m = codec.decode(reading(t: -5.25)) as ReadingMessage;
+    expect(m.temperatureC, -5.25);
+  });
+
+  test('alarme faz round trip', () {
+    final m = codec.decode(codec.encode(const AlarmMessage(7, 3))) as AlarmMessage;
+    expect([m.seq, m.code], [7, 3]);
+  });
+
+  test('qualquer bit invertido é rejeitado', () {
+    for (var i = 0; i < golden.length; i++) {
+      for (var bit = 0; bit < 8; bit++) {
+        final bad = Uint8List.fromList(golden)..[i] ^= 1 << bit;
+        expect(() => codec.decode(bad), throwsA(isA<ProtocolException>()),
+            reason: 'byte $i bit $bit');
+      }
+    }
+  });
+
+  test('frame truncado é rejeitado', () {
+    expect(() => codec.decode(Uint8List.sublistView(golden, 0, 10)),
+        throwsA(isA<ProtocolException>()));
+  });
+
+  test('tipo desconhecido com CRC válido', () {
+    final f = codec.encode(const AlarmMessage(0, 1));
+    f[2] = 0x7F;
+    ByteData.sublistView(f).setUint16(
+        f.length - 2, crc16Ccitt(f, start: 1, end: f.length - 2), Endian.little);
+    expect(() => codec.decode(f), throwsA(predicate((e) =>
+        e is ProtocolException && e.message.contains('tipo'))));
+  });
+}
+```
+
+```dart
+// test/frame_assembler_test.dart
+import 'dart:math';
+import 'dart:typed_data';
+
+import 'package:sensor_protocol/sensor_protocol.dart';
+import 'package:test/test.dart';
+
+final frame = const SensorCodec().encode(const ReadingMessage(1,
+    temperatureC: 24.5, humidity: 60, batteryMv: 3700, uptimeS: 100));
+
+List<Uint8List> feed(List<int> stream, Random rnd) {
+  final asm = FrameAssembler();
+  final out = <Uint8List>[];
+  for (var i = 0; i < stream.length;) {
+    final n = min(1 + rnd.nextInt(7), stream.length - i); // pedaços de 1 a 7 bytes
+    out.addAll(asm.add(stream.sublist(i, i + n)));
+    i += n;
+  }
+  return out;
+}
+
+void main() {
+  test('três frames, lixo no meio e fragmentação aleatória', () {
+    final stream = [0x00, 0xFF, ...frame, ...frame, 0x13, ...frame];
+    for (var seed = 0; seed < 50; seed++) {
+      expect(feed(stream, Random(seed)), [frame, frame, frame], reason: 'seed $seed');
+    }
+  });
+
+  test('falso SOF antes do frame real', () {
+    expect(feed([0xA5, 0x00, ...frame], Random(1)), [frame]);
+  });
+
+  test('dois frames no mesmo chunk', () {
+    expect(FrameAssembler().add([...frame, ...frame]), [frame, frame]);
+  });
+
+  test('frame com CRC errado é descartado', () {
+    final bad = Uint8List.fromList(frame)..[6] ^= 0xFF;
+    expect(feed([...bad, ...frame], Random(2)), [frame]);
+  });
+}
+```
+
+Uso no app (Dashboard da seção 7): no `pubspec.yaml` do app, `sensor_protocol: {path: ../sensor_protocol}`; apague `domain/protocol.dart` e troque os imports por `package:sensor_protocol/sensor_protocol.dart`. O `SensorRepository` continua igual.
+
+Como rodar: `cd sensor_protocol && dart pub get && dart test`. Os 13 testes rodam em milissegundos, sem aparelho. Para fechar o ciclo com o hardware, cole o frame golden no inspetor da seção 2.4 e envie-o pelo nRF Connect ou pelo firmware da seção 5.1.
+
+O que observar: o teste de bit invertido varre os 120 bits do frame e garante que nenhuma corrupção vira leitura válida; o teste golden trava o formato de fio, então qualquer mudança de ordem de campo ou endianness quebra o CI antes de chegar ao firmware. Ao evoluir o protocolo (novo `TYPE`, campo no fim do payload), acrescente primeiro o caso de teste e o frame golden correspondente, e só depois o código nos dois lados.
+
+---
+
+## 11. Erros comuns
 
 | Problema | Causa | Solução |
 |---|---|---|
 | Perda silenciosa de notifies | Taxa alta, buffer cheio, sem ACK | `SEQ` para detectar; agrupar amostras; indicate para dados críticos |
-
----
-
-## 11. Projeto TaskFlow – Etapa 11 (parte 2): pacote de sensor e dashboard
-
-### Objetivo e resultado
-
-Na parte 1 (capítulo anterior) o TaskFlow ganhou o scan BLE. Agora ele precisa entender o que o sensor diz. Esta parte entrega o modelo `SensorReading`, o pacote binário de 7 bytes com `parseSensorPacket` e `encodeSensorPacket`, os testes de unidade do parser, a tela de dashboard com temperatura e umidade, e o fluxo de teste com o `FakeBleRepository`.
-
-Ao final, tocar em um sensor da lista abre `/sensors/:id`, conecta, mostra "Conectando..." e depois dois cartões com temperatura e umidade atualizando a cada notify.
-
-### Passo 1: os modelos
-
-`BleDevice` já existe. Acrescente `SensorReading`, a leitura já decodificada, com igualdade por valor para facilitar os testes:
-
-```dart
-// lib/features/sensors/domain/sensor_models.dart (trecho)
-/// Uma leitura do sensor de temperatura e umidade.
-class SensorReading {
-  const SensorReading({
-    required this.sequence,
-    required this.temperatureC,
-    required this.humidityPct,
-  });
-
-  final int sequence;
-  final double temperatureC;
-  final double humidityPct;
-  // ... operator ==, hashCode e toString (arquivo completo no Apêndice A,
-  // em lib/features/sensors/domain/sensor_models.dart)
-}
-```
-
-### Passo 2: o formato do pacote
-
-Sensor e app precisam concordar, byte a byte, sobre o que trafega na characteristic. Definimos um pacote de 7 bytes, little-endian:
-
-| Byte | Conteúdo | Tipo | Exemplo |
-|---|---|---|---|
-| 0 | Cabeçalho fixo `0xA5` | uint8 | `A5` |
-| 1 | Número de sequência | uint8 | `07` |
-| 2-3 | Temperatura em centésimos de °C | int16 (com sinal) | `C4 09` = 2500 = 25,00 °C |
-| 4-5 | Umidade em centésimos de % | uint16 | `70 17` = 6000 = 60,00 % |
-| 6 | Checksum: soma dos bytes 0 a 5, módulo 256 | uint8 | `A5+07+C4+09+70+17 & FF` |
-
-Little-endian significa que o byte menos significativo vem primeiro: 2500 é `0x09C4`, então os bytes 2 e 3 são `C4 09`. O cabeçalho permite descartar lixo; a sequência permite perceber pacotes perdidos; o checksum detecta corrupção. A temperatura tem sinal porque a estufa pode ficar abaixo de zero.
-
-### Passo 3: parser e encoder
-
-O `parseSensorPacket` devolve um `Result` (o mesmo tipo do restante do TaskFlow): `Success` com a leitura, ou `Failure` com o motivo. Ele valida tamanho, cabeçalho e checksum antes de decodificar com `ByteData`:
-
-```dart
-// lib/features/sensors/data/sensor_packet.dart
-const packetHeader = 0xA5;
-const packetLength = 7;
-
-int _checksum(List<int> bytes) =>
-    bytes.take(packetLength - 1).fold(0, (sum, b) => sum + b) & 0xFF;
-
-Result<SensorReading> parseSensorPacket(List<int> raw) {
-  if (raw.length != packetLength) {
-    return Failure('Tamanho inválido: ${raw.length} bytes');
-  }
-  if (raw[0] != packetHeader) return const Failure('Cabeçalho inválido');
-  if (_checksum(raw) != raw[6]) return const Failure('Checksum incorreto');
-
-  // ByteData lê inteiros multi-byte; Endian.little = byte menos significativo primeiro.
-  final data = ByteData.sublistView(Uint8List.fromList(raw));
-  return Success(
-    SensorReading(
-      sequence: data.getUint8(1),
-      temperatureC: data.getInt16(2, Endian.little) / 100,
-      humidityPct: data.getUint16(4, Endian.little) / 100,
-    ),
-  );
-}
-
-/// Faz o caminho inverso (usado pelos testes e pelo fake).
-Uint8List encodeSensorPacket(SensorReading r) {
-  final data = ByteData(packetLength)
-    ..setUint8(0, packetHeader)
-    ..setUint8(1, r.sequence)
-    ..setInt16(2, (r.temperatureC * 100).round(), Endian.little)
-    ..setUint16(4, (r.humidityPct * 100).round(), Endian.little);
-  data.setUint8(6, _checksum(data.buffer.asUint8List()));
-  return data.buffer.asUint8List();
-}
-```
-
-O arquivo começa com `import 'dart:typed_data';` e os imports de `core/result.dart` e `sensor_models.dart`; o comentário de documentação com a tabela de bytes também está nele (arquivo completo no Apêndice A, em `lib/features/sensors/data/sensor_packet.dart`).
-
-### Passo 4: ligando o parser ao BLE
-
-Na implementação com `flutter_blue_plus` (criada na parte 1), falta o método `readings`: descobrir os services, localizar a characteristic, ligar o notify e decodificar cada pacote. O pacote corrompido é simplesmente descartado.
-
-```dart
-// lib/features/sensors/data/flutter_blue_plus_ble_repository.dart (trecho)
-  @override
-  Stream<SensorReading> readings(String deviceId) async* {
-    final device = BluetoothDevice.fromId(deviceId);
-    final services = await device.discoverServices();
-    final characteristic = services
-        .firstWhere((s) => s.uuid == sensorService)
-        .characteristics
-        .firstWhere((c) => c.uuid == sensorCharacteristic);
-
-    // "Notify": o sensor avisa a cada nova leitura, sem polling.
-    await characteristic.setNotifyValue(true);
-    await for (final bytes in characteristic.onValueReceived) {
-      // Pacote corrompido é descartado; o próximo chega em instantes.
-      if (parseSensorPacket(bytes) case Success(:final value)) yield value;
-    }
-  }
-```
-
-E no arquivo de providers, o `readingsProvider` conecta, entrega as leituras e desconecta sozinho quando a tela fecha:
-
-```dart
-// lib/features/sensors/presentation/sensors_providers.dart (trecho)
-final readingsProvider =
-    StreamProvider.autoDispose.family<SensorReading, String>((ref, id) async* {
-  final ble = ref.watch(bleRepositoryProvider);
-  await ble.connect(id);
-  ref.onDispose(() => ble.disconnect(id));
-  yield* ble.readings(id);
-});
-```
-
-### Passo 5: a tela de dashboard
-
-```dart
-// lib/features/sensors/presentation/sensor_dashboard_page.dart (trecho)
-class SensorDashboardPage extends ConsumerWidget {
-  const SensorDashboardPage({super.key, required this.deviceId});
-
-  final String deviceId;
-
-  @override
-  Widget build(BuildContext context, WidgetRef ref) {
-    final reading = ref.watch(readingsProvider(deviceId));
-
-    return Scaffold(
-      appBar: AppBar(title: const Text('Sensor')),
-      body: reading.when(
-        loading: () => const Center(child: Text('Conectando...')),
-        error: (e, _) => Center(child: Text('Falha na conexão: $e')),
-        data: (r) => Padding(
-          padding: const EdgeInsets.all(16),
-          child: Row(
-            children: [
-              _MetricCard(
-                icon: Icons.thermostat,
-                label: 'Temperatura',
-                value: '${r.temperatureC.toStringAsFixed(1)} °C',
-              ),
-              const SizedBox(width: 16),
-              _MetricCard(
-                icon: Icons.water_drop,
-                label: 'Umidade',
-                value: '${r.humidityPct.toStringAsFixed(1)} %',
-              ),
-            ],
-          ),
-        ),
-      ),
-    );
-  }
-}
-```
-
-O `_MetricCard` é um `Card` com ícone, valor e rótulo dentro de um `Expanded`; o arquivo completo está no Apêndice A, em `lib/features/sensors/presentation/sensor_dashboard_page.dart`.
-
-### Passo 6: testes de unidade do parser
-
-Crie `test/features/sensors/sensor_packet_test.dart`. O primeiro teste monta o pacote à mão, para provar que o formato da tabela está certo; o segundo cobre a temperatura negativa; o terceiro, os três erros:
-
-```dart
-// test/features/sensors/sensor_packet_test.dart (trecho)
-  test('decodifica um pacote válido (little-endian)', () {
-    // 0xA5, seq 7, temp 0x09C4 = 2500 (25,00 C), umid 0x1770 = 6000 (60,00 %)
-    final bytes = [0xA5, 0x07, 0xC4, 0x09, 0x70, 0x17];
-    final packet = [...bytes, bytes.reduce((a, b) => a + b) & 0xFF];
-
-    final result = parseSensorPacket(packet) as Success<SensorReading>;
-
-    expect(result.value.sequence, 7);
-    expect(result.value.temperatureC, 25.0);
-    expect(result.value.humidityPct, 60.0);
-  });
-
-  test('temperatura negativa (int16 com sinal)', () {
-    const reading = SensorReading(sequence: 1, temperatureC: -5.25, humidityPct: 80);
-    final parsed = parseSensorPacket(encodeSensorPacket(reading));
-    expect((parsed as Success<SensorReading>).value, reading);
-  });
-```
-
-O terceiro teste (`rejeita tamanho, cabeçalho e checksum inválidos`) codifica um pacote bom e o estraga de três formas: corta para 5 bytes, troca o cabeçalho por `0x00` e inverte o checksum com `^ 0xFF`; espera as mensagens "Tamanho...", "Cabeçalho inválido" e "Checksum incorreto". O arquivo completo está no Apêndice B, em `test/features/sensors/sensor_packet_test.dart`.
-
-### Passo 7: teste do fluxo com o fake
-
-Como o `bleRepositoryProvider` é um provider, o teste o substitui pelo fake com `overrides`, sem Bluetooth, permissão ou aparelho:
-
-```dart
-// test/features/sensors/sensors_flow_test.dart (trecho)
-  test('dashboard conecta, recebe leituras e desconecta ao fechar', () async {
-    final ble = FakeBleRepository();
-    final container = ProviderContainer(
-      overrides: [bleRepositoryProvider.overrideWithValue(ble)],
-    );
-
-    final sub = container.listen(readingsProvider('X'), (_, _) {});
-    final reading = await container.read(readingsProvider('X').future);
-
-    expect(reading.temperatureC, 23.5);
-    expect(ble.connected, {'X'});
-
-    sub.close();
-    await pumpEventQueue();
-    expect(ble.log.last, 'disconnect X');
-    container.dispose();
-  });
-```
-
-O outro teste do mesmo arquivo cobre o scan: `container.read(scanProvider.future)` devolve o "Sensor Estufa". Note o `container.listen`: como o provider é `autoDispose`, sem um ouvinte ele seria descartado no meio do teste.
-
-### Como o firmware ESP32 deve enviar o mesmo formato
-
-O firmware do capítulo (seção de firmware ESP32) precisa montar exatamente esses 7 bytes e publicá-los com notify na characteristic `00002a6e-...` do service `0000181a-...`. O ESP32 é little-endian nativo, então basta escrever os inteiros na ordem natural. O esboço abaixo (Arduino/NimBLE) ilustra a montagem; é um exemplo de referência, **não foi compilado nem testado com um ESP32 real**:
-
-```cpp
-// firmware/sensor.ino (esboço ilustrativo, não testado)
-uint8_t seq = 0;
-
-void sendReading(float tempC, float humidityPct) {
-  int16_t  t = (int16_t)lroundf(tempC * 100);       // centésimos de °C
-  uint16_t h = (uint16_t)lroundf(humidityPct * 100); // centésimos de %
-
-  uint8_t pkt[7];
-  pkt[0] = 0xA5;
-  pkt[1] = seq++;
-  pkt[2] = t & 0xFF;  pkt[3] = (t >> 8) & 0xFF;      // little-endian
-  pkt[4] = h & 0xFF;  pkt[5] = (h >> 8) & 0xFF;
-  uint8_t sum = 0;
-  for (int i = 0; i < 6; i++) sum += pkt[i];          // módulo 256 automático
-  pkt[6] = sum;
-
-  characteristic->setValue(pkt, 7);
-  characteristic->notify();
-}
-```
-
-Um truque de validação sem firmware: pegue os bytes que `encodeSensorPacket` produz no teste e grave-os com o nRF Connect na characteristic; se o app mostrar os valores certos, o formato está alinhado.
-
-### Como testar
-
-1. `flutter analyze`: sem problemas.
-2. `flutter test`: passa, incluindo `sensor_packet_test.dart` (3 testes) e `sensors_flow_test.dart` (2 testes).
-3. Com hardware: ligue o ESP32, abra o app, toque no sensor e confira o dashboard.
-
-Verificação honesta: o parser, o fluxo de providers e as telas foram verificados com `flutter analyze` e `flutter test` usando o `FakeBleRepository`. A comunicação com um ESP32 real, o notify e o firmware acima **não foram testados com hardware BLE**.
-
-### O que aprendemos
-
-- Um protocolo binário se documenta em tabela de bytes: posição, tipo, endianness e exemplo.
-- `ByteData` com `Endian.little` lê e escreve inteiros multi-byte; `int16` carrega o sinal da temperatura.
-- Cabeçalho, número de sequência e checksum tornam o parser robusto: pacote ruim vira `Failure`, não exceção.
-- Ter o `encodeSensorPacket` ao lado do parser deixa os testes (e o fake) gerarem pacotes válidos sem firmware.
-- Um provider substituível por `overrides` permite testar o fluxo conectar, ler e desconectar sem hardware.
-
-### Próxima etapa
-
-Na etapa 12 o TaskFlow ganha NFC: encostar uma tag no celular vai identificar o sensor e parear com a tarefa.
-
----
+| Valores absurdos mas sem erro | Endianness trocada entre app e firmware | `Endian.little` em todo o protocolo; teste com frame golden |
+| `CRC inválido` em todos os frames | CRC calculado sobre bytes errados (inclui SOF) ou polinômio diferente | Conferir intervalo (VER até o fim do payload) e o vetor `0x29B1` nos dois lados |
+| Frames "colados" ou cortados | Parser assume um frame por notify | Usar `FrameAssembler`; MTU 23 fragmenta qualquer frame acima de 20 bytes |
+| Leitura protegida falha com erro 5 | Sem pairing/bonding | `createBond()` (Android) ou aceitar o diálogo; criar a characteristic com `READ_ENC` |
+| OTA trava no meio | Janela sem ACK ou desconexão | Reenviar a partir do offset confirmado; abortar e manter a partição ativa |
 
 ## 12. Checklist
 
@@ -1117,4 +1994,6 @@ Na etapa 12 o TaskFlow ganha NFC: encostar uma tag no celular vai identificar o 
 - [ ] Defini o dono da conexão em background (foreground service `connectedDevice` no Android; `bluetooth-central` e restauração de estado no iOS).
 - [ ] O firmware reinicia o advertising ao desconectar, não bloqueia callbacks e expõe a versão; o OTA usa duas partições, CRC32 ou SHA-256, janela de ACK e rollback.
 - [ ] O gráfico usa janela deslizante, número limitado de pontos e animação desativada; alertas disparam na transição.
+- [ ] O protocolo vive em um pacote Dart puro com testes (frame golden, bit invertido, fragmentação) que também valem para o firmware.
+- [ ] Dados sensíveis exigem bonding (`READ_ENC` ou passkey) e o OTA de produção autentica e valida a imagem.
 - [ ] Sei quando considerar BLE Mesh, modo peripheral, multi-device ou um gateway com MQTT.
