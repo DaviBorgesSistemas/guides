@@ -17,7 +17,7 @@
 13. [Antivírus e Limpeza](#13-antivírus-e-limpeza)
 14. [Checklist](#14-checklist)
 
-JWT básico, hash de senha e rate limit estão em `seguranca-nodejs.md` e `arquitetura-backend.md`. Aqui o foco é o que vem depois.
+JWT básico, hash de senha e rate limit estão em `06-seguranca-nodejs.md` e `03-arquitetura-backend.md`. Aqui o foco é o que vem depois.
 
 ---
 

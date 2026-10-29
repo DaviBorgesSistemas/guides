@@ -1,6 +1,6 @@
 # Segurança Avançada e Cloud em Node.js
 
-> Complementa o guia `seguranca-nodejs.md` (dependências, senhas, validação, headers, CSRF/SSRF, DoS). Aqui entram protocolos de identidade, criptografia aplicada, OWASP API Top 10, noções de pentest e a infraestrutura onde o Node roda.
+> Complementa o guia `06-seguranca-nodejs.md` (dependências, senhas, validação, headers, CSRF/SSRF, DoS). Aqui entram protocolos de identidade, criptografia aplicada, OWASP API Top 10, noções de pentest e a infraestrutura onde o Node roda.
 
 ## Índice
 

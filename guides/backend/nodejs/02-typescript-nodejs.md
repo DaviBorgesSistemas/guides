@@ -919,7 +919,7 @@ export const createUser = (service: UserService) =>
 7. **Prática integrada**: seção 12; monte um módulo `users` e teste o service com um repository falso.
 8. **Decorators**: seção 10, depois de dominar generics; estude a versão experimental ao entrar no NestJS.
 
-Material relacionado: `fundamentos-nodejs.md` (base do runtime), `arquitetura-backend.md` (camadas e pastas) e `seguranca-nodejs.md` (validação, autenticação e hardening).
+Material relacionado: `01-fundamentos-nodejs.md` (base do runtime), `03-arquitetura-backend.md` (camadas e pastas) e `06-seguranca-nodejs.md` (validação, autenticação e hardening).
 
 ---
 

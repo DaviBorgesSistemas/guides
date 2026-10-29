@@ -9,9 +9,9 @@ export default {
   title: 'Backend e Segurança',
   running: 'APIs, arquitetura e proteção',
   eyebrow: 'Guia prático · Backend',
-  subtitle: 'Arquitetura e segurança de APIs em Go, Node.js e PHP, com integração corporativa via WSO2.',
-  foot: 'Go · Node.js · PHP · OWASP · WSO2',
-  colophon: `<p>Este livro reúne os guias de backend do projeto: Go, arquitetura modular em Node.js com TypeScript, arquitetura em PHP, segurança para cada stack (OWASP Top 10, dependências, sessões, JWT, headers) e API Gateway e integração corporativa com WSO2.</p>
+  subtitle: 'Arquitetura e segurança de APIs em Go e PHP, com integração corporativa via WSO2.',
+  foot: 'Go · PHP · OWASP · WSO2',
+  colophon: `<p>Este livro reúne os guias de backend do projeto: Go, arquitetura em PHP, segurança para cada stack (OWASP Top 10, dependências, sessões, JWT, headers) e API Gateway e integração corporativa com WSO2.</p>
     <p><b>Sobre a confiabilidade.</b> Versões de linguagens, bibliotecas e recomendações de segurança evoluem rápido. Valide configurações e dependências nas fontes oficiais e adapte ao seu modelo de ameaças antes de ir para produção.</p>`,
   palette: {
     navy: '#0d2b27', accent: '#10a37f', accentSoft: '#e3f6f0', tip: '#2f7d96', tipSoft: '#e8f2f6', noteSoft: '#eef3f1',
@@ -28,8 +28,7 @@ export default {
   }),
   parts: parts([
     ['go', 'Parte I', 'Go', 'Guia de Go para backend e segurança com OWASP Top 10 e boas práticas do Go 1.22+.', ['backend/golang/go.md', 'backend/golang/security-golang.md']],
-    ['node', 'Parte II', 'Node.js', 'Arquitetura modular com TypeScript, DDD e Clean Architecture, e segurança exaustiva.', ['backend/nodejs/arquitetura-backend.md', 'backend/nodejs/seguranca-nodejs.md']],
-    ['php', 'Parte III', 'PHP', 'Arquitetura de aplicações PHP e segurança de APIs REST com PHP + MySQL.', ['backend/php/architecture-php.md', 'backend/php/security-php.md']],
-    ['integracao', 'Parte IV', 'Integração corporativa', 'API Gateway, identidade e mediação com o WSO2.', ['barramento/wso2.md']],
+    ['php', 'Parte II', 'PHP', 'Arquitetura de aplicações PHP e segurança de APIs REST com PHP + MySQL.', ['backend/php/architecture-php.md', 'backend/php/security-php.md']],
+    ['integracao', 'Parte III', 'Integração corporativa', 'API Gateway, identidade e mediação com o WSO2.', ['barramento/wso2.md']],
   ]),
 };

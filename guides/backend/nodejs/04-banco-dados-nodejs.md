@@ -361,7 +361,7 @@ pool.on("error", (err) => console.error("Erro em conexão ociosa", err));
 
 ## 8. Prisma x Sequelize x TypeORM
 
-Mesmo modelo (User com Posts) nos três. O Prisma básico (schema, client) já está em `arquitetura-backend.md`; aqui o foco é a comparação.
+Mesmo modelo (User com Posts) nos três. O Prisma básico (schema, client) já está em `03-arquitetura-backend.md`; aqui o foco é a comparação.
 
 ### Sequelize
 

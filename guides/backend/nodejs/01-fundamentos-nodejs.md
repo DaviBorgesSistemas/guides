@@ -978,7 +978,7 @@ Você terminou a Fase 1 quando consegue, sem copiar e colar:
 4. **I/O**: `fs`, depois `events`, depois `stream` e `http`.
 5. **Módulos e pacotes**: CJS vs ESM, `package.json`, semver, gerenciadores.
 6. **Projetos**: 12.1 a 12.6, nessa ordem.
-7. **Próximos passos**: `arquitetura-backend.md` para estruturar APIs, `typescript-nodejs.md` para tipagem profunda e `seguranca-nodejs.md` antes de expor qualquer coisa à internet.
+7. **Próximos passos**: `03-arquitetura-backend.md` para estruturar APIs, `02-typescript-nodejs.md` para tipagem profunda e `06-seguranca-nodejs.md` antes de expor qualquer coisa à internet.
 
 ---
 
