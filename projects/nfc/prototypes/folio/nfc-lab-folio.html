@@ -1554,6 +1554,33 @@ body[data-folio="story"]{background:var(--folio-sand);}
       <!-- TAB ESCREVER -->
       <div id="tab-w" style="display:none">
 
+        <!-- NFC desativado/ausente: mesmos boxes do estado da aba Ler (storybook: NFC State, "off" e "unavailable"); o formulário some -->
+        <div class="nfc-state" id="write-gate-unavailable" style="display:none">
+          <div class="nfc-unavailable-box">
+            <div class="nfc-unavailable-ico-wrap">
+              <span class="mi-icon" style="font-size:32px">block</span>
+            </div>
+            <div class="nfc-unavailable-title">NFC não disponível</div>
+            <div class="nfc-unavailable-desc">Este dispositivo não possui hardware NFC.<br>Leitura e gravação de tags não são suportadas.</div>
+          </div>
+        </div>
+        <div class="nfc-state" id="write-gate-off" style="display:none">
+          <div class="nfc-off-box">
+            <div class="nfc-off-ico-wrap">
+              <span class="mi-icon" style="font-size:36px">toggle_off</span>
+            </div>
+            <div class="nfc-state-title">NFC desativado</div>
+            <div class="nfc-state-desc">Ative o NFC nas configurações do dispositivo para gravar ou limpar tags.</div>
+            <button class="nfc-state-action nfc-off-action" onclick="simNfcOn()">
+              <span class="mi-icon" style="font-size:14px">settings</span>
+              Abrir Configurações
+            </button>
+            <div class="nfc-state-hint">Configurações → Conexões → NFC</div>
+          </div>
+        </div>
+
+        <div id="write-form">
+
         <!-- storybook: sem componente próprio ainda (WRITE TYPE CARD) -->
         <div class="wtype-card t-json" id="wtype-card">
           <div class="wtype-ico" id="wtype-ico">
@@ -1654,6 +1681,7 @@ body[data-folio="story"]{background:var(--folio-sand);}
           </div>
         </div>
 
+        </div><!-- /write-form -->
       </div><!-- /tab-w -->
     </div><!-- /s-nfc -->
 
@@ -2985,6 +3013,15 @@ function setNfcState(state) {
   var map = { off:'DESATIVADO', unavailable:'INDISPONÍVEL', empty:'PRONTO', scanning:'LENDO', done:'LIDO', error:'ERRO' };
   var cls = { off:'re', unavailable:'', scanning:'', done:'gr', error:'re' };
   if (badge) { badge.textContent = map[state]; badge.className = 'badge ' + (cls[state]||'').trim(); }
+  renderWriteGate();
+}
+
+// aba Escrever: com NFC desativado/ausente troca o formulário pelo aviso
+function renderWriteGate() {
+  var off = nfcCurrentState === 'off', na = nfcCurrentState === 'unavailable';
+  document.getElementById('write-gate-off').style.display = off ? 'block' : 'none';
+  document.getElementById('write-gate-unavailable').style.display = na ? 'block' : 'none';
+  document.getElementById('write-form').style.display = off || na ? 'none' : 'block';
 }
 
 function startScanState() {
