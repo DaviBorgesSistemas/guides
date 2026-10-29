@@ -11,8 +11,22 @@ guides/
 │   │   ├── go.md                                     # Guia de Go para backend
 │   │   └── security-golang.md                        # Segurança em Golang: OWASP Top 10, boas práticas
 │   ├── nodejs/
-│   │   ├── arquitetura-backend.md                     # Arquitetura modular e escalável em Node.js + TypeScript
-│   │   └── seguranca-nodejs.md                        # Segurança exaustiva para Node.js
+│   │   ├── arquitetura-backend.md                        # Arquitetura modular e escalável em Node.js + TypeScript
+│   │   ├── arquitetura-enterprise-ia-nodejs.md           # Event Sourcing, CQRS, Saga, Hexagonal e IA com Node.js
+│   │   ├── autenticacao-uploads-nodejs.md                # Autenticação avançada (sessions, refresh, OAuth2, RBAC) e uploads
+│   │   ├── banco-dados-nodejs.md                         # PostgreSQL, ORMs (Prisma, Sequelize, TypeORM), migrations e performance
+│   │   ├── filas-cache-nodejs.md                         # Redis, BullMQ, RabbitMQ, Kafka e estratégias de cache
+│   │   ├── frameworks-nodejs.md                          # Fastify, NestJS e Hono comparados com Express
+│   │   ├── fundamentos-nodejs.md                         # Fundamentos: event loop, core modules, módulos e npm
+│   │   ├── internals-distribuidos-nodejs.md              # Internals do Node, sistemas distribuídos e engenharia de escala
+│   │   ├── microsservicos-graphql-nodejs.md              # Microsserviços, gRPC e GraphQL
+│   │   ├── observabilidade-nodejs.md                     # Logs estruturados, métricas, tracing e health checks
+│   │   ├── performance-nodejs.md                         # Cluster, worker threads, profiling e memory leaks
+│   │   ├── seguranca-avancada-cloud-nodejs.md            # OAuth2/OIDC, OWASP API, AWS, Kubernetes e serverless
+│   │   ├── seguranca-nodejs.md                           # Segurança exaustiva para Node.js
+│   │   ├── streams-tempo-real-nodejs.md                  # Streams, WebSocket, Socket.IO e SSE
+│   │   ├── testes-cicd-nodejs.md                         # Jest/Vitest, Supertest, Testcontainers e GitHub Actions
+│   │   └── typescript-nodejs.md                          # TypeScript profundo para backend
 │   └── php/
 │       ├── architecture-php.md                        # Arquitetura PHP
 │       └── security-php.md                            # Segurança em APIs REST com PHP + MySQL
@@ -196,6 +210,20 @@ guides/
 | **Security PHP** | Guia unificado: Composer, sessão, CSRF, XSS, JWT, HTTPS, headers, testes e monitoramento. |
 | **Arquitetura (Node.js)** | Arquitetura modular e escalável em Node.js + TypeScript com DDD e Clean Arch. |
 | **Security (Node.js)** | Segurança exaustiva para Node.js: dependências, OWASP, headers, rate limit. |
+| **Fundamentos (Node.js)** | Event loop, core modules, módulos e npm. |
+| **TypeScript (Node.js)** | Generics, utility types, mapped/conditional types e Zod. |
+| **Banco de dados (Node.js)** | PostgreSQL, Prisma x Sequelize x TypeORM, migrations, N+1, paginação. |
+| **Auth e uploads (Node.js)** | Sessions, refresh token, OAuth2, RBAC, Multer, S3 e presigned URL. |
+| **Observabilidade (Node.js)** | Pino, métricas, OpenTelemetry, health checks. |
+| **Testes e CI/CD (Node.js)** | Jest/Vitest, Supertest, Testcontainers, GitHub Actions. |
+| **Streams e tempo real (Node.js)** | Streams, backpressure, WebSocket, Socket.IO, SSE. |
+| **Filas e cache (Node.js)** | Redis, BullMQ, RabbitMQ, Kafka, cache-aside. |
+| **Performance (Node.js)** | Cluster, worker threads, profiling, memory leaks. |
+| **Frameworks (Node.js)** | Fastify, NestJS e Hono. |
+| **Microsserviços e GraphQL (Node.js)** | gRPC, API gateway, resiliência, Apollo e Federation. |
+| **Segurança avançada e cloud (Node.js)** | OAuth2/OIDC, OWASP API, AWS, Kubernetes, serverless. |
+| **Internals e distribuídos (Node.js)** | libuv, V8, CAP, sharding, replicação, escala. |
+| **Enterprise e IA (Node.js)** | Event Sourcing, CQRS, Saga, Hexagonal, LLM, RAG. |
 
 ### Docker
 
