@@ -50,7 +50,7 @@ Depois acesse `http://localhost:5678` no navegador.
 ## 5. Importar o workflow pronto
 
 1. No n8n, clique no menu **⋮** (canto superior direito) → **Import from File**.
-2. Selecione o arquivo `ollama-dolphin3-para-md.json` que te enviei antes.
+2. Selecione o arquivo [`ollama-dolphin3-para-md.json`](ollama-dolphin3-para-md.json), que fica ao lado deste guia. Se estiver lendo o PDF, copie o JSON do [apêndice no fim deste guia](#apêndice-workflow-completo-ollama-dolphin3-para-mdjson), salve como `ollama-dolphin3-para-md.json` e importe.
 3. O workflow vai aparecer com 6 caixinhas conectadas (nodes).
 
 ## 6. Ajustar 2 configurações antes de rodar
@@ -117,7 +117,7 @@ O workflow não depende do Dolphin3. Para testar outro modelo, baixe-o com `olla
 - Quer que o fluxo responda perguntas sobre os seus próprios documentos? Faça o [Projeto 7: assistente com RAG no n8n](projetos/07-n8n-assistente-com-rag.md).
 - Para entender o que o modelo faz por dentro e como escolher e servir modelos, veja [Como LLMs funcionam](01-fundamentos-llm.md) e [Inferência local e produção](11-inferencia-local-e-producao.md).
 - Para escrever prompts melhores (a seção 8 é só o começo), veja [Prompt e context engineering](02-prompt-e-context-engineering.md).
-- Para o contexto geral do stack (Docker, Ollama, n8n, MCP), volte ao [roadmap](guia-ia.md).
+- Para o contexto geral do stack (Docker, Ollama, n8n, MCP), volte ao [roadmap](00-guia-de-estudos.md).
 
 ## Resumo do fluxo
 
@@ -126,3 +126,108 @@ Trigger → Definir prompt → Ollama gera texto → Monta markdown → Salva ar
 ```
 
 Cada vez que rodar, uma história nova é criada e salva na pasta que você escolheu, com título, data e o nome do modelo no cabeçalho do arquivo.
+
+---
+
+## Apêndice: workflow completo (`ollama-dolphin3-para-md.json`)
+
+Conteúdo integral do arquivo importado no passo 5.
+
+```json
+{
+  "name": "Ollama Dolphin3 -> Markdown",
+  "nodes": [
+    {
+      "parameters": {},
+      "id": "1",
+      "name": "Manual Trigger",
+      "type": "n8n-nodes-base.manualTrigger",
+      "typeVersion": 1,
+      "position": [240, 300]
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "a1",
+              "name": "titulo",
+              "value": "A Cidade que Esqueceu o Sol",
+              "type": "string"
+            },
+            {
+              "id": "a2",
+              "name": "prompt",
+              "value": "Escreva um conto curto de ficção científica sobre uma cidade onde o sol desapareceu há 10 anos. Foque em atmosfera e em um personagem principal. Português do Brasil.",
+              "type": "string"
+            }
+          ]
+        }
+      },
+      "id": "2",
+      "name": "Definir prompt e titulo",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [460, 300]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "http://localhost:11434/api/generate",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify({ model: \"dolphin3\", prompt: $json.prompt, stream: false }) }}",
+        "options": {}
+      },
+      "id": "3",
+      "name": "Chamar Ollama",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [680, 300]
+    },
+    {
+      "parameters": {
+        "jsCode": "const titulo = $('Definir prompt e titulo').first().json.titulo;\nconst texto = $json.response;\nconst data = new Date().toISOString().slice(0,10);\n\nconst slug = titulo\n  .toLowerCase()\n  .normalize('NFD').replace(/[\\u0300-\\u036f]/g, '')\n  .replace(/[^a-z0-9]+/g, '-')\n  .replace(/(^-|-$)/g, '');\n\nconst frontmatter = `---\\ntitulo: \"${titulo}\"\\ndata: ${data}\\nmodelo: dolphin3\\n---\\n\\n`;\n\nreturn [{\n  json: {\n    nomeArquivo: `${data}-${slug}.md`,\n    conteudo: frontmatter + `# ${titulo}\\n\\n` + texto\n  }\n}];"
+      },
+      "id": "4",
+      "name": "Montar Markdown",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [900, 300]
+    },
+    {
+      "parameters": {
+        "operation": "toText",
+        "sourceProperty": "conteudo",
+        "options": {
+          "fileName": "={{ $json.nomeArquivo }}"
+        }
+      },
+      "id": "5",
+      "name": "Converter para arquivo",
+      "type": "n8n-nodes-base.convertToFile",
+      "typeVersion": 1.1,
+      "position": [1120, 300]
+    },
+    {
+      "parameters": {
+        "operation": "write",
+        "fileName": "=/data/historias/{{ $('Montar Markdown').item.json.nomeArquivo }}",
+        "options": {}
+      },
+      "id": "6",
+      "name": "Salvar .md em disco",
+      "type": "n8n-nodes-base.readWriteFile",
+      "typeVersion": 1,
+      "position": [1340, 300]
+    }
+  ],
+  "connections": {
+    "Manual Trigger": { "main": [[{ "node": "Definir prompt e titulo", "type": "main", "index": 0 }]] },
+    "Definir prompt e titulo": { "main": [[{ "node": "Chamar Ollama", "type": "main", "index": 0 }]] },
+    "Chamar Ollama": { "main": [[{ "node": "Montar Markdown", "type": "main", "index": 0 }]] },
+    "Montar Markdown": { "main": [[{ "node": "Converter para arquivo", "type": "main", "index": 0 }]] },
+    "Converter para arquivo": { "main": [[{ "node": "Salvar .md em disco", "type": "main", "index": 0 }]] }
+  }
+}
+```

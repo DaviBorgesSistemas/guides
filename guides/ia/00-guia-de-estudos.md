@@ -1,16 +1,19 @@
 # Guia de Estudos — Stack de IA Moderno
 
-MCP · Ollama · n8n · Docker — do zero ao stack completo, e depois ao livro completo de IA
+Docker · Ollama · n8n — prepare o ambiente e depois leia o livro de IA do capítulo 01 ao 11, em ordem
 
 > **Por onde começar?** Instale o **Docker Desktop** primeiro. Depois rode `docker run hello-world` no terminal — se funcionar, você já está pronto para tudo mais.
+
+> 🖥️ **Versão interativa:** abra [00-guia-de-estudos.html](00-guia-de-estudos.html) no navegador para acompanhar este roadmap com checklist de progresso. A prática dos passos 2 e 3 está em [Ollama + Dolphin3 + n8n](00-pratica-ollama-dolphin3-n8n.md).
 
 ## Roadmap
 
 1. 🐳 **Docker** — Infraestrutura (Iniciante → Intermediário, 1 semana)
 2. 🦙 **Ollama** — LLM Local (Iniciante, 3–5 dias)
 3. ⚡ **n8n** — Automação (Intermediário, 1–2 semanas)
-4. 🔌 **MCP & Skills** — Protocolo (Intermediário, 1–2 semanas)
-5. 🧠 **IA na Prática** — Do LLM ao agente: RAG, fine-tuning, harness, avaliação, segurança e projetos (Intermediário → Avançado, 6–10 semanas)
+4. 📖 **O livro, em ordem** — capítulos 01 a 11, cada um seguido do projeto que o pratica; MCP e Skills entram no capítulo 09 (Intermediário → Avançado, 8–12 semanas)
+
+Esta é a **Parte 0** do livro: prepara a máquina. Daqui em diante, leia na ordem. Cada capítulo só depende dos anteriores.
 
 ---
 
@@ -114,67 +117,43 @@ n8n é uma plataforma de automação low-code/no-code que conecta centenas de se
 
 ---
 
-## 4. 🔌 MCP & Skills
+## 4. 📖 O livro, em ordem
 
-**Model Context Protocol**
+**Do LLM ao agente**
 
-MCP é um protocolo aberto criado pela Anthropic que permite que modelos de IA se conectem a ferramentas externas, APIs e fontes de dados de forma padronizada.
+Com Docker, Ollama e n8n funcionando, siga a sequência abaixo sem pular. Depois de cada capítulo, faça o projeto indicado: construir fixa o que a leitura só apresenta.
 
-> 💡 **Dica:** Domine Ollama + Docker primeiro. Depois crie um servidor MCP simples em Python que exponha 1 tool — você vai entender toda a arquitetura com um exemplo real.
-
-### Passos
-
-1. **O que é MCP?**
-   Model Context Protocol define como um modelo de IA conversa com servidores externos. Pense como um USB universal para IA — qualquer ferramenta que implemente o protocolo pode ser plugada.
-   Recursos: [Documentação oficial MCP](https://modelcontextprotocol.io) · [Anthropic MCP Guide](https://docs.anthropic.com/en/docs/build-with-claude/mcp)
-
-2. **Arquitetura: Host, Client e Server**
-   Host = aplicação que usa o LLM (ex: Claude Desktop). Client = instância que conecta ao servidor MCP. Server = processo leve que expõe ferramentas, recursos e prompts.
-   Recursos: [MCP Architecture Docs](https://modelcontextprotocol.io/docs/concepts/architecture)
-
-3. **Criando seu primeiro servidor MCP**
-   Use o SDK oficial (Python ou TypeScript). Defina "tools" com nomes, descrições e schemas de entrada. O modelo chama automaticamente quando necessário.
-   Recursos: [Python SDK](https://github.com/modelcontextprotocol/python-sdk) · [TypeScript SDK](https://github.com/modelcontextprotocol/typescript-sdk)
-
-4. **Skills no Claude.ai**
-   Skills são arquivos SKILL.md que descrevem capacidades ao Claude. Funcionam como memória de procedimento: ensinam o modelo a executar tarefas complexas de forma consistente.
-   Recursos: [Claude Skills (claude.ai)](https://claude.ai)
-
-5. **Servidores MCP prontos para usar**
-   Existem servidores MCP públicos para GitHub, Google Drive, Slack, bancos de dados SQL, filesystem local e muito mais. Você pode conectar sem escrever código.
-   Recursos: [MCP Servers Registry](https://github.com/modelcontextprotocol/servers)
-
----
-
-## 5. 🧠 IA na Prática
-
-**Depois do stack básico: o livro completo**
-
-Com Docker, Ollama, n8n e MCP funcionando, o próximo passo é entender o que está por trás e construir sistemas de verdade. Os capítulos e projetos desta pasta cobrem isso na ordem abaixo.
-
-> 💡 **Dica:** Faça os projetos 1 e 2 antes dos outros. Medir o que você construiu é o hábito que separa protótipo de sistema confiável.
+> 💡 **Dica:** Faça os projetos 01 e 02 antes dos outros. Medir o que você construiu é o hábito que separa protótipo de sistema confiável.
 
 ### Passos
 
 1. **Fundamentos, prompt e embeddings**
-   Tokens, contexto, temperatura, treino, prompt e context engineering, embeddings e busca vetorial.
-   Leia: [Como LLMs funcionam](01-fundamentos-llm.md) · [Prompt e context engineering](02-prompt-e-context-engineering.md) · [Embeddings e busca vetorial](03-embeddings-e-busca-vetorial.md)
+   Tokens, contexto, temperatura, treino; depois prompt e context engineering; depois embeddings e busca vetorial.
+   Leia: [01 Como LLMs funcionam](01-fundamentos-llm.md) → [02 Prompt e context engineering](02-prompt-e-context-engineering.md) → [03 Embeddings e busca vetorial](03-embeddings-e-busca-vetorial.md)
 
 2. **RAG: dar conhecimento ao modelo**
-   Chunking, busca híbrida, reranking, citações e avaliação.
-   Leia: [RAG](04-rag.md). Pratique: [Projeto 1: chat com seus documentos](projetos/01-chat-com-seus-documentos-rag.md) · [Projeto 2: avaliando seu RAG](projetos/02-avaliando-seu-rag.md)
+   Chunking, busca híbrida, reranking e citações.
+   Leia: [04 RAG](04-rag.md). Pratique: [Projeto 01: chat com seus documentos](projetos/01-chat-com-seus-documentos-rag.md)
 
-3. **Fine-tuning: mudar o comportamento**
-   Só depois de prompt e RAG. SFT, LoRA/QLoRA, dados e avaliação antes/depois.
-   Leia: [Fine-tuning](05-fine-tuning.md). Pratique: [Projeto 6: QLoRA do zero](projetos/06-fine-tuning-qlora-do-zero.md)
+3. **Avaliação: medir o que você construiu**
+   Evals, juiz LLM, tracing e métricas. Daqui em diante tudo é medido.
+   Leia: [05 Avaliação e observabilidade](05-avaliacao-e-observabilidade.md). Pratique: [Projeto 02: avaliando seu RAG](projetos/02-avaliando-seu-rag.md)
 
-4. **Agentes, harness e MCP**
-   Tool calling, o loop de agente, o harness que o cerca, MCP, Skills e hooks.
-   Leia: [Agentes](06-agentes-e-tool-use.md) · [Harness](07-harness-de-agentes.md) · [MCP e Skills](08-mcp-skills-e-extensoes.md). Pratique: [Projeto 3: agente de arquivos](projetos/03-agente-assistente-de-arquivos.md) · [Projeto 4: servidor MCP](projetos/04-servidor-mcp-dos-guias.md) · [Projeto 5: skill e hook](projetos/05-skill-e-hook-no-claude-code.md)
+4. **Fine-tuning: mudar o comportamento**
+   Só depois de prompt, RAG e avaliação. SFT, LoRA/QLoRA, dados e avaliação antes/depois.
+   Leia: [06 Fine-tuning](06-fine-tuning.md). Pratique: [Projeto 03: QLoRA do zero](projetos/03-fine-tuning-qlora-do-zero.md)
 
-5. **Avaliação, segurança e produção**
-   Evals e tracing, prompt injection e privilégio mínimo, quantização e servir modelos.
-   Leia: [Avaliação](09-avaliacao-e-observabilidade.md) · [Segurança](10-seguranca-e-guardrails.md) · [Inferência e produção](11-inferencia-local-e-producao.md). Pratique: [Projeto 7: n8n com RAG](projetos/07-n8n-assistente-com-rag.md)
+5. **Agentes e harness**
+   Tool calling, o loop de agente e o harness que o cerca (contexto, permissões, sandbox).
+   Leia: [07 Agentes e tool use](07-agentes-e-tool-use.md) → [08 Harness de agentes](08-harness-de-agentes.md). Pratique: [Projeto 04: agente de arquivos](projetos/04-agente-assistente-de-arquivos.md)
 
-6. **Glossário e trilha de estudos**
-   Termos, árvore de decisão (prompt → RAG → fine-tuning → agente) e trilha por nível: [Glossário e roteiro](12-glossario-e-roteiro.md). Índice dos projetos: [Projetos práticos](projetos/README.md).
+6. **MCP, Skills e extensões**
+   O protocolo que pluga ferramentas em agentes, mais skills, hooks e subagentes. Recursos oficiais: [modelcontextprotocol.io](https://modelcontextprotocol.io) · [MCP Servers Registry](https://github.com/modelcontextprotocol/servers).
+   Leia: [09 MCP, Skills e extensões](09-mcp-skills-e-extensoes.md). Pratique: [Projeto 05: servidor MCP](projetos/05-servidor-mcp-dos-guias.md) · [Projeto 06: skill e hook](projetos/06-skill-e-hook-no-claude-code.md)
+
+7. **Segurança e produção**
+   Prompt injection e privilégio mínimo; depois quantização, servir modelos, custo e operação.
+   Leia: [10 Segurança e guardrails](10-seguranca-e-guardrails.md) → [11 Inferência local e produção](11-inferencia-local-e-producao.md). Pratique: [Projeto 07: n8n com RAG](projetos/07-n8n-assistente-com-rag.md)
+
+8. **Glossário e trilha de estudos**
+   Termos, árvore de decisão (prompt → RAG → fine-tuning → agente) e trilha por nível: [12 Glossário e roteiro](12-glossario-e-roteiro.md). Índice dos projetos: [Projetos práticos](projetos/README.md).

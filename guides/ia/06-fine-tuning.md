@@ -222,7 +222,7 @@ O arquivo costuma ser **JSONL** (um JSON por linha). O tokenizador aplica o **ch
  "rejected": "Índice é uma coisa de banco de dados."}
 ```
 
-**Com ferramentas (tool use)**: inclua chamadas e resultados de ferramenta no formato que o modelo base espera (veja [Agentes e tool use](06-agentes-e-tool-use.md)).
+**Com ferramentas (tool use)**: inclua chamadas e resultados de ferramenta no formato que o modelo base espera (veja [Agentes e tool use](07-agentes-e-tool-use.md)).
 
 ### 6.2 Quantidade
 
@@ -640,7 +640,7 @@ Alternativa sem merge: o Ollama aceita a instrução `ADAPTER` apontando para um
 
 ## 12. Avaliação antes e depois
 
-Sem baseline, "melhorou" é impressão. Defina a avaliação **antes** de treinar. Visão geral em [Avaliação e observabilidade](09-avaliacao-e-observabilidade.md).
+Sem baseline, "melhorou" é impressão. Defina a avaliação **antes** de treinar. Visão geral em [Avaliação e observabilidade](05-avaliacao-e-observabilidade.md).
 
 ### 12.1 Protocolo
 
@@ -787,4 +787,4 @@ Comparação honesta: o ganho de **custo por chamada** (modelo menor, prompt cur
 - [ ] Privacidade/LGPD avaliada; model card escrito
 - [ ] Plano de retreino e monitoramento em produção
 
-Próximos passos: [RAG](04-rag.md) para fatos e citações, [Avaliação e observabilidade](09-avaliacao-e-observabilidade.md), [Segurança e guardrails](10-seguranca-e-guardrails.md) e [Inferência local e produção](11-inferencia-local-e-producao.md).
+Próximos passos: [RAG](04-rag.md) para fatos e citações, [Avaliação e observabilidade](05-avaliacao-e-observabilidade.md), [Segurança e guardrails](10-seguranca-e-guardrails.md) e [Inferência local e produção](11-inferencia-local-e-producao.md).

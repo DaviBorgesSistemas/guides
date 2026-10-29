@@ -2,7 +2,7 @@
 
 *Este capítulo explica o harness: tudo que envolve o modelo (loop, ferramentas, contexto, permissões, sandbox, verificação) para transformá-lo em um agente útil e seguro. É para quem usa ou quer construir agentes de código e automação e precisa entender por que a mesma base de modelo rende tão diferente em produtos diferentes.*
 
-Nota de vocabulário: o termo em inglês é **harness** (literalmente "arreio", como o de um cavalo ou o conjunto de cintos de segurança). Ele aparece às vezes escrito "hardness", mas a palavra correta é harness. Referências: [Agentes e tool use](06-agentes-e-tool-use.md) (conceitos), [MCP, Skills e extensões](08-mcp-skills-e-extensoes.md) (extensão), [Segurança e guardrails](10-seguranca-e-guardrails.md) e [Avaliação e observabilidade](09-avaliacao-e-observabilidade.md).
+Nota de vocabulário: o termo em inglês é **harness** (literalmente "arreio", como o de um cavalo ou o conjunto de cintos de segurança). Ele aparece às vezes escrito "hardness", mas a palavra correta é harness. Referências: [Agentes e tool use](07-agentes-e-tool-use.md) (conceitos), [MCP, Skills e extensões](09-mcp-skills-e-extensoes.md) (extensão), [Segurança e guardrails](10-seguranca-e-guardrails.md) e [Avaliação e observabilidade](05-avaliacao-e-observabilidade.md).
 
 ---
 
@@ -137,7 +137,7 @@ Boas práticas:
 | Execução | shell/bash | A mais poderosa e a mais perigosa |
 | Web | buscar, baixar página | Risco de injeção de prompt |
 | Orquestração | lista de tarefas, lançar subagente, perguntar ao usuário | Estrutura o trabalho |
-| Extensões | ferramentas MCP, skills | Veja [MCP, Skills e extensões](08-mcp-skills-e-extensoes.md) |
+| Extensões | ferramentas MCP, skills | Veja [MCP, Skills e extensões](09-mcp-skills-e-extensoes.md) |
 
 Uma lição recorrente: **poucas ferramentas gerais e bem feitas** (ler, editar, buscar, shell) superam dezenas de ferramentas especializadas sobrepostas.
 
@@ -344,7 +344,7 @@ No Claude Code, hooks são configurados em arquivos de settings (por exemplo `.c
 
 Um hook de bloqueio é um script que lê o evento (JSON no stdin) e sinaliza o resultado pelo código de saída; confira na documentação o formato exato do payload e a convenção de bloqueio. Ele pode, por exemplo, recusar comandos que casem com `rm -rf /`, `curl ... | sh` ou `git push --force`.
 
-Veja o capítulo [MCP, Skills e extensões](08-mcp-skills-e-extensoes.md) para hooks em comparação com skills e subagentes.
+Veja o capítulo [MCP, Skills e extensões](09-mcp-skills-e-extensoes.md) para hooks em comparação com skills e subagentes.
 
 ---
 
@@ -611,7 +611,7 @@ Você não consegue consertar o que não vê. Registre:
 
 Formato prático: um **trace** por tarefa, com um **span** por passo e subspans por ferramenta; ou simplesmente um arquivo JSONL por execução.
 
-Para ferramentas e práticas de produção, veja [Avaliação e observabilidade](09-avaliacao-e-observabilidade.md). Cuidado com dados sensíveis nos logs.
+Para ferramentas e práticas de produção, veja [Avaliação e observabilidade](05-avaliacao-e-observabilidade.md). Cuidado com dados sensíveis nos logs.
 
 ---
 
@@ -665,7 +665,7 @@ Para saber se uma mudança no harness ajudou, meça; não confie na impressão.
 
 Meça: use 20 a 100 tarefas reais com verificação automática; acompanhe taxa de sucesso, passos, tokens, custo e intervenções humanas; mude **uma variável** por vez; repita cada tarefa várias vezes (agentes são estocásticos); leia os traces dos piores casos; e rode a suíte a cada mudança de prompt, ferramenta ou modelo.
 
-Mais em [Avaliação e observabilidade](09-avaliacao-e-observabilidade.md).
+Mais em [Avaliação e observabilidade](05-avaliacao-e-observabilidade.md).
 
 ---
 
@@ -698,7 +698,7 @@ O Claude Code é um harness de agente de código da Anthropic que roda no termin
 | Subagentes | Definidos como arquivos Markdown (por exemplo em `.claude/agents`), com prompt e ferramentas próprios e contexto isolado |
 | Skills | Pastas com `SKILL.md` (por exemplo em `.claude/skills`), carregadas sob demanda |
 | Hooks | Comandos acionados por eventos, configurados nos settings |
-| MCP | Servidores externos configurados (por exemplo via `.mcp.json` ou comando de CLI); veja [MCP, Skills e extensões](08-mcp-skills-e-extensoes.md) |
+| MCP | Servidores externos configurados (por exemplo via `.mcp.json` ou comando de CLI); veja [MCP, Skills e extensões](09-mcp-skills-e-extensoes.md) |
 | Settings | Arquivos JSON em nível de usuário, projeto e local (por exemplo `.claude/settings.json`) |
 | Permissões | Regras allow/ask/deny por ferramenta e padrão; modos de permissão, incluindo plan mode |
 | Contexto | Compactação automática e manual; subagentes para isolar ruído |

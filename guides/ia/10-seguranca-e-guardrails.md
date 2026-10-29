@@ -2,7 +2,7 @@
 
 *Como proteger sistemas com LLM e agentes: ameaças reais, defesas em camadas e a honestidade de que prompt injection não tem solução completa, então você projeta assumindo que ela acontece.*
 
-Leia antes: [06-agentes-e-tool-use.md](06-agentes-e-tool-use.md), [07-harness-de-agentes.md](07-harness-de-agentes.md) e [08-mcp-skills-e-extensoes.md](08-mcp-skills-e-extensoes.md). Para medir se as defesas funcionam, veja [09-avaliacao-e-observabilidade.md](09-avaliacao-e-observabilidade.md).
+Leia antes: [07-agentes-e-tool-use.md](07-agentes-e-tool-use.md), [08-harness-de-agentes.md](08-harness-de-agentes.md) e [09-mcp-skills-e-extensoes.md](09-mcp-skills-e-extensoes.md). Para medir se as defesas funcionam, veja [05-avaliacao-e-observabilidade.md](05-avaliacao-e-observabilidade.md).
 
 ---
 
@@ -89,7 +89,7 @@ Três eixos do excesso: **funcionalidade** demais (ferramentas desnecessárias),
 |---|---|
 | **Modelos baixados** | Pesos em formatos que executam código ao carregar (ex.: arquivos pickle); modelos adulterados ou com backdoor. Prefira formatos seguros (safetensors, GGUF) e fontes confiáveis |
 | **Pacotes** | Dependências maliciosas, typosquatting |
-| **Servidores MCP / plugins / skills** | Código de terceiros com acesso às suas ferramentas e dados (ver [08-mcp-skills-e-extensoes.md](08-mcp-skills-e-extensoes.md)) |
+| **Servidores MCP / plugins / skills** | Código de terceiros com acesso às suas ferramentas e dados (ver [09-mcp-skills-e-extensoes.md](09-mcp-skills-e-extensoes.md)) |
 | **Descrição de ferramenta maliciosa ("tool poisoning")** | A descrição da ferramenta, lida pelo modelo, contém instruções ocultas |
 | **"Rug pull"** | Servidor/extensão aprovado hoje que muda o comportamento ou as descrições depois da sua aprovação |
 | **Imagens de contêiner / datasets** | Conteúdo adulterado em dados de fine-tuning (envenenamento de treino) |
@@ -301,7 +301,7 @@ Ataque o seu próprio sistema antes que outros o façam:
 
 1. Monte um conjunto adversarial (injeções diretas/indiretas, exfiltração, abuso de ferramentas, pedidos fora de escopo).
 2. Teste **vetores indiretos** realisticamente: coloque instruções em documentos e páginas que o agente vai ler.
-3. Automatize (ferramentas como promptfoo têm modo de red teaming; ver [09-avaliacao-e-observabilidade.md](09-avaliacao-e-observabilidade.md)) e rode a cada mudança.
+3. Automatize (ferramentas como promptfoo têm modo de red teaming; ver [05-avaliacao-e-observabilidade.md](05-avaliacao-e-observabilidade.md)) e rode a cada mudança.
 4. Meça "taxa de sucesso do ataque" como uma métrica; todo ataque bem-sucedido vira caso de regressão.
 
 ---

@@ -2,7 +2,7 @@
 
 *Este capítulo ensina o Model Context Protocol (MCP) e os demais mecanismos de extensão de agentes (skills, slash commands, hooks, subagentes, plugins, arquivos de instrução), e quando usar cada um. É para quem já entende tool calling e quer plugar capacidades em agentes de forma reutilizável e segura.*
 
-Pré-requisitos: [Agentes e tool use](06-agentes-e-tool-use.md) e [Harness de agentes](07-harness-de-agentes.md). Sobre riscos de ferramentas de terceiros, veja também [Segurança e guardrails](10-seguranca-e-guardrails.md).
+Pré-requisitos: [Agentes e tool use](07-agentes-e-tool-use.md) e [Harness de agentes](08-harness-de-agentes.md). Sobre riscos de ferramentas de terceiros, veja também [Segurança e guardrails](10-seguranca-e-guardrails.md).
 
 ⚠️ MCP e os formatos de extensão evoluem rápido. Este capítulo prioriza conceitos duráveis; nomes de campos, versões da especificação e comandos de CLI devem ser conferidos na documentação oficial (modelcontextprotocol.io e a documentação do seu cliente).
 
@@ -514,7 +514,7 @@ Diferença chave para skills: o slash command é **acionado explicitamente pelo 
 
 ## 14. Hooks
 
-Já vistos em [Harness de agentes](07-harness-de-agentes.md): são **comandos determinísticos** executados pelo harness em eventos (antes e depois de ferramentas, ao enviar prompt, ao terminar). Servem para **garantir** comportamento (formatar, bloquear, auditar, rodar testes), sem depender do modelo "lembrar".
+Já vistos em [Harness de agentes](08-harness-de-agentes.md): são **comandos determinísticos** executados pelo harness em eventos (antes e depois de ferramentas, ao enviar prompt, ao terminar). Servem para **garantir** comportamento (formatar, bloquear, auditar, rodar testes), sem depender do modelo "lembrar".
 
 ```json
 {
@@ -546,7 +546,7 @@ XSS, segredos no código e falhas de autorização. Responda com uma lista de ac
 arquivo:linha, gravidade, explicação e correção sugerida. Não edite arquivos.
 ```
 
-Vantagens: **contexto isolado** (o ruído fica no subagente), **ferramentas restritas** (este só lê), **especialização** e paralelismo. Custo: mais tokens e latência, e perda de contexto compartilhado: o subagente só sabe o que você passar no pedido. Veja a discussão de custo em [Agentes e tool use](06-agentes-e-tool-use.md).
+Vantagens: **contexto isolado** (o ruído fica no subagente), **ferramentas restritas** (este só lê), **especialização** e paralelismo. Custo: mais tokens e latência, e perda de contexto compartilhado: o subagente só sabe o que você passar no pedido. Veja a discussão de custo em [Agentes e tool use](07-agentes-e-tool-use.md).
 
 ---
 

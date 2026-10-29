@@ -4,31 +4,33 @@
 
 ## Como usar esta trilha
 
-Os projetos 01 a 04 formam uma sequência: você constrói um RAG local, mede a qualidade dele, cria um agente e expõe a base como servidor MCP. Os projetos 05 a 07 são independentes e podem ser feitos em qualquer ordem.
+Os projetos seguem a ordem dos capítulos: cada um vem logo depois da teoria que ele pratica. Os projetos 01 e 02 formam uma sequência (construir um RAG local e medi-lo); os demais reaproveitam ideias dos anteriores e indicam o que precisam.
 
 | # | Projeto | Você aprende | Capítulos de apoio | Nível |
 |---|---|---|---|---|
 | 01 | [Chat com seus documentos (RAG local)](01-chat-com-seus-documentos-rag.md) | ingestão, chunking, busca híbrida, citações | [RAG](../04-rag.md), [Embeddings](../03-embeddings-e-busca-vetorial.md) | intermediário |
-| 02 | [Avaliando seu RAG](02-avaliando-seu-rag.md) | golden set, recall@k, MRR, LLM-as-judge, gate de regressão | [Avaliação](../09-avaliacao-e-observabilidade.md) | intermediário |
-| 03 | [Agente assistente de arquivos](03-agente-assistente-de-arquivos.md) | tool calling, loop de agente, permissões, trace | [Agentes](../06-agentes-e-tool-use.md), [Harness](../07-harness-de-agentes.md) | intermediário |
-| 04 | [Servidor MCP dos guias](04-servidor-mcp-dos-guias.md) | tools, resources e prompts MCP, stdio, Claude Code | [MCP e Skills](../08-mcp-skills-e-extensoes.md) | intermediário |
-| 05 | [Skill e hook no Claude Code](05-skill-e-hook-no-claude-code.md) | skills, hooks, subagentes, compartilhar com o time | [MCP e Skills](../08-mcp-skills-e-extensoes.md) | iniciante |
-| 06 | [Fine-tuning QLoRA do zero](06-fine-tuning-qlora-do-zero.md) | dataset, treino, avaliação antes/depois, GGUF + Ollama | [Fine-tuning](../05-fine-tuning.md) | avançado |
+| 02 | [Avaliando seu RAG](02-avaliando-seu-rag.md) | golden set, recall@k, MRR, LLM-as-judge, gate de regressão | [Avaliação](../05-avaliacao-e-observabilidade.md) | intermediário |
+| 03 | [Fine-tuning QLoRA do zero](03-fine-tuning-qlora-do-zero.md) | dataset, treino, avaliação antes/depois, GGUF + Ollama | [Fine-tuning](../06-fine-tuning.md) | avançado |
+| 04 | [Agente assistente de arquivos](04-agente-assistente-de-arquivos.md) | tool calling, loop de agente, permissões, trace | [Agentes](../07-agentes-e-tool-use.md), [Harness](../08-harness-de-agentes.md) | intermediário |
+| 05 | [Servidor MCP dos guias](05-servidor-mcp-dos-guias.md) | tools, resources e prompts MCP, stdio, Claude Code | [MCP e Skills](../09-mcp-skills-e-extensoes.md) | intermediário |
+| 06 | [Skill e hook no Claude Code](06-skill-e-hook-no-claude-code.md) | skills, hooks, subagentes, compartilhar com o time | [MCP e Skills](../09-mcp-skills-e-extensoes.md) | iniciante |
 | 07 | [Assistente com RAG no n8n](07-n8n-assistente-com-rag.md) | n8n + Ollama + vector store, webhook, Docker Compose | [Inferência local](../11-inferencia-local-e-producao.md) | intermediário |
 
 ## Antes de começar
 
-- **Python 3.11+**, **Git** e um terminal. Nos projetos locais, o **Ollama** instalado (veja o [guia de Ollama e n8n](../guia-ollama-dolphin3-n8n.md)).
-- **Hardware:** os projetos 01 a 05 e 07 rodam com modelos pequenos em CPU ou GPU modesta. O projeto 06 pede uma GPU de 8 a 16 GB (ou o Google Colab).
+- **Python 3.11+**, **Git** e um terminal. Nos projetos locais, o **Ollama** instalado (veja o [guia de Ollama e n8n](../00-pratica-ollama-dolphin3-n8n.md)).
+- **Hardware:** os projetos 01, 02 e 04 a 07 rodam com modelos pequenos em CPU ou GPU modesta. O projeto 03 pede uma GPU de 8 a 16 GB (ou o Google Colab).
 - **Nomes de modelos e versões mudam.** Os tutoriais usam variáveis de ambiente para o modelo e indicam onde conferir a documentação oficial.
 - **Segurança:** não ponha chaves de API em código nem no Git. Use variáveis de ambiente e `.env` fora do repositório.
 
 ## Sugestão de ordem
 
 ```text
-01 RAG local ──► 02 Avaliação ──► 03 Agente ──► 04 Servidor MCP
-                                       │
-                          05 Skill/hook  ·  06 Fine-tuning  ·  07 n8n
+cap 04 RAG ──► projeto 01 ──► cap 05 Avaliação ──► projeto 02
+cap 06 Fine-tuning ──► projeto 03
+cap 07-08 Agentes e harness ──► projeto 04
+cap 09 MCP e Skills ──► projetos 05 e 06
+cap 11 Inferência e produção ──► projeto 07
 ```
 
 Faça o 01 e o 02 antes de qualquer outro: medir o que você construiu é o hábito que mais separa um protótipo de um sistema confiável.

@@ -1,6 +1,6 @@
 # Projeto: assistente com RAG no n8n (Webhook + Ollama + Qdrant)
 
-*Objetivo: montar, com Docker Compose, um assistente que indexa arquivos `.md` de uma pasta e responde perguntas recebidas por Webhook, sempre citando as fontes. Tempo estimado: 2 a 3 horas. Nível: intermediário. Pré-requisitos: Docker (Docker Desktop no Windows/macOS ou Docker Engine no Linux), 16 GB de RAM de preferência, noções de n8n (veja o [guia Ollama + n8n](../guia-ollama-dolphin3-n8n.md)). Capítulos relacionados: [RAG](../04-rag.md), [Embeddings e busca vetorial](../03-embeddings-e-busca-vetorial.md), [Inferência local e produção](../11-inferencia-local-e-producao.md), [Segurança e guardrails](../10-seguranca-e-guardrails.md), [Avaliação e observabilidade](../09-avaliacao-e-observabilidade.md).*
+*Objetivo: montar, com Docker Compose, um assistente que indexa arquivos `.md` de uma pasta e responde perguntas recebidas por Webhook, sempre citando as fontes. Tempo estimado: 2 a 3 horas. Nível: intermediário. Pré-requisitos: Docker (Docker Desktop no Windows/macOS ou Docker Engine no Linux), 16 GB de RAM de preferência, noções de n8n (veja o [guia Ollama + n8n](../00-pratica-ollama-dolphin3-n8n.md)). Capítulos relacionados: [RAG](../04-rag.md), [Embeddings e busca vetorial](../03-embeddings-e-busca-vetorial.md), [Inferência local e produção](../11-inferencia-local-e-producao.md), [Segurança e guardrails](../10-seguranca-e-guardrails.md), [Avaliação e observabilidade](../05-avaliacao-e-observabilidade.md).*
 
 > 💡 Aqui você aplica o capítulo de [RAG](../04-rag.md) em um fluxo real. O estilo segue o guia existente do repositório: passo a passo, com a explicação do "porquê" em cada nó.
 
@@ -108,7 +108,7 @@ Dentro do Compose, os serviços enxergam uns aos outros **pelo nome do serviço*
 
 ### 3.2 Variante: Ollama instalado no host
 
-Se você já tem o Ollama rodando direto no Windows/macOS/Linux (como no [guia Ollama + n8n](../guia-ollama-dolphin3-n8n.md)), remova o serviço `ollama` do Compose e mude a URL no nó `Config` para `http://host.docker.internal:11434`. No Docker Desktop (Windows/macOS) esse nome já existe. No Linux, adicione ao serviço `n8n`:
+Se você já tem o Ollama rodando direto no Windows/macOS/Linux (como no [guia Ollama + n8n](../00-pratica-ollama-dolphin3-n8n.md)), remova o serviço `ollama` do Compose e mude a URL no nó `Config` para `http://host.docker.internal:11434`. No Docker Desktop (Windows/macOS) esse nome já existe. No Linux, adicione ao serviço `n8n`:
 
 ```yaml
     extra_hosts:
@@ -608,7 +608,7 @@ Como ler as falhas:
 - **Pergunta sem resposta que o sistema respondeu**: `score_min` está baixo demais, ou o modelo usou conhecimento externo.
 - **Pergunta com resposta que foi recusada**: `score_min` alto demais.
 
-Dez perguntas são um teste de fumaça, não um benchmark. Para uso real, monte 30 a 100 perguntas do seu domínio e rode a cada mudança (veja [Avaliação e observabilidade](../09-avaliacao-e-observabilidade.md)).
+Dez perguntas são um teste de fumaça, não um benchmark. Para uso real, monte 30 a 100 perguntas do seu domínio e rode a cada mudança (veja [Avaliação e observabilidade](../05-avaliacao-e-observabilidade.md)).
 
 ## 12. Problemas comuns
 
@@ -672,6 +672,6 @@ Para ver logs: `docker compose logs -f n8n ollama qdrant`.
 
 - Trocar o chunking por um que respeite tabelas e blocos de código, e medir o efeito: [RAG](../04-rag.md).
 - Adicionar busca híbrida e reranking: [Embeddings e busca vetorial](../03-embeddings-e-busca-vetorial.md).
-- Usar o modelo ajustado do projeto anterior como gerador ou para formatar respostas: [Fine-tuning com QLoRA do zero](06-fine-tuning-qlora-do-zero.md).
-- Registrar perguntas, trechos e latências para observabilidade: [Avaliação e observabilidade](../09-avaliacao-e-observabilidade.md).
+- Usar o modelo ajustado do projeto anterior como gerador ou para formatar respostas: [Fine-tuning com QLoRA do zero](03-fine-tuning-qlora-do-zero.md).
+- Registrar perguntas, trechos e latências para observabilidade: [Avaliação e observabilidade](../05-avaliacao-e-observabilidade.md).
 - Dimensionar e endurecer para a equipe: [Inferência local e produção](../11-inferencia-local-e-producao.md).

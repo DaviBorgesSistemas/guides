@@ -2,7 +2,7 @@
 
 *Este capítulo explica o que é um agente de IA, como funciona o tool calling por dentro, quais padrões de arquitetura existem e quando (não) usar multiagente. É para quem já sabe chamar um LLM por API e quer construir sistemas que agem, não só respondem.*
 
-Pré-requisitos: [Fundamentos de LLM](01-fundamentos-llm.md) e [Prompt e Context Engineering](02-prompt-e-context-engineering.md). Para o que existe em volta do modelo (permissões, sandbox, contexto), veja [Harness de agentes](07-harness-de-agentes.md). Para plugar ferramentas de forma padronizada, veja [MCP, Skills e extensões](08-mcp-skills-e-extensoes.md).
+Pré-requisitos: [Fundamentos de LLM](01-fundamentos-llm.md) e [Prompt e Context Engineering](02-prompt-e-context-engineering.md). Para o que existe em volta do modelo (permissões, sandbox, contexto), veja [Harness de agentes](08-harness-de-agentes.md). Para plugar ferramentas de forma padronizada, veja [MCP, Skills e extensões](09-mcp-skills-e-extensoes.md).
 
 ---
 
@@ -182,7 +182,7 @@ Provedores normalmente permitem controlar se o modelo pode, deve ou não deve us
 ### 2.7 Armadilhas comuns
 
 - Descrições vagas: o modelo escolhe a ferramenta errada.
-- Ferramentas demais (dezenas): a precisão cai e o contexto enche. Veja o capítulo [MCP, Skills e extensões](08-mcp-skills-e-extensoes.md) sobre carregamento sob demanda.
+- Ferramentas demais (dezenas): a precisão cai e o contexto enche. Veja o capítulo [MCP, Skills e extensões](09-mcp-skills-e-extensoes.md) sobre carregamento sob demanda.
 - Resultados gigantes (HTML inteiro, tabelas de 10 mil linhas) estouram o contexto.
 - Argumentos com efeitos colaterais sem confirmação (apagar, enviar e-mail, pagar).
 - Confiar no argumento sem validar: **sempre valide a entrada** como faria com input de usuário.
@@ -318,7 +318,7 @@ O que observar neste código:
 2. **Erros viram resultado**, não exceção.
 3. **Truncamento** da saída (`[:8000]`) protege o contexto.
 4. **Estado** é a lista `mensagens`; é tudo que o agente "sabe".
-5. Não há segurança aqui: `ler_arquivo` lê qualquer caminho. Em um sistema real, restrinja a um diretório e peça confirmação para ações perigosas. O capítulo [Harness de agentes](07-harness-de-agentes.md) mostra como.
+5. Não há segurança aqui: `ler_arquivo` lê qualquer caminho. Em um sistema real, restrinja a um diretório e peça confirmação para ações perigosas. O capítulo [Harness de agentes](08-harness-de-agentes.md) mostra como.
 
 ⚠️ O `eval` acima só é aceitável porque o filtro limita os caracteres; em produção, use um parser aritmético dedicado. Nunca passe texto do modelo para `eval` ou `shell=True` sem restrições.
 
@@ -513,7 +513,7 @@ Multiagente:      [N contextos separados + mensagens de coordenação + síntese
 2. Dê a cada subagente **uma tarefa bem delimitada**, com formato de retorno definido.
 3. Retorne **resumos** do subagente, não transcrições.
 4. Evite múltiplos agentes escrevendo no mesmo recurso ao mesmo tempo.
-5. Meça: compare o desempenho multiagente com a linha de base de agente único (veja [Avaliação e observabilidade](09-avaliacao-e-observabilidade.md)).
+5. Meça: compare o desempenho multiagente com a linha de base de agente único (veja [Avaliação e observabilidade](05-avaliacao-e-observabilidade.md)).
 
 ---
 
@@ -530,7 +530,7 @@ Humano no laço significa pontos em que o agente **para e pede** aprovação ou 
 
 Padrões de implementação:
 
-- **Aprovação por ferramenta**: ferramentas "perigosas" exigem confirmação (veja permissões no capítulo [Harness de agentes](07-harness-de-agentes.md)).
+- **Aprovação por ferramenta**: ferramentas "perigosas" exigem confirmação (veja permissões no capítulo [Harness de agentes](08-harness-de-agentes.md)).
 - **Interrupção e retomada**: o estado é persistido; o fluxo pausa, espera o humano e continua (frameworks como LangGraph têm suporte nativo a isso).
 - **Revisão assíncrona**: o agente trabalha e entrega um pull request ou rascunho para revisão.
 
@@ -653,7 +653,7 @@ Por que funcionam relativamente bem:
 - **Ambiente controlável**: sistema de arquivos e git permitem desfazer.
 - **Ferramentas maduras**: grep, shell e git já existem.
 
-O que os diferencia é majoritariamente o **harness** (permissões, gestão de contexto, ferramentas), assunto do capítulo [Harness de agentes](07-harness-de-agentes.md).
+O que os diferencia é majoritariamente o **harness** (permissões, gestão de contexto, ferramentas), assunto do capítulo [Harness de agentes](08-harness-de-agentes.md).
 
 ---
 

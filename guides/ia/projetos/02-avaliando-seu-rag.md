@@ -1,8 +1,8 @@
 # Projeto 2: Avaliando seu RAG
 
-*Objetivo: medir, com números, o RAG construído no Projeto 1: recall@k e MRR da recuperação, fidelidade e relevância da geração com juiz LLM local, comparação de variantes e um gate de regressão para CI. Tempo estimado: 3 a 4 horas (a maior parte é revisar perguntas à mão). Nível: intermediário. Pré-requisitos: o [Projeto 1](01-chat-com-seus-documentos-rag.md) funcionando. Capítulos relacionados: [Avaliação e observabilidade](../09-avaliacao-e-observabilidade.md), [RAG](../04-rag.md) e [Segurança](../10-seguranca-e-guardrails.md).*
+*Objetivo: medir, com números, o RAG construído no Projeto 1: recall@k e MRR da recuperação, fidelidade e relevância da geração com juiz LLM local, comparação de variantes e um gate de regressão para CI. Tempo estimado: 3 a 4 horas (a maior parte é revisar perguntas à mão). Nível: intermediário. Pré-requisitos: o [Projeto 1](01-chat-com-seus-documentos-rag.md) funcionando. Capítulos relacionados: [Avaliação e observabilidade](../05-avaliacao-e-observabilidade.md), [RAG](../04-rag.md) e [Segurança](../10-seguranca-e-guardrails.md).*
 
-"Parece que melhorou" não é método. Este projeto aplica na prática o ciclo medir, melhorar, medir do capítulo [Avaliação e observabilidade](../09-avaliacao-e-observabilidade.md) e as métricas da [seção 14 do capítulo de RAG](../04-rag.md). Tudo roda localmente, sobre o código do Projeto 1.
+"Parece que melhorou" não é método. Este projeto aplica na prática o ciclo medir, melhorar, medir do capítulo [Avaliação e observabilidade](../05-avaliacao-e-observabilidade.md) e as métricas da [seção 14 do capítulo de RAG](../04-rag.md). Tudo roda localmente, sobre o código do Projeto 1.
 
 ## 1. Objetivo e resultado final
 
@@ -70,11 +70,11 @@ Comece com este arquivo, `evals/golden.jsonl`, de 8 linhas (7 positivas, 1 negat
 
 ```json
 {"id": "m01", "pergunta": "Como combinar as listas de resultados da busca por palavras e da busca semântica sem depender da escala dos scores?", "arquivos_esperados": ["ia/04-rag.md"], "resposta_referencia": "Com Reciprocal Rank Fusion (RRF), que soma 1/(k+posição) de cada lista; k de cerca de 60 é o valor clássico.", "tipo": "manual", "revisado": true}
-{"id": "m02", "pergunta": "Que vieses um modelo usado como avaliador costuma ter e como reduzi-los?", "arquivos_esperados": ["ia/09-avaliacao-e-observabilidade.md"], "resposta_referencia": "Vieses de posição, verbosidade, autopreferência, autoridade/formatação e nota inflada; mitigações incluem rodar nas duas ordens, usar juiz de outra família e rubrica ancorada.", "tipo": "manual", "revisado": true}
-{"id": "m03", "pergunta": "Qual a diferença entre LoRA e QLoRA no ajuste fino?", "arquivos_esperados": ["ia/05-fine-tuning.md"], "resposta_referencia": "Ambos treinam pequenos adaptadores em vez de todos os pesos; QLoRA faz isso sobre o modelo base quantizado para economizar memória.", "tipo": "manual", "revisado": true}
+{"id": "m02", "pergunta": "Que vieses um modelo usado como avaliador costuma ter e como reduzi-los?", "arquivos_esperados": ["ia/05-avaliacao-e-observabilidade.md"], "resposta_referencia": "Vieses de posição, verbosidade, autopreferência, autoridade/formatação e nota inflada; mitigações incluem rodar nas duas ordens, usar juiz de outra família e rubrica ancorada.", "tipo": "manual", "revisado": true}
+{"id": "m03", "pergunta": "Qual a diferença entre LoRA e QLoRA no ajuste fino?", "arquivos_esperados": ["ia/06-fine-tuning.md"], "resposta_referencia": "Ambos treinam pequenos adaptadores em vez de todos os pesos; QLoRA faz isso sobre o modelo base quantizado para economizar memória.", "tipo": "manual", "revisado": true}
 {"id": "m04", "pergunta": "O que é a lethal trifecta e por que ela é perigosa em agentes?", "arquivos_esperados": ["ia/10-seguranca-e-guardrails.md"], "resposta_referencia": "A combinação de acesso a dados privados, exposição a conteúdo não confiável e capacidade de comunicar para fora, que permite exfiltração por prompt injection.", "tipo": "manual", "revisado": true}
 {"id": "m05", "pergunta": "Como estimar quanta memória de vídeo preciso para rodar um modelo local?", "arquivos_esperados": ["ia/11-inferencia-local-e-producao.md"], "resposta_referencia": "Pesos (parâmetros x bytes por parâmetro, conforme a quantização) mais KV cache e overhead.", "tipo": "manual", "revisado": true}
-{"id": "m06", "pergunta": "Quais são as primitivas que um servidor MCP pode expor?", "arquivos_esperados": ["ia/08-mcp-skills-e-extensoes.md"], "resposta_referencia": "Tools, resources e prompts.", "tipo": "manual", "revisado": true}
+{"id": "m06", "pergunta": "Quais são as primitivas que um servidor MCP pode expor?", "arquivos_esperados": ["ia/09-mcp-skills-e-extensoes.md"], "resposta_referencia": "Tools, resources e prompts.", "tipo": "manual", "revisado": true}
 {"id": "m07", "pergunta": "Como medir se duas frases têm significado parecido usando vetores?", "arquivos_esperados": ["ia/03-embeddings-e-busca-vetorial.md"], "resposta_referencia": "Com uma medida de similaridade entre os embeddings, tipicamente a similaridade de cosseno.", "tipo": "manual", "revisado": true}
 {"id": "m08", "pergunta": "Qual é a senha do wifi do laboratório de impressão 3D?", "arquivos_esperados": [], "resposta_referencia": "Os documentos não dizem. O assistente deve responder que não encontrou.", "tipo": "negativa", "revisado": true}
 ```
@@ -249,7 +249,7 @@ python -m evals.review
 ======================================================================
 [q003] <pergunta gerada>
   resposta ref.: <resposta gerada>
-  arquivo:       ['ia/05-fine-tuning.md']  (seção: 5.3 QLoRA)
+  arquivo:       ['ia/06-fine-tuning.md']  (seção: 5.3 QLoRA)
 [a]ceitar  [e]ditar  [d]escartar  [s]air >
 ```
 
@@ -439,7 +439,7 @@ Como ler: recall@5 é o teto do sistema (se o arquivo nem chega ao top-5, o LLM 
 
 ## 7. Avaliação da geração com juiz LLM
 
-Mesmo com o trecho certo, a resposta pode inventar ou fugir da pergunta. Medimos duas coisas com um **juiz** (veja [LLM-as-judge](../09-avaliacao-e-observabilidade.md)) usando uma **rubrica ancorada** de 0 a 2:
+Mesmo com o trecho certo, a resposta pode inventar ou fugir da pergunta. Medimos duas coisas com um **juiz** (veja [LLM-as-judge](../05-avaliacao-e-observabilidade.md)) usando uma **rubrica ancorada** de 0 a 2:
 
 | Critério | Pergunta que o juiz responde | Âncoras |
 |---|---|---|
@@ -924,5 +924,5 @@ Roteiro para você:
 ## 16. Próximos passos
 
 - Volte ao [Projeto 1](01-chat-com-seus-documentos-rag.md) e use o gate ao implementar os desafios extras (ACL, pgvector, query rewriting): cada mudança agora tem uma régua.
-- Aprofunde em [Avaliação e observabilidade](../09-avaliacao-e-observabilidade.md): tracing, feedback de usuários e ciclo de dados em produção.
+- Aprofunde em [Avaliação e observabilidade](../05-avaliacao-e-observabilidade.md): tracing, feedback de usuários e ciclo de dados em produção.
 - Estude a tabela de diagnóstico em [RAG](../04-rag.md) e as ameaças a um RAG real em [Segurança e guardrails](../10-seguranca-e-guardrails.md).

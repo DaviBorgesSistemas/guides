@@ -35,7 +35,7 @@ Importante:
 | Classificação leve | Vizinho mais próximo / regressão logística sobre vetores |
 | Recomendação | "Itens parecidos com este" |
 | Seleção de few-shot | Exemplos mais similares à entrada ([Prompt e Context Engineering](02-prompt-e-context-engineering.md)) |
-| Memória de agentes | Recuperar episódios passados ([Agentes](06-agentes-e-tool-use.md)) |
+| Memória de agentes | Recuperar episódios passados ([Agentes](07-agentes-e-tool-use.md)) |
 
 ---
 
@@ -397,7 +397,7 @@ def reranquear(consulta, candidatos, top=5):
     return [c for _, c in ordem[:top]]
 ```
 
-Também existem rerankers via API (Cohere, Voyage, Jina e outros) e o uso de um LLM como reranker (mais caro, às vezes mais preciso). Reranking é frequentemente **a melhoria isolada de maior retorno** em RAG; mede-se com [Avaliação](09-avaliacao-e-observabilidade.md).
+Também existem rerankers via API (Cohere, Voyage, Jina e outros) e o uso de um LLM como reranker (mais caro, às vezes mais preciso). Reranking é frequentemente **a melhoria isolada de maior retorno** em RAG; mede-se com [Avaliação](05-avaliacao-e-observabilidade.md).
 
 ---
 
@@ -548,7 +548,7 @@ Monte um conjunto de **consultas reais** com os documentos corretos marcados (50
 | **Latência p95** | A consulta é rápida o suficiente? |
 | **Recall do ANN** vs. busca exata | O índice aproximado está perdendo vizinhos? |
 
-Use isso para escolher modelo, tamanho de chunk, `ef_search`/`nprobe`, peso híbrido e reranker. Mais em [Avaliação](09-avaliacao-e-observabilidade.md).
+Use isso para escolher modelo, tamanho de chunk, `ef_search`/`nprobe`, peso híbrido e reranker. Mais em [Avaliação](05-avaliacao-e-observabilidade.md).
 
 ---
 

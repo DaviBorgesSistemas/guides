@@ -924,5 +924,5 @@ $env:CHAT_MODEL = "llama3.2"
 ## 16. Próximos passos
 
 - [Projeto 2: Avaliando seu RAG](02-avaliando-seu-rag.md): golden set, recall@k, MRR, juiz LLM e gate de regressão sobre este mesmo código.
-- Aprofunde [RAG](../04-rag.md) (parent-child, contextual retrieval, query rewriting) e [Agentes e tool use](../06-agentes-e-tool-use.md), para a busca virar ferramenta de um agente.
+- Aprofunde [RAG](../04-rag.md) (parent-child, contextual retrieval, query rewriting) e [Agentes e tool use](../07-agentes-e-tool-use.md), para a busca virar ferramenta de um agente.
 - Para produção, o checklist do capítulo de RAG e o de [Segurança](../10-seguranca-e-guardrails.md) (documentos envenenados, permissões).

@@ -55,11 +55,11 @@ Seu conhecimento cabe confortavelmente na janela e muda pouco?
  └─ não ─► precisa de fatos específicos/atuais/privados?
             ├─ sim ─► RAG
             └─ não ─► o problema é estilo, formato ou tarefa?
-                       ├─ sim ─► few-shot; se não bastar, fine-tuning (cap. 05)
+                       ├─ sim ─► few-shot; se não bastar, fine-tuning (cap. 06)
                        └─ não ─► reveja o problema
 ```
 
-> 💡 RAG e fine-tuning **não competem**: um modelo ajustado para seguir seu formato de citação e responder "não sei" corretamente, alimentado por RAG com dados atuais, é uma combinação comum. Veja [Fine-tuning](05-fine-tuning.md).
+> 💡 RAG e fine-tuning **não competem**: um modelo ajustado para seguir seu formato de citação e responder "não sei" corretamente, alimentado por RAG com dados atuais, é uma combinação comum. Veja [Fine-tuning](06-fine-tuning.md).
 
 ⚠️ "Janela de 1 milhão de tokens" não aposenta o RAG. Contexto enorme custa caro, aumenta latência e o modelo tende a usar pior informações enterradas no meio (efeito "lost in the middle"; veja [Fundamentos](01-fundamentos-llm.md)). Para bases grandes, recuperar continua sendo mais barato e mais preciso.
 
@@ -108,7 +108,7 @@ Tabelas perdem o sentido se linearizadas: `Plano Básico 29 Pro 59 Enterprise so
 
 1. Extrair como **Markdown** ou **CSV** (preserva colunas) e tratar a tabela como um chunk inteiro, com a legenda e o título da seção.
 2. Gerar uma **descrição em linguagem natural** com um LLM ("A tabela compara três planos: o Básico custa 29..."), indexar a descrição e guardar a tabela original no metadado para entregar ao gerador.
-3. Para tabelas enormes (planilhas), não indexe: use consulta estruturada (SQL/pandas) via tool use ([Agentes e tool use](06-agentes-e-tool-use.md)).
+3. Para tabelas enormes (planilhas), não indexe: use consulta estruturada (SQL/pandas) via tool use ([Agentes e tool use](07-agentes-e-tool-use.md)).
 
 ### 4.4 OCR
 
@@ -398,14 +398,14 @@ pergunta ─► roteador ─┬─► índice de documentos (RAG)
 
 ### 10.6 RAG agêntico
 
-Em vez de um pipeline fixo, o **modelo decide** quando e como buscar, usando a busca como uma *tool* ([Agentes e tool use](06-agentes-e-tool-use.md)): pode reformular, buscar de novo, abrir um documento completo, buscar em outra fonte e só responder quando tiver evidência suficiente.
+Em vez de um pipeline fixo, o **modelo decide** quando e como buscar, usando a busca como uma *tool* ([Agentes e tool use](07-agentes-e-tool-use.md)): pode reformular, buscar de novo, abrir um documento completo, buscar em outra fonte e só responder quando tiver evidência suficiente.
 
 | | RAG clássico | RAG agêntico |
 |---|---|---|
 | Fluxo | Fixo, 1 busca | Dinâmico, N buscas |
 | Latência e custo | Baixos e previsíveis | Maiores e variáveis |
 | Perguntas difíceis/multi-hop | Fraco | Forte |
-| Depuração | Simples | Exige tracing ([Avaliação e observabilidade](09-avaliacao-e-observabilidade.md)) |
+| Depuração | Simples | Exige tracing ([Avaliação e observabilidade](05-avaliacao-e-observabilidade.md)) |
 
 Comece pelo clássico; migre para agêntico para as perguntas que ele não resolve. Defina um **teto de iterações**.
 
@@ -644,7 +644,7 @@ Pontos a observar no código:
 
 ## 14. Avaliação de RAG
 
-Sem avaliação você está chutando. **Avalie recuperação e geração separadamente**: se juntar, não sabe qual etapa corrigir. Visão geral de avaliação de sistemas com LLM em [Avaliação e observabilidade](09-avaliacao-e-observabilidade.md).
+Sem avaliação você está chutando. **Avalie recuperação e geração separadamente**: se juntar, não sabe qual etapa corrigir. Visão geral de avaliação de sistemas com LLM em [Avaliação e observabilidade](05-avaliacao-e-observabilidade.md).
 
 ```text
          ┌──────── RETRIEVAL ────────┐   ┌──────── GERAÇÃO ─────────┐
@@ -749,7 +749,7 @@ print(resultado)   # requer um LLM/embeddings configurados como juiz
 
 ### 14.5 Avaliação em produção
 
-Feedback do usuário (👍/👎 com motivo), taxa de recusa, perguntas sem clique em fonte, amostragem semanal revisada por humanos e **monitoramento de deriva** (novas perguntas que o corpus não cobre). Veja [Avaliação e observabilidade](09-avaliacao-e-observabilidade.md).
+Feedback do usuário (👍/👎 com motivo), taxa de recusa, perguntas sem clique em fonte, amostragem semanal revisada por humanos e **monitoramento de deriva** (novas perguntas que o corpus não cobre). Veja [Avaliação e observabilidade](05-avaliacao-e-observabilidade.md).
 
 ## 15. Modos de falha e diagnóstico
 
@@ -834,7 +834,7 @@ Orientação:
 | PDFs cheios de gráficos | RAG multimodal |
 | Dados tabulares/agregações | Text-to-SQL / tools |
 | Dados sensíveis por perfil | ACL no retrieval, índice/tenant isolado |
-| Precisa de estilo/formato consistente | Fine-tuning ([capítulo 05](05-fine-tuning.md)) + RAG |
+| Precisa de estilo/formato consistente | Fine-tuning ([capítulo 06](06-fine-tuning.md)) + RAG |
 | Perguntas repetidas e custo alto | Cache semântico segmentado |
 | Prototipando | Sem framework ou LlamaIndex/LangChain; depois decida |
 
@@ -902,4 +902,4 @@ Ordem sugerida de melhorias (maior retorno primeiro):
 - [ ] Feedback do usuário capturado e analisado
 - [ ] Monitoramento de latência, custo por consulta e taxa de recusa
 
-Próximos passos: [Fine-tuning](05-fine-tuning.md) para ensinar formato e comportamento, [Agentes e tool use](06-agentes-e-tool-use.md) para RAG agêntico, [Avaliação e observabilidade](09-avaliacao-e-observabilidade.md) e [Segurança e guardrails](10-seguranca-e-guardrails.md).
+Próximos passos: [Fine-tuning](06-fine-tuning.md) para ensinar formato e comportamento, [Agentes e tool use](07-agentes-e-tool-use.md) para RAG agêntico, [Avaliação e observabilidade](05-avaliacao-e-observabilidade.md) e [Segurança e guardrails](10-seguranca-e-guardrails.md).

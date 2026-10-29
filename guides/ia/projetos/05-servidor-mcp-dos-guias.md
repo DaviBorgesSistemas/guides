@@ -1,8 +1,8 @@
-# Projeto 4: Servidor MCP dos guias
+# Projeto 5: Servidor MCP dos guias
 
-*Objetivo: criar um servidor MCP em Python que expõe os guias deste repositório (tools, resources e um prompt) e plugá-lo no Claude Code, no MCP Inspector e em outro cliente. Tempo estimado: 1,5 a 2 horas. Nível: intermediário. Pré-requisitos: Python 3.10+, Node.js (para o Inspector) e terminal. Capítulos relacionados: [MCP, Skills e extensões](../08-mcp-skills-e-extensoes.md), [Agentes e tool use](../06-agentes-e-tool-use.md), [Harness de agentes](../07-harness-de-agentes.md) e [Segurança](../10-seguranca-e-guardrails.md).*
+*Objetivo: criar um servidor MCP em Python que expõe os guias deste repositório (tools, resources e um prompt) e plugá-lo no Claude Code, no MCP Inspector e em outro cliente. Tempo estimado: 1,5 a 2 horas. Nível: intermediário. Pré-requisitos: Python 3.10+, Node.js (para o Inspector) e terminal. Capítulos relacionados: [MCP, Skills e extensões](../09-mcp-skills-e-extensoes.md), [Agentes e tool use](../07-agentes-e-tool-use.md), [Harness de agentes](../08-harness-de-agentes.md) e [Segurança](../10-seguranca-e-guardrails.md).*
 
-O capítulo [MCP, Skills e extensões](../08-mcp-skills-e-extensoes.md) explica a teoria (host, client, server, primitivas, transportes). Aqui você constrói um servidor de verdade, pequeno e útil: qualquer cliente MCP passa a poder **buscar e ler os guias** do repositório sem copiar e colar nada. Na versão 2 você acrescenta a busca híbrida do [Projeto 1](01-chat-com-seus-documentos-rag.md).
+O capítulo [MCP, Skills e extensões](../09-mcp-skills-e-extensoes.md) explica a teoria (host, client, server, primitivas, transportes). Aqui você constrói um servidor de verdade, pequeno e útil: qualquer cliente MCP passa a poder **buscar e ler os guias** do repositório sem copiar e colar nada. Na versão 2 você acrescenta a busca híbrida do [Projeto 1](01-chat-com-seus-documentos-rag.md).
 
 ## 1. Objetivo e resultado final
 
@@ -12,10 +12,10 @@ Ao final, em qualquer cliente MCP configurado, você poderá perguntar "o que os
 > o que os guias dizem sobre tool calling?
 
 ● guias - buscar_guias (MCP)(query: "tool calling")
-  ⎿ ia/06-agentes-e-tool-use.md (Agentes e Tool Use) [pontos=...]
-● guias - ler_guia (MCP)(caminho: "ia/06-agentes-e-tool-use.md")
+  ⎿ ia/07-agentes-e-tool-use.md (Agentes e Tool Use) [pontos=...]
+● guias - ler_guia (MCP)(caminho: "ia/07-agentes-e-tool-use.md")
 
-Segundo ia/06-agentes-e-tool-use.md, tool calling é ...
+Segundo ia/07-agentes-e-tool-use.md, tool calling é ...
 ```
 
 O que o servidor expõe:
@@ -35,7 +35,7 @@ Decisões de projeto:
 | Transporte | stdio | O cliente inicia o servidor como processo filho: sem porta, sem autenticação |
 | Acesso | Somente leitura | O servidor não tem nenhuma tool que escreva; o pior caso é vazar texto que já é seu |
 | Fronteira de segurança | Dentro do servidor | Todo caminho vindo do modelo é validado ([capítulo de segurança](../10-seguranca-e-guardrails.md)) |
-| Saída | Texto limitado | Evita encher o contexto do modelo (custo de contexto, no [capítulo de MCP](../08-mcp-skills-e-extensoes.md)) |
+| Saída | Texto limitado | Evita encher o contexto do modelo (custo de contexto, no [capítulo de MCP](../09-mcp-skills-e-extensoes.md)) |
 
 ## 2. Pré-requisitos e o que foi validado
 
@@ -96,7 +96,7 @@ O extra `cli` traz o comando `mcp` (usado pelo `mcp dev`). Se preferir travar na
 Antes do código, três ideias que explicam o desenho:
 
 1. **A docstring vira a descrição da tool** e as anotações de tipo viram o schema de entrada. Escreva a docstring como instrução para o modelo: quando usar, o que retorna.
-2. **Erros são texto acionável.** Em vez de levantar exceção, `ler_guia` devolve `Erro: ... Use listar_guias`, para que o modelo se corrija sozinho (mesma ideia do [loop de agente](../06-agentes-e-tool-use.md)).
+2. **Erros são texto acionável.** Em vez de levantar exceção, `ler_guia` devolve `Erro: ... Use listar_guias`, para que o modelo se corrija sozinho (mesma ideia do [loop de agente](../07-agentes-e-tool-use.md)).
 3. **Nada de `print` no stdout.** No transporte stdio, o stdout é o canal do protocolo. Todo log vai para o stderr (seção 9).
 
 Crie `scripts/mcp-guias/servidor.py`:
@@ -250,7 +250,7 @@ Por que assim:
 
 ## 5. Resources e prompt
 
-**Tools** são chamadas pelo modelo; **resources** são dados que o cliente ou o usuário anexa ao contexto (por exemplo, escolhendo um item de uma lista); **prompts** são receitas que o usuário aciona (no Claude Code aparecem como comandos). Veja a comparação no capítulo [MCP, Skills e extensões](../08-mcp-skills-e-extensoes.md).
+**Tools** são chamadas pelo modelo; **resources** são dados que o cliente ou o usuário anexa ao contexto (por exemplo, escolhendo um item de uma lista); **prompts** são receitas que o usuário aciona (no Claude Code aparecem como comandos). Veja a comparação no capítulo [MCP, Skills e extensões](../09-mcp-skills-e-extensoes.md).
 
 Acrescente ao arquivo:
 
@@ -332,7 +332,7 @@ async def main() -> None:
             print(r.content[0].text[:400])
             r = await sessao.call_tool("ler_guia", {"caminho": "../../etc/passwd"})
             print("traversal ->", r.content[0].text)
-            r = await sessao.call_tool("ler_guia", {"caminho": "ia/06-agentes-e-tool-use.md"})
+            r = await sessao.call_tool("ler_guia", {"caminho": "ia/07-agentes-e-tool-use.md"})
             print("ler_guia ->", len(r.content[0].text), "chars; fim:", r.content[0].text[-90:])
 
 
@@ -357,10 +357,10 @@ Saída esperada (os números mudam conforme o conteúdo do repositório):
 tools: ['listar_guias', 'buscar_guias', 'ler_guia']
 prompts: ['revisar_guia']
 resources: ['guia://indice']
-ia/06-agentes-e-tool-use.md (Agentes e Tool Use) [pontos=132]
+ia/07-agentes-e-tool-use.md (Agentes e Tool Use) [pontos=132]
   ...# Agentes e Tool Use *Este capítulo explica o que é um agente de IA, ...
 
-ia/07-harness-de-agentes.md (Harness de Agentes) [pontos=97]
+ia/08-harness-de-agentes.md (Harness de Agentes) [pontos=97]
   ...
 traversal -> Erro: Caminho fora da pasta de guias.
 ler_guia -> 20070 chars; fim: ...
@@ -466,7 +466,7 @@ Outros clientes (IDEs, agentes de terminal) têm a própria tela ou arquivo, mas
 
 ### 9.1 Segurança: o servidor é a fronteira
 
-Como o servidor é código seu, a segurança depende dele (veja [servidores MCP e confiança](../08-mcp-skills-e-extensoes.md) e [defesas em camadas](../10-seguranca-e-guardrails.md)). O que este projeto faz:
+Como o servidor é código seu, a segurança depende dele (veja [servidores MCP e confiança](../09-mcp-skills-e-extensoes.md) e [defesas em camadas](../10-seguranca-e-guardrails.md)). O que este projeto faz:
 
 | Risco | Defesa no código |
 |---|---|
@@ -610,6 +610,6 @@ Validado: com `streamable-http`, o servidor respondeu em `http://127.0.0.1:8000/
 ## Próximos passos
 
 - Reaproveite este molde para expor outras fontes somente leitura (notas, tickets, documentação interna), sempre com a mesma disciplina de validação.
-- Complemente com a skill e o hook do [Projeto 5](05-skill-e-hook-no-claude-code.md) para revisar guias dentro do Claude Code.
-- Construa o outro lado do protocolo: no [Projeto 3](03-agente-assistente-de-arquivos.md) você escreve à mão o loop de um agente que chama ferramentas; troque suas funções locais por tools MCP.
-- Leia a seção de segurança de servidores de terceiros no capítulo [MCP, Skills e extensões](../08-mcp-skills-e-extensoes.md) antes de instalar servidores de outras pessoas.
+- Complemente com a skill e o hook do [Projeto 6](06-skill-e-hook-no-claude-code.md) para revisar guias dentro do Claude Code.
+- Construa o outro lado do protocolo: no [Projeto 4](04-agente-assistente-de-arquivos.md) você escreve à mão o loop de um agente que chama ferramentas; troque suas funções locais por tools MCP.
+- Leia a seção de segurança de servidores de terceiros no capítulo [MCP, Skills e extensões](../09-mcp-skills-e-extensoes.md) antes de instalar servidores de outras pessoas.

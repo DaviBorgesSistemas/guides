@@ -1,8 +1,8 @@
 # Projeto: fine-tuning com QLoRA do zero (notas soltas viram mensagem de commit)
 
-*Objetivo: treinar um modelo pequeno (~1B a 3B parâmetros) com QLoRA para gerar mensagens de commit no padrão Conventional Commits, em português, a partir de notas soltas, e provar com números que ele ficou melhor que o modelo base. Tempo estimado: 4 a 6 horas na primeira vez (a maior parte é dataset e avaliação; o treino leva minutos). Nível: intermediário. Pré-requisitos: Python, noções de terminal, conta no Google (Colab) ou GPU de 8 a 16 GB, Ollama instalado. Capítulos relacionados: [Fine-tuning](../05-fine-tuning.md), [Inferência local e produção](../11-inferencia-local-e-producao.md), [RAG](../04-rag.md), [Avaliação e observabilidade](../09-avaliacao-e-observabilidade.md).*
+*Objetivo: treinar um modelo pequeno (~1B a 3B parâmetros) com QLoRA para gerar mensagens de commit no padrão Conventional Commits, em português, a partir de notas soltas, e provar com números que ele ficou melhor que o modelo base. Tempo estimado: 4 a 6 horas na primeira vez (a maior parte é dataset e avaliação; o treino leva minutos). Nível: intermediário. Pré-requisitos: Python, noções de terminal, conta no Google (Colab) ou GPU de 8 a 16 GB, Ollama instalado. Capítulos relacionados: [Fine-tuning](../06-fine-tuning.md), [Inferência local e produção](../11-inferencia-local-e-producao.md), [RAG](../04-rag.md), [Avaliação e observabilidade](../05-avaliacao-e-observabilidade.md).*
 
-> 💡 Este tutorial é a versão "mão na massa" do capítulo [Fine-tuning](../05-fine-tuning.md). A teoria (LoRA, NF4, hiperparâmetros, VRAM) fica lá; aqui você executa o ciclo completo: definir, medir, treinar, medir de novo, exportar.
+> 💡 Este tutorial é a versão "mão na massa" do capítulo [Fine-tuning](../06-fine-tuning.md). A teoria (LoRA, NF4, hiperparâmetros, VRAM) fica lá; aqui você executa o ciclo completo: definir, medir, treinar, medir de novo, exportar.
 
 ## 1. Escolha da tarefa e critério de sucesso
 
@@ -23,7 +23,7 @@ SAÍDA:   fix(auth): reduz expiração do token para 15 minutos
 
 Comparando com um "resumo técnico no padrão do repositório": o commit tem saída verificável por código (regex, tipo, tamanho), formato fixo (o que fine-tuning faz bem), dados fáceis de obter (o seu `git log` serve de semente) e baixo risco de exigir conhecimento factual. O resumo livre exigiria juiz humano ou LLM.
 
-Fine-tuning ensina **forma, formato e estilo** muito bem; ensina **fatos** mal (veja a seção 3 do capítulo de [Fine-tuning](../05-fine-tuning.md)). Uma tarefa de formato fixo com avaliação automática é o melhor primeiro projeto: você enxerga o ganho em um número, não numa impressão.
+Fine-tuning ensina **forma, formato e estilo** muito bem; ensina **fatos** mal (veja a seção 3 do capítulo de [Fine-tuning](../06-fine-tuning.md)). Uma tarefa de formato fixo com avaliação automática é o melhor primeiro projeto: você enxerga o ganho em um número, não numa impressão.
 
 ### 1.2 Critério de sucesso (definido ANTES de treinar)
 
@@ -133,7 +133,7 @@ def agregar(pontos):
 
 ## 4. Montando o dataset
 
-Meta: 150 a 500 exemplos limpos. O capítulo de [Fine-tuning](../05-fine-tuning.md) explica por que qualidade pesa mais que quantidade: 200 exemplos revisados vencem 2000 ruidosos.
+Meta: 150 a 500 exemplos limpos. O capítulo de [Fine-tuning](../06-fine-tuning.md) explica por que qualidade pesa mais que quantidade: 200 exemplos revisados vencem 2000 ruidosos.
 
 ### 4.1 Formato bruto: pares notas/commit
 
@@ -443,7 +443,7 @@ Abra `saida/baseline.json` e leia os erros. Modelos pequenos típicos: respondem
 
 ### 6.1 Conta de VRAM e tempo
 
-Estimativa para um modelo de 1B a 3B em QLoRA (ordem de grandeza; o capítulo [Fine-tuning](../05-fine-tuning.md) tem a conta detalhada):
+Estimativa para um modelo de 1B a 3B em QLoRA (ordem de grandeza; o capítulo [Fine-tuning](../06-fine-tuning.md) tem a conta detalhada):
 
 Ordem de grandeza (1B / 3B): pesos em NF4 ~0.6 / ~1.8 GB (parâmetros x ~0.5 byte); adaptador LoRA r=16 com gradientes e otimizador ~0.2 / ~0.5 GB; ativações (seq 512, lote 4, checkpointing) ~1 / ~2 GB; overhead de CUDA/framework ~1 GB. **Total: ~3 GB para 1B e ~5 a 6 GB para 3B**, cabendo em 8 GB e folgado em 16 GB.
 
@@ -574,7 +574,7 @@ Pontos-chave (detalhes nos comentários do script): `r=16` e `lora_alpha=32` bas
 - Loss de treino perto de 0 e métricas do teste piores que as da época anterior.
 - O modelo repete literalmente commits do treino, mesmo para notas diferentes.
 - Responde bem a notas parecidas com o treino e mal às redigidas de outro jeito. Teste com 5 notas escritas por você em estilo diferente.
-- Perde o jeito geral: pergunte algo fora da tarefa (esquecimento catastrófico; veja o capítulo [Fine-tuning](../05-fine-tuning.md)). Aqui isso é aceitável, pois o modelo é especializado, mas saiba que aconteceu.
+- Perde o jeito geral: pergunte algo fora da tarefa (esquecimento catastrófico; veja o capítulo [Fine-tuning](../06-fine-tuning.md)). Aqui isso é aceitável, pois o modelo é especializado, mas saiba que aconteceu.
 
 Remédios: menos épocas, `lora_dropout` maior, mais dados variados, `r` menor.
 
@@ -645,7 +645,7 @@ exato             2.6%     21.1%  +18.4 pp
 
 Estes números são **ilustrativos**: mostram a forma do relatório, não prometem resultado. Compare com as metas da seção 1.2. Se não bateu, leia os erros em `saida/ajustado.json`: são de formato (dados ou template) ou de julgamento (tipo errado)? Erros de tipo concentrados em uma classe indicam falta de exemplos dela. Resultado pior no teste que no `val` sugere ruído por poucos exemplos.
 
-> ⚠️ `exato` é métrica severa: há várias redações corretas para o mesmo commit. Use-a como pista, não como meta. Para qualidade da descrição, a revisão humana de ~20 saídas vale mais; veja [Avaliação e observabilidade](../09-avaliacao-e-observabilidade.md).
+> ⚠️ `exato` é métrica severa: há várias redações corretas para o mesmo commit. Use-a como pista, não como meta. Para qualidade da descrição, a revisão humana de ~20 saídas vale mais; veja [Avaliação e observabilidade](../05-avaliacao-e-observabilidade.md).
 
 ## 8. Merge do adaptador
 
@@ -746,7 +746,7 @@ python comparar.py saida/baseline.json saida/final-q4.json
 
 Se as métricas caírem bem em relação a `ajustado.json`, suspeite do **template do Modelfile** antes de culpar a quantização. Tente Q8_0 para isolar a causa. Depois escreva 5 notas suas, em estilos diferentes, para sentir o resultado fora do conjunto de teste.
 
-Para integrar o modelo a um fluxo automatizado, o Ollama em `http://localhost:11434/api/chat` aceita o formato usado em `avaliar.py`; veja o [guia Ollama + n8n](../guia-ollama-dolphin3-n8n.md) e [Inferência local e produção](../11-inferencia-local-e-producao.md).
+Para integrar o modelo a um fluxo automatizado, o Ollama em `http://localhost:11434/api/chat` aceita o formato usado em `avaliar.py`; veja o [guia Ollama + n8n](../00-pratica-ollama-dolphin3-n8n.md) e [Inferência local e produção](../11-inferencia-local-e-producao.md).
 
 ## 11. O que foi validado neste tutorial
 
@@ -754,7 +754,7 @@ Para não vender o que não foi rodado:
 
 - **Executado localmente (sem GPU):** `metricas.py`, `preparar_dataset.py` (validação, dedupe, split, distribuição por tipo), `comparar.py`, `gerar_sintetico.py` e o backend `ollama` de `avaliar.py`, estes dois últimos contra um servidor HTTP simulado que imita `/api/chat`, com dados fabricados só para o teste.
 - **Compilado (`python -m py_compile`) mas não executado:** `treino_qlora.py`, `treino_unsloth.py`, `merge.py` e o backend `hf` de `avaliar.py`, que exigem GPU, modelo e versões específicas de TRL/PEFT.
-- **Não executado:** conversão GGUF, quantização, Modelfile e Ollama reais. Os comandos seguem o capítulo [Fine-tuning](../05-fine-tuning.md); confira os nomes na documentação atual.
+- **Não executado:** conversão GGUF, quantização, Modelfile e Ollama reais. Os comandos seguem o capítulo [Fine-tuning](../06-fine-tuning.md); confira os nomes na documentação atual.
 - Todos os números de VRAM, tempo e métricas "esperadas" são estimativas ou ilustrações.
 
 ## 12. Quando desistir e usar RAG ou prompt
@@ -794,7 +794,7 @@ Regra prática: prompt, depois few-shot, depois RAG se faltar contexto, e só en
 
 ## Próximos passos
 
-- Ampliar o teste e acompanhar as métricas ao longo do tempo: [Avaliação e observabilidade](../09-avaliacao-e-observabilidade.md).
-- Experimentar preference tuning (DPO) com pares bom/ruim de commits: veja a seção de preferências em [Fine-tuning](../05-fine-tuning.md).
+- Ampliar o teste e acompanhar as métricas ao longo do tempo: [Avaliação e observabilidade](../05-avaliacao-e-observabilidade.md).
+- Experimentar preference tuning (DPO) com pares bom/ruim de commits: veja a seção de preferências em [Fine-tuning](../06-fine-tuning.md).
 - Servir o modelo para a equipe e dimensionar: [Inferência local e produção](../11-inferencia-local-e-producao.md).
 - Combinar o modelo ajustado com contexto recuperado (histórico do repositório): [Assistente com RAG no n8n](07-n8n-assistente-com-rag.md).

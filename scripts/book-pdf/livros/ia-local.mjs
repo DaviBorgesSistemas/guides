@@ -15,7 +15,7 @@ export default {
   eyebrow: 'Guia completo · IA',
   subtitle: 'LLMs, prompts, RAG, fine-tuning, agentes, harness, MCP e Skills, avaliação, segurança, IA local e sete projetos práticos.',
   foot: 'RAG · Fine-tuning · Agentes · Harness · MCP · Ollama',
-  colophon: `<p>Este livro reúne, em um só volume, o que é preciso para trabalhar com IA generativa: como os LLMs funcionam, prompt e context engineering, embeddings e busca vetorial, RAG, fine-tuning, agentes e tool use, harness de agentes, MCP e Skills, avaliação, segurança e inferência local, com sete projetos práticos de ponta a ponta e, no fim, um glossário, uma árvore de decisão e uma trilha de estudos. A Parte V traz o roadmap Docker → Ollama → n8n → MCP e um fluxo completo com Ollama e n8n.</p>
+  colophon: `<p>Este livro reúne, em um só volume, o que é preciso para trabalhar com IA generativa: como os LLMs funcionam, prompt e context engineering, embeddings e busca vetorial, RAG, fine-tuning, agentes e tool use, harness de agentes, MCP e Skills, avaliação, segurança e inferência local, com sete projetos práticos de ponta a ponta e, no fim, um glossário, uma árvore de decisão e uma trilha de estudos. O livro é progressivo: a Parte 0 prepara o ambiente (Docker, Ollama, n8n), e cada capítulo só depende dos anteriores e é seguido do projeto que o pratica.</p>
     <p><b>Sobre a confiabilidade.</b> Ferramentas, modelos, preços e APIs de IA mudam em semanas. O livro prioriza princípios duráveis e marca onde é preciso conferir a documentação oficial. Revise sempre o que um modelo gera antes de usar, e meça (evals) em vez de confiar na impressão.</p>`,
   palette: {
     navy: '#1a1038', accent: '#7c4dee', accentSoft: '#efeafc', tip: '#2f8f9d', tipSoft: '#e6f4f6', noteSoft: '#f1eff7',
@@ -33,12 +33,12 @@ export default {
     mapa: '<path d="M20 52L55 22l30 20 30-28 20 18" fill="none" stroke="#c4b5fd" stroke-width="3"/><circle cx="55" cy="22" r="5" fill="#8b5cf6"/><circle cx="85" cy="42" r="5" fill="#a78bfa"/><circle cx="115" cy="14" r="5" fill="#8b5cf6"/>',
   }),
   parts: parts([
+    ['stack', 'Parte 0', 'Preparar o ambiente', 'Roadmap de estudo e o ambiente local: Docker, Ollama e n8n, com um fluxo completo de ponta a ponta. Leia antes do capítulo 01.', ['00-guia-de-estudos.md', '00-pratica-ollama-dolphin3-n8n.md']],
     ['tokens', 'Parte I', 'Fundamentos', 'Como os LLMs funcionam, prompt e context engineering, embeddings e busca vetorial.', ['01-fundamentos-llm.md', '02-prompt-e-context-engineering.md', '03-embeddings-e-busca-vetorial.md']],
-    ['rag', 'Parte II', 'RAG e fine-tuning', 'Dar conhecimento ao modelo (RAG) e mudar o comportamento dele (fine-tuning): quando usar cada um e como fazer.', ['04-rag.md', '05-fine-tuning.md']],
-    ['agente', 'Parte III', 'Agentes, harness e extensões', 'Agentes e tool use, o harness que envolve o modelo, MCP, Skills e demais extensões.', ['06-agentes-e-tool-use.md', '07-harness-de-agentes.md', '08-mcp-skills-e-extensoes.md']],
-    ['qualidade', 'Parte IV', 'Qualidade, segurança e produção', 'Avaliação e observabilidade, segurança e guardrails, inferência local e produção.', ['09-avaliacao-e-observabilidade.md', '10-seguranca-e-guardrails.md', '11-inferencia-local-e-producao.md']],
-    ['stack', 'Parte V', 'Prática: stack local', 'Roadmap Docker, Ollama, n8n, MCP e Skills, e um fluxo completo com Ollama e n8n.', ['guia-ia.md', 'guia-ollama-dolphin3-n8n.md']],
-    ['projeto', 'Parte VI', 'Projetos práticos', 'Sete projetos de ponta a ponta: RAG local, avaliação, agente, servidor MCP, skill e hook, fine-tuning QLoRA e n8n.', ['projetos/README.md', 'projetos/01-chat-com-seus-documentos-rag.md', 'projetos/02-avaliando-seu-rag.md', 'projetos/03-agente-assistente-de-arquivos.md', 'projetos/04-servidor-mcp-dos-guias.md', 'projetos/05-skill-e-hook-no-claude-code.md', 'projetos/06-fine-tuning-qlora-do-zero.md', 'projetos/07-n8n-assistente-com-rag.md']],
+    ['rag', 'Parte II', 'RAG e avaliação', 'Dar conhecimento ao modelo e medir o resultado. Cada capítulo é seguido do projeto que o pratica.', ['04-rag.md', 'projetos/README.md', 'projetos/01-chat-com-seus-documentos-rag.md', '05-avaliacao-e-observabilidade.md', 'projetos/02-avaliando-seu-rag.md']],
+    ['projeto', 'Parte III', 'Fine-tuning', 'Mudar o comportamento do modelo, só depois de prompt, RAG e avaliação.', ['06-fine-tuning.md', 'projetos/03-fine-tuning-qlora-do-zero.md']],
+    ['agente', 'Parte IV', 'Agentes, harness e extensões', 'Agentes e tool use, o harness que envolve o modelo, MCP, Skills e demais extensões, cada um com seu projeto.', ['07-agentes-e-tool-use.md', '08-harness-de-agentes.md', 'projetos/04-agente-assistente-de-arquivos.md', '09-mcp-skills-e-extensoes.md', 'projetos/05-servidor-mcp-dos-guias.md', 'projetos/06-skill-e-hook-no-claude-code.md']],
+    ['qualidade', 'Parte V', 'Segurança e produção', 'Segurança e guardrails, inferência local e produção, com o projeto de automação no n8n.', ['10-seguranca-e-guardrails.md', '11-inferencia-local-e-producao.md', 'projetos/07-n8n-assistente-com-rag.md']],
     ['mapa', 'Apêndice', 'Glossário e roteiro', 'Glossário, árvore de decisão e trilha de estudos.', ['12-glossario-e-roteiro.md']],
   ]),
 };

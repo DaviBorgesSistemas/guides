@@ -332,7 +332,7 @@ Em domínios com resposta checável (matemática, código com testes, puzzles), 
 | RLHF/DPO | Preferências humanas ou sintéticas | Alinhar a preferências | Tom, utilidade, segurança |
 | RLVR | Tarefas com verificador | Acertar problemas | Raciocínio, código, matemática |
 
-Quando faz sentido você mesmo ajustar um modelo: capítulo [Fine-tuning](05-fine-tuning.md).
+Quando faz sentido você mesmo ajustar um modelo: capítulo [Fine-tuning](06-fine-tuning.md).
 
 ---
 
@@ -353,7 +353,7 @@ Modelo de raciocínio: pergunta --> [pensamento longo] --> resposta
 | Forte em | Texto, extração, chat, tarefas simples | Matemática, lógica, código difícil, planejamento |
 | Prompt | Pode precisar guiar passo a passo | Instrução direta costuma bastar; "pense passo a passo" é redundante |
 
-Muitos provedores deixam você controlar o **esforço/orçamento de raciocínio** (confira na documentação oficial). Regra prática: comece sem raciocínio; ative quando a tarefa exigir múltiplas etapas e o modelo padrão falhar de forma mensurável (veja [Avaliação](09-avaliacao-e-observabilidade.md)).
+Muitos provedores deixam você controlar o **esforço/orçamento de raciocínio** (confira na documentação oficial). Regra prática: comece sem raciocínio; ative quando a tarefa exigir múltiplas etapas e o modelo padrão falhar de forma mensurável (veja [Avaliação](05-avaliacao-e-observabilidade.md)).
 
 ---
 
@@ -383,7 +383,7 @@ Pontos práticos:
 
 "Aberto" tem graus: **open weights** (pesos liberados, licença pode restringir uso) ≠ **open source** no sentido estrito (dados e código de treino abertos). Leia a licença.
 
-Rodar localmente: veja o guia de Ollama em [Guia de IA](guia-ia.md) e [Inferência e produção](11-inferencia-local-e-producao.md). Conta de cabeça de memória para pesos: `parâmetros x bytes por parâmetro`. Um modelo de 7B em 16 bits (2 bytes) ocupa ~14 GB; quantizado a 4 bits, ~3,5 a 4 GB, mais o KV cache.
+Rodar localmente: veja o guia de Ollama em [Guia de IA](00-guia-de-estudos.md) e [Inferência e produção](11-inferencia-local-e-producao.md). Conta de cabeça de memória para pesos: `parâmetros x bytes por parâmetro`. Um modelo de 7B em 16 bits (2 bytes) ocupa ~14 GB; quantizado a 4 bits, ~3,5 a 4 GB, mais o KV cache.
 
 ---
 
@@ -426,10 +426,10 @@ Padrão que **não envelhece**: cada família oferece uma escada de tamanhos. Mo
 ### 13.3. Mitigações (da mais forte à mais fraca)
 
 1. **Dar a fonte na janela** (RAG) e exigir resposta *apenas* com base nela: [RAG](04-rag.md).
-2. **Ferramentas** para o que é computável/verificável (calculadora, SQL, busca): [Agentes](06-agentes-e-tool-use.md).
+2. **Ferramentas** para o que é computável/verificável (calculadora, SQL, busca): [Agentes](07-agentes-e-tool-use.md).
 3. **Citações verificáveis** (trecho literal + origem) e checagem automática.
 4. **Permitir "não sei"** explicitamente no prompt.
-5. **Avaliação contínua** com casos de teste: [Avaliação](09-avaliacao-e-observabilidade.md).
+5. **Avaliação contínua** com casos de teste: [Avaliação](05-avaliacao-e-observabilidade.md).
 6. **Temperature baixa** ajuda na consistência, mas **não elimina** alucinação.
 
 > ⚠️ Pedir "não alucine" no prompt tem efeito pequeno. Estrutura (fonte + verificação) vale mais que adjetivos.
@@ -525,7 +525,7 @@ Não existe "o melhor modelo"; existe o melhor **para a tarefa, restrição e or
                  | Tarefa bem definida?    |
                  +------------+------------+
                               |
-        monte 20-100 casos de teste reais (capítulo 09)
+        monte 20-100 casos de teste reais (capítulo 05)
                               |
       rode em 2-4 modelos de tamanhos/famílias diferentes
                               |

@@ -1,8 +1,8 @@
-# Projeto 5: Skill e hook no Claude Code
+# Projeto 6: Skill e hook no Claude Code
 
-*Objetivo: automatizar a revisão dos guias deste repositório no Claude Code com quatro peças que se complementam: uma skill (`revisar-guia`), um hook PostToolUse que valida o Markdown após cada edição, um subagente (`revisor-de-guias`) e um comando de atalho (`/revisar`). Tempo estimado: 1,5 a 2 horas. Nível: intermediário. Pré-requisitos: Claude Code instalado, Python 3.10+ e Node.js (o validador do repositório é em Node). Capítulos relacionados: [MCP, Skills e extensões](../08-mcp-skills-e-extensoes.md), [Harness de agentes](../07-harness-de-agentes.md), [Agentes e tool use](../06-agentes-e-tool-use.md) e [Segurança e guardrails](../10-seguranca-e-guardrails.md).*
+*Objetivo: automatizar a revisão dos guias deste repositório no Claude Code com quatro peças que se complementam: uma skill (`revisar-guia`), um hook PostToolUse que valida o Markdown após cada edição, um subagente (`revisor-de-guias`) e um comando de atalho (`/revisar`). Tempo estimado: 1,5 a 2 horas. Nível: intermediário. Pré-requisitos: Claude Code instalado, Python 3.10+ e Node.js (o validador do repositório é em Node). Capítulos relacionados: [MCP, Skills e extensões](../09-mcp-skills-e-extensoes.md), [Harness de agentes](../08-harness-de-agentes.md), [Agentes e tool use](../07-agentes-e-tool-use.md) e [Segurança e guardrails](../10-seguranca-e-guardrails.md).*
 
-O capítulo [MCP, Skills e extensões](../08-mcp-skills-e-extensoes.md) compara skills, comandos, hooks e subagentes. Aqui você usa os quatro num problema real e pequeno: manter os guias do repositório consistentes. A pergunta que guia o projeto é a do capítulo: **o que deve ser garantido (hook), o que deve ser orientado (skill), o que deve rodar isolado (subagente) e o que o usuário aciona à mão (comando)?** Se quiser expor os guias para outros clientes, veja o [Projeto 4](04-servidor-mcp-dos-guias.md).
+O capítulo [MCP, Skills e extensões](../09-mcp-skills-e-extensoes.md) compara skills, comandos, hooks e subagentes. Aqui você usa os quatro num problema real e pequeno: manter os guias do repositório consistentes. A pergunta que guia o projeto é a do capítulo: **o que deve ser garantido (hook), o que deve ser orientado (skill), o que deve rodar isolado (subagente) e o que o usuário aciona à mão (comando)?** Se quiser expor os guias para outros clientes, veja o [Projeto 5](05-servidor-mcp-dos-guias.md).
 
 ## 1. Objetivo e resultado final
 
@@ -194,7 +194,7 @@ guides/ia/outro.md:11 -> nao-existe.md (arquivo não existe)
 
 ## 5. A skill `revisar-guia`
 
-Uma skill é uma pasta com um `SKILL.md`: frontmatter YAML + instruções em Markdown. O Claude vê só o **nome e a descrição** de cada skill (sempre no contexto); o corpo só é carregado quando a skill é acionada ([progressive disclosure](../08-mcp-skills-e-extensoes.md)). Por isso a **descrição é o gatilho**.
+Uma skill é uma pasta com um `SKILL.md`: frontmatter YAML + instruções em Markdown. O Claude vê só o **nome e a descrição** de cada skill (sempre no contexto); o corpo só é carregado quando a skill é acionada ([progressive disclosure](../09-mcp-skills-e-extensoes.md)). Por isso a **descrição é o gatilho**.
 
 Crie `.claude/skills/revisar-guia/SKILL.md`:
 
@@ -255,7 +255,7 @@ Campos do frontmatter usados (confira a lista completa e as regras na documenta�
 
 No corpo: `$ARGUMENTS` é substituído pelo que você digita depois do nome; `${CLAUDE_SKILL_DIR}` é a pasta da skill (por isso o script é achado de qualquer diretório). Repare em três decisões de design: o passo 1 usa o **script** para o que é mecânico, os passos seguintes pedem **julgamento** (o que só o modelo faz), e a seção "Regras" diz o que **não** fazer (editar) e quando parar e perguntar.
 
-⚠️ Uma skill pode executar scripts e seguir instruções: trate como código. Revise skills de terceiros antes de instalar ([capítulo de MCP, seção de skills](../08-mcp-skills-e-extensoes.md)).
+⚠️ Uma skill pode executar scripts e seguir instruções: trate como código. Revise skills de terceiros antes de instalar ([capítulo de MCP, seção de skills](../09-mcp-skills-e-extensoes.md)).
 
 ## 6. O subagente `revisor-de-guias`
 
@@ -291,7 +291,7 @@ Regras:
 - `name` e `description` são os únicos campos obrigatórios; a descrição diz **quando delegar** ("use proativamente depois que um guia for alterado"). Para o Claude tender a delegar sozinho, ela deve ser específica.
 - `tools` é uma allowlist; se omitida, o subagente herda todas as ferramentas. Prefira sempre restringir.
 - `model: inherit` usa o mesmo modelo da conversa; também é possível fixar um modelo mais barato para revisões (confira os valores aceitos na documentação).
-- O corpo é o **prompt de sistema** do subagente. Ele não vê a sua conversa: tudo que precisa vem do pedido e dos arquivos. É o custo do isolamento ([Agentes e tool use](../06-agentes-e-tool-use.md)).
+- O corpo é o **prompt de sistema** do subagente. Ele não vê a sua conversa: tudo que precisa vem do pedido e dos arquivos. É o custo do isolamento ([Agentes e tool use](../07-agentes-e-tool-use.md)).
 
 Como invocar: por linguagem natural ("use o revisor-de-guias para ..."), por @-menção (`@agent-revisor-de-guias`) ou delegação automática pela descrição. Se você criou a **primeira** pasta `.claude/agents/` com a sessão aberta, reinicie o Claude Code.
 
@@ -316,7 +316,7 @@ Uso: `/revisar guides/ia/04-rag.md`. Note que o comando só descreve o fluxo; a 
 
 ## 8. O hook PostToolUse: validar após cada edição
 
-Skills e subagentes dependem de o modelo decidir usá-los. Um **hook** não: é um comando que o harness executa em um evento, sempre ([Harness de agentes](../07-harness-de-agentes.md)). O `PostToolUse` roda **depois** que uma ferramenta termina; o casamento é pelo nome da ferramenta (`matcher`). O comando recebe o evento como JSON no **stdin** (com `tool_name` e `tool_input.file_path` para `Edit` e `Write`) e se comunica por **código de saída**:
+Skills e subagentes dependem de o modelo decidir usá-los. Um **hook** não: é um comando que o harness executa em um evento, sempre ([Harness de agentes](../08-harness-de-agentes.md)). O `PostToolUse` roda **depois** que uma ferramenta termina; o casamento é pelo nome da ferramenta (`matcher`). O comando recebe o evento como JSON no **stdin** (com `tool_name` e `tool_input.file_path` para `Edit` e `Write`) e se comunica por **código de saída**:
 
 | Código | Significado |
 |---|---|
@@ -451,7 +451,7 @@ Com um arquivo que não é `.md`, ou um guia correto, a saída é vazia e `exit=
 
 **9.4 Skill**: digite `/revisar-guia guides/ia/04-rag.md`. A skill deve carregar, rodar o script e responder no formato do relatório. Depois teste o **disparo automático** com frases naturais, sem o comando: "revisa o guia guides/ia/04-rag.md" (deve acionar) e "explica o que é RAG" (**não** deve). Testar o negativo é tão importante quanto o positivo: descrição ampla demais faz a skill disparar fora de hora.
 
-**9.5 Subagente**: "use o subagente revisor-de-guias para revisar guides/ia/06-agentes-e-tool-use.md". Confirme que a conversa mostra a delegação e que ele **não** edita nada.
+**9.5 Subagente**: "use o subagente revisor-de-guias para revisar guides/ia/07-agentes-e-tool-use.md". Confirme que a conversa mostra a delegação e que ele **não** edita nada.
 
 **9.6 Comando**: `/revisar guides/ia/04-rag.md` deve disparar o fluxo completo.
 
@@ -501,7 +501,7 @@ Tudo o que está em `.claude/` do projeto é **configuração versionável**: um
 4. **Caminhos portáteis**: use `${CLAUDE_PROJECT_DIR}` e `${CLAUDE_SKILL_DIR}`, nunca caminhos absolutos da sua máquina.
 5. **Multiplataforma**: se o time mistura Windows e Linux/macOS, o nome do executável Python pode divergir (`python`, `python3`, `py`). Uma solução é um wrapper que escolhe o disponível; outra é cada pessoa criar um alias.
 6. **Distribuição maior**: para compartilhar entre vários repositórios, empacote como **plugin** (agrupa skills, agentes, comandos, hooks e servidores MCP; confira na documentação). O que é só seu fica em `~/.claude/`.
-7. **Combine com MCP**: o servidor do [Projeto 4](04-servidor-mcp-dos-guias.md) pode ser registrado em `.mcp.json` ao lado destas peças.
+7. **Combine com MCP**: o servidor do [Projeto 5](05-servidor-mcp-dos-guias.md) pode ser registrado em `.mcp.json` ao lado destas peças.
 
 ## 12. Resumo
 
@@ -526,7 +526,7 @@ Tudo o que está em `.claude/` do projeto é **configuração versionável**: um
 ## Próximos passos
 
 - Acrescente ao `validar.py` regras próprias do seu time (por exemplo, exigir a linha em itálico logo após o H1) e veja skill e hook as herdarem.
-- Crie um hook `PreToolUse` que bloqueie comandos perigosos, como no exemplo do [capítulo de harness](../07-harness-de-agentes.md).
+- Crie um hook `PreToolUse` que bloqueie comandos perigosos, como no exemplo do [capítulo de harness](../08-harness-de-agentes.md).
 - Experimente a skill com `context: fork` (executa em um subagente) e compare com o subagente explícito (confira na documentação).
-- Veja o [Projeto 3](03-agente-assistente-de-arquivos.md) para construir à mão o loop que o Claude Code executa por baixo dessas peças.
-- Revise a [segurança de skills e MCP de terceiros](../08-mcp-skills-e-extensoes.md) antes de instalar extensões de outras pessoas.
+- Veja o [Projeto 4](04-agente-assistente-de-arquivos.md) para construir à mão o loop que o Claude Code executa por baixo dessas peças.
+- Revise a [segurança de skills e MCP de terceiros](../09-mcp-skills-e-extensoes.md) antes de instalar extensões de outras pessoas.

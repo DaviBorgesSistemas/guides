@@ -2,7 +2,7 @@
 
 *Como rodar modelos de linguagem por API, em servidor próprio ou no seu computador: quantização, conta de memória, motores de inferência, latência, custo e o que fazer antes de ir para produção.*
 
-Este capítulo conversa com [01-fundamentos-llm.md](01-fundamentos-llm.md) (tokens, contexto), [03-embeddings-e-busca-vetorial.md](03-embeddings-e-busca-vetorial.md) e [10-seguranca-e-guardrails.md](10-seguranca-e-guardrails.md). Para uma prática guiada com Ollama e n8n, veja também [guia-ollama-dolphin3-n8n.md](guia-ollama-dolphin3-n8n.md).
+Este capítulo conversa com [01-fundamentos-llm.md](01-fundamentos-llm.md) (tokens, contexto), [03-embeddings-e-busca-vetorial.md](03-embeddings-e-busca-vetorial.md) e [10-seguranca-e-guardrails.md](10-seguranca-e-guardrails.md). Para uma prática guiada com Ollama e n8n, veja também [00-pratica-ollama-dolphin3-n8n.md](00-pratica-ollama-dolphin3-n8n.md).
 
 ---
 
@@ -25,7 +25,7 @@ Este capítulo conversa com [01-fundamentos-llm.md](01-fundamentos-llm.md) (toke
 - **Auto-hospedado:** volume alto e estável (o custo fixo compensa), exigências de privacidade/residência, necessidade de personalizar (fine-tuning, LoRA), controle de latência.
 - **Local:** desenvolvimento, protótipos, dados sensíveis, uso pessoal/offline, aprendizado, automações internas (ex.: n8n com Ollama).
 
-> 💡 Comece por API, meça (capítulo [09-avaliacao-e-observabilidade.md](09-avaliacao-e-observabilidade.md)) e só migre quando houver um motivo mensurável: custo, privacidade ou controle. Muitos sistemas acabam **híbridos**: modelo local para tarefas simples/sensíveis e API para as difíceis.
+> 💡 Comece por API, meça (capítulo [05-avaliacao-e-observabilidade.md](05-avaliacao-e-observabilidade.md)) e só migre quando houver um motivo mensurável: custo, privacidade ou controle. Muitos sistemas acabam **híbridos**: modelo local para tarefas simples/sensíveis e API para as difíceis.
 
 ---
 
@@ -49,7 +49,7 @@ Um modelo é um conjunto enorme de números (pesos). Quantização é guardar es
 | **Q4_K_M, Q5_K_M, Q6_K, Q8_0...** | Variantes de quantização dentro do GGUF. O número indica bits aproximados; "K" indica o esquema em blocos ("k-quants"); S/M/L (small/medium/large) indica quanto de precisão extra se mantém em camadas sensíveis | GGUF |
 | **AWQ** | Quantização (geralmente 4-bit) que preserva os pesos mais importantes observando as ativações | GPUs, vLLM e outros |
 | **GPTQ** | Quantização pós-treino por camada (geralmente 4-bit), baseada em minimização de erro | GPUs, vários motores |
-| **bitsandbytes (NF4)** | Quantização 4/8-bit usada sobretudo para carregar modelos em fine-tuning (QLoRA); ver [05-fine-tuning.md](05-fine-tuning.md) | Treino e inferência em Python |
+| **bitsandbytes (NF4)** | Quantização 4/8-bit usada sobretudo para carregar modelos em fine-tuning (QLoRA); ver [06-fine-tuning.md](06-fine-tuning.md) | Treino e inferência em Python |
 | **safetensors** | Formato seguro de pesos (sem execução de código ao carregar) | Hugging Face, vLLM, TGI |
 
 Regra prática para GGUF: **Q4_K_M** é o ponto de partida mais comum (bom equilíbrio); **Q5_K_M** e **Q6_K** perdem menos qualidade e ocupam mais; **Q8_0** é quase indistinguível do original e ocupa cerca de metade do FP16. Confira os nomes e tamanhos exatos de cada modelo na página dele.
@@ -517,7 +517,7 @@ Detalhes de modelagem em [03-embeddings-e-busca-vetorial.md](03-embeddings-e-bus
 - Gere embeddings em **lotes** (batching) e com fila; são muito mais baratos e rápidos que geração.
 - Cache de embeddings por hash do texto para não recalcular.
 - Dimensões maiores custam mais armazenamento e busca; algumas famílias permitem reduzir dimensão (confira).
-- Monitore latência da busca e a qualidade do retrieval (ver [04-rag.md](04-rag.md) e [09-avaliacao-e-observabilidade.md](09-avaliacao-e-observabilidade.md)).
+- Monitore latência da busca e a qualidade do retrieval (ver [04-rag.md](04-rag.md) e [05-avaliacao-e-observabilidade.md](05-avaliacao-e-observabilidade.md)).
 - Embeddings de consulta e de documento podem precisar de prefixos/instruções específicas do modelo (confira a documentação dele).
 - Embeddings de dados pessoais continuam sendo dados pessoais (LGPD): atenção a retenção e exclusão.
 
@@ -529,7 +529,7 @@ Detalhes de modelagem em [03-embeddings-e-busca-vetorial.md](03-embeddings-e-bus
 - Isole por rede/contêiner, atualize as imagens e dependências com regularidade (servidores de inferência recebem correções de segurança).
 - Baixe modelos de fontes confiáveis e prefira safetensors/GGUF.
 - Limite `max_tokens`, tamanho de contexto e concorrência por usuário.
-- Monitore GPU (uso, memória, temperatura), fila, TTFT, tokens/s, erros e custo (ver capítulo 09).
+- Monitore GPU (uso, memória, temperatura), fila, TTFT, tokens/s, erros e custo (ver capítulo 05).
 - Faça health checks e *warm-up* (a primeira requisição carrega o modelo e é lenta).
 - Planeje o **cold start**: carregar um modelo grande leva de segundos a minutos.
 

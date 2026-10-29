@@ -2,7 +2,7 @@
 
 *Como medir se o seu sistema de IA funciona (evals) e como enxergar o que ele faz em produção (tracing, logs, métricas). Sem isso, você não está engenheirando: está torcendo.*
 
-Este capítulo assume que você já viu [02-prompt-e-context-engineering.md](02-prompt-e-context-engineering.md), [04-rag.md](04-rag.md) e [06-agentes-e-tool-use.md](06-agentes-e-tool-use.md). Ele fecha o ciclo: tudo o que você construiu lá precisa ser medido aqui.
+Este capítulo assume que você já viu [02-prompt-e-context-engineering.md](02-prompt-e-context-engineering.md), [04-rag.md](04-rag.md) e [07-agentes-e-tool-use.md](07-agentes-e-tool-use.md). Ele fecha o ciclo: tudo o que você construiu lá precisa ser medido aqui.
 
 ---
 
@@ -278,7 +278,7 @@ Benchmarks (conjuntos públicos de tarefas) servem para comparar modelos de modo
 
 ## 7. Avaliação de agentes
 
-Agentes ([06-agentes-e-tool-use.md](06-agentes-e-tool-use.md), [07-harness-de-agentes.md](07-harness-de-agentes.md)) executam vários passos, então avaliar só a resposta final esconde muita coisa.
+Agentes ([07-agentes-e-tool-use.md](07-agentes-e-tool-use.md), [08-harness-de-agentes.md](08-harness-de-agentes.md)) executam vários passos, então avaliar só a resposta final esconde muita coisa.
 
 ### 7.1 O que medir
 
@@ -640,7 +640,7 @@ Dicas:
 1. Leia as falhas reais, uma a uma. Planilha de notas não substitui olhar os casos.
 2. Mude uma variável por vez, senão você não sabe o que funcionou.
 3. Prefira consertar a causa (contexto, ferramenta, dados) a empilhar instruções no prompt.
-4. Quando uma melhoria exigir fine-tuning, o eval é também o seu critério de sucesso ([05-fine-tuning.md](05-fine-tuning.md)).
+4. Quando uma melhoria exigir fine-tuning, o eval é também o seu critério de sucesso ([06-fine-tuning.md](06-fine-tuning.md)).
 
 ---
 

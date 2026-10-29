@@ -6,17 +6,20 @@ Este é o capítulo de fechamento do livro. Use a parte 1 como consulta rápida,
 
 Capítulos do livro:
 
+0. [00-guia-de-estudos.md](00-guia-de-estudos.md) e [00-pratica-ollama-dolphin3-n8n.md](00-pratica-ollama-dolphin3-n8n.md) (preparar o ambiente)
 1. [01-fundamentos-llm.md](01-fundamentos-llm.md)
 2. [02-prompt-e-context-engineering.md](02-prompt-e-context-engineering.md)
 3. [03-embeddings-e-busca-vetorial.md](03-embeddings-e-busca-vetorial.md)
 4. [04-rag.md](04-rag.md)
-5. [05-fine-tuning.md](05-fine-tuning.md)
-6. [06-agentes-e-tool-use.md](06-agentes-e-tool-use.md)
-7. [07-harness-de-agentes.md](07-harness-de-agentes.md)
-8. [08-mcp-skills-e-extensoes.md](08-mcp-skills-e-extensoes.md)
-9. [09-avaliacao-e-observabilidade.md](09-avaliacao-e-observabilidade.md)
+5. [05-avaliacao-e-observabilidade.md](05-avaliacao-e-observabilidade.md)
+6. [06-fine-tuning.md](06-fine-tuning.md)
+7. [07-agentes-e-tool-use.md](07-agentes-e-tool-use.md)
+8. [08-harness-de-agentes.md](08-harness-de-agentes.md)
+9. [09-mcp-skills-e-extensoes.md](09-mcp-skills-e-extensoes.md)
 10. [10-seguranca-e-guardrails.md](10-seguranca-e-guardrails.md)
 11. [11-inferencia-local-e-producao.md](11-inferencia-local-e-producao.md)
+
+Os capítulos seguem a ordem de estudo: cada um só depende dos anteriores. Leia de 01 a 11 e consulte este aqui quando precisar.
 
 ---
 
@@ -24,7 +27,7 @@ Capítulos do livro:
 
 ### A
 
-- **Agente** — Sistema em que um LLM decide, em loop, quais ferramentas chamar e quando parar, até cumprir um objetivo. Ver [06-agentes-e-tool-use.md](06-agentes-e-tool-use.md).
+- **Agente** — Sistema em que um LLM decide, em loop, quais ferramentas chamar e quando parar, até cumprir um objetivo. Ver [07-agentes-e-tool-use.md](07-agentes-e-tool-use.md).
 - **Alignment (alinhamento)** — Conjunto de técnicas para fazer o modelo seguir intenções e valores humanos (ser útil, honesto e seguro). Inclui SFT, RLHF e DPO.
 - **Alucinação (hallucination)** — Resposta fluente e confiante, porém falsa ou inventada. Mitigada com RAG, verificação e avaliação.
 - **Attention (atenção)** — Mecanismo que deixa cada token ponderar a relevância de todos os outros tokens do contexto ao calcular sua representação. É o coração do transformer.
@@ -59,13 +62,13 @@ Capítulos do livro:
 ### E
 
 - **Embedding** — Vetor numérico que representa o significado de um texto (ou imagem); textos semanticamente próximos ficam próximos no espaço. Ver [03-embeddings-e-busca-vetorial.md](03-embeddings-e-busca-vetorial.md).
-- **Eval (avaliação)** — Conjunto de casos, métricas e um executor que mede a qualidade do sistema; o "teste unitário" da IA. Ver [09-avaliacao-e-observabilidade.md](09-avaliacao-e-observabilidade.md).
+- **Eval (avaliação)** — Conjunto de casos, métricas e um executor que mede a qualidade do sistema; o "teste unitário" da IA. Ver [05-avaliacao-e-observabilidade.md](05-avaliacao-e-observabilidade.md).
 - **Exact match** — Métrica binária: a saída é idêntica à referência (após normalização)?
 
 ### F
 
 - **Few-shot** — Incluir alguns exemplos de entrada e saída no prompt para demonstrar a tarefa.
-- **Fine-tuning (ajuste fino)** — Continuar o treino de um modelo com dados próprios para especializá-lo em estilo, formato ou tarefa. Ver [05-fine-tuning.md](05-fine-tuning.md).
+- **Fine-tuning (ajuste fino)** — Continuar o treino de um modelo com dados próprios para especializá-lo em estilo, formato ou tarefa. Ver [06-fine-tuning.md](06-fine-tuning.md).
 - **Foundation model (modelo de fundação)** — Modelo grande pré-treinado em dados amplos, adaptável a muitas tarefas.
 - **Function calling** — Ver *Tool calling*.
 
@@ -81,7 +84,7 @@ Capítulos do livro:
 ### H
 
 - **Hallucination** — Ver *Alucinação*.
-- **Harness (de agente)** — Código ao redor do modelo que gerencia o loop, ferramentas, contexto, permissões, memória e erros. Ver [07-harness-de-agentes.md](07-harness-de-agentes.md).
+- **Harness (de agente)** — Código ao redor do modelo que gerencia o loop, ferramentas, contexto, permissões, memória e erros. Ver [08-harness-de-agentes.md](08-harness-de-agentes.md).
 - **HNSW (Hierarchical Navigable Small World)** — Índice em grafo para busca aproximada de vizinhos mais próximos, rápido e muito usado em bancos vetoriais.
 - **Human in the loop** — Ponto do fluxo em que uma pessoa revisa ou aprova antes de uma ação.
 - **Hybrid search (busca híbrida)** — Combina busca lexical (BM25) e vetorial, geralmente com fusão de rankings.
@@ -115,7 +118,7 @@ Capítulos do livro:
 
 ### M
 
-- **MCP (Model Context Protocol)** — Protocolo aberto para conectar modelos/agentes a ferramentas, recursos e prompts via servidores padronizados. Ver [08-mcp-skills-e-extensoes.md](08-mcp-skills-e-extensoes.md).
+- **MCP (Model Context Protocol)** — Protocolo aberto para conectar modelos/agentes a ferramentas, recursos e prompts via servidores padronizados. Ver [09-mcp-skills-e-extensoes.md](09-mcp-skills-e-extensoes.md).
 - **Memória (de agente)** — Informação persistida entre passos ou sessões (resumos, fatos, preferências) e reinjetada no contexto.
 - **MMR (maximal marginal relevance)** — Reordenação que equilibra relevância e diversidade dos resultados.
 - **MoE (Mixture of Experts)** — Arquitetura com vários "especialistas" em que só parte deles é ativada por token, permitindo muitos parâmetros com menos computação por token.
@@ -165,7 +168,7 @@ Capítulos do livro:
 - **Sampling (amostragem)** — Escolher o próximo token sorteando conforme as probabilidades, controlado por temperature, top-p e top-k.
 - **Sandbox** — Ambiente isolado para executar código ou ferramentas com permissões mínimas.
 - **Schema** — Descrição formal (JSON Schema, Pydantic) da estrutura esperada de uma saída ou de argumentos de ferramenta.
-- **Skill** — Pacote de instruções, scripts e recursos que o agente carrega sob demanda para uma tarefa específica. Ver [08-mcp-skills-e-extensoes.md](08-mcp-skills-e-extensoes.md).
+- **Skill** — Pacote de instruções, scripts e recursos que o agente carrega sob demanda para uma tarefa específica. Ver [09-mcp-skills-e-extensoes.md](09-mcp-skills-e-extensoes.md).
 - **Slopsquatting** — Ataque que registra nomes de pacotes inexistentes que modelos alucinam, para distribuir malware.
 - **Speculative decoding** — Um modelo pequeno propõe tokens e o grande os verifica em paralelo para acelerar a geração.
 - **SFT (Supervised Fine-Tuning)** — Ajuste fino supervisionado com exemplos de entrada e saída desejada.
@@ -178,7 +181,7 @@ Capítulos do livro:
 - **TGI** — Servidor de inferência da Hugging Face.
 - **Token** — Unidade de texto que o modelo processa (pedaço de palavra, símbolo); base de limites de contexto e de cobrança.
 - **Tokenizer** — Componente que converte texto em tokens e vice-versa; é específico de cada modelo.
-- **Tool calling (function calling)** — Capacidade de o modelo emitir uma chamada estruturada a uma função/ferramenta que o harness executa. Ver [06-agentes-e-tool-use.md](06-agentes-e-tool-use.md).
+- **Tool calling (function calling)** — Capacidade de o modelo emitir uma chamada estruturada a uma função/ferramenta que o harness executa. Ver [07-agentes-e-tool-use.md](07-agentes-e-tool-use.md).
 - **Top-k** — Limita a amostragem aos k tokens mais prováveis.
 - **Top-p (nucleus sampling)** — Limita a amostragem ao menor conjunto de tokens cuja probabilidade acumulada atinge p.
 - **Tracing** — Registro de uma requisição como árvore de spans (chamadas de modelo e de ferramentas).
@@ -221,7 +224,7 @@ O modelo base, com um bom prompt, resolve?
      │
      ├─ O comportamento/estilo/formato precisa ser CONSISTENTE em volume,
      │  ou quer modelo menor mais barato com a mesma qualidade na tarefa
-     │     └─> FINE-TUNING (SFT/LoRA)             (05-fine-tuning.md)
+     │     └─> FINE-TUNING (SFT/LoRA)             (06-fine-tuning.md)
      │            └─ só depois de ter eval e dados de qualidade
      │
      ├─ Precisa AGIR (consultar sistemas, executar, várias etapas dependentes)
@@ -295,7 +298,7 @@ Iniciante ──> Intermediário ──> Avançado
 
 - [01-fundamentos-llm.md](01-fundamentos-llm.md): tokens, contexto, temperatura, limitações, alucinação.
 - [02-prompt-e-context-engineering.md](02-prompt-e-context-engineering.md): instruções claras, few-shot, saída estruturada, organização do contexto.
-- Complemento prático: [guia-ollama-dolphin3-n8n.md](guia-ollama-dolphin3-n8n.md) e a parte de Ollama do [11-inferencia-local-e-producao.md](11-inferencia-local-e-producao.md), para rodar um modelo na sua máquina.
+- Complemento prático: [00-pratica-ollama-dolphin3-n8n.md](00-pratica-ollama-dolphin3-n8n.md) e a parte de Ollama do [11-inferencia-local-e-producao.md](11-inferencia-local-e-producao.md), para rodar um modelo na sua máquina.
 
 **Competências ao final:**
 
@@ -322,9 +325,9 @@ Iniciante ──> Intermediário ──> Avançado
 
 - [03-embeddings-e-busca-vetorial.md](03-embeddings-e-busca-vetorial.md): embeddings, similaridade, índices, busca híbrida.
 - [04-rag.md](04-rag.md): chunking, recuperação, reranking, citação, avaliação.
-- [06-agentes-e-tool-use.md](06-agentes-e-tool-use.md): tool calling, loops, planejamento.
-- [07-harness-de-agentes.md](07-harness-de-agentes.md): controle do loop, contexto, erros, permissões.
-- [09-avaliacao-e-observabilidade.md](09-avaliacao-e-observabilidade.md): evals, juiz, tracing.
+- [07-agentes-e-tool-use.md](07-agentes-e-tool-use.md): tool calling, loops, planejamento.
+- [08-harness-de-agentes.md](08-harness-de-agentes.md): controle do loop, contexto, erros, permissões.
+- [05-avaliacao-e-observabilidade.md](05-avaliacao-e-observabilidade.md): evals, juiz, tracing.
 
 **Competências ao final:**
 
@@ -337,8 +340,8 @@ Iniciante ──> Intermediário ──> Avançado
 
 1. **Chat com seus documentos (RAG):** indexe um conjunto de PDFs/Markdown (por exemplo, os guias deste repositório), com busca híbrida e citação de fonte. Crie 30 perguntas com resposta esperada e meça acerto de recuperação e fidelidade.
 2. **Agente de suporte:** um agente com ferramentas `buscar_pedido`, `consultar_faq` e `abrir_ticket`, com limite de 8 passos e log de cada chamada. Meça taxa de sucesso e passos médios em 20 cenários.
-3. **Harness de eval:** adapte o script do capítulo 09, adicione um juiz com rubrica e relatório por categoria; faça-o falhar o build quando a nota cair.
-4. **Automação n8n:** use um modelo local para classificar e-mails e rotear para filas, com saída em JSON validada (ver [guia-ollama-dolphin3-n8n.md](guia-ollama-dolphin3-n8n.md)).
+3. **Harness de eval:** adapte o script do capítulo 05, adicione um juiz com rubrica e relatório por categoria; faça-o falhar o build quando a nota cair.
+4. **Automação n8n:** use um modelo local para classificar e-mails e rotear para filas, com saída em JSON validada (ver [00-pratica-ollama-dolphin3-n8n.md](00-pratica-ollama-dolphin3-n8n.md)).
 
 **Teste de domínio:** dado um sistema de RAG com respostas ruins, você consegue listar, em ordem, as cinco primeiras hipóteses e como testar cada uma?
 
@@ -350,11 +353,11 @@ Iniciante ──> Intermediário ──> Avançado
 
 **Estude:**
 
-- [05-fine-tuning.md](05-fine-tuning.md): SFT, LoRA/QLoRA, preparação de dados, avaliação do ajuste.
-- [08-mcp-skills-e-extensoes.md](08-mcp-skills-e-extensoes.md): servidores MCP, skills, plugins.
+- [06-fine-tuning.md](06-fine-tuning.md): SFT, LoRA/QLoRA, preparação de dados, avaliação do ajuste.
+- [09-mcp-skills-e-extensoes.md](09-mcp-skills-e-extensoes.md): servidores MCP, skills, plugins.
 - [10-seguranca-e-guardrails.md](10-seguranca-e-guardrails.md): injection, trifecta, sandbox, LGPD.
 - [11-inferencia-local-e-producao.md](11-inferencia-local-e-producao.md): quantização, vLLM, custo, roteamento.
-- Retorne a [09-avaliacao-e-observabilidade.md](09-avaliacao-e-observabilidade.md) para A/B, juiz calibrado e métricas de produção.
+- Retorne a [05-avaliacao-e-observabilidade.md](05-avaliacao-e-observabilidade.md) para A/B, juiz calibrado e métricas de produção.
 
 **Competências ao final:**
 
@@ -380,9 +383,9 @@ Iniciante ──> Intermediário ──> Avançado
 |---|---|---|---|
 | 1 | Capítulos 01-02 | Biblioteca de prompts e chat local | 1-2 semanas |
 | 2 | Capítulos 03-04 | RAG sobre seus documentos | 2-3 semanas |
-| 3 | Capítulos 06-07 | Agente com 2-4 ferramentas | 2-3 semanas |
-| 4 | Capítulo 09 | Harness de eval no CI | 1-2 semanas |
-| 5 | Capítulos 05 e 08 | LoRA e servidor MCP | 3-4 semanas |
+| 3 | Capítulo 05 | Harness de eval no CI | 1-2 semanas |
+| 4 | Capítulos 07-08 | Agente com 2-4 ferramentas | 2-3 semanas |
+| 5 | Capítulos 06 e 09 | LoRA e servidor MCP | 3-4 semanas |
 | 6 | Capítulos 10-11 | Red team e serviço em produção | 3-4 semanas |
 
 ### 3.5 Como estudar bem
@@ -468,4 +471,4 @@ Todos podem ser encontrados pelo título no arXiv ou em Google Scholar.
 
 ### Encerramento
 
-Os fundamentos que mais duram são poucos: **entender o que o modelo vê (contexto), dar-lhe os dados certos (RAG), medir (evals), proteger (segurança) e operar com custo sob controle.** O resto é ferramenta que muda a cada trimestre. Volte ao [01-fundamentos-llm.md](01-fundamentos-llm.md) quando precisar recomeçar, ou ao [09-avaliacao-e-observabilidade.md](09-avaliacao-e-observabilidade.md) quando precisar decidir com dados.
+Os fundamentos que mais duram são poucos: **entender o que o modelo vê (contexto), dar-lhe os dados certos (RAG), medir (evals), proteger (segurança) e operar com custo sob controle.** O resto é ferramenta que muda a cada trimestre. Volte ao [01-fundamentos-llm.md](01-fundamentos-llm.md) quando precisar recomeçar, ou ao [05-avaliacao-e-observabilidade.md](05-avaliacao-e-observabilidade.md) quando precisar decidir com dados.

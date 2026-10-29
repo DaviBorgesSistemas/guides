@@ -1,8 +1,8 @@
-# Projeto 3: Agente assistente de arquivos
+# Projeto 4: Agente assistente de arquivos
 
-*Objetivo: construir do zero, em Python, um agente de linha de comando que organiza e responde perguntas sobre uma pasta local, com tool calling, permissões e log de cada passo. Tempo estimado: 2 a 3 horas. Nível: intermediário. Pré-requisitos: Python 3.10+, terminal e (para o teste com modelo) uma chave da API da Anthropic ou o Ollama instalado. Capítulos relacionados: [Agentes e tool use](../06-agentes-e-tool-use.md), [Harness de agentes](../07-harness-de-agentes.md), [Segurança e guardrails](../10-seguranca-e-guardrails.md) e [Prompt e context engineering](../02-prompt-e-context-engineering.md).*
+*Objetivo: construir do zero, em Python, um agente de linha de comando que organiza e responde perguntas sobre uma pasta local, com tool calling, permissões e log de cada passo. Tempo estimado: 2 a 3 horas. Nível: intermediário. Pré-requisitos: Python 3.10+, terminal e (para o teste com modelo) uma chave da API da Anthropic ou o Ollama instalado. Capítulos relacionados: [Agentes e tool use](../07-agentes-e-tool-use.md), [Harness de agentes](../08-harness-de-agentes.md), [Segurança e guardrails](../10-seguranca-e-guardrails.md) e [Prompt e context engineering](../02-prompt-e-context-engineering.md).*
 
-O capítulo [Agentes e tool use](../06-agentes-e-tool-use.md) mostra um agente mínimo de 70 linhas e avisa: "não há segurança aqui". Este projeto é a versão que você poderia deixar rodando perto dos seus arquivos: ferramentas com schema, loop com limite, saída truncada, confirmação antes de escrever, proteção contra path traversal, allowlist de comandos e um trace JSONL de cada passo. É o [harness](../07-harness-de-agentes.md) em miniatura.
+O capítulo [Agentes e tool use](../07-agentes-e-tool-use.md) mostra um agente mínimo de 70 linhas e avisa: "não há segurança aqui". Este projeto é a versão que você poderia deixar rodando perto dos seus arquivos: ferramentas com schema, loop com limite, saída truncada, confirmação antes de escrever, proteção contra path traversal, allowlist de comandos e um trace JSONL de cada passo. É o [harness](../08-harness-de-agentes.md) em miniatura.
 
 ## 1. Objetivo e resultado final
 
@@ -23,7 +23,7 @@ As decisões e o porquê:
 | Loop | Escrito à mão, sem framework | Você vê cada mensagem; é o que o capítulo de agentes explica |
 | Provedor | Configurável: Anthropic (A) ou Ollama (B) | O loop é igual; só mudam os formatos de mensagem |
 | Ferramentas | 5, com schema JSON | Poucas ferramentas bem descritas funcionam melhor que muitas |
-| Escrita | Só com confirmação do usuário | Ação irreversível: humano no loop ([HITL](../06-agentes-e-tool-use.md)) |
+| Escrita | Só com confirmação do usuário | Ação irreversível: humano no loop ([HITL](../07-agentes-e-tool-use.md)) |
 | Comandos | Allowlist, sem shell | Modelo não executa texto arbitrário |
 | Escopo | Uma pasta raiz | Path traversal bloqueado em toda ferramenta |
 | Observabilidade | Trace JSONL | Sem log, depurar agente é adivinhar |
@@ -93,7 +93,7 @@ No caminho B, `OLLAMA_URL` (padrão `http://localhost:11434`) só precisa mudar 
 
 ## 4. Ferramentas: schemas, funções e a pasta raiz
 
-Cada ferramenta tem duas metades: o **schema** (o que o modelo lê para decidir se e como chamar) e a **função** (o que você executa). A descrição é um mini-prompt: diga quando usar e que limites existem. Veja o detalhe de design em [Agentes e tool use](../06-agentes-e-tool-use.md).
+Cada ferramenta tem duas metades: o **schema** (o que o modelo lê para decidir se e como chamar) e a **função** (o que você executa). A descrição é um mini-prompt: diga quando usar e que limites existem. Veja o detalhe de design em [Agentes e tool use](../07-agentes-e-tool-use.md).
 
 Crie `ferramentas.py`. Primeiro, configuração e o `Contexto`, que guarda a pasta raiz e **a única porta de entrada para caminhos**:
 
@@ -256,7 +256,7 @@ def executar_comando_somente_leitura(ctx: Contexto, comando: str) -> str:
 - `escrever_arquivo` mostra ao usuário **o quê e onde** (com prévia) e só escreve com um "s". Se for negado, devolve texto instruindo o modelo a **não insistir**; sem isso, alguns modelos tentam outro caminho para o mesmo arquivo.
 - `executar_comando_somente_leitura` usa `shlex.split` e `subprocess.run` com **lista de argumentos e sem shell**: `ls ; rm a.md` vira o programa `ls` com os argumentos `;`, `rm`, `a.md`, nunca dois comandos. A allowlist limita o programa (e o subcomando do `git`); `_fora_da_raiz` rejeita argumentos absolutos, com `~` ou `..`, inclusive dentro de `--flag=valor`; há timeout.
 
-💡 Mantenha a allowlist pequena: `find` e `git` sem restrição de subcomando executam código arbitrário (`find -exec`, `git -c ...`). ⚠️ Esta proteção é heurística, não um sandbox: para dados sensíveis, rode o agente em container ou usuário sem acesso ao resto do disco ([Harness, seção de sandbox](../07-harness-de-agentes.md)).
+💡 Mantenha a allowlist pequena: `find` e `git` sem restrição de subcomando executam código arbitrário (`find -exec`, `git -c ...`). ⚠️ Esta proteção é heurística, não um sandbox: para dados sensíveis, rode o agente em container ou usuário sem acesso ao resto do disco ([Harness, seção de sandbox](../08-harness-de-agentes.md)).
 
 Por fim, o registro de funções, os schemas e o executor que **nunca levanta exceção**:
 
@@ -759,7 +759,7 @@ Get-Content traces\*.jsonl | ForEach-Object { $_ | ConvertFrom-Json } |
   Where-Object tipo -eq "ferramenta" | Select-Object passo, nome, erro, tamanho
 ```
 
-Cada linha traz passo, nome, erro e tamanho da saída (formato real; valores dependem da execução). Perguntas para o trace: quantos passos foram necessários? Houve erros de ferramenta e o modelo se recuperou? Alguma chamada repetida? Qual o maior `tamanho` (candidato a truncamento)? Transforme as tarefas acima numa pequena suíte de regressão: mesma tarefa, gabarito conhecido, rodada a cada mudança de prompt, ferramenta ou modelo (veja [Avaliação e observabilidade](../09-avaliacao-e-observabilidade.md)).
+Cada linha traz passo, nome, erro e tamanho da saída (formato real; valores dependem da execução). Perguntas para o trace: quantos passos foram necessários? Houve erros de ferramenta e o modelo se recuperou? Alguma chamada repetida? Qual o maior `tamanho` (candidato a truncamento)? Transforme as tarefas acima numa pequena suíte de regressão: mesma tarefa, gabarito conhecido, rodada a cada mudança de prompt, ferramenta ou modelo (veja [Avaliação e observabilidade](../05-avaliacao-e-observabilidade.md)).
 
 ## 11. Evolução: subagente, memória em arquivo e plan mode
 
@@ -775,15 +775,15 @@ def resumir_arquivo(ctx: Contexto, caminho: str) -> str:
     return rodar_agente(f"Resuma {caminho} em 5 linhas.", prov, sub, max_passos=4, verboso=False)
 ```
 
-Registre-a em `FUNCOES` e `SCHEMAS` (as funções recebem `ctx` como primeiro argumento) e não dê ao subagente a própria ferramenta de subagente. Custo: mais chamadas ([Agentes e tool use](../06-agentes-e-tool-use.md)).
+Registre-a em `FUNCOES` e `SCHEMAS` (as funções recebem `ctx` como primeiro argumento) e não dê ao subagente a própria ferramenta de subagente. Custo: mais chamadas ([Agentes e tool use](../07-agentes-e-tool-use.md)).
 
-**Memória em arquivo.** Ferramentas `ler_memoria()` e `anotar_memoria(texto)` sobre um `MEMORIA.md` fora da raiz, cujo conteúdo entra no prompt de sistema a cada tarefa. Mantenha o arquivo curto (o modelo reescreve em vez de só acrescentar), sem dados sensíveis e com confirmação na escrita ([Harness, memória persistente](../07-harness-de-agentes.md)).
+**Memória em arquivo.** Ferramentas `ler_memoria()` e `anotar_memoria(texto)` sobre um `MEMORIA.md` fora da raiz, cujo conteúdo entra no prompt de sistema a cada tarefa. Mantenha o arquivo curto (o modelo reescreve em vez de só acrescentar), sem dados sensíveis e com confirmação na escrita ([Harness, memória persistente](../08-harness-de-agentes.md)).
 
 **Plan mode.** O agente só usa ferramentas de leitura e **propõe um plano** antes de agir. Mínimo: um atributo `modo` no `Contexto`; em `"plano"`, `executar` recusa `escrever_arquivo` com "modo plano: proponha o plano e aguarde aprovação". Aprovado o plano, rode de novo com `modo="execucao"`, passando o plano no objetivo.
 
 ## 12. Problemas comuns e desafios
 
-Desafios: contar tokens e custo por tarefa (some o `usage` de cada resposta no trace); um modo `--somente-leitura` que remove as ferramentas de escrita do schema; trocar as ferramentas locais por tools de um [servidor MCP](04-servidor-mcp-dos-guias.md); detectar chamadas idênticas repetidas e barrá-las.
+Desafios: contar tokens e custo por tarefa (some o `usage` de cada resposta no trace); um modo `--somente-leitura` que remove as ferramentas de escrita do schema; trocar as ferramentas locais por tools de um [servidor MCP](05-servidor-mcp-dos-guias.md); detectar chamadas idênticas repetidas e barrá-las.
 
 | Problema | Causa provável | Solução |
 |---|---|---|
@@ -815,7 +815,7 @@ Desafios: contar tokens e custo por tarefa (some o `usage` de cada resposta no t
 
 ## Próximos passos
 
-- Exponha ferramentas de forma padronizada no [Projeto 4: servidor MCP](04-servidor-mcp-dos-guias.md).
-- Automatize revisões com a skill e o hook do [Projeto 5](05-skill-e-hook-no-claude-code.md).
-- Meça seu agente de verdade: tarefas com gabarito, taxa de acerto, passos e custo ([Avaliação e observabilidade](../09-avaliacao-e-observabilidade.md)).
+- Exponha ferramentas de forma padronizada no [Projeto 5: servidor MCP](05-servidor-mcp-dos-guias.md).
+- Automatize revisões com a skill e o hook do [Projeto 6](06-skill-e-hook-no-claude-code.md).
+- Meça seu agente de verdade: tarefas com gabarito, taxa de acerto, passos e custo ([Avaliação e observabilidade](../05-avaliacao-e-observabilidade.md)).
 - Releia o [capítulo de segurança](../10-seguranca-e-guardrails.md) com o seu código ao lado e procure o que ainda falta (sandbox, limites de custo, auditoria).

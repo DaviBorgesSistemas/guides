@@ -317,7 +317,7 @@ def pipeline(documento: str) -> str:
     return chamar_llm(f"Revise: corte qualquer afirmação que não esteja nos fatos.\nFatos: {fatos}\nTexto: {rascunho}")
 ```
 
-Quando **não** encadear: tarefas simples (mais chamadas = mais custo, latência e pontos de falha). Para fluxos em que o próprio modelo decide os próximos passos, veja [Agentes](06-agentes-e-tool-use.md).
+Quando **não** encadear: tarefas simples (mais chamadas = mais custo, latência e pontos de falha). Para fluxos em que o próprio modelo decide os próximos passos, veja [Agentes](07-agentes-e-tool-use.md).
 
 ---
 
@@ -339,7 +339,7 @@ prompts/
 ### 9.2. Boas práticas
 
 - **Versione** em Git; registre `prompt_version` e `model` em cada log.
-- **Teste antes de publicar**: rode o conjunto de casos e compare métricas v1 x v2 ([Avaliação](09-avaliacao-e-observabilidade.md)).
+- **Teste antes de publicar**: rode o conjunto de casos e compare métricas v1 x v2 ([Avaliação](05-avaliacao-e-observabilidade.md)).
 - **Mude uma coisa por vez**; sem isso você não sabe o que melhorou.
 - **Fixe a versão do modelo**; uma troca silenciosa de modelo muda o comportamento do prompt.
 - Separe **template** (estável) de **dados** (variáveis) para facilitar cache.
@@ -470,7 +470,7 @@ Quando o histórico cresce, escolha uma estratégia:
 | **Sumarização hierárquica** | Resumo de resumos | Escala | Erros se acumulam |
 | **Limpeza de resultados de ferramenta** | Remove saídas antigas e volumosas, mantém conclusão | Grande economia em agentes | Perde evidência bruta |
 | **Notas estruturadas** | O modelo mantém um "caderno" (decisões, TODOs, fatos) fora do histórico | Preciso, auditável | Exige disciplina de formato |
-| **Subagentes** | Subtarefa roda em contexto limpo e devolve só um resumo | Isola ruído | Complexidade ([Agentes](06-agentes-e-tool-use.md)) |
+| **Subagentes** | Subtarefa roda em contexto limpo e devolve só um resumo | Isola ruído | Complexidade ([Agentes](07-agentes-e-tool-use.md)) |
 
 ## 14. Memória
 
