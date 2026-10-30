@@ -419,7 +419,7 @@ Uma Ender 3 V2 bem mantida dura anos — a maioria dos problemas vem de falta de
 |---|---|
 | **A cada impressão** | Limpar a mesa com álcool isopropílico antes de imprimir (remove gordura dos dedos, melhora aderência) |
 | **Semanal** (uso frequente) | Verificar tensão das correias X/Y; checar se há filamento/poeira acumulado nas rodas (rolamentos POM) |
-| **Mensal** | Lubrificar as hastes lisas (eixos X, Y, Z) com óleo de máquina leve ou graxa de lítio branca; verificar aperto dos parafusos excêntricos das rodas V |
+| **Mensal** | Limpar com pano seco os perfis onde correm as rodas V (X, Y e Z), **sem óleo**; verificar aperto dos parafusos excêntricos das rodas V |
 | **A cada 3 meses** (uso frequente) | Lubrificar o fuso do eixo Z (lead screw) com graxa branca de lítio; verificar folga da correia e alinhamento do carro X |
 | **A cada 6 meses** | Inspecionar o tubo PTFE (Bowden) por amassados ou desgaste interno; checar aperto de todos os parafusos estruturais do frame (podem afrouxar com vibração) |
 | **Anual ou ao notar problema** | Trocar bico (nozzle) se desgastado; verificar cabos flexíveis (fio do hotend) por rachaduras na capa |
@@ -441,7 +441,7 @@ Uma Ender 3 V2 bem mantida dura anos — a maioria dos problemas vem de falta de
 
 ### 8.3 Como lubrificar corretamente
 
-1. **Hastes lisas (X, Y, Z):** limpe a haste com pano seco antes, aplique uma fina camada de óleo de máquina (tipo óleo de máquina de costura) ou graxa branca de lítio, e movimente o eixo manualmente várias vezes para espalhar.
+1. **Perfis V-slot (X, Y, Z):** a Ender 3 V2 **não tem hastes lisas**. Os eixos correm em perfis de alumínio sobre rodas V, e o perfil **não leva óleo nem graxa**. Limpe a pista com pano seco (ou com um pouco de álcool isopropílico, se houver sujeira) e confira se as rodas giram sem folga.
 2. **Fuso do eixo Z (lead screw):** aplique graxa branca de lítio diretamente na rosca, gire a porca do fuso subindo e descendo o eixo Z algumas vezes para distribuir.
 3. **Nunca use WD-40** como lubrificante permanente — ele é um solvente/desengraxante, evapora rápido e resseca as peças depois.
 4. **Rolamentos POM (rodas V):** normalmente não precisam de lubrificação — se estiverem com folga, o ajuste é no parafuso excêntrico, não lubrificação.

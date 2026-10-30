@@ -16,4 +16,6 @@ Guias específicos de cada programa de fatiamento: instalação, configuração 
 | Quer controle fino e documentação oficial detalhada | PrusaSlicer |
 | Quer calibrações integradas, Klipper e recursos modernos | OrcaSlicer |
 
+Os três guias usam como máquina de referência a **Ender 3 V2 de fábrica**: perfil **Creality Ender-3 V2**, área 220 × 220 × 250 mm, Marlin, extrusora Bowden, hotend com tubo PTFE até o bico (no máximo ~240 °C), mesa de vidro (~100 °C), sem sensor de nivelamento e sem enclausuramento. Recursos que dependem de direct drive, Klipper, input shaping, Linear Advance, CR Touch ou multi-material aparecem marcados como **só após upgrade** ou **não se aplica** (veja o [manual de upgrade](../ender3v2/manual-upgrade.md)).
+
 O comparativo completo está em [Fatiamento — Conceitos](../05-fatiamento.md#comparativo-cura-x-prusaslicer-x-orcaslicer).

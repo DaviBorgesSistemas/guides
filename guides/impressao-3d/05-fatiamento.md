@@ -18,6 +18,8 @@ Toda impressão bem-sucedida depende do equilíbrio entre três frentes independ
 2. **Configurações de fatiamento** (slicing/print settings): temperatura, velocidade, altura de camada, preenchimento (infill), suportes, adesão à mesa. É a frente onde a maior parte da calibração e ajuste fino acontece.
 3. **Operação da máquina**: nivelamento físico da mesa, estado do bico, calibração dos motores (passos/mm), tensão das correias. Mesmo com o slicer perfeitamente configurado, uma máquina fora de calibração vai produzir peças ruins.
 
+> **Na Ender 3 V2**: selecione o perfil **"Creality Ender-3 V2"** (existe nos três slicers; não confunda com Ender-3, Ender-3 Pro ou Ender-3 V2 Neo) e confira os dados: volume **220 × 220 × 250 mm**, bico **0,4 mm**, filamento **1,75 mm**, extrusão **Bowden**, mesa aquecida até ~100 ºC. Como a V2 de fábrica **não tem sensor de nivelamento**, o G-code inicial não deve conter `G29`; o nivelamento é manual (item 3). Se você instalou CR Touch/BLTouch, ajuste o G-code inicial conforme o [Manual de Upgrade](ender3v2/manual-upgrade.md#3-prioridade-2--nivelamento-automático-bltouch--cr-touch).
+
 ### Teste de impressão com configurações default
 
 Antes de mexer em qualquer configuração avançada, rode um teste com as configurações padrão do seu slicer para o seu material, usando um modelo de teste conhecido: [Thingiverse #50280](https://www.thingiverse.com/thing:50280). Isso estabelece uma linha de base: se o resultado padrão já sai ruim, o problema provavelmente está na operação da máquina (item 3 acima), não nas configurações de fatiamento. (Captura de tela do Cura: [Guia do Cura](apendice-slicers/cura/README.md#teste-de-impressão-com-configurações-default).)
@@ -92,6 +94,9 @@ A **retração** é o movimento do extrusor puxando o filamento de volta (para t
 
 Exemplo de configuração usada como referência: camada de 0.2mm, 203 ºC, 5mm de distância de retração, velocidade de retração conforme perfil da impressora.
 
+* **Bowden x direct drive**: no Bowden o filamento percorre um tubo PTFE longo até o bico e tem folga dentro dele, então a retração precisa ser maior (tipicamente 4-7 mm); no direct drive o extrusor está em cima do hotend e 0,5-1,5 mm bastam.
+* **Na Ender 3 V2 (Bowden de fábrica)**: comece com **5 mm a 45 mm/s** e ajuste com uma torre de retração entre **4 e 6 mm** e **40-50 mm/s**. Acima de ~7 mm o risco de puxar plástico mole para a zona fria e entupir aumenta. Ative também *Combing* (Cura) / *Avoid crossing perimeters* para reduzir as viagens sobre o vazio. Com [direct drive](ender3v2/instalacao/hotend-extrusao.md#19-direct-drive-guia-detalhado), refaça a torre partindo de ~1 mm.
+
 ## Adesão da Mesa (Build Plate Adhesion)
 
 Três estratégias built-in dos slicers para melhorar a fixação da primeira camada na mesa, cada uma com um propósito diferente:
@@ -101,6 +106,19 @@ Três estratégias built-in dos slicers para melhorar a fixação da primeira ca
 * **Brim**: uma área plana e fina impressa junto à base do objeto, conectada a ela (diferente do skirt, que não toca a peça). Aumenta a área de contato com a mesa, o que **diminui a probabilidade de empenamento (warping)** — muito útil em peças altas e estreitas, ou em materiais propensos a empenar como ABS.
 
 * **Raft**: cria uma plataforma intermediária inteira entre a mesa e a peça, com uma grande área de contato. É a opção mais "forte" de adesão, útil para peças com base muito pequena ou irregular, mas gasta mais material e deixa uma textura na base da peça (que precisa depois ser removida/lixada).
+
+### Na Ender 3 V2: mesa de vidro com Carborundum
+
+A mesa de fábrica da V2 é um vidro com revestimento texturizado (Carborundum). Ela adere bem quando aquecida e **solta a peça sozinha ao esfriar**, sem espátula.
+
+* **Limpeza**: álcool isopropílico antes de cada impressão; gordura dos dedos é a causa nº 1 de falha de adesão nesse vidro. De vez em quando, lave com água e detergente neutro.
+* **Temperaturas**: PLA 60 ºC, PETG 70-80 ºC, TPU 50-60 ºC, ABS ~100 ºC (máximo da mesa). Espere alguns minutos depois de a mesa atingir a temperatura, para o vidro aquecer por inteiro.
+* **Adesivos**: dispensáveis para PLA e PETG com a superfície limpa; cola de bastão para ABS (adesão) e para PETG/TPU (como isolante, se grudarem demais).
+* **Skirt**: mantenha 1-2 voltas. Como a V2 de fábrica não tem sensor de nivelamento, o skirt é o momento de conferir a primeira camada e corrigir o nivelamento pelos botões da mesa antes de a peça começar.
+* **Brim**: 5-10 mm para ABS/ASA e peças altas e estreitas; raramente necessário em PLA.
+* **Primeira camada**: 0,2-0,28 mm de altura, ~20 mm/s, fan desligado.
+
+Para trocar a superfície (PEI magnético etc.), veja [Superfícies de mesa e adesivos](ender3v2/instalacao/mecanica.md#15-superfícies-de-mesa-e-adesivos).
 
 ## Imprimindo Peças Detalhadas
 
@@ -114,9 +132,9 @@ Configurações de referência para peças com alto nível de detalhe (miniatura
 * Wall Line Count: 3
 * Infill: 20%
 * Print Speed: 40 mm/s (mais lento que o padrão, para dar tempo do material resfriar e manter a forma dos detalhes)
-* Retraction Speed: 25 mm/s
+* Retraction Speed: 25 mm/s (valor de referência do exemplo; na Ender 3 V2 com Bowden de fábrica, use 40-45 mm/s e distância de ~5 mm)
 * Printing Temperature: 205 ºC
-* Build Plate Temperature: 64 ºC
+* Build Plate Temperature: 64 ºC (na V2, 60 ºC funciona igual no vidro Carborundum)
 
 ## Imprimindo Peças Pequenas
 
@@ -128,6 +146,8 @@ Duas estratégias para lidar com isso:
 1. **Usar temperaturas menores** que o normal para o material, reduzindo o calor total acumulado na peça.
 2. **Imprimir mais de uma peça ao mesmo tempo**, posicionadas lado a lado — isso dá tempo do filamento esfriar durante o deslocamento do bico entre uma peça e outra antes de voltar à mesma peça.
 
+Na Ender 3 V2 o problema é mais visível, porque o duto de fábrica da ventoinha de peça sopra pouco e de um lado só. Além das duas estratégias, use o **tempo mínimo de camada** do slicer (*Minimum Layer Time* no Cura; ~10-15 s para PLA). Se peças pequenas e pontes continuarem ruins, o upgrade é o [duto com ventoinha 5015](ender3v2/instalacao/hotend-extrusao.md#20-cooler-e-duto-de-ar-ventoinhas-silenciosas).
+
 ## Bridging (Pontes)
 
 **Bridging** é a capacidade que a impressora tem de depositar material esticado entre dois pontos de apoio, sem suporte embaixo, atravessando um vão livre no ar.
@@ -137,6 +157,28 @@ Três variáveis controlam o sucesso de uma ponte:
 1. **Temperatura do material** — relacionada à fluidez: material mais quente flui com menos resistência, mas também tem menos "força" para manter a forma esticada sem afundar no meio da ponte.
 2. **Velocidade de deposição** — pontes geralmente são impressas mais rápido que o resto da peça, especificamente para que o material tenha menos tempo de amolecer/afundar antes de esfriar.
 3. **Comprimento do vão livre** — quanto maior a distância a ser vencida sem apoio, mais difícil manter a ponte reta; vãos muito longos costumam precisar de suporte mesmo com configuração de bridging otimizada.
+
+Uma quarta variável, na prática, é o **resfriamento**: com o duto de fábrica da Ender 3 V2, conte com pontes limpas de até ~20-30 mm em PLA (fan 100%) e use suporte acima disso; com um duto 5015 esse limite sobe bastante. Os números variam com filamento e ajuste — confira com um teste de pontes.
+
+## Perfil de referência para a Ender 3 V2
+
+Pontos de partida para o perfil "Creality Ender-3 V2" com a máquina de fábrica (hotend com PTFE, Bowden, bico de latão 0,4 mm, mesa de vidro). Refine com as calibrações do [guia mestre](07-calibracao-e-troubleshooting.md).
+
+| Parâmetro | PLA | PETG | TPU 95A | ABS (com gabinete) |
+| :--- | :--- | :--- | :--- | :--- |
+| Bico | 195-210 ºC | 230-240 ºC | 220-230 ºC | 230-240 ºC |
+| Mesa | 60 ºC | 70-80 ºC | 50-60 ºC | ~100 ºC |
+| Altura de camada | 0,12-0,28 mm (0,2 padrão) | 0,2-0,28 mm | 0,2 mm | 0,2 mm |
+| Velocidade de impressão | 50-60 mm/s | 40-50 mm/s | 15-25 mm/s | 40-50 mm/s |
+| Primeira camada | 20 mm/s | 20 mm/s | 10-15 mm/s | 20 mm/s |
+| Viagem (travel) | 150 mm/s | 150 mm/s | 100 mm/s | 150 mm/s |
+| Retração | 5 mm a 45 mm/s | 4-6 mm a 40-45 mm/s | 0-2 mm a ~25 mm/s | 5 mm a 40-45 mm/s |
+| Fan | 100% (após 1ª camada) | 30-50% | 50% | 0% |
+| Adesão | Skirt | Skirt | Skirt | Brim 5-10 mm + cola |
+
+* **Teto de temperatura**: não passe de ~240 ºC no bico de fábrica (o PTFE vai até o bico). Materiais acima disso estão em [Materiais e filamentos](03-materiais-filamentos.md) e exigem o [hotend all-metal](ender3v2/instalacao/hotend-extrusao.md#17-hotend-all-metal-micro-swiss-e-kits-creality).
+* **Velocidade**: a V2 com Marlin de fábrica imprime com qualidade até ~60 mm/s; acima disso aparecem ghosting e sub-extrusão (o hotend de fábrica tem fluxo limitado). Velocidades maiores pedem Klipper + input shaping (veja o [Manual de Upgrade](ender3v2/manual-upgrade.md#10-klipper--input-shaping-velocidade)).
+* **Eixo Z**: o fuso T8 da V2 fica mais regular com alturas de camada múltiplas de 0,04 mm (0,12 / 0,16 / 0,20 / 0,24 / 0,28) — confira o valor de passos/mm no seu firmware (normalmente 400 passos/mm).
 
 ## Onde ajustar cada coisa
 

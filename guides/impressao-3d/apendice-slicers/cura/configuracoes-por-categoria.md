@@ -30,18 +30,18 @@ Ender 3 V2 de fábrica (Bowden, hotend com tubo PTFE até o bico), bico 0.4 mm, 
 
 | Parâmetro | PLA | PETG | ABS | TPU (95A) |
 | :--- | :--- | :--- | :--- | :--- |
-| Printing Temperature | 195-215 ºC | 225-245 ºC | 230-250 ºC | 210-230 ºC |
-| Build Plate Temperature | 55-65 ºC | 70-85 ºC | 90-105 ºC | 30-60 ºC |
+| Printing Temperature | 195-215 ºC | 225-240 ºC | 230-240 ºC (acima só com all-metal) | 210-230 ºC |
+| Build Plate Temperature | 55-65 ºC | 70-85 ºC | 90-100 ºC (máximo prático da mesa da V2) | 30-60 ºC |
 | Print Speed | 40-60 mm/s | 35-50 mm/s | 40-55 mm/s | 15-30 mm/s |
 | Outer Wall Speed | 25-40 mm/s | 25-35 mm/s | 25-40 mm/s | 15-25 mm/s |
-| Travel Speed | 120-180 mm/s | 100-150 mm/s | 120-150 mm/s | 100-150 mm/s |
+| Travel Speed | 120-150 mm/s | 100-150 mm/s | 120-150 mm/s | 100-150 mm/s |
 | Initial Layer Speed | 15-25 mm/s | 15-25 mm/s | 15-25 mm/s | 10-20 mm/s |
 | Retraction Distance (Bowden) | 4-6 mm | 4-7 mm | 4-6 mm | 0-2 mm (desligar se possível) |
-| Retraction Distance (Direct Drive) | 0.5-2 mm | 0.8-3 mm | 0.5-2 mm | 0.5-2 mm |
-| Retraction Speed | 35-50 mm/s | 30-45 mm/s | 35-50 mm/s | 10-25 mm/s |
+| Retraction Distance (Direct Drive, só após upgrade) | 0.5-2 mm | 0.8-3 mm | 0.5-2 mm | 0.5-2 mm |
+| Retraction Speed | 40-50 mm/s | 35-45 mm/s | 40-50 mm/s | 10-25 mm/s |
 | Fan Speed | 100% (off na 1ª camada) | 30-60% | 0-20% (ou off) | 50-100% |
 | Flow | 95-100% | 93-100% | 95-100% | 95-105% |
-| Adesão típica | Skirt/Brim | Skirt/Brim | **Brim** (+ câmara/enclosure) | Skirt |
+| Adesão típica | Skirt/Brim | Skirt/Brim | **Brim** (+ enclosure, que a V2 não tem de fábrica) | Skirt |
 
 > **Cuidado — PTFE no hotend**: o tubo PTFE interno do hotend original da Ender 3 V2 começa a degradar a partir de ~240 ºC e libera gases tóxicos em temperaturas altas. Para **ABS acima de ~240 ºC, PC, Nylon e TPU a quente**, troque por hotend **all-metal** ([manual de upgrade](../../ender3v2/manual-upgrade.md#4-prioridade-3--hotend-all-metal)). ABS exige também ambiente ventilado e, de preferência, **enclosure**.
 
@@ -210,7 +210,7 @@ Mais fluxo volumétrico = mais calor. O **fluxo volumétrico** = velocidade × l
 | **Enable Acceleration Control / Print Acceleration / Travel Acceleration** | Aceleração por tipo de movimento. | Ender 3 V2 stock (Marlin): 500-1000 mm/s². Outer wall menor (300-500). |
 | **Enable Jerk Control / Jerk (X/Y)** | Jerk (variação instantânea de velocidade). | 8-10 mm/s (Marlin clássico; evite acima de ~10-15). |
 
-> **Cuidado**: o Cura só envia aceleração/jerk ao firmware se `Enable Acceleration Control` / `Enable Jerk Control` estiverem **ligados**. Em Klipper, aceleração é limitada em `printer.cfg` (e jerk não existe: usa `square_corner_velocity`). Veja [Técnicas avançadas e calibração](tecnicas-avancadas-e-calibracao.md#velocidade-aceleração-e-jerk).
+> **Cuidado**: o Cura só envia aceleração/jerk ao firmware se `Enable Acceleration Control` / `Enable Jerk Control` estiverem **ligados**. Na V2 com Marlin de fábrica, deixar ambos desligados usa os valores gravados na placa (veja com `M503`). Em Klipper (só após upgrade), aceleração é limitada em `printer.cfg` (e jerk não existe: usa `square_corner_velocity`). Veja [Técnicas avançadas e calibração](tecnicas-avancadas-e-calibracao.md#velocidade-aceleração-e-jerk).
 
 > **Dica**: reduzir **só a velocidade da parede externa** (e topo) melhora muito o visual com pouca perda de tempo, porque o infill concentra o volume de impressão.
 
@@ -222,8 +222,8 @@ Mais fluxo volumétrico = mais calor. O **fluxo volumétrico** = velocidade × l
 | :--- | :--- | :--- |
 | **Enable Retraction** | Liga a retração. | Ligado (TPU em Bowden: desligar/reduzir). |
 | **Retract at Layer Change** | Retrai ao trocar de camada. | Ligado se a costura tem *blobs*. |
-| **Retraction Distance** | Distância que o filamento recua. | Bowden 4-6 mm (PETG até 7); Direct drive 0.5-2 mm. |
-| **Retraction Speed / Retraction Retract Speed / Retraction Prime Speed** | Velocidade de recuo/avanço. | 25-45 mm/s (Bowden); 25-40 (DD). TPU: 10-25. |
+| **Retraction Distance** | Distância que o filamento recua. | Ender 3 V2 (Bowden): 4-6 mm (PETG até 7); Direct drive (só após upgrade): 0.5-2 mm. |
+| **Retraction Speed / Retraction Retract Speed / Retraction Prime Speed** | Velocidade de recuo/avanço. | 40-50 mm/s (Bowden da V2); 25-40 (DD). TPU: 10-25. |
 | **Retraction Extra Prime Amount** | Material extra ao voltar (compensa vazamento). | 0 mm³ (padrão); 0.05-0.2 se falhar o início da linha. |
 | **Retraction Minimum Travel** | Viagem mínima para retrair. | 0.8-1.5 mm. |
 | **Maximum Retraction Count** / **Minimum Extrusion Distance Window** | Limita nº de retrações numa janela (evita "moer" o filamento). | 10-20 retrações por janela de 4-10 mm. |
@@ -324,7 +324,7 @@ Detalhes e dicas de remoção em [Técnicas avançadas e calibração](tecnicas-
 
 ## 12. Dual Extrusion
 
-Relevante só com 2 extrusores ou sistemas multi-material (MMU/Palette, etc.). Em impressora de bico único com troca manual, use *Pause at height* ([Instalação e configuração](instalacao-e-configuracao.md#11-pausar-em-altura--troca-de-cor)).
+Relevante só com 2 extrusores ou sistemas multi-material (MMU/Palette, etc.). **Não se aplica à Ender 3 V2** (um extrusor, um bico); fica aqui como referência. Em impressora de bico único com troca manual, use *Pause at height* ([Instalação e configuração](instalacao-e-configuracao.md#11-pausar-em-altura--troca-de-cor)).
 
 | Opção (inglês) | O que faz |
 | :--- | :--- |
@@ -386,7 +386,7 @@ Correções automáticas da malha na hora de fatiar (úteis para STLs "sujos"):
 | **Enable Bridge Settings** + **Bridge Wall/Skin Speed, Flow, Fan Speed** | Parâmetros dedicados a pontes. | Speed 20-30 mm/s; Flow 70-90%; Fan 100%. Veja [guia principal](../../05-fatiamento.md#bridging-pontes). |
 | **Overhanging Wall Angle / Overhanging Wall Speed** | Reduz velocidade em paredes em balanço. | Ângulo 90º (desligado) → 20-45º; velocidade 50-70% da parede. |
 | **Make Overhang Printable** | Modifica a geometria de overhangs para torná-los imprimíveis (muda o modelo!). | Só em protótipos. |
-| **Flow Rate Compensation (Max Extrusion Offset / Factor)** | Compensa o fluxo em mudanças de velocidade (pressão do bico), versão simples de pressure advance. | Testar com cuidado; alternativa: Linear Advance no firmware. |
+| **Flow Rate Compensation (Max Extrusion Offset / Factor)** | Compensa o fluxo em mudanças de velocidade (pressão do bico), versão simples de pressure advance. | Testar com cuidado; alternativa: Linear Advance no firmware (em geral não ativo no Marlin de fábrica da V2; exige firmware compilado com `LIN_ADVANCE`). |
 | **Wire Printing** | Imprime "no ar" (WP); disponível em versões antigas, **removido/obsoleto em versões recentes**. | Evite. |
 
 > **Cuidado**: opções "Experimental" podem mudar de nome ou desaparecer entre versões. Se o parâmetro não aparece, pesquise por ele na barra de busca do Cura e, se não existir, use outro caminho (ex.: calibração do firmware).

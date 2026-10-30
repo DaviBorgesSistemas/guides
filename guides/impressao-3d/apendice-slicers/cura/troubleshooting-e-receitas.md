@@ -45,7 +45,7 @@
 | **Furos do topo / topo com buracos / pillowing** | Poucas camadas de topo; infill muito baixo; pouca ventoinha | `Top Layers` +2 (6-7); infill 15-20% ou padrão Cubic/Gyroid; ventoinha 100% (PLA) |
 | **Camadas separando (delaminação)** | Temperatura baixa; ventoinha excessiva; velocidade alta; corrente de ar | +5-10 ºC; reduzir ventoinha (PETG/ABS); reduzir velocidade; enclosure |
 | **Linhas de camada visíveis em faixas (banding / z-wobble)** | Eixo Z torto/sujo; e-steps; temperatura oscilante; camada fora das "mágicas" | Lubrificar/alinhar fuso; usar camadas múltiplas de 0.04; PID autotune (`M303`); fixar extrusor |
-| **Ghosting / ringing (ondas após cantos)** | Aceleração/jerk altos; correias frouxas; vibração | `Print/Outer Wall Acceleration` ↓; `Jerk` ↓; tensionar correias; velocidade externa menor; input shaping (Klipper) |
+| **Ghosting / ringing (ondas após cantos)** | Aceleração/jerk altos; correias frouxas; vibração | `Print/Outer Wall Acceleration` ↓; `Jerk` ↓; tensionar correias; velocidade externa menor; input shaping (Klipper, só após upgrade) |
 | **Overhangs caídos / enrolados** | Resfriamento fraco; temperatura alta; velocidade alta | Ventoinha 100% (PLA); `Overhanging Wall Speed` ↓; −5 ºC; suporte; duto melhor |
 | **Ponte caída / fios soltos** | Temperatura alta; ventoinha baixa; ponte longa | `Enable Bridge Settings`: velocidade 20-30, fluxo 70-90%, ventoinha 100%; suporte |
 | **Suportes difíceis de remover** | `Support Z Distance` pequena; densidade alta; temperatura de topo | `Support Z Distance` 0.2-0.3; `Support Pattern` Zig Zag/Lines; roof/interface; `Support Density` ≤15% |
@@ -87,7 +87,7 @@ Pontos de partida para **Ender 3 V2, bico 0.4 mm, PLA**. Adapte temperatura e re
 | Printing Temperature | 210-215 ºC (precisa de mais calor que 0.2) |
 | Cooling Fan | 100% |
 | Adhesion | Skirt |
-| Retraction | Bowden 5 mm @ 45 / DD 1 mm @ 35 |
+| Retraction | Bowden 5 mm @ 45 (V2 de fábrica) / DD 1 mm @ 35 (só após upgrade) |
 
 ### Padrão (uso geral)
 
@@ -109,7 +109,7 @@ Pontos de partida para **Ender 3 V2, bico 0.4 mm, PLA**. Adapte temperatura e re
 | Minimum Layer Time | 8 s |
 | Z Seam | Sharpest Corner |
 | Adhesion | Skirt (1-3 linhas); Brim se estreita |
-| Retraction | Bowden 5 mm @ 45 / DD 1 mm @ 35 |
+| Retraction | Bowden 5 mm @ 45 (V2 de fábrica) / DD 1 mm @ 35 (só após upgrade) |
 
 ### Qualidade / Detalhe (miniaturas, peças estéticas)
 
@@ -141,7 +141,7 @@ Pontos de partida para **Ender 3 V2, bico 0.4 mm, PLA**. Adapte temperatura e re
 | Top/Bottom Layers | 6 / 5 |
 | Infill Density / Pattern | 25-40% / Cubic, Gyroid, Triangles ou Octet |
 | Print Speed | 40-50 mm/s |
-| Printing Temperature | 215-220 ºC (PLA) / 235-245 ºC (PETG) — **quente** melhora fusão de camada |
+| Printing Temperature | 215-220 ºC (PLA) / 235-240 ºC (PETG; teto do hotend com PTFE) — **quente** melhora fusão de camada |
 | Cooling Fan | PLA 50-80% (menos ventoinha = mais resistência de camada); PETG 30-40% |
 | Infill Overlap | 20-30% |
 | Material | PETG, ABS, ASA, Nylon (ver [03-materiais-filamentos.md](../../03-materiais-filamentos.md)) |
@@ -160,20 +160,20 @@ Ender 3 V2 de fábrica (Bowden). Valores como ponto de partida — confirme com 
 
 * Temperatura 200-210 ºC; Mesa 55-60 ºC; ventoinha 100% após camada 2.
 * Velocidade 50 mm/s, parede externa 30 mm/s. Retração 5 mm @ 45 mm/s (Bowden).
-* Adesão: Skirt/Brim; mesa limpa; superfície PEI texturizada/vidro ajudam.
+* Adesão: Skirt/Brim; mesa limpa. O vidro Carborundum da V2 segura bem o PLA a 55-60 ºC e solta a peça depois de esfriar; PEI texturizado é alternativa (upgrade).
 
 ### PETG
 
 * Temperatura 230-240 ºC; Mesa 70-80 ºC; ventoinha 30-50% (0% nas primeiras 2-3 camadas).
 * Velocidade 40-45 mm/s, parede externa 25-30. Retração 5-6 mm @ 35-40 (Bowden) / 1-2 mm (DD).
-* **Z Hop** desligado ou baixo; **Combing**: `Off` ou `No Skin`. **Não cole demais na mesa PEI** (pode arrancar o revestimento: use **distância Z maior** na 1ª camada e adesivo/solução de cola em bastão como "separador").
+* **Z Hop** desligado ou baixo; **Combing**: `Off` ou `No Skin`. **Não cole demais na mesa** (no vidro da V2 o PETG pode arrancar lascas do revestimento; no PEI, arrancar a película: use **distância Z maior** na 1ª camada e adesivo/solução de cola em bastão como "separador").
 * Stringing: temperatura −5 ºC, secar filamento, retração moderada.
 
 ### ABS
 
-* Temperatura 235-250 ºC; Mesa 90-105 ºC; ventoinha 0-20%.
+* Temperatura 235-240 ºC (limite do hotend de fábrica; 240-250 ºC só com all-metal); Mesa 90-100 ºC (máximo prático da mesa da V2); ventoinha 0-20%.
 * Velocidade 40-50 mm/s. Retração 4-6 mm @ 40.
-* **Brim** 8-15 mm; **Draft Shield** ou enclosure; **sem corrente de ar**; ambiente ventilado (vapores).
+* **Brim** 8-15 mm; **Draft Shield** ou enclosure (a V2 não tem de fábrica); **sem corrente de ar**; ambiente ventilado (vapores).
 * Cuidado com o **PTFE no hotend** acima de 240 ºC.
 
 ### TPU (95A)

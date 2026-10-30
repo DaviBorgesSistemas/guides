@@ -71,10 +71,10 @@ A retração puxa o filamento de volta antes de uma viagem sem extrusão, alivia
 
 ### Bowden x Direct Drive
 
-| | **Bowden** (Ender 3 V2 de fábrica) | **Direct Drive** |
+| | **Bowden** (Ender 3 V2 de fábrica) | **Direct Drive** (só após upgrade) |
 | :--- | :--- | :--- |
 | Distância | **4-6 mm** (PETG até 7) — parte da distância "perde-se" na folga/elasticidade do tubo | **0.5-2 mm** (PETG até 3) |
-| Velocidade | 35-50 mm/s | 25-40 mm/s |
+| Velocidade | 40-50 mm/s | 25-40 mm/s |
 | Risco de distâncias grandes | Entupimento por *heat creep* e "zona fria" derretida sendo puxada | Moer o filamento; furos no filamento |
 | TPU | Retração mínima ou **desligada**; velocidade 10-25 mm/s | 0.5-2 mm, 15-25 mm/s |
 
@@ -197,7 +197,7 @@ Usos: **cabos de ferramentas/pegadas antiderrapantes**, esconder linhas de camad
 * **1ª camada**: ventoinha **0%** (adesão), 2ª/3ª camada: entra progressivamente.
 * **PLA**: 100% após a camada 2-3. Ventoinha forte melhora overhangs e pontes. Resfriar bem é o que mais melhora PLA.
 * **PETG**: 30-60% (muita ventoinha enfraquece a adesão entre camadas e dá aparência opaca). Aumente em pontes (Bridge Fan Speed 100%).
-* **ABS/ASA**: 0-20% (ou desligada). Ventoinha forte gera empenamento e rachaduras entre camadas. Use enclosure.
+* **ABS/ASA**: 0-20% (ou desligada). Ventoinha forte gera empenamento e rachaduras entre camadas. Use enclosure (a Ender 3 V2 não tem de fábrica: uma caixa improvisada ou o *Draft Shield* ajudam).
 * **TPU**: 50-100% costuma funcionar (depende do tipo).
 * **Minimum Layer Time**: **8-10 s** em PLA para peças pequenas. Abaixo disso o Cura reduz a velocidade até `Minimum Speed`.
 * **Peças pequenas**: o calor acumula — aumente `Minimum Layer Time`, reduza temperatura, imprima várias peças simultaneamente ([guia principal](../../05-fatiamento.md#imprimindo-peças-pequenas)).
@@ -261,8 +261,8 @@ Usos: **cabos de ferramentas/pegadas antiderrapantes**, esconder linhas de camad
 * **Velocidade** é limitada pelo **fluxo volumétrico máximo do hotend** (mm³/s) = velocidade × largura × altura. Em hotend padrão: ~8-10 mm³/s em PLA; com hotend de alto fluxo, 15-25 mm³/s. Acima do limite → sub-extrusão.
 * **Aceleração**: a impressora não atinge a velocidade comandada em segmentos curtos — nesses casos só a aceleração importa. **Ringing/ghosting** (ondulações atrás de cantos) é causado por aceleração/jerk altos + vibração mecânica (correias frouxas, mesa solta).
 * **Valores de partida na Ender 3 V2 (Marlin)**: Print/Wall acceleration 500-1000 mm/s²; Outer wall 300-500; Jerk 8-10 mm/s. Cura só os aplica com *Enable Acceleration Control* / *Enable Jerk Control*.
-* **Klipper**: aceleração em `max_accel` e `max_accel_to_decel`; *square_corner_velocity* substitui o jerk; **Input Shaping** permite acelerações bem mais altas ([manual de upgrade, seção Klipper](../../ender3v2/manual-upgrade.md#10-klipper--input-shaping-velocidade)). Em Klipper, desligue aceleração por perfil no Cura se já controla no firmware.
-* **Diretriz**: velocidades de parede externa baixas (20-40 mm/s) e infill alto; **aceleração menor na parede externa** melhora o acabamento sem desperdiçar tempo.
+* **Klipper (só após upgrade)**: aceleração em `max_accel` e `max_accel_to_decel`; *square_corner_velocity* substitui o jerk; **Input Shaping** permite acelerações bem mais altas ([manual de upgrade, seção Klipper](../../ender3v2/manual-upgrade.md#10-klipper--input-shaping-velocidade)). Em Klipper, desligue aceleração por perfil no Cura se já controla no firmware.
+* **Diretriz**: velocidades de parede externa baixas (20-40 mm/s) e infill alto; **aceleração menor na parede externa** melhora o acabamento sem desperdiçar tempo. Na V2 de fábrica, 40-60 mm/s é a faixa confiável de impressão (picos até ~80 mm/s em infill); acima disso o hotend com PTFE começa a sub-extrudar.
 
 ---
 
@@ -271,7 +271,7 @@ Usos: **cabos de ferramentas/pegadas antiderrapantes**, esconder linhas de camad
 A pressão dentro do bico muda ao acelerar/desacelerar: cantos ficam inchados (excesso no fim de linha) ou linhas começam com falta de material. **Linear Advance** (Marlin) e **Pressure Advance** (Klipper) compensam isso no firmware.
 
 * **Marlin**: precisa de `LIN_ADVANCE` compilado no firmware. Muitos firmwares de fábrica da Ender 3 V2 **não** o trazem — firmwares customizados sim. Ative com `M900 K<valor>` no **Start G-code**. Faixa típica **K = 0.0-0.2 em direct drive; 0.5-1.5 (ou maior) em Bowden**. Calibração: padrão de teste de K (linhas com K crescente) disponível no site oficial do Marlin; escolha o K de melhor aparência.
-* **Klipper**: `pressure_advance` no `printer.cfg` (ou `SET_PRESSURE_ADVANCE ADVANCE=<valor>`). Valores típicos de **0.04-0.1 em direct drive; Bowden maior** (ex.: 0.5-1.0 não é incomum). Calibre com o procedimento da documentação oficial do Klipper (torre de pressure advance).
+* **Klipper (só após upgrade)**: `pressure_advance` no `printer.cfg` (ou `SET_PRESSURE_ADVANCE ADVANCE=<valor>`). Valores típicos de **0.04-0.1 em direct drive; Bowden maior** (ex.: 0.5-1.0 não é incomum). Calibre com o procedimento da documentação oficial do Klipper (torre de pressure advance).
 * **Cura**: não calcula K; só envie o comando no Start G-code (ou por perfil via script *Insert at layer change*).
 
 > **Cuidado**: com Linear Advance ligado, **desative `Coasting`** e reavalie retração/wipe. E refaça a calibração de K quando trocar de material.
@@ -282,7 +282,7 @@ A pressão dentro do bico muda ao acelerar/desacelerar: cantos ficam inchados (e
 
 **ArcWelder** (de FormerLurker; existe como plugin do OctoPrint e como programa de linha de comando para pós-processamento) converte sequências de pequenos segmentos retos (`G1`) em **arcos** (`G2/G3`). Benefícios: G-code muito menor, movimento mais suave, menos "travadinhas" em curvas finas — útil em peças de curvas muito detalhadas e em Klipper/Marlin que sofrem com taxa de comandos.
 
-* **Requisito**: o firmware precisa aceitar arcos — Marlin com `ARC_SUPPORT` habilitado; Klipper com `[gcode_arcs]` no `printer.cfg`.
+* **Requisito**: o firmware precisa aceitar arcos — Marlin com `ARC_SUPPORT` habilitado; Klipper com `[gcode_arcs]` no `printer.cfg`. No Marlin de fábrica da V2, confirme antes (imprima uma peça pequena com arcos e veja se o firmware os executa); confira na versão do seu firmware.
 * **Limitações**: não usar com extrusão relativa mal configurada; teste em peça pequena antes. Combinado com *Maximum Resolution* baixo no Cura, o ArcWelder tem mais pontos para ajustar.
 * Outros slicers, como o [OrcaSlicer](../orcaslicer/README.md), trazem **arc fitting** embutido, sem pós-processamento externo.
 

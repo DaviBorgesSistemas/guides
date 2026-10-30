@@ -131,10 +131,11 @@ Se você marcou a **Creality Ender-3 V2** no wizard, ela já aparece no seletor 
 | :--- | :--- | :--- |
 | **Printable area** | 220 x 220 (origem 0x0) | Com BLTouch/CR Touch, considere margem nas bordas por causa do offset da sonda |
 | **Printable height** | 250 mm | |
-| **G-code flavor** | **Marlin 2** ou **Klipper** | Veja a seção 5 |
+| **G-code flavor** | **Marlin 2** (fábrica) ou **Klipper** (só após upgrade) | Veja a seção 5 |
 | **Nozzle diameter** | 0.4 mm | Deve coincidir com o bico físico |
 | **Extruder type** | Bowden (original) ou Direct Drive (com upgrade) | Muda retração e PA |
-| **Retraction length** | Bowden ~4–6 mm / Direct drive ~0.5–1.5 mm | Calibre no teste de retração |
+| **Retraction length** | Bowden ~4–6 mm a 40–50 mm/s / Direct drive (upgrade) ~0.5–1.5 mm | Calibre no teste de retração |
+| **Max nozzle / bed temperature** (limites dos perfis de filamento) | Bico ≤ ~240 °C / mesa ≤ ~100 °C | Hotend de fábrica com tubo PTFE até o bico; confira na sua versão do slicer onde ficam esses limites |
 | **Machine start G-code** | Ver bloco abaixo | Usa variáveis do Orca |
 | **Machine end G-code** | Ver bloco abaixo | |
 
@@ -148,6 +149,7 @@ M82 ; extrusão absoluta (ajuste se "Use relative E distances" estiver ligado)
 M140 S[bed_temperature_initial_layer_single] ; esquenta mesa (sem esperar)
 M104 S[nozzle_temperature_initial_layer] ; esquenta bico (sem esperar)
 G28 ; home
+; G29 ; só com CR Touch/BLTouch instalado (a V2 não tem sensor de fábrica)
 M190 S[bed_temperature_initial_layer_single] ; espera mesa
 M109 S[nozzle_temperature_initial_layer] ; espera bico
 G92 E0
@@ -180,7 +182,7 @@ M84 X Y E ; libera motores (mantém Z)
 
 ## 5. Marlin x Klipper
 
-A escolha está em **Printer settings > Basic information > G-code flavor**. Valores relevantes: **Marlin 2**, **Marlin legacy** e **Klipper** (existem outros — RepRap, Repetier, Smoothieware etc. — que você não usa na Ender).
+A escolha está em **Printer settings > Basic information > G-code flavor**. Valores relevantes: **Marlin 2**, **Marlin legacy** e **Klipper** (existem outros — RepRap, Repetier, Smoothieware etc. — que você não usa na Ender). A Ender 3 V2 sai de fábrica com **Marlin** (placa 4.2.2/4.2.7): use **Marlin 2**. A coluna Klipper da tabela só vale depois do upgrade opcional.
 
 | Aspecto | Marlin | Klipper |
 | :--- | :--- | :--- |
@@ -336,6 +338,6 @@ Em **Preferences** (menu de configurações do programa):
 4. **Slice plate** (Ctrl+R) e confira no **Preview**: costura, primeira camada, pontes, suportes, tempo, vazão volumétrica.
 5. **Export G-code** ou **Upload and Print**.
 6. Se algo falhar: use o [troubleshooting](calibracao-ferramentas.md#7-troubleshooting-defeito--causa--opção) antes de mudar vários parâmetros ao mesmo tempo.
-7. Para um **filamento novo**: rode a sequência de calibração (temperatura → fluxo → PA → retração → vol. speed) de [Calibração e ferramentas](calibracao-ferramentas.md#1-calibração-integrada) e salve como perfil de filamento.
+7. Para um **filamento novo**: rode a sequência de calibração (temperatura → fluxo → PA → retração → vol. speed; na V2 de fábrica, pule o PA se o firmware não tiver Linear Advance) de [Calibração e ferramentas](calibracao-ferramentas.md#1-calibração-integrada) e salve como perfil de filamento.
 
 Continua em: [Configurações aba por aba](configuracoes.md).

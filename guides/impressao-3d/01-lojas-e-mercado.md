@@ -2,6 +2,8 @@
 
 Antes de comprar uma impressora ou filamento, vale conhecer o mercado nacional: comprar de lojas brasileiras evita impostos de importação, longos prazos de entrega e problemas de garantia com produtos vindos de fora. Abaixo estão lojas nacionais consolidadas no mercado de impressão 3D, que vendem tanto impressoras quanto filamentos e peças de reposição.
 
+> **Nossa referência: Ender 3 V2.** A impressora usada como base deste livro é uma **Creality Ender 3 V2** (cartesiana, Bowden, Marlin, placa 4.2.2 ou 4.2.7, mesa de vidro). Por isso este capítulo traz uma seção própria sobre [onde comprar peças e upgrades para ela e o que conferir antes](#peças-e-upgrades-para-a-ender-3-v2), e o exemplo de [custo real de impressão](#custo-real-de-impressão) usa os números dela.
+
 ## Por que comprar no Brasil
 
 * **Garantia efetiva**: lojas nacionais respondem por trocas e defeitos sem a burocracia de reclamações internacionais.
@@ -32,6 +34,36 @@ Antes de comprar uma impressora ou filamento, vale conhecer o mercado nacional: 
 4. **Cheque frete grátis/parcelamento** em compras de impressora — o valor do frete de itens volumosos como impressoras 3D pode ser alto.
 
 > **Aviso geral**: lojas, preços, prazos, regras tributárias e plataformas mudam com frequência. Este guia é um retrato de 2025/2026 — confira sempre as condições atuais antes de comprar. Valores em reais são **aproximados** e servem só como ordem de grandeza.
+
+---
+
+## Peças e upgrades para a Ender 3 V2
+
+A Ender 3 V2 é uma das impressoras mais vendidas da sua geração, e isso se reflete no mercado: **peças de desgaste e upgrades para ela são baratos e fáceis de achar no Brasil**, tanto nas lojas especializadas quanto nos marketplaces. O risco não é faltar peça, é comprar a peça **errada** (de outra revisão ou de outro modelo da família Ender 3).
+
+### Onde costuma ter cada tipo de item
+
+| Tipo de item | Onde procurar | Observação |
+| --- | --- | --- |
+| **Consumíveis** (bicos, tubo PTFE, engates, termistor, molas, correias, rodas V) | Lojas especializadas da lista acima e marketplaces | Itens baratos; vale comprar em kit e manter estoque. Faixas de preço no [manual de upgrade, seção 8](ender3v2/manual-upgrade.md#8-manutenção-preventiva-e-peças-de-desgaste) |
+| **Superfície de mesa** (vidro, PEI em chapa magnética) | Lojas especializadas, marketplaces, importação | Confira o tamanho (235×235 mm) e a temperatura máxima da base magnética |
+| **Upgrades** (CR Touch, hotend all-metal, extrusora metálica, direct drive) | Marketplaces (prefira loja oficial ou vendedor com reputação), lojas especializadas, AliExpress | Os mais caros costumam compensar com garantia local; veja [importação](#importação-o-que-saber) |
+| **Klipper** (Raspberry Pi, Sonic Pad, acelerômetro ADXL345) | Marketplaces, lojas de eletrônica, importação | Veja o [manual de upgrade, seção 10](ender3v2/manual-upgrade.md#10-klipper--input-shaping-velocidade) |
+| **Placa-mãe, tela, fonte, motores** | Loja oficial da marca, revendedores Creality, peças usadas (máquinas desmontadas) | Peças caras: confirme revisão e conectores antes de pagar |
+
+> Disponibilidade e preço mudam muito; os nomes de lojas acima são de referência, não garantia de estoque. Pergunte ao vendedor "serve na Ender 3 V2?" **por escrito** antes de comprar — isso ajuda numa eventual troca.
+
+### Checklist de compatibilidade antes de comprar
+
+* **Revisão da placa (4.2.2 ou 4.2.7)**: está impressa na própria placa (tampa embaixo da impressora). Firmware, arquivo de configuração do Klipper e firmware com CR Touch são **diferentes** para cada revisão; gravar o da outra revisão deixa a tela em branco. Anote antes de comprar qualquer upgrade que mexa em firmware. Detalhes no [manual de upgrade, seção 11](ender3v2/manual-upgrade.md#11-identifique-sua-placa-e-seu-kit-antes-de-comprar).
+* **Bico**: rosca **M6**, padrão **MK8**, para filamento de **1,75 mm**. Bicos "Volcano" (mais compridos) e os de modelos mais novos da família (S1, V3, K1) **não são o mesmo padrão** — confira a descrição.
+* **Tubo PTFE (Bowden)**: **4 mm de diâmetro externo** e 2 mm interno (o tubo Capricorn tem ~1,9 mm interno, mais justo). Corte reto e confira os engates pneumáticos (os de rosca do hotend e da extrusora têm tamanhos diferentes — confira no anúncio qual é qual).
+* **Rodas V**: de **POM**, para perfil V-slot, no mesmo tamanho das originais. A V2 não usa hastes lisas nem rolamentos lineares.
+* **Mesa**: a chapa aquecida e o vidro de fábrica têm **235×235 mm**, embora a área útil de impressão seja **220×220 mm**. Compre vidro ou PEI nesse tamanho. A mesa vai até ~100 °C; bases magnéticas de PEI podem ter limite menor — confira.
+* **Correias**: GT2 de 6 mm de largura.
+* **Ventoinhas, aquecedor e acessórios elétricos**: o sistema da V2 é **24 V**. Ventoinha ou LED de 12 V ligado direto queima; confira tensão e tamanho (ex.: 4010) da peça original.
+* **Kits de CR Touch, direct drive e dutos**: o suporte precisa servir no **carro X da V2** (há variações entre lotes). Procure "Ender 3 V2" no título **e** nos comentários de quem já instalou.
+* **Placa de reposição ou substituta** (Creality 4.2.x, SKR Mini E3 V3): confira conectores, suporte à tela DWIN da V2 e firmware disponível.
 
 ---
 
@@ -129,6 +161,7 @@ Comprar usada pode ser ótimo negócio — modelos como a Ender 3 V2 têm peças
 * **Extrusora**: engrenagem de tração sem desgaste; braço plástico sem trincas.
 * **Peças impressas por ela**: peça fotos de peças reais impressas, não do anúncio.
 * **Nota fiscal e número de série**: para checar garantia restante e procedência.
+* **Se for uma Ender 3 V2**: pergunte a revisão da placa (4.2.2/4.2.7), se o firmware é o original ou alterado e quais upgrades já foram feitos; confira o vidro (trincas nos cantos) e o conector da mesa. O [guia de venda](ender3v2/guia-venda.md) mostra o que um vendedor cuidadoso deveria entregar.
 
 ### Red flags
 
@@ -143,7 +176,7 @@ Comprar usada pode ser ótimo negócio — modelos como a Ender 3 V2 têm peças
 ### Quanto vale
 
 * Em bom estado, costuma valer algo em torno de **50-70%** de uma nova equivalente; menos se for modelo antigo ou sem peças originais.
-* Se for vender a sua, veja o [guia de venda da Ender 3 V2](ender3v2/guia-venda.md).
+* Se for vender a sua, veja o [guia de venda da Ender 3 V2](ender3v2/guia-venda.md) (faixas de preço de referência e cálculo por depreciação).
 
 ---
 
@@ -224,16 +257,18 @@ Falhas      = (soma anterior) × taxa de falha (ex.: 5-15%)
 Mão de obra = tempo de preparo e pós-processamento (h) × valor da hora
 ```
 
-### Exemplo numérico
+### Exemplo numérico (Ender 3 V2)
 
-Peça: suporte de parede, 80 g (com suportes), **6 horas** de impressão, PLA.
+Peça: suporte de parede, 80 g (com suportes), PLA, impressa numa **Ender 3 V2** com velocidades típicas dela (40-60 mm/s, camada de 0,2 mm, bico 0,4 mm): **6 horas** de impressão. A peça cabe com folga no volume da V2 (220×220×250 mm).
+
+Máquina considerada: Ender 3 V2 com os upgrades mais comuns (CR Touch, superfície PEI, hotend all-metal e Klipper), cerca de **R$ 2.500** investidos no total (impressora + upgrades; ajuste ao seu caso).
 
 | Componente | Cálculo | Valor |
 | --- | --- | --- |
 | Filamento | 80 g × (R$ 100 ÷ 1000 g = R$ 0,10/g) | R$ 8,00 |
 | Energia | ~120 W médios (0,12 kW) × 6 h × R$ 0,90/kWh | R$ 0,65 |
-| Depreciação | R$ 2.500 ÷ 4.000 h = R$ 0,625/h × 6 h | R$ 3,75 |
-| Manutenção | ~R$ 300/ano ÷ ~800 h/ano = R$ 0,375/h × 6 h | R$ 2,25 |
+| Depreciação | R$ 2.500 (V2 + upgrades) ÷ 4.000 h = R$ 0,625/h × 6 h | R$ 3,75 |
+| Manutenção | ~R$ 300/ano em peças de desgaste da V2 ÷ ~800 h/ano = R$ 0,375/h × 6 h | R$ 2,25 |
 | Subtotal | | R$ 14,65 |
 | Falhas (10%) | 10% × R$ 14,65 | R$ 1,47 |
 | Mão de obra | 15 min × R$ 30/h | R$ 7,50 |
@@ -242,9 +277,12 @@ Peça: suporte de parede, 80 g (com suportes), **6 horas** de impressão, PLA.
 
 Observações:
 
-* A potência média é bem menor que a nominal da fonte: uma impressora com fonte de 350 W costuma consumir ~80-150 W em média na impressão. Com um wattímetro de tomada você mede o seu caso.
+* A potência média é bem menor que a nominal da fonte: a Ender 3 V2 tem fonte de **24 V / 350 W**, mas o pico de consumo acontece no aquecimento inicial da mesa; durante a impressão de PLA, impressoras dessa classe costumam ficar na faixa de ~80-150 W em média. Mesa mais quente (PETG a 70-80 °C, ABS a 100 °C) e ambiente frio puxam o número para cima. Com um wattímetro de tomada você mede o seu caso.
 * **Tarifa**: use o valor da sua conta (R$/kWh com impostos); varia por distribuidora e bandeira.
-* **Vida útil** de 3.000-5.000 h é estimativa conservadora para máquinas de entrada.
+* **Vida útil** de 3.000-5.000 h é estimativa conservadora para máquinas de entrada. Na V2 a estrutura dura muito mais que isso, porque quase tudo que gasta é peça barata e trocável; o que a "vence" costuma ser a obsolescência (velocidade, recursos), não o desgaste.
+* **Depreciação da sua V2**: se ela está de fábrica, use o que você pagou. Exemplos: comprada nova por ~R$ 1.600 → R$ 0,40/h (R$ 2,40 nesta peça); usada por ~R$ 1.000 → R$ 0,25/h (R$ 1,50). Upgrades entram somados ao preço da máquina.
+* **Manutenção**: na V2 são bicos (latão), tubo PTFE, rodas V de POM, correias GT2, molas da mesa, ventoinhas, termistor e, de vez em quando, o vidro ou a chapa PEI. Com uso intenso, R$ 200-400 por ano é uma faixa razoável (veja vida útil e preços no [manual de upgrade, seção 8](ender3v2/manual-upgrade.md#8-manutenção-preventiva-e-peças-de-desgaste)).
+* **Velocidade**: a V2 de fábrica (Marlin, hotend com PTFE até a garganta) imprime bem a 40-60 mm/s; com Klipper e hotend all-metal, 100-150 mm/s é comum. O tempo da mesma peça cai bastante, embora não na mesma proporção da velocidade (acelerações, primeira camada e resfriamento limitam o ganho) — e o custo por peça de energia, depreciação e manutenção cai junto. Recalcule as horas no fatiador com o **seu** perfil.
 * **Taxa de falha** de iniciantes pode passar de 20%; com o processo calibrado cai para 2-5%.
 * **Purga, torres de limpeza e suportes** aumentam o gasto — em impressoras multicor (AMS etc.) o desperdício pode ser alto.
 
@@ -253,5 +291,6 @@ Observações:
 * Peças personalizadas, reposição específica, protótipos e baixa tiragem: **quase sempre compensa**.
 * Itens simples de grande volume (organizadores genéricos, brinquedos injetados): o industrializado costuma ser mais barato.
 * Itens decorativos para venda: o gargalo é o tempo de máquina e acabamento — calcule seu **R$/hora de máquina** e feche preços sobre isso.
+* Peças maiores que o volume da V2 (220×220×250 mm), em material que ela não imprime bem (ABS/ASA sem gabinete, TPU muito macio no Bowden, nylon/PC no hotend de fábrica) ou com prazo apertado: compare com um [serviço sob demanda](#serviços-de-impressão-sob-demanda) antes de dividir a peça ou investir em upgrade.
 
 > Dica: mantenha uma planilha com peso, horas, filamento, energia, depreciação, falha e margem — e atualize o custo do filamento por lote.

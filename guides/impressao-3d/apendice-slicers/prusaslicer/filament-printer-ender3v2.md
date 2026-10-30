@@ -28,7 +28,7 @@ Páginas: **Filament · Cooling · Advanced · Filament Overrides · Custom G-co
 | **Bed — First layer** | Temperatura da mesa na 1ª camada. |
 | **Bed — Other layers** | Temperatura da mesa nas demais. Pode ser menor que a 1ª camada. |
 
-Faixas típicas (ver detalhes em [03 — Materiais](../../03-materiais-filamentos.md)): PLA 190–215 / mesa 55–65; PETG 225–250 / mesa 70–85; ABS/ASA 230–255 / mesa 90–110 (com enclausuramento); TPU 210–235 / mesa 30–60. **Siga o rótulo da bobina** e ajuste com torre de temperatura.
+Faixas típicas (ver detalhes em [03 — Materiais](../../03-materiais-filamentos.md)): PLA 190–215 / mesa 55–65; PETG 225–250 / mesa 70–85; ABS/ASA 230–255 / mesa 90–110 (com enclausuramento); TPU 210–235 / mesa 30–60. **Siga o rótulo da bobina** e ajuste com torre de temperatura. **Na Ender 3 V2 de fábrica** o teto é **~240 °C no bico** (hotend com tubo PTFE até o bico) e **~100 °C na mesa**, sem enclausuramento: PETG e ABS ficam na parte baixa das faixas (até 240 °C); acima disso, só com [hotend all-metal](../../ender3v2/instalacao/hotend-extrusao.md).
 
 ## A.2 Cooling
 
@@ -241,7 +241,7 @@ Se `Other Vendors` tiver **Creality > Ender-3 V2** (depende da versão do PrusaS
 | **General** | Bed shape | Rectangular, **220 x 220**, origin **0,0** |
 | | Max print height | **250** mm |
 | | Z offset | **0** (calibre pelo firmware) |
-| | G-code flavor | **Marlin 2** (firmware stock/Marlin) ou **Klipper** (versões recentes) |
+| | G-code flavor | **Marlin 2** (firmware stock/Marlin) ou **Klipper** (só após o upgrade; flavor disponível em versões recentes) |
 | | Use relative E distances | **Ligado** (e coloque `M83` no Start G-code) |
 | | Use firmware retraction | **Desligado** (a menos que use Klipper com `[firmware_retraction]`) |
 | | G-code thumbnails | vazio (Marlin stock) |
@@ -308,8 +308,8 @@ A retração depende **mais do caminho do filamento** que do material.
 
 | Tipo | Length | Retraction Speed | Observação |
 |---|---|---|---|
-| **Bowden** (Ender 3 V2 stock, tubo PTFE ~40 cm) | **4–6 mm** (comece com 5) | 35–50 mm/s | Mais retração por folga/elasticidade do tubo. Aumentar demais causa entupimento e *grinding*. |
-| **Direct drive** (Sprite, Hemera, E3D Titan etc.) | **0,5–2 mm** (comece com 1) | 25–45 mm/s | Resposta imediata; retração longa causa *heat creep* e falhas. |
+| **Bowden** (Ender 3 V2 stock, tubo PTFE ~40 cm) | **4–6 mm** (comece com 5) | 40–50 mm/s | Mais retração por folga/elasticidade do tubo. Aumentar demais causa entupimento e *grinding*. |
+| **Direct drive** (só após upgrade: Sprite, Hemera, E3D Titan etc.) | **0,5–2 mm** (comece com 1) | 25–45 mm/s | Resposta imediata; retração longa causa *heat creep* e falhas. |
 | **TPU (Bowden)** | 0–2 mm | 15–25 mm/s | Flexível se enrola — melhor **direct drive** com retração 0–1 mm. |
 | **PETG** | Ligeiramente menos que PLA, velocidade moderada | — | Retrações agressivas dão *gap*/entupimento. |
 

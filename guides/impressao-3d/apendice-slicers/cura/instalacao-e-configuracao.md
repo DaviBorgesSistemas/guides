@@ -49,12 +49,12 @@
 | Origin at center | Origem (0,0) no centro da mesa | **Desligado** (a Ender usa origem no canto) |
 | Heated bed | Possui mesa aquecida | Ligado |
 | Heated build volume | Câmara aquecida | Desligado |
-| G-code flavor | Dialeto do G-code | **Marlin** (ou Klipper/Marlin conforme firmware — Klipper aceita G-code estilo Marlin) |
+| G-code flavor | Dialeto do G-code | **Marlin** (firmware de fábrica da V2, placa 4.2.2/4.2.7). Se um dia migrar para Klipper (upgrade opcional), mantenha Marlin: o Klipper aceita G-code estilo Marlin |
 
 ### Printhead Settings
 
 * **X min / Y min / X max / Y max**: distâncias do bico até as bordas do cabeçote (em relação ao bico). Servem para o Cura evitar colisões no modo *One at a Time* e para calcular margens. O perfil oficial já traz valores; só mexa se você **trocou o cabeçote/duto de ventilação** (ex.: ao instalar Direct Drive ou duto Hero Me/Petsfang, o cabeçote muda).
-* **Gantry Height**: altura entre a mesa e a barra do eixo X. No modo *One at a Time*, peças mais altas que esse valor não são impressas sequencialmente. Meça o seu — varia conforme a configuração da máquina.
+* **Gantry Height**: altura entre a mesa e a barra do eixo X. No modo *One at a Time*, peças mais altas que esse valor não são impressas sequencialmente. Meça o seu — varia conforme a configuração da máquina (na Ender 3 V2 é a distância da ponta do bico até a parte de baixo do perfil do eixo X; o valor do perfil pronto pode não bater com a sua máquina, confira na sua versão do Cura).
 * **Number of Extruders**: 1.
 * **Apply Extruder offsets to GCode**: deixe desligado numa máquina de um bico.
 
@@ -66,6 +66,8 @@
 * **Cooling Fan Number**: 0.
 
 > **Cuidado**: o campo "Nozzle size" influencia diretamente a **largura de linha** e os cálculos de paredes. Se você trocou o bico para 0.6 mm e esqueceu de alterar aqui, as peças saem com sub-extrusão e dimensões erradas.
+
+> **Limites da Ender 3 V2 de fábrica** (o Cura não os conhece; é você quem respeita nos perfis de material): hotend com **tubo PTFE até o bico**, então **no máximo ~240 °C** no bico (acima disso o PTFE degrada e solta vapores); mesa de vidro Carborundum com **~100 °C** no máximo; extrusora **Bowden**; bico M6 de 0.4 mm. Materiais que pedem mais de 240 °C (Nylon, PC, alguns ABS/ASA) só depois do [hotend all-metal](../../ender3v2/instalacao/hotend-extrusao.md).
 
 ---
 
@@ -122,11 +124,11 @@ M84                    ; solta os motores
 | `{material_bed_temperature_layer_0}` | Temperatura da mesa na 1ª camada |
 | `{machine_width}`, `{machine_depth}`, `{machine_height}` | Dimensões da mesa |
 
-> **Dica**: com **BLTouch/CR Touch**, inclua `G29` após o `G28` (ou `M420 S1` para reaplicar um mapa salvo). Com **Linear Advance** habilitado no firmware, inclua `M900 K<valor>` no Start G-code (veja [Técnicas avançadas e calibração](tecnicas-avancadas-e-calibracao.md#pressure-advance--linear-advance)).
+> **Dica**: a Ender 3 V2 **não tem sensor de nivelamento de fábrica**: mantenha o `G29` comentado e nivele à mão. Só depois de instalar o **CR Touch/BLTouch** (com o firmware certo para a sua placa) inclua `G29` após o `G28` (ou `M420 S1` para reaplicar um mapa salvo). Com **Linear Advance** habilitado no firmware (em geral **não** vem ativo no Marlin de fábrica da V2; se `M900` responder "Unknown command", não tem), inclua `M900 K<valor>` no Start G-code (veja [Técnicas avançadas e calibração](tecnicas-avancadas-e-calibracao.md#pressure-advance--linear-advance)).
 
 > **Cuidado**: uma linha de purga mal posicionada pode colidir com os clipes da mesa ou sair da área útil. Faça um teste com a mesa vazia e acompanhe a primeira linha. Com **mesa de vidro, PEI ou mesa flexível**, a altura Z da purga pode precisar de ajuste.
 
-> **Klipper**: se a impressora roda Klipper, o ideal é usar macros `START_PRINT` / `END_PRINT` no `printer.cfg` e chamar no Cura apenas `START_PRINT BED={material_bed_temperature_layer_0} EXTRUDER={material_print_temperature_layer_0}` (os nomes dos parâmetros são definidos por você na macro). Veja o [manual de upgrade](../../ender3v2/manual-upgrade.md#10-klipper--input-shaping-velocidade).
+> **Klipper (só após upgrade)**: a V2 vem com Marlin; se você migrar para Klipper, o ideal é usar macros `START_PRINT` / `END_PRINT` no `printer.cfg` e chamar no Cura apenas `START_PRINT BED={material_bed_temperature_layer_0} EXTRUDER={material_print_temperature_layer_0}` (os nomes dos parâmetros são definidos por você na macro). Veja o [manual de upgrade](../../ender3v2/manual-upgrade.md#10-klipper--input-shaping-velocidade).
 
 ---
 

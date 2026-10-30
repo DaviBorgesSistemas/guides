@@ -36,6 +36,8 @@ O menu **Calibration** (aba/menu na barra superior) gera modelos de teste já fa
 
 **Como**: **Calibration > Temperature** → escolha o tipo (PLA, ABS/ASA, PETG, TPU, PA-CF, PET-CF, Custom) — o Orca preenche faixas padrão. Exemplos de padrão do assistente (podem variar na sua versão): PLA 230→190, PETG 250→230, ABS/ASA 270→230, TPU 240→210, **step 5 °C**. Se quiser, ajuste **Start temp**, **End temp** e **Temp step**.
 
+> **Ender 3 V2 de fábrica**: o hotend tem **tubo PTFE até o bico**, então **edite a faixa para não passar de ~240 °C** antes de gerar a torre (ex.: PLA 220→190, PETG 240→220, ABS/ASA 240→225, TPU 235→210). As predefinições **PA-CF / PET-CF** (fibra de carbono, abrasivos) **não se aplicam** sem bico endurecido e hotend all-metal.
+
 A torre tem vários blocos, cada um impresso a uma temperatura diferente (a temperatura vai **diminuindo** conforme a altura, de **End** para **Start** conforme configurado; os números aparecem gravados na peça — confira o rótulo de cada bloco na sua versão).
 
 **Como ler**:
@@ -78,7 +80,7 @@ Escolha o bloco que equilibra **resistência entre camadas** (teste dobrando) e 
 
 **Para quê**: pressure advance (PA) / Linear Advance compensa a pressão no bico quando a velocidade muda: **cantos mais quadrados**, sem "inchaço" nos cantos nem falhas depois deles.
 
-> **Pré-requisito**: **Klipper** (nativo) ou **Marlin com Linear Advance**. Firmware original da Ender 3 V2 geralmente **não** tem — nesse caso o teste não mostra diferença.
+> **Pré-requisito**: **Klipper** (nativo) ou **Marlin com Linear Advance**. Firmware original da Ender 3 V2 geralmente **não** tem — nesse caso o teste não mostra diferença. **Na V2 de fábrica, pule esta seção** (deixe **Enable pressure advance** desligado) e volte a ela só depois de gravar um Marlin com `LIN_ADVANCE` ou migrar para Klipper. Para confirmar, envie `M900` pelo terminal: "Unknown command" = sem Linear Advance.
 
 **Métodos** (em **Calibration > Pressure Advance** → campo **Method**):
 
@@ -109,7 +111,7 @@ Escolha o bloco que equilibra **resistência entre camadas** (teste dobrando) e 
 
 **Para quê**: achar a menor retração que elimina stringing.
 
-**Como**: **Calibration > Retraction test** → ajuste **Start retraction length** (0 mm), **End retraction length** (ex.: 2 mm direct drive; **8–10** em Bowden), **Step** (0.1 mm DD; 0.5 Bowden). A torre sobe aumentando a retração a cada nível (você vê os valores impressos). Imprima.
+**Como**: **Calibration > Retraction test** → ajuste **Start retraction length** (0 mm), **End retraction length** (ex.: 2 mm direct drive; **8–10** em Bowden), **Step** (0.1 mm DD; 0.5 Bowden). A torre sobe aumentando a retração a cada nível (você vê os valores impressos). Imprima. Na **Ender 3 V2 de fábrica (Bowden)**, uma faixa de **0 → 7 mm** com passo 0.5 e **Retraction speed** fixa em **40–50 mm/s** já cobre o esperado (resultado típico 4–6 mm).
 
 **Como ler**:
 
@@ -139,11 +141,13 @@ Escolha o bloco que equilibra **resistência entre camadas** (teste dobrando) e 
 
 **Para quê**: encontrar **velocidades que causam faixas verticais** (ressonâncias/vibração do eixo/correia) — as "VFA".
 
-**Como**: **Calibration > VFA** → **Start speed** (padrão ~40 mm/s), **End speed** (~200), **Step** (~10). A torre varia a velocidade a cada nível.
+**Como**: **Calibration > VFA** → **Start speed** (padrão ~40 mm/s), **End speed** (~200), **Step** (~10). A torre varia a velocidade a cada nível. Na **V2 de fábrica**, reduza o **End speed** para ~120 mm/s: acima disso o hotend com PTFE sub-extruda e o teste mistura falha de vazão com VFA.
 
 **Como ler**: olhe a lateral com luz rasante. **Níveis com ondulações finas e regulares** = velocidades ruins; níveis lisos = velocidades boas. Ajuste **Outer wall speed** para ficar numa faixa lisa. Se as faixas aparecem em quase todas as velocidades, o problema é **mecânico**: correia frouxa/dura, roldanas, rolamentos, motor, mesa sem tensão.
 
 ### 1.7 Input shaping e Cornering (quando disponível)
+
+> **Ender 3 V2**: o **Input shaping** **não se aplica** ao Marlin de fábrica — só após upgrade (Klipper, ou Marlin 2.1.x compilado com `INPUT_SHAPING`). O teste de **Cornering** com jerk clássico pode ser usado no Marlin stock, se a sua versão do Orca o oferecer (confira na sua versão do slicer).
 
 * **Input shaping** (versões **2.3+**; precisa de firmware que suporte): o Orca gera uma torre/placa de teste (**Input shaping frequency** e **damping/zeta**) e emite os comandos do firmware. Em **Klipper** o fluxo recomendado ainda é usar o acelerômetro e `SHAPER_CALIBRATE` ([manual de upgrade](../../ender3v2/manual-upgrade.md#10-klipper--input-shaping-velocidade)). Em **Marlin 2.1.x** com `INPUT_SHAPING` compilado, o teste ajuda a achar frequências em X e Y manualmente (observe a torre de ringing: o nível onde os ecos nas bordas **desaparecem** indica a frequência).
 * **Cornering** / **Junction deviation** (2.3+): torre/teste que varia o parâmetro de cantos (**Jerk** para Marlin clássico; **Junction deviation** para Marlin 2; no Klipper o equivalente (`square_corner_velocity`) é ajustado no `printer.cfg`). **Leitura**: menor valor = cantos mais limpos e mais lento; maior = mais rápido com mais ringing/bulge. Escolha o nível com o melhor equilíbrio entre nitidez do canto e ruído.
@@ -341,7 +345,7 @@ Antes de mexer no slicer, lembre do **tripé**: confira primeiro a máquina (niv
 | **Gaps entre infill e parede** | Infill não amarra | **Infill/Wall overlap** +; **Length of sparse infill anchor** + |
 | **Pontes caindo (sagging)** | Muito quente, pouca ventilação, pouca velocidade | **Bridge flow** −; **Thick bridges** ligado; **Bridge speed** ~30–40; **Force cooling for overhangs and bridges**; temperatura − |
 | **Overhangs enrolando / ruins** | Superfície sem apoio, pouco fan | **Slow down for overhangs**; **Overhang speed**; **Reverse on even**; **Detect overhang wall**; fan; **Make overhangs printable**; suporte |
-| **Ghosting / ringing (ecos atrás de cantos)** | Aceleração/jerk altos, ressonância | **Acceleration** (outer wall) −; **Jerk** −; **Outer wall speed**; correias; Input shaping |
+| **Ghosting / ringing (ecos atrás de cantos)** | Aceleração/jerk altos, ressonância | **Acceleration** (outer wall) −; **Jerk** −; **Outer wall speed**; correias; Input shaping (só após upgrade de firmware) |
 | **Faixas verticais finas (VFA)** | Ressonância de velocidade | Teste **VFA**; ajuste **Outer wall speed** |
 | **Cantos arredondados + vazio após cantos** | PA ausente/errado | **Pressure advance** (calibrar) |
 | **Dimensões erradas (peça menor/maior)** | Flow, encolhimento, offset | **X-Y contour compensation**; **Precise wall**; **Shrinkage**; **e-steps** |
@@ -369,9 +373,9 @@ Antes de mexer no slicer, lembre do **tripé**: confira primeiro a máquina (niv
 3. **Temperature tower** → temperatura.
 4. **Max volumetric speed** → vazão máxima.
 5. **Flow rate** (Pass 1 → Pass 2).
-6. **Pressure advance** (se o firmware suporta).
+6. **Pressure advance** (se o firmware suporta; na V2 de fábrica, pule).
 7. **Retraction test**.
-8. **VFA** (e Input shaping/Cornering, se disponível).
+8. **VFA** (e Input shaping/Cornering, se disponível; input shaping só após upgrade de firmware).
 9. Salve tudo como **perfil de filamento** (`Marca - Material - cor`).
 10. **Tolerance test** para hole/contour compensation (opcional).
 
@@ -392,9 +396,9 @@ Repita 3 a 7 para cada **filamento novo** (inclusive cor diferente da mesma marc
 | **Wall loops** | 2 | 3 | 3 | 4 |
 | **Top/Bottom shell layers** | 4/3 | 5/4 | 8/6 | 6/5 |
 | **Sparse infill** | 10% Grid | 15% Cubic/Grid | 15% Gyroid | 30–40% Cubic/Gyroid |
-| **Outer wall speed** | 60 | 45 | 30 | 40 |
-| **Inner wall / Infill speed** | 90/110 | 70/90 | 50/70 | 60/80 |
-| **Top surface speed** | 50 | 40 | 30 | 40 |
+| **Outer wall speed** | 45 | 35 | 25 | 30 |
+| **Inner wall / Infill speed** | 60/80 | 50/60 | 40/50 | 45/60 |
+| **Top surface speed** | 40 | 35 | 30 | 35 |
 | **Bridge speed** | 30 | 30 | 25 | 30 |
 | **Acceleration** (Marlin original) | 800 | 500 | 300 | 500 |
 | **Nozzle temp** | 210–215 | 205–210 | 200–205 | 210 |
@@ -413,10 +417,10 @@ Repita 3 a 7 para cada **filamento novo** (inclusive cor diferente da mesma marc
 | **Wall loops** | 2 | 3 | 3 | 4 |
 | **Top/Bottom shell layers** | 5/4 | 5/4 | 7/5 | 6/5 |
 | **Sparse infill** | 15% Grid | 20% Cubic/Grid | 15% Gyroid | 30–40% Cubic/Gyroid |
-| **Outer wall speed** | 45 | 35 | 25 | 30 |
-| **Inner wall / Infill speed** | 70/80 | 55/70 | 40/55 | 45/60 |
+| **Outer wall speed** | 35 | 30 | 25 | 30 |
+| **Inner wall / Infill speed** | 50/60 | 45/55 | 40/50 | 45/55 |
 | **Bridge speed** | 25 | 25 | 20 | 25 |
-| **Nozzle temp** | 235–245 | 230–240 | 230–235 | 240–250 |
+| **Nozzle temp** | 235–240 | 230–240 | 230–235 | 240 (teto do hotend com PTFE) |
 | **Bed temp** | 75–80 | 70–80 | 70–75 | 75–80 |
 | **Fan (min/max)** | 30/50% | 30/60% | 30/60% | 20/40% |
 | **Force cooling for overhangs and bridges** | Sim | Sim | Sim | Sim |
@@ -424,7 +428,7 @@ Repita 3 a 7 para cada **filamento novo** (inclusive cor diferente da mesma marc
 | **Retraction (Bowden / DD)** | 5/0.8 | 5/0.8 | 5/0.8 | 5/0.8 |
 | **Top Z distance** (suporte) | 0.25 | 0.25 | 0.3 | 0.25 |
 
-> **Cuidado**: PETG **gruda demais** em PEI liso — use cola/película ou mesa texturizada. **Z offset** um pouco mais alto que no PLA (evita esmagar a 1ª camada). Stringing é mais frequente: **retração, Wipe, Avoid crossing walls**, secar filamento.
+> **Cuidado**: PETG **gruda demais** em PEI liso e no vidro da V2 (pode arrancar lascas do revestimento) — use cola em bastão como barreira ou mesa texturizada. **Z offset** um pouco mais alto que no PLA (evita esmagar a 1ª camada). Stringing é mais frequente: **retração, Wipe, Avoid crossing walls**, secar filamento.
 
 ### 9.3 ABS / ASA
 
@@ -433,9 +437,9 @@ Repita 3 a 7 para cada **filamento novo** (inclusive cor diferente da mesma marc
 | **Layer height** | 0.28 | 0.20 | 0.16 | 0.20 |
 | **Wall loops** | 2 | 3 | 3 | 4 |
 | **Sparse infill** | 10% Grid | 15–20% | 15% Gyroid | 30–40% Cubic |
-| **Outer wall speed** | 50 | 40 | 30 | 35 |
-| **Inner / Infill speed** | 80/90 | 60/80 | 45/60 | 55/70 |
-| **Nozzle temp** | 240–250 | 235–245 | 235–245 | 245–255 |
+| **Outer wall speed** | 40 | 35 | 30 | 35 |
+| **Inner / Infill speed** | 55/65 | 50/60 | 45/55 | 50/60 |
+| **Nozzle temp** | 235–240 | 235–240 | 235–240 | 240 (245–255 só com all-metal) |
 | **Bed temp** | 95–100 | 95–100 | 95–100 | 100 |
 | **Fan** | 0–10% | 0–15% | 10–20% | 0–10% |
 | **Draft shield** | Sim (sem enclosure) | Sim | Sim | Sim |
@@ -444,7 +448,7 @@ Repita 3 a 7 para cada **filamento novo** (inclusive cor diferente da mesma marc
 | **Max volumetric speed** | 10–12 | 10 | 8–10 | 10 |
 | **Retraction (Bowden / DD)** | 5/0.8 | 5/0.8 | 5/0.8 | 5/0.8 |
 
-> **Cuidado**: ABS emite **vapores** (estireno). Imprima em local ventilado e, de preferência, em **enclosure** — também reduz warping e rachaduras entre camadas. Sem enclosure, só peças pequenas. Veja [materiais](../../03-materiais-filamentos.md).
+> **Cuidado**: ABS emite **vapores** (estireno). Imprima em local ventilado e, de preferência, em **enclosure** — também reduz warping e rachaduras entre camadas. A V2 não tem enclosure de fábrica: sem ele, só peças pequenas, com **Draft shield** ligado. Veja [materiais](../../03-materiais-filamentos.md).
 
 ### 9.4 TPU (flexível)
 
@@ -469,7 +473,7 @@ Repita 3 a 7 para cada **filamento novo** (inclusive cor diferente da mesma marc
 ### 9.5 Como usar as receitas
 
 1. Parta do perfil **Creality Ender-3 V2** do Orca, crie uma cópia e ajuste conforme a tabela.
-2. Rode a calibração (seção 1) e ajuste **Flow ratio**, **PA**, **Max volumetric speed**, temperatura e retração.
+2. Rode a calibração (seção 1) e ajuste **Flow ratio**, **PA** (só se o firmware tiver Linear Advance), **Max volumetric speed**, temperatura e retração.
 3. Salve **processos** (Rápido/Padrão/Qualidade/Funcional) separadamente dos **filamentos**.
 4. Teste com **3DBenchy** (ver [guia de fatiamento](../../05-fatiamento.md)).
 

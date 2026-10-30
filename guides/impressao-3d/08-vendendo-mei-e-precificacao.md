@@ -103,7 +103,7 @@ Observação: **depreciação e manutenção da impressora já estão no custo p
 
 ### 4.2 Custo variável por peça
 
-Reaproveite o exemplo do capítulo 1 (suporte de parede, 80 g, 6 h):
+Reaproveite o exemplo do capítulo 1 (suporte de parede, 80 g, 6 h numa **Ender 3 V2** a 40-60 mm/s; máquina com upgrades avaliada em R$ 2.500, 4.000 h de vida útil, R$ 300/ano de peças de desgaste e ~120 W médios):
 
 | Componente | Valor |
 | --- | --- |
@@ -127,6 +127,21 @@ Exemplo: R$ 142,05 ÷ 40 peças = R$ 3,55 por peça
 Quanto mais você vende, menor o rateio. Se vender poucas peças, o rateio sobe — por isso o MEI só compensa a partir de uma venda mínima.
 
 **Custo base da peça** = R$ 25,62 + R$ 3,55 = **R$ 29,17**
+
+### 4.4 Ajustes para a sua Ender 3 V2
+
+Os números acima são de uma V2 com os upgrades mais comuns. Ajuste à sua máquina:
+
+| Situação da V2 | Depreciação por hora | Nesta peça (6 h) |
+| --- | --- | --- |
+| Com upgrades (~R$ 2.500 investidos), o exemplo deste capítulo | R$ 2.500 ÷ 4.000 h = R$ 0,625/h | R$ 3,75 |
+| De fábrica, comprada nova (~R$ 1.600) | R$ 1.600 ÷ 4.000 h = R$ 0,40/h | R$ 2,40 |
+| De fábrica, comprada usada (~R$ 1.000) | R$ 1.000 ÷ 4.000 h = R$ 0,25/h | R$ 1,50 |
+
+* **Tempo de impressão**: use o tempo que o **fatiador** calcula com o perfil da sua V2, não estimativas de outras máquinas. De fábrica ela imprime bem a 40-60 mm/s; com Klipper e hotend all-metal, 100-150 mm/s. Menos horas por peça baixam energia, depreciação e manutenção e, principalmente, aumentam quantas peças cabem no mês.
+* **Peças de desgaste**: o custo de manutenção é por hora; quanto mais a V2 trabalha, mais cedo você troca bico, tubo PTFE, rodas V, correias e molas (lista e vida útil no [manual de upgrade, seção 8](ender3v2/manual-upgrade.md#8-manutenção-preventiva-e-peças-de-desgaste)). Mantenha um kit de reposição em casa: máquina parada esperando peça é venda perdida.
+* **Energia**: a fonte é de 350 W, mas a média na impressão de PLA é bem menor. Meça com um wattímetro e troque os 120 W do exemplo pelo seu valor; PETG e ABS (mesa mais quente) consomem mais.
+* **O que aceitar**: o volume útil é **220×220×250 mm**. Peça maior precisa ser dividida (mais horas de preparo e acabamento, cobre isso na mão de obra). ABS/ASA sem gabinete, TPU macio no Bowden e nylon/PC no hotend de fábrica aumentam muito a taxa de falha: recuse ou cobre como serviço especial, com taxa de falha maior.
 
 ---
 
@@ -171,6 +186,10 @@ R$/hora de máquina = (custos fixos mensais + retirada desejada) ÷ horas produt
 | **R$/hora de máquina** | **≈ R$ 6,14** |
 
 Use esse valor para orçar peças grandes ou personalizadas: `preço = custo de material + horas × R$/hora + pós-processamento + falhas`, depois aplique comissão e margem como na seção acima. Se alguém pedir uma peça de 30 h, você precifica pelas horas, não "no olho".
+
+Na Ender 3 V2 do exemplo, some também o custo da própria máquina por hora: energia (0,12 kW × R$ 0,90 ≈ R$ 0,11) + depreciação (R$ 0,625) + manutenção (R$ 0,375) ≈ **R$ 1,11/h**, além dos R$ 6,14 acima. E confira duas coisas antes de aceitar um trabalho longo: se a peça **cabe** em 220×220×250 mm (ou quanto tempo extra leva dividi-la e colar) e se você consegue **acompanhar** a impressão — sem nivelamento automático nem sensor de fim de filamento de fábrica, uma falha na hora 25 de uma peça de 30 h é prejuízo inteiro.
+
+> As 430 h produtivas por mês supõem a V2 imprimindo ~14 h por dia. Para uma V2 com nivelamento manual, operada por uma pessoa só, isso é otimista: comece com uma estimativa menor (ex.: 200-300 h) e ajuste pelo que você realmente consegue. Menos horas produtivas aumentam o R$/hora.
 
 ---
 
@@ -254,6 +273,7 @@ Observações:
 * O lucro acima **já desconta a sua mão de obra** (R$ 7,50 por peça); ele é o ganho do negócio além do seu "salário".
 * Faturamento do mês (R$ 5.024) fica **abaixo** de R$ 6.750; no ano seria ≈ R$ 60 mil, dentro do limite do MEI.
 * **Capacidade**: 80 peças × 6 h = 480 h, cerca de 67% das 720 h do mês. Para faturar o teto do MEI com este produto, seriam ~108 peças/mês (≈ 645 h): na prática o limite será **a capacidade da máquina**, não o teto fiscal. Mais uma impressora muda a conta.
+* **Ritmo da Ender 3 V2**: 480 h/mês são ~16 h de impressão por dia. A esse ritmo, as 4.000 h de vida útil usadas na depreciação acabam em menos de 9 meses, e o gasto com peças de desgaste passa de R$ 300 para cerca de R$ 2.100 por ano (os mesmos R$ 0,375/h × ~5.760 h). O custo por peça continua certo, mas reserve esse dinheiro, tenha peças de reposição em estoque e conte com paradas para manutenção. Klipper e hotend all-metal encurtam o tempo por peça e aliviam a capacidade; uma segunda máquina resolve o resto.
 
 ### 7.3 Ponto de equilíbrio
 
@@ -296,6 +316,8 @@ Como usar:
 4. Lance cada venda em **Controle** para vigiar o limite do MEI.
 
 Com os valores de exemplo, a planilha reproduz os números deste capítulo (custo base ≈ R$ 29,16; preço no marketplace ≈ R$ 62,79; lucro mensal ≈ R$ 1.649; equilíbrio em 7 peças). Os valores de comissão, taxa fixa e alíquotas são **ilustrativos**: atualize-os.
+
+Os parâmetros da impressora na planilha (preço R$ 2.500, vida útil 4.000 h, manutenção R$ 300/ano, 800 h/ano, 120 W) são os da **Ender 3 V2 com upgrades** usada nos exemplos. Se a sua V2 está de fábrica, troque o preço pelo que você pagou (veja a [seção 4.4](#44-ajustes-para-a-sua-ender-3-v2)) e, se ela trabalha mais que 800 h por ano, aumente as horas anuais e o gasto com manutenção na mesma proporção.
 
 ---
 

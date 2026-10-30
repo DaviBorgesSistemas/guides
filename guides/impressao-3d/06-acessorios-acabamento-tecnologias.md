@@ -18,7 +18,9 @@
 
 ## Ferramentas e Acessórios Essenciais
 
-Um kit básico de ferramentas facilita tanto a manutenção da impressora quanto o pós-processamento (acabamento) das peças. Cada item abaixo tem um propósito específico no fluxo de trabalho:
+Um kit básico de ferramentas facilita tanto a manutenção da impressora quanto o pós-processamento (acabamento) das peças. Cada item abaixo tem um propósito específico no fluxo de trabalho.
+
+> **Na sua Ender 3 V2**: o kit de fábrica já traz o essencial para a máquina (jogo de chaves Allen, chave de boca, alicate de corte, espátula e cartão microSD). As chaves Allen mais usadas no dia a dia são as de **2, 2,5 e 3 mm**; os **excêntricos das rodas V** são girados com **chave de boca de 10 mm** (ver [guia de mecânica](ender3v2/instalacao/mecanica.md)). Para o **bico** (rosca M6), use a chave do kit ou uma chave de boca/estrela do tamanho do sextavado do seu bico (confira a medida no seu kit) e segure o bloco aquecedor com outra chave. Os **parafusos de nivelamento** da mesa são girados à mão (rodas de nivelamento).
 
 1. **ScotchBlue / 3M — Fita Crepe Profissional (24mm x 50m)**: usada para nivelar visualmente a mesa, proteger superfícies, ou como camada de aderência alternativa em mesas frias.
 2. **Cola Bastão (Pritt)**: aplicada na mesa como camada de aderência para materiais como Nylon (substituindo o PVA líquido).
@@ -26,13 +28,13 @@ Um kit básico de ferramentas facilita tanto a manutenção da impressora quanto
 4. **Alicate de bico**: para cortar suportes, rebarbas e excessos de material com precisão em áreas apertadas.
 5. **Pinças**: para remover pequenos suportes, fiapos e stringing em detalhes delicados sem danificar a peça.
 6. **Chave de fenda**: para ajustes gerais de parafusos na estrutura da impressora.
-7. **Chave Allen (hexagonal)**: a maioria dos parafusos estruturais de impressoras 3D usa cabeça Allen — essencial para montagem e manutenção.
+7. **Chave Allen (hexagonal)**: a maioria dos parafusos estruturais de impressoras 3D usa cabeça Allen — essencial para montagem e manutenção. Na Ender 3 V2, as de 2, 2,5 e 3 mm resolvem quase tudo (polias, carros, suportes e perfis).
 8. **Jogo de limas**: para lixar/suavizar bordas, remover marcas de suporte e ajustar encaixes entre peças impressas.
 9. **Conjunto de formões**: para remover suportes mais robustos e rebarbas maiores, ou fazer ajustes de encaixe em peças funcionais.
 10. **Escova de dentes usada**: ótima para limpar poeira e resíduos de filamento em áreas de difícil acesso da impressora (guias, ventoinhas, hotend).
 11. **Seringa 0,3 mm**: usada para aplicar lubrificante ou adesivo em pontos específicos e de difícil acesso.
-12. **Óleo de máquina**: lubrificação leve de roldanas e rolamentos lineares (ver [manutenção](04-manutencao-e-setup.md#7-lubrificação-por-componente)).
-13. **WD-40 Dry Lube**: lubrificante seco (não gorduroso), útil em peças onde lubrificante líquido atrairia poeira em excesso.
+12. **Óleo de máquina / graxa branca de lítio**: na Ender 3 V2, a lubrificação vai no **fuso T8 do eixo Z** (graxa de lítio). Ela **não tem hastes lisas nem rolamentos lineares**: os perfis V-slot e as rodas V POM **não levam óleo** (só limpeza a seco). Óleo leve fica para máquinas com hastes lisas (ver [manutenção](04-manutencao-e-setup.md#7-lubrificação-por-componente)).
+13. **WD-40 Dry Lube**: lubrificante seco (não gorduroso), útil em peças onde lubrificante líquido atrairia poeira em excesso. Não confunda com o **WD-40 tradicional**, que é solvente/desengraxante e não serve como lubrificante permanente.
 14. **Apontador de lápis de metal**: usado de forma improvisada para chanfrar/arredondar pontas de filamento antes de inserir no extrusor, facilitando o carregamento.
 15. **Cartão de memória**: útil como "shim" (calço fino) improvisado para nivelamento manual da mesa, ou para raspar resíduos da superfície de impressão.
 16. **Cola Bonder (cianoacrilato/super-cola)**: para colagens rápidas e fortes entre peças impressas, principalmente em materiais como PLA e ABS.
@@ -53,7 +55,7 @@ Um kit básico de ferramentas facilita tanto a manutenção da impressora quanto
 | Alicate de corte de bancada (tipo "side cutter" / alicate de eletrônica) | Cortar filamento e suportes |
 | Alicate de bico fino + pinça | Suportes pequenos, fiapos |
 | Estilete (lâminas novas) | Rebarbas, brim |
-| Jogo de chaves Allen | Manutenção da máquina |
+| Jogo de chaves Allen (o do kit da V2 serve) + chave de boca 10 mm | Manutenção da máquina, excêntricos das rodas V |
 | Lixas d'água (grãos 120, 220, 400) | Acabamento básico |
 | Álcool isopropílico (IPA) 99 % ou álcool 70 % | Limpeza da mesa |
 | Pincel/escova pequena | Limpeza |
@@ -69,7 +71,8 @@ Tudo do nível iniciante, mais:
 * **Furadeira de bancada ou de mão com brocas** de 1 a 10 mm (para rebaixar furos).
 * **Ferro de solda** (40–60 W, com ponta ajustável) — usado para **insertos roscados** e solda plástica.
 * **Alicate de pressão e grampos (tipo "C" ou de mola)** para colagem.
-* **Calibre de folga (feeler gauge)** e/ou **micrômetro** para nivelamento e tolerâncias.
+* **Calibre de folga (feeler gauge)** e/ou **micrômetro** para nivelamento e tolerâncias (na V2 sem CR Touch, um calibre de 0,10 mm substitui o papel no nivelamento manual com mais repetibilidade).
+* **Tubo PTFE de reposição + cortador de tubo** (corte reto é essencial no Bowden da V2) e **bicos M6 0,4 mm** sobressalentes.
 * **Kit de insertos roscados de latão (M2–M5)**.
 * **Estufa/secadora de filamento** (ver [03 — Materiais](03-materiais-filamentos.md)).
 * **Lixa de grãos mais finos** (600, 800, 1000, 1500) + espuma/bloco de lixamento.
@@ -119,7 +122,7 @@ Peças impressas em FDM saem da impressora com as linhas de camada visíveis (ef
 * Remova **antes** de lixar, com a peça em temperatura ambiente.
 * Corte com alicate rente à peça; remova resíduo com estilete e lixa.
 * Suportes **de árvore** (tree) saem mais fácil e deixam menos marcas; suportes com **interface** (Z-distance ≈ 0,2 mm, ou 1 camada de gap) deixam superfície melhor.
-* **Suportes solúveis** (PVA em água; HIPS em D-limoneno) dão o melhor acabamento, mas exigem impressora dual extrusão (ver [materiais](03-materiais-filamentos.md)).
+* **Suportes solúveis** (PVA em água; HIPS em D-limoneno) dão o melhor acabamento, mas exigem impressora dual extrusão (ver [materiais](03-materiais-filamentos.md)). A Ender 3 V2 tem **extrusão única**: use suporte do mesmo material, com interface bem ajustada.
 
 ### Lixamento por grão
 
@@ -284,9 +287,11 @@ Procedimento: coloque a peça em **forno** (preaquecido, verifique com termômet
 | **Alumínio liso** | Plano e leve | Aderência fraca sem adesivo | — | Uso com cola/adesivo |
 | **Superfícies especiais para Nylon/PC** | **Garolite (G10)**, PA-specific | Preço | Nylon, PC, compósitos | Aderência excelente ao nylon |
 
+> **Na sua Ender 3 V2**: a mesa de fábrica é de **vidro com revestimento Carborundum** (a face fosca/texturizada para cima), apoiada sobre a mesa aquecida de alumínio e presa por clipes. Ela adere bem com a mesa **quente e limpa** (IPA) e solta a peça quando **esfria** — espere esfriar em vez de forçar a espátula. A mesa chega a cerca de **100 °C** no máximo (e demora para chegar lá), o que limita ABS/ASA. Ao trocar por **placa magnética/PEI**, confira o limite térmico do ímã e refaça o nivelamento (a espessura muda). Ver [superfícies de mesa no manual de upgrade](ender3v2/manual-upgrade.md#15-superfícies-de-mesa-e-adesivos).
+
 Dicas:
 
-* **PLA**: PEI ou vidro com um pouco de cola bastão.
+* **PLA**: PEI ou vidro com um pouco de cola bastão (no vidro Carborundum da V2, normalmente basta a mesa limpa a ~60 °C).
 * **PETG**: PEI texturizado ou liso **com cola bastão** (separador) — não aqueça demais.
 * **ABS/ASA**: PEI liso com cola/laquê + enclosure + brim.
 * **Nylon**: Garolite/PA-specific, ou cola bastão sobre vidro/PEI.
@@ -300,7 +305,7 @@ Embora este guia seja focado em FDM (a tecnologia mais acessível e popular para
 
 ### FDM (Fused Deposition Modeling)
 
-Constrói a peça derretendo um filamento termoplástico e depositando-o camada por camada através de um bico aquecido. É a tecnologia coberta em todo este guia.
+Constrói a peça derretendo um filamento termoplástico e depositando-o camada por camada através de um bico aquecido. É a tecnologia coberta em todo este guia — e a da sua **Ender 3 V2** (FDM cartesiana, extrusora Bowden, volume 220 × 220 × 250 mm).
 
 * **Prós**: mais barata, filamentos variados e acessíveis, boa para peças funcionais e protótipos grandes.
 * **Contras**: menor resolução/detalhamento comparado às tecnologias de resina, linhas de camada mais visíveis.
@@ -376,6 +381,8 @@ Uma cabeça deposita **aglutinante líquido** sobre uma cama de pó (areia, gess
 | Binder Jetting | Pó + aglutinante (areia, gesso, metal) | Médio | Médio–Alto | Moldes, modelos coloridos, metal em volume |
 
 Para quem está começando, **FDM continua sendo o ponto de entrada recomendado**: menor custo de equipamento e material, processo mais simples e seguro (sem resina tóxica líquida), e a ampla gama de materiais (vista em [materiais e filamentos](03-materiais-filamentos.md)) cobre desde peças decorativas até peças de engenharia funcionais.
+
+**Na sua Ender 3 V2 (FDM)**: de fábrica, com hotend de tubo PTFE até o bico (máx. ~240 °C) e mesa até ~100 °C, ela cobre bem **PLA, PETG e TPU** (este com cuidado, por ser Bowden); ABS/ASA pedem gabinete e esbarram no limite da mesa, e Nylon/PC exigem hotend all-metal (ver [manual de upgrade](ender3v2/manual-upgrade.md)). Para miniaturas com detalhe muito fino, resina (MSLA) é a alternativa; para peças de engenharia em Nylon sem suporte, contrate SLS/MJF como serviço.
 
 ---
 
@@ -455,6 +462,8 @@ Valores **de partida** em FDM com bico de 0,4 mm (**sempre valide com uma peça 
 
 Imprima um **gabarito de tolerância** (pinos e furos de diâmetros progressivos) para encontrar o valor da sua máquina e material.
 
+> **Na sua Ender 3 V2** (de fábrica, Bowden, sem Linear Advance): comece por **0,2 mm** de folga para encaixe deslizante e **0,3–0,4 mm** para print-in-place; precisão dimensional de **±0,1–0,2 mm** em 20 mm é o esperado com a máquina calibrada (e-steps, flow, correias e excêntricos em dia — ver [07](07-calibracao-e-troubleshooting.md)). Cantos tendem a sair levemente abaulados por causa da pressão no Bowden; furos pequenos saem menores. Valide sempre com o gabarito.
+
 ### Furos
 
 * Furos pequenos saem **menores** que o modelado: compense **+0,1 a +0,3 mm** no diâmetro (ou use *hole horizontal expansion* no slicer).
@@ -472,7 +481,7 @@ Imprima um **gabarito de tolerância** (pinos e furos de diâmetros progressivos
 
 Quando a peça é grande ou complexa, divida em partes para:
 
-* **Caber na mesa** de impressão.
+* **Caber na mesa** de impressão. Na Ender 3 V2 o volume é **220 × 220 × 250 mm** (X × Y × Z); na prática, reserve alguns milímetros para skirt/brim e para a folga de posicionamento, e trate **~210 × 210 mm** como área útil confortável. Uma peça de 300 mm pode ser impressa na **diagonal** (até ~300 mm em teoria, menos com brim) ou dividida em duas.
 * **Evitar suportes** (cortar em planos que deixem faces planas na mesa).
 * **Melhorar orientação** (partes críticas na direção de força).
 * **Facilitar acabamento**.
@@ -539,7 +548,7 @@ Arquivos STL baixados da internet (ou exportados de modelagem orgânica) podem t
 * **Preenchimento (infill)** baixo (10–20 % para a maioria das peças) e **padrões** eficientes (gyroid, cubic/grid) — veja [fatiamento](05-fatiamento.md).
 * **Menos paredes/topo/base** quando não for peça estrutural.
 * **Altura de camada maior** (0,24–0,32 mm com bico 0,4 mm) reduz tempo.
-* **Bico maior (0,6–0,8 mm)** imprime mais rápido e com menos camadas — bom para peças grandes e estruturais, menos detalhes.
+* **Bico maior (0,6–0,8 mm)** imprime mais rápido e com menos camadas — bom para peças grandes e estruturais, menos detalhes. Na Ender 3 V2, use bico de rosca **M6** compatível com o hotend de fábrica e lembre do limite de vazão do hotend original (ver [07 — velocidades](07-calibracao-e-troubleshooting.md#58-velocidades-aceleração-e-input-shaping)).
 * **Orientar** para **minimizar suporte**; usar **suporte de árvore** e de **densidade baixa**.
 * **Aninhar (nesting)**/ imprimir **várias peças por mesa** quando o tempo de preparação é alto (mas atenção ao risco: se uma falhar, todas falham).
 * **Reaproveitar** restos de filamento em peças pequenas/testes; **carretel grande** (1 kg vs 250 g) é mais barato por quilo; **comprar em promoção**/atacado.
@@ -550,7 +559,7 @@ Arquivos STL baixados da internet (ou exportados de modelagem orgânica) podem t
 Custo total ≈ **material + energia + desgaste/depreciação + tempo de trabalho + margem/falhas**
 
 * **Material**: (peso da peça em g ÷ 1000) × preço do kg do filamento. Ex.: 85 g × R$ 100/kg = R$ 8,50.
-* **Energia**: potência média (≈ 100–150 W, dependendo da máquina) × horas × tarifa (R$/kWh). Ex.: 0,12 kW × 6 h × R$ 1,00 = R$ 0,72. Estufa/enclosure aumentam.
+* **Energia**: potência média (≈ 100–150 W em PLA numa Ender 3 V2; o pico no aquecimento da mesa é bem maior, e mesa a 100 °C eleva a média) × horas × tarifa (R$/kWh). Ex.: 0,12 kW × 6 h × R$ 1,00 = R$ 0,72. Estufa/enclosure aumentam.
 * **Depreciação/desgaste**: preço da máquina ÷ vida útil estimada (em horas) + peças de reposição (bico, PTFE etc.). Ex.: R$ 1.500 ÷ 3.000 h = R$ 0,50/h.
 * **Falhas**: acrescente de **5–20 %** conforme sua taxa de falhas.
 * **Tempo de trabalho**: fatiar, preparar, pós-processar e embalar — cobre o seu tempo.

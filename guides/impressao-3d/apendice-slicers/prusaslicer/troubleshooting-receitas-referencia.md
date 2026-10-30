@@ -20,7 +20,7 @@ Parte 5 (final) do guia de PrusaSlicer. Voltar ao [índice do PrusaSlicer](READM
 | **Pontes caindo (bridge drooping)** | Ventoinha fraca, velocidade, temperatura | **Bridges fan speed** (100%); **Bridges** speed (20–30); **Bridge flow ratio** (0,8–0,95); **Thick bridges** (desligue); **Temperature** (−5). |
 | **Overhang ruim / superfícies rugosas** | Overhang sem suporte, ventoinha baixa | **Support material**; **Overhang threshold**; **Detect bridging perimeters**; **Extra perimeters on overhangs**; ventoinha 100%. |
 | **Z-wobble / linhas horizontais repetidas** | Mecânica (eixo Z torto, fuso sujo) | Não é slicer. Verifique varão/ fuso, lubrifique ([manual de upgrade](../../ender3v2/manual-upgrade.md)). |
-| **Ringing / ghosting** (ondulação após cantos) | Aceleração/jerk altos, correia frouxa, massa alta | **Acceleration control** (Perimeters/External perimeters menores); **Speed** externa menor; **Machine limits** (jerk/acceleration); **Klipper Input Shaping**. |
+| **Ringing / ghosting** (ondulação após cantos) | Aceleração/jerk altos, correia frouxa, massa alta | **Acceleration control** (Perimeters/External perimeters menores); **Speed** externa menor; **Machine limits** (jerk/acceleration); **Klipper Input Shaping** (só após upgrade). |
 | **Peça rachada entre camadas (delaminação)** | Temperatura baixa, ventoinha alta | **Temperature** (+), **Fan speed Max** (−); **Perimeters/Infill** mais; ABS: draft shield + enclosure. |
 | **Lacunas entre paredes e infill** | Overlap baixo, extrusion width baixa | **Infill/perimeters overlap** (+); **Infill extrusion width** (+); **Infill before perimeters** (teste). |
 | **Furos pequenos/encaixes apertados** | Super-extrusão, dimensão externa maior | **XY Size Compensation** (negativo); **Elephant foot compensation**; **Slice gap closing radius**; **Perimeters** (testar). |
@@ -81,7 +81,7 @@ Parte 5 (final) do guia de PrusaSlicer. Voltar ao [índice do PrusaSlicer](READM
 
 ## 3. Receitas de perfil: Ender 3 V2 (0.4 mm)
 
-> **Pontos de partida** para uma Ender 3 V2 **stock** (hotend com tubo PTFE, extrusor Bowden, mesa de vidro/PEI). Valores por marca variam: **sempre** use a faixa do rótulo da bobina e ajuste com torres de temperatura. Ver materiais em [03](../../03-materiais-filamentos.md). Para direct drive/upgrades, ajuste a retração (Filament, Printer e Ender 3 V2 C.3).
+> **Pontos de partida** para uma Ender 3 V2 **stock** (Marlin de fábrica, hotend com tubo PTFE até o bico (máx. ~240 °C), extrusor Bowden, mesa de vidro Carborundum (máx. ~100 °C), sem enclausuramento). Valores por marca variam: **sempre** use a faixa do rótulo da bobina e ajuste com torres de temperatura. Ver materiais em [03](../../03-materiais-filamentos.md). Para direct drive/upgrades, ajuste a retração (Filament, Printer e Ender 3 V2 C.3).
 
 ### Base comum (Print Settings)
 
@@ -112,7 +112,7 @@ Parte 5 (final) do guia de PrusaSlicer. Voltar ao [índice do PrusaSlicer](READM
 
 | Opção | Valor |
 |---|---|
-| Extruder temp (First / Other) | 240 / 235 °C (faixa 225–250) |
+| Extruder temp (First / Other) | 240 / 235 °C (faixa 225–240 no hotend stock; até 250 só com all-metal) |
 | Bed (First / Other) | 80 / 75 °C (faixa 70–85) |
 | Fan | Min 30–40 / Max 50–70 · Bridges 80–100 · Disable first 3–5 layers |
 | Retração (Bowden) | 3–5 mm @ 25–35 mm/s (menos que PLA) |
@@ -126,13 +126,13 @@ Parte 5 (final) do guia de PrusaSlicer. Voltar ao [índice do PrusaSlicer](READM
 
 | Opção | Valor |
 |---|---|
-| Extruder temp (First / Other) | 250 / 245 °C (faixa 230–255) |
-| Bed (First / Other) | 100–110 / 100 °C |
+| Extruder temp (First / Other) | 240 / 240 °C no hotend stock (teto do PTFE); 250 / 245 °C (faixa 230–255) só com all-metal |
+| Bed (First / Other) | 100 / 95–100 °C (máximo prático da mesa da V2) |
 | Fan | 0 (ou Max 20) · Bridges 50 · Disable first 5–10 layers |
 | Adesão | **Brim 6–10 mm**, **Draft shield: Enabled**, mesa limpa com ABS slurry (acetona + ABS) |
 | Retração (Bowden) | 4–6 mm @ 40 |
 | Velocidade | Perimeters 40 · Infill 50 · First layer 20 |
-| Outros | **Enclosure obrigatório**; ventile bem o ambiente (fumos). |
+| Outros | **Enclosure obrigatório** (a V2 não tem de fábrica: improvise uma caixa ou use draft shield, sabendo que peças grandes vão empenar); ventile bem o ambiente (fumos). |
 
 > **Cuidado**: ABS emite vapores; imprima em local ventilado e **não deixe a impressora sem supervisão**. Ender 3 V2 sem upgrade de hotend pode não chegar a 250 °C com segurança (PTFE até ~240 °C; veja [manual de upgrade](../../ender3v2/manual-upgrade.md)).
 
@@ -252,7 +252,7 @@ Nomes em inglês como aparecem na interface de cada programa. (Os de Cura variam
 
 ## 6. Marlin x Klipper
 
-O PrusaSlicer gera G-code compatível com os dois — a escolha vai em **Printer Settings > General > G-code flavor** (**Marlin 2** ou **Klipper**; a opção Klipper aparece em versões recentes — se não existir na sua, use **Marlin 2** e funcionará na maioria dos casos).
+O PrusaSlicer gera G-code compatível com os dois — a escolha vai em **Printer Settings > General > G-code flavor** (**Marlin 2** ou **Klipper**; a opção Klipper aparece em versões recentes — se não existir na sua, use **Marlin 2** e funcionará na maioria dos casos). A Ender 3 V2 vem com **Marlin**; a coluna Klipper só vale depois do upgrade opcional.
 
 | Tópico | Marlin | Klipper |
 |---|---|---|
@@ -267,7 +267,7 @@ O PrusaSlicer gera G-code compatível com os dois — a escolha vai em **Printer
 | **Arcos (G2/G3)** | Requer `ARC_SUPPORT` | Requer `[gcode_arcs]` no `printer.cfg` |
 | **Cancel object** | `CANCEL_OBJECT` (se compilado) | `EXCLUDE_OBJECT` (`[exclude_object]`) — no PrusaSlicer: **Label objects = Firmware-specific** (ou OctoPrint comments) |
 | **Pausa/troca de filamento** | `M600` (`ADVANCED_PAUSE_FEATURE`), `M0`, `M25` | `PAUSE`/`RESUME`, `M600` via macro |
-| **Input Shaping** | Marlin 2.1+ (`INPUT_SHAPING`) | Calibração com acelerômetro (`SHAPER_CALIBRATE`) |
+| **Input Shaping** | Marlin 2.1+ (`INPUT_SHAPING`); não vem no firmware de fábrica da V2 (exige Marlin atualizado e compilado; confira) | Calibração com acelerômetro (`SHAPER_CALIBRATE`) |
 | **Nivelamento** | `G29` + `M420 S1` | `BED_MESH_CALIBRATE` / `BED_MESH_PROFILE LOAD=` |
 | **Miniaturas (thumbnails)** | Raras | Mainsail/Fluidd/KlipperScreen leem — preencha **G-code thumbnails** |
 | **Envio** | OctoPrint / SD | **Moonraker** (Physical printer > Moonraker) |

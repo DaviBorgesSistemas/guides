@@ -15,6 +15,20 @@ Cada material está descrito com:
 * **Fan (cooling)**: se a ventoinha de resfriamento da peça deve ficar ligada, desligada, ou em qual intensidade. Isso afeta diretamente pontes (bridging), overhangs e resistência de camada.
 * **Fixação na mesa**: como garantir que a primeira camada não solte durante a impressão.
 * **Fabricantes/fornecedores**: onde comprar, priorizando opções disponíveis no Brasil.
+* **Na Ender 3 V2**: se o material é viável na V2 de fábrica, com quais ajustes e qual upgrade o destrava.
+
+### Os limites da Ender 3 V2 de fábrica
+
+Este livro usa a **Ender 3 V2** como máquina de referência. O que define quais materiais ela imprime sem upgrade:
+
+* **Hotend com tubo PTFE até o bico** (não é all-metal): trabalhe até **~240 ºC**. Acima disso o PTFE degrada, libera fumos tóxicos e começa a causar entupimentos. Materiais que pedem mais que isso exigem o [hotend all-metal](ender3v2/instalacao/hotend-extrusao.md#17-hotend-all-metal-micro-swiss-e-kits-creality).
+* **Mesa de vidro com Carborundum, máximo ~100 ºC**: cobre PLA, PETG e TPU com folga; ABS/ASA ficam no limite.
+* **Sem gabinete**: materiais que empenam (ABS, ASA, Nylon, PC) precisam de um [enclosure](ender3v2/instalacao/extras.md#34-enclosure-gabinete-e-impressão-com-abs).
+* **Extrusora Bowden** (motor longe do bico): retração de **~4-6 mm a 40-50 mm/s**; flexíveis são difíceis (o [direct drive](ender3v2/instalacao/hotend-extrusao.md#19-direct-drive-guia-detalhado) resolve).
+* **Bico de latão 0,4 mm (M6/MK8)** e filamento de **1,75 mm**: materiais abrasivos pedem [bico de aço endurecido](ender3v2/instalacao/hotend-extrusao.md#16-troca-de-bico-e-heatbreak).
+* **Ventoinha de peça com duto de fábrica fraco**: pontes e overhangs em PLA melhoram muito com um [duto 5015](ender3v2/instalacao/hotend-extrusao.md#20-cooler-e-duto-de-ar-ventoinhas-silenciosas).
+
+Resumo: **PLA e PETG** são os materiais naturais da V2 de fábrica; **TPU** é possível com paciência; **ABS/ASA** só com gabinete; o resto exige upgrades (veja o [Manual de Upgrade](ender3v2/manual-upgrade.md)).
 
 ---
 
@@ -42,6 +56,12 @@ O material mais recomendado para começar. É a base de qualquer curva de aprend
     * 3M Blue Tape 2090 — fita azul específica para impressão 3D.
 * Pode ser impresso em impressora aberta (sem gabinete), já que não sofre com correntes de ar do mesmo jeito que ABS/Nylon.
 
+**Na Ender 3 V2**
+* Viável de fábrica — é o material para o qual a V2 foi pensada.
+* Bico 195-210 ºC (comece em ~200 ºC), mesa 60 ºC no vidro Carborundum limpo com álcool isopropílico, sem adesivo; a peça solta sozinha quando a mesa esfria.
+* Retração Bowden ~5 mm a 45 mm/s; velocidade 50-60 mm/s (primeira camada ~20 mm/s).
+* Fan 100% a partir da 2ª camada. O duto de fábrica é fraco: se pontes e overhangs caírem, o [duto 5015](ender3v2/instalacao/hotend-extrusao.md#20-cooler-e-duto-de-ar-ventoinhas-silenciosas) é o upgrade que mais ajuda.
+
 ---
 
 ## ABS (Acrilonitrila Butadieno Estireno)
@@ -64,6 +84,13 @@ O plástico de engenharia "clássico" — o mesmo usado em peças automotivas e 
 * Fan: desligado — o resfriamento rápido no ABS causa rachaduras e delaminação entre camadas.
 * Fixação na mesa: mesa aquecida (100-120 ºC) com spray de cabelo ou Kapton tape.
 * Impressora fechada (gabinete) é praticamente obrigatória — sem controle da corrente de ar ao redor da peça, o warping é quase garantido em peças médias/grandes.
+
+**Na Ender 3 V2**
+* Viável **só com gabinete** e cuidado — sem ele, peças médias empenam e racham. Veja [Enclosure e impressão com ABS](ender3v2/instalacao/extras.md#34-enclosure-gabinete-e-impressão-com-abs).
+* Bico 230-240 ºC no hotend de fábrica (não passe de ~240 ºC por causa do PTFE); escolha um ABS que imprima nessa faixa. Para trabalhar a 240-255 ºC com folga, instale o [hotend all-metal](ender3v2/instalacao/hotend-extrusao.md#17-hotend-all-metal-micro-swiss-e-kits-creality).
+* Mesa a ~100 ºC (o máximo da V2; os 110-120 ºC da faixa geral não estão disponíveis). No vidro, use cola de bastão ou laca e **brim** de 5-10 mm.
+* Fan desligado; velocidade 40-50 mm/s; retração Bowden ~5 mm a 40-45 mm/s.
+* Ventile o ambiente: o gabinete concentra os vapores (veja a seção de segurança abaixo).
 
 ---
 
@@ -88,6 +115,13 @@ Um meio-termo popular entre a facilidade do PLA e a resistência do ABS — hoje
 * Temperatura da mesa: 70-85 ºC. Fixação: PEI texturizado/liso ou vidro com cola de bastão/spray de cabelo. *Atenção*: em PEI liso o PETG pode aderir **demais** e arrancar lascas — use cola de bastão como isolante.
 * Fan: ~30-50% (aumente em pontes/overhangs; ventilação total prejudica a adesão entre camadas). Desligado/baixo nas primeiras camadas. *Correção*: o guia original citava só "desligado nos 1º 10 mm".
 * Resistência térmica da peça pronta: ~70-80 ºC.
+
+**Na Ender 3 V2**
+* Viável de fábrica, sem gabinete.
+* Bico **230-240 ºC** no hotend de fábrica (a metade de cima da faixa geral, 240-250 ºC, só com [hotend all-metal](ender3v2/instalacao/hotend-extrusao.md#17-hotend-all-metal-micro-swiss-e-kits-creality)). A maioria dos PETGs imprime bem a 235 ºC.
+* Mesa 70-80 ºC. No vidro Carborundum o PETG adere bem e solta ao esfriar; se grudar demais, passe uma camada fina de cola de bastão.
+* Retração Bowden 4-6 mm a 40-45 mm/s; velocidade 40-50 mm/s. Se houver muito stringing, seque o filamento antes de aumentar a retração.
+* Primeira camada um pouco mais alta (Z-offset ~0,05 mm acima do usado para PLA): PETG esmagado gruda no bico e faz bolotas.
 
 **Fabricantes**
 * Colorfabb (XT) — https://colorfabb.com/filaments/materials/co-polyester-filaments/colorfabb-xt
@@ -114,6 +148,12 @@ Material elastomérico — a "borracha" da impressão 3D. Usado para peças que 
 * Temperatura da mesa: 55-60 ºC, com spray de cabelo.
 * Fan: ligado a 50%.
 * **Velocidade de impressão baixa** (10-20 mm/s) é essencial — em alta velocidade o filamento flexível se dobra dentro do extrusor antes de ser empurrado (buckling), causando falha de extrusão.
+
+**Na Ender 3 V2**
+* Possível com o Bowden de fábrica, mas lento e difícil: use TPU **95A ou mais duro** (85A e mais macios praticamente exigem direct drive).
+* Bico 220-230 ºC, mesa 50-60 ºC; no vidro Carborundum o TPU pode aderir demais — use cola de bastão como isolante.
+* Velocidade 15-25 mm/s, retração **desligada ou curta** (0-2 mm a ~25 mm/s), tensão da mola da extrusora mais leve que para PLA.
+* Upgrades que destravam: [extrusora de engrenagem dupla](ender3v2/instalacao/hotend-extrusao.md#18-extrusora-de-metal-de-engrenagem-dupla) (ajuda) e [direct drive](ender3v2/instalacao/hotend-extrusao.md#19-direct-drive-guia-detalhado) (resolve).
 
 **Fabricantes**
 * Taulman — https://taulman3d.com/pp-filaments.html
@@ -144,6 +184,11 @@ Material de engenharia de altíssima resistência, usado para peças que exigem 
 * Gabinete fechado é altamente recomendado.
 * Recomendação para iniciantes no material: começar com Nylon Bridge (Taulman), formulado para ser mais fácil de imprimir que Nylons puros.
 
+**Na Ender 3 V2**
+* **Fora do alcance de fábrica**: pede 240-270 ºC (acima do limite do PTFE do hotend) e gabinete.
+* Destrava com [hotend all-metal](ender3v2/instalacao/hotend-extrusao.md#17-hotend-all-metal-micro-swiss-e-kits-creality) + [enclosure](ender3v2/instalacao/extras.md#34-enclosure-gabinete-e-impressão-com-abs) + filamento seco (estufa). A mesa (70-90 ºC) a V2 já atende.
+* Nylons de baixa temperatura que imprimem a ~240 ºC existem, mas ficam no limite do PTFE — não vale arriscar no hotend de fábrica.
+
 **Fabricante**
 * Taulman — https://taulman3d.com/nylon-filaments.html
 
@@ -166,6 +211,10 @@ Filamentos "exóticos" — geralmente uma base de PLA ou PETG misturada com pó 
 * Fixação na mesa: mesa fria (vidro) com fita azul 3M, ou mesa aquecida (55-60 ºC) com spray de cabelo.
 * Ao usar com base ABS ou PET, seguir sempre as configurações do material-base correspondente.
 * **Dica**: aumentar o Flow (fluxo de extrusão) entre 5 e 10% ajuda a compensar a menor fluidez causada pelas partículas sólidas misturadas.
+
+**Na Ender 3 V2**
+* Base PLA: viável de fábrica nas temperaturas do PLA, mas o bico de latão de fábrica desgasta rápido com metal-fill. Troque por **bico de aço endurecido M6/MK8** ([troca de bico](ender3v2/instalacao/hotend-extrusao.md#16-troca-de-bico-e-heatbreak)) e suba 5-10 ºC.
+* Madeira/cortiça: mantenha o bico 0,4 mm ou maior e não passe de ~220 ºC; retração moderada (~4-5 mm) para não puxar fibras para dentro do PTFE.
 
 **Tipos disponíveis**
 * Madeira
@@ -201,6 +250,9 @@ Filamento com base em PETG (Colorfabb XT) reforçado com fibra de carbono picada
 * Temperatura da mesa: 70-80 ºC, com spray de cabelo.
 * Fan: desligado nos primeiros 10 mm de impressão (para garantir boa adesão inicial na mesa), depois pode ser ligado.
 
+**Na Ender 3 V2**
+* Exige **bico de aço endurecido** (o de latão de fábrica não serve). Como o aço conduz menos calor e o material já pede 230-260 ºC, o hotend de fábrica fica no limite: só se a ficha permitir imprimir a ~240 ºC. Na prática, o caminho seguro é [hotend all-metal](ender3v2/instalacao/hotend-extrusao.md#17-hotend-all-metal-micro-swiss-e-kits-creality) + bico de aço. Mesa 70-80 ºC: ok.
+
 **Fabricante**
 * Colorfabb (XT) — https://colorfabb.com/filaments/materials/co-polyester-filaments/colorfabb-xt
 
@@ -223,6 +275,8 @@ Co-poliéster de alta performance, posicionado como alternativa mais fácil de i
 * Temperatura de impressão: 220-250 ºC
 * Temperatura da mesa: 75-85 ºC, com spray de cabelo.
 * Fan: ligado a 50%.
+
+**Na Ender 3 V2**: viável de fábrica a 230-240 ºC (não use a parte alta da faixa sem all-metal); demais ajustes como no PETG.
 
 **Fabricante**
 * Colorfabb (XT) — http://colorfabb.com/co-polyesters/ngen
@@ -250,6 +304,8 @@ O **PET** (Politereftalato de Etileno) é o plástico de garrafas e embalagens. 
 * Temperatura da mesa: 55-60 ºC, com spray de cabelo.
 * Fan: desligado.
 
+**Na Ender 3 V2**: rPET/PET que imprima a até 240 ºC é viável de fábrica, com ajustes de PETG; acima disso, só com all-metal.
+
 ---
 
 ## PC (Policarbonato)
@@ -272,6 +328,10 @@ Um dos materiais mais resistentes disponíveis para FDM hobby/prosumer — usado
 * Fan: desligado ou muito baixo (0-30%). *Correção*: o valor anterior (100%) causa delaminação e empenamento; PC pede câmara fechada quente e resfriamento mínimo.
 * Gabinete fechado obrigatório; hotend all-metal.
 
+**Na Ender 3 V2**
+* **Fora do alcance de fábrica** e difícil mesmo com upgrades: 270-310 ºC pedem hotend all-metal, cartucho e termistor adequados e um limite de temperatura no firmware acima do de fábrica (o Marlin da Creality costuma limitar o bico perto de 260 ºC — confira na sua versão); a mesa de ~100 ºC fica no limite de baixo da faixa; e o PC precisa de câmara quente.
+* Se precisar de PC de vez em quando, prefira blends mais fáceis (PC-ABS, "PC fácil" de baixa temperatura — confira a ficha) ou serviço de impressão.
+
 ---
 
 ## PVA (Álcool Polivinílico)
@@ -290,23 +350,27 @@ Não é um material estrutural — é um material de **suporte solúvel**, usado
 * Temperatura de impressão: 180-210 ºC (acima de ~220 ºC o PVA degrada/carboniza e entope o bico; combina com PLA, e mal com materiais de bico mais quente)
 * Temperatura da mesa e fan: seguem o material principal da impressão.
 
+**Na Ender 3 V2**: não se aplica — a V2 tem um único extrusor, então não imprime suporte solúvel junto com a peça.
+
 ---
 
 ## Tabela-resumo de temperaturas
 
-| Material | Bico (ºC) | Mesa (ºC) | Fan | Gabinete fechado |
-| --- | --- | --- | --- | --- |
-| PLA | 190-220 | 55-60 | Ligado (80-100%) | Não necessário |
-| ABS | 220-245 | 100-120 | Desligado | Recomendado/obrigatório |
-| PETG | 220-250 | 70-85 | 30-50% (desligado nas 1as camadas) | Opcional |
-| TPU/TPE | 220-235 | 55-60 | 50% | Não necessário |
-| Nylon | 240-270 | 70-90 | Desligado/baixo | Recomendado |
-| Especiais/Compostos | 190-220 | 55-60 | Ligado (segue base) | Segue base |
-| Fibra de Carbono (XT-CF20) | 230-260 | 70-80 | Desligado nos 1º 10mm | Opcional |
-| nGen | 220-250 | 75-85 | 50% | Opcional |
-| PET | 220-250 | 55-60 | Desligado | Opcional |
-| PC | 260-310 | 90-110 | 0-30% | Obrigatório |
-| PVA (suporte) | 180-230 | Segue material principal | Segue material principal | — |
+| Material | Bico (ºC) | Mesa (ºC) | Fan | Gabinete fechado | Ender 3 V2 de fábrica |
+| --- | --- | --- | --- | --- | --- |
+| PLA | 190-220 | 55-60 | Ligado (80-100%) | Não necessário | Sim (195-210 ºC / 60 ºC) |
+| ABS | 220-245 | 100-120 | Desligado | Recomendado/obrigatório | Só com gabinete (230-240 ºC / 100 ºC) |
+| PETG | 220-250 | 70-85 | 30-50% (desligado nas 1as camadas) | Opcional | Sim (230-240 ºC / 70-80 ºC) |
+| TPU/TPE | 220-235 | 55-60 | 50% | Não necessário | 95A+ devagar; macios pedem direct drive |
+| Nylon | 240-270 | 70-90 | Desligado/baixo | Recomendado | Não (all-metal + gabinete) |
+| Especiais/Compostos | 190-220 | 55-60 | Ligado (segue base) | Segue base | Base PLA sim; abrasivos pedem bico de aço |
+| Fibra de Carbono (XT-CF20) | 230-260 | 70-80 | Desligado nos 1º 10mm | Opcional | Bico de aço; ideal all-metal |
+| nGen | 220-250 | 75-85 | 50% | Opcional | Sim, até 240 ºC |
+| PET | 220-250 | 55-60 | Desligado | Opcional | Sim, até 240 ºC |
+| PC | 260-310 | 90-110 | 0-30% | Obrigatório | Não |
+| PVA (suporte) | 180-230 | Segue material principal | Segue material principal | — | Não (extrusor único) |
+
+> Na coluna da V2, o limite de ~240 ºC vem do PTFE do hotend de fábrica e o de ~100 ºC é o máximo da mesa.
 
 ---
 
@@ -427,6 +491,8 @@ O "irmão" do ABS **resistente a UV** — o material de escolha para peças que 
 * Fan: desligado (ou até ~20-30% em overhangs, se a câmara estiver quente)
 * Gabinete fechado fortemente recomendado; ventilação/filtragem.
 
+**Na Ender 3 V2**: mesmas condições do ABS (gabinete, mesa a ~100 ºC, brim), com um agravante: a faixa do ASA começa em 240 ºC, exatamente o limite do hotend de fábrica. Só imprima se a ficha do seu ASA aceitar ~240 ºC; para uso frequente, instale o [hotend all-metal](ender3v2/instalacao/hotend-extrusao.md#17-hotend-all-metal-micro-swiss-e-kits-creality).
+
 ---
 
 ## HIPS (Poliestireno de alto impacto)
@@ -435,6 +501,7 @@ O "irmão" do ABS **resistente a UV** — o material de escolha para peças que 
 * Bico 230-250 ºC, mesa 90-110 ºC, fan baixo/desligado — compatível com ABS.
 * Não se mistura bem com PLA/PETG; se o pedido é suporte solúvel para PLA, use PVA/BVOH.
 * Leve e fácil de lixar; também pode ser impresso sozinho para peças leves.
+* **Na Ender 3 V2**: como suporte solúvel não se aplica (extrusor único); sozinho, segue as regras do ABS (gabinete, mesa ~100 ºC) e fica na borda do limite de ~240 ºC do hotend de fábrica.
 
 ---
 
@@ -445,6 +512,7 @@ O "irmão" do ABS **resistente a UV** — o material de escolha para peças que 
 * Bico 220-250 ºC, mesa 80-100 ºC, fan baixo; gabinete ajuda.
 * Peças de PP são difíceis de colar. Uso típico: tampas, dobradiças, recipientes de laboratório, peças químicas.
 * Material de nicho, caro e difícil de achar no Brasil.
+* **Na Ender 3 V2**: tecnicamente possível a 220-240 ºC com mesa até 100 ºC, mas a adesão exige trocar a superfície (o vidro não segura PP). Não recomendado sem experiência.
 
 ---
 
@@ -454,6 +522,7 @@ O "irmão" do ABS **resistente a UV** — o material de escolha para peças que 
 * Menos stringing que muitos PETGs; mesa 70-90 ºC; bico 240-270 ºC; fan baixo (20-50%).
 * Higroscópico: seque antes.
 * Boa opção para peças funcionais no lugar do PETG quando a resistência a impacto é crítica.
+* **Na Ender 3 V2**: a faixa de 240-270 ºC passa do limite do hotend de fábrica; com ele, só PCTG cuja ficha aceite ~240 ºC. Com [hotend all-metal](ender3v2/instalacao/hotend-extrusao.md#17-hotend-all-metal-micro-swiss-e-kits-creality) fica tão viável quanto o PETG.
 
 ---
 
@@ -465,6 +534,7 @@ O "irmão" do ABS **resistente a UV** — o material de escolha para peças que 
 * **Altamente abrasivo** — bico de aço endurecido/rubi/cerâmica (veja a seção de bicos).
 * Bico 240-270 ºC, mesa 70-85 ºC, fan 0-30%.
 * A fibra reduz alongamento: peça mais rígida, mas **menos tenaz** em impacto.
+* **Na Ender 3 V2**: precisa de bico de aço endurecido e, pela faixa de 240-270 ºC, de [hotend all-metal](ender3v2/instalacao/hotend-extrusao.md#17-hotend-all-metal-micro-swiss-e-kits-creality). PLA-CF é a alternativa com fibra que roda no hotend de fábrica (com bico de aço).
 
 ### PA-CF / PAHT-CF (nylon com fibra de carbono)
 
@@ -473,6 +543,7 @@ O "irmão" do ABS **resistente a UV** — o material de escolha para peças que 
 * Bico 270-300 ºC (hotend all-metal), mesa 80-100 ºC (PEI com cola/Garolite), câmara fechada recomendada, fan 0-30%.
 * Bico endurecido obrigatório.
 * Preço alto; usar em peças que realmente exigem.
+* **Na Ender 3 V2**: fora do alcance de fábrica; mesmo com all-metal, 270-300 ºC esbarram no limite de temperatura do firmware de fábrica (confira) e pedem gabinete.
 
 ### PA-GF (fibra de vidro) e PET-GF/PETG-GF
 
@@ -495,6 +566,7 @@ Termoplásticos de **altíssimo desempenho** (aeroespacial, médico, industrial)
 | **PPSU** | 350-400 ºC | ~150 ºC | aquecida | Esterilizável, usado em médico |
 
 * **Não** são para impressoras comuns de hobby; custam entre centenas e milhares de reais por rolo.
+* **Na Ender 3 V2**: impossíveis, mesmo com todos os upgrades do manual (bico acima de 340 ºC e câmara aquecida estão fora do projeto da máquina).
 * Se precisa dessas peças, **contrate serviço de impressão industrial** (veja [serviços sob demanda](01-lojas-e-mercado.md#serviços-de-impressão-sob-demanda)).
 
 ---
@@ -515,6 +587,7 @@ Dicas:
 * Mesa 40-60 ºC; bico 210-240 ºC. PEI liso/texturizado funciona; cuidado com aderência excessiva.
 * **TPE** (elastômero termoplástico) é mais macio e difícil; **TPU** é mais comum e fácil. Em ambos, o caminho do filamento deve ser fechado (sem espaço para dobrar) — extrusoras com guia completa funcionam bem.
 * TPU é higroscópico: seque antes (50-55 ºC por 4-6 h).
+* **Na Ender 3 V2 (Bowden de fábrica)**: fique no 95A ou mais duro, a 15-25 mm/s, com retração desligada ou de 0-2 mm. Para 85A e abaixo, o [direct drive](ender3v2/instalacao/hotend-extrusao.md#19-direct-drive-guia-detalhado) é praticamente obrigatório.
 
 ---
 
@@ -529,7 +602,7 @@ Dicas:
 
 * Suporte **solúvel em água**, mais fácil e rápido de dissolver que PVA, e melhor para impressão em temperaturas mais altas. Muito higroscópico (guarde em caixa seca).
 * Bico 190-220 ºC (consulte a ficha); compatível com PLA, PETG e outros (conforme a marca).
-* Caro; exige impressora com dois materiais (AMS/multicor ou dual extrusion).
+* Caro; exige impressora com dois materiais (AMS/multicor ou dual extrusion) — portanto não se aplica à Ender 3 V2 (extrusor único).
 
 ### PVA (já descrito acima)
 
@@ -664,6 +737,7 @@ Quase todo filamento absorve água; materiais como **Nylon, PVA/BVOH, TPU, PETG,
 | **Cerâmico / óxido de alumínio** | Baixa | Alta | Menos comum; quebradiço |
 
 * **Regra prática**: use **latão** para PLA/PETG/ABS/ASA/TPU comuns e **aço endurecido** (ou rubi) para qualquer material com fibra, glow, metal ou mármore.
+* **Na Ender 3 V2**: o bico de fábrica é de latão, 0,4 mm, rosca **M6 (padrão MK8)**. Tenha um de aço endurecido M6 de reserva para abrasivos; a troca está em [Troca de bico e heatbreak](ender3v2/instalacao/hotend-extrusao.md#16-troca-de-bico-e-heatbreak). Lembre que o aço pede +5-15 ºC, o que aproxima o limite de ~240 ºC do hotend de fábrica.
 * Bicos de aço endurecido têm menor condutividade térmica: **aumente a temperatura em 5-15 ºC** e talvez reduza o fluxo máximo.
 
 ### Diâmetro do bico
@@ -683,7 +757,7 @@ Quase todo filamento absorve água; materiais como **Nylon, PVA/BVOH, TPU, PETG,
 
 ## Diâmetro e tolerância do filamento
 
-* **1,75 mm** (padrão) e **2,85 mm** (chamado "3 mm", em máquinas como Ultimaker e Lulzbot) — **não são intercambiáveis**.
+* **1,75 mm** (padrão) e **2,85 mm** (chamado "3 mm", em máquinas como Ultimaker e Lulzbot) — **não são intercambiáveis**. A Ender 3 V2 usa **1,75 mm**.
 * **Tolerância típica**: ±0,02 a ±0,05 mm. Filamentos baratos podem variar até ±0,1 mm, causando sub/sobre-extrusão ao longo da peça.
 * **Ovalização**: além da variação de diâmetro, filamento oval prejudica o fluxo.
 * **Peso do rolo**: confira se é realmente 1 kg (alguns vendem 800 g ou 750 g).
@@ -717,6 +791,7 @@ Cada marca/cor/lote tem pequenas diferenças. Calibre **antes** de produzir peç
 ### 4) Retração e pressure advance
 
 * **Teste de retração** (torre de stringing) e **pressure advance** (Klipper) / **linear advance** (Marlin/Bambu).
+* Na Ender 3 V2 (Bowden), varra a distância de 3 a 7 mm a ~45 mm/s; o ponto ideal costuma ficar entre 4 e 6 mm. O Marlin de fábrica da V2 não vem com Linear Advance ativo (confira na sua versão de firmware).
 
 ### 5) Fluxo volumétrico máximo
 
@@ -763,10 +838,11 @@ Cada marca/cor/lote tem pequenas diferenças. Calibre **antes** de produzir peç
 ### Boas práticas
 
 * **Ventilação**: imprima em local arejado (janela aberta, exaustor, porta aberta); **não imprima no quarto onde dorme**, nem em local sem circulação.
-* **Enclosure com filtro**: filtro de **carvão ativado** (VOC) + **HEPA** (partículas). Há kits comerciais; filtros de ar internos de impressoras fechadas (ex.: Bambu P1S/X1C têm filtro de carvão) são limitados — troque conforme o fabricante.
+* **Enclosure com filtro** (a Ender 3 V2 é aberta; veja [Enclosure e impressão com ABS](ender3v2/instalacao/extras.md#34-enclosure-gabinete-e-impressão-com-abs)): filtro de **carvão ativado** (VOC) + **HEPA** (partículas). Há kits comerciais; filtros de ar internos de impressoras fechadas (ex.: Bambu P1S/X1C têm filtro de carvão) são limitados — troque conforme o fabricante.
 * **Exaustão para fora**: mais eficaz que filtragem para ABS/ASA/PC.
 * **Temperatura**: não exagere — acima da necessária, a emissão aumenta (especialmente PTFE do hotend acima de ~260 ºC; veja abaixo).
 * **PTFE (tubo de teflon) no hotend**: acima de ~260 ºC pode liberar fumos tóxicos (**perigosos para aves/pets**). Use **hotend all-metal** para PC, PA, PEEK, etc.
+  * **Na Ender 3 V2 de fábrica** o PTFE vai até o bico: trate **~240 ºC como teto** (com margem, já que o PTFE começa a degradar antes de soltar fumos em quantidade). Acima disso, só com [hotend all-metal](ender3v2/instalacao/hotend-extrusao.md#17-hotend-all-metal-micro-swiss-e-kits-creality).
 * **Pós-processamento**: ao lixar peças de PLA/PA-CF/PETG-CF, use **máscara PFF2/N95** e lixe úmido; vapor de acetona (ABS) é inflamável e irritante.
 * **Pets e crianças**: mantenha aves e animais pequenos longe (**pássaros são muito sensíveis a fumos de PTFE**).
 * **Segurança contra incêndio**: nunca deixe a impressora funcionando sem supervisão se não tiver proteção contra *thermal runaway* (verifique no firmware); coloque **detector de fumaça** e extintor na sala, não deixe sobre superfície inflamável, evite tomada compartilhada.

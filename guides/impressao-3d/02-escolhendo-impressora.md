@@ -2,6 +2,8 @@
 
 A escolha da impressora depende do seu objetivo: aprender e fazer peças para hobby (maker), ou produzir com consistência e qualidade profissional (uso comercial/engenharia). As exigências técnicas mudam bastante entre os dois perfis, e comprar a impressora errada para o seu objetivo é a forma mais comum de frustração de quem está começando.
 
+> **Nossa referência: Ender 3 V2.** A máquina usada em todo o livro é uma **Creality Ender 3 V2**: cartesiana (bedslinger), extrusão **Bowden**, placa de 32 bits silenciosa (4.2.2 ou 4.2.7) com **Marlin**, mesa de vidro Carborundum aquecida até ~100 °C, volume de **220×220×250 mm** e **nivelamento manual** de fábrica. No comparativo deste capítulo ela cumpre com folga o **perfil maker/hobbista** (mesa aquecida, 32 bits, volume padrão, comunidade enorme, peças baratas) e fica fora do **perfil profissional** (sem gabinete, sem nivelamento automático de fábrica, hotend limitado a temperaturas de PLA/PETG). Este capítulo continua sendo um guia para **escolher** qualquer impressora; o que é específico da V2 está em [A Ender 3 V2 na prática](#a-ender-3-v2-na-prática).
+
 ## Perfil Makers/Hobbistas
 
 Para quem está começando ou faz impressão 3D como hobby, o foco deve estar em **facilidade de uso, suporte e custo-benefício** — não em specs avançadas que você ainda não vai aproveitar.
@@ -50,6 +52,7 @@ Para quem está começando ou faz impressão 3D como hobby, o foco deve estar em
 
 ### Exemplos de modelos
 
+* **Creality Ender 3 V2** — a referência deste livro: entrada clássica, 220×220×250 mm, Bowden e nivelamento manual; hoje vale mais como usada (veja [A Ender 3 V2 na prática](#a-ender-3-v2-na-prática)).
 * **Creality Ender 2 Pro** — entrada, volume de impressão menor, ótima para primeiro contato.
 * **Creality Sermoon V1** — impressora semi-fechada, voltada para quem quer menos "trabalho manual" de montagem/calibração.
 * **Creality Ender 3 S1** — evolução da família Ender 3 com nivelamento automático e extrusora direct drive de fábrica, reduzindo bastante a curva de aprendizado.
@@ -193,7 +196,7 @@ Direct drive é o padrão atual. Se o orçamento permite, prefira **direct drive
 
 ### Creality Ender 3 (V2 / S1 / V3 SE / V3 KE / V3)
 
-* **Ender 3 V2** (cartesiana, Bowden, 32 bits silenciosa, tela colorida): saiu de linha em muitos lugares, mas segue sendo a "impressora-escola" — peças baratas e comunidade gigante; é o foco do [manual de upgrade](ender3v2/manual-upgrade.md). Usada compensa; nova, já há opções melhores.
+* **Ender 3 V2** (cartesiana, Bowden, 32 bits silenciosa, tela colorida): saiu de linha em muitos lugares, mas segue sendo a "impressora-escola" — peças baratas e comunidade gigante; é o foco do [manual de upgrade](ender3v2/manual-upgrade.md) e a referência deste livro (detalhes em [A Ender 3 V2 na prática](#a-ender-3-v2-na-prática)). Usada compensa; nova, já há opções melhores.
 * **Ender 3 S1 / S1 Pro / S1 Plus**: direct drive, CR Touch, eixo Z duplo (algumas versões), mesa de aço flexível; boa para quem quer menos montagem manual.
 * **Ender 3 V3 SE**: bedslinger de entrada, direct drive, nivelamento automático por sensor de pressão, firmware baseado em Marlin. Ótimo custo-benefício de entrada.
 * **Ender 3 V3 KE**: Klipper de fábrica, mais rápida, preço intermediário.
@@ -284,6 +287,69 @@ Direct drive é o padrão atual. Se o orçamento permite, prefira **direct drive
 | Voron 2.4 / RatRig (kit) | 8.000-20.000+ | CoreXY | Direct (Stealthburner etc.) | Probe/Klicky/Beacon | Sim | Klipper | Não (modificável) |
 
 \* Faixas orientativas de **2025/2026** para varejo no Brasil (incluindo impostos quando importada). Variam muito por câmbio, marketplace, promoção e disponibilidade; não são cotações.
+
+---
+
+## A Ender 3 V2 na prática
+
+Como a Ender 3 V2 é a máquina de referência do livro, vale olhar para ela com os critérios deste capítulo: o que entrega, onde esbarra e quando faz sentido trocar.
+
+### Ficha resumida
+
+| Item | Ender 3 V2 (de fábrica) |
+| --- | --- |
+| Volume de impressão | 220×220×250 mm (mesa física de 235×235 mm) |
+| Cinemática | Cartesiana / bedslinger (a mesa se move em Y) |
+| Extrusão | Bowden, extrusora plástica, bico M6 (padrão MK8) 0,4 mm |
+| Hotend | Com tubo PTFE até a garganta: fique abaixo de ~240-250 °C |
+| Mesa | Vidro Carborundum aquecido, até ~100 °C |
+| Placa e firmware | 32 bits silenciosa (4.2.2 ou 4.2.7), Marlin, tela colorida com botão giratório |
+| Nivelamento | Manual (4 botões); CR Touch é upgrade |
+| Gabinete | Aberto |
+| Energia | Fonte 24 V / 350 W; consumo médio na impressão bem menor (meça com wattímetro) |
+| Velocidade útil | ~40-60 mm/s de fábrica; 100-150 mm/s com Klipper e hotend all-metal |
+
+### Pontos fortes
+
+* **Custo de entrada baixo**, principalmente usada (veja as faixas no [guia de venda](ender3v2/guia-venda.md#5-preço-sugerido)).
+* **Peças de reposição baratas e fáceis de achar no Brasil**: bicos, tubo PTFE, rodas V, molas, correias, vidro. Onde comprar e o que conferir: [Lojas e Mercado — peças e upgrades para a Ender 3 V2](01-lojas-e-mercado.md#peças-e-upgrades-para-a-ender-3-v2).
+* **Comunidade gigante**: perfis de slicer prontos, firmwares alternativos, arquivos de Klipper e tutoriais para quase todo problema.
+* **Mecânica simples e aberta**: você entende cada peça — ótima "impressora-escola".
+* **Placa silenciosa de 32 bits** e retomada da impressão após queda de energia.
+* **Upgradável**: CR Touch, PEI, hotend all-metal, direct drive e Klipper estão bem documentados no [manual de upgrade](ender3v2/manual-upgrade.md).
+
+### Limites (o que você vai sentir)
+
+* **Sem nivelamento automático de fábrica**: nivelar com papel e botões é a maior fonte de frustração no começo. O CR Touch resolve a maior parte (o ajuste dos cantos continua manual).
+* **Bowden**: TPU macio é difícil, a retração é longa (mais stringing para ajustar) e trocar de filamento é menos direto.
+* **Hotend de fábrica**: o PTFE dentro da garganta limita a temperatura; nylon e PC, e ABS/ASA em uso contínuo, pedem hotend all-metal.
+* **Sem enclausuramento**: ABS/ASA empenam e soltam vapores; exige gabinete (e cuidado com a eletrônica e o risco de incêndio).
+* **Volume de 220×220×250 mm**: suficiente para a maioria das peças, mas capacetes, cosplay e peças de móveis precisam ser divididos.
+* **Bedslinger lenta para os padrões atuais**: a mesa de vidro, pesada, vai e volta; peças altas e finas balançam. Sem Klipper/input shaping, subir a velocidade traz ringing.
+* **Ruído**: os motores são silenciosos, mas as **ventoinhas** (hotend, fonte, placa) fazem barulho constante. Ventoinhas de 24 V mais silenciosas são upgrade comum.
+* **Sem sensor de fim de filamento** de fábrica.
+
+### Para quem serve
+
+* Quem quer **aprender a fundo** como uma impressora funciona e não se importa em calibrar.
+* Quem imprime principalmente **PLA e PETG** em peças de até ~20 cm.
+* Quem tem **orçamento curto** e encontra uma usada em bom estado.
+* Quem gosta de **mexer**: é uma das melhores bases para upgrades.
+
+Não é a melhor escolha, **comprada hoje**, para quem quer "ligar e imprimir" sem calibrar, nem para quem precisa de materiais técnicos ou de produção rápida.
+
+### Quando faz sentido migrar (e para quê)
+
+| Se a sua necessidade passou a ser... | Caminho |
+| --- | --- |
+| Menos tempo nivelando e calibrando | Primeiro, CR Touch + PEI na própria V2; se ainda incomodar, uma máquina autocalibrável (Bambu A1, Ender 3 V3 SE) |
+| Velocidade/produção (vender peças, várias por dia) | Klipper + hotend all-metal na V2; para produção séria, CoreXY moderna (Bambu P1S, Creality K1C) ou uma segunda máquina |
+| ABS, ASA, nylon, PC com regularidade | CoreXY fechada (Bambu P1S, Creality K1C, Prusa Core One, Qidi) — gabinete DIY na V2 resolve só parte do problema |
+| TPU e flexíveis | Direct drive na V2 ou máquina com direct drive de fábrica |
+| Peças maiores que 220×220×250 mm | Máquina de volume maior (ex.: Neptune 4 Plus/Max) ou dividir a peça |
+| Multicor | Máquina com sistema de troca (AMS, CFS, ACE Pro); não é um upgrade viável na V2 |
+
+**Regra prática**: some o custo dos upgrades que você quer (no [manual de upgrade, seção 9](ender3v2/manual-upgrade.md#9-tabela-resumo-de-custos-e-ganhos), o pacote básico fica em ~R$ 345-770, mais o Klipper) e compare com o preço de uma máquina nova que já traga isso de fábrica **menos** o valor de venda da sua V2. Upgrades valem a pena quando você também quer o aprendizado; se o objetivo é só produzir mais, uma máquina nova costuma economizar tempo.
 
 ---
 

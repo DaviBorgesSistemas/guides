@@ -19,7 +19,7 @@ O **Cura Ultimaker** é o slicer (fatiador) gratuito mais usado do mundo para im
 
 ### Teste de impressão com configurações default
 
-Antes de mexer em qualquer configuração avançada, é recomendado rodar um teste com as configurações padrão do Cura para o seu material, usando um modelo de teste conhecido:
+Antes de mexer em qualquer configuração avançada, é recomendado rodar um teste com as configurações padrão do Cura para o seu material (perfil de impressora **Creality Ender-3 V2** + Generic PLA), usando um modelo de teste conhecido:
 [Thingiverse #50280](https://www.thingiverse.com/thing:50280)
 
 Isso estabelece uma linha de base: se o resultado padrão já sai ruim, o problema provavelmente está na operação da máquina (item 3 acima), não nas configurações de fatiamento.
@@ -40,7 +40,7 @@ O Cura tem um modo de configurações "recomendadas" (simples, poucos controles)
 
 **1ª Impressão** (testando preenchimento e temperatura básica)
 * Infill > Infill Pattern: Triangles
-* Material > Printing Temperature: 210 ºC
+* Material > Printing Temperature: 210 ºC (PLA; o hotend de fábrica da V2 tem tubo PTFE e não deve passar de ~240 ºC)
 * Material > Build Plate Temperature: 60 ºC
 
 **2ª Impressão** (adicionando paredes mais robustas e adesão)
@@ -71,7 +71,7 @@ Nesse modo, o eixo Z sobe continuamente em espiral enquanto o bico desenha o con
 
 * **All at Once** (tudo de uma vez): todas as peças da mesa são impressas simultaneamente, camada por camada, alternando entre elas. Permite posicionar as peças mais próximas umas das outras. Desvantagens: usa mais retração (o bico viaja entre peças constantemente) e, se der um erro de impressão em qualquer ponto, **todas as peças da mesa são perdidas juntas**.
 
-* **One at a Time** (uma de cada vez): cada peça é impressa por completo antes de começar a próxima. Vantagem: se uma peça falhar, as outras não são afetadas. Limitação: a altura máxima das peças fica restrita pela altura do cabeçote/estrutura da impressora (para não colidir com peças já impressas ao se mover para a próxima).
+* **One at a Time** (uma de cada vez): cada peça é impressa por completo antes de começar a próxima. Vantagem: se uma peça falhar, as outras não são afetadas. Limitação: a altura máxima das peças fica restrita pela altura do cabeçote/estrutura da impressora (para não colidir com peças já impressas ao se mover para a próxima). Na Ender 3 V2 o limite é o **Gantry Height** (altura do perfil do eixo X acima do bico), bem menor que os 250 mm de Z: na prática, só peças baixas ([Instalação e configuração](instalacao-e-configuracao.md#printhead-settings)).
 
 ## Peças com Múltiplas Configurações (Per Model Settings)
 

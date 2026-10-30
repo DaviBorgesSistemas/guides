@@ -56,13 +56,13 @@ Abre no primeiro uso e pode ser reaberto em `Configuration > Configuration Wizar
 |---|---|
 | **Welcome** | Apresentação; explica que o assistente pode ser reaberto depois. |
 | **Prusa FFF / Prusa MSLA** | Lista os modelos oficiais da Prusa (MK3S/MK4/MINI/XL...). Marque o que tiver. Se você **não tem Prusa**, não marque nada. |
-| **Other Vendors** | Perfis de **outros fabricantes** que a Prusa distribui (Creality, Anycubic, Artillery, Elegoo, Voron etc. — a lista muda conforme a versão). Se a sua impressora (ex.: Ender 3 V2) estiver lá, marque o modelo e o diâmetro do bico. **Se não estiver, use Custom Printer.** |
+| **Other Vendors** | Perfis de **outros fabricantes** que a Prusa distribui (Creality, Anycubic, Artillery, Elegoo, Voron etc. — a lista muda conforme a versão). Para a Ender 3 V2: em **Creality**, marque **Creality Ender-3 V2** com bico 0,4 mm (confira na sua versão do slicer se o nome é exatamente esse). **Se não estiver, use Custom Printer.** |
 | **Custom Printer** | Marque *Define a custom printer profile* e dê um **nome** (ex.: `Ender3V2`). Abre uma sequência de páginas para criar uma impressora do zero. |
 | **Firmware Type** | Escolha o **G-code flavor**: Marlin (Legacy), **Marlin 2** (Ender 3 V2 de fábrica, e a maioria das Marlin atuais), Klipper (versões recentes), RepRap/Sprinter, RepRapFirmware, Repetier etc. Define dialetos de M-codes. |
-| **Bed Shape and Size** | Dimensões da mesa (ex.: 220 x 220) e origem. |
+| **Bed Shape and Size** | Dimensões da mesa (Ender 3 V2: 220 x 220) e origem (0, 0 no canto frontal esquerdo). |
 | **Build Volume** | **Max print height** (altura máxima de impressão — Ender 3 V2: ~250 mm). Página presente em versões recentes. |
 | **Filament and Nozzle Diameters** | **Nozzle Diameter** (0,4 mm) e **Filament Diameter** (1,75 mm). |
-| **Nozzle and Bed Temperatures** | Temperaturas iniciais de bico e mesa (ex.: 200/60 para PLA) — viram os valores do preset de filamento criado. |
+| **Nozzle and Bed Temperatures** | Temperaturas iniciais de bico e mesa (ex.: 200/60 para PLA) — viram os valores do preset de filamento criado. Na V2 de fábrica, nunca mais de ~240 ºC no bico (hotend com PTFE) e ~100 ºC na mesa. |
 | **Filaments** | Escolha perfis de filamento (de Prusa e dos fabricantes selecionados) que aparecerão no combo de filamentos. |
 | **Updates** | Liga/desliga *Check for application updates* e *Update built-in presets automatically*. Recomendo ligar a atualização de presets. |
 | **Reload from disk** | Opções de recarga de arquivos externos. |
@@ -140,7 +140,7 @@ No final de cada aba há **Dependencies**:
 
 * Crie **um preset de Print por objetivo**: `0.20 qualidade`, `0.28 rápido`, `0.12 detalhe`, `mecânico (4 perimeters, 40% gyroid)`.
 * Crie **um preset de Filament por marca/material** (PLA da marca A tem temperatura diferente da B).
-* Crie **um preset de Printer por configuração física**: `Ender3V2 Bowden`, `Ender3V2 Direct Drive`, bico 0.6 etc. (retração e limites mudam).
+* Crie **um preset de Printer por configuração física**: `Ender3V2 Bowden` (a de fábrica); `Ender3V2 Direct Drive`, `Ender3V2 CR Touch` ou bico 0.6 só se fizer esses upgrades (retração, G-code inicial e limites mudam).
 * Nomeie de forma consistente, p. ex.: `PLA - MarcaX - 205C`.
 
 ## 6. Fluxo de trabalho básico (do STL ao G-code)

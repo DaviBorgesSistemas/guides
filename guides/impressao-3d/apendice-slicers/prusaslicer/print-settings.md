@@ -145,7 +145,7 @@ Veja a definição em [Fatiamento — Conceitos](../../05-fatiamento.md) (linha 
 | **Loops (minimum)** | Número de voltas do skirt (típico 1–3; 0 desliga). Aumente para "limpar" o bico com mais filamento. |
 | **Distance from brim/object** | Distância da peça (típico 3–6 mm). |
 | **Skirt height** | Número de camadas do skirt (1 é comum). |
-| **Draft shield** | **Disabled / Limited / Enabled**: parede alta ao redor da peça para barrar correntes de ar (útil com ABS/ASA). *Limited* só onde não prejudica. |
+| **Draft shield** | **Disabled / Limited / Enabled**: parede alta ao redor da peça para barrar correntes de ar (útil com ABS/ASA, principalmente na V2, que não tem enclausuramento). *Limited* só onde não prejudica. |
 | **Minimal filament extrusion length** | Garante comprimento mínimo de filamento no skirt; o slicer acrescenta voltas se necessário. Útil para bicos com *ooze* acumulado. |
 
 ### Brim
@@ -274,7 +274,7 @@ Valores em mm/s². **Limitados pelo firmware** (Marlin: `M204`; Klipper: `max_ac
 | **First layer** / **First layer over raft** | Aceleração da 1ª camada. |
 | **Default** | Aceleração padrão do resto. |
 
-> **Dica**: Ender 3 V2 de fábrica: 500 mm/s² é o padrão em muitos Marlin; 1000–1500 em Klipper. *Ringing* aparece quando acelera demais.
+> **Dica**: Ender 3 V2 de fábrica: 500 mm/s² é o padrão em muitos Marlin (confira o seu com `M503`); 1000–1500 só em Klipper com input shaping (upgrade opcional). *Ringing* aparece quando acelera demais. Com a V2 stock, velocidades confiáveis ficam em 40–60 mm/s (picos até ~80 mm/s em infill).
 
 ### Autospeed (advanced)
 
@@ -290,7 +290,7 @@ Valores em mm/s². **Limitados pelo firmware** (Marlin: `M204`; Klipper: `max_ac
 
 ## 6. Multiple Extruders
 
-Relevante para impressoras com **mais de um extrusor/hotend** ou **multi-material com um extrusor** (MMU). Para uma Ender 3 V2 padrão (1 extrusor), é tudo irrelevante exceto **Ooze prevention** não aplicada.
+Relevante para impressoras com **mais de um extrusor/hotend** ou **multi-material com um extrusor** (MMU). **Não se aplica à Ender 3 V2** (1 extrusor, 1 bico): deixe tudo no padrão, com **Ooze prevention** e **Wipe tower** desligados. Fica aqui como referência.
 
 | Seção | Opção | Explicação |
 |---|---|---|

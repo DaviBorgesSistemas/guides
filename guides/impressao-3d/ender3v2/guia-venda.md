@@ -42,7 +42,7 @@ Como o hardware é original, o ideal é voltar o firmware ao padrão de fábrica
 ## 2. Preparação técnica (nessa ordem)
 
 1. **Manutenção básica** (detalhes em [04 — Manutenção e Setup](../04-manutencao-e-setup.md)):
-   - Lubrificar as hastes lisas (X, Y, Z) com óleo de máquina leve ou graxa branca de lítio
+   - Limpar os perfis V-slot (X, Y, Z) com pano seco e lubrificar o fuso do eixo Z com graxa branca de lítio
    - Checar tensão das correias X/Y
    - Verificar folga nas rodas V (rolamentos POM) — ajustar parafusos excêntricos se houver folga
    - Trocar o bico (nozzle) se estiver visivelmente gasto (furo oval em vez de redondo)

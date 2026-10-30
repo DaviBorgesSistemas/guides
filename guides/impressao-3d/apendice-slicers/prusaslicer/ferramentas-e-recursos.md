@@ -145,6 +145,8 @@ Para impressoras de **um extrusor**, é possível trocar o filamento em alturas 
 
 ## 9. Multi-material (múltiplos extrusores / MMU)
 
+> **Não se aplica à Ender 3 V2** (um extrusor): mantido como referência. Para duas cores na V2, use a troca manual da seção 8.
+
 * **Printer Settings > General > Extruders** define o número de extrusores; para **MMU/Palette** marque **Single Extruder Multi Material**.
 * No **Plater**, cada objeto/parte pode ter **Extruder** diferente (clique direito > **Change extruder**, ou campo na lista).
 * **Multimaterial painting** (`N`): selecione o extrusor (cor) e pinte a superfície.
@@ -235,7 +237,7 @@ Regras gerais: calibre **em ordem** e **mude uma variável por vez**: (1) E-step
 ### 12.3 Retraction
 
 1. Imprima um modelo de **torre de retração** (duas ou mais colunas finas separadas por vazio, que provocam stringing).
-2. Imprima várias vezes variando **Length** em Printer Settings > Extruder 1 > Retraction (Bowden: 3, 4, 5, 6, 7 mm; direct drive: 0,5, 1, 1,5, 2 mm) e escolha o **menor** valor sem stringing. (Se usar firmware retraction, pode variar por altura com `M207 S<len>` inserido via **Add custom G-code** no slider de camadas.) Ver [Filament, Printer e Ender 3 V2 C.3](filament-printer-ender3v2.md#c3-retração-bowden-x-direct-drive).
+2. Imprima várias vezes variando **Length** em Printer Settings > Extruder 1 > Retraction (Bowden da V2: 3, 4, 5, 6, 7 mm a 40–50 mm/s; direct drive, só após upgrade: 0,5, 1, 1,5, 2 mm) e escolha o **menor** valor sem stringing. (Se usar firmware retraction, pode variar por altura com `M207 S<len>` inserido via **Add custom G-code** no slider de camadas.) Ver [Filament, Printer e Ender 3 V2 C.3](filament-printer-ender3v2.md#c3-retração-bowden-x-direct-drive).
 
 ### 12.4 Max volumetric speed
 
@@ -251,8 +253,8 @@ Compensa o atraso da pressão no bico em mudanças de velocidade: cantos mais li
 
 | Firmware | Comando | Observação |
 |---|---|---|
-| **Marlin** | `M900 K<valor>` (Linear Advance) | Precisa estar **habilitado na compilação** (`LIN_ADVANCE`). Valores típicos de K: direct drive **0,02–0,10**; Bowden bem maiores (≈0,3–1,5; varia muito). |
-| **Klipper** | `SET_PRESSURE_ADVANCE ADVANCE=<valor>` | Típico direct drive 0,03–0,10; Bowden 0,3–1,0 (ou mais). Pode também ser definido no `printer.cfg`. |
+| **Marlin** | `M900 K<valor>` (Linear Advance) | Precisa estar **habilitado na compilação** (`LIN_ADVANCE`); em geral **não** vem no Marlin de fábrica da Ender 3 V2 (exige firmware customizado). Valores típicos de K: direct drive **0,02–0,10**; Bowden (caso da V2) bem maiores (≈0,3–1,5; varia muito). |
+| **Klipper** (só após upgrade) | `SET_PRESSURE_ADVANCE ADVANCE=<valor>` | Típico direct drive 0,03–0,10; Bowden 0,3–1,0 (ou mais). Pode também ser definido no `printer.cfg`. |
 
 Onde colocar no PrusaSlicer: **Filament Settings > Custom G-code > Start G-code** (valor *por filamento*). Para calibrar: *calibration pattern* em linhas/torre (Marlin/Klipper documentam o *tuning pattern*), escolha o K com cantos mais limpos sem lacunas.
 

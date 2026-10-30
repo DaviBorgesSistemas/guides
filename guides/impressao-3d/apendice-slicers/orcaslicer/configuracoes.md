@@ -30,7 +30,7 @@ Acesse pelo ícone de edição ao lado do seletor **Printer**. As abas abaixo s�
 | **Bed exclude area** | Regiões da mesa onde não imprimir (clipes, sonda) | Opcional |
 | **Printable height** | Altura máxima de impressão | 250 mm |
 | **Printer structure** | Cinemática (Cartesian, CoreXY, etc.), informativo/otimização | Cartesian (i3 / bed slinger) |
-| **G-code flavor** | Dialeto de G-code | Marlin 2 ou Klipper |
+| **G-code flavor** | Dialeto de G-code | **Marlin 2** (fábrica); Klipper só após upgrade |
 | **Z offset** | Ajuste global de Z no G-code | 0 (prefira ajustar no firmware/sonda) |
 | **Use relative E distances** | Extrusão relativa (M83) em vez de absoluta (M82) | Ligado costuma ser mais seguro (Klipper exige coerência com a macro) |
 | **Use firmware retraction** | Usa `G10/G11` do firmware em vez de retração do slicer | Desligado (padrão); no Klipper exige `[firmware_retraction]` |
@@ -81,10 +81,10 @@ Blocos de G-code injetados em momentos específicos:
 
 Retração puxa o filamento de volta antes de um movimento de viagem, reduzindo **stringing** (fiozinhos). Conceito detalhado no [guia de fatiamento](../../05-fatiamento.md); aqui as opções do Orca:
 
-| Opção | O que faz | Bowden (original) | Direct Drive |
+| Opção | O que faz | Bowden (original) | Direct Drive (só após upgrade) |
 | :--- | :--- | :--- | :--- |
 | **Length** (Retraction length) | Quanto filamento é puxado | 4–6 mm | 0.5–1.5 mm |
-| **Retraction speed** | Velocidade ao puxar | 30–45 mm/s | 25–40 mm/s |
+| **Retraction speed** | Velocidade ao puxar | 40–50 mm/s | 25–40 mm/s |
 | **Deretraction speed** | Velocidade ao devolver (0 = igual à retração) | 0 (igual) | 0 (igual) |
 | **Z-hop height** | Levanta o bico durante viagens | 0.2–0.4 mm (só se necessário) | 0.2 mm (só se necessário) |
 | **Z-hop type** | Auto, Normal, Slope, Spiral | Spiral ou Slope suavizam | idem |
@@ -105,7 +105,7 @@ Há também **Use firmware retraction** (Basic information): se usar, os valores
 
 ### 1.5 Pressure advance na impressora
 
-Em 2.x o **Pressure advance** é definido no **Filament settings** (veja 2.1). Em Klipper/Marlin o Orca emite o comando adequado ao início do filamento (`SET_PRESSURE_ADVANCE` / `M900`). Se seu Marlin não tem Linear Advance, não adianta.
+Em 2.x o **Pressure advance** é definido no **Filament settings** (veja 2.1). Em Klipper/Marlin o Orca emite o comando adequado ao início do filamento (`SET_PRESSURE_ADVANCE` / `M900`). Se seu Marlin não tem Linear Advance, não adianta — e esse é o caso comum da Ender 3 V2 de fábrica: deixe desligado até gravar um Marlin com `LIN_ADVANCE` ou migrar para Klipper.
 
 ### 1.6 Multimaterial (Printer)
 
@@ -128,11 +128,11 @@ Acesse pelo ícone de edição ao lado do seletor **Filament**. O perfil de fila
 | **Density** / **Cost** | Densidade (g/cm³) e preço (por kg) para estimar peso/custo | PLA ~1.24, PETG ~1.27, ABS ~1.04, TPU ~1.2 |
 | **Nozzle temperature** (Initial layer / Other layers) | Temperatura do bico na 1ª camada e demais | Ver recipes em [Calibração e ferramentas](calibracao-ferramentas.md#9-receitas-de-perfis-ender-3-v2-04-mm) |
 | **Nozzle temperature range** (Recommended) | Faixa que o slicer considera segura | Informativo |
-| **Bed temperature** por tipo de mesa (**Cool Plate**, **Engineering Plate**, **Smooth PEI Plate / High Temp Plate**, **Textured PEI Plate**) — **Initial layer** e **Other layers** | Temperatura da mesa por tipo de superfície | A seleção da mesa é feita no seletor de tipo de plate na Prepare. Em Ender de vidro/PEI use o campo equivalente ao seu tipo (ex.: **Textured PEI Plate** para PEI texturizado) |
+| **Bed temperature** por tipo de mesa (**Cool Plate**, **Engineering Plate**, **Smooth PEI Plate / High Temp Plate**, **Textured PEI Plate**) — **Initial layer** e **Other layers** | Temperatura da mesa por tipo de superfície | A seleção da mesa é feita no seletor de tipo de plate na Prepare. Em Ender de vidro/PEI use o campo equivalente ao seu tipo (ex.: **Textured PEI Plate** para PEI texturizado). Na V2 com o vidro Carborundum de fábrica não há tipo exato: use o plate que o perfil Creality já seleciona (confira na sua versão do slicer) e garanta que **esse** campo tem a temperatura que você quer (máx. ~100 °C na mesa da V2) |
 | **Max volumetric speed** | Limite de vazão: **mm³/s** que o hotend consegue derreter | **Calibrar** (ver calibração). Padrões: PLA 10–12, PETG 7–10, ABS 10–12, TPU 2–4 (Ender 3 V2 original, bico 0.4) |
 | **Extrusion rate smoothing** (nome pode variar) | Suaviza picos de vazão em mm³/s² (ex.: após infill esparso rápido) | Opcional; 0 desliga |
-| **Pressure advance** (**Enable pressure advance**, **Pressure advance** value) | Compensa a elasticidade/pressão no bico: cantos mais nítidos e sem excesso de material | Requer Linear Advance (Marlin) ou Klipper |
-| **Enable adaptive pressure advance (beta)** | PA muda conforme a **vazão** (largura/velocidade) e opcionalmente em **overhangs/bridges** | Exige **calibração com múltiplos pontos** (ver abaixo) |
+| **Pressure advance** (**Enable pressure advance**, **Pressure advance** value) | Compensa a elasticidade/pressão no bico: cantos mais nítidos e sem excesso de material | Requer Linear Advance (Marlin) ou Klipper. Na V2 de fábrica, em geral **desligado** (firmware sem LA) |
+| **Enable adaptive pressure advance (beta)** | PA muda conforme a **vazão** (largura/velocidade) e opcionalmente em **overhangs/bridges** | Exige **calibração com múltiplos pontos** (ver abaixo). Na V2, só após upgrade de firmware |
 | **Adaptive pressure advance measurements** | Tabela `PA, vazão, aceleração` com pontos medidos | Preenchida com resultados de PA em várias velocidades/acelerações |
 | **Shrinkage (XY)** | Compensação de encolhimento do material (ABS, nylon) | ABS ~0.5–1% (100.0 → 99.5%, **calcule** medindo); PLA 0 |
 
@@ -262,7 +262,7 @@ Opções (todas em **Quality > Seam**, visíveis em Expert):
 | :--- | :--- | :--- |
 | **Slice gap closing radius** | Fecha "frestas" finas do modelo que o slicer interpretaria como vãos | 0.049 (padrão) |
 | **Resolution** | Simplifica o contorno: remove pontos mais próximos que isso. Menor = mais detalhado, G-code maior | 0.012 (padrão); com firmware lento/Ender original, 0.02–0.05 |
-| **Arc fitting** (**Enable arc fitting**) | Converte curvas em arcos G2/G3 (G-code menor, movimento mais suave) | Só se o firmware suportar |
+| **Arc fitting** (**Enable arc fitting**) | Converte curvas em arcos G2/G3 (G-code menor, movimento mais suave) | Só se o firmware suportar (`ARC_SUPPORT`; no Marlin de fábrica da V2, teste antes) |
 | **X-Y hole compensation** | Compensa dimensão de **furos** (negativo = diminui; positivo = aumenta o furo) | −0.05 a +0.2 mm — depende de calibração |
 | **X-Y contour compensation** | Compensa dimensão do **contorno externo** (positivo aumenta a peça) | −0.1 a +0.1 mm |
 | **Elephant foot compensation** | Recua o contorno das primeiras camadas para evitar o "pé de elefante" (a 1ª camada amassada alarga a base) | 0.1–0.2 mm (comece com 0.15) |
@@ -426,16 +426,18 @@ Detalhes do conceito de ponte em [Fatiamento — Conceitos](../../05-fatiamento.
 
 ### 5.2 Other layers speed
 
-| Opção | O que faz | Padrão ("standard") |
+| Opção | O que faz | Ender 3 V2 de fábrica |
 | :--- | :--- | :--- |
-| **Outer wall** | Parede externa (define a aparência) | 40–50 mm/s |
-| **Inner wall** | Paredes internas | 60–80 mm/s |
+| **Outer wall** | Parede externa (define a aparência) | 30–40 mm/s |
+| **Inner wall** | Paredes internas | 45–60 mm/s |
 | **Small perimeters** / **Small perimeters threshold** | Velocidade para perímetros pequenos (círculos, furos) e limiar de tamanho | 50% (de outer wall) / ~15 mm |
-| **Sparse infill** | Infill esparso | 80–100 mm/s |
-| **Internal solid infill** | Sólido interno | 60–80 mm/s |
-| **Top surface** | Superfície do topo (mais lenta = acabamento melhor) | 40–50 mm/s |
-| **Gap infill** | Gaps | 30–50 mm/s |
-| **Support** / **Support interface** | Suporte | 60 / 40 mm/s |
+| **Sparse infill** | Infill esparso | 60–80 mm/s (80 é o teto prático do hotend com PTFE) |
+| **Internal solid infill** | Sólido interno | 45–60 mm/s |
+| **Top surface** | Superfície do topo (mais lenta = acabamento melhor) | 30–40 mm/s |
+| **Gap infill** | Gaps | 30–40 mm/s |
+| **Support** / **Support interface** | Suporte | 50 / 35 mm/s |
+
+> **Nota**: os perfis de sistema do Orca para a Ender-3 V2 podem vir com velocidades mais altas que estas (confira na sua versão do slicer). Na V2 stock, 40–60 mm/s é a faixa confiável; acima disso o **Max volumetric speed** do filamento passa a limitar e o ringing aumenta. Velocidades maiores só depois de Klipper + input shaping e hotend de maior vazão.
 
 ### 5.3 Overhang speed
 
@@ -454,11 +456,11 @@ Valores iniciais para PLA com fan: **(10–25%) 50 mm/s**, **(25–50%) 40**, **
 
 | Opção | O que faz | Valor típico (Ender) |
 | :--- | :--- | :--- |
-| **Travel** | Velocidade das viagens (sem extrudar) | 150–200 mm/s (Ender original aguenta ~150) |
+| **Travel** | Velocidade das viagens (sem extrudar) | 120–150 mm/s (a V2 original aguenta ~150; 200 só com Klipper/input shaping) |
 
 ### 5.5 Acceleration
 
-| Opção | O que faz | Valor típico (Marlin original) | Klipper com input shaping |
+| Opção | O que faz | Valor típico (Marlin original da V2) | Klipper com input shaping (só após upgrade) |
 | :--- | :--- | :--- | :--- |
 | **Normal printing** | Aceleração padrão | 500 | 2500–5000 |
 | **Outer wall** | Menor = parede externa mais limpa | 300–500 | 1500–3000 |
@@ -578,7 +580,7 @@ Raft = base descartável; use para materiais com warping forte (ABS sem enclosur
 
 ## 7. Process: Multimaterial
 
-Seção para **multi-cor/multimaterial**. Em Ender 3 V2 padrão (1 extrusor) **só tem uso se você trocar manualmente de filamento por camada** (veja a troca de cor em [Calibração e ferramentas](calibracao-ferramentas.md#4-g-code-preview-timelapse-e-troca-de-cor)) — e mesmo assim poucas opções valem.
+Seção para **multi-cor/multimaterial** (trocadores automáticos: **não se aplica** à Ender 3 V2 sem upgrade). Em Ender 3 V2 padrão (1 extrusor) **só tem uso se você trocar manualmente de filamento por camada** (veja a troca de cor em [Calibração e ferramentas](calibracao-ferramentas.md#4-g-code-preview-timelapse-e-troca-de-cor)) — e mesmo assim poucas opções valem.
 
 | Opção | O que faz |
 | :--- | :--- |
