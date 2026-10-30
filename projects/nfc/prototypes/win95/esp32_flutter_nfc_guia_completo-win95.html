@@ -1,0 +1,2233 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>ESP32 + Flutter + NFC — Guia Completo · Win95</title>
+<link href="https://fonts.googleapis.com/css2?family=Pixelify+Sans:wght@400;500;600;700&family=Share+Tech+Mono&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@20..48,100..700,0..1,-50..200" rel="stylesheet">
+<style>
+:root{--surface:#c0c0c0;--surface-dim:#808080;--surface-bright:#dfdfdf;--surface-container-lowest:#ffffff;--surface-container-low:#dfdfdf;--surface-container:#c0c0c0;--surface-container-high:#b4b4b4;--surface-container-highest:#a0a0a0;--on-surface:#000000;--on-surface-variant:#404040;--inverse-surface:#000000;--inverse-on-surface:#ffffff;--outline:#808080;--outline-variant:#808080;--surface-tint:#000080;--primary:#000080;--on-primary:#ffffff;--primary-container:#000080;--on-primary-container:#ffffff;--inverse-primary:#1084d0;--secondary:#008080;--on-secondary:#ffffff;--secondary-container:#008080;--on-secondary-container:#ffffff;--tertiary:#800080;--on-tertiary:#ffffff;--tertiary-container:#800080;--on-tertiary-container:#ffffff;--error:#c00000;--on-error:#ffffff;--error-container:#ffd0d0;--on-error-container:#800000;--primary-fixed:#dfdfdf;--primary-fixed-dim:#808080;--on-primary-fixed:#000080;--on-primary-fixed-variant:#000080;--secondary-fixed:#dfdfdf;--secondary-fixed-dim:#80c0c0;--on-secondary-fixed:#004040;--on-secondary-fixed-variant:#004040;--tertiary-fixed:#dfdfdf;--tertiary-fixed-dim:#c080c0;--on-tertiary-fixed:#400040;--on-tertiary-fixed-variant:#400040;--background:#c0c0c0;--on-background:#000000;--surface-variant:#dfdfdf;--success:#008000;--success-on:#004000;--warning:#808000;--warning-on:#404000;--status-error:#ff0000;--status-error-on:#800000;--telemetry-violet:#800080;--telemetry-teal:#008080;--scanning:#1084d0;--scanning-on:#000080;--royal-blue:#000080;--indigo-violet:#800080;--font-ui:'Pixelify Sans',sans-serif;--font-mono:'Share Tech Mono',monospace;--r-sm:0px;--r-default:0px;--r-md:0px;--r-lg:0px;--r-xl:0px;--r-full:0px;--space-xs:0.25rem;--space-sm:0.5rem;--space-md:1rem;--space-lg:1.5rem;--space-xl:2.25rem;--gutter:1rem;--gutter-tablet:1.5rem;--gutter-desktop:2rem;--margin:1rem;--margin-tablet:2rem;--margin-desktop:3rem;--lvl0-bg:#ffffff;--lvl0-border:none;--lvl0-shadow:inset -1px -1px #ffffff, inset 1px 1px #808080, inset -2px -2px #dfdfdf, inset 2px 2px #0a0a0a;--lvl1-bg:#c0c0c0;--lvl1-blur:none;--lvl1-border:none;--lvl1-shadow:inset -1px -1px #0a0a0a, inset 1px 1px #dfdfdf, inset -2px -2px #808080, inset 2px 2px #ffffff;--lvl2-bg:#c0c0c0;--lvl2-blur:none;--lvl2-border:none;--lvl2-shadow:inset -1px -1px #0a0a0a, inset 1px 1px #dfdfdf, inset -2px -2px #808080, inset 2px 2px #ffffff;--page-muted:#404040;}
+.msi{font-family:'Material Symbols Outlined';font-weight:normal;font-style:normal;font-size:inherit;line-height:1;display:inline-block}
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth;scroll-padding-top:84px}
+body{font-family:var(--font-ui);background:var(--surface);color:var(--on-surface);line-height:1.65;-webkit-font-smoothing:antialiased;
+  background-image:radial-gradient(circle at 15% 10%,color-mix(in srgb,var(--primary-container) 12%,transparent) 0,transparent 45%),radial-gradient(circle at 85% 90%,color-mix(in srgb,var(--secondary-container) 10%,transparent) 0,transparent 50%);background-attachment:fixed}
+.topbar{position:sticky;top:0;z-index:20;display:flex;justify-content:space-between;align-items:center;padding:12px 32px;background:color-mix(in srgb,var(--surface) 78%,transparent);backdrop-filter:blur(16px) saturate(180%);border-bottom:1px solid var(--outline-variant)}
+.topbar-logo{display:flex;align-items:center;gap:10px;font-weight:700;font-size:.9375rem}
+.mark{width:30px;height:30px;border-radius:var(--r-md);background:linear-gradient(135deg,var(--primary-container),var(--secondary-container));display:grid;place-items:center;color:var(--on-primary-container);font-size:15px}
+.pill{font-family:var(--font-mono);font-size:.6875rem;padding:4px 12px;border-radius:var(--r-full);background:var(--primary-fixed);color:var(--on-primary-fixed)}
+.layout{max-width:1180px;margin:0 auto;padding:40px 32px 80px;display:grid;grid-template-columns:230px minmax(0,1fr);gap:48px}
+.toc{position:sticky;top:84px;align-self:start;max-height:calc(100vh - 110px);overflow:auto;font-size:.8125rem}
+.toc b{display:block;font-family:var(--font-mono);font-size:.6875rem;letter-spacing:.08em;text-transform:uppercase;color:var(--on-surface-variant);margin-bottom:10px}
+.toc a{display:block;padding:6px 12px;border-left:2px solid var(--outline-variant);color:var(--on-surface-variant);text-decoration:none}
+.toc a:hover{color:var(--primary);border-color:var(--primary)}
+.hero{padding:32px;border-radius:var(--r-xl);background:var(--lvl2-bg,var(--surface-container-lowest));backdrop-filter:var(--lvl2-blur,none);border:var(--lvl2-border,1px solid var(--outline-variant));box-shadow:var(--lvl2-shadow,none);margin-bottom:36px}
+.hero h1{font-size:2rem;line-height:2.5rem;letter-spacing:-.02em;margin-bottom:10px}
+.hero p{color:var(--on-surface-variant);max-width:70ch}
+.doc>*+*{margin-top:1rem}
+.doc h2{font-size:1.5rem;letter-spacing:-.01em;margin-top:2.5rem;padding-top:1.5rem;border-top:1px solid var(--outline-variant)}
+.doc h3{font-size:1.15rem;margin-top:1.75rem}.doc h4,.doc h5,.doc h6{font-size:1rem;margin-top:1.25rem}
+.doc a{color:var(--primary)}
+.doc ul,.doc ol{padding-left:1.5rem}.doc li{margin:.25rem 0}.doc li.task{list-style:none;margin-left:-1.25rem}
+.doc code{font-family:var(--font-mono);font-size:.85em;padding:2px 6px;border-radius:var(--r-sm);background:var(--surface-container);color:var(--primary)}
+.doc pre{background:var(--inverse-surface);color:var(--inverse-on-surface);padding:16px 20px;border-radius:var(--r-lg);overflow:auto;font-size:.8125rem;line-height:1.3;position:relative}
+.doc pre code{background:none;color:inherit;padding:0;font-size:inherit;font-family:'Cascadia Mono',Consolas,'DejaVu Sans Mono',Menlo,'Courier New',monospace;font-variant-ligatures:none}
+.doc pre[data-lang]:not([data-lang=""])::before{content:attr(data-lang);position:absolute;top:8px;right:14px;font-family:var(--font-mono);font-size:.625rem;text-transform:uppercase;opacity:.55}
+.doc blockquote{padding:12px 18px;border-left:3px solid var(--primary-container);background:var(--surface-container-low);border-radius:0 var(--r-md) var(--r-md) 0;color:var(--on-surface-variant)}
+.doc hr{border:0;border-top:1px solid var(--outline-variant);margin:2rem 0}
+.doc img{max-width:100%;border-radius:var(--r-lg)}
+.tbl{overflow:auto;border:1px solid var(--outline-variant);border-radius:var(--r-lg);background:var(--surface-container-lowest)}
+.tbl table{border-collapse:collapse;width:100%;font-size:.875rem}
+.tbl th{text-align:left;background:var(--surface-container);font-family:var(--font-mono);font-size:.75rem;text-transform:uppercase;letter-spacing:.04em;color:var(--on-surface-variant)}
+.tbl th,.tbl td{padding:10px 14px;border-bottom:1px solid var(--outline-variant);vertical-align:top}.tbl tr:last-child td{border-bottom:0}
+footer{text-align:center;padding:32px 20px 60px;font-family:var(--font-mono);font-size:.6875rem;color:var(--on-surface-variant)}
+@media(max-width:900px){.layout{grid-template-columns:1fr;padding:24px 16px 60px}.toc{display:none}.topbar{padding:12px 16px}}
+</style>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Pixelify+Sans:wght@400;500;600;700&family=Share+Tech+Mono&display=swap">
+<style id="win95-theme">
+/* ══════════════════════════════════════════════════════════
+   WIN95 — janelas cinza, barra de título azul-marinho, relevo 3D
+   Cinza #C0C0C0 · branco/#DFDFDF (luz) · #808080/#0A0A0A (sombra)
+   Título #000080 → #1084D0 · desktop #008080
+   Cantos retos, sem vidro nem desfoque. Relevo = box-shadow inset (sai: --w-out, afunda: --w-in)
+   Tipo: Pixelify Sans (UI) · Share Tech Mono (telemetria)
+   ══════════════════════════════════════════════════════════ */
+:root{
+  --font:'Pixelify Sans',sans-serif; --mono:'Share Tech Mono',monospace;
+  --w-out:inset -1px -1px #0a0a0a,inset 1px 1px #dfdfdf,inset -2px -2px #808080,inset 2px 2px #fff;
+  --w-in:inset -1px -1px #fff,inset 1px 1px #808080,inset -2px -2px #dfdfdf,inset 2px 2px #0a0a0a;
+  --w-title:linear-gradient(90deg,#000080,#1084d0);
+  --glass:#c0c0c0; --glass-hi:#c0c0c0; --glass-border:#c0c0c0; --glass-border-hi:#c0c0c0; --well:#fff; --blur:0px;
+  --glass1-bg:#c0c0c0; --glass2-bg:#c0c0c0; --glass1-border:#c0c0c0; --glass2-border:#c0c0c0;
+  --glass1-blur:none; --glass2-blur:none; --glass1-shadow:var(--w-out); --glass2-shadow:var(--w-out);
+  --well-bg:#fff; --well-border:#808080; --well-shadow:var(--w-in);
+  --elev1:var(--w-out); --elev2:var(--w-out),2px 2px 0 rgba(0,0,0,.35); --elev3:var(--w-out),4px 4px 0 rgba(0,0,0,.35);
+  --blue-grad:var(--w-title); --blue-grad-soft:#000080; --blue-grad-light:#dfdfdf;
+  --grad-primary:var(--w-title); --grad-brand:var(--w-title);
+  --atmo-1:linear-gradient(transparent,transparent); --atmo-2:linear-gradient(transparent,transparent);
+}
+*,*::before,*::after{-webkit-backdrop-filter:none!important;backdrop-filter:none!important;border-radius:0!important;}
+h1,h2,h3,h4{font-weight:600!important;letter-spacing:0!important;}
+::selection{background:#000080;color:#fff;}
+:focus-visible{outline:1px dotted #000!important;outline-offset:-4px;}
+::-webkit-scrollbar{width:16px;height:16px;background:#dfdfdf;}
+::-webkit-scrollbar-thumb{background:#c0c0c0;box-shadow:var(--w-out);}
+::-webkit-scrollbar-button{background:#c0c0c0;box-shadow:var(--w-out);height:16px;width:16px;}
+
+/* desktop e janela do app */
+html,body{background:#008080!important;}
+.phone{background:#c0c0c0!important;border:0;box-shadow:var(--w-out),6px 6px 0 rgba(0,0,0,.35)!important;}
+.phone::before,.phone-atmo{display:none;}
+.sb{background:var(--w-title)!important;color:#fff!important;}
+.sb .t,.sb span,.sb .mi-icon{color:#fff!important;}
+.splash{background:#008080!important;}
+.splash-glow{display:none;}
+.splash-icon{background:#c0c0c0!important;box-shadow:var(--w-out)!important;}
+.splash-bar{background:#fff!important;box-shadow:var(--w-in);height:14px!important;}
+.splash-bar-fill{background:repeating-linear-gradient(90deg,#000080 0 8px,transparent 8px 10px)!important;}
+@media(max-width:600px){html,body{background:#c0c0c0!important;}.phone{box-shadow:none!important;}}
+
+/* superfícies que saem do fundo */
+.card,.mc,.sb2,.ti,.action-row,.flow-card,.apit,.blehdr,.ti-hub,.prst,.nres,.di,.erase-modal,.sw-btn,.back-btn,.nfc-scan-box,.set-theme,
+.pr-card,.comp-card,.elev-card,.tel-card,.controls-panel,.canvas-tab,.hero,.swatch,.radius-box{background:#c0c0c0!important;border:0!important;box-shadow:var(--w-out)!important;color:#000;}
+.mc:hover,.ti:hover,.action-row:hover,.di:hover{background:#dfdfdf!important;transform:none;border-color:transparent!important;}
+.mc:active,.ti:active,.action-row:active,.di:active,.back-btn:active,.sw-btn:active{box-shadow:var(--w-in)!important;}
+.mc.cy .mi,.mc.pu .mi,.mc.bl .mi,.mc.gr .mi,.mc.am .mi,.mc.re .mi,.mc.tl .mi{background:#fff!important;box-shadow:var(--w-in);}
+.sb2 .v,.mc h3{color:#000!important;}
+.sb2 .v{font-weight:700;}
+
+/* botões */
+.btn,.sim-btn,.fch,.ntab,.pr-btn,.btn-primary,.btn-secondary,.nfc-empty-action,.controls-reset,.ctrl-bool-opt{background:#c0c0c0!important;color:#000!important;border:0!important;box-shadow:var(--w-out)!important;font-weight:500!important;text-shadow:none;}
+.bp,.btn-primary{box-shadow:0 0 0 1px #000,var(--w-out)!important;}
+.btn:active,.sim-btn:active,.fch:active,.ntab:active,.pr-btn:active,.btn-primary:active,.btn-secondary:active{box-shadow:var(--w-in)!important;opacity:1!important;transform:none!important;}
+.btn:active{padding-top:calc(1em - 2px);}
+.ntab.on,.fch.on,.ctrl-bool-opt.on,.canvas-tab.on{box-shadow:var(--w-in)!important;background:#dfdfdf!important;font-weight:700!important;}
+.sim-btn.sim-ok{color:#004000!important;} .sim-btn.sim-err{color:#800000!important;}
+.blehdr .btn,.ti-hub .btn{background:#c0c0c0!important;color:#000!important;}
+
+/* campos e áreas rebaixadas */
+input,textarea,select,.finput,.fselect,.ftarea,.rjson,.ntabs,.set-search,.ctrl-input,.ctrl-select,.field-pill,.field-area,.hex-inspector,.pr-codeblock-body,.sd-bar-track{background:#fff!important;color:#000!important;border:0!important;box-shadow:var(--w-in)!important;}
+input:focus,textarea:focus,select:focus{box-shadow:var(--w-in)!important;outline:1px dotted #000;outline-offset:-4px;}
+.ntabs{padding:3px;gap:2px;background:#c0c0c0!important;}
+.sd-bar-fill{background:#000080!important;}
+
+/* chips e badges: etiquetas quadradas */
+.badge,.rchip,.pill-badge,.pr-badge,.tag-inline,.comp-tag,.sec-tag{background:#c0c0c0!important;color:#000!important;border:0!important;box-shadow:var(--w-out);font-weight:500!important;}
+.badge.gr,.rchip.ok{color:#004000!important;} .badge.re,.rchip.err{color:#800000!important;}
+.badge.am,.rchip.run{color:#404000!important;} .badge.bl,.badge.pu{color:#000080!important;}
+.hic{background:#fff!important;box-shadow:var(--w-in);}
+.hdot{box-shadow:none;}
+
+/* navegação: barra de tarefas */
+.nav{background:#c0c0c0!important;border-top:2px solid #fff!important;box-shadow:0 -1px 0 #dfdfdf!important;}
+.nb{color:#000!important;font-weight:500;}
+.nb.on .nb-icon{background:#dfdfdf!important;box-shadow:var(--w-in)!important;}
+.nb.on .mi-icon{color:#000080!important;}
+
+/* barras de título */
+.topbar{background:var(--w-title)!important;color:#fff!important;border-bottom:0!important;}
+.topbar *,.topbar-logo{color:#fff!important;}
+.hero{background:var(--w-title)!important;color:#fff!important;}
+.hero h1,.hero p,.hero-eyebrow{color:#fff!important;}
+.controls-header,.pr-card-head,.comp-header,.pr-codeblock-hdr{background:var(--w-title)!important;color:#fff!important;}
+.controls-header *,.pr-card-head *,.comp-header *,.pr-codeblock-hdr *{color:#fff!important;}
+.sidebar{background:#c0c0c0!important;border-right:0!important;box-shadow:var(--w-out)!important;}
+.main,.canvas-wrap,.canvas-body,.desc-bar{background:#008080!important;}
+.desc-bar{color:#fff;}
+
+/* toasts como caixa de diálogo */
+.toast,.snack{background:#c0c0c0!important;color:#000!important;border:0;box-shadow:var(--w-out),3px 3px 0 rgba(0,0,0,.4)!important;}
+
+/* tela de Configurações */
+.set-seg{background:#c0c0c0!important;box-shadow:var(--w-in);}
+.set-seg button{color:#000!important;}
+.set-seg button.on{background:#000080!important;color:#fff!important;}
+.set-theme.on{box-shadow:var(--w-in)!important;outline:1px dotted #000;outline-offset:-5px;}
+.set-sw{background:#fff!important;box-shadow:var(--w-in);}
+.set-sw::after{background:#c0c0c0!important;box-shadow:var(--w-out)!important;top:3px;}
+.set-sw[aria-checked=true]{background:#000080!important;}
+.set-chip,.set-row[data-stub] b::after,.set-field[data-stub] .flabel::after{background:#c0c0c0!important;box-shadow:var(--w-out);color:#000!important;}
+</style>
+</head>
+<body>
+<div class="topbar"><div class="topbar-logo"><div class="mark"><span class="msi">menu_book</span></div>ESP32 + Flutter NFC</div><span class="pill">Win95</span></div>
+<div class="layout">
+<nav class="toc"><b>Nesta página</b><a href="#indice">Índice</a><a href="#1-o-que-voce-vai-precisar">1. O que você vai precisar</a><a href="#2-conexao-fisica-da-placa-ao-pc">2. Conexão física da placa ao PC</a><a href="#3-verificar-reconhecimento-da-placa">3. Verificar reconhecimento da placa</a><a href="#4-instalar-o-driver-cp2102">4. Instalar o Driver CP2102</a><a href="#5-instalar-e-configurar-a-arduino-ide">5. Instalar e configurar a Arduino IDE</a><a href="#6-testar-com-o-blink">6. Testar com o Blink</a><a href="#7-confirmar-no-monitor-serial">7. Confirmar no Monitor Serial</a><a href="#8-resultado-esperado">8. Resultado esperado</a><a href="#9-problemas-comuns-e-solucoes">9. Problemas comuns e soluções</a><a href="#10-quando-vale-migrar-para-esp-idf">10. Quando vale migrar para ESP-IDF</a><a href="#11-instalar-o-vs-code">11. Instalar o VS Code</a><a href="#12-instalar-a-extensao-esp-idf-no-vs-code">12. Instalar a extensão ESP-IDF no VS Code</a><a href="#13-configurar-o-esp-idf-setup-completo">13. Configurar o ESP-IDF (setup completo)</a><a href="#14-criar-e-gravar-o-projeto-blink-esp-idf">14. Criar e gravar o projeto Blink (ESP-IDF)</a><a href="#15-esp32-como-servidor-ble-para-flutter">15. ESP32 como servidor BLE para Flutter</a><a href="#16-esp32-como-servidor-wi-fi-http-rest">16. ESP32 como servidor Wi-Fi (HTTP REST)</a><a href="#161-esp32-com-wi-fi--ble-simultaneos">16.1 ESP32 com Wi-Fi + BLE simultâneos</a><a href="#17-visao-geral-do-app">17. Visão geral do app</a><a href="#18-conceitos-e-tecnologias">18. Conceitos e tecnologias</a><a href="#19-arquitetura-recomendada">19. Arquitetura recomendada</a><a href="#20-stack-recomendada">20. Stack recomendada</a><a href="#21-hardware-necessario">21. Hardware necessário</a><a href="#22-base-flutter-para-hardware-setup-inicial">22. Base Flutter para hardware (setup inicial)</a><a href="#23-nivel-1--nfc-playground">23. Nível 1 — NFC Playground</a><a href="#24-nivel-2--bluetooth-ble-com-esp32">24. Nível 2 — Bluetooth BLE com ESP32</a><a href="#25-nivel-3--nfc--backend">25. Nível 3 — NFC + Backend</a><a href="#26-nivel-4--nfc--impressora-termica">26. Nível 4 — NFC + Impressora Térmica</a><a href="#27-nivel-5--nfc-com-json-tipado-e-acoes">27. Nível 5 — NFC com JSON tipado e ações</a><a href="#28-nivel-6--historico-local-com-hive">28. Nível 6 — Histórico local com Hive</a><a href="#29-nivel-7--platform-channel">29. Nível 7 — Platform Channel</a><a href="#291-nivel-8--sensores-do-dispositivo">29.1 Nível 8 — Sensores do Dispositivo</a><a href="#30-estrutura-de-dados--hive--supabase">30. Estrutura de dados — Hive + Supabase</a><a href="#31-projetos-sugeridos">31. Projetos sugeridos</a><a href="#32-cuidados-e-erros-comuns">32. Cuidados e erros comuns</a><a href="#33-checklist-completo">33. Checklist completo</a><a href="#34-plano-de-estudo-diario">34. Plano de estudo diário</a><a href="#35-onde-estudar-sobre-sua-placa">35. Onde estudar sobre sua placa</a></nav>
+<main>
+<div class="hero"><h1>ESP32 + Flutter + NFC — Guia Completo</h1></div>
+<article class="doc">
+<blockquote><strong>Hardware:</strong> ESP32-WROOM-32 · Chip D0WDQ6 · CP2102   <strong>Firmware:</strong> Arduino IDE (framework Arduino para ESP32)   <strong>App:</strong> Flutter + NFC + BLE + Supabase   <strong>Objetivo:</strong> do zero ao produto IoT real — firmware, app e integração completa</blockquote>
+<blockquote>💡 <strong>Decisão de caminho:</strong> este guia usa a <strong>Arduino IDE</strong> como ferramenta principal de firmware — mais simples de instalar e iterar. O caminho profissional com <strong>VS Code + ESP-IDF</strong> fica documentado como alternativa avançada na <a href="#parte-1b--avancado-opcional-vs-code--esp-idf">Parte 1B</a>, para quando fizer sentido migrar.</blockquote>
+<hr>
+<h2 id="indice">Índice</h2>
+<p><strong>Parte 1 — ESP32: Hardware e Firmware (Arduino IDE)</strong></p>
+<ol><li><a href="#1-o-que-voce-vai-precisar">O que você vai precisar</a></li><li><a href="#2-conexao-fisica-da-placa-ao-pc">Conexão física da placa ao PC</a></li><li><a href="#3-verificar-reconhecimento-da-placa">Verificar reconhecimento da placa</a></li><li><a href="#4-instalar-o-driver-cp2102">Instalar o Driver CP2102</a></li><li><a href="#5-instalar-e-configurar-a-arduino-ide">Instalar e configurar a Arduino IDE</a></li><li><a href="#6-testar-com-o-blink">Testar com o Blink</a></li><li><a href="#7-confirmar-no-monitor-serial">Confirmar no Monitor Serial</a></li><li><a href="#8-resultado-esperado">Resultado esperado</a></li><li><a href="#9-problemas-comuns-e-solucoes">Problemas comuns e soluções</a></li></ol>
+<p><strong>Parte 1B — Avançado (opcional): VS Code + ESP-IDF</strong></p>
+<ol><li><a href="#10-quando-vale-migrar-para-esp-idf">Quando vale migrar para ESP-IDF</a></li><li><a href="#11-instalar-o-vs-code">Instalar o VS Code</a></li><li><a href="#12-instalar-a-extensao-esp-idf-no-vs-code">Instalar a extensão ESP-IDF no VS Code</a></li><li><a href="#13-configurar-o-esp-idf-setup-completo">Configurar o ESP-IDF</a></li><li><a href="#14-criar-e-gravar-o-projeto-blink-esp-idf">Criar e gravar o projeto Blink (ESP-IDF)</a></li></ol>
+<p><strong>Parte 2 — ESP32 como Dispositivo BLE</strong></p>
+<ol><li><a href="#15-esp32-como-servidor-ble-para-flutter">ESP32 como servidor BLE para Flutter</a></li></ol>
+<p><strong>Parte 2B — ESP32 com Wi-Fi</strong></p>
+<ol><li><a href="#16-esp32-como-servidor-wi-fi-http-rest">ESP32 como servidor Wi-Fi (HTTP REST)</a></li></ol>
+<p>16.1. <a href="#161-esp32-com-wi-fi--ble-simultaneos">ESP32 com Wi-Fi + BLE simultâneos</a></p>
+<p><strong>Parte 3 — Flutter + NFC + BLE</strong></p>
+<ol><li><a href="#17-visao-geral-do-app">Visão geral do app</a></li><li><a href="#18-conceitos-e-tecnologias">Conceitos e tecnologias</a></li><li><a href="#19-arquitetura-recomendada">Arquitetura recomendada</a></li><li><a href="#20-stack-recomendada">Stack recomendada</a></li><li><a href="#21-hardware-necessario">Hardware necessário</a></li><li><a href="#22-base-flutter-para-hardware-setup-inicial">Base Flutter para hardware (setup inicial)</a></li><li><a href="#23-nivel-1--nfc-playground">Nível 1 — NFC Playground</a></li><li><a href="#24-nivel-2--bluetooth-ble-com-esp32">Nível 2 — Bluetooth BLE com ESP32</a></li><li><a href="#25-nivel-3--nfc--backend">Nível 3 — NFC + Backend</a></li><li><a href="#26-nivel-4--nfc--impressora-termica">Nível 4 — NFC + Impressora Térmica</a></li></ol>
+<p>26.1. <a href="#261-impressora-termica-escpos-vs-cat-printer--qual-comprar">Impressora térmica ESC/POS vs "cat printer" — qual comprar</a> 26.2. <a href="#262-alternativa-adaptando-o-nivel-4-para-uma-cat-printer">Alternativa: adaptando o Nível 4 para uma cat printer</a></p>
+<ol><li><a href="#27-nivel-5--nfc-com-json-tipado-e-acoes">Nível 5 — NFC com JSON tipado e ações</a></li><li><a href="#28-nivel-6--historico-local-com-hive">Nível 6 — Histórico local com Hive</a></li><li><a href="#29-nivel-7--platform-channel">Nível 7 — Platform Channel</a></li></ol>
+<p>29.1. <a href="#291-nivel-8--sensores-do-dispositivo">Nível 8 — Sensores do Dispositivo</a></p>
+<ol><li><a href="#30-estrutura-de-dados--hive--supabase">Estrutura de dados — Hive + Supabase</a></li><li><a href="#31-projetos-sugeridos">Projetos sugeridos</a></li><li><a href="#32-cuidados-e-erros-comuns">Cuidados e erros comuns</a></li><li><a href="#33-checklist-completo">Checklist completo</a></li></ol>
+<p><strong>Parte 4 — Estudo e Carreira</strong></p>
+<ol><li><a href="#34-plano-de-estudo-diario">Plano de estudo diário</a></li><li><a href="#35-onde-estudar-sobre-sua-placa">Onde estudar sobre sua placa</a></li></ol>
+<hr>
+<h1 id="parte-1--esp32-hardware-e-firmware">PARTE 1 — ESP32: Hardware e Firmware</h1>
+<hr>
+<h2 id="1-o-que-voce-vai-precisar">1. O que você vai precisar</h2>
+<div class="tbl"><table><thead><tr><th>Item</th><th>Detalhe</th></tr></thead><tbody><tr><td>Placa ESP32</td><td>ESP32-WROOM-32 (a sua)</td></tr><tr><td>Cabo USB</td><td><strong>Micro-USB</strong> — certifique-se que é cabo de dados, não só de carga</td></tr><tr><td>Computador</td><td>Windows 10/11, Linux ou macOS</td></tr><tr><td>Conexão à internet</td><td>Para baixar ESP-IDF e dependências (~1 GB)</td></tr></tbody></table></div>
+<blockquote>⚠️ <strong>Atenção ao cabo:</strong> Muitos cabos Micro-USB vendem como "cabo de carga" e não possuem os fios de dados (D+ e D−). Se a placa não aparecer no sistema após conectar, troque o cabo primeiro.</blockquote>
+<h3 id="11-especificacoes-reais-da-sua-placa-lidas-via-sketch-de-diagnostico">1.1 Especificações reais da sua placa (lidas via sketch de diagnóstico)</h3>
+<div class="tbl"><table><thead><tr><th>Item</th><th>Valor</th></tr></thead><tbody><tr><td>Modelo do chip (Arduino API)</td><td><strong>ESP32-D0WD-V3</strong></td></tr><tr><td>Revisão do chip</td><td>301 (v3.0)</td></tr><tr><td>Núcleos</td><td>2 (dual-core)</td></tr><tr><td>Frequência CPU</td><td>240 MHz</td></tr><tr><td>Frequência XTAL</td><td>40 MHz</td></tr><tr><td>Wi-Fi</td><td>Sim</td></tr><tr><td>Bluetooth Classic</td><td>Sim</td></tr><tr><td>BLE</td><td>Sim</td></tr><tr><td>Flash embutida</td><td>Não — flash externa (SPI)</td></tr><tr><td>PSRAM</td><td>Não possui (0 bytes)</td></tr><tr><td>Chip ID (eFuse MAC)</td><td><code>8CC1E2D8CBB0</code></td></tr><tr><td>SDK version</td><td>v5.5.5</td></tr><tr><td>Arduino core version</td><td>3.3.11</td></tr><tr><td>Temperatura interna (no momento da leitura)</td><td>38.9 °C</td></tr></tbody></table></div>
+<blockquote>💡 <strong>D0WD-V3 vs D0WDQ6:</strong> o guia no topo cita "Chip D0WDQ6" como referência genérica de ESP32-WROOM-32, mas a leitura real via <code>ESP.getChipModel()</code> mostrou <strong>ESP32-D0WD-V3</strong> — é a revisão 3 do mesmo chip (mais recente, com correções de silício em relação à v0/v1). Sem PSRAM embutida, então não use bibliotecas que dependem de PSRAM.</blockquote>
+<p><strong>Armazenamento (Flash 4 MB) — tabela de partições:</strong></p>
+<div class="tbl"><table><thead><tr><th>Partição</th><th>Tipo/Sub</th><th>Offset</th><th>Tamanho</th></tr></thead><tbody><tr><td><code>nvs</code></td><td>1/2</td><td><code>0x009000</code></td><td>20 KB</td></tr><tr><td><code>otadata</code></td><td>1/0</td><td><code>0x00E000</code></td><td>8 KB</td></tr><tr><td><code>app0</code></td><td>0/16</td><td><code>0x010000</code></td><td>1280 KB</td></tr><tr><td><code>app1</code></td><td>0/17</td><td><code>0x150000</code></td><td>1280 KB</td></tr><tr><td><code>spiffs</code></td><td>1/130</td><td><code>0x290000</code></td><td>1408 KB</td></tr><tr><td><code>coredump</code></td><td>1/3</td><td><code>0x3F0000</code></td><td>64 KB</td></tr></tbody></table></div>
+<blockquote>💡 Esquema com <strong>duas partições de app</strong> (<code>app0</code>/<code>app1</code>) — indica suporte a <strong>OTA (Over-The-Air update)</strong> de fábrica. Espaço livre para sketch/OTA: ~1280 KB por slot.</blockquote>
+<p><strong>RAM (heap):</strong></p>
+<div class="tbl"><table><thead><tr><th>Métrica</th><th>Valor</th></tr></thead><tbody><tr><td>Heap total</td><td>370.216 bytes (~361 KB)</td></tr><tr><td>Heap livre (no momento da leitura)</td><td>323.440 bytes (~316 KB)</td></tr><tr><td>Menor heap livre já registrado</td><td>291.712 bytes</td></tr><tr><td>Maior bloco alocável</td><td>110.580 bytes</td></tr></tbody></table></div>
+<blockquote>⚠️ <strong>Sem PSRAM:</strong> buffers grandes (ex.: imagens, payloads NFC muito grandes, filas BLE extensas) precisam caber nesse heap de ~316 KB livres. Para os projetos deste guia (BLE simples + NFC + JSON pequeno) é mais do que suficiente — só vale monitorar se migrar para algo com processamento pesado.</blockquote>
+<p><strong>Sketch de diagnóstico usado (referência, caso queira rodar de novo ou em outra placa):</strong></p>
+<pre data-lang="cpp"><code>void setup() {
+  Serial.begin(115200);
+  delay(1000);
+
+  Serial.println("\n===== INFORMAÇÕES DO CHIP =====");
+  Serial.printf("Modelo (Arduino API): %s\n", ESP.getChipModel());
+  Serial.printf("Revisão do chip: %d\n", ESP.getChipRevision());
+  Serial.printf("Núcleos (cores): %d\n", ESP.getChipCores());
+  Serial.printf("Frequência CPU: %d MHz\n", ESP.getCpuFreqMHz());
+  Serial.printf("Chip ID (eFuse MAC): %012llX\n", ESP.getEfuseMac());
+  Serial.printf("Tamanho da Flash: %d bytes\n", ESP.getFlashChipSize());
+  Serial.printf("Heap livre: %d bytes\n", ESP.getFreeHeap());
+  Serial.printf("SDK version: %s\n", ESP.getSdkVersion());
+  Serial.printf("Temperatura interna: %.1f °C\n", temperatureRead());
+}
+
+void loop() {}</code></pre>
+<hr>
+<h2 id="2-conexao-fisica-da-placa-ao-pc">2. Conexão física da placa ao PC</h2>
+<h3 id="passo-a-passo">Passo a passo</h3>
+<ol><li><strong>Inspecione a placa</strong> antes de conectar — verifique se não há componentes soltos, trilhas queimadas ou curtos visíveis.</li><li><strong>Localize a porta Micro-USB</strong> na parte inferior da placa (próxima aos botões BOOT e EN).</li><li><strong>Conecte o cabo Micro-USB</strong> na placa primeiro, depois na porta USB do computador.</li><li>O <strong>LED vermelho de energia</strong> (5V Power LED) deve acender imediatamente.</li></ol>
+<pre data-lang=""><code>                    ┌─────────────────────┐
+                    │   ESP32-WROOM-32    │
+                    │  ┌──────────────┐   │
+                    │  │  ESP-32      │   │
+                    │  │  WiFi+BT     │   │
+                    │  └──────────────┘   │
+                    │  [BOOT]      [EN]   │
+                    │      [Micro-USB]    │
+                    └──────────┬──────────┘
+                               │ Cabo Micro-USB
+                               │
+                    ┌──────────┴──────────┐
+                    │        PC           │
+                    └─────────────────────┘</code></pre>
+<blockquote>💡 <strong>Alimentação:</strong> Não conecte nenhuma outra fonte simultaneamente (5V nos pinos ou 3V3 nos pinos). Uma única fonte por vez.</blockquote>
+<hr>
+<h2 id="3-verificar-reconhecimento-da-placa">3. Verificar reconhecimento da placa</h2>
+<h3 id="windows">Windows</h3>
+<ol><li>Clique com botão direito em <strong>"Este Computador"</strong> → <strong>"Gerenciar"</strong></li><li>Vá em <strong>"Gerenciador de Dispositivos"</strong></li><li>Procure em <strong>"Portas (COM e LPT)"</strong></li><li>Deve aparecer: <strong>Silicon Labs CP210x USB to UART Bridge (COM X)</strong></li></ol>
+<h3 id="linux">Linux</h3>
+<pre data-lang="bash"><code>ls /dev/ttyUSB*
+# deve retornar: /dev/ttyUSB0</code></pre>
+<h3 id="macos">macOS</h3>
+<pre data-lang="bash"><code>ls /dev/cu.*
+# deve retornar: /dev/cu.usbserial-0001</code></pre>
+<hr>
+<h2 id="4-instalar-o-driver-cp2102">4. Instalar o Driver CP2102</h2>
+<p>Sua placa usa o chip <strong>CP2102</strong> da Silicon Labs.</p>
+<h3 id="windows-1011">Windows 10/11</h3>
+<blockquote>⚠️ <strong>O link antigo <code>silabs.com/developers/...</code> mudou e hoje dá erro 404.</strong> Use o link atual abaixo.</blockquote>
+<ol><li>Acesse: https://www.silabs.com/software-and-tools/usb-to-uart-bridge-vcp-drivers</li><li>Na aba <strong>"Downloads"</strong>, baixe <strong>"CP210x Windows Drivers"</strong> (ou "CP210x Universal Windows Driver")</li><li>Extraia o <code>.zip</code> e execute <code>CP210xVCPInstaller_x64.exe</code> <strong>como Administrador</strong></li><li>Siga o assistente até finalizar</li><li>Desconecte e reconecte o cabo USB</li></ol>
+<h3 id="-se-o-driver-aparecer-com-um-icone-de-alerta-amarelo-triangulo-no-gerenciador-de-dispositivos">⚠️ Se o driver aparecer com um ícone de alerta amarelo (triângulo) no Gerenciador de Dispositivos</h3>
+<p>Isso significa que o Windows detectou o chip, mas o driver não está funcionando corretamente. Resolva assim:</p>
+<ol><li>Clique com botão direito no dispositivo com o alerta → <strong>"Desinstalar dispositivo"</strong></li><li>Marque <strong>"Excluir o software do driver para este dispositivo"</strong> (se aparecer essa opção) e confirme</li><li>Desconecte o cabo USB</li><li>Reinstale o driver seguindo os passos acima (de preferência reiniciando o PC depois)</li><li>Reconecte o cabo e confira no Gerenciador de Dispositivos: deve aparecer <strong>"Silicon Labs CP210x USB to UART Bridge (COM X)"</strong> sem nenhum ícone de alerta</li></ol>
+<blockquote>💡 <strong>Portas extras "Serial Padrão por link Bluetooth" (ex: COM3, COM5):</strong> são portas virtuais do Bluetooth do próprio Windows — não têm relação com o ESP32. Ignore-as; a porta que importa é a que mostra explicitamente <strong>"Silicon Labs CP210x"</strong>.</blockquote>
+<h3 id="linux-ubuntudebian">Linux (Ubuntu/Debian)</h3>
+<p>Driver já incluído no kernel. Apenas adicione seu usuário ao grupo <code>dialout</code>:</p>
+<pre data-lang="bash"><code>sudo usermod -aG dialout $USER
+# Faça logout e login novamente</code></pre>
+<h3 id="macos-1">macOS</h3>
+<p>macOS Ventura (13+) já inclui o driver nativamente. Para versões anteriores, baixe em silabs.com e instale o <code>.dmg</code>. Após instalar, vá em <strong>Preferências do Sistema → Segurança e Privacidade</strong> e permita o driver.</p>
+<hr>
+<h2 id="5-instalar-e-configurar-a-arduino-ide">5. Instalar e configurar a Arduino IDE</h2>
+<h3 id="51-instalar-o-arduino-ide">5.1 Instalar o Arduino IDE</h3>
+<ol><li>Acesse https://www.arduino.cc/en/software</li><li>Baixe e instale a versão para o seu sistema operacional</li><li>Abra o Arduino IDE</li></ol>
+<h3 id="52-adicionar-o-board-manager-url-do-esp32">5.2 Adicionar o Board Manager URL do ESP32</h3>
+<ol><li>Vá em <strong>Arquivo → Preferências</strong> (<code>Ctrl+,</code>)</li><li>Na aba <strong>Settings</strong>, <strong>role a janela para baixo</strong> até o campo <strong>"Additional boards manager URLs"</strong> (às vezes fica cortado — role ou maximize a janela)</li><li>Cole a URL abaixo:</li></ol>
+<pre data-lang=""><code>https://raw.githubusercontent.com/espressif/arduino-esp32/gh-pages/package_esp32_index.json</code></pre>
+<ol><li>Clique em <strong>OK</strong></li></ol>
+<h3 id="53-instalar-o-pacote-da-placa-esp32">5.3 Instalar o pacote da placa ESP32</h3>
+<ol><li>Abra o <strong>Gerenciador de Placas</strong> (ícone de placas na barra lateral esquerda, ou <code>Ferramentas → Placa → Gerenciador de Placas</code>)</li><li>Busque por <code>esp32</code></li><li>Vão aparecer <strong>dois pacotes parecidos</strong> — instale o certo:</li></ol>
+<div class="tbl"><table><thead><tr><th>Pacote</th><th>O que é</th><th>Instalar?</th></tr></thead><tbody><tr><td><strong>esp32</strong> por <em>Espressif Systems</em></td><td>Pacote oficial do fabricante do chip; inclui ESP32 Dev Board, ESP32-C3, ESP32-C5 etc.</td><td>✅ <strong>Sim, é este</strong></td></tr><tr><td>Arduino ESP32 Boards por <em>Arduino</em></td><td>Distribuição alternativa, focada só no Arduino Nano ESP32</td><td>❌ Não precisa</td></tr></tbody></table></div>
+<ol><li>Clique em <strong>Instalar</strong> no pacote <strong>"esp32 por Espressif Systems"</strong> e aguarde (pode levar alguns minutos, baixa bastante coisa)</li></ol>
+<h3 id="54-selecionar-a-placa-e-a-porta">5.4 Selecionar a placa e a porta</h3>
+<ol><li>Clique no seletor de placa no topo (onde aparece "Select Board" ou "Unknown")</li><li>Clique em <strong>"Select other board and port..."</strong></li><li>Em <strong>BOARDS</strong>, busque e selecione: <strong><code>ESP32 Dev Module</code></strong></li><li>Em <strong>PORTS</strong>, selecione a porta com <strong>"Silicon Labs CP210x"</strong> / <strong>"CP210x USB to UART Bridge"</strong> (ex: COM6) — não confunda com as portas "Serial Padrão por link Bluetooth"</li><li>Clique <strong>OK</strong></li></ol>
+<p>Na barra superior deve aparecer algo como <strong>"ESP32 Dev Module" — COM6</strong>, sem mais "Unknown".</p>
+<hr>
+<h2 id="6-testar-com-o-blink">6. Testar com o Blink</h2>
+<ol><li>Vá em <strong>Arquivo → Exemplos → 01.Basics → Blink</strong></li><li><strong>Importante:</strong> o exemplo padrão usa <code>LED_BUILTIN</code>, que <strong>não existe</strong> nessa placa e vai gerar o erro <code>'LED_BUILTIN' was not declared in this scope</code>. Substitua todo o código por este, usando o <strong>GPIO 2</strong> (pino do LED onboard na maioria das ESP32-WROOM-32):</li></ol>
+<pre data-lang="cpp"><code>void setup() {
+  Serial.begin(115200);
+  pinMode(2, OUTPUT);
+}
+
+void loop() {
+  digitalWrite(2, HIGH);
+  Serial.println("LED ON");
+  delay(1000);
+  digitalWrite(2, LOW);
+  Serial.println("LED OFF");
+  delay(1000);
+}</code></pre>
+<ol><li>Clique em <strong>Upload</strong> (seta →, no topo)</li><li>Acompanhe a saída — no final deve aparecer:</li></ol>
+<pre data-lang=""><code>Wrote ... bytes ... 
+Hash of data verified.
+Hard resetting via RTS pin...</code></pre>
+<blockquote>⚠️ <strong>Se travar em "Connecting..." durante o upload:</strong> segure o botão <strong>BOOT</strong> na placa, pressione e solte <strong>EN</strong>, depois solte <strong>BOOT</strong>.</blockquote>
+<blockquote>💡 <strong>Muitas placas ESP32 clone não têm um LED extra no GPIO 2</strong> — só o LED vermelho de power. O <strong>LED vermelho que pisca durante o upload/serial</strong> é apenas o <strong>LED de atividade TX/RX</strong> (tráfego de dados), não é o LED do seu código. Isso é normal — não indica erro. Para confirmar que o firmware está mesmo rodando, use o Monitor Serial abaixo.</blockquote>
+<hr>
+<h2 id="7-confirmar-no-monitor-serial">7. Confirmar no Monitor Serial</h2>
+<ol><li>Abra o <strong>Monitor Serial</strong> (ícone de lupa no canto superior direito, ou <code>Ctrl+Shift+M</code>)</li><li>No canto inferior direito do monitor, <strong>configure o baud rate para <code>115200</code></strong> — se ficar em <code>9600</code> (padrão) enquanto o código usa <code>Serial.begin(115200)</code>, o texto aparece corrompido (ex: <code>������</code>)</li><li>Deve aparecer, alternando a cada segundo:</li></ol>
+<pre data-lang=""><code>LED ON
+LED OFF
+LED ON
+LED OFF</code></pre>
+<p>Se isso aparecer certinho, o firmware está rodando perfeitamente — mesmo sem LED físico piscando na placa.</p>
+<hr>
+<h2 id="8-resultado-esperado">8. Resultado esperado</h2>
+<div class="tbl"><table><thead><tr><th>O que observar</th><th>O que deve acontecer</th></tr></thead><tbody><tr><td>LED onboard (GPIO2)</td><td>Pisca em intervalos de 1 segundo</td></tr><tr><td>Monitor serial</td><td>Alterna entre "LED ON" e "LED OFF"</td></tr><tr><td>Placa</td><td>Não esquenta, não reinicia sozinha</td></tr></tbody></table></div>
+<pre data-lang=""><code>          1s           1s           1s
+LED:  ▓▓▓▓▓░░░░░▓▓▓▓▓░░░░░▓▓▓▓▓░░░░░
+       LIGADO  DESLIGADO  ...</code></pre>
+<hr>
+<h2 id="9-problemas-comuns-e-solucoes">9. Problemas comuns e soluções</h2>
+<h3 id="-placa-nao-aparece-no-sistema">❌ Placa não aparece no sistema</h3>
+<div class="tbl"><table><thead><tr><th>Causa</th><th>Solução</th></tr></thead><tbody><tr><td>Cabo sem dados</td><td>Trocar por cabo Micro-USB com dados</td></tr><tr><td>Driver não instalado</td><td>Instalar CP210x driver (passo 4)</td></tr><tr><td>Porta USB com problema</td><td>Tentar outra porta USB do PC</td></tr></tbody></table></div>
+<h3 id="-upload-trava-em-connecting">❌ Upload trava em "Connecting..."</h3>
+<div class="tbl"><table><thead><tr><th>Causa</th><th>Solução</th></tr></thead><tbody><tr><td>Modo normal ativo</td><td>Segurar BOOT, pressionar EN, soltar BOOT</td></tr><tr><td>Porta COM errada</td><td>Verificar Gerenciador de Dispositivos</td></tr></tbody></table></div>
+<h3 id="-arduino-ide-mostra-unknown-na-porta--no-boards-found">❌ Arduino IDE mostra "Unknown" na porta / "NO BOARDS FOUND"</h3>
+<div class="tbl"><table><thead><tr><th>Causa</th><th>Solução</th></tr></thead><tbody><tr><td>Pacote da placa ESP32 não instalado</td><td>Ver seção <a href="#53-instalar-o-pacote-da-placa-esp32">5.3</a> — instalar <strong>"esp32 by Espressif Systems"</strong> pelo Gerenciador de Placas</td></tr><tr><td>Board Manager URL não configurada</td><td>Ver seção <a href="#52-adicionar-o-board-manager-url-do-esp32">5.2</a> — adicionar a URL nas Preferências</td></tr></tbody></table></div>
+<h3 id="-erro-led_builtin-was-not-declared-in-this-scope">❌ Erro <code>'LED_BUILTIN' was not declared in this scope</code></h3>
+<p>O exemplo Blink padrão do Arduino usa uma constante que não existe nessa placa. Troque <code>LED_BUILTIN</code> por <code>2</code> (GPIO 2) no código — veja o exemplo completo na seção <a href="#6-testar-com-o-blink">6</a>.</p>
+<h3 id="-led-vermelho-pisca-durante-o-upload-mas-nenhum-led-pisca-depois">❌ LED vermelho pisca durante o upload, mas nenhum LED pisca depois</h3>
+<p>O LED vermelho durante o upload é só o <strong>LED de atividade TX/RX</strong> (tráfego serial), não o LED do seu código. Muitas placas clone não têm LED extra no GPIO 2 — isso é normal. Confirme que o firmware está rodando pelo <strong>Monitor Serial</strong> (seção 7) em vez de depender de um LED físico.</p>
+<h3 id="-monitor-serial-mostra-caracteres-estranhos-ex-">❌ Monitor Serial mostra caracteres estranhos (ex: <code>������</code>)</h3>
+<div class="tbl"><table><thead><tr><th>Causa</th><th>Solução</th></tr></thead><tbody><tr><td>Baud rate do monitor diferente do <code>Serial.begin()</code> no código</td><td>Ajustar o seletor de baud rate no canto inferior direito do Monitor Serial para bater com o valor do código (ex: <code>115200</code>)</td></tr></tbody></table></div>
+<h3 id="-link-do-driver-cp2102-da-erro-404">❌ Link do driver CP2102 dá erro 404</h3>
+<p>A Silicon Labs mudou a URL. Use: https://www.silabs.com/software-and-tools/usb-to-uart-bridge-vcp-drivers (aba "Downloads")</p>
+<hr>
+<h1 id="parte-1b--avancado-opcional-vs-code--esp-idf">PARTE 1B — Avançado (opcional): VS Code + ESP-IDF</h1>
+<blockquote>💡 Esta parte documenta o caminho profissional com <strong>ESP-IDF nativo</strong>, útil se no futuro você precisar de controle mais fino (FreeRTOS avançado, componentes ESP-IDF específicos, builds de produção). <strong>Não é necessária</strong> para seguir o restante deste guia — todo o resto assume Arduino IDE.</blockquote>
+<h2 id="10-quando-vale-migrar-para-esp-idf">10. Quando vale migrar para ESP-IDF</h2>
+<div class="tbl"><table><thead><tr><th>Situação</th><th>Vale migrar?</th></tr></thead><tbody><tr><td>Projeto pessoal, protótipo, MVP</td><td>Não — Arduino IDE resolve</td></tr><tr><td>Precisa de bibliotecas Arduino (BLE, sensores comuns)</td><td>Não — Arduino IDE já cobre</td></tr><tr><td>Precisa de controle fino de FreeRTOS, partições, componentes nativos</td><td>Sim</td></tr><tr><td>Vai construir produto comercial com firmware complexo</td><td>Considere migrar mais adiante</td></tr></tbody></table></div>
+<h2 id="11-instalar-o-vs-code">11. Instalar o VS Code</h2>
+<ol><li>Acesse https://code.visualstudio.com</li><li>Baixe a versão para seu sistema operacional</li><li>Instale e abra o VS Code</li></ol>
+<hr>
+<h2 id="12-instalar-a-extensao-esp-idf-no-vs-code">12. Instalar a extensão ESP-IDF no VS Code</h2>
+<ol><li>Clique no ícone de <strong>Extensões</strong> (<code>Ctrl+Shift+X</code>)</li><li>Busque: <code>ESP-IDF</code></li><li>Instale a extensão publicada por <strong>Espressif Systems</strong></li><li>Aguarde 1–2 minutos</li></ol>
+<p>Após instalar, aparecerá um ícone da Espressif na barra lateral esquerda.</p>
+<hr>
+<h2 id="13-configurar-o-esp-idf-setup-completo">13. Configurar o ESP-IDF (setup completo)</h2>
+<blockquote>⏱️ Esta etapa leva de 10 a 30 minutos dependendo da internet.</blockquote>
+<blockquote>⚠️ <strong>Atualização (versões mais recentes da extensão):</strong> o fluxo antigo — abrir o comando <code>ESP-IDF: Configure ESP-IDF Extension</code> de dentro do VSCode — não é mais o caminho principal. Hoje a extensão delega essa configuração para um programa separado, o <strong>EIM (ESP-IDF Installation Manager)</strong>, que roda fora do VSCode.</blockquote>
+<h3 id="caminho-atual-eim-gui-standalone">Caminho atual: EIM GUI (standalone)</h3>
+<p>Isso normalmente é disparado automaticamente pela extensão (ela abre o EIM sozinha na primeira configuração), mas também pode ser executado manualmente. No Windows, o executável fica em algo como:</p>
+<pre data-lang=""><code>C:\Users\&lt;usuário&gt;\.espressif\eim_gui\eim-gui-windows-x64.exe</code></pre>
+<blockquote>⚠️ <strong>Se essa pasta/arquivo não existir</strong> (erro <code>CommandNotFoundException</code> no PowerShell), o EIM ainda não foi instalado nessa máquina — a extensão só cria essa pasta na primeira configuração bem-sucedida. Baixe o instalador manualmente:  - <strong>Página oficial de downloads:</strong> https://dl.espressif.com/dl/eim/ - Baixe o instalador <strong><code>.msi</code></strong> para Windows e execute-o. Ele instala o EIM (não o ESP-IDF em si — isso o EIM baixa depois, na primeira execução). - Instaladores offline (todas as versões/plataformas) ficam em: https://dl.espressif.com/dl/eim/?tab=offline</blockquote>
+<p>Rodando pelo terminal (foi o que aconteceu no nosso caso — o VSCode/extensão chamou isso por trás dos panos):</p>
+<pre data-lang=""><code>PS C:\Users\&lt;usuário&gt;\.espressif\eim_gui&gt; &amp; 'C:\Users\&lt;usuário&gt;\.espressif\eim_gui\eim-gui-windows-x64.exe' gui --idf-features ide
+Running GUI...</code></pre>
+<p>Isso abre uma janela própria (fora do VSCode) que baixa e configura o ESP-IDF, toolchain, Python env e drivers necessários. Aguarde a instalação terminar.</p>
+<blockquote>💡 Se quiser reabrir esse instalador manualmente mais tarde (por exemplo, para trocar de versão do ESP-IDF ou reparar a instalação), use dentro do próprio painel da extensão: <strong>Advanced → "Open ESP-IDF Installation Manager"</strong>.</blockquote>
+<h3 id="resultado-esperado-painel-esp-idf-explorer-completo">Resultado esperado: painel ESP-IDF Explorer completo</h3>
+<p>Quando o EIM termina com sucesso, o ícone da extensão (chama 🔥) na barra lateral do VSCode passa a mostrar o painel <strong>ESP-IDF: EXPLORER</strong> com todos os comandos disponíveis e habilitados (checkbox verde), por exemplo:</p>
+<pre data-lang=""><code>ESP-IDF: EXPLORER
+└── COMMANDS
+    ├── Select Current Project workspace folder
+    ├── Select current ESP-IDF version
+    ├── Select Flash Method
+    ├── Select Port to Use (COM, tty, usbserial)
+    ├── Select Monitor Port to Use
+    ├── Select Project Configuration
+    ├── Set Espressif Device Target (IDF_TARGET)
+    ├── SDK Configuration Editor (menuconfig)
+    ├── Full Clean
+    ├── Build Project
+    ├── Flash Device
+    ├── Monitor Device
+    ├── Launch Debug
+    ├── Build, Flash and Monitor
+    ├── Open ESP-IDF Terminal
+    ├── Execute Custom Task
+    ├── Start/Stop QEMU Server
+    ├── OpenOCD Server
+    ├── OpenOCD Adaptor (serial &amp; location)
+    └── Advanced
+        ├── Open ESP-IDF Installation Manager
+        ├── New Project Wizard
+        ├── ESP-IDF Size
+        ├── Erase Flash
+        ├── Doctor Command
+        ├── Install ESP-ADF
+        ├── Project Configuration editor
+        ├── Add .vscode subdirectory files
+        ├── Add .devcontainer subdirectory files
+        ├── Create ESP-IDF Component
+        ├── Flash with JTAG
+        ├── Flash with UART
+        ├── Flash with DFU
+        ├── Launch Websocket server and IDF Monitor
+        └── Classic Menuconfig</code></pre>
+<p>Esse painel completo, com todos os itens marcados, é o sinal de que a instalação foi reconhecida corretamente — <strong>não é mais necessário rodar "Configure ESP-IDF Extension" manualmente</strong> se esse painel já aparece assim.</p>
+<h3 id="se-algo-der-errado">Se algo der errado</h3>
+<p>Use <strong>Advanced → "Doctor Command"</strong> primeiro — ele roda um diagnóstico e aponta o que está faltando ou quebrado (toolchain, Python, variáveis de ambiente, etc.) antes de tentar reinstalar tudo do zero.</p>
+<h3 id="verificar-instalacao">Verificar instalação</h3>
+<p>Na barra inferior do VS Code deve aparecer algo como:</p>
+<pre data-lang=""><code>ESP-IDF v6.0  |  esp32  |  COM3 (ou /dev/ttyUSB0)</code></pre>
+<hr>
+<h2 id="14-criar-e-gravar-o-projeto-blink-esp-idf">14. Criar e gravar o projeto Blink (ESP-IDF)</h2>
+<h3 id="criar-o-projeto">Criar o projeto</h3>
+<ol><li><code>Ctrl+Shift+P</code> → <code>ESP-IDF: Show Examples Projects</code></li><li>Selecione <strong>"Use current ESP-IDF"</strong></li><li>Procure <strong>"blink"</strong> (em <code>get-started/blink</code>)</li><li>Clique em <strong>"Create project using example blink"</strong></li><li>Escolha uma pasta (ex: <code>~/projetos/blink</code>)</li></ol>
+<h3 id="estrutura-do-projeto">Estrutura do projeto</h3>
+<pre data-lang=""><code>blink/
+├── CMakeLists.txt
+├── README.md
+├── sdkconfig
+└── main/
+    ├── CMakeLists.txt
+    └── blink_example_main.c</code></pre>
+<h3 id="entender-o-codigo-blink">Entender o código Blink</h3>
+<pre data-lang="c"><code>#include &lt;stdio.h&gt;
+#include "freertos/FreeRTOS.h"
+#include "freertos/task.h"
+#include "driver/gpio.h"
+#include "esp_log.h"
+#include "sdkconfig.h"
+
+static const char *TAG = "example";
+
+/* Pino do LED — GPIO2 na maioria dos ESP32-WROOM-32 */
+#define BLINK_GPIO CONFIG_BLINK_GPIO
+
+static uint8_t s_led_state = 0;
+
+static void blink_led(void)
+{
+    gpio_set_level(BLINK_GPIO, s_led_state);
+}
+
+static void configure_led(void)
+{
+    ESP_LOGI(TAG, "Configurando LED no GPIO%d!", BLINK_GPIO);
+    gpio_reset_pin(BLINK_GPIO);
+    gpio_set_direction(BLINK_GPIO, GPIO_MODE_OUTPUT);
+}
+
+void app_main(void)
+{
+    configure_led();
+
+    while (1) {
+        ESP_LOGI(TAG, "Acendendo o LED!");
+        s_led_state = 1;
+        blink_led();
+        vTaskDelay(CONFIG_BLINK_PERIOD / portTICK_PERIOD_MS);
+
+        ESP_LOGI(TAG, "Apagando o LED!");
+        s_led_state = 0;
+        blink_led();
+        vTaskDelay(CONFIG_BLINK_PERIOD / portTICK_PERIOD_MS);
+    }
+}</code></pre>
+<h3 id="o-que-cada-parte-faz">O que cada parte faz</h3>
+<div class="tbl"><table><thead><tr><th>Trecho</th><th>Função</th></tr></thead><tbody><tr><td><code>#include "freertos/FreeRTOS.h"</code></td><td>Inclui o RTOS do ESP32</td></tr><tr><td><code>#include "driver/gpio.h"</code></td><td>Driver nativo de GPIO do ESP-IDF</td></tr><tr><td><code>CONFIG_BLINK_GPIO</code></td><td>Pino definido no menuconfig (padrão: GPIO2)</td></tr><tr><td><code>gpio_reset_pin()</code></td><td>Limpa configuração anterior do pino</td></tr><tr><td><code>gpio_set_direction(GPIO_MODE_OUTPUT)</code></td><td>Define o pino como saída</td></tr><tr><td><code>gpio_set_level(pino, 1)</code></td><td>Liga o LED (3,3V)</td></tr><tr><td><code>gpio_set_level(pino, 0)</code></td><td>Desliga o LED (0V)</td></tr><tr><td><code>vTaskDelay(...)</code></td><td>Pausa sem travar outros processos</td></tr><tr><td><code>ESP_LOGI(TAG, ...)</code></td><td>Imprime log colorido no monitor serial</td></tr></tbody></table></div>
+<blockquote>💡 Verifique o GPIO configurado em: <code>Ctrl+Shift+P</code> → <code>ESP-IDF: SDK Configuration Editor</code> → "Blink LED GPIO number"</blockquote>
+<h3 id="compilar-o-projeto">Compilar o projeto</h3>
+<p><strong>Pelo VS Code</strong></p>
+<ol><li>Confirme que o target na barra inferior está como <strong><code>esp32</code></strong></li><li><code>Ctrl+Shift+P</code> → <code>ESP-IDF: Build your project</code> (ou clique no ícone 🔨)</li></ol>
+<p><strong>Pelo terminal</strong></p>
+<pre data-lang="bash"><code>idf.py set-target esp32
+idf.py build</code></pre>
+<p>Saída esperada:</p>
+<pre data-lang=""><code>Project build complete. To flash, run:
+  idf.py -p (PORT) flash</code></pre>
+<h3 id="gravar-na-placa-flash">Gravar na placa (Flash)</h3>
+<p><strong>Selecionar a porta serial</strong></p>
+<p>Clique na porta serial na barra inferior do VS Code:</p>
+<ul><li>Windows: <code>COM3</code>, <code>COM4</code>...</li><li>Linux: <code>/dev/ttyUSB0</code></li><li>macOS: <code>/dev/cu.usbserial-0001</code></li></ul>
+<p><strong>Gravar</strong></p>
+<p><code>Ctrl+Shift+P</code> → <code>ESP-IDF: Flash your project</code> (ou clique no ícone ⚡)</p>
+<pre data-lang="bash"><code># Pelo terminal:
+idf.py -p COM3 flash        # Windows
+idf.py -p /dev/ttyUSB0 flash # Linux/macOS</code></pre>
+<p>Saída esperada:</p>
+<pre data-lang=""><code>Connecting........_____
+Chip is ESP32-D0WDQ6 (revision 1)
+...
+Hash of data verified.
+Hard resetting via RTS pin...</code></pre>
+<blockquote>⚠️ Se travar em "Connecting...": segure <strong>BOOT</strong> na placa, pressione e solte <strong>EN</strong>, depois solte <strong>BOOT</strong>.</blockquote>
+<h3 id="monitorar-a-saida-serial">Monitorar a saída serial</h3>
+<pre data-lang="bash"><code>idf.py -p COM3 monitor
+
+# Flash + monitor em um comando:
+idf.py -p COM3 flash monitor</code></pre>
+<p>Saída esperada:</p>
+<pre data-lang=""><code>I (XXX) example: Configurando LED no GPIO2!
+I (XXX) example: Acendendo o LED!
+I (XXX) example: Apagando o LED!
+I (XXX) example: Acendendo o LED!</code></pre>
+<blockquote>Para sair do monitor: <code>Ctrl+]</code></blockquote>
+<h3 id="problemas-comuns-esp-idf">Problemas comuns (ESP-IDF)</h3>
+<div class="tbl"><table><thead><tr><th>Causa</th><th>Solução</th></tr></thead><tbody><tr><td>Flash trava em "Connecting..."</td><td>Segurar BOOT, pressionar EN, soltar BOOT</td></tr><tr><td>LED não pisca após flash</td><td>Verificar <code>CONFIG_BLINK_GPIO</code> no menuconfig</td></tr><tr><td>Build falha com erro de CMake</td><td><code>Ctrl+Shift+P</code> → <code>ESP-IDF: Configure ESP-IDF Extension</code> → refazer o setup</td></tr><tr><td>Monitor mostra caracteres estranhos</td><td><code>idf.py -p COM3 -b 115200 monitor</code></td></tr></tbody></table></div>
+<hr>
+<h1 id="parte-2--esp32-como-dispositivo-ble">PARTE 2 — ESP32 como Dispositivo BLE</h1>
+<hr>
+<h2 id="15-esp32-como-servidor-ble-para-flutter">15. ESP32 como servidor BLE para Flutter</h2>
+<p>Esta é a <strong>ponte entre o firmware e o app Flutter</strong>. O ESP32 fica no campo como dispositivo, e o Flutter (no celular) conecta a ele via Bluetooth Low Energy.</p>
+<h3 id="arquitetura-de-comunicacao">Arquitetura de comunicação</h3>
+<pre data-lang=""><code>┌─────────────────┐         BLE          ┌─────────────────┐
+│   Celular       │ ←──────────────────→ │   ESP32         │
+│   Flutter App   │   UUID de serviço    │   Servidor BLE  │
+│   BleService    │   + características  │   FreeRTOS task │
+└─────────────────┘                      └─────────────────┘
+         │                                        │
+         │ MQTT / HTTP                            │ GPIO / I2C / SPI
+         ▼                                        ▼
+┌─────────────────┐                      ┌─────────────────┐
+│   Backend       │                      │   Sensores /    │
+│   Supabase /    │                      │   Atuadores     │
+│   Firebase      │                      │   Relés / LEDs  │
+└─────────────────┘                      └─────────────────┘</code></pre>
+<h3 id="firmware-esp32-como-servidor-ble-arduino-ide">Firmware: ESP32 como servidor BLE (Arduino IDE)</h3>
+<pre data-lang="cpp"><code>#include &lt;Arduino.h&gt;
+#include &lt;BLEDevice.h&gt;
+#include &lt;BLEServer.h&gt;
+#include &lt;BLEUtils.h&gt;
+#include &lt;BLE2902.h&gt;
+
+// UUIDs — copie estes exatos no app Flutter
+#define SERVICE_UUID        "12345678-1234-1234-1234-123456789abc"
+#define CHARACTERISTIC_UUID "87654321-4321-4321-4321-cba987654321"
+
+BLECharacteristic *pCharacteristic;
+bool deviceConnected = false;
+
+class ServerCallbacks : public BLEServerCallbacks {
+  void onConnect(BLEServer *server) {
+    deviceConnected = true;
+    Serial.println("Flutter conectado!");
+  }
+  void onDisconnect(BLEServer *server) {
+    deviceConnected = false;
+    Serial.println("Flutter desconectado.");
+    server-&gt;startAdvertising(); // reinicia advertising
+  }
+};
+
+class WriteCallbacks : public BLECharacteristicCallbacks {
+  void onWrite(BLECharacteristic *c) override {
+    String value = c-&gt;getValue();
+
+    Serial.print("Comando recebido do Flutter: ");
+    Serial.println(value);
+
+    if (value == "LED_ON") {
+      digitalWrite(2, HIGH);
+    } else if (value == "LED_OFF") {
+      digitalWrite(2, LOW);
+    }
+  }
+};
+
+void setup() {
+  Serial.begin(115200);
+  pinMode(2, OUTPUT);
+
+  BLEDevice::init("ESP32-NFC-Lab");
+  BLEServer *pServer = BLEDevice::createServer();
+  pServer-&gt;setCallbacks(new ServerCallbacks());
+
+  BLEService *pService = pServer-&gt;createService(SERVICE_UUID);
+  pCharacteristic = pService-&gt;createCharacteristic(
+    CHARACTERISTIC_UUID,
+    BLECharacteristic::PROPERTY_READ   |
+    BLECharacteristic::PROPERTY_WRITE  |
+    BLECharacteristic::PROPERTY_NOTIFY
+  );
+  pCharacteristic-&gt;addDescriptor(new BLE2902());
+  pCharacteristic-&gt;setCallbacks(new WriteCallbacks());
+
+  pService-&gt;start();
+  BLEAdvertising *pAdvertising = BLEDevice::getAdvertising();
+  pAdvertising-&gt;addServiceUUID(SERVICE_UUID);
+  pAdvertising-&gt;start();
+
+  Serial.println("BLE ativo — aguardando Flutter...");
+}
+
+void loop() {
+  if (deviceConnected) {
+    // Envia dado do sensor para o Flutter via notificação
+    String sensorData = "sensor:" + String(random(200, 350));
+    pCharacteristic-&gt;setValue(sensorData.c_str());
+    pCharacteristic-&gt;notify();
+  }
+  delay(1000);
+}</code></pre>
+<blockquote>💡 <strong>Versão ESP-IDF (avançado):</strong> se você migrar para o toolchain ESP-IDF nativo (Parte 1B), o equivalente usa <code>esp_gatts_api.h</code> / <code>esp_gap_ble_api.h</code> diretamente — veja o exemplo <code>esp-idf/examples/bluetooth/bluedroid/ble/gatt_server</code> na documentação oficial da Espressif.</blockquote>
+<h3 id="explicacao-do-programa-passo-a-passo">Explicação do programa, passo a passo</h3>
+<p>Esse firmware transforma o ESP32 em um <strong>servidor BLE (GATT server)</strong>: ele anuncia sua presença via Bluetooth, aceita conexão do app Flutter e troca dados com ele através de uma "característica" (characteristic).</p>
+<p><strong>1. Bibliotecas BLE (linhas 645-648)</strong></p>
+<p><code>BLEDevice</code>, <code>BLEServer</code>, <code>BLEUtils</code> e <code>BLE2902</code> fazem parte da stack BLE do ESP32 (via ESP32 BLE Arduino). Elas expõem a API do protocolo GATT (Generic Attribute Profile), que é o padrão usado por dispositivos BLE para organizar dados em <strong>serviços</strong> e <strong>características</strong>.</p>
+<p><strong>2. UUIDs (linhas 651-652)</strong></p>
+<ul><li><code>SERVICE_UUID</code> identifica o <strong>serviço BLE</strong> (um "pacote" de funcionalidades).</li><li><code>CHARACTERISTIC_UUID</code> identifica a <strong>característica</strong> dentro desse serviço — é o "canal" por onde os dados realmente trafegam (leitura, escrita, notificação).</li></ul>
+<p>Esses UUIDs precisam ser <strong>idênticos</strong> no código Flutter, pois é assim que o app localiza o serviço/característica corretos ao escanear dispositivos BLE próximos.</p>
+<p><strong>3. Variáveis globais (linhas 654-655)</strong></p>
+<ul><li><code>pCharacteristic</code>: ponteiro para a característica, usado depois no <code>loop()</code> para enviar dados.</li><li><code>deviceConnected</code>: flag booleana que controla se há um cliente (o app Flutter) conectado no momento.</li></ul>
+<p><strong>4. <code>ServerCallbacks</code> (linhas 657-667)</strong></p>
+<p>Classe que reage a eventos de conexão:</p>
+<ul><li><code>onConnect</code>: disparado quando o Flutter conecta → marca <code>deviceConnected = true</code>.</li><li><code>onDisconnect</code>: disparado quando o Flutter desconecta → marca <code>deviceConnected = false</code> e <strong>reinicia o advertising</strong> (sem isso, o ESP32 pararia de ser visível para novas conexões).</li></ul>
+<p><strong>5. <code>WriteCallbacks</code> (linhas 669-682)</strong></p>
+<p>Classe que reage a <strong>escritas</strong> feitas pelo app na característica. Sempre que o Flutter envia um comando (ex.: <code>"LED_ON"</code> ou <code>"LED_OFF"</code>), o método <code>onWrite</code> é chamado automaticamente e o ESP32 liga/desliga o LED do GPIO2 de acordo com o valor recebido. É aqui que, na prática, você adicionaria outros comandos (abrir relé, mover motor, etc.).</p>
+<p><strong>6. <code>setup()</code> (linhas 684-708)</strong> — configuração inicial, executada uma vez:</p>
+<ol><li>Inicia a serial e define o pino do LED como saída.</li><li><code>BLEDevice::init("ESP32-NFC-Lab")</code> — inicializa o rádio BLE com o nome que aparecerá para o celular ao escanear.</li><li>Cria o servidor BLE e associa os <code>ServerCallbacks</code>.</li><li>Cria o serviço (<code>SERVICE_UUID</code>) e, dentro dele, a característica (<code>CHARACTERISTIC_UUID</code>) com três propriedades:<ul><li><code>PROPERTY_READ</code> — o app pode ler o valor atual.</li><li><code>PROPERTY_WRITE</code> — o app pode escrever comandos (aciona o <code>WriteCallbacks</code>).</li><li><code>PROPERTY_NOTIFY</code> — o ESP32 pode empurrar atualizações para o app sem que ele precise ficar perguntando (polling).</li></ul></li><li><code>addDescriptor(new BLE2902())</code> — adiciona o descritor padrão exigido para que a notificação (<code>NOTIFY</code>) funcione corretamente no protocolo BLE.</li><li>Inicia o serviço e o advertising (o "sinal de rádio" que faz o ESP32 aparecer na lista de dispositivos BLE do celular).</li></ol>
+<p><strong>7. <code>loop()</code> (linhas 710-718)</strong> — executado continuamente:</p>
+<ul><li>Se houver um cliente conectado (<code>deviceConnected == true</code>), gera um valor simulado de sensor (<code>sensor:</code> + número aleatório entre 200 e 350), escreve esse valor na característica e chama <code>notify()</code> para <strong>empurrar</strong> o dado ao Flutter em tempo real.</li><li>Aguarda 1 segundo (<code>delay(1000)</code>) antes de repetir — ou seja, envia uma "leitura" por segundo.</li></ul>
+<p><strong>Resumo do fluxo de comunicação:</strong></p>
+<pre data-lang=""><code>Flutter escaneia BLE → encontra "ESP32-NFC-Lab" → conecta
+        ↓                                              ↓
+  onConnect() no ESP32                    Flutter escreve "LED_ON"
+        ↓                                              ↓
+deviceConnected = true                       onWrite() aciona o LED
+        ↓
+loop() começa a enviar notify() com dados do sensor a cada 1s
+        ↓
+Flutter recebe as notificações e atualiza a UI em tempo real</code></pre>
+<p>Em produção, o valor simulado (<code>random(200, 350)</code>) seria substituído pela leitura real de um sensor (ex.: temperatura via I2C), e o comando recebido no <code>WriteCallbacks</code> poderia acionar relés, motores ou qualquer atuador conectado aos GPIOs do ESP32.</p>
+<h3 id="pinos-importantes-para-projetos-com-ble--sensores">Pinos importantes para projetos com BLE + sensores</h3>
+<div class="tbl"><table><thead><tr><th>GPIO</th><th>Função recomendada</th></tr></thead><tbody><tr><td>GPIO2</td><td>LED onboard (feedback visual)</td></tr><tr><td>GPIO21 / GPIO22</td><td>SDA / SCL para sensores I2C</td></tr><tr><td>GPIO4</td><td>Sensor DHT22 ou touch</td></tr><tr><td>GPIO32–35</td><td>ADC1 (funciona com Wi-Fi ativo)</td></tr><tr><td>GPIO34, 35, 36, 39</td><td><strong>Input only</strong> — apenas leitura</td></tr><tr><td>GPIO6–11</td><td>⚠️ <strong>NÃO USE</strong> — flash interno</td></tr></tbody></table></div>
+<hr>
+<h1 id="parte-2b--esp32-com-wi-fi">PARTE 2B — ESP32 com Wi-Fi</h1>
+<hr>
+<h2 id="16-esp32-como-servidor-wi-fi-http-rest">16. ESP32 como servidor Wi-Fi (HTTP REST)</h2>
+<p>O ESP32-WROOM-32 tem rádio Wi-Fi 802.11 b/g/n embutido (confirmado nas specs da seção <a href="#1-o-que-voce-vai-precisar">1.1</a> — <code>CHIP_FEATURE_WIFI_BGN</code>), além do BLE. Os dois rádios compartilham a mesma antena mas podem ser usados de forma independente ou simultânea (Wi-Fi + BT coexistem via time-sharing gerenciado pelo SDK).</p>
+<h3 id="quando-usar-wi-fi-em-vez-de-ou-alem-de-ble">Quando usar Wi-Fi em vez de (ou além de) BLE</h3>
+<div class="tbl"><table><thead><tr><th>Critério</th><th>BLE</th><th>Wi-Fi</th></tr></thead><tbody><tr><td>Alcance</td><td>~10–30 m</td><td>Alcance do roteador (casa/escritório inteiro)</td></tr><tr><td>Consumo de energia</td><td>Muito baixo</td><td>Mais alto</td></tr><tr><td>Throughput</td><td>Baixo (poucos KB/s)</td><td>Alto (Mbps)</td></tr><tr><td>Requer roteador/rede</td><td>Não — conexão direta celular↔ESP32</td><td>Sim (modo Station) — ou o próprio ESP32 vira o roteador (modo AP)</td></tr><tr><td>Acesso de qualquer lugar (fora de casa)</td><td>Não</td><td>Sim, se a rede tiver acesso à internet e portas expostas/VPN</td></tr><tr><td>Protocolo típico no app Flutter</td><td><code>flutter_blue_plus</code> (GATT)</td><td><code>http</code>/<code>dio</code> (REST) ou <code>web_socket_channel</code></td></tr><tr><td>Bom para</td><td>Setup inicial, proximidade, campo (sem rede)</td><td>Automação doméstica, várias telas acessando o mesmo device, integração com Supabase direto do ESP32</td></tr></tbody></table></div>
+<blockquote>💡 <strong>Não é "um ou outro":</strong> um padrão comum é usar <strong>BLE para provisionar</strong> as credenciais Wi-Fi (o celular manda SSID/senha por BLE na primeira configuração) e depois o ESP32 conectar na rede e passar a responder por <strong>Wi-Fi</strong> no dia a dia. Fica fora do escopo deste guia introdutório, mas é o próximo passo natural depois de dominar os dois exemplos separados.</blockquote>
+<h3 id="firmware-esp32-como-servidor-http-arduino-ide">Firmware: ESP32 como servidor HTTP (Arduino IDE)</h3>
+<p>Usa a biblioteca <code>WebServer</code> (nativa do core ESP32, sem instalar nada extra). O ESP32 conecta na sua rede Wi-Fi (modo <strong>Station</strong>) e expõe endpoints HTTP equivalentes aos comandos BLE do exemplo anterior.</p>
+<pre data-lang="cpp"><code>#include &lt;WiFi.h&gt;
+#include &lt;WebServer.h&gt;
+
+const char *ssid = "SEU_WIFI_AQUI";
+const char *senha = "SUA_SENHA_AQUI";
+
+WebServer server(80);
+
+void handleLedOn() {
+  digitalWrite(2, HIGH);
+  server.send(200, "application/json", "{\"status\":\"led_on\"}");
+}
+
+void handleLedOff() {
+  digitalWrite(2, LOW);
+  server.send(200, "application/json", "{\"status\":\"led_off\"}");
+}
+
+void handleSensor() {
+  String json = "{\"sensor\":" + String(random(200, 350)) + "}";
+  server.send(200, "application/json", json);
+}
+
+void setup() {
+  Serial.begin(115200);
+  pinMode(2, OUTPUT);
+
+  WiFi.begin(ssid, senha);
+  Serial.print("Conectando ao Wi-Fi");
+  while (WiFi.status() != WL_CONNECTED) {
+    delay(500);
+    Serial.print(".");
+  }
+  Serial.println("\nConectado!");
+  Serial.print("IP do ESP32: ");
+  Serial.println(WiFi.localIP()); // ex: 192.168.0.42 — use este IP no Flutter
+
+  server.on("/led/on", handleLedOn);
+  server.on("/led/off", handleLedOff);
+  server.on("/sensor", handleSensor);
+  server.begin();
+  Serial.println("Servidor HTTP ativo.");
+}
+
+void loop() {
+  server.handleClient();
+}</code></pre>
+<blockquote>⚠️ <strong>IP dinâmico:</strong> por padrão o roteador atribui o IP via DHCP, e ele pode mudar após reiniciar o ESP32 ou o roteador. Para um IP estável, configure <strong>IP reservado (DHCP reservation)</strong> nas configurações do roteador para o MAC do ESP32 (o mesmo MAC mostrado por <code>WiFi.macAddress()</code> na seção <a href="#1-o-que-voce-vai-precisar">1.1</a>), ou use <code>WiFi.config(...)</code> no firmware para fixar um IP estático na rede local.</blockquote>
+<h3 id="chamando-os-endpoints-a-partir-do-flutter">Chamando os endpoints a partir do Flutter</h3>
+<pre data-lang="dart"><code>import 'package:http/http.dart' as http;
+import 'dart:convert';
+
+class EspHttpService {
+  final String baseUrl; // ex: 'http://192.168.0.42'
+
+  EspHttpService(this.baseUrl);
+
+  Future&lt;void&gt; ligarLed() =&gt; http.get(Uri.parse('$baseUrl/led/on'));
+  Future&lt;void&gt; desligarLed() =&gt; http.get(Uri.parse('$baseUrl/led/off'));
+
+  Future&lt;int&gt; lerSensor() async {
+    final res = await http.get(Uri.parse('$baseUrl/sensor'));
+    final data = jsonDecode(res.body) as Map&lt;String, dynamic&gt;;
+    return data['sensor'] as int;
+  }
+}</code></pre>
+<pre data-lang="yaml"><code># pubspec.yaml
+dependencies:
+  http: ^1.2.2</code></pre>
+<blockquote>⚠️ <strong>Mesma rede obrigatória:</strong> celular e ESP32 precisam estar na <strong>mesma rede Wi-Fi</strong> (mesmo SSID) para o app alcançar o IP local do ESP32 diretamente. Em redes com "isolamento de cliente" (AP isolation — comum em Wi-Fi de convidados) isso não funciona.</blockquote>
+<h3 id="testando-sem-o-app-pelo-navegador-ou-terminal">Testando sem o app (pelo navegador ou terminal)</h3>
+<p>Com o ESP32 conectado e o IP anotado no Monitor Serial:</p>
+<pre data-lang="bash"><code>curl http://192.168.0.42/sensor
+# {"sensor":287}</code></pre>
+<p>Ou abra <code>http://192.168.0.42/led/on</code> direto no navegador do celular/PC na mesma rede.</p>
+<h3 id="problemas-comuns-wi-fi">Problemas comuns (Wi-Fi)</h3>
+<div class="tbl"><table><thead><tr><th>Causa</th><th>Solução</th></tr></thead><tbody><tr><td><code>WiFi.status()</code> nunca fica <code>WL_CONNECTED</code></td><td>Conferir SSID/senha; ESP32 só suporta <strong>2.4 GHz</strong> — redes só-5GHz não funcionam</td></tr><tr><td>App não alcança o ESP32</td><td>Confirmar que celular e ESP32 estão na mesma rede; testar <code>curl</code>/navegador primeiro</td></tr><tr><td>IP muda depois de reiniciar</td><td>Configurar reserva de IP (DHCP) no roteador pelo MAC do ESP32</td></tr><tr><td>Funciona no PC mas não no celular</td><td>Checar isolamento de cliente (AP isolation) no roteador/rede de convidados</td></tr></tbody></table></div>
+<hr>
+<h2 id="161-esp32-com-wi-fi--ble-simultaneos">16.1 ESP32 com Wi-Fi + BLE simultâneos</h2>
+<p>O ESP32 consegue rodar os dois rádios <strong>ao mesmo tempo</strong> no mesmo firmware (coexistência Wi-Fi + BT via time-sharing, gerenciada pelo SDK — mesma observação da seção 16). Isso é útil, por exemplo, para o cenário citado na seção 16: <strong>BLE para provisionar</strong> (o celular manda SSID/senha por BLE) e <strong>Wi-Fi para o dia a dia</strong> (REST com o backend), ou simplesmente para expor os dois caminhos ao mesmo tempo, como no exemplo abaixo.</p>
+<p>O firmware junta exatamente o servidor BLE da seção 15 com o servidor HTTP da seção 16, sem alterar nenhum dos dois — só inicializa ambos no <code>setup()</code> e processa ambos no <code>loop()</code>.</p>
+<pre data-lang="cpp"><code>#include &lt;Arduino.h&gt;
+#include &lt;WiFi.h&gt;
+#include &lt;WebServer.h&gt;
+#include &lt;BLEDevice.h&gt;
+#include &lt;BLEServer.h&gt;
+#include &lt;BLEUtils.h&gt;
+#include &lt;BLE2902.h&gt;
+
+// ---------- Wi-Fi ----------
+const char *ssid = "SEU_WIFI_AQUI";
+const char *senha = "SUA_SENHA_AQUI";
+WebServer server(80);
+
+// ---------- BLE ----------
+#define SERVICE_UUID        "12345678-1234-1234-1234-123456789abc"
+#define CHARACTERISTIC_UUID "87654321-4321-4321-4321-cba987654321"
+
+BLECharacteristic *pCharacteristic;
+bool deviceConnected = false;
+
+class ServerCallbacks : public BLEServerCallbacks {
+  void onConnect(BLEServer *server) {
+    deviceConnected = true;
+    Serial.println("Flutter conectado via BLE!");
+  }
+  void onDisconnect(BLEServer *server) {
+    deviceConnected = false;
+    Serial.println("Flutter desconectado do BLE.");
+    server-&gt;startAdvertising();
+  }
+};
+
+class WriteCallbacks : public BLECharacteristicCallbacks {
+  void onWrite(BLECharacteristic *c) override {
+    String value = c-&gt;getValue();
+    Serial.print("Comando recebido via BLE: ");
+    Serial.println(value);
+
+    if (value == "LED_ON") {
+      digitalWrite(2, HIGH);
+    } else if (value == "LED_OFF") {
+      digitalWrite(2, LOW);
+    }
+  }
+};
+
+// ---------- Handlers HTTP ----------
+void handleLedOn() {
+  digitalWrite(2, HIGH);
+  server.send(200, "application/json", "{\"status\":\"led_on\"}");
+}
+
+void handleLedOff() {
+  digitalWrite(2, LOW);
+  server.send(200, "application/json", "{\"status\":\"led_off\"}");
+}
+
+void handleSensor() {
+  String json = "{\"sensor\":" + String(random(200, 350)) + "}";
+  server.send(200, "application/json", json);
+}
+
+void setupWifi() {
+  WiFi.begin(ssid, senha);
+  Serial.print("Conectando ao Wi-Fi");
+  while (WiFi.status() != WL_CONNECTED) {
+    delay(500);
+    Serial.print(".");
+  }
+  Serial.println("\nConectado!");
+  Serial.print("IP do ESP32: ");
+  Serial.println(WiFi.localIP());
+
+  server.on("/led/on", handleLedOn);
+  server.on("/led/off", handleLedOff);
+  server.on("/sensor", handleSensor);
+  server.begin();
+  Serial.println("Servidor HTTP ativo.");
+}
+
+void setupBle() {
+  BLEDevice::init("ESP32-NFC-Lab");
+  BLEServer *pServer = BLEDevice::createServer();
+  pServer-&gt;setCallbacks(new ServerCallbacks());
+
+  BLEService *pService = pServer-&gt;createService(SERVICE_UUID);
+  pCharacteristic = pService-&gt;createCharacteristic(
+    CHARACTERISTIC_UUID,
+    BLECharacteristic::PROPERTY_READ   |
+    BLECharacteristic::PROPERTY_WRITE  |
+    BLECharacteristic::PROPERTY_NOTIFY
+  );
+  pCharacteristic-&gt;addDescriptor(new BLE2902());
+  pCharacteristic-&gt;setCallbacks(new WriteCallbacks());
+
+  pService-&gt;start();
+  BLEAdvertising *pAdvertising = BLEDevice::getAdvertising();
+  pAdvertising-&gt;addServiceUUID(SERVICE_UUID);
+  pAdvertising-&gt;start();
+
+  Serial.println("BLE ativo — aguardando Flutter...");
+}
+
+void setup() {
+  Serial.begin(115200);
+  pinMode(2, OUTPUT);
+
+  setupWifi();
+  setupBle();
+}
+
+void loop() {
+  server.handleClient(); // atende requisições HTTP
+
+  if (deviceConnected) { // envia notificação BLE, se houver cliente conectado
+    String sensorData = "sensor:" + String(random(200, 350));
+    pCharacteristic-&gt;setValue(sensorData.c_str());
+    pCharacteristic-&gt;notify();
+  }
+}</code></pre>
+<h3 id="o-que-muda-em-relacao-aos-exemplos-separados">O que muda em relação aos exemplos separados</h3>
+<div class="tbl"><table><thead><tr><th>Ponto</th><th>Detalhe</th></tr></thead><tbody><tr><td>Inicialização</td><td><code>setupWifi()</code> e <code>setupBle()</code> são chamados um depois do outro no <code>setup()</code> — a ordem não importa</td></tr><tr><td><code>loop()</code></td><td>Precisa atender <strong>os dois</strong> a cada volta: <code>server.handleClient()</code> (Wi-Fi) e a checagem de <code>deviceConnected</code> (BLE)</td></tr><tr><td><code>delay(1000)</code></td><td>Removido do <code>loop()</code> — travar o loop com <code>delay</code> atrasa o atendimento das requisições HTTP. Se quiser notificar por BLE a cada 1s sem travar o Wi-Fi, use <code>millis()</code> para controlar o intervalo (padrão "non-blocking delay") em vez de <code>delay()</code></td></tr><tr><td>Consumo de energia</td><td>Rodar Wi-Fi + BLE juntos consome mais energia que qualquer um sozinho — relevante só se o projeto for a bateria</td></tr><tr><td>UUIDs / rotas</td><td>Idênticos aos exemplos das seções 15 e 16 — o app Flutter consegue falar com o mesmo ESP32 pelos dois caminhos (BLE e HTTP) ao mesmo tempo</td></tr></tbody></table></div>
+<blockquote>💡 <strong>Non-blocking delay para o <code>notify()</code> periódico</strong>, caso quera manter o envio a cada 1s sem usar <code>delay()</code>:  ``<code>cpp unsigned long lastNotify = 0; const unsigned long NOTIFY_INTERVAL = 1000;  void loop() {   server.handleClient();    if (deviceConnected &amp;&amp; millis() - lastNotify &gt;= NOTIFY_INTERVAL) {     lastNotify = millis();     String sensorData = "sensor:" + String(random(200, 350));     pCharacteristic-&gt;setValue(sensorData.c_str());     pCharacteristic-&gt;notify();   } } </code>``</blockquote>
+<hr>
+<h1 id="parte-3--flutter--nfc--ble">PARTE 3 — Flutter + NFC + BLE</h1>
+<hr>
+<h2 id="17-visao-geral-do-app">17. Visão geral do app</h2>
+<p><strong>Objetivo:</strong> sair do Flutter básico e evoluir para integração real com hardware e sistema operacional, com foco em <strong>NFC</strong>, <strong>Bluetooth BLE com ESP32</strong>, <strong>impressora térmica</strong>, <strong>Platform Channels</strong> e <strong>Isolates</strong>.</p>
+<p><strong>Progressão:</strong></p>
+<ol><li>Fundamentos de Flutter aplicados a hardware</li><li>Leitura e escrita de NFC — estados, sessões, payloads</li><li>Interpretação inteligente de tags via JSON tipado e executores de ação</li><li>Persistência local com Hive</li><li>Comunicação BLE com ESP32</li><li>Consulta ao backend a partir de IDs NFC</li><li>Impressão térmica via Bluetooth após leitura NFC</li><li>Platform Channels e código nativo Kotlin</li><li>Isolates, automação multi-etapa e produto escalável</li></ol>
+<blockquote><strong>NFC + Flutter ainda é pouco explorado. Isso pode gerar uma vantagem competitiva real.</strong></blockquote>
+<hr>
+<h2 id="18-conceitos-e-tecnologias">18. Conceitos e tecnologias</h2>
+<h3 id="nfc">NFC</h3>
+<p>Comunicação por aproximação (até ~4 cm). O celular atua como leitor de tags NFC físicas.</p>
+<p><strong>Regra de ouro:</strong></p>
+<blockquote>A tag NFC <strong>não deve armazenar dados críticos</strong>. Ela deve conter apenas um identificador. O app resolve o restante consultando backend ou regras internas.</blockquote>
+<pre data-lang="json"><code>// ✅ Correto — tag leve com referência
+{ "version": 1, "type": "gym_machine", "id": "leg_press_01" }
+
+// ❌ Errado — dados sensíveis na tag
+{ "name": "João", "cpf": "123.456.789-00", "balance": 500.00 }</code></pre>
+<p><strong>Estados da sessão NFC:</strong></p>
+<div class="tbl"><table><thead><tr><th>Estado</th><th>Descrição</th></tr></thead><tbody><tr><td><code>off</code></td><td>NFC desativado nas configurações</td></tr><tr><td><code>unsupported</code></td><td>Hardware não suporta NFC</td></tr><tr><td><code>idle</code></td><td>NFC disponível, sem sessão ativa</td></tr><tr><td><code>scanning</code></td><td>Aguardando aproximação de tag</td></tr><tr><td><code>done</code></td><td>Tag lida com sucesso</td></tr><tr><td><code>error</code></td><td>Leitura falhou</td></tr></tbody></table></div>
+<p><strong>Tipos de tag NFC:</strong></p>
+<div class="tbl"><table><thead><tr><th>Tipo</th><th>Memória</th><th>Regravável</th><th>Uso</th></tr></thead><tbody><tr><td>NTAG213</td><td>144 bytes</td><td>Sim</td><td>Automação, check-in</td></tr><tr><td>NTAG215</td><td>504 bytes</td><td>Sim</td><td>Payloads maiores</td></tr><tr><td>NTAG216</td><td>888 bytes</td><td>Sim</td><td>JSON complexo</td></tr><tr><td>Mifare</td><td>1KB–4KB</td><td>Sim</td><td>Controle de acesso</td></tr></tbody></table></div>
+<p><strong>Formatos NDEF:</strong></p>
+<ul><li><strong>Text Record</strong> — texto simples. Para testes iniciais.</li><li><strong>URI Record</strong> — URL. Abre browser ou deep link.</li><li><strong>External Type Record</strong> — payload binário customizado. Ideal para JSON em produção.</li></ul>
+<hr>
+<h3 id="bluetooth-ble">Bluetooth BLE</h3>
+<div class="tbl"><table><thead><tr><th>Conceito</th><th>Descrição</th></tr></thead><tbody><tr><td>Device</td><td>Dispositivo BLE (seu ESP32)</td></tr><tr><td>Service</td><td>Agrupamento de funcionalidades</td></tr><tr><td>Characteristic</td><td>Canal de leitura/escrita dentro de um Service</td></tr><tr><td>Descriptor</td><td>Metadado de uma Characteristic</td></tr><tr><td>Notification</td><td>Dado enviado automaticamente quando muda</td></tr><tr><td>RSSI</td><td>Intensidade do sinal (mais próximo de 0 = mais forte)</td></tr></tbody></table></div>
+<p><strong>Ciclo de vida:</strong></p>
+<pre data-lang=""><code>scan → dispositivo encontrado → connect → discover services →
+discover characteristics → read/write/notify → disconnect</code></pre>
+<hr>
+<h3 id="impressora-termica">Impressora Térmica</h3>
+<p>Impressão sem tinta baseada em calor. Protocolo mais comum: <strong>ESC/POS</strong>.</p>
+<p><strong>Comandos ESC/POS básicos:</strong></p>
+<div class="tbl"><table><thead><tr><th>Comando</th><th>Bytes</th><th>Efeito</th></tr></thead><tbody><tr><td>Init</td><td><code>0x1B 0x40</code></td><td>Reseta impressora</td></tr><tr><td>Align Center</td><td><code>0x1B 0x61 0x01</code></td><td>Centraliza texto</td></tr><tr><td>Align Left</td><td><code>0x1B 0x61 0x00</code></td><td>Alinha à esquerda</td></tr><tr><td>Bold On</td><td><code>0x1B 0x45 0x01</code></td><td>Negrito</td></tr><tr><td>Bold Off</td><td><code>0x1B 0x45 0x00</code></td><td>Remove negrito</td></tr><tr><td>Double Size On</td><td><code>0x1D 0x21 0x11</code></td><td>Texto 2x</td></tr><tr><td>Cut Paper</td><td><code>0x1D 0x56 0x42 0x00</code></td><td>Corta papel</td></tr></tbody></table></div>
+<hr>
+<h3 id="platform-channels">Platform Channels</h3>
+<div class="tbl"><table><thead><tr><th>Tipo</th><th>Uso</th></tr></thead><tbody><tr><td><code>MethodChannel</code></td><td>Chamada síncrona Dart → nativo → resposta</td></tr><tr><td><code>EventChannel</code></td><td>Stream contínuo nativo → Dart</td></tr><tr><td><code>BasicMessageChannel</code></td><td>Mensagens bidirecionais customizadas</td></tr></tbody></table></div>
+<hr>
+<h3 id="isolates">Isolates</h3>
+<div class="tbl"><table><thead><tr><th>Situação</th><th>Usar Isolate?</th></tr></thead><tbody><tr><td>Parse de JSON pequeno</td><td>Não</td></tr><tr><td>Parse de JSON com 10.000+ registros</td><td>Sim</td></tr><tr><td>Stream BLE com alta frequência</td><td>Sim</td></tr><tr><td>Criptografia de payloads</td><td>Sim</td></tr><tr><td>Operação de rede simples</td><td>Não</td></tr></tbody></table></div>
+<pre data-lang="dart"><code>Future&lt;List&lt;NfcAction&gt;&gt; parsePayloadList(String rawJson) async {
+  return compute(_parseInBackground, rawJson);
+}
+
+List&lt;NfcAction&gt; _parseInBackground(String rawJson) {
+  final list = jsonDecode(rawJson) as List;
+  return list.map((e) =&gt; NfcAction.fromJson(e)).toList();
+}</code></pre>
+<hr>
+<h3 id="hive-vs-sqlite">Hive vs SQLite</h3>
+<div class="tbl"><table><thead><tr><th>Critério</th><th>Hive</th><th>SQLite (drift/sqflite)</th></tr></thead><tbody><tr><td>Configuração</td><td>Simples</td><td>Mais verbosa</td></tr><tr><td>Queries complexas</td><td>Limitado</td><td>Poderoso</td></tr><tr><td>Performance em leituras simples</td><td>Excelente</td><td>Boa</td></tr><tr><td>Uso ideal</td><td>Cache, histórico</td><td>Dados relacionais complexos</td></tr></tbody></table></div>
+<hr>
+<h3 id="firebase-vs-supabase">Firebase vs Supabase</h3>
+<div class="tbl"><table><thead><tr><th>Feature</th><th>Firebase</th><th>Supabase</th></tr></thead><tbody><tr><td>Banco de dados</td><td>Firestore (NoSQL)</td><td>PostgreSQL (relacional)</td></tr><tr><td>Auth</td><td>Firebase Auth</td><td>Supabase Auth (JWT)</td></tr><tr><td>Tempo real</td><td>Firestore listeners</td><td>Realtime subscriptions</td></tr><tr><td>Open source</td><td>Não</td><td>Sim</td></tr></tbody></table></div>
+<blockquote><strong>Para projetos NFC:</strong> Supabase é recomendado por permitir queries SQL e joins entre tabelas.</blockquote>
+<hr>
+<h2 id="19-arquitetura-recomendada">19. Arquitetura recomendada</h2>
+<h3 id="estrutura-de-pastas">Estrutura de pastas</h3>
+<pre data-lang=""><code>lib/
+├── core/
+│   ├── errors/              ← classes de erro tipado
+│   ├── permissions/         ← PermissionService centralizado
+│   ├── platform/            ← Platform Channels
+│   ├── routes/              ← go_router e rotas nomeadas
+│   └── storage/             ← Hive init e box management
+├── features/
+│   ├── nfc/
+│   │   ├── data/            ← NfcService, NfcPayloadParser
+│   │   ├── domain/          ← NfcAction, NfcTagModel, NfcState
+│   │   └── presentation/    ← NfcPage, widgets de estado
+│   ├── bluetooth/
+│   │   ├── data/            ← BleService
+│   │   ├── domain/          ← BleDeviceModel, BleState
+│   │   └── presentation/    ← BleScanPage, DeviceTile
+│   ├── printer/
+│   │   ├── data/            ← PrinterService, EscPosBuilder
+│   │   ├── domain/          ← ReceiptModel
+│   │   └── presentation/    ← PrinterPage, ReceiptPreview
+│   ├── automation/
+│   │   ├── data/            ← AutomationRepository
+│   │   ├── domain/          ← AutomationRule, FlowExecutor
+│   │   └── presentation/    ← AutomationPage, RuleCard
+│   └── history/
+│       ├── data/            ← HistoryService
+│       ├── domain/          ← HistoryItem
+│       └── presentation/    ← HistoryPage, HistoryFilter
+└── main.dart</code></pre>
+<h3 id="separacao-de-responsabilidades">Separação de responsabilidades</h3>
+<div class="tbl"><table><thead><tr><th>Camada</th><th>Responsabilidade</th></tr></thead><tbody><tr><td><code>data</code></td><td>Acesso a APIs, NFC, BLE, banco local e integrações externas</td></tr><tr><td><code>domain</code></td><td>Modelos, regras de negócio e casos de uso</td></tr><tr><td><code>presentation</code></td><td>Telas, estados reativos e interação com o usuário</td></tr></tbody></table></div>
+<h3 id="fluxo-de-dados-nfc-completo">Fluxo de dados NFC completo</h3>
+<pre data-lang=""><code>Tag aproximada
+    ↓
+NfcService.startSession()
+    ↓
+NfcPayloadParser.parse(rawBytes)
+    ↓
+NfcAction.fromJson(payload)
+    ↓
+NfcActionExecutor.execute(action)
+    ├── navigate    → go_router.push(screen)
+    ├── api_call    → Repository.getById(id)
+    ├── ble_command → BleService.write(command) → ESP32
+    ├── print       → PrinterService.print(receipt)
+    └── register    → HistoryService.save(event)</code></pre>
+<hr>
+<h2 id="20-stack-recomendada">20. Stack recomendada</h2>
+<div class="tbl"><table><thead><tr><th>Tecnologia</th><th>Pacote</th><th>Versão</th></tr></thead><tbody><tr><td>NFC</td><td><code>nfc_manager</code></td><td>^3.5.0</td></tr><tr><td>Bluetooth BLE</td><td><code>flutter_blue_plus</code></td><td>^1.32.12</td></tr><tr><td>Armazenamento local</td><td><code>hive</code> + <code>hive_flutter</code></td><td>^2.2.3</td></tr><tr><td>Backend</td><td>Supabase ou Firebase</td><td>—</td></tr><tr><td>Navegação</td><td><code>go_router</code></td><td>^14.2.0</td></tr><tr><td>Permissões</td><td><code>permission_handler</code></td><td>^11.3.1</td></tr><tr><td>Geração de código</td><td><code>hive_generator</code> + <code>build_runner</code></td><td>—</td></tr><tr><td>Processamento pesado</td><td>Isolates / <code>compute</code></td><td>—</td></tr></tbody></table></div>
+<hr>
+<h2 id="21-hardware-necessario">21. Hardware necessário</h2>
+<div class="tbl"><table><thead><tr><th>Item</th><th>Por quê</th><th>Custo estimado</th></tr></thead><tbody><tr><td>Tags / cartões NFC</td><td>Simular usuários, comandos e objetos</td><td>R$ 20–50</td></tr><tr><td>Tags NFC adesivas</td><td>Fixar em equipamentos ou objetos reais</td><td>R$ 15–40</td></tr><tr><td><strong>ESP32-WROOM-32</strong></td><td><strong>Criar seu próprio dispositivo BLE</strong></td><td><strong>R$ 30–50 (já tem!)</strong></td></tr><tr><td>Impressora térmica BT 58mm</td><td>Imprimir comprovantes reais</td><td>R$ 80–150</td></tr><tr><td>Celular Android físico</td><td>Testar NFC e BLE (emulador não funciona)</td><td>—</td></tr></tbody></table></div>
+<p><strong>Kit básico:</strong> tags NFC + ESP32 (já tem!) + impressora simples → R$ 120–200   <strong>Kit ideal:</strong> tags em cartão e adesivo + ESP32 com sensores + impressora melhor → R$ 250–450</p>
+<h3 id="estrategia-com-5-cartoes-nfc">Estratégia com 5 cartões NFC</h3>
+<div class="tbl"><table><thead><tr><th>Cartão</th><th>Uso sugerido</th><th>Formato</th></tr></thead><tbody><tr><td>1</td><td>Teste básico — texto</td><td>Text Record NDEF</td></tr><tr><td>2</td><td>Deep link</td><td>URI Record NDEF</td></tr><tr><td>3</td><td>Ação JSON — navegar</td><td>External Type com JSON</td></tr><tr><td>4</td><td>Ação JSON — registrar</td><td>External Type com JSON</td></tr><tr><td>5</td><td>Experimentos livres</td><td>Qualquer</td></tr></tbody></table></div>
+<h3 id="recomendacoes-de-tag-por-caso-de-uso">Recomendações de tag por caso de uso</h3>
+<div class="tbl"><table><thead><tr><th>Caso de uso</th><th>Tag recomendada</th><th>Motivo</th></tr></thead><tbody><tr><td>Identificação de equipamento</td><td>NTAG213</td><td>Barata, 144 bytes é suficiente</td></tr><tr><td>Payload JSON com campos extra</td><td>NTAG215</td><td>504 bytes, margem confortável</td></tr><tr><td>Controle de acesso</td><td>Mifare Classic</td><td>Suporte a autenticação nativa</td></tr><tr><td>Adesivo em superfície metálica</td><td>NFC com ferrite</td><td>Funciona sobre metal</td></tr></tbody></table></div>
+<hr>
+<h2 id="22-base-flutter-para-hardware-setup-inicial">22. Base Flutter para hardware (setup inicial)</h2>
+<pre data-lang="bash"><code>flutter create flutter_hardware_lab
+cd flutter_hardware_lab</code></pre>
+<pre data-lang="yaml"><code># pubspec.yaml
+dependencies:
+  flutter:
+    sdk: flutter
+  permission_handler: ^11.3.1
+  hive: ^2.2.3
+  hive_flutter: ^1.1.0
+  go_router: ^14.2.0
+
+dev_dependencies:
+  hive_generator: ^2.0.1
+  build_runner: ^2.4.9</code></pre>
+<p><strong>Permissões no <code>AndroidManifest.xml</code>:</strong></p>
+<pre data-lang="xml"><code>&lt;uses-permission android:name="android.permission.NFC" /&gt;
+&lt;uses-permission android:name="android.permission.BLUETOOTH_SCAN"
+    android:usesPermissionFlags="neverForLocation" /&gt;
+&lt;uses-permission android:name="android.permission.BLUETOOTH_CONNECT" /&gt;
+&lt;uses-permission android:name="android.permission.ACCESS_FINE_LOCATION" /&gt;
+&lt;uses-feature android:name="android.hardware.nfc" android:required="false" /&gt;</code></pre>
+<p><strong>Serviço de permissões centralizado:</strong></p>
+<pre data-lang="dart"><code>import 'package:permission_handler/permission_handler.dart';
+
+class PermissionService {
+  Future&lt;bool&gt; requestBluetoothPermissions() async {
+    final statuses = await [
+      Permission.bluetoothScan,
+      Permission.bluetoothConnect,
+      Permission.location,
+    ].request();
+    return statuses.values.every((s) =&gt; s.isGranted);
+  }
+
+  Future&lt;bool&gt; requestStoragePermission() async {
+    return (await Permission.storage.request()).isGranted;
+  }
+}</code></pre>
+<p><strong>Resultado esperado:</strong> app rodando no celular físico, estrutura por features, tela Home com cards para NFC, Bluetooth, Histórico, Impressora e Platform Channel.</p>
+<hr>
+<h2 id="23-nivel-1--nfc-playground">23. Nível 1 — NFC Playground</h2>
+<pre data-lang="yaml"><code>dependencies:
+  nfc_manager: ^3.5.0</code></pre>
+<p><strong>Estado da sessão NFC:</strong></p>
+<pre data-lang="dart"><code>enum NfcSessionState { idle, scanning, done, error }
+
+class NfcState {
+  final NfcSessionState session;
+  final String? payload;
+  final String? errorMessage;
+
+  const NfcState({required this.session, this.payload, this.errorMessage});
+
+  factory NfcState.idle()              =&gt; const NfcState(session: NfcSessionState.idle);
+  factory NfcState.scanning()          =&gt; const NfcState(session: NfcSessionState.scanning);
+  factory NfcState.done(String p)      =&gt; NfcState(session: NfcSessionState.done, payload: p);
+  factory NfcState.error(String msg)   =&gt; NfcState(session: NfcSessionState.error, errorMessage: msg);
+}</code></pre>
+<p><strong>Serviço NFC com extração de payload NDEF:</strong></p>
+<pre data-lang="dart"><code>import 'dart:convert';
+import 'package:nfc_manager/nfc_manager.dart';
+
+class NfcService {
+  Future&lt;bool&gt; isAvailable() async =&gt;
+      (await NfcManager.instance.checkAvailability()) == NfcAvailability.enabled;
+
+  Future&lt;void&gt; startReading({
+    required void Function(String payload) onTagRead,
+    required void Function(String error) onError,
+  }) async {
+    if (!await isAvailable()) {
+      onError('NFC não disponível. Ative nas configurações.');
+      return;
+    }
+
+    await NfcManager.instance.startSession(
+      alertMessageIos: 'Aproxime a tag NFC.',
+      onDiscovered: (tag) async {
+        try {
+          final payload = _extractNdefPayload(tag);
+          onTagRead(payload);
+          await stopReading(alertMessageIos: 'Leitura concluída.');
+        } catch (e) {
+          onError(e.toString());
+          await stopReading(errorMessageIos: e.toString());
+        }
+      },
+    );
+  }
+
+  String _extractNdefPayload(NfcTag tag) {
+    final ndef = Ndef.from(tag);
+    if (ndef == null) throw Exception('Tag não suporta NDEF.');
+
+    final message = ndef.cachedMessage;
+    if (message == null || message.records.isEmpty) throw Exception('Tag NDEF vazia.');
+
+    final record = message.records.first;
+    final bytes = record.payload;
+
+    // Text Record
+    if (record.typeNameFormat == NdefTypeNameFormat.nfcWellknown &amp;&amp;
+        String.fromCharCodes(record.type) == 'T') {
+      final langLength = bytes[0] &amp; 0x3F;
+      return utf8.decode(bytes.sublist(1 + langLength));
+    }
+
+    // URI Record
+    if (record.typeNameFormat == NdefTypeNameFormat.nfcWellknown &amp;&amp;
+        String.fromCharCodes(record.type) == 'U') {
+      const prefixes = ['', 'http://www.', 'https://www.', 'https://', 'http://'];
+      final prefix = bytes[0] &lt; prefixes.length ? prefixes[bytes[0]] : '';
+      return prefix + utf8.decode(bytes.sublist(1));
+    }
+
+    return utf8.decode(bytes);
+  }
+
+  Future&lt;void&gt; writeText(String text) async {
+    await NfcManager.instance.startSession(
+      alertMessageIos: 'Aproxime a tag para gravar.',
+      onDiscovered: (tag) async {
+        final ndef = Ndef.from(tag);
+        if (ndef == null || !ndef.isWritable) throw Exception('Tag não suporta escrita NDEF.');
+        await ndef.write(NdefMessage([NdefRecord.createText(text)]));
+        await stopReading(alertMessageIos: 'Gravação concluída.');
+      },
+    );
+  }
+
+  Future&lt;void&gt; writeUri(Uri uri) async {
+    await NfcManager.instance.startSession(
+      alertMessageIos: 'Aproxime a tag para gravar.',
+      onDiscovered: (tag) async {
+        final ndef = Ndef.from(tag);
+        if (ndef == null || !ndef.isWritable) throw Exception('Tag não suporta escrita NDEF.');
+        await ndef.write(NdefMessage([NdefRecord.createUri(uri)]));
+        await stopReading(alertMessageIos: 'URL gravada.');
+      },
+    );
+  }
+
+  Future&lt;void&gt; stopReading({String? alertMessageIos, String? errorMessageIos}) async {
+    try {
+      await NfcManager.instance.stopSession(
+        alertMessageIos: alertMessageIos,
+        errorMessageIos: errorMessageIos,
+      );
+    } catch (_) {}
+  }
+}</code></pre>
+<blockquote>⚠️ <strong>Tags com lock bit ativado:</strong> nem todas as tags NFC permitem regravação. Tags com o <em>lock bit</em> ativado (comum em tags pré-gravadas ou "read-only") vão falhar em <code>ndef.write()</code> mesmo que <code>ndef.isWritable</code> retorne <code>true</code> antes da trava ser aplicada em produção — teste a regravação antes de distribuir tags em produção.</blockquote>
+<p><strong>Tela NFC com estados distintos:</strong></p>
+<pre data-lang="dart"><code>class NfcPlaygroundPage extends StatefulWidget {
+  const NfcPlaygroundPage({super.key});
+
+  @override
+  State&lt;NfcPlaygroundPage&gt; createState() =&gt; _NfcPlaygroundPageState();
+}
+
+class _NfcPlaygroundPageState extends State&lt;NfcPlaygroundPage&gt; {
+  final _nfcService = NfcService();
+  NfcState _state = NfcState.idle();
+
+  Future&lt;void&gt; _startReading() async {
+    final available = await _nfcService.isAvailable();
+    if (!available) {
+      setState(() =&gt; _state = NfcState.error('NFC não disponível.'));
+      return;
+    }
+    setState(() =&gt; _state = NfcState.scanning());
+    await _nfcService.startReading(
+      onTagRead: (payload) =&gt; setState(() =&gt; _state = NfcState.done(payload)),
+      onError: (err) =&gt; setState(() =&gt; _state = NfcState.error(err)),
+    );
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return Scaffold(
+      appBar: AppBar(title: const Text('NFC Playground')),
+      body: Padding(
+        padding: const EdgeInsets.all(16),
+        child: Column(
+          children: [
+            _buildStateWidget(),
+            const SizedBox(height: 24),
+            if (_state.session != NfcSessionState.scanning)
+              ElevatedButton(
+                onPressed: _startReading,
+                child: const Text('Ler tag NFC'),
+              ),
+          ],
+        ),
+      ),
+    );
+  }
+
+  Widget _buildStateWidget() {
+    return switch (_state.session) {
+      NfcSessionState.idle =&gt; const Text('Aguardando leitura NFC...'),
+      NfcSessionState.scanning =&gt; const Text('Aproxime a tag NFC...'),
+      NfcSessionState.done =&gt; Text('Payload: ${_state.payload}'),
+      NfcSessionState.error =&gt; Text(
+          'Erro: ${_state.errorMessage}',
+          style: const TextStyle(color: Colors.red),
+        ),
+    };
+  }
+}</code></pre>
+<hr>
+<h2 id="24-nivel-2--bluetooth-ble-com-esp32">24. Nível 2 — Bluetooth BLE com ESP32</h2>
+<p><strong>Modelo de dispositivo BLE (indicador de sinal):</strong></p>
+<pre data-lang="dart"><code>import 'package:flutter_blue_plus/flutter_blue_plus.dart';
+
+enum SignalStrength { strong, medium, weak, veryWeak }
+
+class BleDeviceModel {
+  final BluetoothDevice device;
+  final int rssi;
+  final bool isConnected;
+
+  const BleDeviceModel({
+    required this.device,
+    required this.rssi,
+    required this.isConnected,
+  });
+
+  String get displayName =&gt;
+      device.platformName.isNotEmpty ? device.platformName : 'Dispositivo sem nome';
+
+  SignalStrength get signal {
+    if (rssi &gt; -60) return SignalStrength.strong;
+    if (rssi &gt; -75) return SignalStrength.medium;
+    if (rssi &gt; -90) return SignalStrength.weak;
+    return SignalStrength.veryWeak;
+  }
+}</code></pre>
+<p><strong>Serviço BLE com reconexão e streams:</strong></p>
+<pre data-lang="dart"><code>import 'dart:async';
+import 'package:flutter_blue_plus/flutter_blue_plus.dart';
+
+class BleService {
+  final Map&lt;String, StreamSubscription&gt; _subscriptions = {};
+
+  Stream&lt;List&lt;ScanResult&gt;&gt; get scanResults =&gt; FlutterBluePlus.scanResults;
+  Stream&lt;bool&gt; get isScanning =&gt; FlutterBluePlus.isScanning;
+
+  Future&lt;void&gt; startScan({Duration timeout = const Duration(seconds: 5)}) =&gt;
+      FlutterBluePlus.startScan(timeout: timeout);
+
+  Future&lt;void&gt; stopScan() =&gt; FlutterBluePlus.stopScan();
+
+  Future&lt;void&gt; connect(BluetoothDevice device) async {
+    await device.connect(autoConnect: false);
+    _subscriptions[device.remoteId.str] = device.connectionState.listen((state) {
+      if (state == BluetoothConnectionState.disconnected) {
+        Future.delayed(const Duration(seconds: 3), () {
+          if (device.isDisconnected) device.connect(autoConnect: false);
+        });
+      }
+    });
+  }
+
+  Future&lt;void&gt; disconnect(BluetoothDevice device) async {
+    _subscriptions[device.remoteId.str]?.cancel();
+    _subscriptions.remove(device.remoteId.str);
+    await device.disconnect();
+  }
+
+  Future&lt;List&lt;BluetoothService&gt;&gt; discoverServices(BluetoothDevice device) =&gt;
+      device.discoverServices();
+
+  Future&lt;String&gt; readCharacteristic(BluetoothCharacteristic c) async {
+    final bytes = await c.read();
+    return String.fromCharCodes(bytes);
+  }
+
+  Future&lt;void&gt; writeCharacteristic(BluetoothCharacteristic c, String data) async {
+    await c.write(data.codeUnits);
+  }
+
+  Future&lt;void&gt; writeCommand({required String deviceId, required String command}) async {
+    final device = FlutterBluePlus.connectedDevices
+        .firstWhere((d) =&gt; d.remoteId.str == deviceId);
+    final services = await device.discoverServices();
+    for (final service in services) {
+      for (final char in service.characteristics) {
+        if (char.properties.write) {
+          await char.write(command.codeUnits);
+          return;
+        }
+      }
+    }
+    throw Exception('Nenhuma Characteristic gravável encontrada.');
+  }
+
+  Stream&lt;String&gt; notificationsStream(BluetoothCharacteristic c) async* {
+    await c.setNotifyValue(true);
+    await for (final bytes in c.onValueReceived) {
+      yield String.fromCharCodes(bytes);
+    }
+  }
+
+  void dispose() {
+    for (final sub in _subscriptions.values) { sub.cancel(); }
+    _subscriptions.clear();
+  }
+}</code></pre>
+<p><strong>Tela de scan com indicador de sinal:</strong></p>
+<pre data-lang="dart"><code>class BleScanPage extends StatefulWidget {
+  const BleScanPage({super.key});
+
+  @override
+  State&lt;BleScanPage&gt; createState() =&gt; _BleScanPageState();
+}
+
+class _BleScanPageState extends State&lt;BleScanPage&gt; {
+  final _ble = BleService();
+
+  @override
+  void initState() {
+    super.initState();
+    _ble.startScan();
+  }
+
+  @override
+  void dispose() {
+    _ble.stopScan();
+    _ble.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return Scaffold(
+      appBar: AppBar(title: const Text('BLE Scanner')),
+      body: StreamBuilder&lt;List&lt;ScanResult&gt;&gt;(
+        stream: _ble.scanResults,
+        builder: (context, snapshot) {
+          final results = snapshot.data ?? [];
+          return ListView.builder(
+            itemCount: results.length,
+            itemBuilder: (context, index) {
+              final r = results[index];
+              final model = BleDeviceModel(
+                device: r.device,
+                rssi: r.rssi,
+                isConnected: r.device.isConnected,
+              );
+              return ListTile(
+                leading: Icon(
+                  Icons.bluetooth,
+                  color: model.isConnected ? Colors.green : Colors.blue,
+                ),
+                title: Text(model.displayName),
+                subtitle: Text('RSSI: ${model.rssi} dBm · ${model.signal.name}'),
+                trailing: model.isConnected
+                    ? const Icon(Icons.check_circle, color: Colors.green)
+                    : null,
+                onTap: () =&gt; _ble.connect(r.device),
+              );
+            },
+          );
+        },
+      ),
+    );
+  }
+}</code></pre>
+<p><strong>Fluxo completo NFC → BLE → ESP32:</strong></p>
+<pre data-lang=""><code>1. Usuário aproxima tag NFC do celular
+2. NfcService lê payload JSON da tag
+3. NfcPayloadParser interpreta: action = "ble_command"
+4. NfcActionExecutor chama BleService.writeCommand()
+5. BleService encontra o ESP32 já conectado
+6. Envia string "LED_ON" para a Characteristic do ESP32
+7. ESP32 recebe via onWrite() e acende o LED
+8. ESP32 envia confirmação via notify()
+9. Flutter recebe via notificationsStream()
+10. HistoryService.saveEvent() registra a operação</code></pre>
+<hr>
+<h2 id="25-nivel-3--nfc--backend">25. Nível 3 — NFC + Backend</h2>
+<p><strong>Conceito:</strong> a tag NFC guarda só um ID leve (<code>{ type, id }</code>). O app lê a tag, usa o ID para consultar um backend (Supabase) e busca os dados reais do "equipamento". Se a consulta falhar (sem internet, etc.), cai para um cache local (Hive) salvo da última consulta bem-sucedida.</p>
+<p><strong>Peças que este nível propõe:</strong></p>
+<ol><li><strong><code>Equipment</code></strong> — modelo do dado retornado (<code>id</code>, <code>name</code>, <code>type</code>, <code>description</code>, <code>videoUrl</code>, <code>muscleGroups</code>).</li><li><strong><code>EquipmentRepository</code></strong> — busca no Supabase, grava resultado no Hive (<code>equipment_cache</code> box), e em caso de erro faz fallback pro cache.</li><li><strong>Tela (<code>BackendPage</code>)</strong> — reproduz o fluxo visual em 5 passos (tag lida → extrair ID → consultar API → exibir dados → salvar histórico), mais um card de "status da conexão" (latência) e outro com o JSON de resposta.</li></ol>
+<p><strong>Modelo de equipamento (caso GymTag):</strong></p>
+<pre data-lang="dart"><code>class Equipment {
+  final String id;
+  final String name;
+  final String type;
+  final String description;
+  final String? videoUrl;
+  final List&lt;String&gt; muscleGroups;
+
+  const Equipment({
+    required this.id,
+    required this.name,
+    required this.type,
+    required this.description,
+    this.videoUrl,
+    required this.muscleGroups,
+  });
+
+  factory Equipment.fromJson(Map&lt;String, dynamic&gt; json) =&gt; Equipment(
+        id: json['id'] as String,
+        name: json['name'] as String,
+        type: json['type'] as String,
+        description: json['description'] as String,
+        videoUrl: json['video_url'] as String?,
+        muscleGroups: List&lt;String&gt;.from(json['muscle_groups'] as List),
+      );
+}</code></pre>
+<p><strong>Repository com cache offline:</strong></p>
+<pre data-lang="dart"><code>class EquipmentRepository {
+  final SupabaseClient _supabase;
+  static const _cacheBox = 'equipment_cache';
+
+  EquipmentRepository(this._supabase);
+
+  Future&lt;Map&lt;String, dynamic&gt;&gt; getById(String id) async {
+    try {
+      final response = await _supabase
+          .from('equipments').select().eq('id', id).single();
+      await _saveToCache(id, response);
+      return response;
+    } catch (_) {
+      final cached = await _loadFromCache(id);
+      if (cached != null) return cached;
+      rethrow;
+    }
+  }
+
+  Future&lt;void&gt; _saveToCache(String id, Map&lt;String, dynamic&gt; data) async =&gt;
+      (await Hive.openBox(_cacheBox)).put(id, data);
+
+  Future&lt;Map&lt;String, dynamic&gt;?&gt; _loadFromCache(String id) async =&gt;
+      (await Hive.openBox(_cacheBox)).get(id) as Map&lt;String, dynamic&gt;?;
+}</code></pre>
+<p><strong>Fluxo técnico:</strong></p>
+<pre data-lang=""><code>Tag NFC lida → App extrai { type, id }
+    ↓
+Repository.getById(type, id)
+    ├── Tenta fetch no Supabase → salva no cache Hive
+    └── Falha → carrega do cache Hive
+    ↓
+App exibe dados reais
+    ↓
+HistoryService.saveEvent(success/failure)</code></pre>
+<p><strong>Tela (<code>BackendPage</code>)</strong> — reproduz o fluxo visual em 5 passos:</p>
+<ol><li>Tag NFC lida (mock/real)</li><li>Extrair ID</li><li>Consultar API</li><li>Exibir dados</li><li>Salvar histórico</li></ol>
+<p>Mais um card com "status da conexão" (latência) e outro com o JSON de resposta.</p>
+<h3 id="251-estado-no-projeto-atual-devicehub">25.1 Estado no projeto atual (<code>DeviceHub</code>)</h3>
+<blockquote>💡 Esta subseção documenta o estado real do código no momento em que este nível foi planejado — útil como checklist de partida, mas confira o código antes de assumir que ainda está assim.</blockquote>
+<ul><li><code>hive</code> + <code>hive_flutter</code> <strong>já estão no <code>pubspec.yaml</code></strong> → cache local pronto para usar.</li><li><strong><code>supabase_flutter</code> NÃO está no <code>pubspec.yaml</code></strong> → precisa ser adicionado, e é preciso um</li></ul>
+<p>  projeto Supabase real (URL + anon key) para funcionar de verdade.</p>
+<ul><li><code>BackendPage</code> atual (<code>lib/features/backend/backend_page.dart</code>) está vazia (só um <code>Scaffold</code> com <code>Container()</code>).</li><li>Padrão de arquitetura usado nos outros níveis (NFC, BLE): <code>Controller</code> com <code>ValueNotifier&lt;Estado&gt;</code><ul><li><code>Page</code> (StatefulWidget) que escuta via <code>ValueListenableBuilder</code>, com widgets de estado no</li></ul></li></ul>
+<p>  design system (<code>device_hub_ble_states.dart</code>, <code>device_hub_nfc_states.dart</code>).</p>
+<h3 id="252-mock-primeiro-supabase-depois">25.2 Mock primeiro, Supabase depois</h3>
+<div class="tbl"><table><thead><tr><th></th><th>Simulação (mock)</th><th>Supabase real</th></tr></thead><tbody><tr><td>Dependência nova</td><td>Nenhuma</td><td><code>supabase_flutter</code> no pubspec</td></tr><tr><td>Credenciais externas</td><td>Não precisa</td><td>Precisa criar projeto Supabase + tabela <code>equipments</code> + URL/anon key</td></tr><tr><td>Fluxo visual (5 passos, JSON, latência)</td><td>Idêntico — dados mockados em memória, como no protótipo HTML (<code>simApi()</code>)</td><td>Idêntico — só que os dados vêm de verdade</td></tr><tr><td>Cache Hive</td><td>Opcional (não essencial se já é mock)</td><td>Faz sentido de verdade — fallback real para quando a API cair</td></tr><tr><td>Esforço</td><td>Baixo — só UI + Controller</td><td>Médio/alto — precisa configurar conta Supabase, tabela, políticas RLS, seed de dados</td></tr></tbody></table></div>
+<p>Dá pra fazer <strong>em duas etapas</strong>, reaproveitando 100% do trabalho:</p>
+<ol><li><strong>Agora:</strong> implementar o fluxo completo (<code>BackendController</code> + <code>BackendPage</code>) com dados</li></ol>
+<p>   mockados (iguais aos 3 exemplos do protótipo: <code>leg_press_01</code>, <code>bench_press_02</code>, <code>pull_down_03</code>),    já estruturado atrás de um <code>EquipmentRepository</code> com uma interface abstrata.</p>
+<ol><li><strong>Depois:</strong> quando tiver o projeto Supabase criado, trocar só a implementação do</li></ol>
+<p>   <code>EquipmentRepository</code> (de mock para <code>supabase_flutter</code> real) e ligar o cache Hive como fallback    — sem tocar na <code>BackendPage</code> nem no <code>Controller</code>.</p>
+<p>Isso segue o mesmo padrão dos outros níveis do guia (repository abstraído da UI) e evita bloquear a implementação da tela por causa de uma conta Supabase que ainda não existe.</p>
+<h3 id="253-ligando-o-nivel-1-nfc-ao-nivel-3-backend">25.3 Ligando o Nível 1 (NFC) ao Nível 3 (Backend)</h3>
+<h4 id="estado-atual-do-codigo">Estado atual do código</h4>
+<p>Hoje o <code>NfcController</code> (<code>lib/features/nfc/presentation/nfc_controller.dart</code>) e a <code>NfcPage</code> são <strong>isolados</strong>: ao ler uma tag, o resultado (<code>currentRecords</code>) fica só na memória do controller daquela tela. Não existe persistência nem navegação automática para outra tela depois da leitura. A <code>BackendPage</code> também não lê nada do Nível 1 hoje — está vazia.</p>
+<p>Ou seja: a integração ler no N1 → salvar → visualizar no N3 ainda não existe — é isso que falta desenhar/implementar.</p>
+<h4 id="como-o-guia-resolve-isso-secao-19--fluxo-de-dados-nfc-completo">Como o guia resolve isso (seção 19 — Fluxo de dados NFC completo)</h4>
+<pre data-lang=""><code>Tag aproximada
+    ↓
+NfcService.startSession()
+    ↓
+NfcPayloadParser.parse(rawBytes)
+    ↓
+NfcAction.fromJson(payload)
+    ↓
+NfcActionExecutor.execute(action)
+    ├── navigate    → go_router.push(screen)
+    ├── api_call    → Repository.getById(id)   ← é isto que liga N1 ao N3
+    ├── ble_command → BleService.write(command) → ESP32
+    ├── print       → PrinterService.print(receipt)
+    └── register    → HistoryService.save(event)</code></pre>
+<p>A tag NFC carrega um payload tipado (JSON leve, ex: <code>{ "type": "equipment", "id": "leg_press_01" }</code>). Depois de ler, um <strong>executor de ação</strong> decide o que fazer com esse payload — no caso do Nível 3, a ação é <code>api_call</code>, que aciona o <code>EquipmentRepository.getById(id)</code>.</p>
+<h4 id="fluxo-de-telas-proposto">Fluxo de telas proposto</h4>
+<pre data-lang=""><code>┌─────────────────────┐
+│   Nível 1 — NFC      │
+│   (NfcPage)          │
+│                       │
+│  1. Usuário aproxima  │
+│     a tag             │
+│  2. NfcController lê  │
+│     o payload NDEF    │
+│     { type, id }      │
+└──────────┬───────────┘
+           │ ao detectar payload do tipo "equipment"
+           │ (ex: botão "Consultar Backend" ou navegação automática)
+           ▼
+┌─────────────────────┐
+│  EquipmentRepository  │
+│  .getById(id)         │
+│                       │
+│  ├─ tenta Supabase    │──► salva resultado no Hive (equipment_cache)
+│  └─ falha → Hive      │
+└──────────┬───────────┘
+           │ resultado (Equipment) + registro de evento
+           ▼
+┌─────────────────────┐      ┌──────────────────────┐
+│  HistoryService       │      │  Nível 3 — Backend    │
+│  .saveEvent(...)      │      │  (BackendPage)         │
+│  (Hive: box history)  │      │                        │
+└───────────────────────┘      │  Exibe o fluxo técnico │
+                                │  (5 passos) + JSON do  │
+                                │  Equipment retornado    │
+                                └───────────────────────┘</code></pre>
+<h4 id="navegacao-condicional--so-tags-de-equipamento-redirecionam">Navegação condicional — só tags de equipamento redirecionam</h4>
+<p>O app <strong>não redireciona sempre</strong>. Só tags com o payload no formato esperado disparam a navegação para o Nível 3. Qualquer outra tag (texto livre, URL, Wi-Fi, JSON sem esse formato) continua só sendo exibida na própria tela do Nível 1, como já funciona hoje.</p>
+<p><strong>1. Qual o "padrão correto" que identifica uma tag de equipamento</strong></p>
+<p>Hoje o <code>decodeNdefRecord</code> (<code>nfc_payload_parser.dart</code>) já devolve o payload decodificado como <code>String?</code> — inclusive quando é um JSON (<code>Text Record</code> cujo texto começa com <code>{</code>, ou <code>MIME Record application/json</code>). Falta uma camada que:</p>
+<ol><li>Tente <code>jsonDecode</code> nesse <code>String?</code>.</li><li>Valide um "envelope" mínimo — o mesmo formato que o guia usa nos exemplos (seção 18 e 25):</li></ol>
+<pre data-lang="json"><code>{ "version": 1, "type": "equipment", "id": "leg_press_01" }</code></pre>
+<p>O <strong>padrão de detecção</strong> seria: <code>Map&lt;String, dynamic&gt;</code> válido, contendo as chaves <code>"type": "equipment"</code> e <code>"id"</code> (String não vazia). Esse é o contrato mínimo — dá pra estender depois com mais <code>type</code>s (ex.: <code>"action"</code>, do Nível 5) sem quebrar nada, porque cada <code>type</code> decide para onde o app navega:</p>
+<div class="tbl"><table><thead><tr><th><code>type</code> no JSON da tag</th><th>Reconhecido hoje?</th><th>Ação</th></tr></thead><tbody><tr><td><code>"equipment"</code></td><td>Novo — a implementar</td><td>Navega para <code>BackendPage</code> com o <code>id</code></td></tr><tr><td>ausente / JSON inválido / texto puro / URL</td><td>Já tratado (fica na própria tela)</td><td>Só exibe o payload decodificado no Nível 1, sem navegar</td></tr></tbody></table></div>
+<p>Isso equivale a um recorte pequeno do <code>NfcAction</code>/<code>NfcActionExecutor</code> que o guia descreve completo só no Nível 5 — aqui adianta-se apenas o caso <code>type: "equipment"</code>, sem montar o executor genérico de ações ainda.</p>
+<p><strong>2. O redirecionamento</strong></p>
+<p>No <code>NfcController.startScanning()</code> (<code>nfc_controller.dart:113-126</code>), dentro do callback <code>onTagRead</code>, depois de <code>currentRecords = records; _setState(NfcState.scanned)</code>, entra uma checagem extra:</p>
+<pre data-lang=""><code>onTagRead: (records) {
+  ...
+  _setState(NfcState.scanned);
+
+  final equipmentId = tryExtractEquipmentId(records); // novo helper
+  if (equipmentId != null) {
+    // navega para o Nível 3 passando o id (ex: context.push('/backend?id=$equipmentId'))
+  }
+}</code></pre>
+<p>Como o <code>NfcController</code> não tem <code>BuildContext</code>, a navegação em si dispara a partir da <code>NfcPage</code> (que tem acesso ao <code>context</code> do <code>go_router</code>) — por exemplo expondo um <code>ValueNotifier&lt;String?&gt; equipmentIdToOpen</code> no controller, que a <code>NfcPage</code> escuta e usa pra navegar assim que muda.</p>
+<p><strong>3. O que grava no Hive — e quando</strong></p>
+<p>Toda tag lida deveria ser gravada? Sim, faz sentido gravar <strong>todo evento de leitura</strong> (sucesso ou erro) no histórico — é exatamente o propósito do Nível 6 (<code>HistoryService</code> / box <code>history</code>), e assim o Histórico (Nível 6, quando implementado) mostra tudo que passou pelo NFC, não só as tags de equipamento.</p>
+<div class="tbl"><table><thead><tr><th>O que grava</th><th>Quando</th><th>Box Hive</th><th>Campos</th></tr></thead><tbody><tr><td>Todo evento de leitura NFC</td><td>Sempre que uma tag é lida (com ou sem match de <code>equipment</code>)</td><td><code>history</code></td><td><code>source: 'nfc'</code>, <code>action</code> (ex.: <code>'tag_read'</code>), <code>rawPayload</code> (string decodificada), <code>createdAt</code>, <code>success</code>, <code>errorMessage?</code> — schema já definido no guia, seção 28</td></tr><tr><td>Resposta do backend para um <code>id</code> de equipamento</td><td>Toda vez que <code>EquipmentRepository.getById(id)</code> responde com sucesso</td><td><code>equipment_cache</code></td><td><code>id</code> → <code>Equipment</code> (json), é um <strong>cache por id</strong> (sobrescreve a última versão conhecida), não uma lista de eventos</td></tr><tr><td>Evento de consulta ao backend (sucesso/falha da API)</td><td>Depois de tentar consultar Supabase, dentro do fluxo dos 5 passos do Nível 3</td><td><code>history</code></td><td><code>source: 'api'</code>, <code>action: 'equipment_query'</code>, <code>rawPayload</code> (o <code>id</code> ou o JSON retornado), <code>success</code></td></tr></tbody></table></div>
+<p>Ou seja, são <strong>dois boxes com propósitos diferentes</strong>:</p>
+<ul><li><code>history</code> → log de tudo que aconteceu (append-only, para a tela de Histórico).</li><li><code>equipment_cache</code> → estado atual por <code>id</code> (upsert, só para fallback offline do Backend).</li></ul>
+<p>A tag lida no Nível 1 sempre gera <strong>uma entrada em <code>history</code></strong>; só quando o <code>type</code> é <code>"equipment"</code> é que, além disso, dispara a navegação e (depois da consulta) mais uma entrada em <code>history</code> para o resultado da API, e um upsert em <code>equipment_cache</code>.</p>
+<h3 id="254-formato-da-tag-nivel-2-ble-vs-nivel-3-backend--inconsistencia-a-resolver">25.4 Formato da tag: Nível 2 (BLE) vs Nível 3 (Backend) — inconsistência a resolver</h3>
+<p><strong>Nível 2 — comando BLE para o ESP32.</strong> Formato completo <code>NfcAction</code> (seção 27 do guia), com <code>type: "action"</code> e <code>action: "ble_command"</code>:</p>
+<pre data-lang="json"><code>{
+  "version": 1,
+  "type": "action",
+  "action": "ble_command",
+  "params": {
+    "deviceId": "ESP32-NFC-Lab",
+    "command": "LED_ON"
+  }
+}</code></pre>
+<ul><li><code>deviceId</code> precisa bater com o nome anunciado no firmware (<code>BLEDevice::init("ESP32-NFC-Lab")</code>, seção 15).</li><li><code>command</code> é a string que cai direto no <code>onWrite()</code> do ESP32 (ex.: <code>"LED_ON"</code> / <code>"LED_OFF"</code>).</li><li>O <code>NfcActionExecutor.execute</code> (seção 27) casa <code>action == 'ble_command'</code> e chama</li></ul>
+<p>  <code>bleService.writeCommand(deviceId, command)</code>.</p>
+<p><strong>Nível 3 — consulta ao backend.</strong> O guia descreve <strong>dois formatos diferentes em seções diferentes</strong>, e eles não batem:</p>
+<p>Seções 18 e 25 usam um envelope leve, sem o wrapper <code>action</code>:</p>
+<pre data-lang="json"><code>{ "version": 1, "type": "equipment", "id": "leg_press_01" }</code></pre>
+<p>Seção 27 (formato <code>NfcAction</code> genérico, o mesmo usado no Nível 2) usaria <code>action: "api_call"</code>:</p>
+<pre data-lang="json"><code>{
+  "version": 1,
+  "type": "action",
+  "action": "api_call",
+  "params": {
+    "endpoint": "equipments",
+    "id": "leg_press_01"
+  }
+}</code></pre>
+<blockquote>⚠️ <strong>Ainda não decidido:</strong> qual dos dois formatos vira o padrão real da tag no projeto — manter o envelope leve (<code>type: "equipment"</code>, mais simples de detectar no Nível 1 sem montar o executor genérico) ou já adotar o <code>NfcAction</code> completo (<code>type: "action"</code>, <code>action: "api_call"</code>, mais consistente com o Nível 2 e o Nível 5, mas exige o executor de ações pronto mais cedo).</blockquote>
+<hr>
+<h2 id="26-nivel-4--nfc--impressora-termica">26. Nível 4 — NFC + Impressora Térmica</h2>
+<p><strong>Builder de comprovante ESC/POS:</strong></p>
+<pre data-lang="dart"><code>class EscPosBuilder {
+  final List&lt;int&gt; _buffer = [];
+
+  EscPosBuilder init()         { _buffer.addAll([0x1B, 0x40]); return this; }
+  EscPosBuilder center()       { _buffer.addAll([0x1B, 0x61, 0x01]); return this; }
+  EscPosBuilder left()         { _buffer.addAll([0x1B, 0x61, 0x00]); return this; }
+  EscPosBuilder bold(bool on)  { _buffer.addAll([0x1B, 0x45, on ? 0x01 : 0x00]); return this; }
+  EscPosBuilder doubleSize(bool on) { _buffer.addAll([0x1D, 0x21, on ? 0x11 : 0x00]); return this; }
+  EscPosBuilder text(String l) { _buffer.addAll('$l\n'.codeUnits); return this; }
+  EscPosBuilder divider()      { _buffer.addAll('${'─' * 32}\n'.codeUnits); return this; }
+  EscPosBuilder cut()          { _buffer.addAll([0x1D, 0x56, 0x42, 0x00]); return this; }
+
+  EscPosBuilder row(String label, String value) {
+    final space = 32 - label.length - value.length;
+    return text('$label${space &gt; 0 ? ' ' * space : ' '}$value');
+  }
+
+  List&lt;int&gt; build() =&gt; List.unmodifiable(_buffer);
+}</code></pre>
+<p><strong>Serviço de impressora:</strong></p>
+<pre data-lang="dart"><code>import 'package:flutter_blue_plus/flutter_blue_plus.dart';
+
+class PrinterService {
+  BluetoothDevice? _device;
+
+  Future&lt;void&gt; connect(BluetoothDevice device) async {
+    await device.connect();
+    _device = device;
+  }
+
+  Future&lt;void&gt; printNfcReceipt({
+    required String type,
+    required String id,
+    required String name,
+    required bool success,
+  }) async {
+    final now = DateTime.now();
+    final bytes = EscPosBuilder()
+        .init()
+        .center()
+        .bold(true)
+        .doubleSize(true)
+        .text('NFC LAB')
+        .doubleSize(false)
+        .bold(false)
+        .divider()
+        .left()
+        .row('Tipo:', type)
+        .row('ID:', id)
+        .row('Nome:', name)
+        .row('Status:', success ? 'OK' : 'FALHA')
+        .divider()
+        .row('Data:', '${now.day}/${now.month}/${now.year}')
+        .row('Hora:', '${now.hour}:${now.minute.toString().padLeft(2, '0')}')
+        .divider()
+        .center()
+        .text('Powered by GymTag')
+        .text('')
+        .cut()
+        .build();
+
+    await _sendBytes(bytes);
+  }
+
+  Future&lt;void&gt; printFromTemplate({
+    required String template,
+    required Map&lt;String, dynamic&gt; data,
+  }) async {
+    // Implementar templates customizados
+  }
+
+  Future&lt;void&gt; _sendBytes(List&lt;int&gt; bytes) async {
+    if (_device == null) throw Exception('Impressora não conectada.');
+    final services = await _device!.discoverServices();
+    for (final service in services) {
+      for (final char in service.characteristics) {
+        if (char.properties.write || char.properties.writeWithoutResponse) {
+          await char.write(bytes, withoutResponse: char.properties.writeWithoutResponse);
+          return;
+        }
+      }
+    }
+    throw Exception('Nenhuma Characteristic de escrita encontrada.');
+  }
+}</code></pre>
+<p><strong>Preview de comprovante na tela:</strong></p>
+<pre data-lang="dart"><code>class ReceiptPreview extends StatelessWidget {
+  final String type;
+  final String id;
+  final String name;
+  final bool success;
+
+  const ReceiptPreview({
+    super.key,
+    required this.type,
+    required this.id,
+    required this.name,
+    required this.success,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      color: Colors.white,
+      padding: const EdgeInsets.all(16),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.center,
+        children: [
+          const Text('NFC LAB',
+              style: TextStyle(fontFamily: 'Courier', fontWeight: FontWeight.bold, fontSize: 18, color: Colors.black)),
+          const Divider(color: Colors.black45),
+          _row('Tipo:', type),
+          _row('ID:', id),
+          _row('Nome:', name),
+          _row('Status:', success ? 'OK' : 'FALHA'),
+          const Divider(color: Colors.black45),
+          Text(
+            DateTime.now().toString().substring(0, 16),
+            style: const TextStyle(fontFamily: 'Courier', fontSize: 11, color: Colors.black54),
+          ),
+        ],
+      ),
+    );
+  }
+
+  Widget _row(String label, String value) =&gt; Row(
+        mainAxisAlignment: MainAxisAlignment.spaceBetween,
+        children: [
+          Text(label, style: const TextStyle(fontFamily: 'Courier', color: Colors.black)),
+          Text(value, style: const TextStyle(fontFamily: 'Courier', color: Colors.black)),
+        ],
+      );
+}</code></pre>
+<p><strong>Fluxo completo:</strong></p>
+<pre data-lang=""><code>Ler NFC → Interpretar ação → Buscar dados (Supabase) →
+Salvar histórico (Hive) → Montar comprovante (EscPosBuilder) →
+Enviar para impressora Bluetooth</code></pre>
+<h3 id="261-impressora-termica-escpos-vs-cat-printer--qual-comprar">26.1 Impressora térmica ESC/POS vs "cat printer" — qual comprar</h3>
+<p>Nem toda "mini impressora térmica Bluetooth" barata (tipo as vendidas como "impressora fofa", formato arredondado, para etiquetas/adesivos/fotos, marcas comuns: <strong>Peripage, Phomemo, Munbyn mini, Catprinter</strong>) fala o mesmo protocolo do <code>EscPosBuilder</code> acima.</p>
+<div class="tbl"><table><thead><tr><th></th><th>Impressora térmica <strong>POS/recibo</strong> (58mm)</th><th>"Cat printer" (Peripage/Phomemo/etc.)</th></tr></thead><tbody><tr><td>Protocolo</td><td><strong>ESC/POS</strong> padrão (o que este nível usa)</td><td>Proprietário do fabricante — <strong>não</strong> é ESC/POS</td></tr><tr><td>Formato</td><td>Caixinha retangular, cara de "maquininha"</td><td>Redonda/compacta, geralmente colorida</td></tr><tr><td>Papel</td><td>58mm térmico comum (rolo de recibo)</td><td>Geralmente 57mm ou papel adesivo próprio</td></tr><tr><td>Funciona com <code>EscPosBuilder</code> + <code>flutter_blue_plus</code> direto</td><td>✅ Sim</td><td>❌ Não — os bytes ESC/POS são ignorados/incompreendidos</td></tr><tr><td>App oficial necessário para engenharia reversa</td><td>Não</td><td>Sim, geralmente (ex: PeriPage+, Phomemo)</td></tr></tbody></table></div>
+<p><strong>Se seu anúncio menciona</strong> "etiquetas fotográficas", "adesivos", "impressora fofa", papel de 57mm, ou pede um app específico do fabricante para funcionar → é uma cat printer, <strong>não</strong> ESC/POS. Se menciona "ESC/POS", "recibo", "POS 58mm", "impressora térmica de cupom" → é compatível com o código deste nível sem alterações.</p>
+<h3 id="262-alternativa-adaptando-o-nivel-4-para-uma-cat-printer">26.2 Alternativa: adaptando o Nível 4 para uma cat printer</h3>
+<p>Se você já tem (ou prefere) uma cat printer, dá pra manter o mesmo fluxo do guia (ler NFC → montar comprovante → imprimir), só trocando a camada de baixo nível — o <code>EscPosBuilder</code>/<code>_sendBytes</code> são substituídos por um encoder compatível com o protocolo da impressora. A arquitetura (repository/service isolado da UI) continua igual.</p>
+<p><strong>O que muda:</strong></p>
+<div class="tbl"><table><thead><tr><th>Peça do Nível 4</th><th>Com impressora ESC/POS</th><th>Com cat printer</th></tr></thead><tbody><tr><td>Encoder de comando</td><td><code>EscPosBuilder</code> (bytes ESC/POS)</td><td>Encoder específico — normalmente converte o conteúdo em <strong>imagem bitmap</strong> (1-bit) e envia linha a linha, já que cat printers costumam imprimir gráfico, não texto ESC/POS</td></tr><tr><td>Pacote Flutter</td><td><code>flutter_blue_plus</code> puro (como já está)</td><td>Mesma base BLE, mas com protocolo próprio — pacotes da comunidade como <a href="https://pub.dev/packages/flutter_thermal_printer"><code>flutter_thermal_printer</code></a> ou <a href="https://pub.dev/packages?q=cat+printer"><code>cat_printer</code>/<code>catprinter</code></a> implementam esse protocolo por engenharia reversa (não oficiais do fabricante)</td></tr><tr><td>Conteúdo enviado</td><td>Texto formatado (<code>row</code>, <code>bold</code>, <code>center</code>)</td><td>Geralmente precisa <strong>renderizar o comprovante como imagem</strong> (ex: usando um <code>Widget</code> renderizado para <code>Image</code> via <code>RepaintBoundary</code>) e converter para 1-bit antes de enviar</td></tr><tr><td><code>PrinterService._sendBytes</code></td><td>Mantido como está</td><td>Troca o payload — em vez de bytes ESC/POS, envia os pacotes/linhas de imagem no formato que o pacote da cat printer exige</td></tr></tbody></table></div>
+<p><strong>Resumindo o esforço:</strong> dá para reaproveitar <code>PrinterService</code>, <code>ReceiptPreview</code> (a tela de preview não muda) e o fluxo completo — só a implementação de "como transformar o comprovante em bytes que a impressora entende" muda de <code>EscPosBuilder</code> (texto ESC/POS) para um encoder de imagem bitmap específico do pacote de cat printer escolhido. Vale testar o pacote da comunidade com a impressora em mãos antes de investir tempo, porque a compatibilidade varia por modelo/ firmware da impressora e nem todo pacote cobre todos os fabricantes.</p>
+<blockquote>💡 <strong>Recomendação:</strong> se o objetivo é simplicidade e fidelidade ao guia, compre uma impressora térmica ESC/POS 58mm de verdade (R$ 80–150, seção 21) — o caminho é direto e testado. Se você já tem uma cat printer em mãos e quer aproveitar, é viável, mas espere mais fricção (dependência de pacote não-oficial, possível incompatibilidade de firmware, comprovante como imagem em vez de texto).</blockquote>
+<hr>
+<h2 id="27-nivel-5--nfc-com-json-tipado-e-acoes">27. Nível 5 — NFC com JSON tipado e ações</h2>
+<p><strong>Payload na tag:</strong></p>
+<pre data-lang="json"><code>{
+  "version": 1,
+  "type": "action",
+  "action": "ble_command",
+  "params": {
+    "deviceId": "ESP32-NFC-Lab",
+    "command": "LED_ON"
+  }
+}</code></pre>
+<p><strong>Tipos de ação:</strong></p>
+<div class="tbl"><table><thead><tr><th>Ação</th><th>Descrição</th><th>Parâmetros</th></tr></thead><tbody><tr><td><code>open_screen</code></td><td>Navega para uma tela</td><td><code>screen</code>, <code>params</code></td></tr><tr><td><code>register_event</code></td><td>Salva evento no histórico</td><td><code>label</code>, <code>category</code></td></tr><tr><td><code>api_call</code></td><td>Consulta backend com o ID</td><td><code>endpoint</code>, <code>id</code></td></tr><tr><td><code>ble_command</code></td><td>Envia comando para o <strong>ESP32</strong></td><td><code>deviceId</code>, <code>command</code></td></tr><tr><td><code>print_receipt</code></td><td>Monta e imprime comprovante</td><td><code>template</code>, <code>data</code></td></tr></tbody></table></div>
+<p><strong>Modelo e parser:</strong></p>
+<pre data-lang="dart"><code>class NfcAction {
+  final int version;
+  final String type;
+  final String action;
+  final Map&lt;String, dynamic&gt; params;
+
+  const NfcAction({
+    required this.version, required this.type,
+    required this.action, this.params = const {},
+  });
+
+  factory NfcAction.fromJson(Map&lt;String, dynamic&gt; json) =&gt; NfcAction(
+    version: json['version'] as int? ?? 1,
+    type: json['type'] as String,
+    action: json['action'] as String,
+    params: (json['params'] as Map&lt;String, dynamic&gt;?) ?? {},
+  );
+
+  String? get screen   =&gt; params['screen'] as String?;
+  String? get deviceId =&gt; params['deviceId'] as String?;
+  String? get command  =&gt; params['command'] as String?;
+  String? get id       =&gt; params['id'] as String?;
+}
+
+sealed class ParseResult {}
+class ParseSuccess extends ParseResult { final NfcAction action; ParseSuccess(this.action); }
+class ParseFailure extends ParseResult { final String message; ParseFailure(this.message); }
+
+class NfcPayloadParser {
+  ParseResult parse(String raw) {
+    try {
+      final json = jsonDecode(raw) as Map&lt;String, dynamic&gt;;
+      if (!json.containsKey('action')) return ParseFailure('Campo "action" ausente.');
+      if ((json['version'] as int? ?? 0) &lt; 1) return ParseFailure('Versão inválida.');
+      return ParseSuccess(NfcAction.fromJson(json));
+    } on FormatException {
+      return ParseFailure('Payload não é JSON válido.');
+    } catch (e) {
+      return ParseFailure('Erro ao interpretar payload: $e');
+    }
+  }
+}</code></pre>
+<p><strong>Executor de ações (inclui BLE → ESP32):</strong></p>
+<pre data-lang="dart"><code>class NfcActionExecutor {
+  final GoRouter router;
+  final HistoryService historyService;
+  final BleService bleService;          // ← se comunica com o ESP32
+  final PrinterService printerService;
+
+  const NfcActionExecutor({
+    required this.router, required this.historyService,
+    required this.bleService, required this.printerService,
+  });
+
+  Future&lt;void&gt; execute(NfcAction action) async {
+    switch (action.action) {
+      case 'open_screen':
+        final screen = action.screen;
+        if (screen != null) router.push('/$screen');
+
+      case 'register_event':
+        await historyService.saveEvent({
+          'source': 'nfc', 'action': action.action,
+          'params': action.params, 'timestamp': DateTime.now().toIso8601String(),
+        });
+
+      case 'ble_command':
+        // Envia comando direto para o ESP32
+        final deviceId = action.deviceId;
+        final command = action.command;
+        if (deviceId != null &amp;&amp; command != null) {
+          await bleService.writeCommand(deviceId: deviceId, command: command);
+        }
+
+      case 'print_receipt':
+        await printerService.printFromTemplate(
+          template: action.params['template'] as String? ?? 'default',
+          data: action.params['data'] as Map&lt;String, dynamic&gt;? ?? {},
+        );
+
+      default:
+        throw Exception('Ação NFC não suportada: ${action.action}');
+    }
+  }
+}</code></pre>
+<hr>
+<h2 id="28-nivel-6--historico-local-com-hive">28. Nível 6 — Histórico local com Hive</h2>
+<p><strong>Modelo com TypeAdapter:</strong></p>
+<pre data-lang="dart"><code>import 'package:hive/hive.dart';
+
+part 'history_item.g.dart';
+
+@HiveType(typeId: 0)
+class HistoryItem extends HiveObject {
+  @HiveField(0) final String id;
+  @HiveField(1) final String source;    // 'nfc' | 'ble' | 'api' | 'print' | 'native' | 'wifi'
+  @HiveField(2) final String action;
+  @HiveField(3) final String rawPayload;
+  @HiveField(4) final DateTime createdAt;
+  @HiveField(5) final bool success;
+  @HiveField(6) final String? errorMessage;
+
+  HistoryItem({
+    required this.id, required this.source, required this.action,
+    required this.rawPayload, required this.createdAt,
+    required this.success, this.errorMessage,
+  });
+}</code></pre>
+<p><strong>Gerar o TypeAdapter:</strong></p>
+<pre data-lang="bash"><code>dart run build_runner build --delete-conflicting-outputs</code></pre>
+<p><strong>Serviço de histórico:</strong></p>
+<pre data-lang="dart"><code>class HistoryService {
+  static const String _boxName = 'history';
+
+  Future&lt;Box&lt;HistoryItem&gt;&gt; _box() =&gt; Hive.openBox&lt;HistoryItem&gt;(_boxName);
+
+  Future&lt;void&gt; saveEvent({
+    required String source, required String action,
+    required String rawPayload, required bool success, String? errorMessage,
+  }) async {
+    final box = await _box();
+    await box.add(HistoryItem(
+      id: const Uuid().v4(), source: source, action: action,
+      rawPayload: rawPayload, createdAt: DateTime.now(),
+      success: success, errorMessage: errorMessage,
+    ));
+  }
+
+  Future&lt;List&lt;HistoryItem&gt;&gt; getAll() async =&gt;
+      (await _box()).values.toList().reversed.toList();
+
+  Future&lt;List&lt;HistoryItem&gt;&gt; getBySource(String source) async =&gt;
+      (await getAll()).where((e) =&gt; e.source == source).toList();
+
+  Future&lt;void&gt; clear() async =&gt; (await _box()).clear();
+}</code></pre>
+<p><strong>Inicializar no <code>main.dart</code>:</strong></p>
+<pre data-lang="dart"><code>void main() async {
+  WidgetsFlutterBinding.ensureInitialized();
+  await Hive.initFlutter();
+  Hive.registerAdapter(HistoryItemAdapter());
+  runApp(const MyApp());
+}</code></pre>
+<p><strong>Tela de histórico com filtros:</strong></p>
+<pre data-lang="dart"><code>class HistoryPage extends StatefulWidget {
+  const HistoryPage({super.key});
+
+  @override
+  State&lt;HistoryPage&gt; createState() =&gt; _HistoryPageState();
+}
+
+class _HistoryPageState extends State&lt;HistoryPage&gt; {
+  final _service = HistoryService();
+  final List&lt;String&gt; _filters = ['todos', 'nfc', 'ble', 'api', 'print', 'native', 'wifi'];
+  String _activeFilter = 'todos';
+  List&lt;HistoryItem&gt; _items = [];
+
+  @override
+  void initState() {
+    super.initState();
+    _load();
+  }
+
+  Future&lt;void&gt; _load() async {
+    final items = _activeFilter == 'todos'
+        ? await _service.getAll()
+        : await _service.getBySource(_activeFilter);
+    setState(() =&gt; _items = items);
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return Scaffold(
+      appBar: AppBar(title: const Text('Histórico')),
+      body: Column(
+        children: [
+          SingleChildScrollView(
+            scrollDirection: Axis.horizontal,
+            child: Row(
+              children: _filters.map((f) {
+                return Padding(
+                  padding: const EdgeInsets.all(4),
+                  child: FilterChip(
+                    label: Text(f),
+                    selected: _activeFilter == f,
+                    onSelected: (_) {
+                      setState(() =&gt; _activeFilter = f);
+                      _load();
+                    },
+                  ),
+                );
+              }).toList(),
+            ),
+          ),
+          Expanded(
+            child: ListView.builder(
+              itemCount: _items.length,
+              itemBuilder: (context, i) {
+                final item = _items[i];
+                return ListTile(
+                  leading: Icon(item.success ? Icons.check_circle : Icons.error,
+                      color: item.success ? Colors.green : Colors.red),
+                  title: Text(item.action),
+                  subtitle: Text('${item.source} · ${item.createdAt}'),
+                );
+              },
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}</code></pre>
+<hr>
+<h2 id="29-nivel-7--platform-channel">29. Nível 7 — Platform Channel</h2>
+<p><strong>Dart:</strong></p>
+<pre data-lang="dart"><code>import 'package:flutter/services.dart';
+
+class NativeDeviceService {
+  static const _channel = MethodChannel('hardware_lab/device');
+  static const _events  = EventChannel('hardware_lab/events');
+
+  Future&lt;int&gt; getBatteryLevel() async =&gt;
+      (await _channel.invokeMethod&lt;int&gt;('getBatteryLevel')) ?? 0;
+
+  Future&lt;Map&lt;String, dynamic&gt;&gt; getDeviceInfo() async {
+    final result = await _channel.invokeMethod&lt;Map&gt;('getDeviceInfo');
+    return Map&lt;String, dynamic&gt;.from(result ?? {});
+  }
+
+  Stream&lt;Map&lt;String, dynamic&gt;&gt; nfcTagStream() =&gt;
+      _events.receiveBroadcastStream().map((e) =&gt; Map&lt;String, dynamic&gt;.from(e as Map));
+}</code></pre>
+<p><strong>Android Kotlin (<code>MainActivity.kt</code>):</strong></p>
+<pre data-lang="kotlin"><code>package com.example.flutter_hardware_lab
+
+import android.content.Context
+import android.os.BatteryManager
+import android.os.Build
+import io.flutter.embedding.android.FlutterActivity
+import io.flutter.embedding.engine.FlutterEngine
+import io.flutter.plugin.common.EventChannel
+import io.flutter.plugin.common.MethodChannel
+
+class MainActivity : FlutterActivity() {
+    private val METHOD_CHANNEL = "hardware_lab/device"
+    private val EVENT_CHANNEL  = "hardware_lab/events"
+
+    override fun configureFlutterEngine(flutterEngine: FlutterEngine) {
+        super.configureFlutterEngine(flutterEngine)
+
+        MethodChannel(flutterEngine.dartExecutor.binaryMessenger, METHOD_CHANNEL)
+            .setMethodCallHandler { call, result -&gt;
+                when (call.method) {
+                    "getBatteryLevel" -&gt; {
+                        val bm = getSystemService(Context.BATTERY_SERVICE) as BatteryManager
+                        result.success(bm.getIntProperty(BatteryManager.BATTERY_PROPERTY_CAPACITY))
+                    }
+                    "getDeviceInfo" -&gt; result.success(mapOf(
+                        "model" to Build.MODEL,
+                        "manufacturer" to Build.MANUFACTURER,
+                        "sdk" to Build.VERSION.SDK_INT,
+                        "release" to Build.VERSION.RELEASE,
+                    ))
+                    else -&gt; result.notImplemented()
+                }
+            }
+
+        EventChannel(flutterEngine.dartExecutor.binaryMessenger, EVENT_CHANNEL)
+            .setStreamHandler(object : EventChannel.StreamHandler {
+                private var sink: EventChannel.EventSink? = null
+                override fun onListen(args: Any?, events: EventChannel.EventSink?) { sink = events }
+                override fun onCancel(args: Any?) { sink = null }
+            })
+    }
+}</code></pre>
+<hr>
+<h2 id="291-nivel-8--sensores-do-dispositivo">29.1 Nível 8 — Sensores do Dispositivo</h2>
+<blockquote>Nível novo, adicionado depois do redesign do protótipo (<code>nfc-lab.html</code>) — não fazia parte do guia original. Vive dentro de <strong>Ferramentas → Sensores</strong>, funciona como "um app dentro do app": um hub com 7 sensores, cada um com tela de detalhe (leitura ao vivo + histórico das últimas amostras + snippet do código Dart) e uma tela irmã de <strong>Informações do Dispositivo</strong>.</blockquote>
+<h3 id="pacotes">Pacotes</h3>
+<div class="tbl"><table><thead><tr><th>Sensor</th><th>Pacote</th><th>O que expõe</th></tr></thead><tbody><tr><td>Acelerômetro</td><td><code>sensors_plus</code></td><td><code>accelerometerEventStream()</code> — <code>AccelerometerEvent(x, y, z)</code> em m/s²</td></tr><tr><td>Giroscópio</td><td><code>sensors_plus</code></td><td><code>gyroscopeEventStream()</code> — <code>GyroscopeEvent(x, y, z)</code> em rad/s</td></tr><tr><td>Magnetômetro</td><td><code>sensors_plus</code></td><td><code>magnetometerEventStream()</code> — <code>MagnetometerEvent(x, y, z)</code> em µT</td></tr><tr><td>Barômetro</td><td><code>sensors_plus</code></td><td><code>barometerEventStream()</code> — <code>BarometerEvent(pressure)</code> em hPa</td></tr><tr><td>Proximidade</td><td><code>proximity_sensor</code></td><td><code>ProximitySensor.events</code> — <code>int</code> (0 = longe, &gt;0 = perto)</td></tr><tr><td>Luminosidade</td><td><code>light_sensor</code> (ou equivalente)</td><td><code>LightSensor.luxStream()</code> — <code>int</code> em lux</td></tr><tr><td>Pedômetro</td><td><code>pedometer</code></td><td><code>Pedometer.stepCountStream</code> — <code>StepCount(steps)</code></td></tr></tbody></table></div>
+<pre data-lang="yaml"><code>dependencies:
+  sensors_plus: ^6.0.0
+  proximity_sensor: ^1.0.4
+  pedometer: ^4.0.1
+  # luminosidade: pacote de sensor de luz específico da plataforma (varia por device)
+  device_info_plus: ^10.0.0
+  package_info_plus: ^8.0.0
+  battery_plus: ^6.0.0
+  connectivity_plus: ^6.0.0</code></pre>
+<h3 id="arquitetura-sugerida">Arquitetura sugerida</h3>
+<p>Mesmo padrão dos outros níveis (<code>Controller</code> + <code>ValueNotifier</code> + <code>Page</code> com <code>ValueListenableBuilder</code>), só que aqui faz sentido um <strong>único <code>SensorsController</code></strong> cuidando de todos os streams ao mesmo tempo (todos rodam em paralelo, igual ao protótipo, que já atualiza os 7 sensores em segundo plano mesmo fora da tela de detalhe):</p>
+<pre data-lang="dart"><code>class SensorsController {
+  StreamSubscription&lt;AccelerometerEvent&gt;? _accelSub;
+  StreamSubscription&lt;GyroscopeEvent&gt;? _gyroSub;
+  StreamSubscription&lt;MagnetometerEvent&gt;? _magSub;
+  StreamSubscription&lt;BarometerEvent&gt;? _baroSub;
+  StreamSubscription&lt;int&gt;? _proxSub;
+  StreamSubscription&lt;int&gt;? _lightSub;
+  StreamSubscription&lt;StepCount&gt;? _stepSub;
+
+  final ValueNotifier&lt;SensorsState&gt; state = ValueNotifier(SensorsState.initial());
+
+  void startAll() {
+    _accelSub = accelerometerEventStream().listen((e) {
+      state.value = state.value.copyWith(accel: (e.x, e.y, e.z));
+      _pushHistory('accel', _magnitude(e.x, e.y, e.z));
+    });
+    // ...mesma ideia para os demais sensores
+  }
+
+  void dispose() {
+    _accelSub?.cancel(); _gyroSub?.cancel(); _magSub?.cancel();
+    _baroSub?.cancel(); _proxSub?.cancel(); _lightSub?.cancel(); _stepSub?.cancel();
+  }
+}</code></pre>
+<h3 id="historicidade-sparkline">Historicidade (sparkline)</h3>
+<p>O protótipo guarda as <strong>últimas 24 amostras</strong> de cada sensor (um valor escalar por leitura — magnitude <code>sqrt(x²+y²+z²)</code> para os sensores de 3 eixos, valor bruto para os demais) num buffer circular simples, usado tanto pro gráfico de barras (sparkline) quanto pro relatório impresso. Em Flutter, isso é uma fila de tamanho fixo:</p>
+<pre data-lang="dart"><code>class SensorHistory {
+  final int maxSamples;
+  final _buffer = &lt;double&gt;[];
+  SensorHistory({this.maxSamples = 24});
+
+  void push(double v) {
+    _buffer.add(v);
+    if (_buffer.length &gt; maxSamples) _buffer.removeAt(0);
+  }
+
+  List&lt;double&gt; get samples =&gt; List.unmodifiable(_buffer);
+}</code></pre>
+<h3 id="informacoes-do-dispositivo-tela-irma-dentro-do-mesmo-hub">Informações do Dispositivo (tela irmã, dentro do mesmo hub)</h3>
+<p>Acessada de <strong>Sensores → Sobre o aparelho</strong>. Não é um "sensor" no sentido de stream contínuo, mas usa pacotes parecidos (leitura pontual, não stream):</p>
+<div class="tbl"><table><thead><tr><th>Card</th><th>Pacote</th><th>Dados</th></tr></thead><tbody><tr><td>Dispositivo</td><td><code>device_info_plus</code></td><td>modelo, fabricante, versão do SO, SDK</td></tr><tr><td>Aplicativo</td><td><code>package_info_plus</code></td><td>nome do pacote, versão, build number</td></tr><tr><td>Bateria</td><td><code>battery_plus</code></td><td>nível, estado (carregando/descarregando), <code>Battery().onBatteryStateChanged</code> para stream</td></tr><tr><td>Rede</td><td><code>connectivity_plus</code></td><td>tipo de conexão (Wi-Fi/dados móveis/offline), <code>Connectivity().onConnectivityChanged</code></td></tr><tr><td>Tela</td><td><code>MediaQuery.of(context)</code></td><td>resolução, densidade, orientação — não precisa de pacote externo</td></tr><tr><td>Armazenamento</td><td><code>path_provider</code> + <code>disk_space</code> (ou nativo via Platform Channel)</td><td>espaço livre/usado</td></tr></tbody></table></div>
+<h3 id="impressao-de-relatorios-ligacao-com-o-nivel-4">Impressão de relatórios (ligação com o Nível 4)</h3>
+<p>O protótipo também ganhou uma tela central de <strong>Relatórios</strong> (<code>Ferramentas → Relatórios</code>) que reaproveita o <code>PrinterService</code> do Nível 4 para gerar comprovantes a partir de outros dados do app — vale registrar aqui porque cruza vários níveis:</p>
+<ul><li><strong>Histórico filtrado</strong> → mesmo filtro da tela de Histórico (Nível 6), formatado como lista</li></ul>
+<p>  no comprovante.</p>
+<ul><li><strong>Dispositivo BLE conectado</strong> → nome, endereço MAC e RSSI do dispositivo atual (Nível 2).</li><li><strong>Informações da própria impressora</strong> → modelo, firmware, protocolo ESC/POS.</li><li><strong>Gráfico de um sensor</strong> → como impressora térmica não tem bitmap fácil em modo texto, o</li></ul>
+<p>  protótipo desenha o histórico como <strong>gráfico ASCII de blocos</strong> (<code>▁▂▃▄▅▆▇█</code>), mapeando cada   amostra pro caractere de altura correspondente — dá pra gerar isso em Dart com uma tabela de   8 caracteres Unicode e <code>(valor - min) / (max - min)</code> normalizado, igual ao protótipo.</p>
+<hr>
+<h2 id="30-estrutura-de-dados--hive--supabase">30. Estrutura de dados — Hive + Supabase</h2>
+<p>Esta seção reúne, num só lugar, tudo que é gravado localmente (Hive) e no backend (Supabase) — servindo de referência rápida para quando for implementar o <code>EquipmentRepository</code>, o <code>HistoryService</code> e as tabelas remotas.</p>
+<h3 id="visao-geral">Visão geral</h3>
+<pre data-lang=""><code>┌───────────────────────────┐        ┌────────────────────────────┐
+│ Flutter App               │        │ Supabase (Postgres)        │
+│                           │        │                            │
+│ Hive: history             ├───┐    │ equipments (catálogo)      │
+│ (log append-only)         │   │    │ equipment_progress (opc.)  │
+│                           │   │    │                            │
+│ Hive: equipment_cache     │◄──┼────┤ ← fallback offline         │
+│ (snapshot por id)         │   │    │                            │
+│                           │   │    └────────────────────────────┘
+│ Hive: settings            │   │
+│ (preferências locais)     │   │
+└───────────────────────────┘   └── EquipmentRepository.getById(id)</code></pre>
+<h3 id="hive--boxes-locais">Hive — boxes locais</h3>
+<h4 id="1-history--log-de-tudo-append-only">1. <code>history</code> — log de tudo (append-only)</h4>
+<p>Toda vez que algo acontece no app (leu tag, conectou BLE, chamou API, imprimiu, leu bateria, chamou o ESP32 via Wi-Fi), grava uma entrada nova. Nunca sobrescreve, só acumula. Modelo já definido na seção 28 (<code>HistoryItem</code>):</p>
+<div class="tbl"><table><thead><tr><th>Campo</th><th>Tipo</th><th>Exemplo</th></tr></thead><tbody><tr><td><code>id</code></td><td><code>String</code> (uuid)</td><td><code>a1b2c3...</code></td></tr><tr><td><code>source</code></td><td><code>String</code></td><td><code>'nfc' | 'ble' | 'api' | 'print' | 'native' | 'wifi'</code></td></tr><tr><td><code>action</code></td><td><code>String</code></td><td><code>'tag_read'</code>, <code>'connect'</code>, <code>'equipment_query'</code>, <code>'battery_level'</code></td></tr><tr><td><code>rawPayload</code></td><td><code>String</code></td><td>o JSON/texto decodificado, ou uma descrição curta</td></tr><tr><td><code>createdAt</code></td><td><code>DateTime</code></td><td><code>2026-08-06T14:13:00</code></td></tr><tr><td><code>success</code></td><td><code>bool</code></td><td><code>true</code> / <code>false</code></td></tr><tr><td><code>errorMessage</code></td><td><code>String?</code></td><td><code>null</code> ou <code>'TAG_NOT_WRITABLE'</code>, <code>'erro de rede'</code></td></tr></tbody></table></div>
+<p>Exemplos reais por categoria:</p>
+<pre data-lang=""><code>{ source: 'nfc',    action: 'tag_read',        rawPayload: '{"type":"equipment","id":"leg_press_01"}', success: true }
+{ source: 'ble',    action: 'connect',         rawPayload: 'ESP32-NFC-Lab · RSSI -42dBm',              success: true }
+{ source: 'api',    action: 'equipment_query', rawPayload: 'leg_press_01 → 200 OK',                    success: true }
+{ source: 'api',    action: 'equipment_cache', rawPayload: 'leg_press_01 ← equipment_cache (Hive)',    success: true }
+{ source: 'print',  action: 'print_receipt',   rawPayload: 'comprovante leg_press_01',                 success: true }
+{ source: 'native', action: 'battery_level',   rawPayload: 'channel → 87%',                            success: true }
+{ source: 'wifi',   action: 'http_get',        rawPayload: 'GET /status → 200 OK',                     success: true }</code></pre>
+<h4 id="2-equipment_cache--snapshot-por-id-upsert">2. <code>equipment_cache</code> — snapshot por id (upsert)</h4>
+<p>Não é log — é <strong>estado atual</strong>. Cada vez que o Backend consulta o Supabase com sucesso, sobrescreve a entrada daquele <code>id</code>. Usada só como fallback quando a rede cai (seção 25).</p>
+<div class="tbl"><table><thead><tr><th>Campo</th><th>Tipo</th></tr></thead><tbody><tr><td>chave do box</td><td><code>id</code> do equipamento (<code>String</code>)</td></tr><tr><td>valor</td><td><code>Equipment</code> (json): <code>id, name, type, description, videoUrl, muscleGroups</code></td></tr></tbody></table></div>
+<p>Diferença chave: <code>history</code> cresce pra sempre (é um diário); <code>equipment_cache</code> tem no máximo 1 entrada por equipamento (é uma foto do último estado conhecido).</p>
+<h4 id="3-settings--preferencias-do-app-opcional">3. <code>settings</code> — preferências do app (opcional)</h4>
+<p>Não fazia parte de nenhum nível original, mas com o seletor de tema e o dark mode do app, faz sentido persistir a escolha entre sessões. Pode ser um <code>Box&lt;dynamic&gt;</code> genérico (<code>Hive.box('settings')</code>), sem precisar de <code>HiveType</code>/adapter, já que é só key-value solto:</p>
+<div class="tbl"><table><thead><tr><th>Campo</th><th>Tipo</th><th>Exemplo</th></tr></thead><tbody><tr><td><code>colorTheme</code></td><td><code>String</code></td><td><code>'blue'</code>, <code>'xsystem'</code>, <code>'capri'</code>, <code>'material'</code>, <code>'neobrutalism'</code></td></tr><tr><td><code>darkMode</code></td><td><code>bool</code></td><td><code>true</code></td></tr></tbody></table></div>
+<h3 id="supabase--tabelas-remotas">Supabase — tabelas remotas</h3>
+<h4 id="tabela-equipments-catalogo-leitura-publica">Tabela <code>equipments</code> (catálogo, leitura pública)</h4>
+<p>Guarda os dados fixos de cada equipamento — o <code>id</code> é o mesmo valor gravado na tag NFC (<code>{ "type": "equipment", "id": "leg_press_01" }</code>).</p>
+<pre data-lang="sql"><code>create table equipments (
+  id text primary key,               -- ex: 'leg_press_01' (mesmo id da tag NFC)
+  name text not null,
+  type text not null,                -- categoria: 'musculação' | 'cardio' | 'livre' ...
+  description text,
+  video_url text,
+  muscle_groups text[] not null default '{}',
+  created_at timestamptz not null default now()
+);
+
+alter table equipments enable row level security;
+
+create policy "equipments são públicos para leitura"
+  on equipments for select
+  using (true);</code></pre>
+<blockquote>⚠️ Repare que esse <code>type</code> (categoria do equipamento, ex. <code>'musculação'</code>) é diferente do <code>type</code> do payload da tag NFC (<code>"type": "equipment"</code>, o discriminador do envelope JSON — seção 27). São dois campos com o mesmo nome em contextos diferentes; vale não confundir os dois na hora de nomear variáveis no código.</blockquote>
+<p>Seed de exemplo (os mesmos 3 mocks usados no protótipo <code>nfc-lab-blue.html</code>):</p>
+<pre data-lang="sql"><code>insert into equipments (id, name, type, description, muscle_groups) values
+  ('leg_press_01',   'Leg Press',   'musculação', 'Máquina de leg press 45°', array['Quadríceps','Glúteos']),
+  ('bench_press_02', 'Supino Reto', 'musculação', 'Banco com barra livre',    array['Peitoral','Tríceps']),
+  ('pull_down_03',   'Puxada Alta', 'musculação', 'Polia alta com pegador',   array['Dorsais','Bíceps']);</code></pre>
+<h4 id="tabela-equipment_progress-opcional--fase-2-por-usuario">Tabela <code>equipment_progress</code> (opcional — Fase 2, por usuário)</h4>
+<p>O protótipo simula <code>last_weight</code>, <code>next_weight</code> e <code>reps</code> como se fossem parte do próprio equipamento — mas na prática esses valores são <strong>progresso de treino de cada usuário</strong>, não uma característica fixa do equipamento. Faz mais sentido numa tabela separada, vinculada ao usuário autenticado:</p>
+<pre data-lang="sql"><code>create table equipment_progress (
+  id uuid primary key default gen_random_uuid(),
+  user_id uuid not null references auth.users(id) on delete cascade,
+  equipment_id text not null references equipments(id) on delete cascade,
+  last_weight numeric,
+  next_weight numeric,
+  reps integer,
+  updated_at timestamptz not null default now(),
+  unique (user_id, equipment_id)
+);
+
+alter table equipment_progress enable row level security;
+
+create policy "usuário só vê o próprio progresso"
+  on equipment_progress for select
+  using (auth.uid() = user_id);
+
+create policy "usuário só cria o próprio progresso"
+  on equipment_progress for insert
+  with check (auth.uid() = user_id);
+
+create policy "usuário só atualiza o próprio progresso"
+  on equipment_progress for update
+  using (auth.uid() = user_id);</code></pre>
+<h3 id="duas-formas-de-estruturar-e-o-que-muda">Duas formas de estruturar, e o que muda</h3>
+<div class="tbl"><table><thead><tr><th></th><th>Fase 1 — Simples</th><th>Fase 2 — Com progresso por usuário</th></tr></thead><tbody><tr><td>Tabelas</td><td>Só <code>equipments</code> (com <code>last_weight</code>/<code>next_weight</code>/<code>reps</code> embutidos)</td><td><code>equipments</code> (catálogo) + <code>equipment_progress</code> (por usuário)</td></tr><tr><td>Autenticação</td><td>Não precisa</td><td>Precisa (<code>auth.users</code>, RLS por <code>user_id</code>)</td></tr><tr><td>Fidelidade ao protótipo mock</td><td>Idêntica — é exatamente o que <code>nfc-lab-blue.html</code> simula</td><td>Requer adaptar a tela Backend para também ler o progresso do usuário logado</td></tr><tr><td>Esforço</td><td>Baixo</td><td>Médio — precisa de tela de login e políticas RLS por usuário</td></tr></tbody></table></div>
+<p>Recomendação: seguir o mesmo princípio das outras seções — implementar a Fase 1 primeiro (bate 100% com o mock e destrava a tela Backend), migrar para a Fase 2 depois, quando o app tiver autenticação de usuário.</p>
+<hr>
+<h2 id="31-projetos-sugeridos">31. Projetos sugeridos</h2>
+<div class="tbl"><table><thead><tr><th>Nível</th><th>Projeto</th><th>Tecnologias</th></tr></thead><tbody><tr><td>Iniciante</td><td>NFC Playground</td><td>NFC, leitura/escrita, estados</td></tr><tr><td>Iniciante</td><td>BLE Scanner</td><td>Bluetooth BLE, RSSI, reconexão</td></tr><tr><td>Intermediário</td><td>NFC Actions</td><td>NFC, JSON tipado, parser, executor</td></tr><tr><td>Intermediário</td><td>Controle de Presença NFC</td><td>NFC, backend, Hive, offline</td></tr><tr><td>Intermediário</td><td>App IoT com ESP32</td><td>BLE, ESP32, streams, notificações</td></tr><tr><td>Avançado</td><td>NFC + Impressora Térmica</td><td>NFC, BLE, ESC/POS, preview</td></tr><tr><td>Avançado</td><td>Controle de Acesso com API</td><td>NFC, backend, autenticação, cache</td></tr><tr><td>Profissional</td><td>GymTag — NFC OS</td><td>NFC, BLE, backend, histórico, automação</td></tr></tbody></table></div>
+<h3 id="projeto-destaque--gymtag--nfc-os">Projeto destaque — GymTag / NFC OS</h3>
+<pre data-lang=""><code>Encostar NFC no aparelho
+    ↓
+App identifica equipamento (type: gym_machine, id: leg_press_01)
+    ↓
+Busca ficha no Supabase
+    ↓
+Exibe nome, músculos trabalhados e vídeo de execução
+    ↓
+Registra check-in no histórico local e no backend
+    ↓
+Imprime comprovante de treino (opcional)
+    ↓
+Envia comando BLE para o ESP32 do aparelho (opcional)</code></pre>
+<p><strong>Schema Supabase:</strong></p>
+<pre data-lang="sql"><code>create table equipments (
+  id            text primary key,
+  name          text not null,
+  type          text not null,
+  description   text,
+  video_url     text,
+  muscle_groups text[]
+);
+
+create table checkins (
+  id           uuid default gen_random_uuid() primary key,
+  equipment_id text references equipments(id),
+  user_id      uuid references auth.users(id),
+  created_at   timestamptz default now()
+);</code></pre>
+<hr>
+<h2 id="32-cuidados-e-erros-comuns">32. Cuidados e erros comuns</h2>
+<h3 id="cuidados-gerais">Cuidados gerais</h3>
+<ol><li>Nunca grave informações sensíveis em tags NFC (CPF, senha, saldo).</li><li>Não use a tag para validar identidade — use backend.</li><li>Sempre trate falhas de leitura NFC e perda de conexão BLE.</li><li>Teste com dispositivos físicos reais — emulador não suporta NFC/BLE.</li><li>Valide compatibilidade da impressora antes de estruturar o projeto.</li><li>iOS possui mais restrições para NFC do que Android.</li></ol>
+<h3 id="cuidados-por-tecnologia">Cuidados por tecnologia</h3>
+<p><strong>NFC:</strong></p>
+<ul><li>Sempre encerrar a sessão (<code>stopSession</code>) mesmo em caso de erro.</li><li>Verificar <code>ndef.isWritable</code> antes de tentar gravar.</li><li>Versionar o payload JSON (<code>"version": 1</code>) para compatibilidade futura.</li><li>Tratar tag com payload vazio ou sem suporte a NDEF.</li></ul>
+<p><strong>BLE:</strong></p>
+<ul><li>Android 12+ requer <code>BLUETOOTH_SCAN</code> com flag <code>neverForLocation</code>.</li><li>Sempre cancelar <code>StreamSubscription</code> no <code>dispose</code> da tela.</li><li>Não fazer scan e conexão simultaneamente — pode causar instabilidade.</li></ul>
+<p><strong>ESP32 (firmware):</strong></p>
+<ul><li>GPIOs 6–11 são internos — nunca use em projetos.</li><li>ADC2 (GPIO 0, 2, 4, 12–15, 25–27) não funciona com Wi-Fi ativo — use ADC1.</li><li>Dimensione corretamente o stack das tasks FreeRTOS.</li></ul>
+<p><strong>Impressora:</strong></p>
+<ul><li>Algumas impressoras esperam <code>writeWithoutResponse = true</code>.</li><li>Enviar bytes em chunks de no máximo 512 bytes.</li></ul>
+<p><strong>Platform Channels:</strong></p>
+<ul><li>Nunca chamar métodos nativos na thread principal de UI.</li><li>Serializar apenas tipos primitivos e Maps entre Dart e nativo.</li></ul>
+<h3 id="erros-comuns">Erros comuns</h3>
+<ul><li>Armazenar dados críticos na tag em vez de usar ID + backend.</li><li>Não versionar o payload JSON da tag.</li><li>Ignorar permissões Android (NFC, Bluetooth, Location).</li><li>Não tratar reconexão automática BLE.</li><li>Misturar lógica de UI, leitura NFC e regra de negócio na mesma classe.</li><li>Não encerrar sessão NFC após leitura — impede nova sessão.</li><li>Não testar em dispositivo físico real.</li></ul>
+<hr>
+<h2 id="33-checklist-completo">33. Checklist completo</h2>
+<blockquote>💡 <strong>Ordem de dependência:</strong> as fases abaixo seguem a ordem em que cada prática <strong>pode de fato ser testada</strong>. Um item só aparece numa fase quando tudo que ele precisa (hardware, serviço, tela) já foi implementado nas fases anteriores. Itens marcados com <strong>⏳ requer</strong> indicam explicitamente a dependência cruzada — não adianta tentar testá-los antes.</blockquote>
+<h3 id="fase-1--esp32-firmware-base-sem-pre-requisitos">Fase 1 — ESP32: Firmware base (sem pré-requisitos)</h3>
+<ul><li class="task"><input type="checkbox" disabled> Driver CP2102 instalado e placa reconhecida</li><li class="task"><input type="checkbox" disabled> Arduino IDE instalada, com Board Manager do ESP32 configurado</li><li class="task"><input type="checkbox" disabled> Placa <code>ESP32 Dev Module</code> e porta selecionadas</li><li class="task"><input type="checkbox" disabled> Projeto Blink compilado e gravado</li><li class="task"><input type="checkbox" disabled> LED piscando e monitor serial funcionando</li></ul>
+<h3 id="fase-2--flutter-base-do-app-sem-pre-requisitos-pode-rodar-em-paralelo-a-fase-1">Fase 2 — Flutter: Base do app (sem pré-requisitos, pode rodar em paralelo à Fase 1)</h3>
+<ul><li class="task"><input type="checkbox" disabled> StatefulWidget e StatelessWidget</li><li class="task"><input type="checkbox" disabled> Async/Await e Streams</li><li class="task"><input type="checkbox" disabled> Tratamento de erros tipado (sealed classes)</li><li class="task"><input type="checkbox" disabled> Permissões Android (manifest + permission_handler)</li><li class="task"><input type="checkbox" disabled> Organização por features</li><li class="task"><input type="checkbox" disabled> Separação entre data, domain e presentation</li><li class="task"><input type="checkbox" disabled> Navegação com go_router</li></ul>
+<h3 id="fase-3--nfc-isolado--requer-fase-2">Fase 3 — NFC isolado ⏳ <em>requer: Fase 2</em></h3>
+<p>Testável sozinho, sem ESP32 nem backend — só com tags físicas.</p>
+<ul><li class="task"><input type="checkbox" disabled> Validar disponibilidade NFC</li><li class="task"><input type="checkbox" disabled> Iniciar e encerrar sessão corretamente</li><li class="task"><input type="checkbox" disabled> Ler tag — Text Record, URI Record, External Type</li><li class="task"><input type="checkbox" disabled> Extrair payload NDEF com tratamento de encoding</li><li class="task"><input type="checkbox" disabled> Escrever texto, URL e JSON na tag</li><li class="task"><input type="checkbox" disabled> Verificar <code>isWritable</code> antes de gravar</li><li class="task"><input type="checkbox" disabled> Tratar todos os estados: idle, scanning, done, error</li><li class="task"><input type="checkbox" disabled> Versionar payload com campo <code>version</code></li></ul>
+<h3 id="fase-4--esp32-como-servidor-ble--requer-fase-1">Fase 4 — ESP32 como servidor BLE ⏳ <em>requer: Fase 1</em></h3>
+<ul><li class="task"><input type="checkbox" disabled> Firmware BLE como servidor implementado</li><li class="task"><input type="checkbox" disabled> UUIDs de Service e Characteristic definidos</li><li class="task"><input type="checkbox" disabled> Callback <code>onWrite()</code> tratando comandos do Flutter</li><li class="task"><input type="checkbox" disabled> <code>notify()</code> enviando dados para o Flutter</li><li class="task"><input type="checkbox" disabled> Reconexão automática ao reiniciar advertising</li></ul>
+<h3 id="fase-5--bluetooth-ble-no-flutter--requer-fase-2-app--fase-4-esp32-ligado-e-advertising">Fase 5 — Bluetooth BLE no Flutter ⏳ <em>requer: Fase 2 (app) + Fase 4 (ESP32 ligado e advertising)</em></h3>
+<p>Sem o firmware da Fase 4 gravado e o ESP32 ligado, dá pra codar a tela mas não pra testar conexão real — só simulação.</p>
+<ul><li class="task"><input type="checkbox" disabled> Solicitar permissões (BLUETOOTH_SCAN, BLUETOOTH_CONNECT, LOCATION)</li><li class="task"><input type="checkbox" disabled> Fazer scan e listar dispositivos com RSSI</li><li class="task"><input type="checkbox" disabled> Conectar ao ESP32 pelo nome "ESP32-NFC-Lab"</li><li class="task"><input type="checkbox" disabled> Descobrir Services e Characteristics pelos UUIDs</li><li class="task"><input type="checkbox" disabled> Ler dados de Characteristic</li><li class="task"><input type="checkbox" disabled> Escrever comandos em Characteristic</li><li class="task"><input type="checkbox" disabled> Escutar notificações via stream</li><li class="task"><input type="checkbox" disabled> Implementar reconexão automática</li><li class="task"><input type="checkbox" disabled> Cancelar subscriptions no dispose</li></ul>
+<h3 id="fase-6--hive--historico-local--requer-fase-2">Fase 6 — Hive / Histórico local ⏳ <em>requer: Fase 2</em></h3>
+<p>Pode ser feita em paralelo às Fases 3-5, sem depender delas.</p>
+<ul><li class="task"><input type="checkbox" disabled> Inicializar Hive no main.dart</li><li class="task"><input type="checkbox" disabled> Criar TypeAdapter com <code>@HiveType</code> e <code>@HiveField</code></li><li class="task"><input type="checkbox" disabled> Gerar adapter com build_runner</li><li class="task"><input type="checkbox" disabled> Registrar adapter antes de <code>runApp</code></li><li class="task"><input type="checkbox" disabled> Salvar, listar, filtrar e atualizar eventos</li></ul>
+<h3 id="fase-7--backend-supabase--requer-fase-6-hive-para-o-cachefallback">Fase 7 — Backend (Supabase) ⏳ <em>requer: Fase 6 (Hive, para o cache/fallback)</em></h3>
+<ul><li class="task"><input type="checkbox" disabled> Criar tabelas no Supabase</li><li class="task"><input type="checkbox" disabled> Consultar dados por ID da tag</li><li class="task"><input type="checkbox" disabled> Implementar cache local com Hive</li><li class="task"><input type="checkbox" disabled> Tratar erro de rede com fallback para cache</li><li class="task"><input type="checkbox" disabled> Sincronizar eventos offline quando voltar internet</li></ul>
+<h3 id="fase-8--impressora-termica--requer-fase-5-usa-o-mesmo-transporte-bluetooth">Fase 8 — Impressora Térmica ⏳ <em>requer: Fase 5 (usa o mesmo transporte Bluetooth)</em></h3>
+<ul><li class="task"><input type="checkbox" disabled> Parear via Bluetooth</li><li class="task"><input type="checkbox" disabled> Implementar EscPosBuilder com formatação</li><li class="task"><input type="checkbox" disabled> Gerar e enviar recibo após leitura NFC</li><li class="task"><input type="checkbox" disabled> Criar preview visual do recibo na tela</li><li class="task"><input type="checkbox" disabled> Tratar falha de conexão e envio por chunks</li></ul>
+<h3 id="fase-9--nfc-com-json-tipado-e-executor-de-acoes--requer-fase-3-parser-so-faz-sentido-com-nfc-ja-lendo-tag">Fase 9 — NFC com JSON tipado e Executor de ações ⏳ <em>requer: Fase 3 (parser só faz sentido com NFC já lendo tag)</em></h3>
+<ul><li class="task"><input type="checkbox" disabled> Interpretar payload com parser validado (<code>NfcPayloadParser</code>)</li><li class="task"><input type="checkbox" disabled> Executar <code>open_screen</code> — ⏳ requer só a Fase 2 (go_router)</li><li class="task"><input type="checkbox" disabled> Executar <code>register_event</code> — ⏳ requer a Fase 6 (Hive)</li><li class="task"><input type="checkbox" disabled> Executar <code>api_call</code> — ⏳ requer a Fase 7 (Backend)</li><li class="task"><input type="checkbox" disabled> Executar <code>ble_command</code> — ⏳ requer a Fase 5 <strong>com o ESP32 já conectado</strong> (não só a tela pronta)</li><li class="task"><input type="checkbox" disabled> Executar <code>print_receipt</code> — ⏳ requer a Fase 8 (Impressora)</li></ul>
+<blockquote>⚠️ Repare que os 5 tipos de ação do executor não ficam todos testáveis ao mesmo tempo: dá pra validar <code>open_screen</code> assim que a Base (setup inicial) estiver pronta, mas só faz sentido testar <code>ble_command</code> de ponta a ponta depois que a Fase 5 estiver com uma conexão BLE real e ativa — testar antes disso só simula, sem validar a integração de verdade.</blockquote>
+<h3 id="fase-10--avancado--requer-todas-as-fases-anteriores">Fase 10 — Avançado ⏳ <em>requer: todas as fases anteriores</em></h3>
+<ul><li class="task"><input type="checkbox" disabled> Usar <code>compute</code> para parsing pesado em background</li><li class="task"><input type="checkbox" disabled> Criar Isolate manual com SendPort/ReceivePort</li><li class="task"><input type="checkbox" disabled> Criar automação multi-etapa configurável</li><li class="task"><input type="checkbox" disabled> Implementar fluxo completo: NFC → BLE (ESP32) → API → impressão — ⏳ requer Fases 3, 5, 7 e 8 simultaneamente</li><li class="task"><input type="checkbox" disabled> Implementar fluxo offline-first completo — ⏳ requer Fase 7 (fallback de cache)</li></ul>
+<h3 id="fase-11--platform-channel-nivel-7--requer-fase-2--independente-das-demais-pode-ser-feita-a-qualquer-momento-apos-a-base">Fase 11 — Platform Channel (Nível 7) ⏳ <em>requer: Fase 2 — independente das demais, pode ser feita a qualquer momento após a base</em></h3>
+<ul><li class="task"><input type="checkbox" disabled> Criar MethodChannel (bateria + info do dispositivo)</li><li class="task"><input type="checkbox" disabled> Criar EventChannel para stream nativo contínuo</li></ul>
+<h3 id="fase-12--sensores-do-dispositivo-nivel-8--requer-fase-2--independente-das-demais">Fase 12 — Sensores do Dispositivo (Nível 8) ⏳ <em>requer: Fase 2 — independente das demais</em></h3>
+<ul><li class="task"><input type="checkbox" disabled> Adicionar <code>sensors_plus</code>, <code>proximity_sensor</code>, <code>pedometer</code> ao pubspec</li><li class="task"><input type="checkbox" disabled> Criar <code>SensorsController</code> com um stream por sensor (acelerômetro, giroscópio, magnetômetro, barômetro, proximidade, luminosidade, pedômetro)</li><li class="task"><input type="checkbox" disabled> Implementar buffer circular de histórico (24 amostras) por sensor</li><li class="task"><input type="checkbox" disabled> Tela de detalhe com leitura ao vivo + sparkline</li><li class="task"><input type="checkbox" disabled> Tela "Informações do dispositivo" com <code>device_info_plus</code>, <code>package_info_plus</code>, <code>battery_plus</code>, <code>connectivity_plus</code></li><li class="task"><input type="checkbox" disabled> Ligar botão "Imprimir gráfico" ao <code>PrinterService</code> do Nível 4 (gráfico ASCII de blocos)</li></ul>
+<hr>
+<h1 id="parte-4--estudo-e-carreira">PARTE 4 — Estudo e Carreira</h1>
+<hr>
+<h2 id="34-plano-de-estudo-diario">34. Plano de estudo diário</h2>
+<h3 id="semana-1--esp32-base--blink">Semana 1 — ESP32 Base + Blink</h3>
+<div class="tbl"><table><thead><tr><th>Dia</th><th>Tarefa</th></tr></thead><tbody><tr><td>1</td><td>Instalar driver CP2102 e Arduino IDE, configurar Board Manager do ESP32</td></tr><tr><td>2</td><td>Gravar projeto Blink, testar LED e Monitor Serial</td></tr><tr><td>3</td><td>Estudar tasks com FreeRTOS via Arduino (<code>xTaskCreate</code>)</td></tr><tr><td>4</td><td>Estudar GPIO: botão + LED com interrupção</td></tr><tr><td>5</td><td>Estudar I2C: conectar sensor BME280, ler temperatura</td></tr><tr><td>6</td><td>Implementar firmware BLE como servidor</td></tr><tr><td>7</td><td>Testar comunicação BLE com app nRF Connect (celular)</td></tr></tbody></table></div>
+<h3 id="semana-2--flutter-base--nfc">Semana 2 — Flutter Base + NFC</h3>
+<div class="tbl"><table><thead><tr><th>Dia</th><th>Tarefa</th></tr></thead><tbody><tr><td>8</td><td>Criar projeto Flutter, estrutura por features, permissões</td></tr><tr><td>9</td><td>Instalar <code>nfc_manager</code>, criar <code>NfcService</code>, validar disponibilidade</td></tr><tr><td>10</td><td>Ler primeira tag NFC, extrair payload, exibir estados</td></tr><tr><td>11</td><td>Gravar texto, URL e JSON em tags; testar 5 cartões</td></tr><tr><td>12</td><td>Criar <code>NfcAction</code>, <code>NfcPayloadParser</code> validado e executor</td></tr><tr><td>13</td><td>Instalar Hive, criar TypeAdapter, salvar histórico</td></tr><tr><td>14</td><td>Criar tela de histórico com filtros</td></tr></tbody></table></div>
+<h3 id="semana-3--ble-flutter--esp32">Semana 3 — BLE Flutter ↔ ESP32</h3>
+<div class="tbl"><table><thead><tr><th>Dia</th><th>Tarefa</th></tr></thead><tbody><tr><td>15</td><td>Instalar <code>flutter_blue_plus</code>, solicitar permissões, fazer scan</td></tr><tr><td>16</td><td>Conectar ao ESP32, listar Services e Characteristics</td></tr><tr><td>17</td><td>Ler dados de Characteristic, escrever comandos para ESP32</td></tr><tr><td>18</td><td>Stream de notificações do ESP32 → Flutter</td></tr><tr><td>19</td><td>Reconexão automática e cancelamento de subscriptions</td></tr><tr><td>20</td><td>Integrar dados BLE com histórico Hive</td></tr><tr><td>21</td><td>Projeto: NFC dispara comando BLE → ESP32 acende LED</td></tr></tbody></table></div>
+<h3 id="semana-4--backend-impressora-e-produto">Semana 4 — Backend, Impressora e Produto</h3>
+<div class="tbl"><table><thead><tr><th>Dia</th><th>Tarefa</th></tr></thead><tbody><tr><td>22</td><td>Criar projeto Supabase, tabelas <code>equipments</code> e <code>checkins</code></td></tr><tr><td>23</td><td>Tag com ID → consulta Supabase → exibir resultado</td></tr><tr><td>24</td><td>Cache offline com Hive, fallback e sincronização</td></tr><tr><td>25</td><td>Criar <code>EscPosBuilder</code>, montar comprovante a partir de NFC</td></tr><tr><td>26</td><td>Parear impressora Bluetooth, enviar texto de teste</td></tr><tr><td>27</td><td>Fluxo completo: NFC → backend → histórico → preview → impressão</td></tr><tr><td>28</td><td>Fluxo completo: NFC → BLE → ESP32 → API → impressão</td></tr></tbody></table></div>
+<h3 id="semana-5--avancado">Semana 5 — Avançado</h3>
+<div class="tbl"><table><thead><tr><th>Dia</th><th>Tarefa</th></tr></thead><tbody><tr><td>29</td><td>Criar MethodChannel (bateria + info do dispositivo)</td></tr><tr><td>30</td><td>Criar EventChannel para stream nativo contínuo</td></tr><tr><td>31</td><td>Usar <code>compute</code> para parsing de JSON pesado em background</td></tr><tr><td>32</td><td>Criar automação configurável acionada por NFC</td></tr><tr><td>33</td><td>Revisão geral de arquitetura e separação de camadas</td></tr><tr><td>34</td><td>Documentar e versionar projeto final</td></tr><tr><td>35</td><td>Escrever README do produto com prints, vídeo e arquitetura</td></tr></tbody></table></div>
+<blockquote><strong>Regra prática:</strong> a cada nova tecnologia, adicione uma feature isolada ao mesmo app em vez de criar projetos separados. Ao final você terá um projeto real, coeso e portfólio-ready.</blockquote>
+<hr>
+<h2 id="35-onde-estudar-sobre-sua-placa">35. Onde estudar sobre sua placa</h2>
+<blockquote>⚠️ <strong>Importante:</strong> Sua placa é um clone compatível com o ESP32-WROOM-32, mas o chip interno <strong>ESP32-D0WDQ6 é idêntico ao original</strong>. Todo tutorial feito para ESP32-WROOM-32 funciona 100% na sua placa.</blockquote>
+<h3 id="-portugues--comece-por-aqui">🇧🇷 Português — Comece por aqui</h3>
+<div class="tbl"><table><thead><tr><th>Site</th><th>URL</th><th>O que tem</th></tr></thead><tbody><tr><td><strong>MakerHero</strong></td><td>https://makerhero.com/blog</td><td>Maior acervo BR, projetos práticos com esquemas</td></tr><tr><td><strong>Eletrogate Blog</strong></td><td>https://blog.eletrogate.com</td><td>Tutoriais passo a passo, conteúdo WROOM-32</td></tr><tr><td><strong>Usinainfo Blog</strong></td><td>https://usinainfo.com.br/blog/esp32</td><td>GPIO, PWM, sensores, Wi-Fi e LoRa</td></tr><tr><td><strong>RoboCore Tutoriais</strong></td><td>https://robocore.net/tutoriais</td><td>Projetos completos com código explicado</td></tr></tbody></table></div>
+<h3 id="-ingles--quando-quiser-aprofundar">🌍 Inglês — Quando quiser aprofundar</h3>
+<div class="tbl"><table><thead><tr><th>Site</th><th>URL</th><th>O que tem</th></tr></thead><tbody><tr><td><strong>Random Nerd Tutorials</strong></td><td>https://randomnerdtutorials.com/projects-esp32</td><td>Maior referência mundial — 250+ projetos</td></tr><tr><td><strong>ESP32IO</strong></td><td>https://esp32io.com</td><td>Iniciantes: sensores, conexão, código linha a linha</td></tr><tr><td><strong>Espressif Developer Portal</strong></td><td>https://developer.espressif.com</td><td>Artigos técnicos e workshops oficiais</td></tr><tr><td><strong>Fórum esp32.com</strong></td><td>https://esp32.com</td><td>Fórum oficial para dúvidas e bugs</td></tr></tbody></table></div>
+<h3 id="-documentacao-oficial">📖 Documentação oficial</h3>
+<div class="tbl"><table><thead><tr><th>Documento</th><th>URL</th></tr></thead><tbody><tr><td>ESP-IDF Programming Guide</td><td>https://docs.espressif.com/projects/esp-idf/en/stable/esp32</td></tr><tr><td>DevKitC V4 User Guide + Pinout</td><td>https://docs.espressif.com/projects/esp-dev-kits/en/latest/esp32/esp32-devkitc/user_guide.html</td></tr><tr><td>API de GPIO</td><td>https://docs.espressif.com/projects/esp-idf/en/stable/esp32/api-reference/peripherals/gpio.html</td></tr><tr><td>API de Wi-Fi</td><td>https://docs.espressif.com/projects/esp-idf/en/stable/esp32/api-reference/network/esp_wifi.html</td></tr><tr><td>API de FreeRTOS</td><td>https://docs.espressif.com/projects/esp-idf/en/stable/esp32/api-reference/system/freertos_idf.html</td></tr><tr><td>API de BLE</td><td>https://docs.espressif.com/projects/esp-idf/en/stable/esp32/api-reference/bluetooth/esp_gatts.html</td></tr></tbody></table></div>
+<h3 id="-ordem-de-estudo-recomendada">🗺️ Ordem de estudo recomendada</h3>
+<pre data-lang=""><code>1. MakerHero ou Eletrogate (PT)  →  projetos simples em português
+2. Usinainfo Blog (PT)           →  GPIO, PWM, sensores
+3. Random Nerd Tutorials (EN)    →  projetos variados com qualquer sensor
+4. Documentação ESP-IDF (EN)     →  SDK profissional
+5. Fórum esp32.com (EN)          →  dúvidas específicas de hardware</code></pre>
+<hr>
+<blockquote><strong>Documentação de referência:</strong>   📖 ESP-IDF: https://docs.espressif.com/projects/esp-idf/en/stable/esp32/   📖 DevKitC: https://docs.espressif.com/projects/esp-dev-kits/en/latest/esp32/esp32-devkitc/user_guide.html   📖 Flutter BLE: https://pub.dev/packages/flutter_blue_plus   📖 Flutter NFC: https://pub.dev/packages/nfc_manager   📖 Supabase Flutter: https://supabase.com/docs/reference/dart/introduction</blockquote>
+<hr>
+<p><em>Guia unificado — ESP32-WROOM-32 · Chip D0WDQ6 · CP2102 · Arduino IDE (ESP-IDF opcional/avançado) · Flutter + NFC + BLE</em></p>
+</article>
+</main>
+</div>
+<footer>ESP32 + Flutter + NFC — Guia Completo · Win95</footer>
+</body>
+</html>
