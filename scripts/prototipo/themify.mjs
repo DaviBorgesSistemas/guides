@@ -597,6 +597,7 @@ function build(args) {
     else if (args[i] === '--title') opt.title = args[++i];
     else if (args[i] === '--adapter') opt.adapter = args[++i];
     else if (args[i] === '--show-adapter') opt.showAdapter = true;
+    else if (args[i] === '--todos') opt.todos = true;
     else if (args[i] === '--brand') opt.brand = args[++i];
     else pos.push(args[i]);
   }
@@ -643,7 +644,7 @@ function build(args) {
     console.log(`  ${id}/${name}-${id}.html`);
   }
   const done = ids.filter((id) => prof.themes[id]);
-  if (done.length > 1 && /storybook|design-system/.test(name)) {
+  if (done.length > 1 && (opt.todos || /storybook|design-system/.test(name))) {
     mkdirSync(join(opt.out, 'todos'), { recursive: true });
     writeFileSync(join(opt.out, 'todos', `${name}-todos.html`), renderSwitcher(name, done.map((id) => ({ id, label: prof.themes[id].name }))));
     console.log(`  todos/${name}-todos.html`);

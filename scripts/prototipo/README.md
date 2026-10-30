@@ -153,6 +153,7 @@ node proto.mjs temas build ../../guides/flutter --book --name flutter --title "G
 | `--title <texto>` | Título da página inicial do livro | nome da pasta |
 | `--brand <texto>` | Texto do topo das páginas de `.md` | `Documentação` |
 | `--adapter <nome>` | Forçar um adapter de `adapters/` | automático pelo nome do arquivo |
+| `--todos` | Gerar `todos/<nome>-todos.html` (seletor de temas) para qualquer nome, não só storybook/design-system | só storybook/design-system |
 | `--no-extra` | Não aplicar o CSS extra do tema (`themes/<id>.css`) | aplica |
 
 ---
