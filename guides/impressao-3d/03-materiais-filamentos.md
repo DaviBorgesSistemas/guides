@@ -71,6 +71,8 @@ O plástico de engenharia "clássico" — o mesmo usado em peças automotivas e 
 
 Um meio-termo popular entre a facilidade do PLA e a resistência do ABS — hoje é a escolha de muita gente para peças funcionais do dia a dia.
 
+**O material**: o PETG é o PET (o plástico das garrafas) modificado com glicol (o "G"), o que evita a cristalização e o torna imprimível em FDM. É um co-poliéster semiflexível, resistente a impacto e a produtos químicos, com boa aderência entre camadas e pouca contração — por isso empena bem menos que o ABS. Tem baixa absorção de água depois de impresso, mas o filamento em si é higroscópico.
+
 **Vantagens**
 * Alta resistência mecânica, próxima à do ABS.
 * Mais fácil de imprimir que o ABS — não precisa necessariamente de gabinete fechado.
@@ -229,17 +231,19 @@ Co-poliéster de alta performance, posicionado como alternativa mais fácil de i
 
 ## PET
 
-O **PETG** é um PET modificado com glicol (o "G"), o que evita a cristalização e facilita a impressão. O **PET puro** é mais raro em filamento; muitas vezes o que se vende como "PET" é PETG, PCTG ou filamento reciclado (rPET). Os dados abaixo valem para PET/"PET+" vendidos como tal — **confira sempre a ficha do fabricante**; na prática trate-o como PETG.
+O **PET** (Politereftalato de Etileno) é o plástico de garrafas e embalagens. É um poliéster **semicristalino**: resistente, rígido e com boa barreira a umidade e químicos. Em filamento é raro — o PET puro cristaliza ao esfriar, o que gera contração, peças opacas/esbranquiçadas e menor aderência entre camadas. Por isso, o que se vende como "PET" costuma ser PETG (veja a seção acima), PCTG ou filamento reciclado (rPET). **Confira sempre a ficha do fabricante.**
 
-*Correção*: o guia original dizia "fácil de imprimir, comparável ao PLA" — isso é otimista; PET puro exige filamento seco, e sua adesão e cristalização podem dar trabalho.
+*Correção*: o guia original dizia "fácil de imprimir, comparável ao PLA" — isso é otimista; PET puro exige filamento seco e a cristalização pode dar trabalho.
 
 **Vantagens**
-* Alta resistência.
-* Fácil de imprimir, comparável ao PLA.
+* Alta resistência e rigidez.
+* Boa resistência química e baixa absorção de água depois de impresso.
+* Opção reciclada (rPET) mais sustentável.
 
 **Desvantagens**
-* Mais caro.
-* Difícil de encontrar no Brasil.
+* Mais caro e difícil de encontrar no Brasil.
+* Cristaliza e contrai mais que o PETG; resultado menos previsível.
+* Filamento precisa estar bem seco.
 
 **Características de impressão**
 * Temperatura de impressão: 220-250 ºC
