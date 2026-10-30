@@ -373,6 +373,26 @@ const render = (pages) => {
   return `<!doctype html><html lang="pt-BR"><head><meta charset="utf-8"><title>${esc(cfg.title)}</title><style>${css}</style></head><body>${body.join('\n')}</body></html>`;
 };
 
+// HTML autônomo (--html): imagens embutidas e estilo de tela, sem Chrome nem pdftotext
+if (process.argv.includes('--html')) {
+  const OUT_HTML = resolve(HERE, 'out', 'html', cfg.pdf.replace(/\.pdf$/i, '.html'));
+  mkdirSync(dirname(OUT_HTML), { recursive: true });
+  const mimes = { png: 'image/png', jpg: 'image/jpeg', jpeg: 'image/jpeg', gif: 'image/gif', webp: 'image/webp', svg: 'image/svg+xml' };
+  let html = render(false).replace(/(<img [^>]*?src=")(file:\/\/[^"]+)"/g, (m, pre, url) => {
+    try {
+      const f = fileURLToPath(decodeURI(url));
+      const mime = mimes[f.split('.').pop().toLowerCase()];
+      return mime ? `${pre}data:${mime};base64,${readFileSync(f).toString('base64')}"` : m;
+    } catch { return m; }
+  });
+  const screen = `@media screen{html{background:#eceff3}body{max-width:920px;margin:0 auto;padding:0 28px 80px;background:#fff;box-shadow:0 0 24px rgba(0,0,0,.12)}.front,.chapter{page:auto!important;break-after:auto!important;min-height:0!important;height:auto!important;margin-top:48px}.cover,.part{margin:48px auto 0}.cover{margin-top:28px}img{max-width:100%;height:auto}table{display:block;overflow-x:auto}pre{overflow-x:auto}}`;
+  html = html.replace('</style>', screen + '</style>');
+  writeFileSync(OUT_HTML, html);
+  console.log(`${docs.length} arquivos, ${entries.length} entradas no sumário`);
+  console.log('HTML:', OUT_HTML);
+  process.exit(0);
+}
+
 // ---------------------------------------------------------------- 4) Chrome
 const print = () => {
   const profile = resolve(OUT, '.chrome-profile');

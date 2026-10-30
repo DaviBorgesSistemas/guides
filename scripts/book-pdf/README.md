@@ -14,6 +14,7 @@ node build.mjs all              # todos os livros + resumo (páginas, tamanho, t
 node build.mjs all flutter docker   # só alguns
 # PDFs em out/pdf/ (HTML intermediário em out/<livro>/book.html)
 
+node build.mjs flutter --html   # HTML único e autônomo (imagens embutidas) em out/html/, abre em qualquer navegador; sem Chrome nem pdftotext
 node build.mjs flutter --epub   # EPUB 3 em out/epub/ (sem Chrome; funciona também com `all --epub`)
 ```
 
