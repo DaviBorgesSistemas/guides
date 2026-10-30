@@ -34,7 +34,7 @@ guides/
 ├── barramento/
 │   └── wso2.md                                        # API Gateway e integração corporativa com WSO2
 ├── ia/
-│   ├── 00-guia-de-estudos.md                          # Parte 0: roadmap Docker → Ollama → n8n e ordem de leitura do livro
+│   ├── 00-guia-de-estudos.md                          # Parte 0: ordem de leitura do livro e quando instalar cada ferramenta (Ollama, Docker, n8n)
 │   ├── 00-guia-de-estudos.html                        # Versão interativa do roadmap (com checklist de progresso)
 │   ├── 00-pratica-ollama-dolphin3-n8n.md              # Parte 0: Ollama + Dolphin3 + n8n, gerar histórias e salvar em .md
 │   ├── ollama-dolphin3-para-md.json                   # Workflow n8n de exemplo (import direto no n8n)

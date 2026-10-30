@@ -1,61 +1,78 @@
 # Guia de Estudos — Stack de IA Moderno
 
-Docker · Ollama · n8n — prepare o ambiente e depois leia o livro de IA do capítulo 01 ao 11, em ordem
+Leia o livro de IA do capítulo 01 ao 11, em ordem, e instale cada ferramenta só quando o projeto pedir.
 
-> **Por onde começar?** Instale o **Docker Desktop** primeiro. Depois rode `docker run hello-world` no terminal — se funcionar, você já está pronto para tudo mais.
+> **Por onde começar?** Não instale nada ainda. Os capítulos 01 a 04 são só leitura. A primeira ferramenta (Ollama) entra no Projeto 01, e Docker e n8n só no Projeto 07.
 
-> 🖥️ **Versão interativa:** abra [00-guia-de-estudos.html](00-guia-de-estudos.html) no navegador para acompanhar este roadmap com checklist de progresso. A prática dos passos 2 e 3 está em [Ollama + Dolphin3 + n8n](00-pratica-ollama-dolphin3-n8n.md).
+> 🖥️ **Versão interativa:** abra [00-guia-de-estudos.html](00-guia-de-estudos.html) no navegador para acompanhar este roadmap com checklist de progresso. A prática de Ollama + n8n está em [Ollama + Dolphin3 + n8n](00-pratica-ollama-dolphin3-n8n.md).
 
-## Roadmap
+## Quando instalar cada ferramenta
 
-1. 🐳 **Docker** — Infraestrutura (Iniciante → Intermediário, 1 semana)
-2. 🦙 **Ollama** — LLM Local (Iniciante, 3–5 dias)
-3. ⚡ **n8n** — Automação (Intermediário, 1–2 semanas)
-4. 📖 **O livro, em ordem** — capítulos 01 a 11, cada um seguido do projeto que o pratica; MCP e Skills entram no capítulo 09 (Intermediário → Avançado, 8–12 semanas)
+| Você chegou em | Precisa ter | Onde está o passo a passo |
+|---|---|---|
+| Capítulos 01 a 04 | nada (só leitura) | — |
+| Projetos 01 e 02 | Python 3.11+, Git, **Ollama** | [Ollama](#a--ollama) e a seção 2 do [Projeto 01](projetos/01-chat-com-seus-documentos-rag.md) |
+| Projeto 03 (fine-tuning) | GPU de 8 a 16 GB ou Google Colab | [Projeto 03](projetos/03-fine-tuning-qlora-do-zero.md) |
+| Projeto 04 | Ollama (já instalado) | [Projeto 04](projetos/04-agente-assistente-de-arquivos.md) |
+| Projetos 05 e 06 | Claude Code | [Projeto 05](projetos/05-servidor-mcp-dos-guias.md) e [Projeto 06](projetos/06-skill-e-hook-no-claude-code.md) |
+| Projeto 07 | **Docker Desktop** (traz n8n e Qdrant pelo Compose) | [Docker](#b--docker) e o [Projeto 07](projetos/07-n8n-assistente-com-rag.md) |
 
-Esta é a **Parte 0** do livro: prepara a máquina. Daqui em diante, leia na ordem. Cada capítulo só depende dos anteriores.
+Esta é a **Parte 0** do livro: o mapa de leitura e a referência das ferramentas. Cada capítulo só depende dos anteriores.
 
 ---
 
-## 1. 🐳 Docker
+## 📖 O livro, em ordem
 
-**Comece aqui — é a base de tudo**
+**Do LLM ao agente**
 
-Docker permite isolar cada serviço do seu stack de IA em containers independentes. Com ele você sobe Ollama, n8n e qualquer ferramenta com um único comando, sem bagunçar seu sistema.
+Siga a sequência abaixo sem pular. Depois de cada capítulo, faça o projeto indicado: construir fixa o que a leitura só apresenta. Quando um passo tiver 🔧, instale o que ele indica; antes disso, não precisa.
 
-> 💡 **Dica:** Comece aqui mesmo que pareça "só infraestrutura". Entender Docker vai acelerar 3× seu aprendizado dos outros temas.
+> 💡 **Dica:** Faça os projetos 01 e 02 antes dos outros. Medir o que você construiu é o hábito que separa protótipo de sistema confiável.
 
 ### Passos
 
-1. **Conceitos fundamentais**
-   Image = template imutável. Container = instância rodando. Volume = dados persistentes fora do container. Network = comunicação entre containers. docker-compose = orquestrar múltiplos containers.
-   Recursos: [Docker Getting Started](https://docs.docker.com/get-started/) · [Docker Desktop](https://www.docker.com/products/docker-desktop/)
+1. **Fundamentos, prompt e embeddings**
+   Tokens, contexto, temperatura, treino; depois prompt e context engineering; depois embeddings e busca vetorial.
+   Leia: [01 Como LLMs funcionam](01-fundamentos-llm.md) → [02 Prompt e context engineering](02-prompt-e-context-engineering.md) → [03 Embeddings e busca vetorial](03-embeddings-e-busca-vetorial.md)
 
-2. **Instalar o Docker Desktop**
-   Baixe o Docker Desktop para Windows, Mac ou Linux em docker.com. Após instalar, abra o terminal e rode `docker run hello-world` — se aparecer uma mensagem de boas-vindas, está funcionando.
-   Recursos: [Docker Desktop Download](https://www.docker.com/products/docker-desktop/)
+2. **RAG: dar conhecimento ao modelo**
+   Chunking, busca híbrida, reranking e citações.
+   Leia: [04 RAG](04-rag.md). 🔧 Instale o [Ollama](#a--ollama). Pratique: [Projeto 01: chat com seus documentos](projetos/01-chat-com-seus-documentos-rag.md)
 
-3. **Primeiros comandos essenciais**
-   `docker ps` lista containers rodando. `docker images` lista imagens baixadas. `docker run -d -p 8080:80 nginx` sobe um servidor web. `docker stop <id>` para um container. `docker logs <id>` vê o que está acontecendo.
-   Recursos: [Docker CLI Reference](https://docs.docker.com/reference/cli/docker/)
+3. **Avaliação: medir o que você construiu**
+   Evals, juiz LLM, tracing e métricas. Daqui em diante tudo é medido.
+   Leia: [05 Avaliação e observabilidade](05-avaliacao-e-observabilidade.md). Pratique: [Projeto 02: avaliando seu RAG](projetos/02-avaliando-seu-rag.md)
 
-4. **docker-compose.yml para o stack de IA**
-   Crie um arquivo docker-compose.yml com serviços: ollama, open-webui, n8n e postgres. Defina uma network compartilhada para que os containers se comuniquem pelo nome do serviço.
-   Recursos: [Compose File Reference](https://docs.docker.com/compose/compose-file/)
+4. **Fine-tuning: mudar o comportamento**
+   Só depois de prompt, RAG e avaliação. SFT, LoRA/QLoRA, dados e avaliação antes/depois.
+   Leia: [06 Fine-tuning](06-fine-tuning.md). Pratique: [Projeto 03: QLoRA do zero](projetos/03-fine-tuning-qlora-do-zero.md)
 
-5. **Volumes e persistência de dados**
-   Sempre defina volumes para dados que devem sobreviver a restarts: modelos do Ollama, dados do n8n, banco de dados do Postgres. Sem volume = dados perdidos ao recriar o container.
-   Recursos: [Docker Volumes Docs](https://docs.docker.com/storage/volumes/)
+5. **Agentes e harness**
+   Tool calling, o loop de agente e o harness que o cerca (contexto, permissões, sandbox).
+   Leia: [07 Agentes e tool use](07-agentes-e-tool-use.md) → [08 Harness de agentes](08-harness-de-agentes.md). Pratique: [Projeto 04: agente de arquivos](projetos/04-agente-assistente-de-arquivos.md)
 
-6. **GPU no Docker (para Ollama)**
-   Para usar GPU NVIDIA: instale nvidia-container-toolkit e adicione `deploy.resources.reservations.devices` no compose com `driver=nvidia`. Sem GPU? Tudo bem, CPU funciona para modelos pequenos.
-   Recursos: [Ollama Docker GPU](https://github.com/ollama/ollama/blob/main/docs/docker.md) · [NVIDIA Container Toolkit](https://docs.nvidia.com/datacenter/cloud-native/container-toolkit/latest/install-guide.html)
+6. **MCP, Skills e extensões**
+   O protocolo que pluga ferramentas em agentes, mais skills, hooks e subagentes. Recursos oficiais: [modelcontextprotocol.io](https://modelcontextprotocol.io) · [MCP Servers Registry](https://github.com/modelcontextprotocol/servers).
+   Leia: [09 MCP, Skills e extensões](09-mcp-skills-e-extensoes.md). Pratique: [Projeto 05: servidor MCP](projetos/05-servidor-mcp-dos-guias.md) · [Projeto 06: skill e hook](projetos/06-skill-e-hook-no-claude-code.md)
+
+7. **Segurança e produção**
+   Prompt injection e privilégio mínimo; depois quantização, servir modelos, custo e operação.
+   Leia: [10 Segurança e guardrails](10-seguranca-e-guardrails.md) → [11 Inferência local e produção](11-inferencia-local-e-producao.md). 🔧 Instale o [Docker Desktop](#b--docker) (o [n8n](#c--n8n) vem pelo Compose). Pratique: [Projeto 07: n8n com RAG](projetos/07-n8n-assistente-com-rag.md)
+
+8. **Glossário e trilha de estudos**
+   Termos, árvore de decisão (prompt → RAG → fine-tuning → agente) e trilha por nível: [12 Glossário e roteiro](12-glossario-e-roteiro.md). Índice dos projetos: [Projetos práticos](projetos/README.md).
 
 ---
 
-## 2. 🦙 Ollama
+# Referência das ferramentas
 
-**Modelos de IA no seu computador**
+Consulte cada uma na hora indicada acima.
+
+## A. 🦙 Ollama
+
+**Modelos de IA no seu computador — instale quando chegar no Projeto 01**
+
+> 🔧 **Quando instalar:** antes do [Projeto 01](projetos/01-chat-com-seus-documentos-rag.md), depois de ler os capítulos 01 a 04. Ele também é usado nos projetos 02 e 04. No Projeto 07 ele já vem no Compose.
 
 Ollama permite rodar grandes modelos de linguagem (LLMs) localmente, sem depender de APIs pagas, com privacidade total dos seus dados.
 
@@ -85,9 +102,47 @@ Ollama permite rodar grandes modelos de linguagem (LLMs) localmente, sem depende
 
 ---
 
-## 3. ⚡ n8n
+## B. 🐳 Docker
 
-**Automação de fluxos com IA**
+**Infraestrutura — instale quando chegar no Projeto 07**
+
+> 🔧 **Quando instalar:** só no [Projeto 07](projetos/07-n8n-assistente-com-rag.md). Os projetos 01 a 06 não usam Docker.
+
+Docker permite isolar cada serviço do seu stack de IA em containers independentes. Com ele você sobe Ollama, n8n e qualquer ferramenta com um único comando, sem bagunçar seu sistema.
+
+### Passos
+
+1. **Conceitos fundamentais**
+   Image = template imutável. Container = instância rodando. Volume = dados persistentes fora do container. Network = comunicação entre containers. docker-compose = orquestrar múltiplos containers.
+   Recursos: [Docker Getting Started](https://docs.docker.com/get-started/) · [Docker Desktop](https://www.docker.com/products/docker-desktop/)
+
+2. **Instalar o Docker Desktop**
+   Baixe o Docker Desktop para Windows, Mac ou Linux em docker.com. Após instalar, abra o terminal e rode `docker run hello-world` — se aparecer uma mensagem de boas-vindas, está funcionando.
+   Recursos: [Docker Desktop Download](https://www.docker.com/products/docker-desktop/)
+
+3. **Primeiros comandos essenciais**
+   `docker ps` lista containers rodando. `docker images` lista imagens baixadas. `docker run -d -p 8080:80 nginx` sobe um servidor web. `docker stop <id>` para um container. `docker logs <id>` vê o que está acontecendo.
+   Recursos: [Docker CLI Reference](https://docs.docker.com/reference/cli/docker/)
+
+4. **docker-compose.yml para o stack de IA**
+   Crie um arquivo docker-compose.yml com serviços: ollama, open-webui, n8n e postgres. Defina uma network compartilhada para que os containers se comuniquem pelo nome do serviço.
+   Recursos: [Compose File Reference](https://docs.docker.com/compose/compose-file/)
+
+5. **Volumes e persistência de dados**
+   Sempre defina volumes para dados que devem sobreviver a restarts: modelos do Ollama, dados do n8n, banco de dados do Postgres. Sem volume = dados perdidos ao recriar o container.
+   Recursos: [Docker Volumes Docs](https://docs.docker.com/storage/volumes/)
+
+6. **GPU no Docker (para Ollama)**
+   Para usar GPU NVIDIA: instale nvidia-container-toolkit e adicione `deploy.resources.reservations.devices` no compose com `driver=nvidia`. Sem GPU? Tudo bem, CPU funciona para modelos pequenos.
+   Recursos: [Ollama Docker GPU](https://github.com/ollama/ollama/blob/main/docs/docker.md) · [NVIDIA Container Toolkit](https://docs.nvidia.com/datacenter/cloud-native/container-toolkit/latest/install-guide.html)
+
+---
+
+## C. ⚡ n8n
+
+**Automação de fluxos com IA — chega pelo Projeto 07**
+
+> 🔧 **Quando instalar:** não há instalação separada. O n8n sobe pelo Docker Compose do [Projeto 07](projetos/07-n8n-assistente-com-rag.md).
 
 n8n é uma plataforma de automação low-code/no-code que conecta centenas de serviços. Com nodes de IA, você cria pipelines inteligentes sem escrever muito código.
 
@@ -114,46 +169,3 @@ n8n é uma plataforma de automação low-code/no-code que conecta centenas de se
 5. **Integrando n8n + Ollama**
    No node "Ollama Chat Model", aponte para `http://ollama:11434` (se ambos em Docker na mesma rede) ou `http://host.docker.internal:11434` (Ollama no host, n8n em Docker).
    Recursos: [n8n + Ollama Guide](https://docs.n8n.io/integrations/builtin/cluster-nodes/sub-nodes/n8n-nodes-langchain.lmollama/)
-
----
-
-## 4. 📖 O livro, em ordem
-
-**Do LLM ao agente**
-
-Com Docker, Ollama e n8n funcionando, siga a sequência abaixo sem pular. Depois de cada capítulo, faça o projeto indicado: construir fixa o que a leitura só apresenta.
-
-> 💡 **Dica:** Faça os projetos 01 e 02 antes dos outros. Medir o que você construiu é o hábito que separa protótipo de sistema confiável.
-
-### Passos
-
-1. **Fundamentos, prompt e embeddings**
-   Tokens, contexto, temperatura, treino; depois prompt e context engineering; depois embeddings e busca vetorial.
-   Leia: [01 Como LLMs funcionam](01-fundamentos-llm.md) → [02 Prompt e context engineering](02-prompt-e-context-engineering.md) → [03 Embeddings e busca vetorial](03-embeddings-e-busca-vetorial.md)
-
-2. **RAG: dar conhecimento ao modelo**
-   Chunking, busca híbrida, reranking e citações.
-   Leia: [04 RAG](04-rag.md). Pratique: [Projeto 01: chat com seus documentos](projetos/01-chat-com-seus-documentos-rag.md)
-
-3. **Avaliação: medir o que você construiu**
-   Evals, juiz LLM, tracing e métricas. Daqui em diante tudo é medido.
-   Leia: [05 Avaliação e observabilidade](05-avaliacao-e-observabilidade.md). Pratique: [Projeto 02: avaliando seu RAG](projetos/02-avaliando-seu-rag.md)
-
-4. **Fine-tuning: mudar o comportamento**
-   Só depois de prompt, RAG e avaliação. SFT, LoRA/QLoRA, dados e avaliação antes/depois.
-   Leia: [06 Fine-tuning](06-fine-tuning.md). Pratique: [Projeto 03: QLoRA do zero](projetos/03-fine-tuning-qlora-do-zero.md)
-
-5. **Agentes e harness**
-   Tool calling, o loop de agente e o harness que o cerca (contexto, permissões, sandbox).
-   Leia: [07 Agentes e tool use](07-agentes-e-tool-use.md) → [08 Harness de agentes](08-harness-de-agentes.md). Pratique: [Projeto 04: agente de arquivos](projetos/04-agente-assistente-de-arquivos.md)
-
-6. **MCP, Skills e extensões**
-   O protocolo que pluga ferramentas em agentes, mais skills, hooks e subagentes. Recursos oficiais: [modelcontextprotocol.io](https://modelcontextprotocol.io) · [MCP Servers Registry](https://github.com/modelcontextprotocol/servers).
-   Leia: [09 MCP, Skills e extensões](09-mcp-skills-e-extensoes.md). Pratique: [Projeto 05: servidor MCP](projetos/05-servidor-mcp-dos-guias.md) · [Projeto 06: skill e hook](projetos/06-skill-e-hook-no-claude-code.md)
-
-7. **Segurança e produção**
-   Prompt injection e privilégio mínimo; depois quantização, servir modelos, custo e operação.
-   Leia: [10 Segurança e guardrails](10-seguranca-e-guardrails.md) → [11 Inferência local e produção](11-inferencia-local-e-producao.md). Pratique: [Projeto 07: n8n com RAG](projetos/07-n8n-assistente-com-rag.md)
-
-8. **Glossário e trilha de estudos**
-   Termos, árvore de decisão (prompt → RAG → fine-tuning → agente) e trilha por nível: [12 Glossário e roteiro](12-glossario-e-roteiro.md). Índice dos projetos: [Projetos práticos](projetos/README.md).

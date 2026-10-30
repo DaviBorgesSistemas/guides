@@ -2,6 +2,8 @@
 
 *Objetivo: montar, com Docker Compose, um assistente que indexa arquivos `.md` de uma pasta e responde perguntas recebidas por Webhook, sempre citando as fontes. Tempo estimado: 2 a 3 horas. Nível: intermediário. Pré-requisitos: Docker (Docker Desktop no Windows/macOS ou Docker Engine no Linux), 16 GB de RAM de preferência, noções de n8n (veja o [guia Ollama + n8n](../00-pratica-ollama-dolphin3-n8n.md)). Capítulos relacionados: [RAG](../04-rag.md), [Embeddings e busca vetorial](../03-embeddings-e-busca-vetorial.md), [Inferência local e produção](../11-inferencia-local-e-producao.md), [Segurança e guardrails](../10-seguranca-e-guardrails.md), [Avaliação e observabilidade](../05-avaliacao-e-observabilidade.md).*
 
+> 🔧 **Instalando o Docker (primeira vez que ele aparece no livro):** no Windows/macOS, baixe o [Docker Desktop](https://www.docker.com/products/docker-desktop/), instale e rode `docker run hello-world`; se aparecer a mensagem de boas-vindas, está pronto. No Linux, use o Docker Engine com o plugin Compose. **Não instale o n8n nem o Qdrant à parte**: o Compose da seção 3 sobe os dois. O Ollama também vem no Compose; a variante da seção 3.2 só vale se você já o instalou no host nos projetos anteriores.
+
 > 💡 Aqui você aplica o capítulo de [RAG](../04-rag.md) em um fluxo real. O estilo segue o guia existente do repositório: passo a passo, com a explicação do "porquê" em cada nó.
 
 ## 1. Visão geral

@@ -102,7 +102,7 @@
   <div class="header-inner">
     <div class="header-tag"><span>🧠</span><span>Guia de Estudos</span></div>
     <h1>Stack de IA Moderno</h1>
-    <p>MCP · Ollama · n8n · Docker — do zero ao stack completo</p>
+    <p>Leia em ordem e instale cada ferramenta só quando o projeto pedir</p>
   </div>
 </div>
 
@@ -112,10 +112,10 @@
       <span style="font-size:1.3rem;line-height:1">🚀</span>
       <div>
         <div class="banner-title">Por onde começar?</div>
-        <p class="banner-desc">Instale o <strong>Docker Desktop</strong> primeiro. Depois rode <code>docker run hello-world</code> no terminal — se funcionar, você já está pronto para tudo mais.</p>
+        <p class="banner-desc">Não instale nada ainda. Comece lendo o livro: os capítulos 01 a 04 são só leitura. O <strong>Ollama</strong> entra no Projeto 01, e <strong>Docker</strong> e <strong>n8n</strong> só no Projeto 07.</p>
       </div>
     </div>
-    <button class="btn-green" onclick="setActive('docker')">Começar com Docker →</button>
+    <button class="btn-green" onclick="setActive('aprofundar')">Começar pelo livro →</button>
   </div>
 </div>
 
@@ -137,24 +137,26 @@
 <script>
 const topics = [
   {
-    id: "docker", emoji: "🐳", tag: "Infraestrutura", title: "Docker",
-    subtitle: "Comece aqui — é a base de tudo",
-    color: "#93C5FD", accent: "#1D4ED8",
-    level: "Iniciante → Intermediário", duration: "1 semana",
-    description: "Docker permite isolar cada serviço do seu stack de IA em containers independentes. Com ele você sobe Ollama, n8n e qualquer ferramenta com um único comando, sem bagunçar seu sistema.",
-    tip: "Comece aqui mesmo que pareça 'só infraestrutura'. Entender Docker vai acelerar 3× seu aprendizado dos outros temas.",
+    id: "aprofundar", emoji: "🧠", tag: "Aprofundar", title: "O livro, em ordem",
+    subtitle: "Capítulos 01 a 11, cada um com seu projeto",
+    color: "#F9A8D4", accent: "#BE185D",
+    level: "Intermediário → Avançado", duration: "6–10 semanas",
+    description: "Leia na ordem, sem pular: LLMs, prompts, embeddings, RAG, avaliação, fine-tuning, agentes, harness, MCP, segurança e produção. Cada capítulo só depende dos anteriores e é seguido do projeto que o pratica.",
+    tip: "Faça os projetos 01 e 02 antes dos outros: medir o que você construiu é o hábito que separa protótipo de sistema confiável.",
     steps: [
-      { title: "Conceitos fundamentais", content: "Image = template imutável. Container = instância rodando. Volume = dados persistentes fora do container. Network = comunicação entre containers. docker-compose = orquestrar múltiplos containers.", resources: [{ label: "Docker Getting Started", url: "https://docs.docker.com/get-started/" }, { label: "Docker Desktop", url: "https://www.docker.com/products/docker-desktop/" }] },
-      { title: "Instalar o Docker Desktop", content: "Baixe o Docker Desktop para Windows, Mac ou Linux em docker.com. Após instalar, abra o terminal e rode docker run hello-world — se aparecer uma mensagem de boas-vindas, está funcionando.", resources: [{ label: "Docker Desktop Download", url: "https://www.docker.com/products/docker-desktop/" }] },
-      { title: "Primeiros comandos essenciais", content: "docker ps lista containers rodando. docker images lista imagens baixadas. docker run -d -p 8080:80 nginx sobe um servidor web. docker stop <id> para um container. docker logs <id> vê o que está acontecendo.", resources: [{ label: "Docker CLI Reference", url: "https://docs.docker.com/reference/cli/docker/" }] },
-      { title: "docker-compose.yml para o stack de IA", content: "Crie um arquivo docker-compose.yml com serviços: ollama, open-webui, n8n e postgres. Defina uma network compartilhada para que os containers se comuniquem pelo nome do serviço.", resources: [{ label: "Compose File Reference", url: "https://docs.docker.com/compose/compose-file/" }] },
-      { title: "Volumes e persistência de dados", content: "Sempre defina volumes para dados que devem sobreviver a restarts: modelos do Ollama, dados do n8n, banco de dados do Postgres. Sem volume = dados perdidos ao recriar o container.", resources: [{ label: "Docker Volumes Docs", url: "https://docs.docker.com/storage/volumes/" }] },
-      { title: "GPU no Docker (para Ollama)", content: "Para usar GPU NVIDIA: instale nvidia-container-toolkit e adicione deploy.resources.reservations.devices no compose com driver=nvidia. Sem GPU? Tudo bem, CPU funciona para modelos pequenos.", resources: [{ label: "Ollama Docker GPU", url: "https://github.com/ollama/ollama/blob/main/docs/docker.md" }, { label: "NVIDIA Container Toolkit", url: "https://docs.nvidia.com/datacenter/cloud-native/container-toolkit/latest/install-guide.html" }] },
+      { title: "1. Fundamentos, prompt e embeddings", content: "Tokens, contexto, temperatura e treino; depois prompt e context engineering; depois embeddings e busca vetorial. É a base de tudo que vem a seguir.", resources: [{ label: "01 Como LLMs funcionam", url: "01-fundamentos-llm.md" }, { label: "02 Prompt e context engineering", url: "02-prompt-e-context-engineering.md" }, { label: "03 Embeddings e busca vetorial", url: "03-embeddings-e-busca-vetorial.md" }] },
+      { title: "2. RAG: dar conhecimento ao modelo", content: "Chunking, busca híbrida, reranking e citações. 🔧 Instale o Ollama agora (e só agora). Faça o projeto 01 (RAG local sobre os seus guias).", resources: [{ label: "04 RAG", url: "04-rag.md" }, { label: "Projeto 01: chat com seus documentos", url: "projetos/01-chat-com-seus-documentos-rag.md" }] },
+      { title: "3. Avaliação: medir o que você construiu", content: "Evals, juiz LLM, tracing e métricas. Faça o projeto 02 e meça o RAG do projeto 01.", resources: [{ label: "05 Avaliação e observabilidade", url: "05-avaliacao-e-observabilidade.md" }, { label: "Projeto 02: avaliando seu RAG", url: "projetos/02-avaliando-seu-rag.md" }] },
+      { title: "4. Fine-tuning: mudar o comportamento", content: "Só depois de prompt, RAG e avaliação. SFT, LoRA/QLoRA, dados e avaliação antes/depois; no fim, exporte para GGUF e rode no Ollama.", resources: [{ label: "06 Fine-tuning", url: "06-fine-tuning.md" }, { label: "Projeto 03: QLoRA do zero", url: "projetos/03-fine-tuning-qlora-do-zero.md" }] },
+      { title: "5. Agentes e harness", content: "Tool calling, o loop de agente e o harness que o cerca (contexto, permissões, sandbox).", resources: [{ label: "07 Agentes e tool use", url: "07-agentes-e-tool-use.md" }, { label: "08 Harness de agentes", url: "08-harness-de-agentes.md" }, { label: "Projeto 04: agente de arquivos", url: "projetos/04-agente-assistente-de-arquivos.md" }] },
+      { title: "6. MCP, Skills e extensões", content: "O protocolo que pluga ferramentas em agentes, mais skills, hooks e subagentes.", resources: [{ label: "09 MCP, Skills e extensões", url: "09-mcp-skills-e-extensoes.md" }, { label: "Projeto 05: servidor MCP", url: "projetos/05-servidor-mcp-dos-guias.md" }, { label: "Projeto 06: skill e hook", url: "projetos/06-skill-e-hook-no-claude-code.md" }, { label: "MCP Servers Registry", url: "https://github.com/modelcontextprotocol/servers" }] },
+      { title: "7. Segurança e produção", content: "Prompt injection e privilégio mínimo; depois quantização, servir modelos, custo e operação. 🔧 Instale o Docker Desktop aqui; o n8n e o Qdrant vêm pelo Compose do projeto 07.", resources: [{ label: "10 Segurança e guardrails", url: "10-seguranca-e-guardrails.md" }, { label: "11 Inferência local e produção", url: "11-inferencia-local-e-producao.md" }, { label: "Projeto 07: n8n com RAG", url: "projetos/07-n8n-assistente-com-rag.md" }] },
+      { title: "8. Glossário e trilha de estudos", content: "Consulte os termos, a árvore de decisão (prompt → RAG → fine-tuning → agente) e a trilha por nível.", resources: [{ label: "12 Glossário e roteiro", url: "12-glossario-e-roteiro.md" }, { label: "Projetos práticos", url: "projetos/README.md" }] }
     ]
   },
   {
     id: "ollama", emoji: "🦙", tag: "LLM Local", title: "Ollama",
-    subtitle: "Modelos de IA no seu computador",
+    subtitle: "Instale quando chegar no Projeto 01",
     color: "#FDE68A", accent: "#D97706",
     level: "Iniciante", duration: "3–5 dias",
     description: "Ollama permite rodar grandes modelos de linguagem (LLMs) localmente, sem depender de APIs pagas, com privacidade total dos seus dados.",
@@ -168,8 +170,24 @@ const topics = [
     ]
   },
   {
+    id: "docker", emoji: "🐳", tag: "Infraestrutura", title: "Docker",
+    subtitle: "Instale quando chegar no Projeto 07",
+    color: "#93C5FD", accent: "#1D4ED8",
+    level: "Iniciante → Intermediário", duration: "1 semana",
+    description: "Docker permite isolar cada serviço do seu stack de IA em containers independentes. Com ele você sobe Ollama, n8n e qualquer ferramenta com um único comando, sem bagunçar seu sistema.",
+    tip: "Só o Projeto 07 usa Docker. Os projetos 01 a 06 rodam sem ele; não instale antes de precisar.",
+    steps: [
+      { title: "Conceitos fundamentais", content: "Image = template imutável. Container = instância rodando. Volume = dados persistentes fora do container. Network = comunicação entre containers. docker-compose = orquestrar múltiplos containers.", resources: [{ label: "Docker Getting Started", url: "https://docs.docker.com/get-started/" }, { label: "Docker Desktop", url: "https://www.docker.com/products/docker-desktop/" }] },
+      { title: "Instalar o Docker Desktop", content: "Baixe o Docker Desktop para Windows, Mac ou Linux em docker.com. Após instalar, abra o terminal e rode docker run hello-world — se aparecer uma mensagem de boas-vindas, está funcionando.", resources: [{ label: "Docker Desktop Download", url: "https://www.docker.com/products/docker-desktop/" }] },
+      { title: "Primeiros comandos essenciais", content: "docker ps lista containers rodando. docker images lista imagens baixadas. docker run -d -p 8080:80 nginx sobe um servidor web. docker stop <id> para um container. docker logs <id> vê o que está acontecendo.", resources: [{ label: "Docker CLI Reference", url: "https://docs.docker.com/reference/cli/docker/" }] },
+      { title: "docker-compose.yml para o stack de IA", content: "Crie um arquivo docker-compose.yml com serviços: ollama, open-webui, n8n e postgres. Defina uma network compartilhada para que os containers se comuniquem pelo nome do serviço.", resources: [{ label: "Compose File Reference", url: "https://docs.docker.com/compose/compose-file/" }] },
+      { title: "Volumes e persistência de dados", content: "Sempre defina volumes para dados que devem sobreviver a restarts: modelos do Ollama, dados do n8n, banco de dados do Postgres. Sem volume = dados perdidos ao recriar o container.", resources: [{ label: "Docker Volumes Docs", url: "https://docs.docker.com/storage/volumes/" }] },
+      { title: "GPU no Docker (para Ollama)", content: "Para usar GPU NVIDIA: instale nvidia-container-toolkit e adicione deploy.resources.reservations.devices no compose com driver=nvidia. Sem GPU? Tudo bem, CPU funciona para modelos pequenos.", resources: [{ label: "Ollama Docker GPU", url: "https://github.com/ollama/ollama/blob/main/docs/docker.md" }, { label: "NVIDIA Container Toolkit", url: "https://docs.nvidia.com/datacenter/cloud-native/container-toolkit/latest/install-guide.html" }] },
+    ]
+  },
+  {
     id: "n8n", emoji: "⚡", tag: "Automação", title: "n8n",
-    subtitle: "Automação de fluxos com IA",
+    subtitle: "Chega pelo Projeto 07 (vem no Docker Compose)",
     color: "#C4B5FD", accent: "#7C3AED",
     level: "Intermediário", duration: "1–2 semanas",
     description: "n8n é uma plataforma de automação low-code/no-code que conecta centenas de serviços. Com nodes de IA, você cria pipelines inteligentes sem escrever muito código.",
@@ -181,33 +199,15 @@ const topics = [
       { title: "Criando seu primeiro agente", content: "1. Adicione trigger (Webhook ou Manual). 2. Adicione AI Agent node. 3. Conecte um Chat Model (OpenAI ou Ollama). 4. Adicione Tools (Calculator, HTTP Request, etc). 5. Execute e teste.", resources: [{ label: "n8n AI Agent Tutorial", url: "https://docs.n8n.io/advanced-ai/intro-tutorial/" }] },
       { title: "Integrando n8n + Ollama", content: "No node 'Ollama Chat Model', aponte para http://ollama:11434 (se ambos em Docker na mesma rede) ou http://host.docker.internal:11434 (Ollama no host, n8n em Docker).", resources: [{ label: "n8n + Ollama Guide", url: "https://docs.n8n.io/integrations/builtin/cluster-nodes/sub-nodes/n8n-nodes-langchain.lmollama/" }] },
     ]
-  },
-  {
-    id: "aprofundar", emoji: "🧠", tag: "Aprofundar", title: "O livro, em ordem",
-    subtitle: "Capítulos 01 a 11, cada um com seu projeto",
-    color: "#F9A8D4", accent: "#BE185D",
-    level: "Intermediário → Avançado", duration: "6–10 semanas",
-    description: "Leia na ordem, sem pular: LLMs, prompts, embeddings, RAG, avaliação, fine-tuning, agentes, harness, MCP, segurança e produção. Cada capítulo só depende dos anteriores e é seguido do projeto que o pratica.",
-    tip: "Faça os projetos 01 e 02 antes dos outros: medir o que você construiu é o hábito que separa protótipo de sistema confiável.",
-    steps: [
-      { title: "1. Fundamentos, prompt e embeddings", content: "Tokens, contexto, temperatura e treino; depois prompt e context engineering; depois embeddings e busca vetorial. É a base de tudo que vem a seguir.", resources: [{ label: "01 Como LLMs funcionam", url: "01-fundamentos-llm.md" }, { label: "02 Prompt e context engineering", url: "02-prompt-e-context-engineering.md" }, { label: "03 Embeddings e busca vetorial", url: "03-embeddings-e-busca-vetorial.md" }] },
-      { title: "2. RAG: dar conhecimento ao modelo", content: "Chunking, busca híbrida, reranking e citações. Faça o projeto 01 (RAG local sobre os seus guias).", resources: [{ label: "04 RAG", url: "04-rag.md" }, { label: "Projeto 01: chat com seus documentos", url: "projetos/01-chat-com-seus-documentos-rag.md" }] },
-      { title: "3. Avaliação: medir o que você construiu", content: "Evals, juiz LLM, tracing e métricas. Faça o projeto 02 e meça o RAG do projeto 01.", resources: [{ label: "05 Avaliação e observabilidade", url: "05-avaliacao-e-observabilidade.md" }, { label: "Projeto 02: avaliando seu RAG", url: "projetos/02-avaliando-seu-rag.md" }] },
-      { title: "4. Fine-tuning: mudar o comportamento", content: "Só depois de prompt, RAG e avaliação. SFT, LoRA/QLoRA, dados e avaliação antes/depois; no fim, exporte para GGUF e rode no Ollama.", resources: [{ label: "06 Fine-tuning", url: "06-fine-tuning.md" }, { label: "Projeto 03: QLoRA do zero", url: "projetos/03-fine-tuning-qlora-do-zero.md" }] },
-      { title: "5. Agentes e harness", content: "Tool calling, o loop de agente e o harness que o cerca (contexto, permissões, sandbox).", resources: [{ label: "07 Agentes e tool use", url: "07-agentes-e-tool-use.md" }, { label: "08 Harness de agentes", url: "08-harness-de-agentes.md" }, { label: "Projeto 04: agente de arquivos", url: "projetos/04-agente-assistente-de-arquivos.md" }] },
-      { title: "6. MCP, Skills e extensões", content: "O protocolo que pluga ferramentas em agentes, mais skills, hooks e subagentes.", resources: [{ label: "09 MCP, Skills e extensões", url: "09-mcp-skills-e-extensoes.md" }, { label: "Projeto 05: servidor MCP", url: "projetos/05-servidor-mcp-dos-guias.md" }, { label: "Projeto 06: skill e hook", url: "projetos/06-skill-e-hook-no-claude-code.md" }, { label: "MCP Servers Registry", url: "https://github.com/modelcontextprotocol/servers" }] },
-      { title: "7. Segurança e produção", content: "Prompt injection e privilégio mínimo; depois quantização, servir modelos, custo e operação.", resources: [{ label: "10 Segurança e guardrails", url: "10-seguranca-e-guardrails.md" }, { label: "11 Inferência local e produção", url: "11-inferencia-local-e-producao.md" }, { label: "Projeto 07: n8n com RAG", url: "projetos/07-n8n-assistente-com-rag.md" }] },
-      { title: "8. Glossário e trilha de estudos", content: "Consulte os termos, a árvore de decisão (prompt → RAG → fine-tuning → agente) e a trilha por nível.", resources: [{ label: "12 Glossário e roteiro", url: "12-glossario-e-roteiro.md" }, { label: "Projetos práticos", url: "projetos/README.md" }] }
-    ]
   }
 ];
 
 const roadmap = [
-  { order: 1, id: "docker" }, { order: 2, id: "ollama" },
-  { order: 3, id: "n8n" },   { order: 4, id: "aprofundar" }
+  { order: 1, id: "aprofundar" }, { order: 2, id: "ollama" },
+  { order: 3, id: "docker" },     { order: 4, id: "n8n" }
 ];
 
-let activeId = "docker";
+let activeId = "aprofundar";
 let openStep = 0;
 let completed = {};
 

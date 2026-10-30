@@ -18,7 +18,16 @@ Os projetos seguem a ordem dos capítulos: cada um vem logo depois da teoria que
 
 ## Antes de começar
 
-- **Python 3.11+**, **Git** e um terminal. Nos projetos locais, o **Ollama** instalado (veja o [guia de Ollama e n8n](../00-pratica-ollama-dolphin3-n8n.md)).
+- **Instale só quando chegar.** Cada projeto diz o que precisa no próprio texto; não prepare nada antes.
+
+| Projeto | Ferramenta nova que ele introduz |
+|---|---|
+| 01 | Python 3.11+, Git e **Ollama** (e os modelos `ollama pull`) |
+| 02 | nenhuma (reusa o Ollama do 01) |
+| 03 | GPU de 8 a 16 GB ou Google Colab |
+| 04 | nenhuma (reusa o Ollama) |
+| 05 e 06 | Claude Code |
+| 07 | **Docker Desktop** (n8n e Qdrant vêm pelo Compose) |
 - **Hardware:** os projetos 01, 02 e 04 a 07 rodam com modelos pequenos em CPU ou GPU modesta. O projeto 03 pede uma GPU de 8 a 16 GB (ou o Google Colab).
 - **Nomes de modelos e versões mudam.** Os tutoriais usam variáveis de ambiente para o modelo e indicam onde conferir a documentação oficial.
 - **Segurança:** não ponha chaves de API em código nem no Git. Use variáveis de ambiente e `.env` fora do repositório.

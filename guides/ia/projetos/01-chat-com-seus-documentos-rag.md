@@ -32,9 +32,11 @@ Decisões de projeto, e o porquê de cada uma:
 ## 2. Pré-requisitos
 
 - Python 3.11 ou superior (`python --version`).
-- [Ollama](https://ollama.com) instalado e rodando (por padrão em `http://localhost:11434`).
+- [Ollama](https://ollama.com) instalado e rodando (por padrão em `http://localhost:11434`). Primeira vez? Veja o quadro abaixo.
 - Um clone deste repositório (os documentos que vamos indexar ficam na pasta `guides/`).
 - Memória: um modelo de chat pequeno (1B a 4B parâmetros) roda em CPU, só que devagar. Veja a conta de memória no capítulo [Inferência local](../11-inferencia-local-e-producao.md).
+
+> 🔧 **Instalando o Ollama (só agora, pela primeira vez no livro):** baixe em https://ollama.com (Windows, macOS ou Linux), instale como qualquer programa e confirme no terminal com `ollama --version`. Você **não** precisa de Docker nem de n8n neste projeto; eles só aparecem no [Projeto 07](07-n8n-assistente-com-rag.md).
 
 Baixe um modelo de chat e um de embeddings. Os nomes abaixo são **exemplos**; confira o que está disponível na biblioteca do Ollama (ollama.com/library) e na documentação oficial, porque a lista muda.
 
