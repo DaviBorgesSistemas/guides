@@ -1,7 +1,9 @@
-# FitCalc - Documentação do protótipo `proto/fit_calculator`
+# FitCalc - Documentação do protótipo `gymtag/fit_calculator`
 
 FitCalc é um protótipo estático (HTML, CSS e JavaScript puros, sem build) de um conjunto de calculadoras de saúde e fitness: avaliação física, avaliação geral, gasto calórico, consumo calórico, conversor de unidades, gravidez, idade com frequência cardíaca e velocidade/pace.
 O rodapé de todas as páginas o descreve como "Protótipo de redesign". Este documento descreve cada calculadora (entradas, fórmulas, saídas e validações), a arquitetura, o design e as inconsistências encontradas.
+
+> **Integrado ao GymTag (nov/2026):** as calculadoras viraram o menu "Calculadoras" do [gymtag.html](../gymtag.html) (Perfil › Calculadoras), com os dados do aluno já preenchidos. Ficaram de fora a calculadora de gravidez (sem relação com academia) e a duplicação entre Avaliação Física e Avaliação Geral, que lá viraram uma tela só. Esta pasta permanece como referência das fórmulas originais.
 
 > Convenção: afirmações sem marca vêm diretamente dos arquivos. Deduções do autor desta documentação estão marcadas com "(inferido)".
 
@@ -19,7 +21,7 @@ Observação sobre o escopo: o pedido original menciona "9 calculadoras", mas ex
 
 ## 2. Conteúdo da pasta
 
-Raiz: `projects/proto/fit_calculator/`
+Raiz: `projects/gymtag/fit_calculator/`
 
 | Arquivo | Tipo | Para que serve |
 |---|---|---|
@@ -397,7 +399,7 @@ A ordem e os nomes correspondem 1 a 1 às 8 calculadoras (inferido: referências
 
 Não há build nem instalação. Opções:
 
-1. Abrir `projects/proto/fit_calculator/index.html` diretamente no navegador (`file://`); o redirecionamento leva a `velocidade.html`. Os caminhos são relativos (`style.css`, `js/*.js`), então funciona sem servidor.
+1. Abrir `projects/gymtag/fit_calculator/index.html` diretamente no navegador (`file://`); o redirecionamento leva a `velocidade.html`. Os caminhos são relativos (`style.css`, `js/*.js`), então funciona sem servidor.
 2. Ou servir a pasta com qualquer servidor estático (o repositório não define nenhum; exemplo, inferido: `python -m http.server` dentro da pasta) e acessar `http://localhost:8000/`.
 
 Não há testes automatizados nem scripts de projeto na pasta.
@@ -463,4 +465,4 @@ Fontes explícitas nos arquivos:
 - Nomes de métodos citados nas páginas ou no código: Mifflin-St Jeor (`consumo-calorico.html`), Tanaka (`idade.html`/`idade.js`), Karvonen (`idade.html`/`idade.js`), Deurenberg, Uth-Sørensen, Brocca modificado, Regra de Naegele, conceito de MET (`gasto-calorico.html`), faixas de IMC (tabela da página). Nenhuma referência bibliográfica completa (autor, ano, periódico) é fornecida nos arquivos.
 - Os fatores de conversão (1,60934; 2,20462; 35,274; 3280,84; 1,852; 4,184) estão apenas como constantes no código.
 
-Arquivos lidos: todos os de `projects/proto/fit_calculator/` (`index.html`, `style.css`, `exercises_ideias.md`, 8 HTML de calculadoras, 9 arquivos JS).
+Arquivos lidos: todos os de `projects/gymtag/fit_calculator/` (`index.html`, `style.css`, `exercises_ideias.md`, 8 HTML de calculadoras, 9 arquivos JS).

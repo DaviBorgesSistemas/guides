@@ -2,8 +2,6 @@
 
 Aplica múltiplas camadas de marcas d'água de autoria em projetos com suporte a **Node.js, Flutter, Go, PHP e HTML/CSS/SCSS**.
 
-> Esta pasta tem a mesma ferramenta de `projects/watermark-tool/` (arquivos idênticos, exceto o `package.json` e este aviso). Ao editar uma, mantenha a outra igual.
-
 ---
 
 ## Instalação

@@ -158,7 +158,7 @@ guides/
     │   └── saas.md                                    # 10 ideias de Micro-SaaS com análise e roadmap
     ├── vistoria/                                      # Vistoria de imóveis — app offline, painel, portal, landing
     ├── instagram-clone-docs/                          # Documentação arquitetural de um clone do Instagram
-    ├── gymtag/                                        # GymTag — app de academia com NFC (docs, protótipos por tema)
+    ├── gymtag/                                        # GymTag — app de academia com NFC (protótipo gymtag.html + calculadoras FitCalc)
     ├── nfc/                                           # NFC Lab: guia ESP32+NFC, arquitetura Flutter e backend
     ├── nexus-core/                                    # Nexus Core — documentação, estado atual e roadmap
     ├── _beatspan/                                     # Beatspan — arquitetura, pipeline de cartas e roadmap
@@ -166,11 +166,9 @@ guides/
     ├── Anagennesi/                                    # Documentação e prompts Stitch
     ├── geracaosonora/                                 # Geração Sonora — protótipo e prompts
     ├── cafe/                                          # Imaji — protótipos do app de café
-    ├── fit_calculator/                                # Calculadora fitness modular (múltiplas ferramentas)
     ├── carro_financiamento/                           # Simulador de financiamento de veículo
     ├── contador-jogos/                                # Contador de pontos para jogos de tabuleiro
     ├── santo_novela/                                  # Protótipo de literatura/novela
-    ├── watermark-tool/                                # Documentação da ferramenta de marca d'água
     └── proto/                                         # Guia de IA (HTML) e temas radiance/tidal
 ```
 

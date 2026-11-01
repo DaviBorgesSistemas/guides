@@ -238,6 +238,6 @@ Observadas na leitura do código em relação ao README:
 
 ## 10. Fontes
 
-- `C:\Projetos\mine\guides\projects\watermark-tool\README.md`
-- `C:\Projetos\mine\guides\projects\watermark-tool\watermark.js`
-- `C:\Projetos\mine\guides\projects\watermark-tool\clean-ai-traces.js`
+- `scripts/watermark-tool/README.md`
+- `scripts/watermark-tool/watermark.js`
+- `scripts/watermark-tool/clean-ai-traces.js`
