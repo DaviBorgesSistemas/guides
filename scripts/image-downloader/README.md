@@ -32,6 +32,10 @@ Exemplos:
 # 30 imagens de "ui ux" do Pinterest na pasta ui_ux/
 node image_downloader.mjs pinterest "ui ux" 30
 
+# Pinterest acima de ~40 imagens: entre uma vez para não cair no modal de login
+node image_downloader.mjs login pinterest
+node image_downloader.mjs pinterest "ui ux" 100
+
 # Pinterest com o navegador visível (útil se pedir login ou captcha)
 node image_downloader.mjs pinterest "cafe" 20 --ver
 
@@ -61,13 +65,13 @@ node image_downloader.mjs deviantart --home 100
 | `--galeria USUARIO` | deviantart | Baixa da galeria de um artista em vez de buscar |
 | `--feed` | deviantart | Baixa do seu feed; exige `login deviantart` antes |
 | `--home` | deviantart | Baixa das recomendações da página inicial; exige `login deviantart` antes |
-| `login SITE` | — | Entra no site uma vez e salva a sessão |
+| `login SITE` | — | Entra no site uma vez e salva a sessão (Pinterest: necessário para passar de ~40 imagens) |
 
 ## Como funciona
 
 | Modo | Como busca | Precisa de |
 |---|---|---|
-| Pinterest | Abre a busca num Chromium, rola a página e lê as respostas JSON da paginação. Tenta a imagem original e cai para 736 px | Playwright |
+| Pinterest | Abre a busca num Chromium, rola a página e lê as respostas JSON da paginação. Tenta a imagem original e cai para 736 px. Sem sessão para em ~40 imagens (modal de login); o script detecta isso e avisa | Playwright (+ `login pinterest` para pedidos maiores que ~40) |
 | DeviantArt busca / galeria | Consulta o feed RSS público (`backend.deviantart.com/rss.xml`), de 60 em 60, só itens do tipo imagem | só Node.js |
 | DeviantArt feed | Abre `deviantart.com/watch/deviations` logado, rola e coleta as imagens carregadas | Playwright + `login` |
 | DeviantArt home | Abre `deviantart.com/` logado (recomendações, rolagem infinita), rola e coleta as imagens | Playwright + `login` |
@@ -76,7 +80,7 @@ As sessões ficam em `.perfil/<site>/` (fora do git). Quando expirarem, rode `lo
 
 ## Problemas comuns
 
-- **Pinterest veio com menos imagens:** ele costuma pedir login depois de rolar um pouco, ou os resultados acabaram. Pedidos grandes (100 ou mais) são os mais afetados. Rode `login pinterest` ou use `--ver`.
+- **Pinterest veio com menos imagens (~40):** sem sessão, ele abre um modal de login depois de rolar um pouco e para de carregar mais. Rode `node image_downloader.mjs login pinterest` uma vez (o script avisa quando é esse o caso). Se os resultados da busca simplesmente acabaram, o script diz isso.
 - **Pinterest não encontrou nada:** rode com `--ver` para ver o que ele mostra (login, captcha, mudança de layout).
 - **DeviantArt resolução:** busca, galeria e feed tentam o arquivo original; se não for liberado, caem para o maior tamanho permitido e, por último, para a prévia. Conteúdo adulto não aparece na busca e na galeria.
 - **DeviantArt feed vazio:** o `--feed` só mostra quem você segue (botão *Watch* no perfil do artista). Se a conta não segue ninguém, o script avisa e para. Para as recomendações da página inicial, use `--home`.

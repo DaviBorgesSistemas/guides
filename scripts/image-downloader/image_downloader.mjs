@@ -108,7 +108,7 @@ async function coletarPinterest(query, n, headless) {
 
   page.on('response', async (resp) => {
     // a paginação vem em JSON (BaseSearchResource); pega tudo, mesmo o que não foi renderizado
-    if (!resp.url().includes('resource/')) return;
+    if (!resp.url().includes('resource/BaseSearchResource/')) return; // outros resources trazem recomendações/anúncios fora da busca
     let texto;
     try { texto = (await resp.text()).replaceAll('\\/', '/'); } catch { return; }
     for (const m of texto.matchAll(/pinimg\.com\/(?:236x|474x|564x|736x)\/([^"\\\s]+)/g)) achados.add(m[1]);
@@ -124,8 +124,9 @@ async function coletarPinterest(query, n, headless) {
       if (m) achados.add(m[2]);
     }
   });
+  const semLogin = await page.locator('[data-test-id="login-button"]').count() > 0; // botão "Entrar" só aparece deslogado
   await ctx.close();
-  return [...achados].slice(0, n);
+  return { caminhos: [...achados].slice(0, n), semLogin };
 }
 
 /** Tenta a versão original; se falhar, cai para 736x. */
@@ -135,11 +136,15 @@ async function pinterest(a) {
   if (!a.busca || !a.quantidade) sair('Informe busca e quantidade: image_downloader.mjs pinterest "busca" 30');
   const pasta = resolve(a.saida || nomePasta(a.busca, /[^\p{L}\p{N}_]+/gu));
   console.log(`Buscando '${a.busca}'...`);
-  const caminhos = await coletarPinterest(a.busca, a.quantidade, !a.ver);
+  const { caminhos, semLogin } = await coletarPinterest(a.busca, a.quantidade, !a.ver);
   if (!caminhos.length) sair('Nada encontrado. Tente --ver (pode ser tela de login/captcha).');
   const ok = await baixarUrls(caminhos.map(candidatosPinterest), pasta);
   console.log(`Pronto: ${ok} imagens em ${pasta}`);
-  if (ok < a.quantidade) console.log('Veio menos que o pedido: o Pinterest pode ter pedido login ou acabado os resultados.');
+  if (ok < a.quantidade) {
+    console.log(semLogin
+      ? 'Veio menos que o pedido: sem sessão, o Pinterest bloqueia a rolagem com um pedido de login (~40 imagens).\nRode uma vez: node image_downloader.mjs login pinterest   e tente de novo.'
+      : 'Veio menos que o pedido: os resultados dessa busca acabaram.');
+  }
 }
 
 // ---------------------------------------------------------------- DeviantArt
