@@ -152,25 +152,28 @@ guides/
 └── projects/
     ├── ORDEM-PROJETOS.md                              # Ordem de prioridade dos projetos (portfólio/emprego)
     ├── TEMPLATE.md                                    # Template de documentação técnica para novos projetos
-    ├── ideias/                                        # Material de estudo e ideias (não é backlog)
-    │   ├── apps.md                                    # Trilha de apps Flutter para portfólio sênior
-    │   ├── erp-crm-nodejs.md                          # Diretrizes de desenvolvimento para ERP/CRM em Node.js
-    │   ├── offline-first.md                           # Arquitetura SaaS offline-first: sync, conflitos e UX
-    │   └── saas.md                                    # 10 ideias de Micro-SaaS com análise e roadmap
-    ├── vistoria/                                      # Vistoria de imóveis — app offline, painel, portal, landing
-    ├── instagram-clone-docs/                          # Documentação arquitetural de um clone do Instagram
-    ├── gymtag/                                        # GymTag — app de academia com NFC (protótipo gymtag.html + calculadoras FitCalc)
-    ├── nfc/                                           # NFC Lab: guia ESP32+NFC, arquitetura Flutter e backend
-    ├── nexus-core/                                    # Nexus Core — documentação, estado atual e roadmap
-    ├── _beatspan/                                     # Beatspan — arquitetura, pipeline de cartas e roadmap
-    ├── music-school-admin/                            # Administração de escola de música
-    ├── Anagennesi/                                    # Documentação e prompts Stitch
-    ├── geracaosonora/                                 # Geração Sonora — protótipo e prompts
-    ├── cafe/                                          # Imaji — protótipos do app de café
-    ├── carro_financiamento/                           # Simulador de financiamento de veículo
-    ├── contador-jogos/                                # Contador de pontos para jogos de tabuleiro
-    ├── santo_novela/                                  # Protótipo de literatura/novela
-    └── proto/                                         # Guia de IA (HTML) e temas radiance/tidal
+    ├── ideias/                                        # Banco de ideias e estudo (índice em ideias/README.md)
+    │   ├── roadmap.md                                 # Ordem de execução: trilha de estudo + produto
+    │   ├── 01-estudo/                                 # Trilha Flutter (apps 1–15 + backlog) e ferramentas
+    │   ├── 02-saas/                                   # Catálogo de 26 ideias, playbook, detalhes e produtos offline-first
+    │   ├── 03-arquitetura/                            # Diretrizes para ERP/CRM em Node.js
+    │   └── 04-versoes/                                # Sistemas existentes que quero recriar (Skoob, Oku, sistemashugo)
+    ├── _pausados/                                     # Projetos parados aguardando próxima versão
+    │   └── beatspan/                                  # Beatspan — v1 lançada; v2 depois dos demais (arquitetura, cartas, roadmap)
+    └── fila/                                          # Projetos na fila de ORDEM-PROJETOS.md
+        ├── nfc/                                       # NFC Lab: guia ESP32+NFC, arquitetura Flutter e backend
+        ├── gymtag/                                    # GymTag — app de academia com NFC (protótipo + calculadoras FitCalc)
+        ├── nexus-core/                                # Nexus Core — documentação, estado atual e roadmap
+        ├── carro_financiamento/                       # Simulador de financiamento de veículo
+        ├── santo_novela/                              # Sugestor de nomes: santo, novela, literatura
+        ├── progride/                                  # Desafios de treino em casa (site + app)
+        ├── cafe/                                      # Imaji — protótipos do app de café
+        ├── contador-jogos/                            # Contador de pontos para jogos de tabuleiro
+        ├── instagram-clone-docs/                      # Documentação arquitetural de um clone do Instagram
+        ├── geracaosonora/                             # Geração Sonora — protótipo e prompts
+        ├── music-school-admin/                        # Administração de escola de música
+        ├── vistoria/                                  # Vistoria de imóveis — app offline, painel, portal, landing
+        └── Anagennesi/                                # Documentação e prompts Stitch
 ```
 
 ## Conteúdo Detalhado
@@ -293,10 +296,7 @@ Livro completo: [guides/impressao-3d/README.md](guides/impressao-3d/README.md). 
 | Arquivo | Descrição |
 | --- | --- |
 | **TEMPLATE** | Template de documentação técnica para bootstrapar novos projetos. |
-| **Ideias apps** | Trilha de apps Flutter para prática técnica e construção de portfólio sênior. |
-| **Offline-first** | Arquitetura SaaS offline-first: estratégias de sync, resolução de conflitos e UX sem rede. |
-| **Micro-SaaS** | 10 ideias de Micro-SaaS com análise de problema, monetização, stack, riscos e roadmap. |
-| **ERP/CRM (Node.js)** | Diretrizes de desenvolvimento para sistema ERP/CRM completo em Node.js. |
+| **Ideias** | Banco de ideias: trilha Flutter, catálogo de 26 SaaS, produtos offline-first, arquitetura ERP/CRM e sistemas para recriar. Índice em `ideias/README.md`. |
 | **Vistoria** | Vistoria de imóveis: pesquisa, arquitetura offline e protótipos (web e app). |
 | **Instagram Clone Docs** | Documentação arquitetural completa de um clone do Instagram (Flutter + Golang). |
 | **GymTag** | App de academia com NFC: usuário aproxima o celular da máquina e registra a série. |

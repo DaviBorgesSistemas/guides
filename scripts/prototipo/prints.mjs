@@ -1,6 +1,6 @@
 // Tira um print de cada tela (.scr) do protótipo, navegando via nav() da própria página.
 // Uso: node proto.mjs prints [html] [saida] [--theme=nome]
-//   html   padrão: projects/nfc/prototypes/nfc-lab.html
+//   html   padrão: projects/fila/nfc/prototypes/nfc-lab.html
 //          protótipos com .scr + nav() (e .phone) => um print por tela; outros HTMLs => print da página inteira
 //   saida  padrão: scripts/screenshots/out
 import { chromium } from 'playwright';
@@ -12,7 +12,7 @@ const root = resolve(dirname(fileURLToPath(import.meta.url)), '../..');
 const args = process.argv.slice(2);
 const theme = args.find(a => a.startsWith('--theme='))?.slice(8);
 const [htmlArg, outArg] = args.filter(a => !a.startsWith('--'));
-const html = resolve(htmlArg ?? join(root, 'projects/nfc/prototypes/nfc-lab.html'));
+const html = resolve(htmlArg ?? join(root, 'projects/fila/nfc/prototypes/nfc-lab.html'));
 const out = resolve(outArg ?? join(root, 'scripts/screenshots/out'));
 mkdirSync(out, { recursive: true });
 
