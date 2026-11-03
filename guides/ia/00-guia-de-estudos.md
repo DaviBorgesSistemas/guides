@@ -1,16 +1,16 @@
 # Guia de Estudos — Stack de IA Moderno
 
-Leia o livro de IA do capítulo 01 ao 11, em ordem, e instale cada ferramenta só quando o projeto pedir.
+Leia o livro de IA do capítulo 00 ao 11, em ordem, e instale cada ferramenta só quando o projeto pedir.
 
-> **Por onde começar?** Não instale nada ainda. Os capítulos 01 a 04 são só leitura. A primeira ferramenta (Ollama) entra no Projeto 01, e Docker e n8n só no Projeto 07.
+> **Por onde começar?** Não instale nada ainda. Comece por [00 Fundamentos de IA e ML](00-fundamentos-ia-e-ml.md). Os capítulos 00 a 04 são só leitura (o 00 tem um script opcional de Python puro). A primeira ferramenta (Ollama) entra no Projeto 01, e Docker e n8n só no Projeto 07.
 
-> 🖥️ **Versão interativa:** abra [00-guia-de-estudos.html](00-guia-de-estudos.html) no navegador para acompanhar este roadmap com checklist de progresso. A prática de Ollama + n8n está em [Ollama + Dolphin3 + n8n](00-pratica-ollama-dolphin3-n8n.md).
+> 🖥️ **Versão interativa:** abra [00-guia-de-estudos.html](00-guia-de-estudos.html) no navegador para acompanhar este roadmap com checklist de progresso. A prática [Ollama + Dolphin3 + n8n](00-pratica-ollama-dolphin3-n8n.md) é **opcional** e não faz parte da sequência: use como aquecimento antes do Projeto 07.
 
 ## Quando instalar cada ferramenta
 
 | Você chegou em | Precisa ter | Onde está o passo a passo |
 |---|---|---|
-| Capítulos 01 a 04 | nada (só leitura) | — |
+| Capítulos 00 a 04 | nada (só leitura) | — |
 | Projetos 01 e 02 | Python 3.11+, Git, **Ollama** | [Ollama](#a--ollama) e a seção 2 do [Projeto 01](projetos/01-chat-com-seus-documentos-rag.md) |
 | Projeto 03 (fine-tuning) | GPU de 8 a 16 GB ou Google Colab | [Projeto 03](projetos/03-fine-tuning-qlora-do-zero.md) |
 | Projeto 04 | Ollama (já instalado) | [Projeto 04](projetos/04-agente-assistente-de-arquivos.md) |
@@ -30,6 +30,10 @@ Siga a sequência abaixo sem pular. Depois de cada capítulo, faça o projeto in
 > 💡 **Dica:** Faça os projetos 01 e 02 antes dos outros. Medir o que você construiu é o hábito que separa protótipo de sistema confiável.
 
 ### Passos
+
+0. **A base: como uma máquina aprende**
+   IA x ML x deep learning, pesos, loss, gradiente, rede neural, overfitting e o caminho até o LLM.
+   Leia: [00 Fundamentos de IA e ML](00-fundamentos-ia-e-ml.md)
 
 1. **Fundamentos, prompt e embeddings**
    Tokens, contexto, temperatura, treino; depois prompt e context engineering; depois embeddings e busca vetorial.
@@ -72,7 +76,7 @@ Consulte cada uma na hora indicada acima.
 
 **Modelos de IA no seu computador — instale quando chegar no Projeto 01**
 
-> 🔧 **Quando instalar:** antes do [Projeto 01](projetos/01-chat-com-seus-documentos-rag.md), depois de ler os capítulos 01 a 04. Ele também é usado nos projetos 02 e 04. No Projeto 07 ele já vem no Compose.
+> 🔧 **Quando instalar:** antes do [Projeto 01](projetos/01-chat-com-seus-documentos-rag.md), depois de ler os capítulos 00 a 04. Ele também é usado nos projetos 02 e 04. No Projeto 07 ele já vem no Compose.
 
 Ollama permite rodar grandes modelos de linguagem (LLMs) localmente, sem depender de APIs pagas, com privacidade total dos seus dados.
 

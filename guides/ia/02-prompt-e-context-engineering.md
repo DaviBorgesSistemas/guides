@@ -243,6 +243,8 @@ Para integrar LLM a código, você quer **dados**, não prosa.
 
 Mesmo com garantia sintática, **valide semanticamente** (valores plausíveis, regras de negócio).
 
+> 💡 **Tool calling em um parágrafo** (o assunto completo fica para o [capítulo 07](07-agentes-e-tool-use.md)). Na chamada à API você descreve uma "ferramenta": um nome, uma descrição e um JSON Schema dos argumentos. O modelo não executa nada. Ele apenas responde "quero chamar `registrar_chamado` com estes argumentos", já no formato do schema. Aqui usamos isso só como truque para obter JSON confiável: lemos os argumentos e pronto. No capítulo 07, seu código passa a executar a ferramenta de verdade e devolver o resultado ao modelo, e é isso que cria um agente.
+
 ### 7.2. Schema com Pydantic + validação e retry
 
 ```python

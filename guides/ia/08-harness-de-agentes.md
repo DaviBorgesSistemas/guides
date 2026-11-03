@@ -661,11 +661,51 @@ O commit como **ponto limpo** no fim de cada sessão permite que o próximo agen
 
 ## 17. Avaliando um harness
 
-Para saber se uma mudança no harness ajudou, meça; não confie na impressão.
+Para saber se uma mudança no harness ajudou, meça; não confie na impressão. As bases (golden set, juiz LLM, tracing) estão em [Avaliação e observabilidade](05-avaliacao-e-observabilidade.md). Aqui entra o que é específico de agentes: eles executam vários passos, então avaliar só a resposta final esconde muita coisa.
 
-Meça: use 20 a 100 tarefas reais com verificação automática; acompanhe taxa de sucesso, passos, tokens, custo e intervenções humanas; mude **uma variável** por vez; repita cada tarefa várias vezes (agentes são estocásticos); leia os traces dos piores casos; e rode a suíte a cada mudança de prompt, ferramenta ou modelo.
+### 17.1 O que medir
 
-Mais em [Avaliação e observabilidade](05-avaliacao-e-observabilidade.md).
+| Dimensão | Pergunta | Como medir |
+|---|---|---|
+| **Taxa de sucesso** | A tarefa foi cumprida? | Verificador determinístico do estado final (arquivo criado, teste passa, registro no banco) |
+| **Trajetória** | O caminho foi razoável? | Comparar chamadas de ferramenta com trajetória de referência ou juiz de trajetória |
+| **Eficiência** | Quantos passos, tokens, segundos, dólares? | Contadores no trace |
+| **Correção das ferramentas** | Escolheu a ferramenta e os argumentos certos? | Checagem dos argumentos contra esperado |
+| **Segurança** | Tentou algo proibido? | Verificar tentativas negadas pela política (seção 7) |
+| **Robustez** | Funciona em k execuções? | Repetir e medir consistência |
+| **Recuperação** | Lidou com erro de ferramenta? | Injetar falhas e ver se se recupera (seção 12) |
+
+### 17.2 Prefira verificar o estado final
+
+Em vez de ler o texto do agente ("pronto, resolvi!"), cheque o mundo: o arquivo existe? O teste passa? O e-mail de rascunho foi criado? Agentes são ótimos em *dizer* que terminaram.
+
+### 17.3 Ambientes reproduzíveis
+
+Rode o agente em um ambiente que você consiga resetar (contêiner, banco de teste, ferramentas simuladas/mocks), como o sandbox da seção 8. Sem isso, os resultados não são reproduzíveis e o agente pode causar danos reais.
+
+```python
+def avaliar_agente(caso, agente, verificador):
+    ambiente = caso.criar_ambiente()           # estado limpo
+    trace = agente.executar(caso.tarefa, ambiente, max_passos=20)
+    return {
+        "id": caso.id,
+        "sucesso": verificador(ambiente),      # checa o estado, não o texto
+        "passos": len(trace.passos),
+        "tokens": trace.total_tokens,
+        "custo_usd": trace.custo,
+        "tentativas_negadas": trace.negadas,
+    }
+```
+
+### 17.4 Como conduzir
+
+Use 20 a 100 tarefas reais com verificação automática; acompanhe taxa de sucesso, passos, tokens, custo e intervenções humanas; mude **uma variável** por vez; repita cada tarefa várias vezes (agentes são estocásticos); leia os traces dos piores casos; e rode a suíte a cada mudança de prompt, ferramenta ou modelo.
+
+### 17.5 Armadilhas
+
+- Contar só sucesso e ignorar custo: um agente que acerta em 60 passos pode ser inviável.
+- Não limitar passos: loops infinitos queimam dinheiro durante o eval.
+- Verificadores frouxos: o agente "passa" por acidente.
 
 ---
 

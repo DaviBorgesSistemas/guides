@@ -42,7 +42,7 @@ Rode a partir de `scripts/book-pdf/`, depois de gerar o livro.
 | Script | Para quê | Uso |
 | --- | --- | --- |
 | `qa/overflow.mjs` | Lista tabelas, blocos de código, imagens e citações mais largos que a página (usa o `out/<livro>/book.html`) | `node qa/overflow.mjs flutter` |
-| `qa/render.py` | Salva páginas do PDF como PNG em `out/prev/` para conferir o visual (PyMuPDF) | `python qa/render.py out/pdf/<livro>.pdf 1 12 40` |
-| `qa/find.py` | Em que páginas do PDF aparece cada texto (PyMuPDF) | `python qa/find.py out/pdf/<livro>.pdf "Docker Hub"` |
+| `qa/render.mjs` | Salva páginas do PDF como PNG em `out/prev/` para conferir o visual (pdfjs-dist) | `node qa/render.mjs out/pdf/<livro>.pdf 1 12 40` |
+| `qa/find.mjs` | Em que páginas do PDF aparece cada texto (pdfjs-dist) | `node qa/find.mjs out/pdf/<livro>.pdf "Docker Hub"` |
 
 Para links quebrados, âncoras e imagens órfãs nos `.md` de origem, use [`check-guides`](../check-guides/README.md).

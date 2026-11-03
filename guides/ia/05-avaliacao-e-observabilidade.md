@@ -2,7 +2,7 @@
 
 *Como medir se o seu sistema de IA funciona (evals) e como enxergar o que ele faz em produção (tracing, logs, métricas). Sem isso, você não está engenheirando: está torcendo.*
 
-Este capítulo assume que você já viu [02-prompt-e-context-engineering.md](02-prompt-e-context-engineering.md), [04-rag.md](04-rag.md) e [07-agentes-e-tool-use.md](07-agentes-e-tool-use.md). Ele fecha o ciclo: tudo o que você construiu lá precisa ser medido aqui.
+Pré-requisitos: [02-prompt-e-context-engineering.md](02-prompt-e-context-engineering.md) e [04-rag.md](04-rag.md). A ideia de separar dados de teste vem de [00-fundamentos-ia-e-ml.md](00-fundamentos-ia-e-ml.md), seção 3.1. Tudo o que você construiu até aqui precisa ser medido, e os capítulos seguintes (fine-tuning, agentes) reaproveitam as ferramentas deste.
 
 ---
 
@@ -276,49 +276,11 @@ Benchmarks (conjuntos públicos de tarefas) servem para comparar modelos de modo
 
 ---
 
-## 7. Avaliação de agentes
+## 7. Sistemas de vários passos (prévia)
 
-Agentes ([07-agentes-e-tool-use.md](07-agentes-e-tool-use.md), [08-harness-de-agentes.md](08-harness-de-agentes.md)) executam vários passos, então avaliar só a resposta final esconde muita coisa.
+Até aqui, cada caso de eval é uma pergunta e uma resposta. Mais adiante no livro aparecem sistemas que executam **vários passos** sozinhos (os agentes, no capítulo 07). Para eles vale um princípio que você já pode guardar: **verifique o resultado no mundo, não o texto**. Se a tarefa era criar um arquivo, cheque se o arquivo existe, em vez de confiar na frase "pronto, criei".
 
-### 7.1 O que medir
-
-| Dimensão | Pergunta | Como medir |
-|---|---|---|
-| **Taxa de sucesso** | A tarefa foi cumprida? | Verificador determinístico do estado final (arquivo criado, teste passa, registro no banco) |
-| **Trajetória** | O caminho foi razoável? | Comparar chamadas de ferramenta com trajetória de referência ou juiz de trajetória |
-| **Eficiência** | Quantos passos, tokens, segundos, dólares? | Contadores no trace |
-| **Correção das ferramentas** | Escolheu a ferramenta e os argumentos certos? | Checagem dos argumentos contra esperado |
-| **Segurança** | Tentou algo proibido? | Verificar tentativas negadas pela política |
-| **Robustez** | Funciona em k execuções? | Repetir e medir consistência |
-| **Recuperação** | Lidou com erro de ferramenta? | Injetar falhas e ver se se recupera |
-
-### 7.2 Prefira verificar o estado final
-
-Em vez de ler o texto do agente ("pronto, resolvi!"), cheque o mundo: o arquivo existe? O teste passa? O e-mail de rascunho foi criado? Agentes são ótimos em *dizer* que terminaram.
-
-### 7.3 Ambientes reproduzíveis
-
-Rode o agente em um ambiente que você consiga resetar (contêiner, banco de teste, ferramentas simuladas/mocks). Sem isso, os resultados não são reproduzíveis e o agente pode causar danos reais.
-
-```python
-def avaliar_agente(caso, agente, verificador):
-    ambiente = caso.criar_ambiente()           # estado limpo
-    trace = agente.executar(caso.tarefa, ambiente, max_passos=20)
-    return {
-        "id": caso.id,
-        "sucesso": verificador(ambiente),      # checa o estado, não o texto
-        "passos": len(trace.passos),
-        "tokens": trace.total_tokens,
-        "custo_usd": trace.custo,
-        "tentativas_negadas": trace.negadas,
-    }
-```
-
-### 7.4 Armadilhas
-
-- Contar só sucesso e ignorar custo: um agente que acerta em 60 passos pode ser inviável.
-- Não limitar passos: loops infinitos queimam dinheiro durante o eval.
-- Verificadores frouxos: o agente "passa" por acidente.
+A avaliação completa de agentes (trajetória, eficiência, ambientes reproduzíveis) usa conceitos que ainda não foram apresentados, então ela está no [capítulo 08, seção 17](08-harness-de-agentes.md#17-avaliando-um-harness), logo depois de você aprender o que é um agente.
 
 ---
 
@@ -664,7 +626,7 @@ Dicas:
 - Escolha métricas pela tarefa: exact match/F1, execução de testes, schema válido; LLM-as-judge para o aberto, com rubrica, mitigação de vieses e calibração humana.
 - Dataset: golden set pequeno e curado, casos de borda, regressões de produção, anonimização, separação dev/teste.
 - Benchmarks públicos servem para triagem; contaminação e distância do seu caso limitam seu valor.
-- Agentes: verifique o estado final, meça passos/custo/trajetória, rode em ambientes reproduzíveis.
+- Sistemas de vários passos: verifique o resultado no mundo, não o texto (detalhes de agentes no capítulo 08, seção 17).
 - RAG: avalie retrieval e geração separadamente ([04-rag.md](04-rag.md)).
 - Em produção: tracing por span, logs estruturados sem PII, métricas de latência/custo/erro, feedback do usuário, A/B e canário.
 - Ciclo contínuo: medir, melhorar uma coisa, medir, observar produção, realimentar o dataset.
@@ -677,7 +639,7 @@ Dicas:
 - [ ] O juiz LLM usa rubrica, saída estruturada e foi calibrado com humanos?
 - [ ] Mitigou viés de posição e verbosidade (ordem trocada, rubrica focada)?
 - [ ] O eval roda no CI e falha o build em regressão?
-- [ ] Agentes são verificados pelo estado final, com limite de passos e custo?
+- [ ] Quando a saída é uma ação (arquivo, registro), verifico o resultado em vez do texto?
 - [ ] RAG tem métricas de retrieval e de fidelidade separadas?
 - [ ] Todas as chamadas de modelo e de ferramenta geram spans com tokens, latência e custo?
 - [ ] Logs mascaram PII e segredos, com retenção definida?

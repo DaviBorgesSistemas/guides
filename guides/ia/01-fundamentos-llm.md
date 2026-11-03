@@ -2,6 +2,8 @@
 
 *Como um modelo de linguagem realmente funciona por dentro (tokens, embeddings, atenção, contexto, amostragem, treino) e o que isso implica na prática: custo, limites, alucinação e escolha de modelo. Para quem usa LLMs no dia a dia e quer parar de tratá-los como caixa-preta.*
 
+> Pré-requisito: [Fundamentos de IA e Machine Learning](00-fundamentos-ia-e-ml.md). Este capítulo assume que você sabe o que são pesos, loss, gradiente e rede neural.
+
 > ⚠️ **Sobre fatos voláteis.** Nomes de modelos, versões, preços e tamanhos de contexto mudam em semanas. Neste capítulo, nomes aparecem só como exemplo e valores aparecem como ordem de grandeza. Sempre confira na documentação oficial do provedor. Os princípios (tokens, atenção, amostragem, treino) envelhecem muito mais devagar.
 
 ---

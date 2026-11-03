@@ -6,7 +6,7 @@ Este é o capítulo de fechamento do livro. Use a parte 1 como consulta rápida,
 
 Capítulos do livro:
 
-0. [00-guia-de-estudos.md](00-guia-de-estudos.md) e [00-pratica-ollama-dolphin3-n8n.md](00-pratica-ollama-dolphin3-n8n.md) (mapa de leitura e quando instalar cada ferramenta)
+0. [00-guia-de-estudos.md](00-guia-de-estudos.md) (mapa de leitura e quando instalar cada ferramenta), [00-fundamentos-ia-e-ml.md](00-fundamentos-ia-e-ml.md) (como uma máquina aprende) e [00-pratica-ollama-dolphin3-n8n.md](00-pratica-ollama-dolphin3-n8n.md) (prática opcional)
 1. [01-fundamentos-llm.md](01-fundamentos-llm.md)
 2. [02-prompt-e-context-engineering.md](02-prompt-e-context-engineering.md)
 3. [03-embeddings-e-busca-vetorial.md](03-embeddings-e-busca-vetorial.md)

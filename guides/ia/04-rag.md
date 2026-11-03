@@ -398,6 +398,8 @@ pergunta ─► roteador ─┬─► índice de documentos (RAG)
 
 ### 10.6 RAG agêntico
 
+> 🔁 **Prévia.** Esta seção usa a ideia de agente, que só é explicada no capítulo 07. Por enquanto, guarde a diferença da tabela abaixo; releia a seção depois do capítulo 07.
+
 Em vez de um pipeline fixo, o **modelo decide** quando e como buscar, usando a busca como uma *tool* ([Agentes e tool use](07-agentes-e-tool-use.md)): pode reformular, buscar de novo, abrir um documento completo, buscar em outra fonte e só responder quando tiver evidência suficiente.
 
 | | RAG clássico | RAG agêntico |

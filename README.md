@@ -36,6 +36,7 @@ guides/
 ├── ia/
 │   ├── 00-guia-de-estudos.md                          # Parte 0: ordem de leitura do livro e quando instalar cada ferramenta (Ollama, Docker, n8n)
 │   ├── 00-guia-de-estudos.html                        # Versão interativa do roadmap (com checklist de progresso)
+│   ├── 00-fundamentos-ia-e-ml.md                      # Parte 0: IA x ML x deep learning, pesos, loss, gradiente, redes neurais, até o LLM
 │   ├── 00-pratica-ollama-dolphin3-n8n.md              # Parte 0: Ollama + Dolphin3 + n8n, gerar histórias e salvar em .md
 │   ├── ollama-dolphin3-para-md.json                   # Workflow n8n de exemplo (import direto no n8n)
 │   ├── 01-fundamentos-llm.md                          # Como LLMs funcionam: tokens, contexto, treino, limites
@@ -138,13 +139,13 @@ guides/
 │   ├── PROMPT_ANALISE_ARQUITETURAL.md                 # Prompt: análise arquitetural completa (fundamentos,
 │   │                                                  #   segurança, UX/DX, operações) com relatórios em docs/
 │   └── PROMPT_ANALISE_MONOREPO_MELOS.md               # Prompt: viabilidade de migração para monorepo com Melos
-├── scripts/                                           # Ferramentas em Node.js e Python (índice em scripts/README.md)
+├── scripts/                                           # Ferramentas em Node.js (índice em scripts/README.md)
 │   ├── gtw                                            # Gateway: `node gtw <ferramenta>` (dentro de scripts/), sem extensão
 │   ├── check-guides/                                  # Valida os .md: links, âncoras, imagens órfãs, numeração, README
 │   ├── analise-arquitetural/                          # Roda PROMPT_ANALISE_ARQUITETURAL.md ponta a ponta:
 │   │                                                  #   coleta evidências reais e chama `claude -p` headless
 │   ├── book-pdf/                                      # Gera os livros em PDF a partir dos guias: `node build.mjs <livro|all>`
-│   ├── image-downloader/                              # Baixa imagens do Pinterest e do DeviantArt (Python)
+│   ├── image-downloader/                              # Baixa imagens do Pinterest e do DeviantArt
 │   ├── genImages/                                     # Baixa imagens aleatórias de placeholder
 │   ├── prototipo/                                     # Protótipos HTML: temas, storybook, design system e prints (proto.mjs)
 │   └── watermark-tool/                                # Marca d'água de autoria em código e limpeza de rastros de IA

@@ -30,7 +30,7 @@ Ferramentas de apoio do repositório. Cada pasta tem o seu `README.md`; o `gtw` 
 | Pasta | Para quê | Linguagem | Precisa de |
 |---|---|---|---|
 | [`book-pdf/`](book-pdf/README.md) | Gera os livros em PDF a partir de `guides/` e `roadmaps/` | Node.js | `npm install` na pasta, Chrome |
-| [`image-downloader/`](image-downloader/README.md) | Baixa imagens do Pinterest e do DeviantArt (busca, galeria, feed) | Python | `pip install requests`; Playwright para Pinterest e feed |
+| [`image-downloader/`](image-downloader/README.md) | Baixa imagens do Pinterest e do DeviantArt (busca, galeria, feed) | Node.js | Playwright para Pinterest e feed |
 | [`genImages/`](genImages/README.md) | Baixa imagens aleatórias de placeholder (picsum.photos) | Node.js | só Node.js 18+ |
 | [`prototipo/`](prototipo/README.md) | Protótipos HTML: temas (themify), storybook, design system e prints de tela, num `proto.mjs` só (`gtw proto`) | Node.js | só Node.js; Playwright para storybook/prints |
 | [`analise-arquitetural/`](analise-arquitetural/README.md) | Roda a análise arquitetural de um projeto com o Claude Code | Node.js | Node.js 18+, Claude Code logado (**gasta créditos**) |
@@ -39,7 +39,7 @@ Ferramentas de apoio do repositório. Cada pasta tem o seu `README.md`; o `gtw` 
 
 ## Dependências compartilhadas
 
-`prototipo/` (storybook, design-system, prints) usa o Playwright declarado em `scripts/package.json`:
+`prototipo/` (storybook, design-system, prints) e `image-downloader/` (Pinterest e feed do DeviantArt) usam o Playwright declarado em `scripts/package.json`:
 
 ```bash
 cd scripts
@@ -47,7 +47,7 @@ npm install
 npx playwright install chromium   # baixa o navegador (uma vez só)
 ```
 
-As demais ferramentas Node.js não têm dependências, exceto `book-pdf/`, que tem o próprio `package.json` (`cd book-pdf && npm install`). O `image-downloader/` é em Python e tem as suas dependências no próprio README.
+As demais ferramentas Node.js não têm dependências, exceto `book-pdf/`, que tem o próprio `package.json` (`cd book-pdf && npm install`). Todas as ferramentas são em Node.js: não é preciso ter Python instalado.
 
 ## Atalhos (de dentro de `scripts/`)
 

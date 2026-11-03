@@ -3,7 +3,7 @@
 # guides
 
 ## Stack
-Repositório de documentação (Markdown/HTML), sem stack de aplicação na raiz. Tooling em `scripts/` (~2,8k linhas): Node.js ESM (`.mjs`/`.js`) e um script Python. `scripts/package.json` traz Playwright; `book-pdf` tem `package.json` próprio (markdown-it + Chrome headless).
+Repositório de documentação (Markdown/HTML), sem stack de aplicação na raiz. Tooling em `scripts/` (~2,8k linhas): só Node.js ESM (`.mjs`/`.js`), sem Python. `scripts/package.json` traz Playwright; `book-pdf` tem `package.json` próprio (markdown-it + pdfjs-dist + Chrome headless).
 
 ## Estrutura
 - `guides/` (~31k linhas): flutter (18 caps + flame + monorepo), backend (golang, nodejs, php), docker (01-10 + 12factor), barramento/wso2, ia, impressao-3d.
@@ -21,7 +21,7 @@ README.md raiz (índice), READMEs por script. Sem CLAUDE.md na raiz. Agents: dev
 - Avaliação anterior citava `scripts/impressao-3d-pdf/` — foi substituído por `scripts/book-pdf/` (6 livros).
 - Working tree com muitas mudanças não commitadas (scripts novos, `uiux_web/*`, `PENDENCIAS.md` e pinterest apagados).
 - Docker: arquivos numerados 01-10 mais `12factor.md` (não há buraco de numeração real).
-- Sem testes/CI para os scripts; `qa/` mistura Python e Node.
+- Sem testes/CI para os scripts.
 
 ## Ideias de script (levantadas na avaliação)
 1. `check-guides`: valida todos os `.md` (links internos, imagens órfãs, blocos de código sem linguagem, numeração com buracos como docker/11, títulos duplicados) — generalizar `qa/linkcheck.mjs`.

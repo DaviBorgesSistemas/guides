@@ -33,12 +33,12 @@ export default {
     mapa: '<path d="M20 52L55 22l30 20 30-28 20 18" fill="none" stroke="#c4b5fd" stroke-width="3"/><circle cx="55" cy="22" r="5" fill="#8b5cf6"/><circle cx="85" cy="42" r="5" fill="#a78bfa"/><circle cx="115" cy="14" r="5" fill="#8b5cf6"/>',
   }),
   parts: parts([
-    ['stack', 'Parte 0', 'Preparar o ambiente', 'Roadmap de estudo e o ambiente local: Docker, Ollama e n8n, com um fluxo completo de ponta a ponta. Leia antes do capítulo 01.', ['00-guia-de-estudos.md', '00-pratica-ollama-dolphin3-n8n.md']],
+    ['stack', 'Parte 0', 'Ponto de partida', 'O roteiro de estudo e a base de machine learning: como uma máquina aprende, de pesos e gradiente até o LLM. Leia antes do capítulo 01.', ['00-guia-de-estudos.md', '00-fundamentos-ia-e-ml.md']],
     ['tokens', 'Parte I', 'Fundamentos', 'Como os LLMs funcionam, prompt e context engineering, embeddings e busca vetorial.', ['01-fundamentos-llm.md', '02-prompt-e-context-engineering.md', '03-embeddings-e-busca-vetorial.md']],
     ['rag', 'Parte II', 'RAG e avaliação', 'Dar conhecimento ao modelo e medir o resultado. Cada capítulo é seguido do projeto que o pratica.', ['04-rag.md', 'projetos/README.md', 'projetos/01-chat-com-seus-documentos-rag.md', '05-avaliacao-e-observabilidade.md', 'projetos/02-avaliando-seu-rag.md']],
     ['projeto', 'Parte III', 'Fine-tuning', 'Mudar o comportamento do modelo, só depois de prompt, RAG e avaliação.', ['06-fine-tuning.md', 'projetos/03-fine-tuning-qlora-do-zero.md']],
     ['agente', 'Parte IV', 'Agentes, harness e extensões', 'Agentes e tool use, o harness que envolve o modelo, MCP, Skills e demais extensões, cada um com seu projeto.', ['07-agentes-e-tool-use.md', '08-harness-de-agentes.md', 'projetos/04-agente-assistente-de-arquivos.md', '09-mcp-skills-e-extensoes.md', 'projetos/05-servidor-mcp-dos-guias.md', 'projetos/06-skill-e-hook-no-claude-code.md']],
-    ['qualidade', 'Parte V', 'Segurança e produção', 'Segurança e guardrails, inferência local e produção, com o projeto de automação no n8n.', ['10-seguranca-e-guardrails.md', '11-inferencia-local-e-producao.md', 'projetos/07-n8n-assistente-com-rag.md']],
+    ['qualidade', 'Parte V', 'Segurança e produção', 'Segurança e guardrails, inferência local e produção, com o projeto de automação no n8n.', ['10-seguranca-e-guardrails.md', '11-inferencia-local-e-producao.md', '00-pratica-ollama-dolphin3-n8n.md', 'projetos/07-n8n-assistente-com-rag.md']],
     ['mapa', 'Apêndice', 'Glossário e roteiro', 'Glossário, árvore de decisão e trilha de estudos.', ['12-glossario-e-roteiro.md']],
   ]),
 };
