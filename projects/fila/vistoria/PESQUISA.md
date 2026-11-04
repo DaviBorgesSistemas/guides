@@ -1,6 +1,8 @@
 # Vistoria de Imóveis — Pesquisa de Concorrentes
 
 > Levantamento de 12/10/2026, feito nos sites dos fornecedores e nas lojas de apps. Preços e recursos são o que cada empresa **declara** e podem mudar; nenhum app foi testado na prática ainda (ver [Lacunas](#lacunas)).
+>
+> **Como usar depois de 30/10/2026:** o produto deixou de ser um SaaS de vistoria locativa e virou o sistema interno de uma consultoria de patologia das construções ([escopo-plataforma.md](escopo-plataforma.md)). Por isso este levantamento serve de **referência para o app de campo** (offline, fotos, voz, assinatura), não para preço, planos nem concorrência direta. Os trechos sobre locação, planos e ERPs imobiliários ficam como histórico.
 
 ## Resumo
 
@@ -9,7 +11,7 @@ O mercado tem dois grupos:
 1. **Apps de vistoria independentes** (SaaS com preço público ou quase): Pleno, Vistor365, Devolus, Flash Vistoria, VistorIA. Atendem principalmente vistoriadores autônomos e empresas de vistoria.
 2. **Módulos de vistoria dentro de ERPs imobiliários** (preço sob consulta): Superlógica, Group Check, InMediam, Pleno (via Pleno Locação). Atendem imobiliárias que já usam o ERP.
 
-**O que mudou em relação ao primeiro levantamento:** laudo por voz com IA já é padrão. Cinco dos seis apps com página detalhada oferecem ditar a vistoria e deixar a IA organizar ambientes e itens. Na nossa [ARQUITETURA.md](ARQUITETURA.md) isso está como v2, e provavelmente precisa ir para a v1.
+**O que mudou em relação ao primeiro levantamento:** laudo por voz com IA já é padrão. Cinco dos seis apps com página detalhada oferecem ditar a vistoria e deixar a IA organizar ambientes e itens. Na [ARQUITETURA.md](ARQUITETURA.md) atual o ditado por voz **não está no roteiro**: a decisão de incluir (e quando) fica para depois do MVP do app de campo.
 
 ## Tabela comparativa
 
@@ -51,7 +53,7 @@ Todos os planos públicos cobram por **faixa de vistorias por mês**:
 **Leitura:**
 - A faixa de mercado para quem faz até 30 vistorias por mês é **R$ 60 a R$ 200/mês**.
 - O custo por vistoria cai de ~R$ 14 (5/mês) para ~R$ 6 (30/mês), e para menos de R$ 3 no plano anual da Flash.
-- Os planos ilustrativos do nosso [prototipo.html](prototipo.html) (R$ 49 e R$ 149) estão dentro dessa faixa, mas cobram por vistoriador, não por vistoria. Todo o mercado cobra por vistoria.
+- Os planos ilustrativos do protótipo antigo (R$ 49 e R$ 149, por vistoriador) ficaram dentro dessa faixa, mas foram descartados junto com o modelo SaaS. Todo o mercado cobra por vistoria. Hoje o preço é a proposta de cada serviço, definida pela equipe (no protótipo atual, entre R$ 1.900 e R$ 4.800).
 - O Pleno vende o oposto: "tudo ilimitado" (fotos, vídeos, IA, armazenamento, usuários) e preço por volume. Os concorrentes limitam fotos por cômodo, espaço em GB ou usuários.
 
 ## Concorrentes

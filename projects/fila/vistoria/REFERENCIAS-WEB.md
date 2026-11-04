@@ -1,7 +1,9 @@
 # Vistoria — Referências para a parte web
 
 > Análise das referências enviadas em 12/10/2026 (16 sites, em duas levas). Lista ainda aberta.
-> Complementa a [PESQUISA.md](PESQUISA.md) (concorrentes do app) e alimenta o [prototipo.html](prototipo.html).
+> Complementa a [PESQUISA.md](PESQUISA.md) (concorrentes do app) e alimentou o site do [protótipo](prototipo/index.html).
+>
+> **Atualização de 30/10/2026:** o projeto deixou de ser um produto à venda e virou o sistema interno da Fidelix & Cavalcante ([escopo-plataforma.md](escopo-plataforma.md)). O site do protótipo é, portanto, **institucional (tipo A)**, e não uma landing de produto (tipo B). A decisão de 12/10 abaixo está superada; as análises dos sites continuam valendo como referência de linguagem e estrutura.
 
 ## As referências são de três tipos
 
@@ -11,7 +13,7 @@
 | **B. Produto/operação de vistoria** (landing B2B) | [Hauseful](https://vistoria.hauseful.com/imobiliarias/), [Pleno Vistorias](https://www.sistemaspleno.com/vistorias), [Devolus](https://www.aplicativodevistoria.com.br/) | Imobiliária, vistoriador, empresa de vistoria | Gerar conta de teste ou conversa comercial |
 | **C. Conteúdo educativo** (blog/guia) | [QuintoAndar](https://www.quintoandar.com.br/guias/como-comprar/vistoria-de-imovel/), [Group Software](https://www.groupsoftware.com.br/blog/vistoria-de-imoveis/), [BB Seguros](https://www.bbseguros.com.br/seguros/blog/casa/vistoria-de-imoveis) | Quem pesquisa "vistoria de imóvel" no Google | Atrair visita e levar ao produto |
 
-O site do projeto é do tipo B (landing de produto). Ver [Decisão](#decisão-12102026).
+O site do projeto era do tipo B (landing de produto) e passou a ser do tipo **A** (institucional) em 30/10/2026. Ver [Decisão](#decisão-12102026).
 
 ---
 
@@ -143,9 +145,11 @@ Se o público incluir empresas de engenharia diagnóstica (e não só vistoria d
 
 Na [ARQUITETURA.md](ARQUITETURA.md), `inspections.kind` hoje só tem `move_in`, `move_out` e `periodic`. A Flash Vistoria (PESQUISA.md) já oferece 5 tipos, incluindo obra.
 
-## Decisão (12/10/2026)
+## Decisão (12/10/2026) — superada em 30/10/2026
 
-- **Site web = landing de venda do produto.** Os sites de empresa (tipo A) servem como referência de linguagem e confiança, não como algo que o produto vai gerar.
-- **Público = vistoria locativa + engenharia diagnóstica.** Tipos de vistoria e campos de engenharia detalhados na [ARQUITETURA.md](ARQUITETURA.md#público-e-tipos-de-vistoria).
+Registro histórico:
 
-Aplicado no [prototipo.html](prototipo.html): seção de problemas, tipos de vistoria, antes × depois, três perfis de público (incluindo engenharia), planos por vistoria, FAQ e WhatsApp como canal.
+- ~~**Site web = landing de venda do produto.**~~ Agora é o site **institucional da empresa**, com formulário de pedido de orçamento ligado ao cadastro de clientes.
+- ~~**Público = vistoria locativa + engenharia diagnóstica.**~~ Agora é só **engenharia diagnóstica** (patologia das construções), uso interno. Os tipos de vistoria locativa saíram da [ARQUITETURA.md](ARQUITETURA.md).
+
+**Aplicado no protótipo atual** ([index.html](prototipo/index.html)): hero com a promessa do laudo, quem atendemos, escritório, serviços (vistoria e diagnóstico, laudo técnico, perícia, acompanhamento do reparo), patologias com **medidor de fissura**, método em 4 etapas, amostra do laudo, equipe, chamada para contato e formulário. Responde às lacunas apontadas na seção A: ligou-se à **área do cliente** (portal) e ao **status do pedido depois do contato**, que nenhum dos 10 sites tinha. O agendamento online ainda não existe: a equipe marca a data e ela aparece no portal.
