@@ -12,7 +12,7 @@ App de galeria que lê as imagens reais do celular, separa por pasta, abre cada 
 5. Tema e utilitários
 6. Camada de dados: serviço da galeria
 7. Estado: controller
-8. Tela 1: boas-vindas e permissão
+8. Telas 0 e 1: splash, boas-vindas e permissão
 9. Tela 2: leitura das imagens
 10. Tela 3: lista de pastas
 11. Tela 4: dentro da pasta
@@ -31,10 +31,11 @@ App de galeria que lê as imagens reais do celular, separa por pasta, abre cada 
 
 | Protótipo HTML | Flutter |
 |---|---|
-| Boas-vindas / permissão | `WelcomeScreen` + `PhotoManager.requestPermissionExtend()` |
+| Splash (some sozinha em ~2 s, toque pula) | `SplashScreen` com `Timer` |
+| Boas-vindas / permissão ("Permitir" e "Agora não") | `WelcomeScreen` + `PhotoManager.requestPermissionExtend()` |
 | Leitura das imagens | `ScanScreen` + `PhotoManager.getAssetPathList()` |
 | Pastas (grade 2 colunas, ordenar, buscar) | `FoldersScreen` + `GalleryController` |
-| Dentro da pasta (grade 3 colunas, selecionar, excluir) | `FolderScreen` com paginação |
+| Dentro da pasta (grade 3 colunas, selecionar, favoritar, excluir) | `FolderScreen` com paginação |
 | Visualizador (deslizar, favoritar, info, menu Mais) | `ViewerScreen` com `PageView` + `InteractiveViewer` |
 | Editor (cortar, filtros, ajustes, desenhar, texto) | `EditorScreen` com `pro_image_editor` |
 
@@ -47,7 +48,7 @@ O que **não** dá para fazer do mesmo jeito que no protótipo, e como resolver:
 | Favoritar | O `photo_manager` não documenta favoritar no Android. Guarde os favoritos no próprio app (`shared_preferences`). |
 | Mover para outra pasta | `moveAssetToAnother` não funciona no Android 11+ (API 30+). Use copiar + excluir. |
 | Renomear | Exige consentimento do sistema (MediaStore). Deixe fora da v1. |
-| Bloquear, Definir como, Imprimir | Fora da v1. Veja a seção 17. |
+| Bloquear, Abrir com, Definir como, Imprimir | Fora da v1 (no protótipo são só avisos "simulado"). Veja a seção 17. |
 
 ---
 
@@ -140,6 +141,7 @@ lib/
     primary_button.dart
     folder_card.dart
   screens/
+    splash_screen.dart
     welcome_screen.dart
     scan_screen.dart
     folders_screen.dart
@@ -475,6 +477,17 @@ class GalleryController extends ChangeNotifier {
 
   bool isFavorite(String assetId) => _favorites.contains(assetId);
 
+  /// Favorita vários de uma vez (barra de seleção). Se todos já são
+  /// favoritos, remove; senão, adiciona todos. Devolve true se adicionou.
+  Future<bool> toggleFavorites(Iterable<String> ids) async {
+    final add = !ids.every(_favorites.contains);
+    add ? _favorites.addAll(ids) : _favorites.removeAll(ids);
+    notifyListeners();
+    final p = await SharedPreferences.getInstance();
+    await p.setStringList(_favKey, _favorites.toList());
+    return add;
+  }
+
   Future<void> toggleFavorite(String assetId) async {
     _favorites.contains(assetId)
         ? _favorites.remove(assetId)
@@ -510,7 +523,7 @@ void main() {
 // app.dart
 import 'package:flutter/material.dart';
 import 'package:folio/core/theme.dart';
-import 'package:folio/screens/welcome_screen.dart';
+import 'package:folio/screens/splash_screen.dart';
 
 class FolioApp extends StatelessWidget {
   const FolioApp({super.key});
@@ -521,7 +534,7 @@ class FolioApp extends StatelessWidget {
       title: 'Folio',
       debugShowCheckedModeBanner: false,
       theme: buildTheme(),
-      home: const WelcomeScreen(),
+      home: const SplashScreen(),
     );
   }
 }
@@ -529,7 +542,77 @@ class FolioApp extends StatelessWidget {
 
 ---
 
-## 8. Tela 1: boas-vindas e permissão
+## 8. Telas 0 e 1: splash, boas-vindas e permissão
+
+### `lib/screens/splash_screen.dart`
+
+No protótipo, a splash some sozinha em cerca de 1,8 s e um toque pula a espera. O `Timer` é cancelado no `dispose` para não navegar depois que a tela já saiu.
+
+```dart
+import 'dart:async';
+import 'package:flutter/material.dart';
+import 'package:folio/core/theme.dart';
+import 'welcome_screen.dart';
+
+class SplashScreen extends StatefulWidget {
+  const SplashScreen({super.key});
+  @override
+  State<SplashScreen> createState() => _SplashScreenState();
+}
+
+class _SplashScreenState extends State<SplashScreen> {
+  Timer? _t;
+
+  @override
+  void initState() {
+    super.initState();
+    _t = Timer(const Duration(milliseconds: 1800), _leave);
+  }
+
+  void _leave() {
+    _t?.cancel();
+    if (!mounted) return;
+    Navigator.of(context).pushReplacement(
+      MaterialPageRoute(builder: (_) => const WelcomeScreen()),
+    );
+  }
+
+  @override
+  void dispose() {
+    _t?.cancel();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return Scaffold(
+      body: GestureDetector(
+        behavior: HitTestBehavior.opaque,
+        onTap: _leave,
+        child: Center(
+          child: Column(mainAxisSize: MainAxisSize.min, children: [
+            Container(
+              width: 72,
+              height: 72,
+              decoration: BoxDecoration(
+                color: AppColors.accent,
+                borderRadius: BorderRadius.circular(24),
+              ),
+              child: const Icon(Icons.folder_outlined, size: 40, color: AppColors.onAccent),
+            ),
+            const SizedBox(height: 16),
+            const Text('Folio', style: TextStyle(fontSize: 34, fontWeight: FontWeight.w800)),
+            const SizedBox(height: 6),
+            const Text('Sua galeria, organizada', style: TextStyle(color: AppColors.muted)),
+          ]),
+        ),
+      ),
+    );
+  }
+}
+```
+
+> Nas aberturas seguintes, se a permissão já foi concedida, vale pular a boas-vindas: chame `requestPermission()` na splash e navegue direto para `ScanScreen` quando devolver `true`.
 
 ### `lib/screens/welcome_screen.dart`
 
@@ -560,6 +643,12 @@ class WelcomeScreen extends StatelessWidget {
         ),
       );
     }
+  }
+
+  void _notNow(BuildContext context) {
+    ScaffoldMessenger.of(context).showSnackBar(
+      const SnackBar(content: Text('Sem acesso às fotos, o Folio não consegue listar as pastas')),
+    );
   }
 
   @override
@@ -611,6 +700,15 @@ class WelcomeScreen extends StatelessWidget {
                 ),
               const SizedBox(height: 12),
               PrimaryButton(label: 'Permitir acesso às fotos', onPressed: () => _allow(context)),
+              const SizedBox(height: 4),
+              SizedBox(
+                width: double.infinity,
+                height: 48,
+                child: TextButton(
+                  onPressed: () => _notNow(context),
+                  child: const Text('Agora não', style: TextStyle(color: AppColors.muted)),
+                ),
+              ),
             ],
           ),
         ),
@@ -620,7 +718,7 @@ class WelcomeScreen extends StatelessWidget {
 }
 ```
 
-Teste: ao tocar no botão, o Android mostra o diálogo de permissão. Se você negar, aparece o aviso com o atalho para os ajustes.
+Teste: ao tocar em "Permitir", o Android mostra o diálogo de permissão. Se você negar, aparece o aviso com o atalho para os ajustes. "Agora não" só mostra o aviso e mantém a tela. O mosaico de capas do protótipo é enfeite e fica de fora da v1.
 
 ---
 
@@ -933,7 +1031,7 @@ A sintaxe `for (final (s, label) in const [...])` usa *records* e exige Dart 3. 
 
 ## 11. Tela 4: dentro da pasta
 
-Uma pasta pode ter milhares de imagens, então **nunca** carregue tudo de uma vez. O código pagina de 90 em 90 conforme você rola (`getAssetListPaged`). Segurar uma imagem entra no modo de seleção; enquanto houver algo selecionado, tocar seleciona.
+Uma pasta pode ter milhares de imagens, então **nunca** carregue tudo de uma vez. O código pagina de 90 em 90 conforme você rola (`getAssetListPaged`). Segurar uma imagem entra no modo de seleção; enquanto houver algo selecionado, tocar seleciona. Com itens selecionados, a barra mostra **Favoritar** (adiciona todas, ou remove se todas já eram favoritas) e **Excluir**.
 
 ### `lib/screens/folder_screen.dart`
 
@@ -1017,6 +1115,15 @@ class _FolderScreenState extends State<FolderScreen> {
     if (mounted) _reload(); // reflete exclusões, cópias e edições
   }
 
+  Future<void> _favoriteSelected() async {
+    final added = await context.read<GalleryController>().toggleFavorites(_selected.toList());
+    if (!mounted) return;
+    ScaffoldMessenger.of(context).showSnackBar(SnackBar(
+      content: Text(added ? 'Adicionadas às favoritas' : 'Removidas das favoritas'),
+    ));
+    setState(_selected.clear);
+  }
+
   Future<void> _deleteSelected() async {
     final n = _selected.length;
     final ok = await showDialog<bool>(
@@ -1062,6 +1169,12 @@ class _FolderScreenState extends State<FolderScreen> {
                 ],
               ),
         actions: [
+          if (_selecting)
+            IconButton(
+              tooltip: 'Favoritar',
+              icon: const Icon(Icons.favorite_border),
+              onPressed: _favoriteSelected,
+            ),
           if (_selecting)
             IconButton(
               tooltip: 'Excluir',
@@ -1175,7 +1288,7 @@ class _ViewerScreenState extends State<ViewerScreen> {
   // ---------- slideshow ----------
   void _startSlide() {
     _slide?.cancel();
-    _slide = Timer.periodic(const Duration(seconds: 2), (_) {
+    _slide = Timer.periodic(const Duration(milliseconds: 2200), (_) {
       final next = (_index + 1) % _assets.length;
       _page.animateToPage(next,
           duration: const Duration(milliseconds: 300), curve: Curves.easeOut);
@@ -1246,7 +1359,8 @@ class _ViewerScreenState extends State<ViewerScreen> {
       ('Nome', title),
       ('Caminho', a.relativePath ?? '—'), // só no Android
       ('Tamanho', sizeLabel(bytes)),
-      ('Resolução', '${a.width} × ${a.height}'),
+      ('Resolução',
+          '${a.width} × ${a.height} (${(a.width * a.height / 1e6).toStringAsFixed(1).replaceAll('.', ',')} MP)'),
       ('Última modificação', fullDate(a.modifiedDateTime)),
       ('Data de criação', fullDate(a.createDateTime)),
     ];
@@ -1449,7 +1563,7 @@ class _Act extends StatelessWidget {
 | Mover para | Android ≤ 10: `moveAssetToAnother`. Android 11+: copiar e depois excluir | A documentação diz que o move direto não funciona no Android 11+. |
 | Compartilhar | `share_plus` | Em versões novas do `share_plus` a API mudou (`SharePlus.instance.share`). Siga o exemplo da versão que você instalou. |
 | Info | Propriedades de `AssetEntity` | `relativePath` só existe no Android. |
-| Slideshow | `Timer.periodic` + `PageController` | Cancele o timer no `dispose`. |
+| Slideshow | `Timer.periodic` (2,2 s) + `PageController` | Volta à primeira depois da última. Cancele o timer no `dispose`. |
 
 Fora da v1 (no protótipo eram só avisos): **Renomear**, **Bloquear**, **Abrir com**, **Imprimir**, **Definir como**. Renomear no Android 11+ precisa de código nativo com consentimento do usuário (MediaStore).
 
@@ -1537,13 +1651,13 @@ flutter run          # com o celular conectado por USB
 
 | # | Teste | Esperado |
 |---|---|---|
-| 1 | Abrir o app pela primeira vez | Tela de boas-vindas |
+| 1 | Abrir o app pela primeira vez | Splash por ~2 s (toque pula) e depois boas-vindas |
 | 2 | Tocar em "Permitir" e aceitar | Leitura com contagem subindo |
-| 3 | Negar a permissão | Aviso com atalho para Ajustes |
+| 3 | Negar a permissão ou tocar em "Agora não" | Aviso (com atalho para Ajustes ao negar) |
 | 4 | Conferir as pastas | Mesmos nomes e contagens do app de galeria do celular |
 | 5 | Ordenar e buscar | A lista muda na hora |
 | 6 | Abrir uma pasta grande e rolar | Mais imagens aparecem sem travar |
-| 7 | Segurar uma imagem | Entra em seleção; excluir pede confirmação |
+| 7 | Segurar uma imagem | Entra em seleção; favoritar marca todas; excluir pede confirmação |
 | 8 | Abrir uma imagem, deslizar, dar zoom | Troca de imagem; pinça funciona |
 | 9 | Favoritar, fechar e abrir o app | Favorito continua |
 | 10 | Editar e salvar | Cópia `..._editada.jpg` aparece na mesma pasta |
