@@ -2,887 +2,1147 @@
 <html lang="pt-BR">
 <head>
 <meta charset="UTF-8"/>
-<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no"/>
-<title>Imaji Coffee — Dashboard</title>
-<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&family=Fraunces:opsz,wght@9..144,600;9..144,700&display=swap" rel="stylesheet"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>Imaji Coffee — Painel</title>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=DM+Serif+Display:ital@0;1&display=swap" rel="stylesheet"/>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
+<script>(()=>{let t;try{t=localStorage.getItem('imaji-theme')}catch(e){}document.documentElement.dataset.theme=t||(matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light')})()</script>
 <style>
 *,*::before,*::after{box-sizing:border-box;margin:0;padding:0;}
-/* Tokens (nomes legados mantidos: --cream = texto, --amber = verde principal) */
-:root{
-  --bg:#F5EEE2; --surface:#FFFBF5; --card:#FFFFFF; --tint:#EFE5D3;
-  --border:#E6DAC6; --muted:#7A7367; --faint:#A89D89;
-  --cream:#1B2B24; --amber:#1F4D3A; --amberL:#2E6B52; --amberD:#153628;
-  --caramel:#C98B4B; --green:#3FB57A; --sidebar:236px;
-  --shadow:0 6px 20px rgba(60,45,20,.08);
+:root {
+  --bg: #FAF6F3; --card: #FFFFFF; --line: #EFE5E0; --line2: #E2D3CC;
+  --ink: #0F3F45; --ink2: #46666A; --muted: #86999A; --faint: #BACACA;
+  --acc: #0F4C55; --acc2: #1F6670; --acc3: #C98A73; --acc4: #F1C7B9; --acc-soft: #FBE7E0; --acc-glow: rgba(15,76,85,.25);
+  --clay: #B9694F; --blush: #F8DFD6; --hero: #0F4C55; --on-acc: #FFFFFF;
+  --ok: #2E8B6A; --ok-soft: #E3F2EC; --warn: #B9792A; --warn-soft: #FBF0DF; --bad: #C2475A; --bad-soft: #FBE8EB;
+  --shadow: 0 14px 30px -16px rgba(15,63,69,.28), 0 2px 6px rgba(15,63,69,.05);
+  --hi: #FFFFFF; --tile1: #F8DFD6; --tile2: #FBEAE4; --tile3: #F6D6CB;
+  --sky: #EFC9BC; --sky2: #E8BBAA; --ring: #E9C3B5; --ring2: #F1D5CB; --ped: #F1CFC3; --sph1: #F6D6CB; --sph2: #EDB9A8;
+  --glass: rgba(255,255,255,.92); --glass2: rgba(255,255,255,.75); --bg0: rgba(250,246,243,0); --bg-blur: rgba(250,246,243,.86);
+  --sh-sm: rgba(15,63,69,.07); --toast: #0F3F45; --soft: #FBF3EF; --row-h: #FDF8F6; --bad-line: #F0C3CB;
+  color-scheme: light;
+  --sidebar: 252px;
 }
-html,body{background:var(--bg);color:var(--cream);font-family:'Poppins',sans-serif;min-height:100vh;}
+:root[data-theme="dark"] {
+  --bg: #0A2A2F; --card: #103840; --line: #1D4A51; --line2: #2A5A61;
+  --ink: #F6ECE7; --ink2: #C6D6D4; --muted: #8FAAAA; --faint: #557578;
+  --acc: #F2C3B3; --acc2: #F7D5C9; --acc3: #C98A73; --acc4: #2C5A60; --acc-soft: #1B4A50; --acc-glow: rgba(0,0,0,.4);
+  --clay: #E9A28A; --blush: #16454C; --hero: #0D343A; --on-acc: #0A2A2F;
+  --ok: #5CCB9E; --ok-soft: #143D33; --warn: #E9B467; --warn-soft: #3A3018; --bad: #F08A9A; --bad-soft: #3E1F27;
+  --shadow: 0 16px 36px -14px rgba(0,0,0,.55), 0 2px 6px rgba(0,0,0,.25);
+  --hi: #174850; --tile1: #1B4D55; --tile2: #143F46; --tile3: #184850;
+  --sky: #24585F; --sky2: #2A6068; --ring: #2E636A; --ring2: #23565D; --ped: #1F535B; --sph1: #24585F; --sph2: #C98A73;
+  --glass: rgba(16,56,64,.92); --glass2: rgba(16,56,64,.75); --bg0: rgba(10,42,47,0); --bg-blur: rgba(10,42,47,.86);
+  --sh-sm: rgba(0,0,0,.25); --toast: #F2C3B3; --soft: #13424A; --row-h: #12404A; --bad-line: #5A2E36;
+  color-scheme: dark;
+}
+
+html,body{background:var(--bg);}
+body{background:radial-gradient(90% 50% at 60% 0%,var(--hi) 0%,var(--bg) 60%) fixed,var(--bg);color:var(--ink);font-family:'Inter',sans-serif;font-size:14px;min-height:100vh;-webkit-font-smoothing:antialiased;}
 ::-webkit-scrollbar{width:6px;height:6px;}
-::-webkit-scrollbar-track{background:transparent;}
-::-webkit-scrollbar-thumb{background:#D8CBB3;border-radius:6px;}
-button{font-family:inherit;cursor:pointer;border:none;background:none;}
-input{font-family:inherit;}
-.serif,.page-title,.stat-value{font-family:'Fraunces',serif;}
+::-webkit-scrollbar-thumb{background:var(--line2);border-radius:6px;}
+button{font-family:inherit;cursor:pointer;border:none;background:none;color:inherit;}
+input{font-family:inherit;font-size:13px;color:var(--ink);background:var(--card);border:1px solid var(--line);border-radius:14px;outline:none;}
+input:focus{border-color:var(--acc2);box-shadow:0 0 0 4px var(--acc-soft);}
+::placeholder{color:var(--faint);}
+[hidden]{display:none!important;}
+
+/* ── ICONS / TYPE ── */
+.ic{width:20px;height:20px;flex-shrink:0;fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round;}
+.ic-sm{width:15px;height:15px;}
+.display{font-family:'DM Serif Display',serif;font-weight:500;text-transform:uppercase;line-height:1.15;letter-spacing:.01em;}
+.display span{color:var(--acc);}
+.label{font-size:10.5px;font-weight:600;letter-spacing:.16em;text-transform:uppercase;color:var(--ink2);}
+.link{font-size:11px;color:var(--muted);font-weight:500;cursor:pointer;}
+.link:hover{color:var(--acc);}
 
 /* ── LAYOUT ── */
-#app{display:none;min-height:100vh;}
-#app.on{display:flex;}
-
-/* ── SIDEBAR ── */
 #sidebar{
-  width:var(--sidebar);background:var(--card);
-  display:flex;flex-direction:column;padding:26px 14px;gap:4px;
-  position:fixed;top:12px;left:12px;height:calc(100vh - 24px);z-index:50;overflow-y:auto;
-  border-radius:28px;box-shadow:var(--shadow);transition:transform .3s ease;
+  position:fixed;top:16px;left:16px;bottom:16px;width:var(--sidebar);z-index:60;
+  background:var(--card);border-radius:26px;box-shadow:var(--shadow);
+  display:flex;flex-direction:column;padding:24px 14px 18px;overflow-y:auto;
+  transition:transform .3s cubic-bezier(.4,0,.2,1);
 }
-.logo-row{display:flex;align-items:center;gap:10px;margin-bottom:26px;padding-left:8px;}
-.logo-icon{width:38px;height:38px;border-radius:14px;background:var(--amber);display:flex;align-items:center;justify-content:center;font-size:18px;}
-.logo-name{font-family:'Fraunces',serif;font-size:18px;font-weight:700;color:var(--amber);line-height:1.1;}
-.logo-sub{font-size:10px;color:var(--muted);letter-spacing:.14em;text-transform:uppercase;}
-.nav-group-label{font-size:10px;color:var(--faint);letter-spacing:.12em;text-transform:uppercase;padding-left:12px;margin:8px 0 6px;}
-.nav-btn{
-  display:flex;align-items:center;gap:12px;padding:11px 14px;border-radius:16px;
-  color:var(--muted);font-size:13px;font-weight:500;text-align:left;width:100%;transition:all .15s;
-}
-.nav-btn:hover{background:var(--bg);}
-.nav-btn.active{background:var(--amber);color:#fff;font-weight:600;box-shadow:0 8px 18px rgba(31,77,58,.28);}
-.nav-icon{font-size:15px;}
-.sidebar-goal{background:var(--tint);border-radius:20px;padding:14px;margin-top:auto;margin-bottom:14px;}
-.goal-title{font-size:12px;font-weight:700;color:var(--cream);margin-bottom:3px;}
-.goal-sub{font-size:11px;color:var(--muted);margin-bottom:10px;}
-.goal-bar-bg{background:#fff;border-radius:6px;height:6px;overflow:hidden;}
-.goal-bar-fill{width:78%;height:100%;background:var(--amber);border-radius:6px;}
-.goal-pct{font-size:11px;color:var(--amber);margin-top:6px;font-weight:700;}
-.sidebar-user{display:flex;align-items:center;gap:10px;padding:6px 4px 0;}
-.user-avatar{width:36px;height:36px;border-radius:50%;background:var(--amber);display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:700;color:#fff;flex-shrink:0;}
-.user-name{font-size:12px;font-weight:700;color:var(--cream);}
+.brand{display:flex;align-items:center;gap:12px;padding:0 10px;margin-bottom:28px;}
+.brand-mark{width:44px;height:44px;border-radius:50%;display:grid;place-items:center;color:var(--acc);background: var(--card);box-shadow:0 0 0 5px var(--acc-soft),0 10px 20px -6px var(--acc-glow);}
+.brand-mark .ic{width:24px;height:24px;stroke-width:1.4;}
+.brand-name{font-family:'DM Serif Display',serif;font-size:19px;letter-spacing:.3em;}
+.brand-sub{font-size:9px;letter-spacing:.2em;color:var(--muted);font-weight:600;margin-top:2px;}
+.nav-lbl{font-size:9.5px;letter-spacing:.18em;color:var(--faint);font-weight:600;padding:0 14px;margin:6px 0 8px;}
+.nav-btn{display:flex;align-items:center;gap:14px;width:100%;padding:12px 14px;border-radius:16px;font-size:13.5px;color:var(--ink2);text-align:left;transition:background .15s,color .15s;}
+.nav-btn:hover{background:var(--soft);}
+.nav-btn.active{background:var(--acc-soft);color:var(--acc);font-weight:600;}
+.nav-btn .chev{margin-left:auto;width:15px;height:15px;color:var(--faint);}
+.nav-btn.active .chev{color:var(--acc);}
+.nav-count{margin-left:auto;min-width:22px;height:20px;padding:0 6px;border-radius:10px;background:var(--acc);color: var(--on-acc);font-size:10px;font-weight:700;display:grid;place-items:center;}
+.nav-count+.chev{margin-left:6px;}
+.side-goal{margin-top:auto;padding:16px;border-radius:20px;background:linear-gradient(160deg,var(--tile1),var(--hi));border:1px solid var(--line);}
+.side-goal .label{font-size:9.5px;color:var(--muted);}
+.side-goal-val{display:flex;align-items:baseline;gap:6px;margin:8px 0 10px;}
+.side-goal-val b{font-size:20px;font-weight:600;}
+.side-goal-val small{font-size:11px;color:var(--muted);}
+.bar{height:6px;border-radius:6px;background:var(--acc-soft);overflow:hidden;}
+.bar i{display:block;height:100%;border-radius:6px;background:linear-gradient(90deg,var(--acc2),var(--acc));}
+.user{display:flex;align-items:center;gap:12px;padding:16px 8px 0;}
+.avatar{width:38px;height:38px;border-radius:50%;flex-shrink:0;display:grid;place-items:center;font-family:'DM Serif Display',serif;font-size:14px;color:var(--acc);background:linear-gradient(160deg,var(--tile1),var(--hi));box-shadow:0 0 0 2px var(--card),0 0 0 3.5px var(--acc3);}
+.user-name{font-size:13px;font-weight:600;}
 .user-role{font-size:11px;color:var(--muted);}
+#scrim{position:fixed;inset:0;background:rgba(28,31,51,.28);backdrop-filter:blur(3px);z-index:55;opacity:0;pointer-events:none;transition:opacity .3s;}
+#scrim.on{opacity:1;pointer-events:auto;}
 
-/* ── MAIN ── */
-#main{flex:1;margin-left:calc(var(--sidebar) + 12px);display:flex;flex-direction:column;min-height:100vh;min-width:0;}
+#main{margin-left:calc(var(--sidebar) + 32px);padding:16px 24px 48px 0;min-height:100vh;}
 
-/* ── TOP BAR ── */
-#topbar{display:flex;align-items:center;justify-content:space-between;padding:22px 28px 10px;background:var(--bg);position:sticky;top:0;z-index:40;}
-.page-title{font-size:26px;font-weight:700;color:var(--amber);}
-.page-sub{font-size:12px;color:var(--muted);margin-top:2px;}
-.topbar-right{display:flex;align-items:center;gap:10px;}
-.notif-btn{display:flex;align-items:center;gap:8px;background:var(--card);box-shadow:var(--shadow);border-radius:50%;width:42px;height:42px;justify-content:center;position:relative;}
-.notif-dot{position:absolute;top:9px;right:10px;width:8px;height:8px;border-radius:50%;background:var(--caramel);border:2px solid #fff;}
-.search-box{background:var(--card);box-shadow:var(--shadow);border-radius:21px;padding:11px 18px;font-size:12px;color:var(--faint);min-width:180px;}
-.new-order-btn{background:var(--amber);border-radius:21px;padding:11px 20px;font-size:13px;font-weight:600;color:#fff;box-shadow:0 8px 18px rgba(31,77,58,.28);}
-.hamburger{display:none;}
+/* ── TOPBAR ── */
+#topbar{display:flex;align-items:center;gap:14px;padding:12px 0 22px;}
+.tb-hello{flex:1;min-width:0;}
+.tb-hello .display{font-size:26px;}
+.tb-sub{font-size:12px;color:var(--muted);margin-top:4px;}
+.tb-title{display:none;flex:1;text-align:center;font-size:12.5px;font-weight:600;letter-spacing:.2em;text-transform:uppercase;}
+.icon-btn{width:44px;height:44px;border-radius:15px;display:grid;place-items:center;position:relative;background:var(--card);box-shadow:var(--shadow);color:var(--ink);flex-shrink:0;}
+.icon-btn .dot{position:absolute;top:11px;right:12px;width:7px;height:7px;border-radius:50%;background:var(--acc);box-shadow:0 0 0 2px var(--card);}
+#menu-btn{display:none;}
+.search{display:block;position:relative;width:240px;}
+.search input{width:100%;height:44px;padding:0 14px 0 42px;border-color:transparent;box-shadow:var(--shadow);}
+.search .ic{position:absolute;left:14px;top:12px;color:var(--muted);}
+.btn-pill{display:inline-flex;align-items:center;gap:12px;height:44px;padding:0 6px 0 18px;border-radius:24px;font-size:11px;font-weight:600;letter-spacing:.16em;text-transform:uppercase;white-space:nowrap;transition:transform .15s;}
+.btn-pill:active{transform:scale(.97);}
+.btn-pill .pill-ic{width:32px;height:32px;border-radius:50%;display:grid;place-items:center;}
+.btn-pill .pill-ic .ic{width:16px;height:16px;}
+.btn-fill{background:linear-gradient(135deg,var(--acc2),var(--acc));color: var(--on-acc);box-shadow:0 12px 26px -8px var(--acc-glow);}
+.btn-fill .pill-ic{background:rgba(255,255,255,.22);}
+.btn-out{border:1.5px solid var(--acc2);color:var(--acc);background:var(--glass2);}
+.btn-out .pill-ic{background:var(--acc);color: var(--on-acc);}
+.btn-ghost{height:38px;padding:0 16px;border-radius:12px;font-size:12px;font-weight:600;border:1px solid var(--line2);color:var(--ink2);}
+.btn-ghost.danger{color:var(--bad);border-color:var(--bad-line);}
 
-/* ── CONTENT ── */
-#content{padding:14px 28px 40px;flex:1;}
+/* ── PAGES / CARDS ── */
 .page{display:none;}
-.page.active{display:block;}
+.page.active{display:block;animation:fadeUp .4s ease both;}
+.card{background:var(--card);border-radius:22px;box-shadow:var(--shadow);padding:20px;}
+.card-head{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:16px;}
+.card-sub{font-size:11.5px;color:var(--muted);margin-top:4px;}
+.page-head{display:flex;align-items:flex-end;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-bottom:16px;}
+.page-head .display{font-size:24px;}
+.row{display:grid;gap:16px;margin-bottom:16px;}
+.row-hero{grid-template-columns:1.15fr 1fr .85fr;}
+.row-stats{grid-template-columns:repeat(4,1fr);}
+.row-2{grid-template-columns:1.65fr 1fr;}
 
-/* ── CARDS ── */
-.card{background:var(--card);border-radius:24px;box-shadow:var(--shadow);transition:transform .2s,box-shadow .2s;}
-.card:hover{transform:translateY(-2px);box-shadow:0 14px 32px rgba(60,45,20,.12);}
+/* goal ring */
+.goal{display:grid;grid-template-columns:150px 1fr;gap:22px;align-items:center;}
+.ring{position:relative;width:150px;height:150px;}
+.ring svg{width:100%;height:100%;transform:rotate(-90deg);}
+.ring circle{fill:none;stroke-width:8;}
+.ring-bg{stroke:var(--acc-soft);}
+.ring-fg{stroke:url(#ringGrad);stroke-linecap:round;transition:stroke-dashoffset 1.2s cubic-bezier(.4,0,.2,1);}
+.ring-txt{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;}
+.ring-txt b{font-size:36px;font-weight:500;letter-spacing:-.02em;}
+.ring-txt small{font-size:9px;letter-spacing:.18em;color:var(--acc);font-weight:700;margin-top:2px;}
+.legend{display:flex;flex-direction:column;gap:13px;}
+.legend div{display:flex;align-items:center;gap:10px;font-size:12.5px;color:var(--ink2);}
+.legend i{width:8px;height:8px;border-radius:50%;flex-shrink:0;}
+.legend b{margin-left:auto;font-weight:600;color:var(--ink);font-size:12px;}
 
-/* ── STATS GRID ── */
-.stats-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;margin-bottom:18px;}
-.stat-card{padding:18px;position:relative;overflow:hidden;}
-.stat-glow{position:absolute;top:-14px;right:-14px;width:74px;height:74px;border-radius:50%;}
-.stat-label{font-size:12px;color:var(--muted);font-weight:500;margin-bottom:12px;}
-.stat-icon{width:34px;height:34px;border-radius:12px;display:flex;align-items:center;justify-content:center;font-size:15px;float:right;margin-top:-4px;position:relative;}
-.stat-value{font-size:26px;font-weight:700;color:var(--cream);margin-bottom:6px;clear:both;}
-.stat-change{font-size:11px;font-weight:600;}
-.stat-up{color:#2E9E68;}
-.stat-down{color:#D9534F;}
-.stats-grid .stat-card:first-child{background:var(--amber);}
-.stats-grid .stat-card:first-child .stat-label{color:#A9C7B8;}
-.stats-grid .stat-card:first-child .stat-value{color:#fff;}
-.stats-grid .stat-card:first-child .stat-up{color:#9EE6C1;}
-.stats-grid .stat-card:first-child .stat-icon{background:rgba(255,255,255,.16)!important;}
-.stats-grid .stat-card:first-child .stat-glow{background:rgba(255,255,255,.08)!important;}
+/* queue checklist */
+.q-item{display:flex;align-items:center;gap:12px;padding:10px 0;border-bottom:1px solid var(--line);cursor:pointer;}
+.q-item:last-child{border-bottom:none;}
+.check{width:20px;height:20px;border-radius:6px;border:1.5px solid var(--line2);display:grid;place-items:center;flex-shrink:0;transition:all .15s;color: var(--on-acc);}
+.check .ic{width:13px;height:13px;stroke-width:2.8;}
+.q-item.done .check{background:var(--acc);border-color:var(--acc);}
+.q-name{flex:1;min-width:0;font-size:13px;font-weight:500;}
+.q-name small{display:block;font-size:11px;color:var(--muted);font-weight:400;margin-top:1px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+.q-item.done .q-name{color:var(--muted);}
+.q-time{font-size:11.5px;color:var(--ink2);font-weight:500;white-space:nowrap;}
 
-/* ── CHART ROW ── */
-.chart-row{display:grid;grid-template-columns:1.6fr 1fr;gap:14px;margin-bottom:18px;}
-.chart-card{padding:20px;}
-.chart-header{display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:16px;}
-.chart-title{font-size:15px;font-weight:700;color:var(--cream);}
-.chart-sub{font-size:11px;color:var(--muted);margin-top:2px;}
-.period-btns{display:flex;gap:4px;background:var(--bg);padding:3px;border-radius:16px;}
-.period-btn{padding:6px 12px;border-radius:13px;font-size:11px;color:var(--muted);transition:all .15s;}
-.period-btn:hover{color:var(--amber);}
-.period-btn.active{background:var(--amber);color:#fff;font-weight:600;}
-canvas{max-width:100%;}
+/* streak */
+.streak{position:relative;overflow:hidden;min-height:220px;display:flex;flex-direction:column;}
+.streak-val{font-size:46px;font-weight:500;color:var(--acc);line-height:1;margin-top:14px;}
+.streak-val+small{font-size:10px;letter-spacing:.2em;color:var(--muted);font-weight:600;}
+.streak .sky{position:absolute;left:0;right:0;bottom:0;width:100%;height:46%;color:var(--sky);}
+.crystal{position:absolute;right:22px;bottom:30px;width:110px;height:120px;}
+.crystal .ic{position:absolute;left:50%;top:0;transform:translateX(-50%);width:84px;height:84px;color:var(--acc);stroke-width:1.1;fill:rgba(201,138,115,.14);filter:drop-shadow(0 10px 16px rgba(15,76,85,.35));animation:float 4s ease-in-out infinite;}
+.crystal::after{content:'';position:absolute;left:50%;bottom:0;transform:translateX(-50%);width:108px;height:24px;border-radius:50%;background:linear-gradient(var(--hi),var(--ped));box-shadow:0 12px 26px -6px rgba(15,76,85,.4),inset 0 -3px 6px rgba(15,76,85,.12);}
+.streak p{font-size:12px;color:var(--ink2);margin-top:auto;position:relative;max-width:52%;line-height:1.5;}
 
-/* ── BOTTOM ROW ── */
-.bottom-row{display:grid;grid-template-columns:1.6fr 1fr;gap:14px;}
+/* stats */
+.stat{display:flex;flex-direction:column;gap:10px;}
+.stat-top{display:flex;justify-content:space-between;align-items:center;}
+.stat-ic{width:38px;height:38px;border-radius:13px;background:var(--acc-soft);color:var(--acc);display:grid;place-items:center;}
+.stat-val{font-size:26px;font-weight:600;letter-spacing:-.01em;}
+.delta{font-size:11.5px;font-weight:600;display:inline-flex;align-items:center;gap:4px;}
+.delta.up{color:var(--ok);} .delta.down{color:var(--bad);}
+.delta span{color:var(--muted);font-weight:400;}
 
-/* ── ORDERS TABLE ── */
-.orders-card{padding:20px;overflow-x:auto;}
-.section-header{display:flex;justify-content:space-between;align-items:center;margin-bottom:14px;}
-.section-title{font-size:15px;font-weight:700;color:var(--cream);}
-.view-all{font-size:11px;color:var(--amber);cursor:pointer;font-weight:600;}
-table{width:100%;border-collapse:collapse;}
-th{font-size:10px;color:var(--faint);font-weight:600;text-align:left;padding-bottom:10px;padding-right:10px;text-transform:uppercase;letter-spacing:.06em;}
-tr.order-row{border-top:1px solid var(--border);cursor:pointer;transition:background .15s;}
-tr.order-row:hover{background:var(--surface);}
-td{padding:12px 10px 12px 0;font-size:12px;}
-td.td-id{color:var(--amber);font-weight:700;font-size:11px;}
-td.td-cust{color:var(--cream);}
-td.td-item{color:var(--muted);max-width:130px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
-td.td-time{color:var(--faint);font-size:10px;}
-td.td-total{color:var(--cream);font-weight:700;}
-.badge{display:inline-flex;align-items:center;gap:5px;border-radius:20px;padding:4px 10px;font-size:10px;font-weight:600;white-space:nowrap;}
-.badge-dot{width:5px;height:5px;border-radius:50%;display:inline-block;}
-.badge-done{background:#DDF1E6;color:#237A52;}.badge-done .badge-dot{background:#2E9E68;}
-.badge-prog{background:#F7E8CC;color:#A66A14;}.badge-prog .badge-dot{background:#E0952A;}
-.badge-canc{background:#F8DCDA;color:#B4403B;}.badge-canc .badge-dot{background:#D9534F;}
+/* charts */
+.chart-box{position:relative;height:230px;}
+.seg{display:flex;gap:2px;padding:3px;border-radius:12px;background:var(--soft);}
+.seg button{height:30px;padding:0 12px;border-radius:9px;font-size:10.5px;font-weight:600;letter-spacing:.1em;text-transform:uppercase;color:var(--muted);transition:all .15s;}
+.seg button.active{background: var(--card);color:var(--acc);box-shadow:0 2px 6px var(--sh-sm);}
 
-/* ── TOP PRODUCTS ── */
-.products-card{padding:20px;}
-.prod-item{margin-bottom:14px;}
-.prod-row{display:flex;justify-content:space-between;align-items:center;margin-bottom:6px;}
-.prod-left{display:flex;align-items:center;gap:10px;}
-.prod-thumb{width:32px;height:32px;border-radius:11px;display:flex;align-items:center;justify-content:center;font-size:15px;}
-.prod-name{font-size:12px;font-weight:600;color:var(--cream);}
-.prod-orders{font-size:10px;color:var(--faint);}
-.prod-revenue{font-size:12px;font-weight:700;color:var(--cream);}
-.prod-bar-bg{background:var(--bg);border-radius:4px;height:5px;overflow:hidden;}
-.prod-bar-fill{height:100%;border-radius:4px;}
-.mini-stats{margin-top:16px;padding-top:14px;border-top:1px solid var(--border);display:grid;grid-template-columns:1fr 1fr;gap:10px;}
-.mini-stat{background:var(--surface);border-radius:16px;padding:12px;}
-.mini-stat-icon{font-size:16px;margin-bottom:4px;}
-.mini-stat-val{font-size:16px;font-weight:700;color:var(--amber);}
-.mini-stat-lbl{font-size:10px;color:var(--muted);}
+/* table */
+.tbl-wrap{overflow-x:auto;margin:0 -4px;padding:0 4px;}
+table{width:100%;border-collapse:collapse;min-width:560px;}
+th{font-size:9.5px;color:var(--muted);font-weight:600;text-align:left;padding:0 12px 10px 0;text-transform:uppercase;letter-spacing:.14em;}
+td{padding:12px 12px 12px 0;font-size:12.5px;border-top:1px solid var(--line);color:var(--ink2);white-space:nowrap;}
+td.t-id{color:var(--acc);font-weight:600;}
+td.t-cust{color:var(--ink);font-weight:500;}
+td.t-item{max-width:180px;overflow:hidden;text-overflow:ellipsis;}
+td.t-time{color:var(--muted);font-size:11.5px;}
+td.t-total{color:var(--ink);font-weight:600;}
+tr:hover td{background:var(--row-h);}
+.badge{display:inline-flex;align-items:center;gap:6px;height:24px;padding:0 10px;border-radius:12px;font-size:10.5px;font-weight:600;}
+.badge::before{content:'';width:6px;height:6px;border-radius:50%;background:currentColor;}
+.b-new{background:var(--acc-soft);color:var(--acc);}
+.b-prep{background:var(--warn-soft);color:var(--warn);}
+.b-done{background:var(--ok-soft);color:var(--ok);}
+.b-canc{background:var(--bad-soft);color:var(--bad);}
+.act{width:30px;height:30px;border-radius:10px;display:grid;place-items:center;color:var(--acc);background:var(--acc-soft);}
+.act .ic{width:15px;height:15px;stroke-width:2.2;}
+.empty-row{text-align:center;color:var(--muted);padding:28px 0;font-size:13px;}
 
-/* ── FILTER TABS ── */
-.filter-tabs{display:flex;gap:8px;margin-bottom:16px;flex-wrap:wrap;}
-.filter-tab{padding:8px 16px;border-radius:20px;font-size:12px;font-weight:500;color:var(--muted);background:var(--card);box-shadow:var(--shadow);transition:all .15s;}
-.filter-tab.active{background:var(--amber);color:#fff;font-weight:600;}
+/* filter chips */
+.chips{display:flex;gap:6px;flex-wrap:wrap;}
+.chip{height:34px;padding:0 16px;border-radius:17px;font-size:10.5px;font-weight:600;letter-spacing:.12em;text-transform:uppercase;color:var(--ink2);transition:all .15s;}
+.chip:hover{color:var(--acc);}
+.chip.active{background:var(--acc-soft);color:var(--acc);}
 
-/* ── MENU GRID ── */
-.menu-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(170px,1fr));gap:14px;}
-.menu-item{padding:12px 12px 16px;text-align:center;}
-.menu-emoji-lg{position:relative;overflow:hidden;height:92px;border-radius:18px;background:var(--tint);display:flex;align-items:center;justify-content:center;font-size:44px;margin-bottom:12px;}
-.menu-emoji-lg::before{content:'';position:absolute;width:74%;height:84%;background:rgba(255,255,255,.55);border-radius:58% 42% 55% 45% / 48% 56% 44% 52%;}
-.menu-emoji-lg span{position:relative;filter:drop-shadow(0 6px 8px rgba(0,0,0,.16));}
-.menu-item-name{font-size:13px;font-weight:700;color:var(--cream);margin-bottom:3px;}
-.menu-item-cat{font-size:11px;color:var(--muted);margin-bottom:10px;}
-.menu-item-foot{display:flex;justify-content:space-between;align-items:center;padding:0 4px;}
-.menu-item-price{font-size:14px;font-weight:700;color:var(--amber);}
-.avail-on{font-size:10px;padding:3px 9px;border-radius:10px;background:#DDF1E6;color:#237A52;font-weight:600;}
-.avail-off{font-size:10px;padding:3px 9px;border-radius:10px;background:#F8DCDA;color:#B4403B;font-weight:600;}
+/* top products */
+.prod{margin-bottom:15px;}
+.prod-row{display:flex;align-items:center;gap:12px;margin-bottom:7px;}
+.prod-rank{width:30px;height:30px;border-radius:50%;border:1.5px solid var(--line2);display:grid;place-items:center;font-size:11px;font-weight:600;color:var(--ink2);flex-shrink:0;}
+.prod:first-child .prod-rank{background:var(--acc);border-color:var(--acc);color: var(--on-acc);}
+.prod-name{flex:1;min-width:0;font-size:13px;font-weight:500;}
+.prod-name small{display:block;font-size:11px;color:var(--muted);font-weight:400;}
+.prod-rev{font-size:13px;font-weight:600;}
+.prod .bar{margin-left:42px;height:5px;}
+.mini{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:18px;padding-top:16px;border-top:1px dashed var(--line2);}
+.mini div{background:var(--soft);border-radius:16px;padding:12px 14px;}
+.mini b{display:block;font-size:18px;font-weight:600;margin-top:4px;}
+.mini small{font-size:10px;letter-spacing:.12em;color:var(--muted);font-weight:600;text-transform:uppercase;}
 
-/* ── CUSTOMERS ── */
-.customers-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:14px;}
-.cust-card{padding:16px;display:flex;align-items:center;gap:14px;}
-.cust-avatar{width:46px;height:46px;border-radius:50%;background:var(--tint);display:flex;align-items:center;justify-content:center;font-size:14px;font-weight:700;color:var(--amber);flex-shrink:0;}
+/* menu grid */
+.menu-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:16px;}
+.m-card{padding:10px 10px 14px;transition:opacity .2s;}
+.m-card.off{opacity:.55;}
+.tile{position:relative;overflow:hidden;border-radius:16px;display:grid;place-items:center;aspect-ratio:1/.72;color:var(--acc);background:radial-gradient(80% 70% at 70% 20%,var(--hi) 0%,transparent 60%),linear-gradient(165deg,var(--tile1) 0%,var(--tile2) 55%,var(--tile3) 100%);}
+.tile .sky{position:absolute;left:0;right:0;bottom:0;width:100%;height:55%;color:var(--sky);opacity:.7;}
+.tile .photo{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;z-index:1;filter:saturate(.9) contrast(1.02);}
+.m-card.off .photo,.pos-item:disabled .photo{filter:grayscale(.8);}
+.tile .tile-ic{position:relative;width:40%;height:40%;stroke-width:1.2;filter:drop-shadow(0 6px 10px rgba(15,76,85,.25));}
+.m-name{font-size:13.5px;font-weight:600;margin:12px 4px 2px;}
+.m-cat{font-size:10px;letter-spacing:.14em;color:var(--muted);font-weight:600;text-transform:uppercase;margin:0 4px 12px;}
+.m-foot{display:flex;justify-content:space-between;align-items:center;padding:0 4px;}
+.m-price{font-size:15px;font-weight:600;}
+.toggle{width:42px;height:24px;border-radius:12px;background:var(--line2);position:relative;cursor:pointer;transition:background .2s;flex-shrink:0;}
+.toggle::after{content:'';position:absolute;top:3px;left:3px;width:18px;height:18px;border-radius:50%;background: var(--card);box-shadow:0 2px 4px rgba(28,31,51,.18);transition:left .2s;}
+.toggle.on{background:var(--acc);}
+.toggle.on::after{left:21px;}
+
+/* customers */
+.cust-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:16px;}
+.cust{display:flex;align-items:center;gap:14px;}
+.cust .avatar{width:48px;height:48px;font-size:16px;}
 .cust-info{flex:1;min-width:0;}
-.cust-name{font-size:14px;font-weight:700;color:var(--cream);margin-bottom:2px;}
-.cust-sub{font-size:11px;color:var(--muted);}
-.cust-spend{text-align:right;flex-shrink:0;}
-.cust-total{font-size:14px;font-weight:700;color:var(--amber);}
-.cust-lbl{font-size:10px;color:var(--faint);}
+.cust-name{font-size:14px;font-weight:600;}
+.cust-sub{font-size:11.5px;color:var(--muted);margin-top:3px;}
+.cust-spend{text-align:right;}
+.cust-spend b{display:block;font-size:14px;font-weight:600;color:var(--acc);}
+.cust-spend small{font-size:9.5px;letter-spacing:.14em;color:var(--muted);font-weight:600;}
+.lvl{display:inline-block;margin-left:6px;padding:2px 8px;border-radius:8px;background:var(--acc-soft);color:var(--acc);font-size:9.5px;font-weight:700;letter-spacing:.08em;vertical-align:1px;}
 
-/* ── ANALYTICS ── */
-.analytics-grid{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-bottom:14px;}
-.pie-wrap{display:flex;align-items:center;gap:16px;}
-.pie-legends{display:flex;flex-direction:column;gap:10px;}
-.pie-legend-item{display:flex;align-items:center;gap:8px;}
-.pie-dot{width:10px;height:10px;border-radius:50%;flex-shrink:0;}
-.pie-legend-name{font-size:12px;color:var(--cream);font-weight:600;}
-.pie-legend-sub{font-size:10px;color:var(--muted);}
+/* analytics */
+.donut-wrap{display:flex;align-items:center;gap:24px;}
+.donut{position:relative;width:170px;height:170px;flex-shrink:0;}
+.donut-c{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;pointer-events:none;}
+.donut-c b{font-size:26px;font-weight:500;}
+.donut-c small{font-size:9px;letter-spacing:.16em;color:var(--muted);font-weight:600;}
+.quote{position:relative;overflow:hidden;}
+.quote .qmark{font-family:Georgia,serif;font-size:28px;color:var(--acc2);line-height:1;margin-top:12px;}
+.quote p{font-size:16px;line-height:1.6;margin-top:6px;max-width:70%;position:relative;z-index:1;}
+.quote::after{content:'';position:absolute;right:-34px;bottom:-46px;width:150px;height:150px;border-radius:50%;background:radial-gradient(circle at 35% 35%,var(--hi),var(--sph1) 55%,var(--sph2));opacity:.85;}
 
-/* ── SETTINGS ── */
-.settings-col{display:flex;flex-direction:column;gap:14px;max-width:600px;}
-.settings-section-title{font-size:11px;color:var(--muted);text-transform:uppercase;letter-spacing:.1em;margin-bottom:8px;font-weight:600;}
-.settings-card{padding:20px;}
-.profile-row{display:flex;align-items:center;gap:14px;margin-bottom:16px;}
-.profile-avatar{width:58px;height:58px;border-radius:50%;background:var(--amber);display:flex;align-items:center;justify-content:center;font-size:20px;font-weight:700;color:#fff;}
-.profile-name{font-size:15px;font-weight:700;color:var(--cream);}
-.profile-email{font-size:12px;color:var(--muted);}
-.profile-role{font-size:11px;color:var(--amber);margin-top:2px;font-weight:600;}
-.edit-btn{padding:10px 20px;border-radius:20px;border:1.5px solid var(--border);color:var(--amber);font-size:12px;font-weight:600;}
-.toggle-row{display:flex;justify-content:space-between;align-items:center;padding:14px 0;border-bottom:1px solid var(--border);}
-.toggle-row:last-child{border-bottom:none;}
-.toggle-label{font-size:13px;color:var(--cream);font-weight:600;}
-.toggle-sub{font-size:11px;color:var(--muted);margin-top:2px;}
-.toggle{width:42px;height:24px;border-radius:12px;background:#D8CBB3;position:relative;cursor:pointer;transition:background .2s;flex-shrink:0;}
-.toggle.on{background:var(--amber);}
-.toggle-knob{position:absolute;top:3px;left:3px;width:18px;height:18px;border-radius:50%;background:#fff;transition:left .2s;box-shadow:0 2px 4px rgba(0,0,0,.2);}
-.toggle.on .toggle-knob{left:21px;}
-.signout-btn{padding:10px 20px;border-radius:20px;border:1.5px solid #F0C9C6;color:#C0443F;font-size:12px;font-weight:600;}
+/* settings */
+.settings{display:grid;grid-template-columns:repeat(auto-fit,minmax(320px,1fr));gap:16px;align-items:start;}
+.profile{display:flex;align-items:center;gap:16px;margin-bottom:18px;}
+.profile .avatar{width:64px;height:64px;font-size:22px;}
+.profile-name{font-size:16px;font-weight:600;}
+.profile-mail{font-size:12px;color:var(--muted);margin-top:2px;}
+.t-row{display:flex;justify-content:space-between;align-items:center;gap:16px;padding:14px 0;border-bottom:1px solid var(--line);}
+.t-row:last-child{border-bottom:none;padding-bottom:0;}
+.t-row:first-of-type{padding-top:0;}
+.t-lbl{font-size:13px;font-weight:500;}
+.t-sub{font-size:11.5px;color:var(--muted);margin-top:2px;}
 
-/* ── GOAL BANNER (mobile) ── */
-.goal-banner{background:var(--amber);border-radius:22px;padding:14px 16px;display:none;align-items:center;gap:12px;margin-bottom:14px;color:#fff;}
-.goal-banner-bar-bg{background:rgba(255,255,255,.2);border-radius:6px;height:6px;overflow:hidden;margin-top:8px;}
-.goal-banner-bar{width:78%;height:100%;background:#fff;border-radius:6px;}
-.goal-banner-val{font-size:18px;font-weight:700;color:#fff;font-family:'Fraunces',serif;white-space:nowrap;}
-
-/* ── BOTTOM NAV (mobile) ── */
-#bottom-nav{display:none;position:fixed;bottom:12px;left:12px;right:12px;z-index:100;background:var(--card);border-radius:28px;box-shadow:0 12px 30px rgba(60,45,20,.18);padding:8px 6px;}
-.bn-btn{flex:1;display:flex;flex-direction:column;align-items:center;gap:2px;color:var(--faint);font-size:10px;font-weight:500;padding:6px 0;border-radius:20px;transition:all .15s;}
-.bn-btn.active{color:#fff;background:var(--amber);font-weight:600;}
-.bn-icon{font-size:18px;}
-.bn-indicator{display:none;}
-
-/* ── MOBILE HEADER ── */
-#mobile-header{display:none;align-items:center;justify-content:space-between;padding:18px 18px 8px;background:var(--bg);position:sticky;top:0;z-index:50;}
-.mh-logo{display:flex;align-items:center;gap:10px;}
-.mh-logo-icon{width:34px;height:34px;border-radius:12px;background:var(--amber);display:flex;align-items:center;justify-content:center;font-size:16px;}
-.mh-title{font-family:'Fraunces',serif;font-size:20px;font-weight:700;color:var(--amber);}
-.mh-right{display:flex;gap:10px;align-items:center;}
-.mh-notif{width:38px;height:38px;border-radius:50%;background:var(--card);box-shadow:var(--shadow);display:flex;align-items:center;justify-content:center;font-size:14px;position:relative;}
-.mh-dot{position:absolute;top:8px;right:9px;width:7px;height:7px;border-radius:50%;background:var(--caramel);}
-.mh-avatar{width:36px;height:36px;border-radius:50%;background:var(--amber);display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:700;color:#fff;}
-
-/* ── LOGIN ── */
-#login{display:none;min-height:100vh;}
-#login.on{display:flex;}
-.lg-side{flex:1.1;background:linear-gradient(150deg,var(--amber),var(--amberD));color:var(--bg);padding:48px;display:flex;flex-direction:column;justify-content:space-between;position:relative;overflow:hidden;}
-.lg-side::before{content:'';position:absolute;right:-120px;top:-100px;width:420px;height:420px;border-radius:58% 42% 55% 45% / 48% 56% 44% 52%;background:rgba(255,255,255,.07);}
-.lg-side::after{content:'';position:absolute;left:-90px;bottom:-110px;width:340px;height:340px;border-radius:50%;background:rgba(255,255,255,.06);}
-.lg-brand{display:flex;align-items:center;gap:12px;position:relative;z-index:1;}
-.lg-brand .logo-icon{background:var(--bg);width:44px;height:44px;border-radius:16px;font-size:22px;}
-.lg-brand b{font-family:'Fraunces',serif;font-size:22px;display:block;line-height:1.1;}
-.lg-brand small{font-size:10px;letter-spacing:.2em;text-transform:uppercase;color:#A9C7B8;}
-.lg-hero{position:relative;z-index:1;}
-.lg-hero h1{font-family:'Fraunces',serif;font-size:42px;line-height:1.1;font-weight:700;margin-bottom:14px;}
-.lg-hero p{font-size:14px;color:#C9DDD2;max-width:380px;line-height:1.6;}
-.lg-points{display:flex;gap:10px;flex-wrap:wrap;margin-top:24px;}
-.lg-points span{background:rgba(255,255,255,.12);border-radius:20px;padding:8px 14px;font-size:12px;}
-.lg-foot{font-size:11px;color:#A9C7B8;position:relative;z-index:1;}
-.lg-main{flex:1;display:flex;align-items:center;justify-content:center;padding:32px 24px;}
-.lg-card{width:100%;max-width:400px;}
-.lg-card h2{font-family:'Fraunces',serif;font-size:30px;color:var(--amber);margin-bottom:6px;}
-.lg-card .lg-sub{font-size:13px;color:var(--muted);margin-bottom:26px;}
-.lg-field{margin-bottom:16px;}
-.lg-field label{display:block;font-size:11px;font-weight:600;color:var(--muted);text-transform:uppercase;letter-spacing:.08em;margin-bottom:7px;}
-.lg-input{display:flex;align-items:center;gap:10px;background:var(--card);border:1.5px solid var(--border);border-radius:18px;padding:0 16px;height:52px;box-shadow:var(--shadow);transition:border-color .15s;}
-.lg-input:focus-within{border-color:var(--amber);}
-.lg-input input{flex:1;border:none;outline:none;background:transparent;font-size:14px;color:var(--cream);height:100%;}
-.lg-input input::placeholder{color:var(--faint);}
-.lg-eye{font-size:15px;opacity:.6;}
-.lg-row{display:flex;justify-content:space-between;align-items:center;font-size:12px;color:var(--muted);margin:2px 0 22px;}
-.lg-row label{display:flex;align-items:center;gap:8px;cursor:pointer;}
-.lg-row input{accent-color:var(--amber);width:15px;height:15px;}
-.lg-row a{color:var(--amber);font-weight:600;text-decoration:none;}
-.lg-btn{width:100%;height:54px;border-radius:27px;background:var(--amber);color:#fff;font-size:15px;font-weight:700;box-shadow:0 10px 24px rgba(31,77,58,.32);}
-.lg-error{display:none;background:#F8DCDA;color:#B4403B;border-radius:14px;padding:10px 14px;font-size:12px;font-weight:500;margin-bottom:16px;}
-.lg-error.show{display:block;}
-.lg-hint{margin-top:22px;background:var(--tint);border-radius:16px;padding:12px 14px;font-size:12px;color:var(--muted);line-height:1.6;}
-.lg-hint b{color:var(--cream);}
+/* bottom nav (mobile) */
+#bottom-nav{display:none;position:fixed;z-index:50;left:14px;right:14px;bottom:calc(14px + env(safe-area-inset-bottom));height:66px;border-radius:24px;background:var(--glass);backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px);box-shadow:var(--shadow);align-items:center;}
+.bn{flex:1;height:100%;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:5px;color:var(--ink2);}
+.bn::after{content:'';width:4px;height:4px;border-radius:50%;}
+.bn.active{color:var(--acc);}
+.bn.active::after{background:var(--acc);}
+.bn-center{flex:none;width:64px;height:64px;margin:-34px 6px 0;border-radius:50%;background: var(--card);color:var(--acc);display:grid;place-items:center;box-shadow:0 0 0 6px var(--glass2),0 14px 28px -6px var(--acc-glow);}
+.bn-center .ic{width:28px;height:28px;stroke-width:1.4;}
+.bn-center.active{background:var(--acc);color: var(--on-acc);}
 
 /* ── RESPONSIVE ── */
-@media(max-width:900px){
-  .stats-grid{grid-template-columns:1fr 1fr;}
-  .chart-row,.bottom-row,.analytics-grid{grid-template-columns:1fr;}
+@media(max-width:1280px){
+  .row-hero{grid-template-columns:1fr 1fr;}
+  .row-hero .streak{grid-column:1/-1;min-height:180px;}
 }
-@media(max-width:860px){ .lg-side{display:none;} }
-@media(max-width:767px){
-  #sidebar{transform:translateX(-120%);}
-  #sidebar.open{transform:translateX(0);}
-  #main{margin-left:0;}
-  #topbar{display:none;}
-  #mobile-header{display:flex;}
+@media(max-width:1100px){
+  .row-stats{grid-template-columns:1fr 1fr;}
+  .row-2{grid-template-columns:1fr;}
+  .search{display:none;}
+}
+@media(max-width:900px){
+  #sidebar{transform:translateX(calc(-100% - 24px));}
+  #sidebar.open{transform:none;}
+  #main{margin-left:0;padding:8px 14px 110px;}
+  #menu-btn{display:grid;}
+  .tb-hello,#new-order{display:none;}
+  .tb-title{display:block;}
+  #topbar{padding:8px 0 18px;}
   #bottom-nav{display:flex;}
-  .goal-banner{display:flex;}
-  #content{padding:10px 14px 110px;}
-  .stats-grid{grid-template-columns:1fr 1fr;gap:10px;}
-  .menu-grid{grid-template-columns:1fr 1fr;}
-  .customers-grid{grid-template-columns:1fr;}
+  .row-hero{grid-template-columns:1fr;}
+  .goal{grid-template-columns:130px 1fr;gap:18px;}
+  .ring{width:130px;height:130px;}
+  .ring-txt b{font-size:30px;}
+}
+@media(max-width:520px){
+  .row-stats{gap:10px;}
+  .row-stats .card{padding:16px;}
+  .stat-val{font-size:21px;}
+  .menu-grid{grid-template-columns:1fr 1fr;gap:12px;}
+  .donut-wrap{flex-direction:column;align-items:stretch;}
+  .donut{margin:0 auto;}
+  .settings{grid-template-columns:1fr;}
 }
 
-/* ── ANIMATIONS ── */
-@keyframes fadeUp{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:translateY(0)}}
-.fade-in{animation:fadeUp .4s ease both;}
+/* ── LOGIN ── */
+body.locked{overflow:hidden;}
+#login{position:fixed;inset:0;z-index:100;display:grid;grid-template-columns:1.1fr 1fr;gap:16px;padding:16px;background:radial-gradient(90% 60% at 30% 0%,var(--hi) 0%,var(--bg) 60%),var(--bg);overflow-y:auto;transition:opacity .4s,visibility .4s;}
+#login.out{opacity:0;visibility:hidden;}
+.lg-art{position:relative;border-radius:30px;overflow:hidden;box-shadow:var(--shadow);background:radial-gradient(70% 60% at 65% 25%,var(--hi) 0%,transparent 60%),linear-gradient(165deg,var(--tile1) 0%,var(--tile2) 55%,var(--tile3) 100%);display:flex;flex-direction:column;justify-content:flex-end;padding:44px;min-height:560px;}
+.lg-art .sky{position:absolute;left:0;right:0;bottom:0;width:100%;height:46%;color:var(--sky);}
+.lg-art .sky2{height:36%;color:var(--sky2);opacity:.6;}
+.lg-ring{position:absolute;left:58%;top:34%;width:300px;height:300px;transform:translate(-50%,-50%);border-radius:50%;border:1.5px solid var(--ring);box-shadow:inset 0 0 50px var(--glass2),0 0 80px rgba(201,138,115,.2);}
+.lg-ring::after{content:'';position:absolute;inset:24px;border-radius:50%;border:1px dashed var(--ring2);}
+.lg-art .crystal{left:58%;right:auto;top:34%;bottom:auto;transform:translate(-50%,-40%);width:140px;height:150px;}
+.lg-art .crystal .ic{width:110px;height:110px;}
+.lg-art .crystal::after{width:140px;height:30px;}
+.lg-quote{position:relative;z-index:1;}
+.lg-quote .qmark{font-family:Georgia,serif;font-size:40px;color:var(--acc2);line-height:1;}
+.lg-quote .display{font-size:40px;margin:8px 0 12px;}
+.lg-quote small{font-size:11px;letter-spacing:.2em;color:var(--ink2);font-weight:600;}
+.lg-theme{position:absolute;top:24px;right:24px;z-index:2;}
+.lg-tag{position:absolute;top:36px;left:40px;font-size:11px;letter-spacing:.24em;color:var(--ink2);font-weight:600;z-index:1;}
+.lg-panel{display:flex;align-items:center;justify-content:center;padding:24px 8px;}
+.lg-form{width:100%;max-width:400px;}
+.lg-form .brand{padding:0;margin-bottom:36px;}
+.lg-form h1{font-size:34px;margin:8px 0 8px;}
+.lg-form .card-sub{font-size:13px;margin-bottom:26px;line-height:1.6;}
+.role{display:grid;grid-template-columns:1fr 1fr;gap:4px;padding:4px;border-radius:16px;background: var(--card);box-shadow:var(--shadow);margin-bottom:22px;}
+.role button{height:42px;border-radius:12px;font-size:11px;font-weight:600;letter-spacing:.14em;text-transform:uppercase;color:var(--muted);display:flex;align-items:center;justify-content:center;gap:8px;transition:all .15s;}
+.role button.active{background:var(--acc-soft);color:var(--acc);}
+.role .ic{width:16px;height:16px;}
+.f-lbl{font-size:10.5px;font-weight:600;letter-spacing:.16em;text-transform:uppercase;color:var(--ink2);margin:0 0 8px;}
+.f-field{display:flex;align-items:center;gap:12px;height:54px;padding:0 8px 0 16px;margin-bottom:16px;background: var(--card);border-radius:16px;border:1.5px solid transparent;box-shadow:var(--shadow);color:var(--muted);transition:border-color .15s;}
+.f-field:focus-within{border-color:var(--acc2);color:var(--acc);}
+.f-field.err{border-color:var(--bad-line);}
+.f-field input{flex:1;height:100%;border:none;box-shadow:none;background:none;font-size:14px;padding:0;}
+.f-field input:focus{box-shadow:none;}
+.f-field button{width:38px;height:38px;border-radius:12px;display:grid;place-items:center;color:var(--muted);}
+.f-row{display:flex;justify-content:space-between;align-items:center;margin:2px 0 24px;font-size:12.5px;color:var(--ink2);}
+.f-row label{display:flex;align-items:center;gap:8px;cursor:pointer;}
+.f-row input{width:16px;height:16px;accent-color:var(--acc);}
+.f-err{min-height:18px;font-size:12px;color:var(--bad);margin:-6px 0 10px;}
+.lg-form .btn-pill{width:100%;height:56px;justify-content:space-between;padding-left:24px;}
+.lg-form .btn-pill .pill-ic{width:42px;height:42px;}
+.lg-foot{font-size:11.5px;color:var(--muted);margin-top:22px;text-align:center;line-height:1.6;}
+.lg-foot b{color:var(--ink2);font-weight:600;}
+
+/* ── PDV ── */
+.pos{display:grid;grid-template-columns:1fr 380px;gap:16px;align-items:start;}
+.pos-tools{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-bottom:16px;}
+.pos-tools .search{display:block;width:auto;flex:1;min-width:200px;}
+.pos-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:12px;}
+.pos-item{background:var(--card);border-radius:20px;box-shadow:var(--shadow);padding:8px 8px 12px;text-align:left;position:relative;transition:transform .12s,box-shadow .15s;border:1.5px solid transparent;}
+.pos-item:hover{border-color:var(--acc3);}
+.pos-item:active{transform:scale(.97);}
+.pos-item:disabled{opacity:.45;cursor:not-allowed;border-color:transparent;}
+.pos-item .tile{aspect-ratio:1/.7;}
+.pos-item b{display:block;font-size:13px;font-weight:600;margin:10px 4px 2px;}
+.pos-item span{font-size:12.5px;color:var(--acc);font-weight:600;margin-left:4px;}
+.pos-item .qty-badge{position:absolute;top:14px;right:14px;min-width:22px;height:22px;padding:0 6px;border-radius:11px;background:var(--acc);color: var(--on-acc);font-size:11px;font-weight:700;display:grid;place-items:center;z-index:3;box-shadow:0 0 0 2px var(--card);}
+.ticket{position:sticky;top:16px;display:flex;flex-direction:column;max-height:calc(100vh - 32px);}
+.ticket-lines{overflow-y:auto;margin:0 -6px;padding:0 6px;min-height:120px;flex:1;}
+.t-line{display:flex;align-items:center;gap:10px;padding:10px 0;border-bottom:1px solid var(--line);}
+.t-line-info{flex:1;min-width:0;font-size:13px;font-weight:500;}
+.t-line-info small{display:block;font-size:11px;color:var(--muted);font-weight:400;}
+.t-line-tot{font-size:13px;font-weight:600;min-width:72px;text-align:right;}
+.stepper{display:flex;align-items:center;border:1px solid var(--line);border-radius:12px;}
+.stepper button{width:28px;height:28px;display:grid;place-items:center;color:var(--acc);}
+.stepper .ic{width:14px;height:14px;}
+.stepper span{min-width:18px;text-align:center;font-size:12.5px;font-weight:700;}
+.t-empty{text-align:center;color:var(--muted);font-size:12.5px;padding:34px 10px;line-height:1.6;}
+.mode{display:grid;grid-template-columns:repeat(3,1fr);margin-bottom:12px;}
+.mode button{justify-content:center;}
+.t-meta{display:flex;gap:8px;margin-bottom:12px;}
+.t-meta input,.t-meta select{height:40px;padding:0 12px;font-size:12.5px;border-radius:12px;}
+.t-meta input{flex:1;min-width:0;}
+.t-meta select{font-family:inherit;color:var(--ink);background: var(--card);border:1px solid var(--line);outline:none;}
+.t-sum{border-top:1px dashed var(--line2);margin-top:12px;padding-top:12px;}
+.t-sum div{display:flex;justify-content:space-between;font-size:12.5px;color:var(--ink2);margin-bottom:7px;}
+.t-sum .tot{font-size:16px;font-weight:700;color:var(--ink);margin:10px 0 14px;}
+.t-sum .tot span:last-child{color:var(--acc);}
+.pay-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin-bottom:12px;}
+.pay-grid button{height:58px;border-radius:14px;border:1.5px solid var(--line);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;font-size:10px;font-weight:600;letter-spacing:.06em;color:var(--ink2);transition:all .15s;}
+.pay-grid button.active{border-color:var(--acc2);background:var(--acc-soft);color:var(--acc);}
+.cash{display:flex;align-items:center;gap:10px;margin-bottom:12px;font-size:12.5px;color:var(--ink2);}
+.cash input{width:110px;height:38px;padding:0 10px;border-radius:11px;}
+.cash b{margin-left:auto;color:var(--ok);}
+.cash b.neg{color:var(--bad);}
+.ticket .btn-pill{width:100%;justify-content:space-between;height:52px;}
+.ticket .btn-pill:disabled{opacity:.45;box-shadow:none;cursor:default;}
+#done-modal{position:fixed;inset:0;z-index:90;background:rgba(28,31,51,.3);backdrop-filter:blur(4px);display:grid;place-items:center;padding:16px;}
+#done-modal .card{width:100%;max-width:360px;text-align:center;padding:30px 26px 24px;animation:fadeUp .3s ease both;}
+.done-ic{width:72px;height:72px;margin:0 auto 18px;border-radius:50%;background:var(--acc);color: var(--on-acc);display:grid;place-items:center;box-shadow:0 0 0 10px var(--acc-soft),0 14px 30px -8px var(--acc-glow);}
+.done-ic .ic{width:32px;height:32px;stroke-width:2.4;}
+#done-modal .display{font-size:24px;margin-bottom:6px;}
+#done-modal p{font-size:13px;color:var(--muted);margin-bottom:22px;line-height:1.6;}
+#done-modal .btn-pill{width:100%;justify-content:space-between;}
+@media(max-width:1100px){.pos{grid-template-columns:1fr;}.ticket{position:static;max-height:none;}}
+@media(max-width:900px){
+  #login{grid-template-columns:1fr;padding:12px;}
+  .lg-art{min-height:250px;padding:26px;}
+  .lg-ring{width:180px;height:180px;top:38%;}
+  .lg-art .crystal{top:38%;width:100px;height:110px;}
+  .lg-art .crystal .ic{width:76px;height:76px;}
+  .lg-art .crystal::after{width:100px;height:22px;}
+  .lg-quote .display{font-size:26px;}
+  .lg-tag{top:22px;left:24px;}
+  .lg-panel{padding:8px 8px 24px;}
+  .lg-form .brand{display:none;}
+}
+@media(max-width:520px){.pos-grid{grid-template-columns:1fr 1fr;}.pay-grid{grid-template-columns:1fr 1fr;}}
+
+@keyframes fadeUp{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
+@keyframes float{0%,100%{transform:translate(-50%,0)}50%{transform:translate(-50%,-8px)}}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important;}}
+
+/* ══ NATURE STYLE ═══════════════════════════════ */
+body{background:var(--bg);}
+.display{font-family:'DM Serif Display',serif;font-weight:400;text-transform:none;letter-spacing:-.01em;line-height:1.08;}
+.display span{color:var(--clay);font-style:italic;}
+.tb-hello .display{font-size:32px;}
+.page-head .display{font-size:30px;}
+.btn-fill{background:var(--acc);box-shadow:0 12px 24px -12px var(--acc-glow);}
+.btn-fill .pill-ic{background:rgba(255,255,255,.16);}
+.btn-out{background:transparent;border-color:var(--acc);}
+.tile{background:var(--tile1);}
+.tile .sky{color:var(--sky);opacity:.9;height:60%;}
+.chip.active{background:var(--acc);color:var(--on-acc);}
+.search input{box-shadow:none;border:1.5px solid var(--line2);border-radius:24px;}
+.prod:first-child .prod-rank{background:var(--clay);border-color:var(--clay);color:#fff;}
+.streak-val{font-family:'DM Serif Display',serif;font-weight:400;color:var(--clay);font-size:54px;}
+.crystal .ic{color:var(--clay);fill:none;filter:none;}
+.crystal::after{background:linear-gradient(var(--hi),var(--ped));}
+.nav-count{background:var(--clay);color:#fff;}
+.qmark{color:var(--clay)!important;}
+:root[data-theme="dark"] .ring-fg{stroke:var(--acc);}
+
+/* teal sidebar */
+#sidebar{background:var(--hero);}
+.brand-mark{background:var(--acc);color:var(--on-acc);box-shadow:0 0 0 5px var(--acc-soft);}
+#sidebar .brand-mark{background:#F8DFD6;color:#0F4C55;box-shadow:0 0 0 5px rgba(255,255,255,.08);}
+.brand-name{font-family:'DM Serif Display',serif;font-size:22px;letter-spacing:.08em;}
+#sidebar .brand-name{color:#fff;}
+#sidebar .brand-sub,#sidebar .nav-lbl{color:rgba(255,255,255,.5);}
+#sidebar .nav-btn{color:rgba(255,255,255,.78);}
+#sidebar .nav-btn:hover{background:rgba(255,255,255,.06);}
+#sidebar .nav-btn.active{background:#F8DFD6;color:#0F4C55;}
+#sidebar .nav-btn .chev{color:rgba(255,255,255,.3);}
+#sidebar .nav-btn.active .chev{color:#0F4C55;}
+#sidebar .side-goal{background:rgba(255,255,255,.07);border-color:rgba(255,255,255,.12);}
+#sidebar .side-goal .label,#sidebar .side-goal small{color:rgba(255,255,255,.6);}
+#sidebar .side-goal b{color:#fff;}
+#sidebar .bar{background:rgba(255,255,255,.14);}
+#sidebar .bar i{background:#F3CFC2;}
+#sidebar .user-name{color:#fff;}
+#sidebar .user-role{color:rgba(255,255,255,.6);}
+#sidebar .user .link{color:rgba(255,255,255,.7);}
+#sidebar .avatar{background:#F8DFD6;color:#0F4C55;box-shadow:none;}
+.avatar{font-family:'DM Serif Display',serif;}
+.bn-center,.bn-center.active{background:var(--acc);color:var(--on-acc);box-shadow:0 0 0 6px var(--bg),0 12px 24px -8px var(--acc-glow);}
+
+/* login hero */
+.lg-art{background:var(--hero);}
+.lg-art .sky{color:rgba(255,255,255,.10);}
+.lg-art .sky2{color:rgba(255,255,255,.06);opacity:1;}
+.lg-ring{border-color:rgba(255,255,255,.22);box-shadow:none;}
+.lg-ring::after{border-color:rgba(255,255,255,.12);}
+.lg-art .crystal .ic{color:#F3CFC2;fill:none;}
+.lg-art .crystal::after{background:linear-gradient(#F8DFD6,#E3B4A3);}
+.lg-quote .display{color:#fff;font-size:46px;}
+.lg-quote .display span{color:#F3CFC2;}
+.lg-quote small,.lg-tag{color:rgba(255,255,255,.7)!important;}
+.lg-quote .qmark{color:#F3CFC2!important;}
+.lg-theme{background:rgba(255,255,255,.12);color:#fff;box-shadow:none;}
+.lg-form h1{font-size:40px;}
+.role button.active{background:var(--acc);color:var(--on-acc);}
+@media(max-width:900px){.lg-quote .display{font-size:30px;}}
 </style>
 </head>
 <body>
-<!-- ══ LOGIN ═════════════════════════════════════════════ -->
+
+<!-- ══ ICON SPRITE ═══════════════════════════════════════ -->
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <defs><linearGradient id="ringGrad" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#3E7F86"/><stop offset="1" stop-color="#0F4C55"/></linearGradient></defs>
+  <symbol id="i-menu" viewBox="0 0 24 24"><path d="M4 7h16M4 12h16M4 17h10"/></symbol>
+  <symbol id="i-bell" viewBox="0 0 24 24"><path d="M6 16v-5a6 6 0 1 1 12 0v5l1.5 2h-15zM10 20.5a2 2 0 0 0 4 0"/></symbol>
+  <symbol id="i-search" viewBox="0 0 24 24"><circle cx="11" cy="11" r="6"/><path d="M20 20l-4.6-4.6"/></symbol>
+  <symbol id="i-grid" viewBox="0 0 24 24"><rect x="4" y="4" width="7" height="7" rx="1.8"/><rect x="13" y="4" width="7" height="7" rx="1.8"/><rect x="4" y="13" width="7" height="7" rx="1.8"/><rect x="13" y="13" width="7" height="7" rx="1.8"/></symbol>
+  <symbol id="i-receipt" viewBox="0 0 24 24"><path d="M6 3h12v18l-3-2-3 2-3-2-3 2zM9 8h6M9 12h6M9 16h3"/></symbol>
+  <symbol id="i-cup" viewBox="0 0 24 24"><path d="M5 9h11v4.5a5 5 0 0 1-5 5h-1a5 5 0 0 1-5-5zM16 10.5h1.2a2.4 2.4 0 0 1 0 4.8H15.6M4 21h14M8.5 3.5c0 1.5 1 1.5 1 3M12.5 3.5c0 1.5 1 1.5 1 3"/></symbol>
+  <symbol id="i-iced" viewBox="0 0 24 24"><path d="M6.5 7h11l-1.6 14H8.1zM5.5 7h13M12.5 7l2.2-4.5M9 12.5l2 1.5 2.5-1.8M10.5 16.5h3"/></symbol>
+  <symbol id="i-croissant" viewBox="0 0 24 24"><path d="M3.5 15.5C3.5 11 7.4 7 12 7s8.5 4 8.5 8.5c-1.8 1.2-3.6.6-4.8-.6-1 2-5.4 2-6.4 0-1.2 1.2-3 1.8-5.8.6zM9 7.8l1.3 6.6M15 7.8l-1.3 6.6"/></symbol>
+  <symbol id="i-cake" viewBox="0 0 24 24"><path d="M4 20h16v-7H4zM4 15.5c2 1.4 4 1.4 6 0s4-1.4 6 0 3 1 4 0M12 13V9.5M12 7.5c-.9 0-1.4-.6-1.4-1.4 0-1 1.4-2.6 1.4-2.6s1.4 1.6 1.4 2.6c0 .8-.5 1.4-1.4 1.4z"/></symbol>
+  <symbol id="i-users" viewBox="0 0 24 24"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c.7-3.5 3.3-5 6.5-5s5.8 1.5 6.5 5M16 4.6a3.5 3.5 0 0 1 0 6.8M18 15.2c2 .6 3.2 2.2 3.5 4.8"/></symbol>
+  <symbol id="i-chart" viewBox="0 0 24 24"><path d="M5 20v-6M11 20V8M17 20V12M3 20h18"/></symbol>
+  <symbol id="i-trend" viewBox="0 0 24 24"><path d="M3 17l6-6 4 4 8-8M15 7h6v6"/></symbol>
+  <symbol id="i-sliders" viewBox="0 0 24 24"><path d="M4 7h9M17 7h3M4 17h3M11 17h9"/><circle cx="15" cy="7" r="2"/><circle cx="9" cy="17" r="2"/></symbol>
+  <symbol id="i-chev-r" viewBox="0 0 24 24"><path d="M9 6l6 6-6 6"/></symbol>
+  <symbol id="i-plus" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></symbol>
+  <symbol id="i-check" viewBox="0 0 24 24"><path d="M5 12.5l4.2 4.2L19 7"/></symbol>
+  <symbol id="i-x" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></symbol>
+  <symbol id="i-wallet" viewBox="0 0 24 24"><path d="M4 7.5h14.5A1.5 1.5 0 0 1 20 9v9.5a1.5 1.5 0 0 1-1.5 1.5H4zM4 7.5l11-3.5v3.5M16 14h1.5"/></symbol>
+  <symbol id="i-minus" viewBox="0 0 24 24"><path d="M5 12h14"/></symbol>
+  <symbol id="i-trash" viewBox="0 0 24 24"><path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13"/></symbol>
+  <symbol id="i-pos" viewBox="0 0 24 24"><path d="M4 11h16v9H4zM7 11V4h10v7M10 7h4M7.5 14.5h1.5M11.25 14.5h1.5M15 14.5h1.5M7.5 17.5h9"/></symbol>
+  <symbol id="i-card" viewBox="0 0 24 24"><rect x="3" y="5.5" width="18" height="13" rx="2.5"/><path d="M3 10h18M7 15h3"/></symbol>
+  <symbol id="i-pix" viewBox="0 0 24 24"><path d="M12 3l9 9-9 9-9-9zM8 12l4-4 4 4-4 4z"/></symbol>
+  <symbol id="i-cash" viewBox="0 0 24 24"><rect x="3" y="6" width="18" height="12" rx="2"/><circle cx="12" cy="12" r="2.6"/><path d="M6.5 9.5v.01M17.5 14.5v.01"/></symbol>
+  <symbol id="i-mail" viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="2.5"/><path d="M4 7l8 6 8-6"/></symbol>
+  <symbol id="i-lock" viewBox="0 0 24 24"><rect x="5" y="11" width="14" height="10" rx="2.2"/><path d="M8 11V8a4 4 0 0 1 8 0v3M12 15v2"/></symbol>
+  <symbol id="i-eye" viewBox="0 0 24 24"><path d="M2.5 12S6 5.5 12 5.5 21.5 12 21.5 12 18 18.5 12 18.5 2.5 12 2.5 12z"/><circle cx="12" cy="12" r="3"/></symbol>
+  <symbol id="i-logout" viewBox="0 0 24 24"><path d="M14 4h5v16h-5M10 8l-4 4 4 4M6 12h10"/></symbol>
+<symbol id="i-moon" viewBox="0 0 24 24"><path d="M20 14.6A8.2 8.2 0 1 1 9.4 4a6.6 6.6 0 0 0 10.6 10.6z"/></symbol>
+  <symbol id="i-sun" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2.5v2M12 19.5v2M4.6 4.6l1.4 1.4M18 18l1.4 1.4M2.5 12h2M19.5 12h2M4.6 19.4L6 18M18 6l1.4-1.4"/></symbol>
+  <symbol id="i-gem" viewBox="0 0 24 24"><path d="M12 2.8c4.6 0 7.8 4 7.8 9.2s-3.2 9.2-7.8 9.2S4.2 17.2 4.2 12 7.4 2.8 12 2.8z"/><path d="M12.6 3c-2.6 2.8-2.6 5.6-.6 9s2 6.2-.6 9"/></symbol>
+  <symbol id="sky" viewBox="0 0 240 80" preserveAspectRatio="xMidYMax slice"><g fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M-10 6 C30 -5 50 17 90 6 S150 -5 190 6 S240 15 260 6"/><path d="M-10 16 C30 5 50 27 90 16 S150 5 190 16 S240 25 260 16"/><path d="M-10 26 C30 15 50 37 90 26 S150 15 190 26 S240 35 260 26"/><path d="M-10 36 C30 25 50 47 90 36 S150 25 190 36 S240 45 260 36"/><path d="M-10 46 C30 35 50 57 90 46 S150 35 190 46 S240 55 260 46"/><path d="M-10 56 C30 45 50 67 90 56 S150 45 190 56 S240 65 260 56"/><path d="M-10 66 C30 55 50 77 90 66 S150 55 190 66 S240 75 260 66"/><path d="M-10 76 C30 65 50 87 90 76 S150 65 190 76 S240 85 260 76"/></g></symbol>
+</svg>
+
+<!-- ══ LOGIN ═══════════════════════════════════════════ -->
 <div id="login">
-  <div class="lg-side">
-    <div class="lg-brand">
-      <div class="logo-icon">☕</div>
-      <div><b>Imaji</b><small>Coffee Co.</small></div>
+  <div class="lg-art">
+    <div class="lg-tag">IMAJI · CAFÉ DE ESPECIALIDADE</div>
+    <button type="button" class="icon-btn lg-theme" onclick="toggleTheme()" aria-label="Alternar tema"><svg class="ic" data-theme-ic><use href="#i-moon"/></svg></button>
+    <svg class="sky" aria-hidden="true"><use href="#sky" width="100%" height="100%"/></svg>
+    <div class="lg-ring"></div>
+    <svg class="sky sky2" aria-hidden="true"><use href="#sky" width="100%" height="100%"/></svg>
+    <div class="crystal"><svg class="ic"><use href="#i-gem"/></svg></div>
+    <div class="lg-quote">
+      <div class="qmark">“</div>
+      <div class="display">Toda grande manhã<br>começa no <span>balcão.</span></div>
+      <small>— IMAJI COFFEE CO.</small>
     </div>
-    <div class="lg-hero">
-      <h1>Gerencie sua<br>cafeteria com<br>calma.</h1>
-      <p>Pedidos em tempo real, cardápio, clientes e vendas — tudo num só painel para a equipe da loja.</p>
-      <div class="lg-points"><span>📦 Pedidos ao vivo</span><span>📊 Vendas do dia</span><span>☕ Cardápio</span></div>
-    </div>
-    <div class="lg-foot">© 2026 Imaji Coffee Co. · Painel administrativo</div>
   </div>
-  <div class="lg-main">
-    <form class="lg-card" id="login-form" onsubmit="return doLogin(event)" novalidate>
-      <h2>Bem-vindo de volta</h2>
-      <div class="lg-sub">Entre com sua conta para acessar o painel.</div>
-      <div class="lg-error" id="lg-error" role="alert">E-mail ou senha incorretos.</div>
-      <div class="lg-field">
-        <label for="lg-email">E-mail</label>
-        <div class="lg-input"><span>✉️</span><input id="lg-email" type="email" placeholder="voce@imajicoffee.com" autocomplete="username"/></div>
+  <div class="lg-panel">
+    <form class="lg-form" onsubmit="event.preventDefault();doLogin()" novalidate>
+      <div class="brand">
+        <div class="brand-mark"><svg class="ic"><use href="#i-gem"/></svg></div>
+        <div><div class="brand-name">IMAJI</div><div class="brand-sub">COFFEE CO.</div></div>
       </div>
-      <div class="lg-field">
-        <label for="lg-pass">Senha</label>
-        <div class="lg-input"><span>🔒</span><input id="lg-pass" type="password" placeholder="••••••••" autocomplete="current-password"/><button type="button" class="lg-eye" onclick="togglePass()" aria-label="Mostrar senha">👁</button></div>
+      <div class="label">Painel da loja</div>
+      <h1 class="display">Bom te ver <span>de novo.</span></h1>
+      <div class="card-sub">Entre para acompanhar a fila, vender no balcão e ver os números do dia.</div>
+      <div class="role" id="role">
+        <button type="button" class="active" onclick="setRole('manager')"><svg class="ic"><use href="#i-grid"/></svg>Gerente</button>
+        <button type="button" onclick="setRole('cashier')"><svg class="ic"><use href="#i-pos"/></svg>Caixa</button>
       </div>
-      <div class="lg-row"><label><input type="checkbox" id="lg-remember" checked/> Manter conectado</label><a href="#" onclick="return false">Esqueci a senha</a></div>
-      <button class="lg-btn" type="submit">Entrar</button>
-      <div class="lg-hint">Demo — e-mail <b>joao@imajicoffee.com</b><br>senha <b>imaji123</b></div>
+      <div class="f-lbl">E-mail</div>
+      <label class="f-field" id="f-mail"><svg class="ic"><use href="#i-mail"/></svg><input id="lg-email" type="email" autocomplete="username" placeholder="voce@imajicoffee.com"/></label>
+      <div class="f-lbl">Senha</div>
+      <label class="f-field" id="f-pass"><svg class="ic"><use href="#i-lock"/></svg><input id="lg-pass" type="password" autocomplete="current-password" placeholder="Mínimo de 6 caracteres"/><button type="button" onclick="togglePass()" aria-label="Mostrar senha"><svg class="ic"><use href="#i-eye"/></svg></button></label>
+      <div class="f-err" id="lg-err" role="alert"></div>
+      <div class="f-row">
+        <label><input type="checkbox" checked/>Lembrar de mim</label>
+        <a class="link" style="font-size:12.5px" onclick="$('lg-err').textContent='Enviamos um link de redefinição para o e-mail informado.'">Esqueci a senha</a>
+      </div>
+      <button type="submit" class="btn-pill btn-fill">Entrar <span class="pill-ic"><svg class="ic"><use href="#i-chev-r"/></svg></span></button>
+      <div class="lg-foot">Protótipo: qualquer e-mail válido e senha com 6+ caracteres.<br><b>Rua das Flores, 123 · São Paulo</b></div>
     </form>
   </div>
 </div>
 
-<div id="app">
+<!-- ══ SIDEBAR ═════════════════════════════════════════ -->
+<nav id="sidebar">
+  <div class="brand">
+    <div class="brand-mark"><svg class="ic"><use href="#i-gem"/></svg></div>
+    <div><div class="brand-name">IMAJI</div><div class="brand-sub">COFFEE CO.</div></div>
+  </div>
+  <div class="nav-lbl">MENU PRINCIPAL</div>
+  <button class="nav-btn active" data-idx="0" onclick="navTo(0)"><svg class="ic"><use href="#i-grid"/></svg>Painel<svg class="ic chev"><use href="#i-chev-r"/></svg></button>
+  <button class="nav-btn" data-idx="6" onclick="navTo(6)"><svg class="ic"><use href="#i-pos"/></svg>PDV<svg class="ic chev"><use href="#i-chev-r"/></svg></button>
+  <button class="nav-btn" data-idx="1" onclick="navTo(1)"><svg class="ic"><use href="#i-receipt"/></svg>Pedidos<span class="nav-count" id="nav-queue"></span><svg class="ic chev"><use href="#i-chev-r"/></svg></button>
+  <button class="nav-btn" data-idx="2" onclick="navTo(2)"><svg class="ic"><use href="#i-cup"/></svg>Cardápio<svg class="ic chev"><use href="#i-chev-r"/></svg></button>
+  <button class="nav-btn" data-idx="3" onclick="navTo(3)"><svg class="ic"><use href="#i-users"/></svg>Clientes<svg class="ic chev"><use href="#i-chev-r"/></svg></button>
+  <button class="nav-btn" data-idx="4" onclick="navTo(4)"><svg class="ic"><use href="#i-chart"/></svg>Análises<svg class="ic chev"><use href="#i-chev-r"/></svg></button>
+  <button class="nav-btn" data-idx="5" onclick="navTo(5)"><svg class="ic"><use href="#i-sliders"/></svg>Ajustes<svg class="ic chev"><use href="#i-chev-r"/></svg></button>
+  <div class="side-goal" style="margin-top:auto">
+    <div class="label">Meta do dia</div>
+    <div class="side-goal-val"><b>R$ 936</b><small>de R$ 1.200</small></div>
+    <div class="bar"><i style="width:78%"></i></div>
+  </div>
+  <div class="user">
+    <div class="avatar" id="u-av">JD</div>
+    <div style="flex:1;min-width:0"><div class="user-name" id="u-name">João Dias</div><div class="user-role" id="u-role">Gerente da loja</div></div>
+    <button class="link" onclick="logout()" aria-label="Sair" title="Sair"><svg class="ic"><use href="#i-logout"/></svg></button>
+  </div>
+</nav>
+<div id="scrim" onclick="toggleSidebar(false)"></div>
 
-  <!-- ══ SIDEBAR ══════════════════════════════════════════ -->
-  <nav id="sidebar">
-    <div class="logo-row">
-      <div class="logo-icon">☕</div>
+<!-- ══ MAIN ════════════════════════════════════════════ -->
+<div id="main">
+  <header id="topbar">
+    <button class="icon-btn" id="menu-btn" onclick="toggleSidebar(true)" aria-label="Abrir menu"><svg class="ic"><use href="#i-menu"/></svg></button>
+    <div class="tb-hello">
+      <h1 class="display" id="hello"></h1>
+      <div class="tb-sub" id="today"></div>
+    </div>
+    <div class="tb-title" id="mob-title">Painel</div>
+    <label class="search"><svg class="ic"><use href="#i-search"/></svg><input type="search" placeholder="Buscar pedido ou cliente" oninput="searchOrders(this.value)"/></label>
+    <button class="icon-btn" onclick="toggleTheme()" aria-label="Alternar tema"><svg class="ic" data-theme-ic><use href="#i-moon"/></svg></button>
+    <button class="icon-btn" aria-label="Notificações"><svg class="ic"><use href="#i-bell"/></svg><i class="dot"></i></button>
+    <button class="btn-pill btn-fill" id="new-order" onclick="navTo(6)">Nova venda <span class="pill-ic"><svg class="ic"><use href="#i-plus"/></svg></span></button>
+  </header>
+
+  <!-- ▸ PAINEL -->
+  <section id="page-0" class="page active">
+    <div class="row row-hero">
+      <div class="card">
+        <div class="card-head"><div class="label">Meta do dia</div><span class="link" onclick="navTo(4)">Detalhes</span></div>
+        <div class="goal">
+          <div class="ring">
+            <svg viewBox="0 0 150 150"><circle class="ring-bg" cx="75" cy="75" r="64"/><circle class="ring-fg" id="goal-ring" cx="75" cy="75" r="64"/></svg>
+            <div class="ring-txt"><b>78%</b><small>ATINGIDO</small></div>
+          </div>
+          <div class="legend" id="goal-legend"></div>
+        </div>
+      </div>
+      <div class="card">
+        <div class="card-head"><div class="label">Fila agora</div><span class="link" onclick="navTo(1)">Ver tudo</span></div>
+        <div id="queue"></div>
+      </div>
+      <div class="card streak">
+        <svg class="sky" aria-hidden="true"><use href="#sky" width="100%" height="100%"/></svg>
+        <div class="label" style="position:relative">Sequência</div>
+        <div class="streak-val" style="position:relative">24</div>
+        <small style="position:relative">DIAS NA META</small>
+        <p>Recorde da loja: 31 dias.</p>
+        <div class="crystal"><svg class="ic"><use href="#i-gem"/></svg></div>
+      </div>
+    </div>
+
+    <div class="row row-stats">
+      <div class="card stat"><div class="stat-top"><div class="label">Faturamento</div><div class="stat-ic"><svg class="ic"><use href="#i-wallet"/></svg></div></div><div class="stat-val">R$ 936,40</div><div class="delta up">▲ 12,4% <span>vs ontem</span></div></div>
+      <div class="card stat"><div class="stat-top"><div class="label">Pedidos</div><div class="stat-ic"><svg class="ic"><use href="#i-receipt"/></svg></div></div><div class="stat-val">72</div><div class="delta up">▲ 8 <span>vs ontem</span></div></div>
+      <div class="card stat"><div class="stat-top"><div class="label">Ticket médio</div><div class="stat-ic"><svg class="ic"><use href="#i-trend"/></svg></div></div><div class="stat-val">R$ 13,00</div><div class="delta up">▲ 1,2% <span>vs ontem</span></div></div>
+      <div class="card stat"><div class="stat-top"><div class="label">Cancelados</div><div class="stat-ic"><svg class="ic"><use href="#i-x"/></svg></div></div><div class="stat-val">4</div><div class="delta up">▼ 2 <span>vs ontem</span></div></div>
+    </div>
+
+    <div class="row row-2">
+      <div class="card">
+        <div class="card-head">
+          <div><div class="label">Faturamento</div><div class="card-sub" id="rev-sub"></div></div>
+          <div class="seg" id="period-seg">
+            <button class="active" onclick="switchPeriod('daily',this)">Dia</button>
+            <button onclick="switchPeriod('weekly',this)">Semana</button>
+            <button onclick="switchPeriod('monthly',this)">Mês</button>
+          </div>
+        </div>
+        <div class="chart-box"><canvas id="revenue-chart"></canvas></div>
+      </div>
+      <div class="card">
+        <div class="card-head"><div><div class="label">Pedidos por semana</div><div class="card-sub">Últimas 4 semanas</div></div></div>
+        <div class="chart-box"><canvas id="weekly-chart"></canvas></div>
+      </div>
+    </div>
+
+    <div class="row row-2">
+      <div class="card">
+        <div class="card-head"><div class="label">Pedidos recentes</div><span class="link" onclick="navTo(1)">Ver todos</span></div>
+        <div class="tbl-wrap" id="recent-orders"></div>
+      </div>
+      <div class="card">
+        <div class="card-head"><div class="label">Mais vendidos</div><span class="card-sub" style="margin:0">Esta semana</span></div>
+        <div id="top-products"></div>
+        <div class="mini">
+          <div><small>Preparo médio</small><b>4,2 min</b></div>
+          <div><small>Satisfação</small><b>96%</b></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ▸ PEDIDOS -->
+  <section id="page-1" class="page">
+    <div class="page-head">
+      <h2 class="display">Pedidos <span>de hoje</span></h2>
+      <div class="chips" id="order-chips"></div>
+    </div>
+    <div class="card"><div class="tbl-wrap" id="all-orders"></div></div>
+  </section>
+
+  <!-- ▸ CARDÁPIO -->
+  <section id="page-2" class="page">
+    <div class="page-head">
+      <div><h2 class="display">Cardápio</h2><div class="card-sub" id="menu-sub"></div></div>
+      <div class="chips" id="menu-chips"></div>
+    </div>
+    <div class="menu-grid" id="menu-grid"></div>
+  </section>
+
+  <!-- ▸ CLIENTES -->
+  <section id="page-3" class="page">
+    <div class="page-head"><h2 class="display">Clientes <span>fiéis</span></h2></div>
+    <div class="cust-grid" id="customers"></div>
+  </section>
+
+  <!-- ▸ ANÁLISES -->
+  <section id="page-4" class="page">
+    <div class="page-head"><h2 class="display">Análises</h2></div>
+    <div class="row row-2">
+      <div class="card">
+        <div class="card-head"><div><div class="label">Tendência de faturamento</div><div class="card-sub">Últimos 7 dias</div></div></div>
+        <div class="chart-box"><canvas id="an-revenue"></canvas></div>
+      </div>
+      <div class="card">
+        <div class="card-head"><div><div class="label">Vendas por categoria</div><div class="card-sub">Pedidos desta semana</div></div></div>
+        <div class="donut-wrap">
+          <div class="donut"><canvas id="an-donut"></canvas><div class="donut-c"><b id="donut-total"></b><small>PEDIDOS</small></div></div>
+          <div class="legend" id="donut-legend" style="flex:1"></div>
+        </div>
+      </div>
+    </div>
+    <div class="row row-2">
+      <div class="card">
+        <div class="card-head"><div><div class="label">Faturamento mensal</div><div class="card-sub">Primeiro semestre</div></div></div>
+        <div class="chart-box"><canvas id="an-monthly"></canvas></div>
+      </div>
+      <div class="card quote">
+        <div class="label">Lembrete do dia</div>
+        <div class="qmark">“</div>
+        <p>O cliente não lembra do pedido. Lembra de como foi atendido.</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- ▸ AJUSTES -->
+  <section id="page-5" class="page">
+    <div class="page-head"><h2 class="display">Ajustes</h2></div>
+    <div class="settings">
+      <div class="card">
+        <div class="card-head"><div class="label">Perfil</div></div>
+        <div class="profile">
+          <div class="avatar">JD</div>
+          <div><div class="profile-name">João Dias</div><div class="profile-mail">joao@imajicoffee.com</div><span class="lvl" style="margin:6px 0 0">GERENTE</span></div>
+        </div>
+        <button class="btn-pill btn-out">Editar perfil <span class="pill-ic"><svg class="ic"><use href="#i-chev-r"/></svg></span></button>
+      </div>
+      <div class="card">
+        <div class="card-head"><div class="label">Preferências</div></div>
+        <div class="t-row"><div><div class="t-lbl">Tema escuro</div><div class="t-sub">Também segue o sistema na primeira visita</div></div><div class="toggle" data-theme-sw role="switch" onclick="toggleTheme()"></div></div>
+        <div class="t-row"><div><div class="t-lbl">Notificações push</div><div class="t-sub">Novos pedidos e alertas</div></div><div class="toggle on" role="switch" onclick="this.classList.toggle('on')"></div></div>
+        <div class="t-row"><div><div class="t-lbl">Som de novo pedido</div><div class="t-sub">Toca um aviso na barra</div></div><div class="toggle" role="switch" onclick="this.classList.toggle('on')"></div></div>
+        <div class="t-row"><div><div class="t-lbl">Imprimir comanda</div><div class="t-sub">Ao receber cada pedido</div></div><div class="toggle on" role="switch" onclick="this.classList.toggle('on')"></div></div>
+      </div>
+      <div class="card">
+        <div class="card-head"><div class="label">Loja</div></div>
+        <div class="t-lbl">Imaji Coffee Co.</div>
+        <div class="t-sub" style="margin-bottom:16px">Rua das Flores, 123 · São Paulo</div>
+        <button class="btn-ghost danger" onclick="logout()">Sair da conta</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- ▸ PDV -->
+  <section id="page-6" class="page">
+    <div class="pos">
       <div>
-        <div class="logo-name">Imaji</div>
-        <div class="logo-sub">Coffee Co.</div>
+        <div class="pos-tools">
+          <label class="search"><svg class="ic"><use href="#i-search"/></svg><input type="search" placeholder="Buscar produto" oninput="posQuery=this.value;renderPosGrid()"/></label>
+          <div class="chips" id="pos-chips"></div>
+        </div>
+        <div class="pos-grid" id="pos-grid"></div>
+      </div>
+      <div class="card ticket">
+        <div class="card-head" style="margin-bottom:12px">
+          <div><div class="label">Venda <span style="color:var(--acc)" id="pos-num"></span></div><div class="card-sub" id="pos-op"></div></div>
+          <button class="link" onclick="posClear()" title="Limpar venda" aria-label="Limpar venda"><svg class="ic"><use href="#i-trash"/></svg></button>
+        </div>
+        <div class="seg mode" id="pos-mode"></div>
+        <div class="t-meta">
+          <input id="pos-cust" placeholder="Nome do cliente (opcional)"/>
+          <select id="pos-mesa" aria-label="Mesa" hidden></select>
+        </div>
+        <div class="ticket-lines" id="pos-lines"></div>
+        <div class="t-sum" id="pos-sum"></div>
+        <div class="pay-grid" id="pos-pay"></div>
+        <div class="cash" id="pos-cash" hidden>Recebido <input id="pos-recv" inputmode="decimal" placeholder="0,00" oninput="renderPosSum()"/><b id="pos-change"></b></div>
+        <button class="btn-pill btn-fill" id="pos-go" onclick="posFinish()">Finalizar venda <span class="pill-ic"><svg class="ic"><use href="#i-check"/></svg></span></button>
       </div>
     </div>
-    <div class="nav-group-label">Main Menu</div>
-    <button class="nav-btn active" onclick="navTo(0,this)"><span class="nav-icon">⊞</span>Dashboard</button>
-    <button class="nav-btn" onclick="navTo(1,this)"><span class="nav-icon">📋</span>Orders</button>
-    <button class="nav-btn" onclick="navTo(2,this)"><span class="nav-icon">☕</span>Menu</button>
-    <button class="nav-btn" onclick="navTo(3,this)"><span class="nav-icon">👤</span>Customers</button>
-    <button class="nav-btn" onclick="navTo(4,this)"><span class="nav-icon">📊</span>Analytics</button>
-    <button class="nav-btn" onclick="navTo(5,this)"><span class="nav-icon">⚙️</span>Settings</button>
-    <div class="sidebar-goal">
-      <div class="goal-title">Today's Goal</div>
-      <div class="goal-sub">$1,200 daily revenue</div>
-      <div class="goal-bar-bg"><div class="goal-bar-fill"></div></div>
-      <div class="goal-pct">78% achieved</div>
-    </div>
-    <div class="sidebar-user">
-      <div class="user-avatar">JD</div>
-      <div>
-        <div class="user-name">João Dias</div>
-        <div class="user-role">Store Manager</div>
-      </div>
-    </div>
-  </nav>
+  </section>
+</div>
 
-  <!-- ══ MAIN ═════════════════════════════════════════════ -->
-  <div id="main">
+<div id="done-modal" hidden>
+  <div class="card">
+    <div class="done-ic"><svg class="ic"><use href="#i-check"/></svg></div>
+    <div class="display">Venda <span id="done-num"></span></div>
+    <p id="done-txt"></p>
+    <button class="btn-pill btn-fill" onclick="$('done-modal').hidden=true">Próxima venda <span class="pill-ic"><svg class="ic"><use href="#i-plus"/></svg></span></button>
+  </div>
+</div>
 
-    <!-- Desktop topbar -->
-    <div id="topbar">
-      <div class="topbar-left">
-        <div class="page-title" id="topbar-title">Good morning, João ☀️</div>
-        <div class="page-sub">Saturday, June 7 · Imaji Coffee Co.</div>
-      </div>
-      <div class="topbar-right">
-        <div class="notif-btn"><span>🔔</span><div class="notif-dot"></div></div>
-        <div class="search-box">🔍 Search...</div>
-        <button class="new-order-btn">+ New Order</button>
-      </div>
-    </div>
-
-    <!-- Mobile header -->
-    <div id="mobile-header">
-      <div class="mh-logo">
-        <div class="mh-logo-icon">☕</div>
-        <div class="mh-title" id="mh-title">Dashboard</div>
-      </div>
-      <div class="mh-right">
-        <div class="mh-notif">🔔<div class="mh-dot"></div></div>
-        <div class="mh-avatar">JD</div>
-      </div>
-    </div>
-
-    <!-- Content -->
-    <div id="content">
-
-      <!-- ▸ PAGE: DASHBOARD -->
-      <div id="page-0" class="page active">
-        <!-- Mobile goal banner -->
-        <div class="goal-banner" id="goal-banner-mobile">
-          <div style="flex:1">
-            <div style="font-size:12px;font-weight:600;color:var(--cream)">Daily Revenue Goal · 78%</div>
-            <div class="goal-banner-bar-bg"><div class="goal-banner-bar"></div></div>
-          </div>
-          <div class="goal-banner-val">$936<span style="font-size:12px">/1200</span></div>
-        </div>
-        <!-- Stats -->
-        <div class="stats-grid">
-          <div class="card stat-card fade-in" style="animation-delay:.05s">
-            <div class="stat-glow" style="background:#C8854A22"></div>
-            <div style="display:flex;justify-content:space-between">
-              <div class="stat-label">Today's Revenue</div>
-              <div class="stat-icon" style="background:#C8854A22">💰</div>
-            </div>
-            <div class="stat-value">$936.40</div>
-            <div class="stat-change stat-up">▲ +12.4%</div>
-          </div>
-          <div class="card stat-card fade-in" style="animation-delay:.10s">
-            <div class="stat-glow" style="background:#7AAD6E22"></div>
-            <div style="display:flex;justify-content:space-between">
-              <div class="stat-label">Total Orders</div>
-              <div class="stat-icon" style="background:#7AAD6E22">📦</div>
-            </div>
-            <div class="stat-value">72</div>
-            <div class="stat-change stat-up">▲ +8 orders</div>
-          </div>
-          <div class="card stat-card fade-in" style="animation-delay:.15s">
-            <div class="stat-glow" style="background:#4A7FC822"></div>
-            <div style="display:flex;justify-content:space-between">
-              <div class="stat-label">Avg Order Value</div>
-              <div class="stat-icon" style="background:#4A7FC822">📈</div>
-            </div>
-            <div class="stat-value">$13.00</div>
-            <div class="stat-change stat-up">▲ +1.2%</div>
-          </div>
-          <div class="card stat-card fade-in" style="animation-delay:.20s">
-            <div class="stat-glow" style="background:#C84A7F22"></div>
-            <div style="display:flex;justify-content:space-between">
-              <div class="stat-label">Cancelled</div>
-              <div class="stat-icon" style="background:#C84A7F22">❌</div>
-            </div>
-            <div class="stat-value">4</div>
-            <div class="stat-change stat-down">▼ -2 vs yesterday</div>
-          </div>
-        </div>
-
-        <!-- Charts -->
-        <div class="chart-row">
-          <div class="card chart-card">
-            <div class="chart-header">
-              <div>
-                <div class="chart-title">Revenue Overview</div>
-                <div class="chart-sub">This week's performance</div>
-              </div>
-              <div class="period-btns">
-                <button class="period-btn" onclick="switchPeriod(this,'daily')">Daily</button>
-                <button class="period-btn active" onclick="switchPeriod(this,'weekly')">Weekly</button>
-                <button class="period-btn" onclick="switchPeriod(this,'monthly')">Monthly</button>
-              </div>
-            </div>
-            <canvas id="revenue-chart" height="160"></canvas>
-          </div>
-          <div class="card chart-card">
-            <div class="chart-header">
-              <div>
-                <div class="chart-title">Weekly Sales</div>
-                <div class="chart-sub">Orders per week</div>
-              </div>
-            </div>
-            <canvas id="weekly-chart" height="160"></canvas>
-          </div>
-        </div>
-
-        <!-- Bottom row -->
-        <div class="bottom-row">
-          <div class="card orders-card">
-            <div class="section-header">
-              <div class="section-title">Recent Orders</div>
-              <div class="view-all" onclick="navTo(1,null)">View all →</div>
-            </div>
-            <div id="recent-orders-table"></div>
-          </div>
-          <div class="card products-card">
-            <div class="section-header">
-              <div class="section-title">Top Products</div>
-              <div class="view-all">This week</div>
-            </div>
-            <div id="top-products-list"></div>
-            <div class="mini-stats">
-              <div class="mini-stat"><div class="mini-stat-icon">⏱</div><div class="mini-stat-val">4.2m</div><div class="mini-stat-lbl">Avg Prep Time</div></div>
-              <div class="mini-stat"><div class="mini-stat-icon">⭐</div><div class="mini-stat-val">96%</div><div class="mini-stat-lbl">Satisfaction</div></div>
-            </div>
-          </div>
-        </div>
-      </div>
-
-      <!-- ▸ PAGE: ORDERS -->
-      <div id="page-1" class="page">
-        <div style="margin-bottom:16px">
-          <div style="font-family:'Fraunces',serif;font-weight:700;font-size:24px;color:var(--amber);margin-bottom:14px">Orders</div>
-          <div class="filter-tabs" id="orders-filter-tabs">
-            <button class="filter-tab active" onclick="filterOrders('All',this)">All</button>
-            <button class="filter-tab" onclick="filterOrders('Completed',this)">Completed</button>
-            <button class="filter-tab" onclick="filterOrders('In Progress',this)">In Progress</button>
-            <button class="filter-tab" onclick="filterOrders('Cancelled',this)">Cancelled</button>
-          </div>
-        </div>
-        <div class="card orders-card"><div id="all-orders-table"></div></div>
-      </div>
-
-      <!-- ▸ PAGE: MENU -->
-      <div id="page-2" class="page">
-        <div style="font-family:'Fraunces',serif;font-weight:700;font-size:24px;color:var(--amber);margin-bottom:14px">Menu</div>
-        <div class="filter-tabs" id="menu-filter-tabs">
-          <button class="filter-tab active" onclick="filterMenu('All',this)">All</button>
-          <button class="filter-tab" onclick="filterMenu('Hot',this)">Hot</button>
-          <button class="filter-tab" onclick="filterMenu('Cold',this)">Cold</button>
-          <button class="filter-tab" onclick="filterMenu('Food',this)">Food</button>
-        </div>
-        <div class="menu-grid" id="menu-grid"></div>
-      </div>
-
-      <!-- ▸ PAGE: CUSTOMERS -->
-      <div id="page-3" class="page">
-        <div style="font-family:'Fraunces',serif;font-weight:700;font-size:24px;color:var(--amber);margin-bottom:14px">Customers</div>
-        <div class="customers-grid" id="customers-grid"></div>
-      </div>
-
-      <!-- ▸ PAGE: ANALYTICS -->
-      <div id="page-4" class="page">
-        <div style="font-family:'Fraunces',serif;font-weight:700;font-size:24px;color:var(--amber);margin-bottom:14px">Analytics</div>
-        <div class="analytics-grid">
-          <div class="card chart-card">
-            <div class="chart-header"><div><div class="chart-title">Revenue Trend</div><div class="chart-sub">7-day view</div></div></div>
-            <canvas id="analytics-revenue-chart" height="160"></canvas>
-          </div>
-          <div class="card chart-card">
-            <div class="chart-header"><div><div class="chart-title">Sales by Category</div><div class="chart-sub">This week</div></div></div>
-            <div class="pie-wrap">
-              <canvas id="pie-chart" width="140" height="140" style="flex-shrink:0"></canvas>
-              <div class="pie-legends" id="pie-legends"></div>
-            </div>
-          </div>
-        </div>
-        <div class="card chart-card">
-          <div class="chart-header"><div><div class="chart-title">Monthly Sales</div><div class="chart-sub">4-week breakdown</div></div></div>
-          <canvas id="analytics-bar-chart" height="140"></canvas>
-        </div>
-      </div>
-
-      <!-- ▸ PAGE: SETTINGS -->
-      <div id="page-5" class="page">
-        <div style="font-family:'Fraunces',serif;font-weight:700;font-size:24px;color:var(--amber);margin-bottom:14px">Settings</div>
-        <div class="settings-col">
-          <div>
-            <div class="settings-section-title">Profile</div>
-            <div class="card settings-card">
-              <div class="profile-row">
-                <div class="profile-avatar">JD</div>
-                <div>
-                  <div class="profile-name">João Dias</div>
-                  <div class="profile-email">joao@imajicoffee.com</div>
-                  <div class="profile-role">Store Manager</div>
-                </div>
-              </div>
-              <button class="edit-btn">Edit Profile</button>
-            </div>
-          </div>
-          <div>
-            <div class="settings-section-title">Preferences</div>
-            <div class="card settings-card">
-              <div class="toggle-row">
-                <div><div class="toggle-label">Push Notifications</div><div class="toggle-sub">New orders and alerts</div></div>
-                <div class="toggle on" onclick="this.classList.toggle('on')"><div class="toggle-knob"></div></div>
-              </div>
-              <div class="toggle-row">
-                <div><div class="toggle-label">Order Sound</div><div class="toggle-sub">Play sound on new order</div></div>
-                <div class="toggle" onclick="this.classList.toggle('on')"><div class="toggle-knob"></div></div>
-              </div>
-              <div class="toggle-row">
-                <div><div class="toggle-label">Dark Mode</div><div class="toggle-sub">Current theme</div></div>
-                <div class="toggle" onclick="this.classList.toggle('on')"><div class="toggle-knob"></div></div>
-              </div>
-            </div>
-          </div>
-          <div>
-            <div class="settings-section-title">Store</div>
-            <div class="card settings-card">
-              <div style="font-size:13px;color:#D4C0A8;font-weight:500;margin-bottom:3px">Imaji Coffee Co.</div>
-              <div style="font-size:11px;color:var(--faint);margin-bottom:14px">Rua das Flores, 123 · São Paulo</div>
-              <button class="signout-btn" onclick="doLogout()">Sign Out</button>
-            </div>
-          </div>
-        </div>
-      </div>
-
-    </div><!-- #content -->
-
-    <!-- Mobile bottom nav -->
-    <nav id="bottom-nav">
-      <button class="bn-btn active" onclick="navTo(0,this)" id="bn-0"><span class="bn-icon">⊞</span><span>Dashboard</span><div class="bn-indicator"></div></button>
-      <button class="bn-btn" onclick="navTo(1,this)" id="bn-1"><span class="bn-icon">📋</span><span>Orders</span></button>
-      <button class="bn-btn" onclick="navTo(2,this)" id="bn-2"><span class="bn-icon">☕</span><span>Menu</span></button>
-      <button class="bn-btn" onclick="navTo(3,this)" id="bn-3"><span class="bn-icon">👤</span><span>Customers</span></button>
-      <button class="bn-btn" onclick="navTo(4,this)" id="bn-4"><span class="bn-icon">📊</span><span>Analytics</span></button>
-    </nav>
-
-  </div><!-- #main -->
-</div><!-- #app -->
+<!-- ══ BOTTOM NAV (mobile) ═════════════════════════════ -->
+<nav id="bottom-nav">
+  <button class="bn" data-idx="1" onclick="navTo(1)" aria-label="Pedidos"><svg class="ic"><use href="#i-receipt"/></svg></button>
+  <button class="bn" data-idx="2" onclick="navTo(2)" aria-label="Cardápio"><svg class="ic"><use href="#i-cup"/></svg></button>
+  <button class="bn-center active" data-idx="0" onclick="navTo(0)" aria-label="Painel"><svg class="ic"><use href="#i-gem"/></svg></button>
+  <button class="bn" data-idx="6" onclick="navTo(6)" aria-label="PDV"><svg class="ic"><use href="#i-pos"/></svg></button>
+  <button class="bn" data-idx="4" onclick="navTo(4)" aria-label="Análises"><svg class="ic"><use href="#i-chart"/></svg></button>
+</nav>
 
 <script>
 /* ═══════════════════ DATA ══════════════════════════ */
-const SALES_DATA = [420,680,540,820,960,1240,1080];
-const SALES_LABELS = ["Mon","Tue","Wed","Thu","Fri","Sat","Sun"];
-const WEEKLY_DATA = [3200,4100,3800,5200];
-const WEEKLY_LABELS = ["W1","W2","W3","W4"];
-const TOP_PRODUCTS = [
-  {name:"Caramel Macchiato",orders:142,revenue:568,pct:88,color:"#1F4D3A"},
-  {name:"Matcha Latte",      orders:118,revenue:472,pct:74,color:"#2E6B52"},
-  {name:"Cold Brew",         orders:97, revenue:388,pct:60,color:"#7FB59A"},
-  {name:"Espresso Tonic",    orders:74, revenue:296,pct:46,color:"#C98B4B"},
-  {name:"Vanilla Frappé",    orders:61, revenue:244,pct:38,color:"#D9B779"},
+const MENU = [
+  {name:"Caramel Macchiato",cat:"Hot",   price:6.50,on:true},
+  {name:"Flat White",       cat:"Hot",   price:5.00,on:true},
+  {name:"Matcha Latte",     cat:"Hot",   price:5.80,on:true},
+  {name:"Cappuccino",       cat:"Hot",   price:4.80,on:true},
+  {name:"Cold Brew",        cat:"Cold",  price:4.50,on:true},
+  {name:"Vanilla Frappé",   cat:"Cold",  price:6.20,on:true},
+  {name:"Espresso Tonic",   cat:"Cold",  price:4.90,on:false},
+  {name:"Iced Matcha",      cat:"Cold",  price:5.50,on:true},
+  {name:"Croissant",        cat:"Food",  price:3.80,on:true},
+  {name:"Avocado Toast",    cat:"Food",  price:8.50,on:false},
+  {name:"Banana Bread",     cat:"Sweets",price:4.20,on:true},
+  {name:"Choco Lava Cake",  cat:"Sweets",price:6.00,on:true},
 ];
-const ALL_ORDERS = [
-  {id:"#4821",customer:"Mariana Costa",  item:"Caramel Macchiato",    status:"Completed",   time:"2m ago", total:"$6.50"},
-  {id:"#4820",customer:"Lucas Ferreira", item:"Cold Brew + Croissant", status:"In Progress", time:"5m ago", total:"$11.00"},
-  {id:"#4819",customer:"Sofia Almeida",  item:"Matcha Latte",          status:"Completed",   time:"12m ago",total:"$5.80"},
-  {id:"#4818",customer:"Rafael Souza",   item:"Espresso Tonic",        status:"Completed",   time:"18m ago",total:"$4.90"},
-  {id:"#4817",customer:"Ana Lima",       item:"Vanilla Frappé",        status:"Cancelled",   time:"25m ago",total:"$6.20"},
-  {id:"#4816",customer:"Pedro Nunes",    item:"Cold Brew",             status:"Completed",   time:"31m ago",total:"$4.50"},
-  {id:"#4815",customer:"Juliana Melo",   item:"Caramel Macchiato",     status:"Completed",   time:"40m ago",total:"$6.50"},
-  {id:"#4814",customer:"Carlos Rocha",   item:"Espresso Tonic x2",     status:"In Progress", time:"48m ago",total:"$9.80"},
+const CATS = [["All","Todos"],["Hot","Quentes"],["Cold","Gelados"],["Food","Comidas"],["Sweets","Doces"]];
+const CAT_LBL = Object.fromEntries(CATS);
+const CAT_IC = {Hot:"cup",Cold:"iced",Food:"croissant",Sweets:"cake"};
+const STATUS = {new:["Recebido","b-new"],prep:["Em preparo","b-prep"],done:["Concluído","b-done"],canc:["Cancelado","b-canc"]};
+const ORDERS = [
+  {id:4821,cust:"Mariana Costa", mesa:"07",item:"Caramel Macchiato",     status:"new", min:2, total:6.50},
+  {id:4820,cust:"Lucas Ferreira",mesa:"03",item:"Cold Brew + Croissant", status:"prep",min:5, total:8.30},
+  {id:4819,cust:"Sofia Almeida", mesa:"12",item:"Matcha Latte",          status:"prep",min:9, total:5.80},
+  {id:4818,cust:"Rafael Souza",  mesa:"05",item:"Espresso Tonic",        status:"done",min:18,total:4.90},
+  {id:4817,cust:"Ana Lima",      mesa:"09",item:"Vanilla Frappé",        status:"canc",min:25,total:6.20},
+  {id:4816,cust:"Pedro Nunes",   mesa:"02",item:"Cold Brew",             status:"done",min:31,total:4.50},
+  {id:4815,cust:"Juliana Melo",  mesa:"07",item:"Caramel Macchiato",     status:"done",min:40,total:6.50},
+  {id:4814,cust:"Carlos Rocha",  mesa:"11",item:"Espresso Tonic ×2",     status:"done",min:48,total:9.80},
 ];
-const MENU_ITEMS = [
-  {name:"Caramel Macchiato",cat:"Hot", price:"$6.50",emoji:"☕",available:true},
-  {name:"Espresso",         cat:"Hot", price:"$3.20",emoji:"☕",available:true},
-  {name:"Cappuccino",       cat:"Hot", price:"$5.00",emoji:"☕",available:true},
-  {name:"Matcha Latte",     cat:"Hot", price:"$5.80",emoji:"🍵",available:true},
-  {name:"Cold Brew",        cat:"Cold",price:"$4.50",emoji:"🧊",available:true},
-  {name:"Vanilla Frappé",   cat:"Cold",price:"$6.20",emoji:"🥤",available:true},
-  {name:"Espresso Tonic",   cat:"Cold",price:"$4.90",emoji:"🧃",available:false},
-  {name:"Iced Matcha",      cat:"Cold",price:"$5.50",emoji:"🍵",available:true},
-  {name:"Croissant",        cat:"Food",price:"$3.80",emoji:"🥐",available:true},
-  {name:"Avocado Toast",    cat:"Food",price:"$8.50",emoji:"🥑",available:false},
-];
+const TOP = [["Caramel Macchiato",142],["Matcha Latte",118],["Cold Brew",97],["Espresso Tonic",74],["Vanilla Frappé",61]]
+  .map(([name,orders])=>({name,orders,revenue:orders*MENU.find(m=>m.name===name).price}));
 const CUSTOMERS = [
-  {name:"Mariana Costa", visits:24,total:"$156.00",last:"2m ago", avatar:"MC"},
-  {name:"Lucas Ferreira",visits:18,total:"$220.50",last:"5m ago", avatar:"LF"},
-  {name:"Sofia Almeida", visits:31,total:"$180.40",last:"12m ago",avatar:"SA"},
-  {name:"Rafael Souza",  visits:12,total:"$58.80", last:"18m ago",avatar:"RS"},
-  {name:"Ana Lima",      visits:9, total:"$55.80", last:"25m ago",avatar:"AL"},
-  {name:"Pedro Nunes",   visits:27,total:"$121.50",last:"31m ago",avatar:"PN"},
-  {name:"Juliana Melo",  visits:15,total:"$97.50", last:"40m ago",avatar:"JM"},
+  {name:"Sofia Almeida", visits:31,total:180.40,last:"9 min"},
+  {name:"Pedro Nunes",   visits:27,total:121.50,last:"31 min"},
+  {name:"Mariana Costa", visits:24,total:156.00,last:"2 min"},
+  {name:"Lucas Ferreira",visits:18,total:220.50,last:"5 min"},
+  {name:"Juliana Melo",  visits:15,total:97.50, last:"40 min"},
+  {name:"Rafael Souza",  visits:12,total:58.80, last:"18 min"},
+  {name:"Ana Lima",      visits:9, total:55.80, last:"25 min"},
 ];
-const NAV_TITLES = ["Good morning, João ☀️","Orders","Menu","Customers","Analytics","Settings"];
-const MOB_TITLES = ["Dashboard","Orders","Menu","Customers","Analytics","Settings"];
-const STATUS_CLASS = {"Completed":"badge-done","In Progress":"badge-prog","Cancelled":"badge-canc"};
+const GOAL_CATS = [["Quentes",82],["Gelados",74],["Comidas",64],["Doces",51]];
+const SHADES = ["#0F4C55","#3E7F86","#C98A73","#F1C7B9"];
+const PERIOD = {
+  daily:  {sub:"Últimos 7 dias", labels:["Seg","Ter","Qua","Qui","Sex","Sáb","Dom"], data:[420,680,540,820,960,1240,936]},
+  weekly: {sub:"Últimas 4 semanas", labels:["S1","S2","S3","S4"], data:[5330,6084,5876,7670]},
+  monthly:{sub:"Últimos 6 meses", labels:["Jan","Fev","Mar","Abr","Mai","Jun"], data:[18000,21000,19500,24000,22500,26000]},
+};
+const WEEKLY_ORDERS = {labels:["S1","S2","S3","S4"], data:[410,468,452,590]};
+const DONUT = [["Quentes",260],["Gelados",232],["Comidas",60],["Doces",38]];
+const TITLES = ["Painel","Pedidos","Cardápio","Clientes","Análises","Ajustes","PDV"];
+const USERS = {
+  manager:{name:"João Dias",role:"Gerente da loja",email:"joao@imajicoffee.com",home:0},
+  cashier:{name:"Bia Ramos",role:"Operadora de caixa",email:"bia@imajicoffee.com",home:6},
+};
+const POS_MODES = [["counter","Balcão"],["table","Mesa"],["togo","Viagem"]];
+const POS_PAYS = [["pix","pix","Pix"],["credit","card","Crédito"],["debit","card","Débito"],["cash","cash","Dinheiro"]];
+const SERVICE_FEE = 1;
 
-/* ═══════════════════ CHART.JS DEFAULTS ═════════════ */
-Chart.defaults.color = "#7A7367";
-Chart.defaults.borderColor = "#E6DAC6";
-Chart.defaults.font.family = "'Poppins',sans-serif";
+/* ═══════════════════ HELPERS ═══════════════════════ */
+const $ = id => document.getElementById(id);
+const fmt = n => 'R$ '+n.toLocaleString('pt-BR',{minimumFractionDigits:2,maximumFractionDigits:2});
+const fmt0 = n => 'R$ '+n.toLocaleString('pt-BR');
+const ic = (n,c='') => `<svg class="ic ${c}" aria-hidden="true"><use href="#i-${n}"/></svg>`;
+const slug = n => n.normalize('NFD').replace(/[̀-ͯ]/g,'').toLowerCase().replace(/[^a-z0-9]+/g,'-');
+const photo = m => `<img class="photo" src="img/${slug(m.name)}.jpg" alt="${m.name}" loading="lazy" onerror="this.remove()">`;
+const initials = s => s.split(' ').map(p=>p[0]).slice(0,2).join('');
+const badge = s => `<span class="badge ${STATUS[s][1]}">${STATUS[s][0]}</span>`;
+const legend = rows => rows.map(([l,v],i)=>`<div><i style="background:${SHADES[i]}"></i>${l}<b>${v}</b></div>`).join('');
 
-function makeAreaChart(id, labels, data, color){
-  const ctx = document.getElementById(id).getContext('2d');
-  const grad = ctx.createLinearGradient(0,0,0,160);
-  grad.addColorStop(0, color+'55'); grad.addColorStop(1, color+'00');
-  return new Chart(ctx,{
-    type:'line',
-    data:{ labels, datasets:[{ data, borderColor:color, borderWidth:2.5, backgroundColor:grad, fill:true, tension:.4, pointBackgroundColor:color, pointRadius:3, pointHoverRadius:5 }] },
-    options:{ plugins:{legend:{display:false},tooltip:{backgroundColor:'#FFFFFF',borderColor:'#E6DAC6',borderWidth:1,titleColor:color,bodyColor:'#1B2B24',padding:10}}, scales:{ x:{grid:{display:false},ticks:{color:'#7A7367',font:{size:10}}}, y:{grid:{color:'#E6DAC688'},ticks:{color:'#7A7367',font:{size:10}}} }, animation:{duration:800} }
-  });
+/* ═══════════════════ CHART.JS THEME ════════════════ */
+Chart.defaults.font.family = "'Inter',sans-serif";
+Chart.defaults.color = "#8C91AA";
+const TOOLTIP = {backgroundColor:'#1C1F33',titleColor:'#C98A73',bodyColor:'#FFFFFF',padding:10,cornerRadius:10,displayColors:false,callbacks:{}};
+const SCALES = money => ({
+  x:{grid:{display:false},border:{display:false},ticks:{font:{size:10.5}}},
+  y:{grid:{color:'#EEF0F6'},border:{display:false},ticks:{font:{size:10.5},maxTicksLimit:5,callback:v=>money?fmt0(v):v}},
+});
+function areaChart(id,labels,data,money=true){
+  const ctx=$(id).getContext('2d');
+  const g=ctx.createLinearGradient(0,0,0,230); g.addColorStop(0,'rgba(15,76,85,.28)'); g.addColorStop(1,'rgba(15,76,85,0)');
+  return new Chart(ctx,{type:'line',
+    data:{labels,datasets:[{data,borderColor:'#0F4C55',borderWidth:2.2,backgroundColor:g,fill:true,tension:.4,pointBackgroundColor:'#fff',pointBorderColor:'#0F4C55',pointBorderWidth:2,pointRadius:3.5,pointHoverRadius:6}]},
+    options:{maintainAspectRatio:false,plugins:{legend:{display:false},tooltip:{...TOOLTIP,callbacks:{label:c=>money?fmt(c.parsed.y):c.parsed.y+' pedidos'}}},scales:SCALES(money)}});
 }
-function makeBarChart(id, labels, data, color){
-  const ctx = document.getElementById(id).getContext('2d');
-  return new Chart(ctx,{
-    type:'bar',
-    data:{ labels, datasets:[{ data, backgroundColor:color, borderRadius:6, borderSkipped:false, maxBarThickness:40 }] },
-    options:{ plugins:{legend:{display:false},tooltip:{backgroundColor:'#FFFFFF',borderColor:'#E6DAC6',borderWidth:1,titleColor:color,bodyColor:'#1B2B24',padding:10}}, scales:{ x:{grid:{display:false},ticks:{color:'#7A7367',font:{size:10}}}, y:{grid:{color:'#E6DAC688'},ticks:{color:'#7A7367',font:{size:10}}} }, animation:{duration:800} }
-  });
+function barChart(id,labels,data,money=false){
+  return new Chart($(id),{type:'bar',
+    data:{labels,datasets:[{data,backgroundColor:data.map((_,i)=>i===data.length-1?'#0F4C55':'#F1C7B9'),hoverBackgroundColor:'#3E7F86',borderRadius:10,borderSkipped:false,maxBarThickness:38}]},
+    options:{maintainAspectRatio:false,plugins:{legend:{display:false},tooltip:{...TOOLTIP,callbacks:{label:c=>money?fmt(c.parsed.y):c.parsed.y+' pedidos'}}},scales:SCALES(money)}});
 }
 
 /* ═══════════════════ NAVIGATION ════════════════════ */
-let activeIdx = 0;
-let analyticsBuilt = false;
+let analyticsBuilt=false;
+function navTo(idx){
+  document.querySelectorAll('.page').forEach(p=>p.classList.toggle('active',p.id==='page-'+idx));
+  document.querySelectorAll('#sidebar .nav-btn').forEach(b=>b.classList.toggle('active',+b.dataset.idx===idx));
+  document.querySelectorAll('#bottom-nav [data-idx]').forEach(b=>b.classList.toggle('active',+b.dataset.idx===idx));
+  $('mob-title').textContent=TITLES[idx];
+  toggleSidebar(false);
+  window.scrollTo(0,0);
+  if(idx===4 && !analyticsBuilt){ buildAnalytics(); analyticsBuilt=true; onTheme(); }
+}
+function toggleSidebar(open){ $('sidebar').classList.toggle('open',open); $('scrim').classList.toggle('on',open); }
 
-function navTo(idx, el){
-  // pages
-  document.querySelectorAll('.page').forEach(p=>p.classList.remove('active'));
-  document.getElementById('page-'+idx).classList.add('active');
-
-  // sidebar buttons
-  document.querySelectorAll('#sidebar .nav-btn').forEach(b=>b.classList.remove('active'));
-  // find matching sidebar btn
-  document.querySelectorAll('#sidebar .nav-btn')[idx].classList.add('active');
-
-  // bottom nav
-  document.querySelectorAll('.bn-btn').forEach(b=>{ b.classList.remove('active'); b.innerHTML=b.innerHTML.replace('<div class="bn-indicator"></div>',''); });
-  const bn = document.getElementById('bn-'+idx);
-  if(bn){ bn.classList.add('active'); bn.insertAdjacentHTML('beforeend','<div class="bn-indicator"></div>'); }
-
-  // titles
-  document.getElementById('topbar-title').textContent = NAV_TITLES[idx] ?? NAV_TITLES[idx];
-  document.getElementById('mh-title').textContent = MOB_TITLES[idx];
-
-  // goal banner: only on dashboard
-  const gb = document.getElementById('goal-banner-mobile');
-  if(gb) gb.style.display = idx===0 ? '' : 'none';
-
-  activeIdx = idx;
-
-  // close sidebar on mobile
-  document.getElementById('sidebar').classList.remove('open');
-
-  // build analytics charts lazily
-  if(idx===4 && !analyticsBuilt){ buildAnalyticsCharts(); analyticsBuilt=true; }
+/* ═══════════════════ LOGIN ═════════════════════════ */
+let role='manager';
+function setRole(r){
+  role=r;
+  document.querySelectorAll('#role button').forEach((b,i)=>b.classList.toggle('active',(i===0)===(r==='manager')));
+  $('lg-email').value=USERS[r].email;
+}
+function togglePass(){ const p=$('lg-pass'); p.type=p.type==='password'?'text':'password'; }
+function doLogin(){
+  const mailOk=/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test($('lg-email').value.trim()), passOk=$('lg-pass').value.length>=6;
+  $('f-mail').classList.toggle('err',!mailOk); $('f-pass').classList.toggle('err',!passOk);
+  $('lg-err').textContent=!mailOk?'Informe um e-mail válido.':!passOk?'A senha precisa ter pelo menos 6 caracteres.':'';
+  if(!mailOk||!passOk) return;
+  const u=USERS[role], h=new Date().getHours();
+  $('u-name').textContent=u.name; $('u-role').textContent=u.role; $('u-av').textContent=initials(u.name);
+  $('hello').innerHTML=`${h<12?'Bom dia':h<18?'Boa tarde':'Boa noite'}, <span>${u.name.split(' ')[0]}</span>`;
+  $('pos-op').textContent='Operador: '+u.name;
+  $('login').classList.add('out'); document.body.classList.remove('locked');
+  navTo(u.home);
+  const C=2*Math.PI*64, ring=$('goal-ring');
+  ring.style.strokeDashoffset=C; requestAnimationFrame(()=>requestAnimationFrame(()=>ring.style.strokeDashoffset=C*(1-.78)));
+}
+function logout(){
+  $('lg-pass').value=''; $('lg-err').textContent='';
+  $('login').classList.remove('out'); document.body.classList.add('locked');
+  toggleSidebar(false);
 }
 
-/* ═══════════════════ ORDERS TABLE ══════════════════ */
-function badgeHTML(status){
-  const cls = STATUS_CLASS[status]||'badge-done';
-  return `<span class="badge ${cls}"><span class="badge-dot"></span>${status}</span>`;
+/* ═══════════════════ PDV ═══════════════════════════ */
+let posLines=[], posMode='counter', posPay='pix', posCat='All', posQuery='', posNum=4822;
+function renderPos(){
+  $('pos-chips').innerHTML=CATS.map(([k,l])=>`<button class="chip${k===posCat?' active':''}" onclick="posCat='${k}';renderPos()">${l}</button>`).join('');
+  $('pos-mode').innerHTML=POS_MODES.map(([k,l])=>`<button class="${k===posMode?'active':''}" onclick="posMode='${k}';renderPos()">${l}</button>`).join('');
+  $('pos-mesa').hidden=posMode!=='table';
+  $('pos-pay').innerHTML=POS_PAYS.map(([k,i,l])=>`<button class="${k===posPay?'active':''}" onclick="posPay='${k}';renderPos()">${ic(i)}${l}</button>`).join('');
+  $('pos-cash').hidden=posPay!=='cash';
+  $('pos-num').textContent='#'+posNum;
+  renderPosGrid(); renderPosLines();
+}
+function renderPosGrid(){
+  const t=posQuery.trim().toLowerCase();
+  $('pos-grid').innerHTML=MENU.map((m,i)=>[m,i]).filter(([m])=>(posCat==='All'||m.cat===posCat)&&(!t||m.name.toLowerCase().includes(t))).map(([m,i])=>{
+    const q=posLines.find(l=>l.i===i)?.qty;
+    return `<button class="pos-item" onclick="posAdd(${i})" ${m.on?'':'disabled'}>
+      ${q?`<span class="qty-badge">${q}</span>`:''}
+      <div class="tile"><svg class="sky" aria-hidden="true"><use href="#sky" width="100%" height="100%"/></svg>${ic(CAT_IC[m.cat],'tile-ic')}${photo(m)}</div>
+      <b>${m.name}</b><span>${m.on?fmt(m.price):'Esgotado'}</span>
+    </button>`; }).join('') || '<div class="empty-row" style="grid-column:1/-1">Nenhum produto encontrado</div>';
+}
+function renderPosLines(){
+  $('pos-lines').innerHTML=posLines.length ? posLines.map(l=>{ const m=MENU[l.i]; return `
+    <div class="t-line">
+      <div class="t-line-info">${m.name}<small>${fmt(m.price)} un.</small></div>
+      <div class="stepper"><button onclick="posStep(${l.i},-1)" aria-label="Menos">${ic('minus')}</button><span>${l.qty}</span><button onclick="posStep(${l.i},1)" aria-label="Mais">${ic('plus')}</button></div>
+      <div class="t-line-tot">${fmt(m.price*l.qty)}</div>
+    </div>`; }).join('') : '<div class="t-empty">Toque nos produtos para<br>montar a venda.</div>';
+  renderPosSum();
+}
+const posSub=()=>posLines.reduce((s,l)=>s+MENU[l.i].price*l.qty,0);
+const posTotal=()=>posSub()+(posMode==='table'&&posLines.length?SERVICE_FEE:0);
+function renderPosSum(){
+  const n=posLines.reduce((s,l)=>s+l.qty,0), tot=posTotal();
+  $('pos-sum').innerHTML=`<div><span>Subtotal · ${n} ${n===1?'item':'itens'}</span><span>${fmt(posSub())}</span></div>
+    ${posMode==='table'?`<div><span>Taxa de serviço</span><span>${fmt(n?SERVICE_FEE:0)}</span></div>`:''}
+    <div class="tot"><span>Total</span><span>${fmt(tot)}</span></div>`;
+  let ok=n>0;
+  if(posPay==='cash'){
+    const recv=parseFloat($('pos-recv').value.replace(/\./g,'').replace(',','.'))||0, diff=recv-tot;
+    $('pos-change').textContent=!recv?'':diff>=0?'Troco '+fmt(diff):'Faltam '+fmt(-diff);
+    $('pos-change').classList.toggle('neg',diff<0);
+    ok=ok&&recv>=tot;
+  }
+  $('pos-go').disabled=!ok;
+}
+function posAdd(i){ const l=posLines.find(x=>x.i===i); l?l.qty++:posLines.push({i,qty:1}); renderPosGrid(); renderPosLines(); }
+function posStep(i,d){ const l=posLines.find(x=>x.i===i); l.qty+=d; if(l.qty<=0) posLines=posLines.filter(x=>x!==l); renderPosGrid(); renderPosLines(); }
+function posClear(){ posLines=[]; $('pos-cust').value=''; $('pos-recv').value=''; renderPos(); }
+function posFinish(){
+  if(!posLines.length) return;
+  const tot=posTotal(), where=posMode==='table'?$('pos-mesa').value:posMode==='togo'?'Viagem':'Balcão';
+  ORDERS.unshift({id:posNum, cust:$('pos-cust').value.trim()||'Cliente balcão', mesa:where,
+    item:posLines.map(l=>MENU[l.i].name+(l.qty>1?' ×'+l.qty:'')).join(' + '), status:'new', min:0, total:tot});
+  $('done-num').textContent='#'+posNum;
+  $('done-txt').innerHTML=`${fmt(tot)} · ${POS_PAYS.find(p=>p[0]===posPay)[2]} · ${posMode==='table'?'Mesa '+where:where}<br>O pedido já entrou na fila da barra.`;
+  $('done-modal').hidden=false;
+  posNum++; renderAll(); posClear();
 }
 
-function renderOrdersTable(orders, containerId, limit){
-  const list = limit ? orders.slice(0,limit) : orders;
-  if(!list.length){ document.getElementById(containerId).innerHTML='<div style="text-align:center;color:var(--faint);padding:24px 0;font-size:13px">No orders found</div>'; return; }
-  let html = `<table><thead><tr><th>Order</th><th>Customer</th><th>Item</th><th>Status</th><th>Time</th><th>Total</th></tr></thead><tbody>`;
-  list.forEach(o=>{
-    html+=`<tr class="order-row"><td class="td-id">${o.id}</td><td class="td-cust">${o.customer}</td><td class="td-item">${o.item}</td><td>${badgeHTML(o.status)}</td><td class="td-time">${o.time}</td><td class="td-total">${o.total}</td></tr>`;
-  });
-  html+='</tbody></table>';
-  document.getElementById(containerId).innerHTML=html;
+/* ═══════════════════ ORDERS ════════════════════════ */
+let orderFilter='all', orderQuery='';
+function orderTable(list, actions){
+  if(!list.length) return '<div class="empty-row">Nenhum pedido encontrado</div>';
+  return `<table><thead><tr><th>Pedido</th><th>Cliente</th><th>Mesa</th><th>Itens</th><th>Status</th><th>Há</th><th>Total</th>${actions?'<th></th>':''}</tr></thead><tbody>
+    ${list.map(o=>`<tr>
+      <td class="t-id">#${o.id}</td><td class="t-cust">${o.cust}</td><td>${o.mesa}</td><td class="t-item">${o.item}</td>
+      <td>${badge(o.status)}</td><td class="t-time">${o.min} min</td><td class="t-total">${fmt(o.total)}</td>
+      ${actions?`<td>${o.status==='new'||o.status==='prep'?`<button class="act" onclick="advance(${o.id})" title="${o.status==='new'?'Iniciar preparo':'Concluir'}">${ic(o.status==='new'?'chev-r':'check')}</button>`:''}</td>`:''}
+    </tr>`).join('')}</tbody></table>`;
 }
+function renderOrders(){
+  const t=orderQuery.trim().toLowerCase();
+  const list=ORDERS.filter(o=>(orderFilter==='all'||o.status===orderFilter) && (!t||`${o.id} ${o.cust} ${o.item}`.toLowerCase().includes(t)));
+  $('all-orders').innerHTML=orderTable(list,true);
+  $('order-chips').innerHTML=[['all','Todos'],...Object.entries(STATUS).map(([k,v])=>[k,v[0]])]
+    .map(([k,l])=>`<button class="chip${k===orderFilter?' active':''}" onclick="orderFilter='${k}';renderOrders()">${l}</button>`).join('');
+}
+function searchOrders(v){ orderQuery=v; navTo(1); renderOrders(); }
+function advance(id){ const o=ORDERS.find(x=>x.id===id); o.status=o.status==='new'?'prep':'done'; renderAll(); }
+
+/* queue checklist on Painel */
+function renderQueue(){
+  const list=ORDERS.filter(o=>o.status!=='canc').slice(0,5);
+  $('queue').innerHTML=list.map(o=>`
+    <div class="q-item ${o.status==='done'?'done':''}" onclick="toggleDone(${o.id})">
+      <span class="check">${o.status==='done'?ic('check'):''}</span>
+      <div class="q-name">${o.item}<small>#${o.id} · ${o.cust} · Mesa ${o.mesa}</small></div>
+      <div class="q-time">${o.min} min</div>
+    </div>`).join('');
+  const open=ORDERS.filter(o=>o.status==='new'||o.status==='prep').length;
+  $('nav-queue').textContent=open; $('nav-queue').hidden=!open;
+}
+function toggleDone(id){ const o=ORDERS.find(x=>x.id===id); o.status=o.status==='done'?'prep':'done'; renderAll(); }
+function renderAll(){ renderQueue(); renderOrders(); $('recent-orders').innerHTML=orderTable(ORDERS.slice(0,5)); }
 
 /* ═══════════════════ TOP PRODUCTS ══════════════════ */
-function renderTopProducts(){
-  let html='';
-  TOP_PRODUCTS.forEach(p=>{
-    html+=`<div class="prod-item">
-      <div class="prod-row">
-        <div class="prod-left">
-          <div class="prod-thumb" style="background:${p.color}22">☕</div>
-          <div><div class="prod-name">${p.name}</div><div class="prod-orders">${p.orders} orders</div></div>
-        </div>
-        <div class="prod-revenue">$${p.revenue}</div>
-      </div>
-      <div class="prod-bar-bg"><div class="prod-bar-fill" style="width:${p.pct}%;background:linear-gradient(90deg,${p.color},${p.color}88)"></div></div>
-    </div>`;
-  });
-  document.getElementById('top-products-list').innerHTML=html;
+function renderTop(){
+  const max=TOP[0].orders;
+  $('top-products').innerHTML=TOP.map((p,i)=>`
+    <div class="prod">
+      <div class="prod-row"><span class="prod-rank">${i+1}</span><div class="prod-name">${p.name}<small>${p.orders} pedidos</small></div><div class="prod-rev">${fmt(p.revenue)}</div></div>
+      <div class="bar"><i style="width:${p.orders/max*100}%;opacity:${1-i*.15}"></i></div>
+    </div>`).join('');
 }
 
 /* ═══════════════════ MENU ══════════════════════════ */
-function renderMenu(filter){
-  const list = filter==='All' ? MENU_ITEMS : MENU_ITEMS.filter(m=>m.cat===filter);
-  let html='';
-  list.forEach(m=>{
-    html+=`<div class="card menu-item" style="opacity:${m.available?1:.55}">
-      <div class="menu-emoji-lg"><span>${m.emoji}</span></div>
-      <div class="menu-item-name">${m.name}</div>
-      <div class="menu-item-cat">${m.cat}</div>
-      <div class="menu-item-foot">
-        <div class="menu-item-price">${m.price}</div>
-        <span class="${m.available?'avail-on':'avail-off'}">${m.available?'Active':'Off'}</span>
-      </div>
-    </div>`;
-  });
-  document.getElementById('menu-grid').innerHTML=html;
+let menuCat='All';
+function renderMenu(){
+  $('menu-chips').innerHTML=CATS.map(([k,l])=>`<button class="chip${k===menuCat?' active':''}" onclick="menuCat='${k}';renderMenu()">${l}</button>`).join('');
+  const list=MENU.filter(m=>menuCat==='All'||m.cat===menuCat);
+  $('menu-grid').innerHTML=list.map(m=>`
+    <div class="card m-card ${m.on?'':'off'}">
+      <div class="tile"><svg class="sky" aria-hidden="true"><use href="#sky" width="100%" height="100%"/></svg>${ic(CAT_IC[m.cat],'tile-ic')}${photo(m)}</div>
+      <div class="m-name">${m.name}</div>
+      <div class="m-cat">${CAT_LBL[m.cat]} · ${m.on?'Disponível':'Esgotado'}</div>
+      <div class="m-foot"><div class="m-price">${fmt(m.price)}</div><div class="toggle ${m.on?'on':''}" role="switch" aria-checked="${m.on}" aria-label="Disponibilidade de ${m.name}" onclick="toggleItem(${MENU.indexOf(m)})"></div></div>
+    </div>`).join('');
+  const on=MENU.filter(m=>m.on).length;
+  $('menu-sub').textContent=`${on} de ${MENU.length} itens disponíveis no app`;
 }
-function filterMenu(cat, btn){
-  document.querySelectorAll('#menu-filter-tabs .filter-tab').forEach(b=>b.classList.remove('active'));
-  btn.classList.add('active');
-  renderMenu(cat);
-}
+function toggleItem(i){ MENU[i].on=!MENU[i].on; renderMenu(); renderPosGrid(); }
 
 /* ═══════════════════ CUSTOMERS ═════════════════════ */
 function renderCustomers(){
-  let html='';
-  CUSTOMERS.forEach(c=>{
-    html+=`<div class="card cust-card">
-      <div class="cust-avatar">${c.avatar}</div>
-      <div class="cust-info"><div class="cust-name">${c.name}</div><div class="cust-sub">${c.visits} visitas · Último: ${c.last}</div></div>
-      <div class="cust-spend"><div class="cust-total">${c.total}</div><div class="cust-lbl">total gasto</div></div>
-    </div>`;
-  });
-  document.getElementById('customers-grid').innerHTML=html;
+  $('customers').innerHTML=CUSTOMERS.map(c=>`
+    <div class="card cust">
+      <div class="avatar">${initials(c.name)}</div>
+      <div class="cust-info"><div class="cust-name">${c.name}${c.visits>=20?'<span class="lvl">VIP</span>':''}</div><div class="cust-sub">${c.visits} visitas · último pedido há ${c.last}</div></div>
+      <div class="cust-spend"><b>${fmt(c.total)}</b><small>GASTO TOTAL</small></div>
+    </div>`).join('');
 }
 
-/* ═══════════════════ ANALYTICS ═════════════════════ */
-function buildAnalyticsCharts(){
-  makeAreaChart('analytics-revenue-chart', SALES_LABELS, SALES_DATA, '#C98B4B');
-  makeBarChart('analytics-bar-chart', WEEKLY_LABELS, WEEKLY_DATA, '#2E6B52');
-
-  const pieData = [{name:"Hot",value:260,color:"#1F4D3A"},{name:"Cold",value:232,color:"#7FB59A"},{name:"Food",value:60,color:"#C98B4B"}];
-  new Chart(document.getElementById('pie-chart').getContext('2d'),{
-    type:'doughnut',
-    data:{ labels:pieData.map(d=>d.name), datasets:[{ data:pieData.map(d=>d.value), backgroundColor:pieData.map(d=>d.color), borderWidth:0, hoverOffset:4 }] },
-    options:{ cutout:'60%', plugins:{legend:{display:false},tooltip:{backgroundColor:'#FFFFFF',borderColor:'#E6DAC6',borderWidth:1,bodyColor:'#1B2B24',padding:10}}, animation:{duration:800} }
-  });
-  let leg='';
-  pieData.forEach(d=>{ leg+=`<div class="pie-legend-item"><div class="pie-dot" style="background:${d.color}"></div><div><div class="pie-legend-name">${d.name}</div><div class="pie-legend-sub">${d.value} orders</div></div></div>`; });
-  document.getElementById('pie-legends').innerHTML=leg;
-}
-
-/* ═══════════════════ PERIOD SWITCH ════════════════ */
+/* ═══════════════════ CHARTS ════════════════════════ */
 let revenueChart;
-const PERIOD_DATA = {
-  daily:  { labels:["Mon","Tue","Wed","Thu","Fri","Sat","Sun"], data:[420,680,540,820,960,1240,1080] },
-  weekly: { labels:["W1","W2","W3","W4"], data:[3200,4100,3800,5200] },
-  monthly:{ labels:["Jan","Feb","Mar","Apr","May","Jun"], data:[18000,21000,19500,24000,22500,26000] },
-};
-function switchPeriod(btn, period){
-  document.querySelectorAll('.period-btn').forEach(b=>b.classList.remove('active'));
-  btn.classList.add('active');
-  const d = PERIOD_DATA[period];
-  revenueChart.data.labels = d.labels;
-  revenueChart.data.datasets[0].data = d.data;
-  revenueChart.update();
+function switchPeriod(p,btn){
+  document.querySelectorAll('#period-seg button').forEach(b=>b.classList.toggle('active',b===btn));
+  const d=PERIOD[p];
+  $('rev-sub').textContent=d.sub;
+  revenueChart.data.labels=d.labels; revenueChart.data.datasets[0].data=d.data; revenueChart.update();
+}
+function buildAnalytics(){
+  areaChart('an-revenue',PERIOD.daily.labels,PERIOD.daily.data);
+  barChart('an-monthly',PERIOD.monthly.labels,PERIOD.monthly.data,true);
+  new Chart($('an-donut'),{type:'doughnut',
+    data:{labels:DONUT.map(d=>d[0]),datasets:[{data:DONUT.map(d=>d[1]),backgroundColor:SHADES,borderWidth:3,borderColor:'#fff',hoverOffset:6,borderRadius:6}]},
+    options:{cutout:'72%',maintainAspectRatio:false,plugins:{legend:{display:false},tooltip:{...TOOLTIP,callbacks:{label:c=>c.parsed+' pedidos'}}}}});
+  const tot=DONUT.reduce((s,d)=>s+d[1],0);
+  $('donut-total').textContent=tot;
+  $('donut-legend').innerHTML=legend(DONUT.map(([l,v])=>[l,`${v} · ${Math.round(v/tot*100)}%`]));
 }
 
-/* ═══════════════════ FILTER ORDERS ════════════════ */
-function filterOrders(status, btn){
-  document.querySelectorAll('#orders-filter-tabs .filter-tab').forEach(b=>b.classList.remove('active'));
-  btn.classList.add('active');
-  const list = status==='All' ? ALL_ORDERS : ALL_ORDERS.filter(o=>o.status===status);
-  renderOrdersTable(list.length?list:[], 'all-orders-table');
+/* ═══ THEME ═════════════════════════════════════════ */
+function setTheme(t){
+  document.documentElement.dataset.theme=t;
+  try{ localStorage.setItem('imaji-theme',t); }catch(e){}
+  document.querySelectorAll('[data-theme-ic]').forEach(el=>el.innerHTML=`<use href="#i-${t==='dark'?'sun':'moon'}"/>`);
+  document.querySelectorAll('[data-theme-sw]').forEach(el=>{ el.classList.toggle('on',t==='dark'); el.setAttribute('aria-checked',t==='dark'); });
+  if(window.onTheme) onTheme();
 }
+const toggleTheme = () => setTheme(document.documentElement.dataset.theme==='dark'?'light':'dark');
 
-/* ═══════════════════ SIDEBAR TOGGLE (mobile) ══════ */
-// Close sidebar when clicking outside
-document.addEventListener('click', e=>{
-  const sb=document.getElementById('sidebar');
-  if(sb.classList.contains('open') && !sb.contains(e.target)){
-    sb.classList.remove('open');
-  }
-});
-
-/* ═══════════════════ LOGIN ═════════════════════════ */
-const DEMO_USER = {email:"joao@imajicoffee.com", pass:"imaji123"};
-function showApp(on){
-  document.getElementById('login').classList.toggle('on', !on);
-  document.getElementById('app').classList.toggle('on', on);
-  if(on) setTimeout(()=>window.dispatchEvent(new Event('resize')), 50);
+/* chart colors follow the theme */
+const cssVar = n => getComputedStyle(document.documentElement).getPropertyValue(n).trim();
+function onTheme(){
+  if(typeof Chart==='undefined') return;
+  Chart.defaults.color = cssVar('--muted');
+  Object.values(Chart.instances).forEach(c=>{
+    const y=c.options.scales&&c.options.scales.y; if(y) y.grid.color=cssVar('--line');
+    c.data.datasets.forEach(d=>{
+      if(c.config.type==='line'){ d.pointBackgroundColor=cssVar('--card'); d.pointBorderColor=cssVar('--acc'); d.borderColor=cssVar('--acc'); }
+      if(c.config.type==='bar') d.backgroundColor=d.data.map((_,i)=>i===d.data.length-1?cssVar('--acc'):cssVar('--acc4'));
+      if(c.config.type==='doughnut'){ d.borderColor=cssVar('--card'); d.backgroundColor=SHADES.map((x,i)=>i===0?cssVar('--acc'):x); }
+    });
+    c.update('none');
+  });
 }
-function doLogin(e){
-  e.preventDefault();
-  const em = document.getElementById('lg-email').value.trim().toLowerCase();
-  const pw = document.getElementById('lg-pass').value;
-  const err = document.getElementById('lg-error');
-  if(em===DEMO_USER.email && pw===DEMO_USER.pass){
-    err.classList.remove('show');
-    try{ if(document.getElementById('lg-remember').checked) sessionStorage.setItem('imaji-admin','1'); }catch(_){}
-    showApp(true); navTo(0,null);
-  } else { err.classList.add('show'); }
-  return false;
-}
-function doLogout(){
-  try{ sessionStorage.removeItem('imaji-admin'); }catch(_){}
-  document.getElementById('lg-pass').value='';
-  showApp(false);
-}
-function togglePass(){ const i=document.getElementById('lg-pass'); i.type = i.type==='password' ? 'text' : 'password'; }
 
 /* ═══════════════════ INIT ══════════════════════════ */
 (function init(){
-  // Dashboard
-  renderOrdersTable(ALL_ORDERS,'recent-orders-table',5);
-  renderTopProducts();
+  const h=new Date().getHours();
+  $('hello').innerHTML=`${h<12?'Bom dia':h<18?'Boa tarde':'Boa noite'}, <span>João</span>`;
+  const d=new Date().toLocaleDateString('pt-BR',{weekday:'long',day:'numeric',month:'long'});
+  $('today').textContent=d[0].toUpperCase()+d.slice(1)+' · Imaji Coffee Co.';
 
-  // Revenue chart
-  revenueChart = makeAreaChart('revenue-chart', SALES_LABELS, SALES_DATA, '#1F4D3A');
-  makeBarChart('weekly-chart', WEEKLY_LABELS, WEEKLY_DATA, '#1F4D3A');
+  const C=2*Math.PI*64, ring=$('goal-ring');
+  ring.style.strokeDasharray=C; ring.style.strokeDashoffset=C;
+  requestAnimationFrame(()=>requestAnimationFrame(()=>ring.style.strokeDashoffset=C*(1-.78)));
+  $('goal-legend').innerHTML=legend(GOAL_CATS.map(([l,v])=>[l,v+'%']));
 
-  // Orders page
-  renderOrdersTable(ALL_ORDERS,'all-orders-table');
-
-  // Menu
-  renderMenu('All');
-
-  // Customers
-  renderCustomers();
-
-  // Sessão
-  let logged=false; try{ logged = sessionStorage.getItem('imaji-admin')==='1'; }catch(_){}
-  showApp(logged);
+  renderAll(); renderTop(); renderMenu(); renderCustomers();
+  $('pos-mesa').innerHTML=Array.from({length:12},(_,i)=>{ const n=String(i+1).padStart(2,'0'); return `<option value="${n}">Mesa ${n}</option>`; }).join('');
+  renderPos();
+  document.body.classList.add('locked'); setRole('manager');
+  $('rev-sub').textContent=PERIOD.daily.sub;
+  revenueChart=areaChart('revenue-chart',PERIOD.daily.labels,PERIOD.daily.data);
+  barChart('weekly-chart',WEEKLY_ORDERS.labels,WEEKLY_ORDERS.data);
+  setTheme(document.documentElement.dataset.theme);
 })();
 </script>
 </body>

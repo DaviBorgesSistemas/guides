@@ -47,26 +47,29 @@ Origem da ideia: backlog da [trilha Flutter](../../ideias/01-estudo/trilha-flutt
 
 | Funcionalidade | Detalhe no protótipo |
 |---|---|
-| Feed de atividade | Posts de quem o usuário segue (terminou, começou, avaliou, abandonou) e curtir; deixar de seguir esconde os posts |
-| Pessoas | Seguir/Seguindo, livros em comum; o contador "seguindo" do perfil acompanha |
-| Grupos / clubes | Lista ("Meus clubes" e "Descobrir"), entrar/sair, detalhe com leitura do mês, cronograma e discussão com publicação de mensagens |
-| **Criar clube do livro** | Formulário com ícone, nome, descrição, livro do mês, início/término e visibilidade (público ou só por convite). O administrador troca o livro do mês, convida amigos que segue (ou copia o link) e pode excluir o clube. O cronograma divide as páginas do livro pelas semanas do período |
-| Desafios | Participar; progresso calculado a partir da estante (clássicos BR, ficção científica, mil páginas, leitor curioso) |
+| Feed de atividade | Abas Geral (toda a comunidade), Amigos (quem você segue e segue você de volta), Minhas (seus registros e avaliações) e Seguindo. Posts de progresso com barra, % lido, "páginas X de Y" e tempo estimado (lido e total); reação em emoji; texto com spoiler fica escondido atrás de "Alerta de spoiler" até o toque; curtir |
+| Pessoas | Seguir/Seguindo, livros em comum e "segue você"; no Perfil, Seguidores, Seguindo e Amigos (mútuos) abrem listas com "Seguir de volta" |
+| Grupos / clubes | Criar grupo (ícone, nome, descrição, livro, datas, público/privado), lista ("Meus grupos" e "Descobrir"), entrar/sair, detalhe com leitura do mês, cronograma e discussão com publicação de mensagens |
+| **Criar grupo** | Formulário com ícone, nome, descrição, livro do mês, início/término e visibilidade (público ou só por convite). O administrador troca o livro do mês, convida amigos que segue (ou copia o link) e pode excluir o grupo. O cronograma divide as páginas do livro pelas semanas do período |
+| Desafios | Lista com participantes e progresso; cada desafio abre detalhe e regras (ⓘ). **Dias seguidos**: sequência atual, recorde, dias lidos no ano, calendário mensal navegável e dias lidos por mês; conta dia com registro no histórico ou no cronômetro. **Leia mais!**: etapas de 3, 6, 12, 24 e 50 livros; só conta livro concluído no ano com nota e resenha (mínimo de 20 caracteres). Outros: clássicos BR, ficção científica, mil páginas, leitor curioso |
 | Página do livro | Sinopse, nota média da comunidade, quantos estão lendo/leram/querem, resenhas da comunidade com curtir; abre também para livros fora da estante |
-| Prateleiras personalizadas | Tags Favoritos, Tenho, Troco, Emprestado (filtro na estante) |
+| Prateleiras personalizadas | Tags Favoritos, Tenho, Desejados, Troco, Emprestado (filtro na estante; atalhos no Perfil) |
 | Anotações e trechos | Trecho ou comentário com página, por livro |
-| Estante | Ordenação (título, autor, nota) e visualização em grade ou lista |
+| Estante | Opção "Todos" com contagem por estado, busca dentro da estante (título, autor ou ISBN), ordenação (título, autor, nota) e visualização em grade ou lista |
 | Metas | Gêneros lidos e desafios ativos |
 | **Relendo** | Quinto estado: reinicia o progresso em 0, mantém a leitura anterior contada e acumula "lido N vezes" |
 | **Cronômetro de leitura** | Barra fixa no topo com o tempo correndo; ao parar, registra minutos e páginas da sessão; histórico por livro; alimenta "min por dia" e as horas das estatísticas |
 | **Empréstimos com prazo** | "Emprestei a" ou "Peguei emprestado de", com data de devolução; aviso na Início quando faltam 3 dias ou menos, ou está atrasado |
 | **Privacidade em três níveis** | Público, Seguidores ou Privado, por livro e como padrão dos novos; o perfil só entra no ranking Geral se for público |
 | **Exportar dados** | Perfil > Seus dados: CSV da estante e JSON completo |
-| **Ranking de leitura** | Aba Social > Ranking: por livros, páginas ou sequência; período ano/mês; escopo amigos/geral; pódio, sua posição e quanto falta para ultrapassar o próximo |
+| **Ranking de leitura** | Em Metas > Ranking e em Social > Ranking: por páginas lidas; período ano/mês; escopo Amigos/Geral. Participa quem definiu meta de leitura (Geral: perfis públicos, inclusive contas criadas no protótipo). Sua posição, níveis por percentil (bronze 25%, prata 20%, ouro 15%, jade 10%, quartzo 5%, safira 1% do topo), quanto falta para o próximo nível, se subiu ou caiu desde a última visita, pódio e regras (ⓘ) |
 | **Estatísticas do ano** | Aba Metas > Estatísticas do ano: livros, páginas, horas estimadas, média/mês, melhor mês, nota média, gênero e autor favoritos, maior/menor livro, páginas por mês, distribuição de notas, melhores do ano, posição no ranking |
 | **Fila TBR** | "Quero ler" vira fila priorizada: ordem manual (subir/descer/topo), tempo estimado, "Começar a ler", sorteio do próximo livro, compartilhar fila; aparece também na Início e no Perfil |
+| **Login, cadastro e recuperação de senha** | Tela de entrada antes do app: login por e-mail ou usuário; cadastro (nome, usuário, e-mail, senha com confirmação, mínimo de 8 caracteres; e-mail e usuário únicos); "Esqueci minha senha" com código de 6 dígitos válido por 15 min (o protótipo mostra o código na tela, sem e-mail); "Sair da conta" no Perfil. Conta de demonstração: `demo@estante.app` / `estante123`, com os dados de exemplo. Contas novas começam com estante vazia e perfil público |
+| **Histórico de leitura** | No livro, "Registrar leitura": página ou porcentagem, impressões, "Contém spoiler" e reação (😍 😂 🥹 😱 😴 🤯). Lista dos registros com % e tempo estimado e resumo das suas reações; o registro vai para o feed e conta para Dias seguidos. A resenha também tem "Contém spoiler" |
+| **Perfil** | Frase de apresentação e nome editáveis; painel com páginas, Lido, Lendo, Quero ler, Relendo, Abandonei, Resenhas e Meta (cada número abre a estante filtrada); "Complete seu perfil" com % e o que falta; card da meta com livros em andamento e ritmo de páginas por dia para fechar a meta |
 
-No protótipo os dados sociais são fictícios e fixos; estante, seguir, curtidas, grupos e desafios ficam salvos no `localStorage`.
+No protótipo os dados sociais são fictícios e fixos; contas, estante, seguir, curtidas, grupos e desafios ficam salvos no `localStorage` deste navegador, separados por conta. A senha é guardada como hash simples, só para não ficar em texto puro; no produto real, hash forte (argon2/bcrypt) no servidor e código de recuperação enviado por e-mail.
 
 ### 3.3 Pós-MVP
 
@@ -197,30 +200,30 @@ Todas as tabelas do usuário têm `atualizado_em` e `excluido_em` (soft delete) 
 
 ## 10. Identidade visual
 
-Baseada nas referências em `.claude/estilo-referencia/`: fundo off-white quente, cartões brancos arredondados com sombra suave, **verde-floresta** como cor de ação, âmbar para estrelas, tipografia sem serifa arredondada e títulos de livro em serifa para dar clima de leitura. Paleta usada no protótipo:
+Estilo **azul-marinho** (referência enviada em nov/2026): fundo branco, cartões em azul bem claro com sombra leve, títulos em marinho, **um cartão principal preenchido de marinho** em cada tela ("Lendo agora", bloco do perfil, sua posição no ranking), ícones de traço fino, ícones de lista em bolhas redondas e barra inferior colada na borda com o botão + encaixado no centro. Tipografia **Plus Jakarta Sans**; **Lora** (serifa) só nos títulos e capas de livro. Emojis ficam para conteúdo (reações, desafios, prateleiras), não para navegação.
 
-| Token | Valor | Uso |
-|---|---|---|
-| `--bg` | `#F4F1EA` | Fundo |
-| `--card` | `#FFFFFF` | Cartões |
-| `--primary` | `#2F5D46` | Ação, progresso, aba ativa |
-| `--primary-soft` | `#E3EDE6` | Fundos de destaque |
-| `--accent` | `#D98E3F` | Estrelas, sequência |
-| `--text` / `--muted` | `#1F2A24` / `#6B766F` | Texto |
+Telas no formato da referência:
+- **Início:** barra de topo (grade, título, tema), "Olá, Nome!", busca em pílula, cartão de boas-vindas com contorno e ilustração ("Registrar leitura"), "Lendo agora" em grade de cartões de progresso (o primeiro em marinho, com "+10" no canto).
+- **Perfil:** bloco marinho com foto, nome, @usuário, frase e Seguidores / Seguindo / Amigos; abaixo, o painel de números e a meta.
+- Na web, a barra de topo some (a barra lateral já cumpre o papel) e os cartões de progresso viram grade de várias colunas.
 
-### 10.1 Tema claro e escuro
+### 10.1 Paletas
 
-O protótipo tem três opções: **Claro**, **Escuro** e **Automático** (segue o sistema, que é o padrão). O botão ☀️/🌙 fica na Início (celular) e na barra lateral (web); a escolha completa fica em Perfil > Aparência e é guardada no `localStorage`. Todas as cores vêm de variáveis CSS; o tema escuro usa o mesmo verde mais claro como ação, com texto escuro sobre ele:
+Em Perfil > Aparência dá para trocar a cor do app; a escolha é salva por conta. **Marinho** é o padrão.
 
-| Token | Claro | Escuro |
-|---|---|---|
-| `--bg` | `#F4F1EA` | `#121714` |
-| `--card` | `#FFFFFF` | `#1C2420` |
-| `--primary` / `--on-primary` | `#2F5D46` / `#FFFFFF` | `#6DBA93` / `#0E1A13` |
-| `--primary-soft` | `#E3EDE6` | `#2A4436` |
-| `--accent` | `#D98E3F` | `#E5A55A` |
-| `--text` / `--muted` | `#1F2A24` / `#6B766F` | `#E8EEEA` / `#98A59D` |
-| `--line` | `#E8E3D8` | `#2B3630` |
+| Paleta | `--primary` claro | `--bg` / `--card` claro | `--primary` escuro |
+|---|---|---|---|
+| **Marinho** (padrão) | `#143A7A` | `#FFFFFF` / `#EEF3FC` | `#8EB1F3` |
+| Esmeralda | `#0F6E5F` | `#F3F6F5` / `#FFFFFF` | `#4CC2A8` |
+| Oliva | `#4B6B3C` | `#F5F4EE` / `#FFFFFF` | `#9CC27F` |
+| Azul | `#2F6BDB` | `#EEF3FA` / `#FFFFFF` | `#7EA8F5` |
+| Roxo | `#6C47E6` | `#F5F3FB` / `#FFFFFF` | `#A992FF` |
+
+Tokens comuns: `--title` (marinho no Marinho claro; igual ao texto nas demais), `--primary-soft` para fundos de destaque, `--accent` âmbar para sequência e estrelas, `--danger` `#C2412D`.
+
+### 10.2 Tema claro e escuro
+
+Três opções: **Claro**, **Escuro** e **Automático** (segue o sistema, que é o padrão). O botão de sol/lua fica na Início (celular) e na barra lateral (web); a escolha completa fica em Perfil > Aparência. Cada paleta tem sua versão escura, com a cor principal mais clara e texto escuro sobre ela. Tema e paleta são aplicados antes de a página pintar, sem piscar.
 
 ## 11. Conteúdo da pasta
 
