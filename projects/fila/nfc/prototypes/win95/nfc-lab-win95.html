@@ -1065,6 +1065,20 @@ body{
 .fc.run{background:var(--warning-container);color:var(--on-warning-container);}
 .fc.ok{background:var(--success-container);color:var(--on-success-container);}
 .fc.err{background:var(--error-container);color:var(--error);}
+/* Backend: lista de equipamentos do Supabase */
+.eqlist{margin:0 16px 14px;display:flex;flex-direction:column;gap:8px;}
+.eqi{display:flex;align-items:center;gap:12px;padding:12px 14px;background:var(--s1);border:1px solid var(--bd);border-radius:var(--r-md);}
+.eqi.on{border-color:var(--primary);box-shadow:0 0 0 2px var(--primary-container);}
+.eqi-ico{width:36px;height:36px;border-radius:50%;background:var(--s4);display:flex;align-items:center;justify-content:center;color:var(--on-surface-v);flex-shrink:0;}
+.eqi-b{flex:1;min-width:0;}
+.eqi-n{font-weight:600;font-size:14px;color:var(--on-surface);}
+.eqi-m{font-size:11px;color:var(--on-surface-v);}
+.eqi-w{text-align:right;font-size:12px;color:var(--on-surface-v);}
+.eqi-w b{display:block;font-size:14px;color:var(--on-surface);}
+.eqi.sk .eqi-ico,.eqi.sk .eqi-n,.eqi.sk .eqi-m{background:var(--s4);border-radius:6px;color:transparent;animation:eqpulse 1.2s ease-in-out infinite;}
+.eqi.sk .eqi-n{width:60%;} .eqi.sk .eqi-m{width:40%;margin-top:4px;}
+@keyframes eqpulse{50%{opacity:.4}}
+.eqempty{padding:24px 16px;text-align:center;background:var(--s1);border:1px solid var(--bd);border-radius:var(--r-md);font-size:13px;color:var(--on-surface-v);}
 .dn{display:none;}
 
 /* ══ PRINTER ══ */
@@ -2235,24 +2249,9 @@ input:focus,textarea:focus,select:focus{box-shadow:var(--w-in)!important;outline
         <button class="apist-vbtn" onclick="setApistVariant('backend','err',this)">Erro</button>
         <button class="apist-vbtn" onclick="setApistVariant('backend','loading',this)">Conectando</button>
       </div>
-      <!-- storybook: Diagnostic Step List (id: diagstep) -->
-      <div class="slabel">Fluxo técnico</div>
-      <div class="fdiag">
-        <div class="fs" id="fs1"><div class="fn">1</div><div class="ft">Tag NFC lida</div><span class="fc wait" id="fc1">AGUARDANDO</span></div>
-        <div class="fs" id="fs2"><div class="fn">2</div><div class="ft">Extrair ID</div><span class="fc wait" id="fc2">AGUARDANDO</span></div>
-        <div class="fs" id="fs3"><div class="fn">3</div><div class="ft">Consultar API</div><span class="fc wait" id="fc3">AGUARDANDO</span></div>
-        <div class="fs" id="fs4"><div class="fn">4</div><div class="ft">Exibir dados</div><span class="fc wait" id="fc4">AGUARDANDO</span></div>
-        <div class="fs" id="fs5"><div class="fn">5</div><div class="ft">Salvar histórico</div><span class="fc wait" id="fc5">AGUARDANDO</span></div>
-      </div>
-      <div class="card">
-        <div class="crow"><span class="ctitle">Resposta backend</span><span class="rchip idle" id="apichip">—</span></div>
-        <div class="rjson" id="apires" style="color:var(--on-surface-v);font-style:italic;font-family:var(--font);font-size:12px">Nenhuma consulta ainda. Toque em "Simular Leitura NFC" ou leia uma tag de equipamento no Nível 1.</div>
-      </div>
-      <div class="note" id="backend-conn-note" style="display:none;margin-bottom:10px"></div>
-      <div class="br" style="margin-bottom:16px">
-        <button class="btn bp" id="backend-run-btn" onclick="runBackendQuery(null,false)">Simular Leitura NFC</button>
-        <button class="btn bo" id="backend-offline-btn" onclick="runBackendQuery(null,true)">Offline</button>
-      </div>
+      <div class="note" id="backend-conn-note" style="display:none;margin:0 16px 10px"></div>
+      <div class="slabel">Equipamentos <span class="rchip idle" id="bk-count" style="margin-left:6px">—</span></div>
+      <div class="eqlist" id="bk-list"></div>
     </div>
 
     <!-- ══════════════════════════════════════════════
@@ -2997,27 +2996,7 @@ function setPrinterPairState(state) { setPrinterScreenState(state === 'paired' ?
 
 // ── estado de conexão do Backend gate os botões de simulação ──
 var backendConnState = 'ok'; // ok | warn | err | loading
-function updateBackendButtons() {
-  var runBtn  = document.getElementById('backend-run-btn');
-  var offBtn  = document.getElementById('backend-offline-btn');
-  var noteEl  = document.getElementById('backend-conn-note');
-  if (!runBtn) return;
-  if (backendConnState === 'err') {
-    runBtn.disabled = true;
-    offBtn.disabled = false;
-    noteEl.style.display = 'block';
-    noteEl.innerHTML = '⚠️ Supabase indisponível agora — não dá pra simular uma leitura com sucesso. Só o fluxo <b>Offline</b> (cache Hive) está disponível, porque é o que realmente aconteceria no app.';
-  } else if (backendConnState === 'loading') {
-    runBtn.disabled = true;
-    offBtn.disabled = true;
-    noteEl.style.display = 'block';
-    noteEl.innerHTML = '⏳ Ainda conectando ao Supabase — espera a conexão estabelecer (ou trocar pra "Erro"/"Conectado") antes de simular uma consulta.';
-  } else {
-    runBtn.disabled = false;
-    offBtn.disabled = false;
-    noteEl.style.display = 'none';
-  }
-}
+function updateBackendButtons() { renderBackendList(); }
 
 // ── NFC STATE MACHINE ────────────────────────────────────
 var nfcCurrentState = 'empty';
@@ -3251,7 +3230,7 @@ function doReadWith(p) {
     setTimeout(function() {
       toast('🔗 payload "equipment" detectado → abrindo Backend');
       nav('backend', 4);
-      runBackendQuery(p.id, false);
+      runBackendQuery(p.id);
     }, 1000);
   }
 }
@@ -3281,6 +3260,7 @@ function escHtml(s) {
 }
 
 setNfcState('empty');
+setTimeout(renderBackendList, 0);
 
 function fmtJ(o) {
   return Object.entries(o).map(function(e) {
@@ -3752,7 +3732,39 @@ var apiMocks = [
   {id:'leg_press_01',   name:'Leg Press',   muscle:'Quadríceps', last_weight:80, next_weight:85, reps:12},
   {id:'bench_press_02', name:'Supino Reto', muscle:'Peitoral',   last_weight:60, next_weight:65, reps:10},
   {id:'pull_down_03',   name:'Puxada Alta', muscle:'Dorsais',    last_weight:50, next_weight:55, reps:12},
+  {id:'leg_ext_04',     name:'Cadeira Extensora', muscle:'Quadríceps', last_weight:45, next_weight:50, reps:15},
+  {id:'shoulder_05',    name:'Desenvolvimento',   muscle:'Ombros',     last_weight:30, next_weight:32, reps:10},
 ];
+var bkHighlight = null, bkTimer = null;
+function eqItem(m) {
+  return '<div class="eqi' + (m.id === bkHighlight ? ' on' : '') + '"><div class="eqi-ico"><span class="mi-icon" style="font-size:20px">fitness_center</span></div>' +
+    '<div class="eqi-b"><div class="eqi-n">' + m.name + '</div><div class="eqi-m">' + m.muscle + ' · ' + m.id + '</div></div>' +
+    '<div class="eqi-w"><b>' + m.next_weight + ' kg</b>' + m.reps + ' reps</div></div>';
+}
+function renderBackendList() {
+  var el = document.getElementById('bk-list'), cnt = document.getElementById('bk-count'), note = document.getElementById('backend-conn-note');
+  if (!el) return;
+  clearTimeout(bkTimer);
+  var st = backendConnState, sk = '<div class="eqi sk"><div class="eqi-ico"></div><div class="eqi-b"><div class="eqi-n">.</div><div class="eqi-m">.</div></div></div>';
+  var showList = function(cache) {
+    el.innerHTML = apiMocks.map(eqItem).join('');
+    cnt.textContent = apiMocks.length + (cache ? ' · CACHE' : '');
+    cnt.className = 'rchip ' + (cache ? 'warn' : 'ok');
+  };
+  note.style.display = 'none';
+  if (st === 'loading') {
+    el.innerHTML = sk + sk + sk; cnt.textContent = '—'; cnt.className = 'rchip idle';
+  } else if (st === 'warn') {
+    el.innerHTML = sk + sk + sk; cnt.textContent = '—'; cnt.className = 'rchip idle';
+    note.style.display = 'block'; note.innerHTML = '🐢 Conexão lenta — carregando equipamentos do Supabase...';
+    bkTimer = setTimeout(function() { if (backendConnState === 'warn') { showList(false); note.style.display = 'none'; } }, 2200);
+  } else if (st === 'err') {
+    showList(true);
+    note.style.display = 'block'; note.innerHTML = '⚠️ Supabase indisponível — exibindo a última lista salva no cache Hive.';
+  } else {
+    showList(false);
+  }
+}
 var aIdx = 0, backendRunning = false;
 
 function findEquipment(id) {
@@ -3764,86 +3776,14 @@ function findEquipment(id) {
   return r;
 }
 
-function resetBackendSteps() {
-  ['1','2','3','4','5'].forEach(function(n) {
-    var c = document.getElementById('fc'+n);
-    if (c) { c.textContent = 'AGUARDANDO'; c.className = 'fc wait'; }
-    var s = document.getElementById('fs'+n);
-    if (s) s.classList.remove('ok');
-  });
-}
-
-function markStep(n, text, cls) {
-  var c = document.getElementById('fc'+n), s = document.getElementById('fs'+n);
-  if (c) { c.textContent = text; c.className = 'fc ' + cls; }
-  if (s) s.classList.toggle('ok', cls === 'ok');
-}
-
-function runBackendQuery(id, offline) {
-  if (backendRunning) return;
-  if (backendConnState === 'loading') return;
-  if (backendConnState === 'err' && !offline) return;
-  backendRunning = true;
-  resetBackendSteps();
-
-  var slow = backendConnState === 'warn' && !offline;
-  var d1 = slow ? 3200 : 1400;
-  var d2 = slow ? 1800 : 900;
-
-  markStep(1, 'OK', 'ok');
-  markStep(2, 'OK', 'ok');
-  markStep(3, 'CONSULTANDO', 'run');
-  toast(slow ? '📡 Consultando Supabase (conexão lenta)...' : '📡 Consultando Supabase...');
-
-  setTimeout(function() {
-    if (offline) {
-      markStep(3, 'ERRO DE REDE', 'err');
-      toast('⚠️ Falha de conexão — buscando no cache Hive');
-      pushHist({icon:'☁️',cat:'api',title:'SUPABASE QUERY',meta:(id||'equipamento')+' → erro de rede',ok:false});
-
-      setTimeout(function() {
-        markStep(4, 'CACHE HIVE', 'run');
-        var r = findEquipment(id);
-        document.getElementById('apires').innerHTML = fmtJ(r);
-        var chip = document.getElementById('apichip');
-        chip.textContent = 'CACHE OFFLINE'; chip.className = 'rchip warn';
-        pushHist({icon:'💾',cat:'api',title:'EQUIPMENT_CACHE',meta:r.id+' ← equipment_cache (Hive)',ok:true});
-
-        setTimeout(function() {
-          markStep(4, 'OK (CACHE)', 'ok');
-          markStep(5, 'OK', 'ok');
-          toast('✅ Dados exibidos a partir do cache offline');
-          finishBackendRun();
-        }, 900);
-      }, 1100);
-    } else {
-      markStep(3, 'OK', 'ok');
-      markStep(4, 'EXIBINDO', 'run');
-      var r = findEquipment(id);
-      document.getElementById('apires').innerHTML = fmtJ(r);
-      var chip = document.getElementById('apichip');
-      chip.textContent = 'SUCESSO'; chip.className = 'rchip ok';
-      pushHist({icon:'☁️',cat:'api',title:'SUPABASE QUERY',meta:r.id+' → 200 OK'+(slow?' (lento)':''),ok:true});
-
-      setTimeout(function() {
-        markStep(4, 'OK', 'ok');
-        markStep(5, 'OK', 'ok');
-        toast('✅ Dados exibidos e histórico salvo');
-        finishBackendRun();
-      }, d2);
-    }
-  }, d1);
-}
-
-function finishBackendRun() {
-  setTimeout(function() {
-    resetBackendSteps();
-    document.getElementById('apichip').textContent = '—';
-    document.getElementById('apichip').className = 'rchip idle';
-    document.getElementById('apires').innerHTML = 'Nenhuma consulta ainda. Toque em "Simular Leitura NFC" ou leia uma tag de equipamento no Nível 1.';
-    document.getElementById('apires').style.cssText = 'color:var(--on-surface-v);font-style:italic;font-family:var(--font);font-size:12px';
-    backendRunning = false;
-  }, 3200);
+// Tag de equipamento lida no Nível 1: abre o Backend e destaca o item na lista
+function runBackendQuery(id) {
+  if (backendConnState === 'loading' || backendConnState === 'warn') return;
+  var r = findEquipment(id);
+  bkHighlight = r.id;
+  renderBackendList();
+  pushHist({icon:'☁️',cat:'api',title: backendConnState === 'err' ? 'EQUIPMENT_CACHE' : 'SUPABASE QUERY',
+            meta: r.id + (backendConnState === 'err' ? ' ← cache (Hive)' : ' → 200 OK'), ok:true});
 }
 
 // ── NATIVE ───────────────────────────────────────────────

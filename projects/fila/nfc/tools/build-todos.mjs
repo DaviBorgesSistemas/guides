@@ -9,7 +9,7 @@ import { join, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 const HERE = dirname(fileURLToPath(import.meta.url));
-const THEMES = join(HERE, '../../../scripts/prototipo/themes');
+const THEMES = join(HERE, '../../../../scripts/prototipo/themes');
 const SRC = join(HERE, '../prototypes/nfc-lab.html');
 const OUT = join(HERE, '../prototypes/todos/nfc-lab.html');
 const BASE = 'radiance';
