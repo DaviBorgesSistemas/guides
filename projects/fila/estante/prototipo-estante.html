@@ -801,29 +801,52 @@ function goals(){
  <button class="btn" onclick="S.gt='ano';render()">✨ Retrospectiva 2026</button></div>`;
  $('#s-goals').innerHTML=`<h1 style="margin:6px 0 4px">Metas</h1>${tabs}${S.gt==='ano'?yearStats():S.gt==='rank'?rankHtml():meta}`;
 }
+const PUBS=['Vida','Círculo do Livro','Mundo Cristão','Globo','Companhia das Letras','Rocco','Intrínseca','Sextante'],pubOf=id=>PUBS[id%PUBS.length];
 function yearStats(){
- const rd=readIds(),bs=rd.map(book),pg=pagesRead(),L='JFMAMJJASOND',cm=new Date().getMonth();
- const logm=Array(12).fill(0);Object.entries(S.log).forEach(([k,v])=>{logm[+k.slice(5)-1]+=v});
- const mxp=Math.max(1,...logm),best=logm.indexOf(Math.max(...logm));
- const rated=rd.map(i=>S.entries[i].rating||0).filter(r=>r>0);
- const avg=rated.length?(rated.reduce((a,b)=>a+b,0)/rated.length).toFixed(1):'—';
- const top=k=>{const m={};bs.forEach(b=>{m[b[k]]=(m[b[k]]||0)+1});const e=Object.entries(m).sort((a,b)=>b[1]-a[1])[0];return e?e[0]+' ('+e[1]+')':'—'};
- const bp=bs.slice().sort((a,b)=>b.p-a.p),lg=bp[0],sh=bp[bp.length-1];
- const hist=[5,4,3,2,1].map(s=>[s,rated.filter(r=>Math.max(1,Math.floor(r))===s).length]),hm=Math.max(1,...hist.map(x=>x[1]));
- const tops=rd.filter(i=>S.entries[i].rating>0).sort((a,b)=>S.entries[b].rating-S.entries[a].rating).slice(0,5);
- const pos=(rankData('friends','ano','p').find(r=>r.me)||{pos:'—'}).pos;
- const tile=(l,v,small)=>`<div class="tile"><span class="muted">${l}</span><b${small?' style="font-size:14px"':''}>${v}</b></div>`;
- return `<div class="tiles">
-  ${tile('Livros lidos',rd.length)}${tile('Páginas lidas',nf(pg))}${tile('Horas (medidas + estimadas)','≈ '+Math.round(((S.sessions||[]).reduce((a,s)=>a+s.min,0)+Math.max(0,pg-(S.sessions||[]).reduce((a,s)=>a+s.pg,0))*1.9)/60)+' h')}${tile('Média por mês',(rd.length/(cm+1)).toFixed(1)+' livros')}
-  ${tile('Melhor mês',logm[best]>0?MESES[best]+' · '+nf(logm[best])+' págs':'—',1)}${tile('Nota média que você deu',avg==='—'?avg:'★ '+avg)}${tile('Gênero favorito',top('g'),1)}${tile('Autor mais lido',top('a'),1)}
-  ${tile('Maior livro',lg?lg.t+' · '+lg.p+' págs':'—',1)}${tile('Menor livro',sh?sh.t+' · '+sh.p+' págs':'—',1)}${tile('Sequência','🔥 '+S.streak+' dias')}
-  <div class="tile" onclick="goRank()" style="cursor:pointer"><span class="muted">Ranking entre amigos</span><b>🏆 ${pos}º</b></div>
+ const cy=new Date().getFullYear(),Y=S.sy||cy,ys=[0,1,2,3,4,5].map(k=>cy-k),yOf=e=>+String(e.end||cy).slice(0,4);
+ const rd=readIds().filter(i=>yOf(S.entries[i])===Y),bs=rd.map(book),ents=rd.map(i=>S.entries[i]);
+ const logm=Array(12).fill(0);Object.entries(S.log).forEach(([k,v])=>{if(+k.slice(0,4)===Y)logm[+k.slice(5,7)-1]+=v});
+ const pg=logm.reduce((a,b)=>a+b,0)||bs.reduce((a,b)=>a+b.p,0),doy=Y===cy?Math.floor((Date.now()-Date.UTC(cy,0,1))/864e5)+1:365,ppd=pg/Math.max(1,doy);
+ const mon=Array(12).fill(0);ents.forEach(e=>{if(e.end)mon[+e.end.slice(5,7)-1]++});const mxm=Math.max(1,...mon),L=['Jan','Fev','Mar','Abr','Mai','Jun','Jul','Ago','Set','Out','Nov','Dez'];
+ const hist=(S.hist||[]).filter(h=>+h.d.slice(0,4)===Y),rc={};hist.forEach(h=>{if(h.rx)rc[h.rx]=(rc[h.rx]||0)+1});const rt=Object.values(rc).reduce((a,b)=>a+b,0),topR=Object.keys(rc).sort((a,b)=>rc[b]-rc[a])[0];
+ const si=streakInfo(),dow=new Date().getDay(),W='DSTQQSS';
+ const rated=ents.map(e=>e.rating||0).filter(r=>r>0),avg=rated.length?(rated.reduce((a,b)=>a+b,0)/rated.length).toFixed(1):'—',revs=ents.filter(e=>e.review).length;
+ const cnt=(arr)=>{const m={};arr.forEach(x=>{m[x]=(m[x]||0)+1});return Object.entries(m).sort((a,b)=>b[1]-a[1])};
+ const unread=Object.keys(S.entries).filter(i=>!isRead(S.entries[i])),rem=unread.reduce((a,i)=>a+Math.max(0,book(i).p-(S.entries[i].pg||0)),0),rd2=rem/Math.max(1,ppd||1);
+ const rem2=!rem?'—':rd2>=60?Math.round(rd2/30):Math.round(rd2),remU=!rem?'':rd2>=60?(Math.round(rd2/30)===1?'mês':'meses'):'dias';
+ const big=(t,v,u,f)=>`<div class="tile" style="min-height:150px;display:flex;flex-direction:column"><b style="font-size:15px;margin:0">${t}</b><div style="margin-top:14px;font-size:30px;font-weight:700;line-height:1.1">${v}</div><div>${u}</div><div class="muted" style="margin-top:auto;font-size:12px">${f}</div></div>`;
+ const bar2=(t,a,b,l1)=>{const m=Math.max(1,a,b);return `<div class="tile" style="min-height:150px"><b style="font-size:15px;margin:0">${t}</b><div style="margin-top:16px"><div class="row gap8"><div style="height:14px;border-radius:9px;background:var(--primary);width:${a/m*80}%"></div><b style="font-size:13px;margin:0">${a}</b></div><div class="row gap8" style="margin-top:8px"><div style="height:14px;border-radius:9px;background:var(--primary-soft);width:${b/m*80}%"></div><b style="font-size:13px;margin:0">${b}</b></div></div><div class="muted" style="margin-top:12px;font-size:12px">● ${l1}<br>○ Livros lidos</div></div>`};
+ const circ=(l,s,x)=>`<div style="text-align:center;flex:1"><div style="width:34px;height:34px;margin:0 auto;border-radius:50%;display:grid;place-items:center;background:${s?'var(--primary-soft)':'var(--bg)'};${x?'box-shadow:0 0 0 2px var(--primary)':''}">${s?'📖':''}</div><div class="muted" style="margin-top:4px;font-size:12px;${x?'color:var(--primary)':''}">${l}</div></div>`;
+ const av=t=>`<div class="it" style="width:84px;text-align:center"><div style="width:64px;height:64px;border-radius:50%;background:var(--primary-soft);display:grid;place-items:center;margin:0 auto;font-weight:700;color:var(--primary)">${esc(t[0])}</div><p style="font-family:inherit">${esc(t)}</p></div>`;
+ const pop=bs.slice().sort((a,b)=>bstat(b.id).rd-bstat(a.id).rd),lg=bs.slice().sort((a,b)=>b.p-a.p),pos=(rankData('friends','ano','p').find(r=>r.me)||{pos:'—'}).pos;
+ const row=(id,l,v)=>`<div class="row gap12" style="margin-top:12px;cursor:pointer" onclick="openBook(${id})">${cover(id,'xs')}<div style="flex:1"><div class="btitle">${book(id).t}</div><div class="muted">${book(id).a}</div><div style="margin-top:10px"><span class="muted">${l}</span><br><b>${v}</b></div></div></div>`;
+ const fm=cnt(ents.map(e=>e.fmt||'Físico')),fmc=k=>(fm.find(x=>x[0]===k)||[0,0])[1];
+ const emp=m=>`<div class="muted" style="margin-top:8px">${m}</div>`;
+ return `<div class="hs" style="margin-bottom:12px">${ys.map(y=>`<button class="chip ${y===Y?'on':''}" style="padding:10px 22px;font-size:14px" onclick="S.sy=${y};render()">${y}</button>`).join('')}</div>
+ <div class="card"><div class="row between"><div><h2>Como está a semana</h2><div class="muted">Vezes que você fez um histórico de leitura</div></div><b style="color:#ff8a1f;font-size:18px">🔥 ${si.cur}</b></div><div class="row" style="margin-top:16px">${W.split('').map((l,k)=>circ(l,si.days.has(dayStr(k-dow)),k===dow)).join('')}</div></div>
+ <div class="tiles">
+  <div class="tile" style="min-height:150px;display:flex;flex-direction:column"><b style="font-size:15px;margin:0">Maior reação</b>${topR?`<div style="font-size:46px;margin:10px 0 6px">${RX[topR][0]}</div><div>${RX[topR][1]}</div><div class="muted" style="font-size:12px">Usado ${rc[topR]} vez${rc[topR]>1?'es':''}</div>`:emp('Sem reações em '+Y)}</div>
+  ${big('Meta do Ano',nf(Math.round(pg)),'páginas',ppd.toFixed(1).replace('.',',')+' páginas/dia')}
+  ${bar2('Avaliações',rated.length,rd.length,'Avaliações feitas')}${bar2('Resenhas',revs,rd.length,'Resenhas feitas')}
+  ${big('Dias seguidos',si.cur,'dias lendo','recorde: '+si.rec+' dias')}${big('Ritmo de leitura',Math.round(ppd),'páginas por dia',nf(Math.round(pg))+' lidas em '+Y)}
  </div>
- <div class="ygrid">
- <div class="card wide"><h2>Páginas por mês</h2><div class="bars">${logm.map((m,i)=>`<div class="${i===cm?'cur':''}"><i style="height:${m/mxp*80+3}%"></i>${L[i]}</div>`).join('')}</div></div>
- <div class="card"><h2>Distribuição das suas notas</h2>${hist.map(([s,c])=>`<div class="hist"><span class="stars" style="width:30px">${s}★</span><div class="bar"><span style="width:${c/hm*100}%"></span></div><b>${c}</b></div>`).join('')}</div>
- <div class="card"><h2>Seus melhores do ano</h2>${tops.map(i=>`<div class="row gap12" style="margin-top:10px;cursor:pointer" onclick="openBook(${i})">${cover(i,'xs')}<div><div class="btitle">${book(i).t}</div><div class="muted">${book(i).a}</div><div class="stars">${stars(S.entries[i].rating)}</div></div></div>`).join('')||'<div class="muted" style="margin-top:6px">Avalie livros lidos para montar seu top.</div>'}</div>
+ <div class="card"><h2>Minhas reações</h2><div class="hs" style="margin-top:10px">${Object.keys(RX).map(k=>`<div class="it" style="width:78px;text-align:center;${rc[k]?'':'opacity:.55'}"><div style="font-size:34px">${RX[k][0]}</div><p style="font-family:inherit;margin-top:2px">${RX[k][1]}</p><div class="muted" style="font-size:11px">${rt?Math.round((rc[k]||0)/rt*100):0}%</div></div>`).join('')}</div></div>
+ <div class="card"><h2>Lidos por mês</h2><div class="bars">${mon.map((m,i)=>`<div class="${Y===cy&&i===new Date().getMonth()?'cur':''}"><span style="font-size:11px;color:var(--text)">${m}</span><i style="height:${m?m/mxm*60+8:0}%;${m?'':'width:6px;height:6px;border-radius:50%'}"></i>${L[i]}</div>`).join('')}</div></div>
+ <div class="card"><h2>Gêneros mais lidos</h2><div class="hs" style="margin-top:10px">${cnt(bs.map(b=>b.g)).map(([g,c])=>`<div class="it" style="width:92px;text-align:center"><div style="height:70px;border-radius:14px;background:var(--primary);color:var(--on-primary);display:grid;place-items:center;font-size:22px;font-weight:700">${c}</div><p style="font-family:inherit">${g}</p></div>`).join('')||emp('Nenhum livro lido em '+Y)}</div></div>
+ <div class="tiles">
+  ${big('Tempo total restante',rem2,remU,unread.length+' livros não lidos')}
+  <div class="tile" style="min-height:150px;display:flex;flex-direction:column"><b style="font-size:15px;margin:0">Média de avaliação</b><div style="margin-top:18px;font-size:34px;font-weight:700"><span style="color:#f5b041">★</span> ${avg}</div><div class="muted" style="margin-top:auto;font-size:12px">${rated.length} leituras avaliadas</div></div>
  </div>
+ <div class="card"><h2>Maior e menor lido</h2>${lg.length?row(lg[0].id,'↑ Maior',lg[0].p+' páginas')+(lg.length>1?row(lg[lg.length-1].id,'↓ Menor',lg[lg.length-1].p+' páginas'):''):emp('Sem leituras em '+Y)}</div>
+ <div class="tiles">${big('Comentários em resenhas',revs*2,'comentários','Em '+revs+' resenhas')}${big('Curtidas recebidas',revs*3,'curtidas','Em resenhas')}</div>
+ <div class="card"><h2>Mais e menos popular</h2>${pop.length?row(pop[0].id,'🔥 Mais popular',nf(bstat(pop[0].id).rd)+' leitores')+(pop.length>1?row(pop[pop.length-1].id,'🧊 Menos popular',nf(bstat(pop[pop.length-1].id).rd)+' leitores'):''):emp('Sem leituras em '+Y)}</div>
+ <div class="card"><h2>Editoras mais lidas</h2><div class="hs" style="margin-top:10px">${cnt(bs.map(b=>pubOf(b.id))).map(([n,c])=>av(n)+'').map((h,k,a)=>h.replace('</p></div>','</p><div class="muted" style="font-size:12px">'+cnt(bs.map(b=>pubOf(b.id)))[k][1]+'</div></div>')).join('')||emp('—')}</div></div>
+ <div class="card"><h2>Autores mais lidos</h2><div class="hs" style="margin-top:10px">${cnt(bs.map(b=>b.a)).map(([n,c])=>av(n).replace('</p></div>','</p><div class="muted" style="font-size:12px">'+c+'</div></div>')).join('')||emp('—')}</div></div>
+ <div class="card"><h2>Top 10 lidos</h2><div class="hs" style="margin-top:10px">${rd.slice().sort((a,b)=>(S.entries[b].rating||0)-(S.entries[a].rating||0)).slice(0,10).map((i,k)=>`<div class="it" style="position:relative" onclick="openBook(${i})">${cover(i,'s')}<span style="position:absolute;left:50%;bottom:26px;transform:translateX(-50%);background:rgba(120,130,150,.85);color:#fff;border-radius:8px 8px 0 0;padding:2px 14px;font-size:13px">${k+1}º</span></div>`).join('')||emp('—')}</div></div>
+ <div class="card"><h2>Formatos mais lidos</h2><div class="row" style="margin-top:12px;justify-content:space-around;text-align:center">${[['Físico','📖'],['eBook','📱'],['Audiobook','🎧']].map(([n,e])=>`<div><div style="width:64px;height:64px;border-radius:50%;background:var(--primary-soft);display:grid;place-items:center;font-size:26px;margin:0 auto">${e}</div><div style="margin-top:6px;font-weight:600">${n}</div><div class="muted">${n==='Físico'?fmc('Físico'):fmc(n)}</div></div>`).join('')}</div></div>
+ <div class="card"><h2>Idiomas lidos</h2><div style="text-align:center;margin-top:12px"><div style="font-size:54px">🇧🇷</div><div style="font-weight:600">Português</div><div class="muted">${rd.length}</div></div></div>
+ <div class="tiles"><div class="tile" onclick="goRank()" style="cursor:pointer"><span class="muted">Ranking entre amigos</span><b>🏆 ${pos}º</b></div></div>
+ <div class="muted" style="text-align:center;margin:8px 0 12px">A estatística é baseada apenas nos livros lidos.</div>
  <button class="btn" onclick="toast('Imagem da retrospectiva gerada ✨')">Compartilhar retrospectiva</button>`;
 }
 function profile(){
@@ -958,6 +981,15 @@ function feedCard(f){
   ${f.t?(f.sp&&!mine&&!S.spo[f.k]?spoilerBtn(f.k,''):`<div style="margin-top:8px">${f.sp?'<span class="chip">⚠️ spoiler</span> ':''}${esc(f.t)}</div>`):''}
   ${mine?'':`<div class="row gap12" style="margin-top:10px"><button class="link" onclick="likeRev('${f.k}')">${lk?'♥':'♡'} ${f.l+(lk?1:0)}</button><button class="link" onclick="toast('Comentários: fora do protótipo')">💬 ${f.c}</button></div>`}</div></div></div>`;
 }
+/* saldo da meta: livros da meta do ano (e os concluídos no ano) → páginas faltantes ÷ dias restantes × média diária lida */
+function saldoRow(y,dl){
+ const ids=Object.keys(S.entries).filter(i=>{const e=S.entries[i];return e.gy===y||(isRead(e)&&String(e.end||'').slice(0,4)==y)});
+ if(!ids.length)return `<div class="muted" style="margin-top:6px;font-size:12px">Defina a "Meta de leitura" (ano ${y}) nos livros para ver seu saldo.</div>`;
+ const tot=ids.reduce((a,i)=>a+book(i).p,0),done=ids.reduce((a,i)=>{const e=S.entries[i];return a+(isRead(e)?book(i).p:Math.min(book(i).p,e.pg||0))},0);
+ const need=Math.max(0,tot-done)/dl,days=Math.max(1,Math.floor((Date.now()-Date.UTC(y,0,1))/864e5)+1);
+ const logged=Object.entries(S.log).filter(([k])=>k.slice(0,4)==y).reduce((a,[,v])=>a+v,0),avg=logged/days,saldo=Math.round(avg-need),ok=saldo>=0;
+ return `<div class="row between" style="margin-top:10px;align-items:flex-start"><div><b style="color:${ok?'#2e9e6b':'var(--danger)'}">⚡ ${ok?'+':'−'}${nf(Math.abs(saldo))} páginas</b><div class="muted" style="font-size:11px">${ok?'acima':'abaixo'} do ritmo · lê ≈ ${nf(Math.round(avg))}/dia, precisa de ≈ ${nf(Math.ceil(need))}/dia</div></div><span class="muted">${nf(done)} de ${nf(tot)}</span></div>`;
+}
 function metaCard(){
  const y=new Date().getFullYear();
  if(!S.goal)return `<div class="card row gap12"><span style="font-size:24px">🎯</span><div style="flex:1"><h2>Meta de leitura</h2><div class="muted">Defina quantos livros quer ler em ${y} e entre no ranking.</div></div><button class="pill primary" onclick="go('goals')">Definir</button></div>`;
@@ -966,7 +998,7 @@ function metaCard(){
  const pgLeft=Math.max(0,left*avg-rd.reduce((a,i)=>a+(S.entries[i].pg||0),0)),dl=Math.max(1,Math.ceil((Date.UTC(y,11,31)-Date.now())/864e5)+1);
  return `<div class="card"><div class="row between"><h2>Meta de leitura ${y}</h2><span class="muted">${n} de ${S.goal}</span></div><div class="bar" style="margin:8px 0"><span style="width:${Math.min(100,n/S.goal*100)}%"></span></div>
  ${rd.length?`<div class="hs" style="margin-top:6px">${rd.map(i=>`<div class="it" onclick="openBook(${i})">${cover(i,'s')}<p>${pct(i)}% lido</p></div>`).join('')}</div>`:''}
- <div class="muted" style="margin-top:6px">${left?`⏱ Ritmo: ≈ ${nf(Math.ceil(pgLeft/dl))} págs por dia para fechar a meta (faltam ${left} livro(s) em ${dl} dias)`:'🏆 Meta concluída!'}</div></div>`;
+ <div class="muted" style="margin-top:6px">${left?`⏱ Ritmo: ≈ ${nf(Math.ceil(pgLeft/dl))} págs por dia para fechar a meta (faltam ${left} livro(s) em ${dl} dias)`:'🏆 Meta concluída!'}</div>${saldoRow(y,dl)}</div>`;
 }
 function peopleSheet(k,keep){
  const fs=S.followers||[],L={following:['Seguindo',p=>S.follow[p[0]]],followers:['Seguidores',p=>fs.includes(p[0])],friends:['Amigos',p=>S.follow[p[0]]&&fs.includes(p[0])]}[k],l=PEOPLE.filter(L[1]);
@@ -1119,10 +1151,93 @@ function crevs(id){
  const l=CREV.map((r,i)=>[r,i]).filter(x=>x[0].b==id);
  return `<div class="card"><h2>Resenhas da comunidade</h2>${l.map(([r,i])=>`<div style="padding:10px 0;border-bottom:1px solid var(--line)"><div class="row gap8"><div class="avatar sm">${r.u[0]}</div><b style="font-size:12px">${r.u}</b><span class="stars" style="font-size:11px">${stars(r.r)}</span></div>${r.sp&&!S.spo['r'+i]?spoilerBtn('r'+i,`openBook(${id},true)`):`<div style="font-size:12px;margin:6px 0">${r.t}</div>`}<button class="link" onclick="likeRev('r${i}',${id})">${S.likes['r'+i]?'♥':'♡'} ${r.l+(S.likes['r'+i]?1:0)}</button></div>`).join('')||'<div class="muted" style="margin-top:6px">Ainda sem resenhas. Seja o primeiro!</div>'}</div>`;
 }
+/* ---------- opções do livro (hub) ---------- */
+const bkb=id=>`<button class="link" style="margin-bottom:8px" onclick="openBook(${id})">‹ Opções do livro</button>`;
+const BGC=['#2f6fd0','#d4a72c','#d12e64','#6a35f0','#c4601f','#3a8a5c','#5b6770'];
+function hubTile(ic,l,s,f,x=''){return `<button class="tile" style="text-align:left;min-height:84px;${x}" onclick="${f}"><div style="font-size:22px">${ic}</div><b style="font-size:14px;margin-top:6px">${l}</b>${s?`<div class="muted" style="margin-top:4px">${s}</div>`:''}</button>`}
+function openHub(id,keep){
+ const e=S.entries[id],b=book(id),d=(e.dates||[])[0],dr=e.st==='dropped';
+ sheet(`<h2 style="margin-bottom:12px">Opções do livro</h2>
+ <div class="card row between" style="gap:12px"><div style="min-width:0"><b>${b.t}</b><div class="muted">${b.a}</div><button class="link" style="margin-top:6px" onclick="openBook(${id},true)">Minha edição ›</button></div><div style="flex:none">${cover(id,'xs')}</div></div>
+ <div class="tiles">
+ ${hubTile('🔖',dr?'Retomar leitura':'Abandonei','',`hubDrop(${id})`)}
+ ${hubTile('☆','Avaliar',e.rating?'★'.repeat(e.rating):'',`openRate(${id})`)}
+ ${hubTile('📅','Data de leitura',d&&d.s?fmtD(d.s):'Nenhuma',`openDates(${id})`)}
+ ${hubTile('🎯','Meta de leitura',e.gy||'',`openGoalYear(${id})`)}
+ ${hubTile('🏷️','Etiquetas',(e.tags||[]).length?(e.tags||[]).length+' marcada(s)':'',`openTags(${id})`)}
+ ${hubTile('⏳','Tempo de leitura',(S.sessions||[]).filter(s=>s.id==id).reduce((a,s)=>a+s.min,0)+' min',`openTime(${id})`)}
+ ${hubTile('📝','Resenha',e.review?'Escrita':'',`openReview(${id})`)}
+ ${hubTile('🕘','Histórico de leitura',(S.hist||[]).filter(h=>h.b==id).length+' registro(s)',`openLog(${id})`)}
+ ${hubTile('❝','Citações',(e.notes||[]).length?(e.notes||[]).length+' salva(s)':'',`openQuotes(${id})`)}
+ ${hubTile('🗑️','Excluir da estante','',`openDel(${id})`,'color:var(--danger)')}
+ </div>`,keep);
+}
+function hubDrop(id){const e=S.entries[id];e.st=e.st==='dropped'?'reading':'dropped';toast(e.st==='dropped'?'Marcado como abandonado':'Leitura retomada');openHub(id,true);render()}
+function openRate(id){
+ const e=S.entries[id];
+ sheet(`${bkb(id)}<h2 style="margin-bottom:4px">Avaliar</h2><div class="muted">${book(id).t}</div>
+ <div class="starpick" id="sp2" style="margin:16px 0;font-size:34px">${[1,2,3,4,5].map(i=>`<span data-i="${i}" class="${(e.rating||0)>=i?'on':''}">★</span>`).join('')}</div>`);
+ $('#sp2').onclick=ev=>{const i=ev.target.dataset.i;if(!i)return;e.rating=e.rating==i?0:+i;document.querySelectorAll('#sp2 span').forEach(s=>s.classList.toggle('on',e.rating>=+s.dataset.i));save();render()};
+}
+function openDates(id){
+ const e=S.entries[id];e.dates=e.dates||[];
+ sheet(`${bkb(id)}<h2 style="margin-bottom:12px">Data de leitura</h2>
+ ${e.dates.map((d,k)=>`<div class="row gap8" style="margin-bottom:10px"><div class="field" style="flex:1;margin:0"><label>Início</label><input type="date" class="mini" style="width:100%" max="${dayStr(0)}" value="${d.s||''}" onchange="setDate(${id},${k},'s',this.value)"></div><div class="field" style="flex:1;margin:0"><label>Fim</label><input type="date" class="mini" style="width:100%" max="${dayStr(0)}" value="${d.e||''}" onchange="setDate(${id},${k},'e',this.value)"></div><button class="link" aria-label="Remover data" onclick="delDate(${id},${k})">✕</button></div>`).join('')||'<div class="muted">Nenhuma data registrada.</div>'}
+ <button class="btn" onclick="addDate(${id})">Adicionar nova data</button>`);
+}
+function addDate(id){S.entries[id].dates.push({s:dayStr(0),e:''});save();openDates(id)}
+function delDate(id,k){S.entries[id].dates.splice(k,1);save();openDates(id);render()}
+function setDate(id,k,f,v){const d=S.entries[id].dates[k];d[f]=v;if(d.s&&d.e&&d.e<d.s){toast('Fim antes do início');d.e=d.s;openDates(id)}save()}
+function openGoalYear(id){
+ const e=S.entries[id],y=new Date().getFullYear();
+ sheet(`${bkb(id)}<h2 style="margin-bottom:4px">Meta de leitura</h2><div class="muted" style="margin-bottom:12px">Escolha o ano que deseja realizar a leitura</div>
+ ${[0,y,y+1,y+2,y+3,y+4].map(v=>`<button class="opt ${(e.gy||0)==v?'on':''}" onclick="setGoalYear(${id},${v})">${(e.gy||0)==v?'🔘':'⚪'} ${v||'Ainda não sei'}</button>`).join('')}`);
+}
+function setGoalYear(id,v){S.entries[id].gy=v;save();openGoalYear(id);render()}
+function openTags(id){
+ const e=S.entries[id];
+ sheet(`${bkb(id)}<h2 style="margin-bottom:4px">Etiquetas</h2><div class="muted" style="margin-bottom:12px">Mais opções para organizar sua estante</div>
+ ${Object.keys(TAGS).map(k=>`<label class="row gap12" style="padding:12px 0;font-size:15px"><input type="checkbox" ${(e.tags||[]).includes(k)?'checked':''} onchange="toggleTagHub(${id},'${k}')"> ${TAGS[k].e} ${TAGS[k].n}</label>`).join('')}`);
+}
+function toggleTagHub(id,k){const e=S.entries[id];e.tags=e.tags||[];const i=e.tags.indexOf(k);i<0?e.tags.push(k):e.tags.splice(i,1);save();render()}
+function openTime(id){
+ const e=S.entries[id],l=(S.sessions||[]).filter(s=>s.id==id).slice().reverse(),tot=l.reduce((a,s)=>a+s.min,0);
+ sheet(`${bkb(id)}<h2 style="margin-bottom:4px">Tempo de leitura</h2><div class="muted" style="margin-bottom:12px">Total: ${hm(tot)} em ${l.length} sessão(ões)</div>
+ ${l.map(s=>`<div class="row between" style="font-size:13px;padding:10px 0;border-bottom:1px solid var(--line)"><span>${fmtD(s.d)}</span><span class="muted">${s.min} min · ${s.pg} págs</span></div>`).join('')||'<div class="muted">Nenhuma sessão registrada ainda.</div>'}
+ ${S.timer&&S.timer.id==id?'<div class="chip on" style="margin-top:12px">⏱ em andamento</div>':(e.st==='reading'||e.st==='rereading')?`<button class="btn" onclick="startTimer(${id})">▶ Iniciar sessão</button>`:''}`);
+}
+function openReview(id){
+ const e=S.entries[id];
+ sheet(`${bkb(id)}<h2 style="margin-bottom:12px">Resenha</h2>
+ <textarea rows="9" placeholder="Escreva sua resenha" oninput="S.entries[${id}].review=this.value;save()">${esc(e.review||'')}</textarea>
+ <label class="row gap8" style="margin-top:8px;font-size:13px"><input type="checkbox" ${e.spoiler?'checked':''} onchange="S.entries[${id}].spoiler=this.checked;save()"> Contém spoilers</label>
+ <div class="muted" style="margin:12px 0 4px">Quem pode ver sua nota e resenha</div><div class="seg sm" style="margin:0">${VIS.map(v=>`<button class="${visOf(e)===v[0]?'on':''}" onclick="S.entries[${id}].vis='${v[0]}';S.entries[${id}].pub=${v[0]==='public'};save();openReview(${id})">${v[1]}</button>`).join('')}</div>
+ <button class="btn" onclick="openBook(${id});render();toast('Resenha salva')">Salvar</button>`);
+}
+let QC=0;
+function openQuotes(id){
+ const e=S.entries[id];
+ sheet(`${bkb(id)}<h2 style="margin-bottom:12px">Citações</h2>
+ ${(e.notes||[]).map((n,k)=>`<div style="border-left:4px solid ${BGC[n.c||0]};padding:6px 10px;margin-bottom:10px;background:var(--card);border-radius:8px"><div style="font-family:var(--serif);font-size:13px">❝ ${esc(n.t)}</div>${n.m?`<div class="muted" style="margin-top:4px">${esc(n.m)}</div>`:''}<div class="row between" style="margin-top:4px"><span class="chip">p. ${n.pg}</span><button class="link" onclick="delNote(${id},${k},1)" aria-label="Remover">✕</button></div></div>`).join('')}
+ <textarea id="q-t" rows="5" maxlength="600" placeholder="Escreva sua citação"></textarea>
+ <textarea id="q-m" rows="2" maxlength="300" placeholder="Comente sobre a citação (opcional)" style="margin-top:8px"></textarea>
+ <div class="row gap8" style="margin-top:10px"><input id="q-pg" class="mini" type="number" min="0" placeholder="pág." value="${e.pg||''}" style="width:80px"></div>
+ <div class="row gap8" style="margin-top:12px;align-items:center"><span style="font-size:13px">Cor de fundo</span>${BGC.map((c,i)=>`<button aria-label="Cor ${i+1}" onclick="QC=${i};document.querySelectorAll('.qc').forEach((x,j)=>x.textContent=j==${i}?'✓':'')" class="qc" style="width:28px;height:28px;border-radius:50%;background:${c};color:#fff;font-size:14px">${i==QC?'✓':''}</button>`).join('')}</div>
+ <button class="btn" onclick="saveQuote(${id})">Salvar citação</button>`);
+}
+function saveQuote(id){const t=$('#q-t').value.trim();if(!t)return toast('Escreva a citação');const e=S.entries[id];(e.notes=e.notes||[]).push({pg:+$('#q-pg').value||0,t,m:$('#q-m').value.trim(),c:QC});toast('Citação salva');openQuotes(id);render()}
+function openDel(id){
+ sheet(`<h2 style="margin-bottom:12px">Excluir livro da estante</h2><div style="text-align:center;font-size:64px;margin:16px 0">☝️</div>
+ <div class="muted" style="text-align:center">Após a exclusão, as informações que você colocou sobre a sua edição não poderão ser recuperadas! Tem certeza que quer continuar?</div>
+ <button class="btn" style="background:var(--danger)" onclick="delete S.entries[${id}];closeSheet();render();toast('Removido da estante')">🗑️ Sim, excluir</button>
+ <button class="btn ghost" onclick="openBook(${id})">Cancelar</button>`);
+}
 function openBook(id,keep){
  S.sel=id;const e=S.entries[id],b=book(id);
  if(!e){sheet(bookHead(id)+crevs(id)+`<button class="btn" onclick="openAdd(${id})">+ Adicionar à estante</button>`,keep);return}
+ if(!keep){openHub(id);return}
  sheet(`
+ ${bkb(id)}
  ${bookHead(id)}
  <div class="seg" style="justify-content:center;flex-wrap:wrap">${Object.keys(STATES).map(k=>`<button class="${e.st===k?'on':''}" onclick="setSt(${id},'${k}')">${STATES[k].n}</button>`).join('')}</div>
  <div class="card"><h2>Progresso</h2>
@@ -1155,7 +1270,7 @@ function openBook(id,keep){
 }
 function toggleTag(id,k){const e=S.entries[id];e.tags=e.tags||[];const i=e.tags.indexOf(k);i<0?e.tags.push(k):e.tags.splice(i,1);openBook(id,true);render()}
 function addNote(id){const t=$('#nt-tx').value.trim();if(!t)return toast('Escreva o trecho ou comentário');const e=S.entries[id];(e.notes=e.notes||[]).push({pg:+$('#nt-pg').value||0,t});toast('Anotação salva');openBook(id,true);render()}
-function delNote(id,k){S.entries[id].notes.splice(k,1);openBook(id,true);render()}
+function delNote(id,k,q){S.entries[id].notes.splice(k,1);q?openQuotes(id):openBook(id,true);render()}
 function setSt(id,st){
  const e=S.entries[id],prev=e.st;e.st=st;
  if(st==='read'){setPg(id,book(id).p);e.end=YM();if(prev!=='read')e.n=(e.n||0)+1}
