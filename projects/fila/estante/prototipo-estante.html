@@ -127,6 +127,13 @@ textarea:focus{border-color:var(--primary)}
 .starpick span.on{color:var(--accent)}
 .btn{width:100%;padding:14px;border-radius:999px;background:var(--primary);color:var(--on-primary);font-weight:600;font-size:14px;margin-top:8px}
 .btn.ghost{background:var(--primary-soft);color:var(--primary)}
+.sheet .btn{max-width:none}
+.jar{display:block;width:170px;margin:4px auto 6px;overflow:visible}
+.jar .glass{fill:var(--primary-soft);stroke:var(--sunk);stroke-width:4}.jar .lid{fill:var(--sunk)}.jar .shine{fill:#fff;opacity:.35}
+.jar .slip{stroke:var(--sunk);stroke-width:1;transform-box:fill-box;transform-origin:center;transition:transform .2s ease-out}
+.jar.shaking{animation:jarshake .9s ease-in-out;transform-origin:50% 90%}
+@keyframes jarshake{0%,100%{transform:rotate(0)}15%{transform:rotate(-7deg) translateY(-6px)}30%{transform:rotate(6deg) translateY(2px)}45%{transform:rotate(-5deg) translateY(-5px)}60%{transform:rotate(5deg) translateY(1px)}80%{transform:rotate(-2deg)}}
+@media(prefers-reduced-motion:reduce){.jar.shaking{animation:none}}
 .toast{position:absolute;left:50%;bottom:calc(96px + env(safe-area-inset-bottom));transform:translate(-50%,20px);background:var(--text);color:var(--bg);padding:10px 16px;border-radius:999px;font-size:12px;opacity:0;transition:.25s;z-index:20;max-width:calc(100% - 32px);text-align:center;line-height:1.35;border-radius:16px}
 .toast.on{opacity:1;transform:translate(-50%,0)}
 .bars{display:flex;align-items:flex-end;gap:6px;height:110px;margin-top:10px}
@@ -502,6 +509,15 @@ function tbrStart(id){const e=S.entries[id];e.st='reading';e.pg=e.pg||0;toast('B
 function tbrPick(){
  const t=tbr();if(!t.length)return toast('Sua fila está vazia');
  const id=t[Math.floor(Math.random()*t.length)];
+ const cols=['#f3d98b','#f2b8a2','#a9d3c0','#b7c4ee','#fbfaf5'],n=Math.min(t.length,30);let sl='';
+ for(let i=0;i<n;i++){const r=Math.floor(i/5),c=i%5,x=46+c*30+Math.random()*12-6,y=238-r*14+Math.random()*6-3;
+  sl+=`<rect class="slip" x="${(x-22).toFixed(1)}" y="${y.toFixed(1)}" width="46" height="12" rx="2" fill="${cols[i%5]}" style="transform:rotate(${(Math.random()*56-28).toFixed(0)}deg)"/>`}
+ sheet(`<div style="text-align:center"><div class="muted" id="jarmsg">🎲 Sorteando entre ${t.length} ${t.length>1?'livros':'livro'} da fila…</div><svg class="jar shaking" id="jar" viewBox="0 0 240 280" aria-hidden="true"><defs><clipPath id="jarin"><rect x="34" y="74" width="172" height="182" rx="40"/></clipPath></defs><rect class="glass" x="30" y="70" width="180" height="190" rx="44"/><rect class="glass" x="56" y="42" width="128" height="34" rx="6"/><g clip-path="url(#jarin)">${sl}</g><rect class="lid" x="46" y="22" width="148" height="24" rx="8"/><path class="shine" d="M52 120 q-6 40 0 80 q8 4 12 0 q-6 -40 0 -80 q-6 -4 -12 0z"/></svg></div>`);
+ const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches,
+ sh=setInterval(()=>document.querySelectorAll('#jar .slip').forEach(e=>e.style.transform=`translate(${Math.random()*70-35}px,${-Math.random()*90}px) rotate(${Math.random()*200-100}deg)`),90);
+ setTimeout(()=>{clearInterval(sh);if(!$('#jar')||!$('#sheet').classList.contains('on'))return;tbrShow(id)},reduce?50:1100);
+}
+function tbrShow(id){
  sheet(`<div style="text-align:center"><div class="muted" style="margin-bottom:10px">🎲 O sorteio escolheu</div>${cover(id,'l')}<div class="btitle" style="font-size:20px;margin-top:14px">${book(id).t}</div><div class="muted">${book(id).a} · ${book(id).p} págs</div></div>
  <button class="btn" onclick="tbrStart(${id})">Começar a ler</button><button class="btn ghost" onclick="tbrPick()">Sortear de novo</button><button class="btn ghost" onclick="tbrTop(${id});closeSheet()">Mover para o topo da fila</button>`);
 }
