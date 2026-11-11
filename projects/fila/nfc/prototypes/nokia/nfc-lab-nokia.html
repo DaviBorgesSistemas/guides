@@ -1073,8 +1073,8 @@ body{
 .eqi-b{flex:1;min-width:0;}
 .eqi-n{font-weight:600;font-size:14px;color:var(--on-surface);}
 .eqi-m{font-size:11px;color:var(--on-surface-v);}
-.eqi-w{text-align:right;font-size:12px;color:var(--on-surface-v);}
-.eqi-w b{display:block;font-size:14px;color:var(--on-surface);}
+.eqi-d{font-size:12px;color:var(--on-surface);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+.eqi-w{display:flex;flex-direction:column;align-items:flex-end;gap:6px;color:var(--on-surface-v);flex-shrink:0;}
 .eqi.sk .eqi-ico,.eqi.sk .eqi-n,.eqi.sk .eqi-m{background:var(--s4);border-radius:6px;color:transparent;animation:eqpulse 1.2s ease-in-out infinite;}
 .eqi.sk .eqi-n{width:60%;} .eqi.sk .eqi-m{width:40%;margin-top:4px;}
 @keyframes eqpulse{50%{opacity:.4}}
@@ -1200,6 +1200,19 @@ body{
 }
 .erase-modal-warn-ico{font-size:16px;flex-shrink:0;color:var(--warning);}
 .erase-modal-row{display:flex;gap:10px;}
+/* PRINTER — PIN e etapas de conexão */
+.pin-input{text-align:center;font-size:24px;font-weight:700;letter-spacing:.5em;padding:14px;}
+.pin-input.bad{border-color:var(--error);box-shadow:0 0 0 3px rgba(186,26,26,.15);animation:errShake .35s ease;}
+.pin-err{display:none;font-size:12px;color:var(--error);margin-top:8px;text-align:center;}
+.pin-err.on{display:block;}
+.conn-steps{display:flex;flex-direction:column;gap:10px;text-align:left;}
+.conn-step{display:flex;align-items:center;gap:10px;font-size:13px;color:var(--on-surface-v);opacity:.5;transition:opacity .2s,color .2s;}
+.conn-step .mi-icon{font-size:18px;}
+.conn-step.active{opacity:1;color:var(--on-surface);font-weight:600;}
+.conn-step.active .mi-icon{color:var(--primary);animation:apiSpin 1.1s linear infinite;}
+.conn-step.done{opacity:1;}
+.conn-step.done .mi-icon{color:var(--success);}
+.conn-step.fail{opacity:1;color:var(--error);font-weight:600;}
 
 /* SIM BUTTONS */
 .sim-group{padding:10px 0 6px;display:flex;gap:6px;flex-wrap:wrap;align-items:center;}
@@ -1852,8 +1865,8 @@ input:focus,textarea:focus,select:focus{background:#c7f0d8!important;outline:2px
       </div>
 
       <!-- storybook: sem componente próprio ainda (.action-row + .exec-detail, achado #9 da auditoria — inspetor de request/response) -->
-      <div class="slabel">NfcActionExecutor</div>
-      <div style="padding:0 16px;display:flex;flex-direction:column;gap:8px;margin-bottom:14px" id="exec-list">
+      <div class="slabel actions-nfc-dep">NfcActionExecutor</div>
+      <div style="padding:0 16px;display:flex;flex-direction:column;gap:8px;margin-bottom:14px" id="exec-list" class="actions-nfc-dep">
         <div class="action-row" id="exec-open_screen" onclick="triggerActionRow('open_screen')">
           <div class="act-ico"><span class="mi-icon" style="font-size:22px;color:var(--on-surface-v)">explore</span></div>
           <div class="act-body">
@@ -1906,8 +1919,8 @@ input:focus,textarea:focus,select:focus{background:#c7f0d8!important;outline:2px
       </div>
 
       <!-- storybook: Flow Card / Step Guide (id: flowcard) -->
-      <div class="slabel">Fluxos completos (guia)</div>
-      <div style="padding:0 16px;display:flex;flex-direction:column;gap:8px;margin-bottom:16px" id="flow-list">
+      <div class="slabel actions-nfc-dep">Fluxos completos (guia)</div>
+      <div style="padding:0 16px;display:flex;flex-direction:column;gap:8px;margin-bottom:16px" id="flow-list" class="actions-nfc-dep">
         <div class="flow-card" onclick="openFlowSim('ble_full')">
           <div class="flow-card-ico" style="background:var(--info-container);color:var(--on-info-container)">
             <span class="mi-icon" style="font-size:22px">bluetooth_connected</span>
@@ -2316,10 +2329,52 @@ input:focus,textarea:focus,select:focus{background:#c7f0d8!important;outline:2px
           </div>
           <div class="nfc-state-title">Nenhuma impressora pareada</div>
           <div class="nfc-state-desc">Procure por impressoras térmicas Bluetooth próximas para continuar.</div>
-          <button class="nfc-state-action nfc-empty-action" onclick="setPrinterPairState('paired')">
+          <button class="nfc-state-action nfc-empty-action" onclick="startPrinterScan()">
             <span class="mi-icon" style="font-size:14px">search</span>
             Procurar impressora
           </button>
+        </div>
+      </div>
+
+      <!-- PROCURANDO — storybook: NFC State (id: nfcstate, estado "scanning") reaproveitado na tela Printer -->
+      <div class="nfc-state" id="printer-state-scanning" style="display:none">
+        <div class="nfc-scan-box" onclick="cancelPrinterScan()">
+          <div class="nfc-scan-ring-wrap">
+            <div class="nfc-scan-ring r1"></div>
+            <div class="nfc-scan-ring r2"></div>
+            <div class="nfc-scan-ring r3"></div>
+            <div class="nfc-scan-core">
+              <span class="mi-icon" style="font-size:28px">print</span>
+            </div>
+          </div>
+          <div class="nfc-scan-label">Procurando impressoras</div>
+          <div class="nfc-scan-dots"><span></span><span></span><span></span></div>
+          <div class="nfc-scan-hint" id="printer-scan-count">Ligue a impressora e deixe-a próxima · Toque para cancelar</div>
+        </div>
+      </div>
+
+      <!-- ENCONTRADAS — storybook: .blehdr + List / Peripheral Feed Item (id: list) -->
+      <div class="nfc-state" id="printer-state-found" style="display:none">
+        <div class="blehdr">
+          <div class="blepls"><span class="mi-icon" style="font-size:20px">print</span></div>
+          <div class="bleinfo">
+            <div class="t">Selecione a impressora</div>
+            <div class="s" id="printer-found-count">3 impressoras encontradas</div>
+          </div>
+          <button class="bstop" onclick="startPrinterScan()">Buscar</button>
+        </div>
+        <div class="dlist" id="printer-dlist" style="padding:0"></div>
+      </div>
+
+      <!-- NENHUMA ENCONTRADA -->
+      <div class="nfc-state" id="printer-state-notfound" style="display:none">
+        <div class="blehdr warn">
+          <div class="blepls"><span class="mi-icon" style="font-size:20px">print_disabled</span></div>
+          <div class="bleinfo">
+            <div class="t">Nenhuma impressora encontrada</div>
+            <div class="s">Verifique se ela está ligada e em modo de pareamento</div>
+          </div>
+          <button class="bstop" onclick="startPrinterScan()">Buscar</button>
         </div>
       </div>
 
@@ -2333,6 +2388,7 @@ input:focus,textarea:focus,select:focus{background:#c7f0d8!important;outline:2px
             <div class="s" id="prst-printer-s">12:34:56:78:9A:BC — conectada</div>
           </div>
           <div class="hdot ok" id="prst-printer-dot"></div>
+          <button id="printer-reconnect-btn" onclick="simPrinterReconnect()" style="display:none;flex-shrink:0;align-items:center;gap:4px;padding:8px 12px;background:rgba(199,240,216,.2);border:1px solid rgba(199,240,216,.3);color:#c7f0d8;border-radius:999px;font:inherit;font-size:12px;font-weight:600;cursor:pointer"><span class="mi-icon" style="font-size:14px">sync</span>Reconectar</button>
         </div>
         <div class="apist-variants">
           <button class="apist-vbtn on" onclick="setPrstVariant('ok',this)">Conectada</button>
@@ -2385,6 +2441,8 @@ input:focus,textarea:focus,select:focus{background:#c7f0d8!important;outline:2px
         <div class="sim-group">
           <span class="sim-label">Simular pareamento</span>
           <button class="sim-btn" onclick="setPrinterPairState('searching')">Não pareada</button>
+          <button class="sim-btn" onclick="startPrinterScan()">Procurando</button>
+          <button class="sim-btn" onclick="startPrinterScan('empty')">Busca vazia</button>
           <button class="sim-btn sim-ok" onclick="setPrinterPairState('paired')">Pareada</button>
         </div>
       </div>
@@ -2749,6 +2807,43 @@ input:focus,textarea:focus,select:focus{background:#c7f0d8!important;outline:2px
   <!-- SNACKBAR -->
   <div class="toast" id="tst"></div>
 
+  <!-- PRINTER PIN MODAL: algumas impressoras exigem PIN no pareamento (bond) -->
+  <div class="erase-modal-overlay" id="printer-pin-overlay" onclick="if(event.target===this)cancelPrinterPin()">
+    <div class="erase-modal">
+      <div class="erase-modal-ico" style="background:var(--primary-fixed);color:var(--primary)">
+        <span class="mi-icon" style="font-size:22px">pin</span>
+      </div>
+      <div class="erase-modal-title">Código de pareamento</div>
+      <div class="erase-modal-desc">
+        <strong id="printer-pin-name">MPT-II</strong> pediu um PIN para parear.<br>
+        Normalmente é <strong>0000</strong> ou <strong>1234</strong> (veja o manual ou a etiqueta da impressora).
+      </div>
+      <input class="finput pin-input" id="printer-pin-input" type="text" inputmode="numeric" maxlength="6"
+             placeholder="••••" autocomplete="off" oninput="this.value=this.value.replace(/\D/g,'');clearPrinterPinError()"
+             onkeydown="if(event.key==='Enter')submitPrinterPin()">
+      <div class="pin-err" id="printer-pin-err">PIN incorreto — tente novamente</div>
+      <div class="erase-modal-row" style="margin-top:18px">
+        <button class="btn bo" style="flex:1" onclick="cancelPrinterPin()">Cancelar</button>
+        <button class="btn bp" style="flex:2" onclick="submitPrinterPin()">Parear</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- PRINTER CONNECTING MODAL: reaproveita o modal central do "Gravar Tag" -->
+  <div class="erase-modal-overlay write-overlay" id="printer-conn-overlay">
+    <div class="erase-modal write-modal">
+      <div class="write-ring"><span class="mi-icon" style="font-size:34px">bluetooth_searching</span></div>
+      <div class="erase-modal-title">Conectando</div>
+      <div class="erase-modal-desc" id="printer-conn-name" style="margin-bottom:16px">BLE_PRINTER_58</div>
+      <div class="conn-steps" id="printer-conn-steps">
+        <div class="conn-step" data-step="0"><span class="mi-icon">radio_button_unchecked</span>Pareando via Bluetooth</div>
+        <div class="conn-step" data-step="1"><span class="mi-icon">radio_button_unchecked</span>Abrindo conexão</div>
+        <div class="conn-step" data-step="2"><span class="mi-icon">radio_button_unchecked</span>Verificando impressora (ESC/POS)</div>
+      </div>
+      <button class="btn bo" style="width:100%;margin-top:18px" onclick="cancelPrinterConnect()">Cancelar</button>
+    </div>
+  </div>
+
   <!-- ERASE MODAL -->
   <div class="erase-modal-overlay" id="erase-modal-overlay" onclick="handleOverlayClick(event)">
     <div class="erase-modal">
@@ -2955,7 +3050,7 @@ var prstData = {
   ok:      {ico:'print',         t:'BLE_PRINTER_58',          s:'12:34:56:78:9A:BC — conectada',                       dot:'ok'},
   warn:    {ico:'battery_alert', t:'BLE_PRINTER_58',          s:'12:34:56:78:9A:BC — bateria baixa (12%)',             dot:'wn'},
   loading: {ico:'sync',          t:'Imprimindo...',           s:'BLE_PRINTER_58 — enviando dados via BLE',             dot:'ok'},
-  err:     {ico:'link_off',      t:'Impressora desconectada', s:'Toque em "Procurar impressora" para parear novamente', dot:'fl'}
+  err:     {ico:'link_off',      t:'Impressora desconectada', s:'Ligue a impressora para reconectar', dot:'fl'}
 };
 function setPrstVariant(variant, btn) {
   var d = prstData[variant];
@@ -2973,6 +3068,29 @@ function setPrstVariant(variant, btn) {
   }
   var printBtn = document.getElementById('printer-print-btn');
   if (printBtn) printBtn.disabled = (variant === 'err' || variant === 'loading');
+  var reconnectBtn = document.getElementById('printer-reconnect-btn');
+  if (reconnectBtn) reconnectBtn.style.display = (variant === 'err') ? 'inline-flex' : 'none';
+  var prDot = document.getElementById('prst-printer-dot');
+  if (prDot) prDot.style.display = (variant === 'err') ? 'none' : '';
+}
+
+// Reconecta à impressora já pareada sem sair da tela
+function simPrinterReconnect() {
+  var btn = document.getElementById('printer-reconnect-btn');
+  if (btn) btn.disabled = true;
+  setPrstVariant('loading', null);
+  var t = document.getElementById('prst-printer-t');
+  var s = document.getElementById('prst-printer-s');
+  if (t) t.textContent = 'Reconectando...';
+  if (s) s.textContent = 'BLE_PRINTER_58 — procurando via BLE';
+  setTimeout(function() {
+    if (btn) btn.disabled = false;
+    setPrstVariant('ok', null);
+    document.querySelectorAll('#printer-state-normal .apist-vbtn').forEach(function(b, i) {
+      b.classList.toggle('on', i === 0);
+    });
+    toast('✅ Impressora reconectada');
+  }, 1400);
 }
 
 function simPrinterPrintFlow() {
@@ -2989,13 +3107,128 @@ function simPrinterPrintFlow() {
 
 // ── PRINTER — estados de tela (hardware BLE + pareamento) ─────
 function setPrinterScreenState(state) {
-  ['unavailable', 'off', 'searching'].forEach(function(s) {
+  if (state !== 'scanning') clearTimeout(printerScanTimer);
+  if (state !== 'connecting') abortPrinterConnect();
+  ['unavailable', 'off', 'searching', 'scanning', 'found', 'notfound'].forEach(function(s) {
     var el = document.getElementById('printer-state-' + s);
     if (el) el.style.display = (s === state) ? '' : 'none';
   });
   var normal = document.getElementById('printer-state-normal');
   if (normal) normal.style.display = (state === 'paired') ? '' : 'none';
 }
+
+// ── PRINTER — busca, PIN e conexão ──
+// pin: exige código no bond · fail: fora de alcance, falha ao conectar
+var printerCatalog = [
+  {name:'BLE_PRINTER_58', mac:'12:34:56:78:9A:BC', rssi:-52, pin:false},
+  {name:'MPT-II',         mac:'66:22:B4:1C:0E:7F', rssi:-64, pin:true},
+  {name:'PT-210_A3F1',    mac:'DC:0D:30:A3:F1:09', rssi:-88, pin:false, fail:true}
+];
+var printerScanTimer = null, printerConnTimers = [], printerPending = null;
+
+function startPrinterScan(mode) {
+  setPrinterScreenState('scanning');
+  printerScanTimer = setTimeout(function() {
+    if (mode === 'empty') { setPrinterScreenState('notfound'); toast('🔍 Nenhuma impressora encontrada'); return; }
+    renderPrinterList();
+    setPrinterScreenState('found');
+  }, 2400);
+}
+function cancelPrinterScan() { setPrinterScreenState('searching'); toast('⏹ Busca cancelada'); }
+
+function rssiLevel(r) { return r > -60 ? 4 : r > -70 ? 3 : r > -80 ? 2 : 1; }
+function renderPrinterList() {
+  var cls = {4:'s', 3:'m', 2:'m', 1:'w'};
+  document.getElementById('printer-dlist').innerHTML = printerCatalog.map(function(p, i) {
+    var lv = rssiLevel(p.rssi);
+    return '<div class="di" onclick="selectPrinter(' + i + ')">' +
+      '<div class="dic"><span class="mi-icon" style="font-size:20px">print</span></div>' +
+      '<div style="flex:1;min-width:0"><div class="dnm">' + p.name + '</div><div class="da">' + p.mac + '</div>' +
+      (p.pin ? '<span class="dbdg"><span class="mi-icon" style="font-size:10px;vertical-align:-1px">lock</span> PIN</span>' : '') + '</div>' +
+      '<div style="text-align:right"><div class="drs ' + cls[lv] + '">' + p.rssi + '</div><div class="sigb s' + lv + '"><span></span><span></span><span></span><span></span></div></div>' +
+      '</div>';
+  }).join('');
+  document.getElementById('printer-found-count').textContent = printerCatalog.length + ' impressoras encontradas';
+}
+
+function selectPrinter(i) {
+  printerPending = printerCatalog[i];
+  if (printerPending.pin) openPrinterPin(); else connectPrinter();
+}
+
+function openPrinterPin() {
+  document.getElementById('printer-pin-name').textContent = printerPending.name;
+  var inp = document.getElementById('printer-pin-input');
+  inp.value = '';
+  clearPrinterPinError();
+  document.getElementById('printer-pin-overlay').classList.add('on');
+  setTimeout(function() { inp.focus(); }, 300);
+}
+function clearPrinterPinError() {
+  document.getElementById('printer-pin-input').classList.remove('bad');
+  document.getElementById('printer-pin-err').classList.remove('on');
+}
+function cancelPrinterPin() {
+  document.getElementById('printer-pin-overlay').classList.remove('on');
+  printerPending = null;
+}
+function submitPrinterPin() {
+  var inp = document.getElementById('printer-pin-input');
+  if (inp.value === '0000' || inp.value === '1234') {
+    document.getElementById('printer-pin-overlay').classList.remove('on');
+    connectPrinter();
+    return;
+  }
+  inp.classList.remove('bad'); void inp.offsetWidth; inp.classList.add('bad');
+  document.getElementById('printer-pin-err').classList.add('on');
+}
+
+function setConnStep(idx, failAt) {
+  document.querySelectorAll('#printer-conn-steps .conn-step').forEach(function(el, i) {
+    var st = i < idx ? 'done' : i === idx ? (failAt === idx ? 'fail' : 'active') : '';
+    el.className = 'conn-step' + (st ? ' ' + st : '');
+    el.querySelector('.mi-icon').textContent = st === 'done' ? 'check_circle' : st === 'fail' ? 'error' : st === 'active' ? 'progress_activity' : 'radio_button_unchecked';
+  });
+}
+function connectPrinter() {
+  var p = printerPending;
+  if (!p) return;
+  document.getElementById('printer-conn-name').textContent = p.name + ' · ' + p.mac;
+  document.getElementById('printer-conn-overlay').classList.add('on');
+  setConnStep(0);
+  printerConnTimers = [
+    setTimeout(function() { setConnStep(1); }, 900),
+    setTimeout(function() {
+      if (p.fail) { setConnStep(1, 1); return; }
+      setConnStep(2);
+    }, 1900),
+    setTimeout(function() {
+      if (p.fail) {
+        abortPrinterConnect();
+        toast('⚠️ Não foi possível conectar a ' + p.name + ' — sinal fraco');
+        return;
+      }
+      setConnStep(3);
+    }, 2800),
+    setTimeout(function() {
+      if (p.fail) return;
+      abortPrinterConnect();
+      prstData.ok   = {ico:'print', t:p.name, s:p.mac + ' — conectada', dot:'ok'};
+      prstData.warn = {ico:'battery_alert', t:p.name, s:p.mac + ' — bateria baixa (12%)', dot:'wn'};
+      prstData.loading.s = p.name + ' — enviando dados via BLE';
+      setPrinterScreenState('paired');
+      setPrstVariant('ok', document.querySelector('#printer-state-normal .apist-vbtn'));
+      toast('✅ ' + p.name + ' conectada');
+    }, 3400)
+  ];
+}
+function abortPrinterConnect() {
+  printerConnTimers.forEach(clearTimeout);
+  printerConnTimers = [];
+  var ov = document.getElementById('printer-conn-overlay');
+  if (ov) ov.classList.remove('on');
+}
+function cancelPrinterConnect() { abortPrinterConnect(); printerPending = null; toast('⏹ Conexão cancelada'); }
 function simPrinterUnavailable() { setPrinterScreenState('unavailable'); }
 function simPrinterBleOff()      { setPrinterScreenState('off'); }
 function simPrinterBleOn()       { setPrinterScreenState('searching'); }
@@ -3736,17 +3969,18 @@ function simBleOn() {
 
 // ── BACKEND ──────────────────────────────────────────────
 var apiMocks = [
-  {id:'leg_press_01',   name:'Leg Press',   muscle:'Quadríceps', last_weight:80, next_weight:85, reps:12},
-  {id:'bench_press_02', name:'Supino Reto', muscle:'Peitoral',   last_weight:60, next_weight:65, reps:10},
-  {id:'pull_down_03',   name:'Puxada Alta', muscle:'Dorsais',    last_weight:50, next_weight:55, reps:12},
-  {id:'leg_ext_04',     name:'Cadeira Extensora', muscle:'Quadríceps', last_weight:45, next_weight:50, reps:15},
-  {id:'shoulder_05',    name:'Desenvolvimento',   muscle:'Ombros',     last_weight:30, next_weight:32, reps:10},
+  {id:'leg_press_01',   name:'Leg Press',   type:'musculação', description:'Máquina de leg press 45°', video_url:null, muscle_groups:['Quadríceps','Glúteos']},
+  {id:'bench_press_02', name:'Supino Reto', type:'musculação', description:'Banco com barra livre',    video_url:null, muscle_groups:['Peitoral','Tríceps']},
+  {id:'pull_down_03',   name:'Puxada Alta', type:'musculação', description:'Polia alta com pegador',   video_url:null, muscle_groups:['Dorsais','Bíceps']},
 ];
 var bkHighlight = null, bkTimer = null;
 function eqItem(m) {
   return '<div class="eqi' + (m.id === bkHighlight ? ' on' : '') + '"><div class="eqi-ico"><span class="mi-icon" style="font-size:20px">fitness_center</span></div>' +
-    '<div class="eqi-b"><div class="eqi-n">' + m.name + '</div><div class="eqi-m">' + m.muscle + ' · ' + m.id + '</div></div>' +
-    '<div class="eqi-w"><b>' + m.next_weight + ' kg</b>' + m.reps + ' reps</div></div>';
+    '<div class="eqi-b"><div class="eqi-n">' + m.name + '</div>' +
+    (m.description ? '<div class="eqi-d">' + m.description + '</div>' : '') +
+    '<div class="eqi-m">' + (m.muscle_groups.length ? m.muscle_groups.join(', ') + ' · ' : '') + m.id + '</div></div>' +
+    '<div class="eqi-w"><span class="rchip idle">' + m.type + '</span>' +
+    (m.video_url ? '<span class="mi-icon" style="font-size:18px">play_circle</span>' : '') + '</div></div>';
 }
 function renderBackendList() {
   var el = document.getElementById('bk-list'), cnt = document.getElementById('bk-count'), note = document.getElementById('backend-conn-note');
@@ -3835,6 +4069,12 @@ function actionsSimOn() {
 
 function renderActionsNfcGate() {
   var gate = document.getElementById('actions-nfc-gate');
+  var noHw = nfcCurrentState === 'unavailable' || nfcCurrentState === 'off';
+  document.querySelectorAll('.actions-nfc-dep').forEach(function(e) {
+    if (e.dataset.d === undefined) e.dataset.d = e.style.display;
+    e.style.display = noHw ? 'none' : e.dataset.d;
+  });
+  if (noHw) document.getElementById('actions-waiting').style.display = 'none';
   var startBtn = document.querySelector('#actions-waiting .nfc-empty-action');
   if (nfcCurrentState === 'unavailable') {
     gate.style.display = 'block';

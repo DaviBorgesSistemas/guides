@@ -1226,8 +1226,8 @@ body{
 .eqi-b{flex:1;min-width:0;}
 .eqi-n{font-weight:600;font-size:14px;color:var(--on-surface);}
 .eqi-m{font-size:11px;color:var(--on-surface-v);}
-.eqi-w{text-align:right;font-size:12px;color:var(--on-surface-v);}
-.eqi-w b{display:block;font-size:14px;color:var(--on-surface);}
+.eqi-d{font-size:12px;color:var(--on-surface);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+.eqi-w{display:flex;flex-direction:column;align-items:flex-end;gap:6px;color:var(--on-surface-v);flex-shrink:0;}
 .eqi.sk .eqi-ico,.eqi.sk .eqi-n,.eqi.sk .eqi-m{background:var(--s4);border-radius:6px;color:transparent;animation:eqpulse 1.2s ease-in-out infinite;}
 .eqi.sk .eqi-n{width:60%;} .eqi.sk .eqi-m{width:40%;margin-top:4px;}
 @keyframes eqpulse{50%{opacity:.4}}
@@ -1968,10 +1968,10 @@ def({
   css: ['.eqlist', '.eqi', '.eqi-ico', '.eqempty'],
   args: { state: S('Estado', [['live', 'Ao vivo'], ['loading', 'Carregando'], ['cache', 'Cache offline'], ['empty', 'Vazia']], 'live'), highlight: B('Destacar o 1º item', false) },
   render: a => {
-    const L = [['Leg Press', 'Quadríceps', 'leg_press_01', 85, 12], ['Supino Reto', 'Peitoral', 'bench_press_02', 65, 10], ['Puxada Alta', 'Dorsais', 'pull_down_03', 55, 12]];
+    const L = [['Leg Press', 'Máquina de leg press 45°', 'Quadríceps, Glúteos', 'leg_press_01', 'musculação'], ['Supino Reto', 'Banco com barra livre', 'Peitoral, Tríceps', 'bench_press_02', 'musculação'], ['Puxada Alta', 'Polia alta com pegador', 'Dorsais, Bíceps', 'pull_down_03', 'musculação']];
     if (a.state === 'loading') return `<div class="eqlist">${'<div class="eqi sk"><div class="eqi-ico"></div><div class="eqi-b"><div class="eqi-n">.</div><div class="eqi-m">.</div></div></div>'.repeat(3)}</div>`;
     if (a.state === 'empty') return `<div class="eqlist"><div class="eqempty">Nenhum equipamento cadastrado no Supabase.</div></div>`;
-    return `<div class="eqlist">${a.state === 'cache' ? '<div class="eqempty" style="padding:10px">⚠️ Exibindo a última lista salva no cache Hive.</div>' : ''}${L.map((m, i) => `<div class="eqi${a.highlight && i === 0 ? ' on' : ''}"><div class="eqi-ico"><span class="mi-icon" style="font-size:20px">fitness_center</span></div><div class="eqi-b"><div class="eqi-n">${m[0]}</div><div class="eqi-m">${m[1]} · ${m[2]}</div></div><div class="eqi-w"><b>${m[3]} kg</b>${m[4]} reps</div></div>`).join('')}</div>`;
+    return `<div class="eqlist">${a.state === 'cache' ? '<div class="eqempty" style="padding:10px">⚠️ Exibindo a última lista salva no cache Hive.</div>' : ''}${L.map((m, i) => `<div class="eqi${a.highlight && i === 0 ? ' on' : ''}"><div class="eqi-ico"><span class="mi-icon" style="font-size:20px">fitness_center</span></div><div class="eqi-b"><div class="eqi-n">${m[0]}</div><div class="eqi-d">${m[1]}</div><div class="eqi-m">${m[2]} · ${m[3]}</div></div><div class="eqi-w"><span class="rchip idle">${m[4]}</span></div></div>`).join('')}</div>`;
   },
   stories: [{ name: 'Ao vivo', args: { state: 'live' } }, { name: 'Carregando', args: { state: 'loading' } }, { name: 'Cache offline', args: { state: 'cache' } }, { name: 'Tag lida (destaque)', args: { state: 'live', highlight: true } }, { name: 'Vazia', args: { state: 'empty' } }]
 });

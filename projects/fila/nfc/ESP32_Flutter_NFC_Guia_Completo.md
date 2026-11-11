@@ -49,6 +49,7 @@
 26. [Nível 4 — NFC + Impressora Térmica](#26-nível-4--nfc--impressora-térmica)
 26.1. [Impressora térmica ESC/POS vs "cat printer" — qual comprar](#261-impressora-térmica-escpos-vs-cat-printer--qual-comprar)
 26.2. [Alternativa: adaptando o Nível 4 para uma cat printer](#262-alternativa-adaptando-o-nível-4-para-uma-cat-printer)
+26.3. [Estado no projeto atual (`DeviceHub`) — impressora MPT-II-GZP / `MY-7779`](#263-estado-no-projeto-atual-devicehub--impressora-mpt-ii-gzp--my-7779)
 27. [Nível 5 — NFC com JSON tipado e ações](#27-nível-5--nfc-com-json-tipado-e-ações)
 28. [Nível 6 — Histórico local com Hive](#28-nível-6--histórico-local-com-hive)
 29. [Nível 7 — Platform Channel](#29-nível-7--platform-channel)
@@ -1404,6 +1405,7 @@ NfcActionExecutor.execute(action)
 |------------|--------|--------|
 | NFC | `nfc_manager` | ^3.5.0 |
 | Bluetooth BLE | `flutter_blue_plus` | ^1.32.12 |
+| Impressora térmica (bytes ESC/POS) | `esc_pos_utils_plus` | rodar `flutter pub add esc_pos_utils_plus` |
 | Armazenamento local | `hive` + `hive_flutter` | ^2.2.3 |
 | Backend | Supabase ou Firebase | — |
 | Navegação | `go_router` | ^14.2.0 |
@@ -2226,7 +2228,7 @@ class EscPosBuilder {
   EscPosBuilder bold(bool on)  { _buffer.addAll([0x1B, 0x45, on ? 0x01 : 0x00]); return this; }
   EscPosBuilder doubleSize(bool on) { _buffer.addAll([0x1D, 0x21, on ? 0x11 : 0x00]); return this; }
   EscPosBuilder text(String l) { _buffer.addAll('$l\n'.codeUnits); return this; }
-  EscPosBuilder divider()      { _buffer.addAll('${'─' * 32}\n'.codeUnits); return this; }
+  EscPosBuilder divider()      { _buffer.addAll('${'-' * 32}\n'.codeUnits); return this; } // '-' (ASCII); '─' não cabe em 1 byte
   EscPosBuilder cut()          { _buffer.addAll([0x1D, 0x56, 0x42, 0x00]); return this; }
 
   EscPosBuilder row(String label, String value) {
@@ -2415,6 +2417,66 @@ firmware da impressora e nem todo pacote cobre todos os fabricantes.
 > já tem uma cat printer em mãos e quer aproveitar, é viável, mas espere mais fricção
 > (dependência de pacote não-oficial, possível incompatibilidade de firmware, comprovante
 > como imagem em vez de texto).
+
+### 26.3 Estado no projeto atual (`DeviceHub`) — impressora MPT-II-GZP / `MY-7779`
+
+> 💡 Documenta o estado do código e da impressora de teste no momento da escrita — confira o
+> código antes de assumir que ainda está assim.
+
+**Impressora de teste (lida do self-test impresso):**
+
+| Item | Valor | Implicação |
+|---|---|---|
+| Modelo | MPT-II-GZP, 58mm | ESC/POS, papel de 58mm (≈ 232px no preview do protótipo) |
+| CMD Type | ESC | `esc_pos_utils_plus` serve |
+| Idioma / página de código | PC860 [Portuguese] (CP860) | tem acentos (`ó`, `ç`, `ã`); selecionar CP860 ao gerar os bytes |
+| Code type | UTF-8 | também aceita UTF-8 — testar qual imprime os acentos certos |
+| Interface | USB & BT | no app aparece na busca **BLE** com o nome `MY-7779` |
+| BT Info | Nome `MY-7779`, PIN `0000`, MAC `86-67-7A-A0-30-DE` | — |
+
+> ⚠️ Impressoras "BT" podem ser Bluetooth **clássico** (SPP), que o `flutter_blue_plus` não
+> enxerga. Esta aparece na busca BLE, então a stack do guia serve. Se a sua não aparecer,
+> precisa de outro pacote (ex.: `print_bluetooth_thermal`).
+
+**Qual lib usar:**
+
+| Parte | Lib | Observação |
+|---|---|---|
+| Enviar bytes por BLE | `flutter_blue_plus` | já no `pubspec.yaml` |
+| Montar o recibo ESC/POS | `esc_pos_utils_plus` | só gera bytes (texto, alinhamento, corte, imagem, página de código); não conecta |
+| PDF (opcional) | `pdf` + `share_plus` | gera o documento e abre a folha de compartilhamento |
+
+**Não usar:** `esc_pos_printer_plus` (só WiFi/Ethernet, TCP 9100, sem Bluetooth) nem
+`esc_pos_bluetooth` / `print_bluetooth_thermal` (Bluetooth clássico).
+
+**O que já existe** (`lib/feature/printer/presentation/printer_controller.dart`):
+
+- Filtro de nome da impressora (`^my-`, `mpt`, `print`, `thermal`...) e de serviços BLE conhecidos
+  (`18F0`, `FF00`, `FFE0`, ...).
+- Conexão, descoberta de serviços, escolha da primeira característica gravável e teste com `ESC @`.
+- Leitura de bateria (serviço `180F`, característica `2A19`) e `setPrinting(bool)` para o status.
+- UI: preview do recibo (`PrintPaper`) e botões "Imprimir", "PDF" e "Imprimir informações da
+  impressora" (`printer_actions.dart`), ainda com `onTap` vazio.
+
+**O que falta:**
+
+1. **Guardar a característica de escrita** — hoje ela é achada só para o teste e descartada.
+2. **Enviar em pedaços (chunks)** — cada escrita BLE é limitada pelo MTU (20 bytes no padrão);
+   quebrar os bytes e dar uma pequena pausa entre as escritas. O `_sendBytes` do exemplo acima
+   escreve tudo de uma vez e redescobre os serviços a cada impressão — ajustar.
+3. **Gerar o recibo com `esc_pos_utils_plus`** (`PaperSize.mm58` + CP860) no lugar do
+   `EscPosBuilder` manual — `codeUnits` não codifica acentos para a impressora.
+4. **Ligar os botões** ao `PrinterController`.
+
+**Cuidados:**
+
+- `PrinterController.simulatePrinter = true` (marcado `TEMP`) cria uma impressora falsa e nunca
+  usa a real — precisa ser `false` para testar com a `MY-7779`.
+- `_findWritable` pega a primeira característica gravável de qualquer serviço; preferir as dos
+  UUIDs de impressora conhecidos.
+- PDF: recomendado gerar o arquivo e abrir a folha de compartilhamento do sistema (salvar,
+  abrir ou enviar), em vez de baixar direto (exige armazenamento com escopo no Android) ou de
+  criar um visualizador próprio. Decidir se o PDF tem o formato do recibo (58mm) ou fica em A4.
 
 ---
 
@@ -2886,20 +2948,20 @@ app — vale registrar aqui porque cruza vários níveis:
 Esta seção reúne, num só lugar, tudo que é gravado localmente (Hive) e no backend (Supabase) — servindo de referência rápida para quando for implementar o `EquipmentRepository`, o `HistoryService` e as tabelas remotas.
 
 ### Visão geral
- 
+
 ```
-┌───────────────────────────┐        ┌────────────────────────────┐
-│ Flutter App               │        │ Supabase (Postgres)        │
-│                           │        │                            │
-│ Hive: history             ├───┐    │ equipments (catálogo)      │
-│ (log append-only)         │   │    │ equipment_progress (opc.)  │
-│                           │   │    │                            │
-│ Hive: equipment_cache     │◄──┼────┤ ← fallback offline         │
-│ (snapshot por id)         │   │    │                            │
-│                           │   │    └────────────────────────────┘
-│ Hive: settings            │   │
-│ (preferências locais)     │   │
-└───────────────────────────┘   └── EquipmentRepository.getById(id)
+┌─────────────────────────┐        ┌──────────────────────────┐
+│  Flutter App              │        │  Supabase (Postgres)       │
+│                            │        │                            │
+│  Hive: history             │───┐    │  equipments (catálogo)      │
+│  (log append-only)         │   │    │  equipment_progress (opc.)  │
+│                            │   │    │                            │
+│  Hive: equipment_cache     │◄──┼────┤  ← fallback offline         │
+│  (snapshot por id)         │   │    │                            │
+│                            │   │    └──────────────────────────┘
+│  Hive: settings            │   │
+│  (preferências locais)     │   │
+└─────────────────────────┘   └── EquipmentRepository.getById(id)
 ```
 
 ### Hive — boxes locais
@@ -3208,11 +3270,12 @@ Pode ser feita em paralelo às Fases 3-5, sem depender delas.
 
 ### Fase 8 — Impressora Térmica ⏳ *requer: Fase 5 (usa o mesmo transporte Bluetooth)*
 
-- [ ] Parear via Bluetooth
-- [ ] Implementar EscPosBuilder com formatação
+- [x] Parear via Bluetooth (busca BLE, conexão e teste `ESC @` no `PrinterController`)
+- [ ] Implementar EscPosBuilder com formatação (usar `esc_pos_utils_plus`, ver 26.3)
 - [ ] Gerar e enviar recibo após leitura NFC
-- [ ] Criar preview visual do recibo na tela
-- [ ] Tratar falha de conexão e envio por chunks
+- [x] Criar preview visual do recibo na tela (`PrintPaper` em `PrinterTest`)
+- [ ] Tratar falha de conexão e envio por chunks (hoje só existe o teste de 2 bytes)
+- [ ] Ligar os botões "Imprimir", "PDF" e "Imprimir informações da impressora" (UI pronta, `onTap` vazio)
 
 ### Fase 9 — NFC com JSON tipado e Executor de ações ⏳ *requer: Fase 3 (parser só faz sentido com NFC já lendo tag)*
 

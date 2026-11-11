@@ -1,6 +1,6 @@
 // build-todos — gera prototypes/todos/nfc-lab.html: o nfc-lab com TODOS os temas embutidos e uma tela de
 // Configurações (engrenagem na Home) onde o tema é trocado em tempo de execução. Radiance é o padrão.
-// Específico do NFC Lab: não depende do themify (só lê os temas em scripts/prototipo/themes: .json e o .css extra) e não altera o nfc-lab.html.
+// Específico do NFC Lab: não depende do themify (só lê os temas em scripts/themify/themes: .json e o .css extra) e não altera o nfc-lab.html.
 // Uso: node build-todos.mjs [--themes a,b]
 //   entrada: ../prototypes/nfc-lab.html   saída: ../prototypes/todos/nfc-lab.html
 // Arquivos ao lado: settings.html/.css/.js (a tela) e nfc-lab.adapter.json (o que cada variável do app representa).
@@ -9,7 +9,7 @@ import { join, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 const HERE = dirname(fileURLToPath(import.meta.url));
-const THEMES = join(HERE, '../../../../scripts/prototipo/themes');
+const THEMES = join(HERE, '../../../scripts/themify/themes');
 const SRC = join(HERE, '../prototypes/nfc-lab.html');
 const OUT = join(HERE, '../prototypes/todos/nfc-lab.html');
 const BASE = 'radiance';
@@ -59,8 +59,7 @@ function themed(html, t) {
     if (!to) { console.warn(`  aviso: papel '${role}' inexistente`); return null; }
     const alpha = alphaOf(from); // vidro e containers translúcidos: troca a cor, mantém a transparência
     if (alpha !== null && b) return `rgba(${b.join(',')},${alpha})`;
-    // branco literal (#fff) fica como está: é texto/papel branco por design, e vários papéis on-* partem do mesmo branco
-    if (a && b && colorKey(toHex(a)) !== '#ffffff') { colors[colorKey(toHex(a))] = colorKey(toHex(b)); colors['rgb:' + a.join(',')] = 'rgb:' + b.join(','); }
+    if (a && b) { colors[colorKey(toHex(a))] = colorKey(toHex(b)); colors['rgb:' + a.join(',')] = 'rgb:' + b.join(','); }
     return to;
   };
   for (const [v, role] of Object.entries(adapter.vars)) if (v in src) { const to = link(src[v], pick(role)); if (to) vars[v] = to; }
