@@ -1,6 +1,6 @@
 # Geração Sonora — Prompts para o Google Stitch
 
-**Como usar:** cole primeiro o bloco "Design System" (uma vez, para o Stitch fixar o estilo) e, em seguida, gere cada tela colando o prompt correspondente. Os prompts estão em inglês porque geradores de UI por IA costumam responder com mais qualidade e consistência nesse idioma — mas todo o conteúdo de texto das telas já vem em português, exatamente como deve aparecer no app.
+**Como usar:** no Stitch escolha o modo **App** e anexe a logo indicada em cada tela (logo_3.png no Splash/Login, logo_1.png na Home); sem anexo ele redesenha a logo em texto. Cole primeiro o bloco "Design System" (uma vez, para o Stitch fixar o estilo) e, em seguida, gere cada tela colando o prompt correspondente. Os prompts estão em inglês porque geradores de UI por IA costumam responder com mais qualidade e consistência nesse idioma — mas todo o conteúdo de texto das telas já vem em português, exatamente como deve aparecer no app.
 
 Todos os prompts referenciam o mesmo sistema visual ("Sonora Aurora"), então repita a paleta/tipografia em cada um — isso ajuda o modelo a manter consistência mesmo gerando telas em conversas separadas.
 
@@ -36,7 +36,9 @@ Signature components:
 - Top bar: back button and bookmark/save button as small circular "ghost" buttons with soft tinted background, thin bottom hairline divider.
 - A small 5-bar animated equalizer/waveform icon used as a musical signature motif.
 
-Platform: iOS-style mobile app, portrait orientation, 375x812 phone frame.
+Platform: native mobile app (Stitch "App" mode), portrait, 375x812.
+Canvas rules (important): design the screen itself, full-bleed, filling the entire 375x812 canvas. Do NOT draw a phone/device mockup, bezel or frame, do NOT place a small phone inside a wider desktop/web canvas, and do NOT add empty margins around the screen. Status bar at the top and the floating bottom nav inside the screen edges.
+Brand assets: when a logo image is attached, place it exactly as supplied (transparent PNG). Never redraw, retype or substitute the logo with text in a font.
 ```
 
 ---
@@ -45,7 +47,7 @@ Platform: iOS-style mobile app, portrait orientation, 375x812 phone frame.
 ```
 Mobile app splash screen for "Geração Sonora", a music school app, following the Sonora Aurora design system (see above).
 Dark warm background (#0E0C08) with a soft radial amber glow coming from the top center.
-Centered vertically: the Geração Sonora logo mark (a circular icon made of four dancer-like figures in amber orbiting a music note) above the wordmark "GERAÇÃO" in bold amber and "SONORA" in bold warm gray underneath.
+Centered vertically: the official Geração Sonora stacked logo (attach logo_3.png): an amber icon of four dancing figures around a music note with two sound-wave arcs, above the wordmark "GERAÇÃO" in amber and "SONORA" in warm gray, both in a retro-futuristic inline/double-stroke display typeface with a tilde on the Ã. Use the logo exactly as supplied (transparent PNG), do not redraw it.
 Below the logo, a small animated 5-bar equalizer/waveform graphic in amber-to-teal gradient.
 Near the bottom, small muted uppercase text: "toque para continuar".
 No status bar content needed besides time. Minimal, cinematic, elegant.
@@ -54,7 +56,7 @@ No status bar content needed besides time. Minimal, cinematic, elegant.
 ## 2. Login
 ```
 Mobile login screen for "Geração Sonora" music school app, Sonora Aurora design system.
-Warm ivory background (#FBF8F2). Centered near top: the full logo lockup (icon + "GERAÇÃO SONORA" wordmark), smaller size.
+Warm ivory background (#FBF8F2). Centered near top: the official stacked logo lockup (attach logo_3.png: icon above "GERAÇÃO SONORA" wordmark), about 170px wide, used exactly as supplied.
 Below: a form with:
 - Label "Email" above a rounded input field (background #F2ECDD, 20px radius) containing "borges.davi.cezar@gmail.com"
 - Label "Password" above a similar rounded field with masked dots and an eye icon on the right to toggle visibility
@@ -67,7 +69,7 @@ Clean, warm, friendly, generous spacing.
 ## 3. Home ("Quem somos")
 ```
 Mobile home/about screen for "Geração Sonora" music school app, Sonora Aurora design system, ivory background.
-Top: small centered brand wordmark logo.
+Top: small centered brand wordmark logo (attach logo_1.png: "GERAÇÃO" amber over "SONORA" gray, wordmark only, about 150px wide, used exactly as supplied).
 Below: large bold heading "Quem somos".
 A rounded photo (20px radius, soft shadow) of a warm, dimly lit music rehearsal studio with a drum kit and mic stand.
 Below the photo, two short paragraphs of body text in muted dark gray:
