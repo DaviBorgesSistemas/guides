@@ -2760,26 +2760,43 @@ class _HistoryPageState extends State<HistoryPage> {
 import 'package:flutter/services.dart';
 
 class NativeDeviceService {
-  static const _channel = MethodChannel('hardware_lab/device');
-  static const _events  = EventChannel('hardware_lab/events');
+  static const _channel = MethodChannel('com.nfclab/device');
+  static const _events  = EventChannel('com.nfclab/events');
 
-  Future<int> getBatteryLevel() async =>
-      (await _channel.invokeMethod<int>('getBatteryLevel')) ?? 0;
+  /// Retorna {level: int, charging: bool, source: 'ac'|'usb'|'wireless'|'battery'}.
+  /// Lança PlatformException se o nativo devolver result.error(...).
+  Future<Map<String, dynamic>> getBattery() async {
+    final result = await _channel.invokeMethod<Map>('getBattery');
+    return Map<String, dynamic>.from(result ?? {});
+  }
 
   Future<Map<String, dynamic>> getDeviceInfo() async {
     final result = await _channel.invokeMethod<Map>('getDeviceInfo');
     return Map<String, dynamic>.from(result ?? {});
   }
 
-  Stream<Map<String, dynamic>> nfcTagStream() =>
+  /// Botão "Simular erro nativo": o Kotlin responde result.error('UNAVAILABLE', ...).
+  Future<void> simulateError() => _channel.invokeMethod('simulateError');
+
+  Stream<Map<String, dynamic>> batteryStream() =>
       _events.receiveBroadcastStream().map((e) => Map<String, dynamic>.from(e as Map));
 }
 ```
 
+> **Tela (protótipo `nfc_lab_platform_channel_n_vel_7`)**: diagrama Dart → Kotlin → Android,
+> snippet Dart com botão copiar, card "Resultado Nativo" (bateria %, status de carga,
+> `STATUS 200 OK · IPC x ms`), botão **Chamar Channel**, botão **Ver Kotlin** (painel expansível)
+> e botão **Simular erro nativo (PlatformException)**. A latência do IPC mostrada no card é
+> medida no Dart com `Stopwatch` em volta do `invokeMethod` (no HTML é só valor fixo/aleatório).
+>
+> **Nome do canal:** o HTML usa `com.nfclab/device`; o Dart, o Kotlin e o texto do diagrama/snippet
+> da tela devem usar exatamente a mesma string, senão dá `MissingPluginException`.
+
 **Android Kotlin (`MainActivity.kt`):**
 
 ```kotlin
-package com.example.flutter_hardware_lab
+// android/app/src/main/kotlin/br/com/dcbsys/devicehub/MainActivity.kt
+package br.com.dcbsys.devicehub
 
 import android.content.Context
 import android.os.BatteryManager
@@ -2790,8 +2807,8 @@ import io.flutter.plugin.common.EventChannel
 import io.flutter.plugin.common.MethodChannel
 
 class MainActivity : FlutterActivity() {
-    private val METHOD_CHANNEL = "hardware_lab/device"
-    private val EVENT_CHANNEL  = "hardware_lab/events"
+    private val METHOD_CHANNEL = "com.nfclab/device"
+    private val EVENT_CHANNEL  = "com.nfclab/events"
 
     override fun configureFlutterEngine(flutterEngine: FlutterEngine) {
         super.configureFlutterEngine(flutterEngine)
@@ -2799,10 +2816,15 @@ class MainActivity : FlutterActivity() {
         MethodChannel(flutterEngine.dartExecutor.binaryMessenger, METHOD_CHANNEL)
             .setMethodCallHandler { call, result ->
                 when (call.method) {
-                    "getBatteryLevel" -> {
+                    "getBattery" -> {
                         val bm = getSystemService(Context.BATTERY_SERVICE) as BatteryManager
-                        result.success(bm.getIntProperty(BatteryManager.BATTERY_PROPERTY_CAPACITY))
+                        result.success(mapOf(
+                            "level" to bm.getIntProperty(BatteryManager.BATTERY_PROPERTY_CAPACITY),
+                            "charging" to bm.isCharging,
+                        ))
                     }
+                    "simulateError" ->
+                        result.error("UNAVAILABLE", "Battery info not ready", null)
                     "getDeviceInfo" -> result.success(mapOf(
                         "model" to Build.MODEL,
                         "manufacturer" to Build.MANUFACTURER,
@@ -3298,8 +3320,12 @@ Pode ser feita em paralelo às Fases 3-5, sem depender delas.
 
 ### Fase 11 — Platform Channel (Nível 7) ⏳ *requer: Fase 2 — independente das demais, pode ser feita a qualquer momento após a base*
 
-- [ ] Criar MethodChannel (bateria + info do dispositivo)
-- [ ] Criar EventChannel para stream nativo contínuo
+- [ ] Kotlin: registrar `MethodChannel('com.nfclab/device')` no `MainActivity` (`getBattery`, `getDeviceInfo`, `simulateError`)
+- [ ] Dart: criar `NativeDeviceService` (`lib/feature/native/data/`) com `Stopwatch` para medir a latência do IPC
+- [ ] Criar `NativeController` (`ValueNotifier` de resultado/loading/erro) e registrar no `service_locator`
+- [ ] Montar `NativePage` conforme o HTML (diagrama, snippet com copiar, card de resultado, 3 botões, painel Kotlin)
+- [ ] Gravar no histórico (`source: native`, `action: battery_level`) em sucesso e em erro
+- [ ] Criar EventChannel para stream nativo contínuo (opcional — não aparece na tela do protótipo)
 
 ### Fase 12 — Sensores do Dispositivo (Nível 8) ⏳ *requer: Fase 2 — independente das demais*
 

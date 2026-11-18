@@ -1294,6 +1294,16 @@ html.set-dev #set-devlog{display:block;}
 .conn-step.done .mi-icon{color:var(--success);}
 .conn-step.fail{opacity:1;color:var(--error);font-weight:600;}
 </style>
+<style id="psheet-css">
+/* BOTTOM SHEET — imprimir histórico */
+.psheet-ovl{position:absolute;inset:0;background:rgba(10,14,35,.38);z-index:900;display:flex;align-items:flex-end;opacity:0;pointer-events:none;transition:opacity .2s;}
+.psheet-ovl.on{opacity:1;pointer-events:auto;}
+.psheet{width:100%;background:var(--s1);border-radius:var(--r-lg) var(--r-lg) 0 0;padding:10px 20px 28px;display:flex;flex-direction:column;gap:10px;transform:translateY(100%);transition:transform .25s ease;}
+.psheet-ovl.on .psheet{transform:translateY(0);}
+.psheet-grip{width:36px;height:4px;border-radius:2px;background:var(--bd);align-self:center;margin-bottom:6px;}
+.psheet-title{font-size:20px;font-weight:800;color:var(--on-surface);margin-bottom:6px;}
+.psheet .btn{width:100%;}
+</style>
 </head>
 <body>
 <div class="phone">
@@ -2778,6 +2788,16 @@ html.set-dev #set-devlog{display:block;}
       Ferramentas
     </button>
   </nav>
+
+  <!-- BOTTOM SHEET: imprimir histórico -->
+  <div class="psheet-ovl" id="psheet-ovl" onclick="if(event.target===this)closePrintSheet()">
+    <div class="psheet">
+      <div class="psheet-grip"></div>
+      <div class="psheet-title">Imprimir histórico (<span id="psheet-count">20</span>)</div>
+      <button class="btn bt" onclick="printHistoryTo('printer')"><span class="mi-icon" style="font-size:18px;vertical-align:-4px;margin-right:6px">print</span>Imprimir</button>
+      <button class="btn bt" onclick="printHistoryTo('pdf')"><span class="mi-icon" style="font-size:18px;vertical-align:-4px;margin-right:6px">picture_as_pdf</span>PDF</button>
+    </div>
+  </div>
 
   <!-- SNACKBAR -->
   <div class="toast" id="tst"></div>
@@ -4918,25 +4938,29 @@ function goPrint(html) {
   sub('printer');
 }
 
+function histFiltered() {
+  return curFilterCat === 'todos' ? hdata
+       : curFilterCat === 'err'   ? hdata.filter(function(h) { return !h.ok; })
+       : hdata.filter(function(h) { return h.cat === curFilterCat; });
+}
+
+// Botão "Imprimir histórico": abre a bottom sheet (Imprimir ou PDF), sem tela nova
 function printHistory() {
-  var d = curFilterCat === 'todos' ? hdata
-        : curFilterCat === 'err'   ? hdata.filter(function(h) { return !h.ok; })
-        : hdata.filter(function(h) { return h.cat === curFilterCat; });
-  var items = d.slice(0, 14);
-  var body = receiptHeader('NFC LAB SYSTEM', 'Histórico de eventos')
-    + receiptRow('FILTRO', curFilterLabel)
-    + receiptRow('TOTAL', d.length + ' evento(s)')
-    + '<div class="rdv"></div>'
-    + items.map(function(h) {
-        return '<div class="rc" style="font-size:9px;text-align:left;margin-bottom:5px;line-height:1.5">'
-          + '<b>' + h.time + '</b> · ' + h.title + (h.ok ? '' : ' ⚠')
-          + '<br><span style="color:#777">' + h.meta + '</span></div>';
-      }).join('')
-    + (d.length > items.length ? '<div class="rc" style="font-size:8px;color:#999;margin-top:2px">+ ' + (d.length - items.length) + ' evento(s) não exibido(s)</div>' : '')
-    + receiptFooter('Relatório gerado pelo app');
-  goPrint(body);
-  toast('🖨 Preparando impressão do histórico');
-  pushHist({icon:'🖨', cat:'print', title:'IMPRESSÃO', meta:'histórico · filtro ' + curFilterLabel, ok:true});
+  document.getElementById('psheet-count').textContent = histFiltered().length;
+  document.getElementById('psheet-ovl').classList.add('on');
+}
+function closePrintSheet() { document.getElementById('psheet-ovl').classList.remove('on'); }
+
+function printHistoryTo(target) {
+  closePrintSheet();
+  if (target === 'pdf') {
+    toast('📤 PDF exportado');
+    return;
+  }
+  toast('🖨 Enviando histórico via BLE...');
+  setTimeout(function() {
+    toast('✅ Impressão concluída');
+  }, 1400);
 }
 
 function printBleDevice(i) {
