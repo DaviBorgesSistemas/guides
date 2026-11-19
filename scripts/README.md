@@ -20,9 +20,10 @@ node gtw <ferramenta> --help-gateway    # exemplos da ferramenta
 | `imagens` | Pinterest/DeviantArt | `image-downloader/` |
 | `duplicadas` | acha/move imagens duplicadas | `achar-duplicadas/` |
 | `placeholder` | imagens aleatórias | `genImages/` |
+| `massa` | massa de teste: txt, csv, pdf, xlsx, docx, jpg, png | `gerar-massa/` |
 | `marca` / `limpar` | `watermark.js` / `clean-ai-traces.js` | `watermark-tool/` |
 
-`check`, `analise`, `imagens`, `duplicadas`, `placeholder`, `marca` e `limpar` rodam na **pasta onde você chamou** (caminhos relativos funcionam, e `marca` age no projeto atual). `livros` e `proto` rodam dentro da pasta da ferramenta. Para ferramenta nova, acrescente uma entrada em `TOOLS` no topo de `gtw`.
+`check`, `analise`, `imagens`, `duplicadas`, `placeholder`, `massa`, `marca` e `limpar` rodam na **pasta onde você chamou** (caminhos relativos funcionam, e `marca` age no projeto atual). `livros` e `proto` rodam dentro da pasta da ferramenta. Para ferramenta nova, acrescente uma entrada em `TOOLS` no topo de `gtw`.
 
 ## Ferramentas
 
@@ -34,6 +35,7 @@ Ferramentas de apoio do repositório. Cada pasta tem o seu `README.md`; o `gtw` 
 | [`image-downloader/`](image-downloader/README.md) | Baixa imagens do Pinterest e do DeviantArt (busca, galeria, feed) | Node.js | Playwright para Pinterest e feed |
 | [`achar-duplicadas/`](achar-duplicadas/README.md) | Acha imagens duplicadas (idênticas e parecidas) numa pasta e move para `_duplicadas` | Node.js | só Node.js; `sharp` para parecidas |
 | [`genImages/`](genImages/README.md) | Baixa imagens aleatórias de placeholder (picsum.photos) | Node.js | só Node.js 18+ |
+| [`gerar-massa/`](gerar-massa/README.md) | Gera massa de teste (dados falsos pt-BR) em txt, csv, pdf, xlsx, docx, jpg e png | Node.js | só Node.js 18+ |
 | [`prototipo/`](prototipo/README.md) | Protótipos HTML: temas (themify), storybook, design system e prints de tela, num `proto.mjs` só (`gtw proto`) | Node.js | só Node.js; Playwright para storybook/prints |
 | [`analise-arquitetural/`](analise-arquitetural/README.md) | Roda a análise arquitetural de um projeto com o Claude Code | Node.js | Node.js 18+, Claude Code logado (**gasta créditos**) |
 | [`check-guides/`](check-guides/README.md) | Valida os `.md`: links, âncoras, imagens órfãs, numeração, README raiz | Node.js | só Node.js |
