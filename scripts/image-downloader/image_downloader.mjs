@@ -9,6 +9,7 @@
 //   node image_downloader.mjs pinterest "arquitetura brutalista" 50 -o minhas_fotos --ver
 //   node image_downloader.mjs deviantart "pixel art city" 30
 //   node image_downloader.mjs deviantart "ui design" 50 --popular
+//   node image_downloader.mjs deviantart "ui design" 1000 --pagina 2   # imagens 1001–2000
 //   node image_downloader.mjs deviantart --galeria nome_do_artista 20
 //   node image_downloader.mjs deviantart --feed 40       # quem você segue (exige login antes)
 //   node image_downloader.mjs deviantart --home 100      # recomendações da página inicial (exige login antes)
@@ -21,7 +22,9 @@ import { parseArgs } from 'node:util';
 import { createInterface } from 'node:readline/promises';
 
 const HEADERS = { 'User-Agent': 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 Chrome/124 Safari/537.36' };
-const PERFIS = join(dirname(fileURLToPath(import.meta.url)), '.perfil'); // sessões salvas (cookies), uma pasta por site; fora do git
+const AQUI = dirname(fileURLToPath(import.meta.url));
+const PERFIS = join(AQUI, '.perfil'); // sessões salvas (cookies), uma pasta por site; fora do git
+const DOWNLOADS = join(AQUI, 'download'); // pasta padrão das imagens, uma subpasta por busca; fora do git
 const LOGIN_URL = { pinterest: 'https://www.pinterest.com/login/', deviantart: 'https://www.deviantart.com/users/login' };
 
 const TAMANHOS_OK = /pinimg\.com\/(236x|474x|564x|736x)\/(.+)$/;
@@ -134,7 +137,7 @@ const candidatosPinterest = (caminho) => ['originals', '736x'].map((tam) => `htt
 
 async function pinterest(a) {
   if (!a.busca || !a.quantidade) sair('Informe busca e quantidade: image_downloader.mjs pinterest "busca" 30');
-  const pasta = resolve(a.saida || nomePasta(a.busca, /[^\p{L}\p{N}_]+/gu));
+  const pasta = a.saida ? resolve(a.saida) : join(DOWNLOADS, nomePasta(a.busca, /[^\p{L}\p{N}_]+/gu));
   console.log(`Buscando '${a.busca}'...`);
   const { caminhos, semLogin } = await coletarPinterest(a.busca, a.quantidade, !a.ver);
   if (!caminhos.length) sair('Nada encontrado. Tente --ver (pode ser tela de login/captcha).');
@@ -142,7 +145,7 @@ async function pinterest(a) {
   console.log(`Pronto: ${ok} imagens em ${pasta}`);
   if (ok < a.quantidade) {
     console.log(semLogin
-      ? 'Veio menos que o pedido: sem sessão, o Pinterest bloqueia a rolagem com um pedido de login (~40 imagens).\nRode uma vez: node image_downloader.mjs login pinterest   e tente de novo.'
+      ? 'Veio menos que o pedido: sem sessão, o Pinterest bloqueia a rolagem com um pedido de login (só a primeira leva, ~25 imagens).\nRode uma vez: node image_downloader.mjs login pinterest   e tente de novo.'
       : 'Veio menos que o pedido: os resultados dessa busca acabaram.');
   }
 }
@@ -164,9 +167,9 @@ function originalWixmp(src) {
 }
 
 /** Pagina o feed RSS público e devolve até n imagens únicas (URLs candidatas de cada uma). */
-async function coletarRss(q, n) {
+async function coletarRss(q, n, pular = 0) {
   const achados = new Set();
-  for (let offset = 0; achados.size < n; offset += RSS_PAGINA) {
+  for (let offset = pular; achados.size < n; offset += RSS_PAGINA) {
     const params = new URLSearchParams({ q, type: 'deviation', offset });
     const r = await fetch(`${RSS}?${params}`, { headers: HEADERS });
     if (!r.ok) sair(`RSS do DeviantArt respondeu ${r.status}.`);
@@ -184,7 +187,7 @@ async function coletarRss(q, n) {
 }
 
 /** Rola uma página logada do DeviantArt (feed ou home) e devolve até n imagens únicas (URLs candidatas de cada uma). */
-async function coletarPaginaDa(url, n, headless) {
+async function coletarPaginaDa(url, n, headless, pular = 0) {
   const achados = new Map(); // chave: caminho da imagem sem o token
   const ctx = await contexto('deviantart', headless, VIEWPORT);
   const page = ctx.pages()[0] ?? await ctx.newPage();
@@ -199,7 +202,7 @@ async function coletarPaginaDa(url, n, headless) {
     await ctx.close();
     sair('Seu feed está vazio: a conta não segue (watch) nenhum artista no DeviantArt. Para as recomendações da página inicial, use --home.');
   }
-  await rolarColetando(page, achados, n, async (p) => {
+  await rolarColetando(page, achados, pular + n, async (p) => {
     // largura > 100 descarta ícones de grupos e miniaturas da barra lateral
     const srcs = await p.$$eval("img[src*='wixmp']", (els) => els.filter((e) => e.width > 100).map((e) => e.src));
     for (const src of srcs) {
@@ -208,12 +211,30 @@ async function coletarPaginaDa(url, n, headless) {
     }
   });
   await ctx.close();
-  return [...achados.values()].slice(0, n);
+  return [...achados.values()].slice(pular, pular + n);
 }
 
 // ---------------------------------------------------------------- download (compartilhado)
-/** Baixa cada item (lista de URLs candidatas, tentadas em ordem), vários ao mesmo tempo. */
+/** Nome original do arquivo: o último trecho do caminho da URL, sem caracteres proibidos no Windows. */
+function nomeOriginal(url) {
+  let nome = new URL(url).pathname.split('/').pop();
+  try { nome = decodeURIComponent(nome); } catch { /* fica como veio */ }
+  return nome.replace(/[<>:"/\\|?*\x00-\x1f]/g, '_').slice(-200) || 'imagem';
+}
+
+/** Baixa cada item (lista de URLs candidatas, tentadas em ordem), vários ao mesmo tempo.
+ *  Cada arquivo leva o nome original da imagem (o da 1ª candidata, que é a versão original);
+ *  rodar de novo a mesma busca sobrescreve a mesma imagem em vez de duplicar. */
 async function baixarUrls(itens, pasta) {
+  const usados = new Set();
+  const nomes = itens.map((urls) => { // nomes repetidos na mesma leva ganham sufixo _2, _3...
+    const original = nomeOriginal(urls[0]);
+    const [, base, ext] = /^(.*?)(\.[^.]*)?$/.exec(original);
+    let nome = original, k = 1;
+    while (usados.has(nome.toLowerCase())) nome = `${base}_${++k}${ext ?? ''}`;
+    usados.add(nome.toLowerCase());
+    return nome;
+  });
   await mkdir(pasta, { recursive: true });
   let ok = 0, proximo = 0, feitos = 0;
   const progresso = barra('Baixando  ', itens.length);
@@ -224,14 +245,16 @@ async function baixarUrls(itens, pasta) {
       try {
         const r = await fetch(url, { headers: HEADERS, signal: AbortSignal.timeout(30_000) });
         if (!r.ok) throw new Error(`HTTP ${r.status}`);
-        const ext = (url.match(/\.(jpe?g|png|gif|webp)(?:\?|$)/i)?.[1] ?? 'jpg').toLowerCase();
-        const nome = `${String(i + 1).padStart(3, '0')}.${ext}`;
+        let nome = nomes[i];
+        if (!/\.(jpe?g|png|gif|webp)$/i.test(nome)) { // sem extensão de imagem no nome: usa a da URL baixada
+          nome += `.${(url.match(/\.(jpe?g|png|gif|webp)(?:\?|$)/i)?.[1] ?? 'jpg').toLowerCase()}`;
+        }
         await writeFile(join(pasta, nome), Buffer.from(await r.arrayBuffer()));
         ok++;
         return;
       } catch (e) { erro = e; }
     }
-    progresso.avisar(`${String(i + 1).padStart(3, '0')} falhou: ${erro?.message}`);
+    progresso.avisar(`${nomes[i]} falhou: ${erro?.message}`);
   };
   const trabalhador = async () => {
     while (proximo < itens.length) { await baixar(proximo++); progresso.set(++feitos); }
@@ -245,11 +268,14 @@ async function deviantart(a) {
   // `--galeria fulano 20`, `--feed 40`, `--home 40`: o número cai em "busca"
   if ((a.galeria || a.feed || a.home) && /^\d+$/.test(a.busca ?? '')) a.quantidade = Number(a.busca);
   const n = a.quantidade || 30;
+  const pagina = a.pagina === undefined ? 1 : Number(a.pagina);
+  if (!Number.isInteger(pagina) || pagina < 1) sair(`Página inválida: ${a.pagina}`);
+  const pular = (pagina - 1) * n;
   let itens, nome;
 
   if (a.feed || a.home) {
     nome = a.home ? 'home' : 'feed';
-    itens = await coletarPaginaDa(a.home ? URL_HOME_DA : URL_FEED_DA, n, !a.ver);
+    itens = await coletarPaginaDa(a.home ? URL_HOME_DA : URL_FEED_DA, n, !a.ver, pular);
     if (!itens.length) sair(`Nada encontrado em ${nome}. Rode com --ver para ver o que o DeviantArt está mostrando.`);
   } else {
     let q;
@@ -257,27 +283,29 @@ async function deviantart(a) {
     else if (a.busca) [q, nome] = [a.busca, a.busca];
     else sair('Informe a busca, --galeria USUARIO ou --feed.');
     if (a.popular) q = `boost:popular ${q}`;
-    itens = await coletarRss(q, n);
+    itens = await coletarRss(q, n, pular);
     if (!itens.length) sair('Nada encontrado. Confira o termo (conteúdo adulto não aparece no feed).');
   }
 
-  const pasta = resolve(a.saida || nomePasta(nome, /[^\p{L}\p{N}_-]+/gu).toLowerCase() || 'deviantart');
+  const pasta = a.saida ? resolve(a.saida) : join(DOWNLOADS, nomePasta(nome, /[^\p{L}\p{N}_-]+/gu).toLowerCase() || 'deviantart');
   const ok = await baixarUrls(itens, pasta);
-  console.log(`${ok}/${itens.length} imagens salvas em ${pasta}`);
+  const faixa = pagina > 1 ? ` (página ${pagina}: ${pular + 1}–${pular + itens.length})` : '';
+  console.log(`${ok}/${itens.length} imagens salvas em ${pasta}${faixa}`);
 }
 
 // ---------------------------------------------------------------- CLI
 const AJUDA = `Baixa imagens do Pinterest e do DeviantArt.
 
   node image_downloader.mjs pinterest "BUSCA" QUANTIDADE [-o PASTA] [--ver]
-  node image_downloader.mjs deviantart "BUSCA" [QUANTIDADE] [-o PASTA] [--popular]
-  node image_downloader.mjs deviantart --galeria USUARIO [QUANTIDADE]
+  node image_downloader.mjs deviantart "BUSCA" [QUANTIDADE] [-o PASTA] [--popular] [--pagina P]
+  node image_downloader.mjs deviantart --galeria USUARIO [QUANTIDADE] [--pagina P]
   node image_downloader.mjs deviantart --feed [QUANTIDADE] [--ver]
   node image_downloader.mjs deviantart --home [QUANTIDADE] [--ver]
   node image_downloader.mjs login pinterest|deviantart
 
-  -o, --saida PASTA   pasta de destino (padrão: nome da busca)
+  -o, --saida PASTA   pasta de destino (padrão: image-downloader/download/<nome da busca>)
   --ver               mostra o navegador (quando o modo usa navegador)
+  --pagina P          pula as (P-1)×QUANTIDADE primeiras, para baixar em partes (deviantart)
   --popular           ordena a busca por popularidade (deviantart)
   --galeria USUARIO   baixa da galeria de um artista em vez de buscar (deviantart)
   --feed              baixa do feed de quem você segue (deviantart; exige login antes)
@@ -290,7 +318,7 @@ async function main() {
       allowPositionals: true,
       options: {
         saida: { type: 'string', short: 'o' }, ver: { type: 'boolean' }, popular: { type: 'boolean' },
-        galeria: { type: 'string' }, feed: { type: 'boolean' }, home: { type: 'boolean' }, help: { type: 'boolean', short: 'h' },
+        galeria: { type: 'string' }, pagina: { type: 'string' }, feed: { type: 'boolean' }, home: { type: 'boolean' }, help: { type: 'boolean', short: 'h' },
       },
     }));
   } catch (e) { sair(`${e.message}\n\n${AJUDA}`); }
