@@ -12,7 +12,7 @@ Ferramentas para **protótipos HTML** num ponto de entrada só: `node proto.mjs 
 
 ```bash
 cd scripts/prototipo
-node proto.mjs tudo ../../projects/fila/nfc/prototypes/nfc-lab.html --stories nfc-lab.stories.json
+node proto.mjs tudo ../../../DeviceHub/docs/prototypes/nfc-lab.html --stories nfc-lab.stories.json
 node proto.mjs tudo app.html --themes dusk,folio --out minha-saida
 ```
 
@@ -267,7 +267,7 @@ npx playwright install chromium   # baixa o navegador (uma vez só)
 
 ```bash
 cd scripts/prototipo
-node proto.mjs storybook ../../projects/fila/nfc/prototypes/nfc-lab.html --stories nfc-lab.stories.json
+node proto.mjs storybook ../../../DeviceHub/docs/prototypes/nfc-lab.html --stories nfc-lab.stories.json
 ```
 
 Gera `nfc-lab-storybook.html` ao lado do app. Abra no navegador.
@@ -282,7 +282,7 @@ Gera `nfc-lab-storybook.html` ao lado do app. Abra no navegador.
 Para um tema diferente, gere o app naquele tema e aponte para ele:
 
 ```bash
-node proto.mjs storybook ../../projects/fila/nfc/prototypes/neobrut/neobrut/nfc-lab-neobrut.html --stories nfc-lab.stories.json
+node proto.mjs storybook ../../../DeviceHub/docs/prototypes/neobrut/neobrut/nfc-lab-neobrut.html --stories nfc-lab.stories.json
 ```
 
 ### O que aparece no storybook
@@ -346,7 +346,7 @@ Gera uma página com os **tokens** do app, lidos das variáveis CSS (`--algo`) d
 
 ```bash
 cd scripts/prototipo
-node proto.mjs design-system ../../projects/fila/nfc/prototypes/nfc-lab.html
+node proto.mjs design-system ../../../DeviceHub/docs/prototypes/nfc-lab.html
 ```
 
 Salva `nfc-lab-design-system.html` ao lado do app. Opções: `--out <arquivo.html>` e `--title "Nome"`.
@@ -421,5 +421,5 @@ out/09-printer.png
 Gere o app em todos os temas com o `proto.mjs temas` e rode o script em cada um:
 
 ```bash
-node proto.mjs prints ../../projects/fila/nfc/prototypes/neobrut/neobrut/nfc-lab-neobrut.html out/neobrut
+node proto.mjs prints ../../../DeviceHub/docs/prototypes/neobrut/neobrut/nfc-lab-neobrut.html out/neobrut
 ```
