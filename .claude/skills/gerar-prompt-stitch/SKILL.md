@@ -1,36 +1,36 @@
 ---
 name: gerar-prompt-stitch
-description: Gera um prompt em inglês para o Google Stitch para uma tela/projeto pedido pelo usuário, usando as imagens em .claude/estilo-referencia/ apenas como referência de estilo visual (paleta, tipografia, densidade, tom), nunca como conteúdo/domínio a ser copiado. Use quando o usuário pedir para "gerar um prompt do Stitch", "criar uma tela no estilo de referência" ou equivalente.
+description: Gera prompts em inglês para o Google Stitch (um Design System e/ou prompts de tela) para o app/tela que o usuário pedir, usando as imagens em .claude/estilo-referencia/ apenas como referência de estilo visual (paleta, tipografia, densidade, tom), nunca como conteúdo/domínio. Use quando o usuário pedir "prompt do Stitch", "criar tela no estilo de referência" ou equivalente.
 ---
 
 # Gerar Prompt Stitch
 
-Gera um prompt em **inglês**, pronto para colar no Google Stitch, para a tela ou projeto que o usuário descrever nesta conversa. O prompt final descreve o que aquele projeto/tela específico precisa (conteúdo, campos, fluxo, domínio) — o estilo visual vem das imagens de referência, não o inverso.
+Gera prompt(s) em **inglês**, prontos para colar no Google Stitch, para a tela ou app descrito na conversa. O conteúdo (domínio, campos, fluxo) vem do pedido do usuário; o estilo visual vem das imagens de referência — nunca o inverso.
 
 ## Regra central
 
-As imagens em `.claude/estilo-referencia/` são referência de **estilo**, não de **conteúdo**. Ao olhar para elas, extraia apenas:
+As imagens em `.claude/estilo-referencia/` são referência de **estilo**, não de **conteúdo**. Extraia apenas:
 
-- Paleta de cores (cores primárias/secundárias/erro, background).
-- Tipografia (família, pesos usados).
-- Estilo de ícones.
-- Densidade e espaçamento (compacto vs. arejado, grid de espaçamento aparente).
-- Forma de cantos/bordas (arredondado vs. reto, sombra vs. borda fina).
-- Tom geral (corporativo/sóbrio, lúdico, minimalista, etc.).
+- Paleta (primária, secundária, semânticas, fundos) — valores hex aproximados.
+- Tipografia (família, pesos, escala de tamanhos).
+- Estilo de ícones (traço/preenchido, espessura).
+- Densidade e espaçamento.
+- Cantos, bordas, sombras.
+- Tom geral (corporativo, lúdico, minimalista…).
 
-Nunca copie para o prompt: o domínio, os textos, os nomes de entidades, o layout específico de tela ou a estrutura de navegação das imagens de referência — isso vem do que o usuário pedir para o **novo** projeto/tela, não das imagens.
-
-Se `.claude/estilo-referencia/` estiver vazia, avise o usuário e pergunte se ele quer adicionar imagens antes de continuar, ou gerar o prompt sem uma referência de estilo definida (nesse caso, pergunte por atributos de estilo diretamente).
+Nunca copie: domínio, textos, nomes de entidades, layout de tela específico ou navegação das imagens.
 
 ## Passos
 
-1. **Entender o pedido**: identifique, a partir da conversa, qual tela ou projeto o usuário quer (ex.: "tela de login de um app de finanças", "dashboard de vendas"). Se faltar informação essencial sobre o conteúdo/campos da tela, pergunte antes de gerar o prompt — não invente domínio.
+1. **Entender o pedido.** Identifique tela/app, plataforma (mobile 375x812 por padrão; pergunte só se houver dúvida real), público e dados reais. Se faltar conteúdo essencial (campos, ações, estados), pergunte antes — não invente domínio. Se o projeto já tem protótipo HTML, leia-o: cores, textos e dados reais dele têm prioridade sobre suposições.
 
-2. **Ler as imagens de referência**: leia os arquivos de imagem presentes em `.claude/estilo-referencia/` (ignore arquivos que não sejam imagem). Extraia os atributos de estilo listados acima.
+2. **Ler a referência.** Liste `.claude/estilo-referencia/` e leia só arquivos de imagem. Há muitas imagens: leia **até 6, escolhendo variedade** (telas diferentes, claro/escuro se houver); leia mais só se o estilo estiver ambíguo. Se a pasta estiver vazia, avise e pergunte se quer adicionar imagens ou descrever o estilo em palavras.
 
-3. **Compor o prompt em inglês**: monte um prompt autocontido, no mesmo espírito de `docs/STITCH-PROMPTS.md` (veja esse arquivo como exemplo de nível de detalhe e estrutura esperados), contendo:
-   - Descrição da tela/projeto pedido (conteúdo, campos, estados, fluxo).
-   - Bloco de estilo derivado das imagens de referência (cores, tipografia, ícones, densidade, cantos/bordas, tom) — escrito como direção de design, não como descrição das imagens em si.
-   - Instruções de layout específicas da tela pedida.
+3. **Compor.** Siga a estrutura dos exemplos reais do repo — `projects/fila/gymtag/STITCH-PROMPTS.md` é o modelo (há também `folio/` e `Anagennesi/`). Leia um deles antes de escrever. Estrutura:
+   - **Design System** (colar primeiro): visão do app, LOOK & FEEL, COLORS (hex), TYPOGRAPHY, SHAPE & ELEVATION, COMPONENTS, tom. Escrito como direção de design, não como descrição das imagens.
+   - **Prompt de tela** (um por tela): objetivo da tela, conteúdo real, estados (vazio/carregando/erro quando relevantes), layout; repete o essencial do estilo para funcionar isolado.
+   - Idioma do texto da interface: informe explicitamente (ex.: "all UI text in Brazilian Portuguese").
 
-4. **Entregar**: mostre o prompt final em um bloco de código, pronto para copiar. Não salve em arquivo a menos que o usuário peça.
+4. **Entregar.** Cada prompt em seu próprio bloco de código, rotulado. Se o pedido for "um prompt só", entregue Design System + tela num bloco. Não salve em arquivo a menos que o usuário peça; se pedir, o lugar padrão é `STITCH-PROMPTS.md` na pasta do projeto, no formato dos exemplos.
+
+5. **Checagem final** antes de enviar: nenhum nome/texto das imagens de referência vazou? Todo hex vem das imagens ou do protótipo do projeto? O prompt funciona colado sozinho?
