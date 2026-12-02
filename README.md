@@ -33,32 +33,8 @@ guides/
 │       └── security-php.md                            # Segurança em APIs REST com PHP + MySQL
 ├── barramento/
 │   └── wso2.md                                        # API Gateway e integração corporativa com WSO2
-├── ia/
-│   ├── 00-guia-de-estudos.md                          # Parte 0: ordem de leitura do livro e quando instalar cada ferramenta (Ollama, Docker, n8n)
-│   ├── 00-guia-de-estudos.html                        # Versão interativa do roadmap (com checklist de progresso)
-│   ├── 00-fundamentos-ia-e-ml.md                      # Parte 0: IA x ML x deep learning, pesos, loss, gradiente, redes neurais, até o LLM
-│   ├── 00-pratica-ollama-dolphin3-n8n.md              # Parte 0: Ollama + Dolphin3 + n8n, gerar histórias e salvar em .md
-│   ├── ollama-dolphin3-para-md.json                   # Workflow n8n de exemplo (import direto no n8n)
-│   ├── 01-fundamentos-llm.md                          # Como LLMs funcionam: tokens, contexto, treino, limites
-│   ├── 02-prompt-e-context-engineering.md             # Prompt e context engineering
-│   ├── 03-embeddings-e-busca-vetorial.md              # Embeddings, bancos vetoriais, busca híbrida, reranking
-│   ├── 04-rag.md                                      # RAG completo: chunking, retrieval, avaliação, falhas
-│   ├── projetos/01-chat-com-seus-documentos-rag.md    # Projeto 01: RAG local sobre os seus guias
-│   ├── 05-avaliacao-e-observabilidade.md              # Evals, LLM-as-judge, tracing e métricas
-│   ├── projetos/02-avaliando-seu-rag.md               # Projeto 02: golden set, recall@k, juiz LLM, gate de regressão
-│   ├── 06-fine-tuning.md                              # Fine-tuning: SFT, LoRA/QLoRA, DPO, dados, GGUF
-│   ├── projetos/03-fine-tuning-qlora-do-zero.md       # Projeto 03: QLoRA, GGUF e Ollama
-│   ├── 07-agentes-e-tool-use.md                       # Agentes, tool calling, padrões e frameworks
-│   ├── 08-harness-de-agentes.md                       # Harness: loop, contexto, permissões, sandbox, hooks
-│   ├── projetos/04-agente-assistente-de-arquivos.md   # Projeto 04: agente com tool calling e permissões
-│   ├── 09-mcp-skills-e-extensoes.md                   # MCP, Skills, hooks, subagentes e plugins
-│   ├── projetos/05-servidor-mcp-dos-guias.md          # Projeto 05: servidor MCP dos guias
-│   ├── projetos/06-skill-e-hook-no-claude-code.md     # Projeto 06: skill, hook e subagente no Claude Code
-│   ├── 10-seguranca-e-guardrails.md                   # Prompt injection, privilégio mínimo, LGPD, guardrails
-│   ├── 11-inferencia-local-e-producao.md              # Quantização, VRAM, vLLM/llama.cpp/Ollama, produção
-│   ├── projetos/07-n8n-assistente-com-rag.md          # Projeto 07: assistente com RAG no n8n
-│   ├── 12-glossario-e-roteiro.md                      # Glossário, árvore de decisão e trilha de estudos
-│   └── projetos/README.md                             # Índice dos 7 projetos práticos
+├── livro-ia-pratico/
+│   └── livro/                                         # Livro prático de IA: capítulos, fonte, lab e build.py (ver LEIA-ME.md)
 ├── impressao-3d/
 │   ├── README.md                                      # Índice do livro "Impressão 3D Total — do zero ao avançado"
 │   ├── 01-lojas-e-mercado.md                          # Lojas de impressoras e filamentos no Brasil

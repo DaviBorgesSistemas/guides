@@ -7,7 +7,7 @@ cd scripts/book-pdf && npm install
 node build.mjs flutter          # Flutter Profissional
 node build.mjs docker           # Docker do Zero à Infra
 node build.mjs backend          # Backend e Segurança
-node build.mjs ia-local         # IA na Prática (do LLM ao agente)
+node build.mjs livro-ia-pratico  # IA Prática, mãos à obra
 node build.mjs roadmaps         # Roadmaps de Carreira Dev
 node build.mjs impressao-3d     # Impressão 3D Total
 node build.mjs all              # todos os livros + resumo (páginas, tamanho, tempo); exit 1 se algum falhar

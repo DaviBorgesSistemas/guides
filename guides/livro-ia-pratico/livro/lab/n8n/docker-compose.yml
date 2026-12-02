@@ -1,0 +1,24 @@
+# n8n em Docker, escrevendo histórias na pasta ./historias do seu computador.
+# Uso:   mkdir -p historias && docker compose up -d      (depois abra http://localhost:5678)
+services:
+  n8n:
+    image: docker.n8n.io/n8nio/n8n
+    restart: unless-stopped
+    ports:
+      - "5678:5678"
+    environment:
+      - GENERIC_TIMEZONE=America/Sao_Paulo
+      - TZ=America/Sao_Paulo
+      # O nó "Read/Write Files from Disk" só escreve em pastas permitidas.
+      # Permitimos apenas a pasta de histórias.
+      - N8N_RESTRICT_FILE_ACCESS_TO=/home/node/.n8n-files
+    volumes:
+      - n8n_data:/home/node/.n8n
+      # pasta do seu computador -> pasta permitida dentro do contêiner
+      - ./historias:/home/node/.n8n-files
+    extra_hosts:
+      # necessário no Linux para o contêiner enxergar o Ollama do seu computador
+      - "host.docker.internal:host-gateway"
+
+volumes:
+  n8n_data:

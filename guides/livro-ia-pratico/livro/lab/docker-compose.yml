@@ -1,0 +1,59 @@
+# O laboratório em contêiner, com isolamento (Apêndice A).
+#
+#   docker compose --profile testes run --rm testes        # roda a suíte de testes
+#   docker compose --profile agente run --rm agente        # assistente no terminal
+#   docker compose --profile app up                        # app web em http://127.0.0.1:8000
+#
+# O Ollama continua no SEU computador. Os contêineres o acessam por host.docker.internal.
+# No Linux, o Ollama precisa escutar além de 127.0.0.1 (veja o Apêndice A).
+
+x-base: &base
+  build: .
+  environment:
+    OLLAMA_HOST: http://host.docker.internal:11434
+    MODEL: ${MODEL:-qwen3:8b}
+    EMBED_MODEL: ${EMBED_MODEL:-qwen3-embedding:0.6b}
+  extra_hosts:
+    - "host.docker.internal:host-gateway"
+  user: "1000:1000"
+  read_only: true                 # o sistema de arquivos da imagem fica somente leitura
+  cap_drop: [ALL]                 # sem capacidades especiais do Linux
+  security_opt:
+    - no-new-privileges:true
+  tmpfs:
+    - /tmp
+    - /work:uid=1000,gid=1000     # único lugar gravável: trace, índice, logs (some ao parar)
+
+services:
+  testes:
+    <<: *base
+    profiles: ["testes"]
+    working_dir: /app
+    command: ["python3", "-m", "unittest"]
+
+  agente:
+    <<: *base
+    profiles: ["agente"]
+    stdin_open: true
+    tty: true
+    volumes:
+      # o agente enxerga o vault em SOMENTE LEITURA. Para liberar escrita, troque :ro por :rw
+      # (e só então; o diff com confirmação do Capítulo 7 continua valendo).
+      - ${VAULT:-./vault-exemplo}:/vault:ro
+
+  app:
+    <<: *base
+    profiles: ["app"]
+    environment:
+      OLLAMA_HOST: http://host.docker.internal:11434
+      APP_HOST: 0.0.0.0             # dentro do contêiner; a publicação abaixo limita ao seu computador
+      APP_PASTA: /historias
+      APP_LOG: /work/uso.jsonl
+      PROVEDORES: ${PROVEDORES:-ollama}
+      GROQ_API_KEY: ${GROQ_API_KEY:-}
+      GROQ_MODEL: ${GROQ_MODEL:-}
+    ports:
+      - "127.0.0.1:8000:8000"       # só o seu computador acessa; nunca "8000:8000" sem pensar
+    volumes:
+      - ./historias-app:/historias   # as histórias salvas pelo app
+    command: ["python3", "/app/app.py"]
