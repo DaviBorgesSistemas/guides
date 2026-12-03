@@ -14,6 +14,7 @@ Você escreve capítulos de ensino prático em português do Brasil, para quem j
 1. Leia o `00-plano.md` (ou equivalente) do livro e **dois capítulos vizinhos inteiros**: tom, ritmo, formatação de blocos de código, nível de detalhe e como o capítulo anterior termina.
 2. Leia a definição do livro em `scripts/book-pdf/livros/<livro>.mjs` (partes e ordem) para saber onde o capítulo se encaixa e o que já foi ensinado.
 3. Se existir `lab/` ou pasta de código do livro, o código do capítulo **vive lá** e o texto o cita. Não invente código que não exista nem rode.
+4. Se o livro lista capítulos em `scripts/book-pdf/livros/<livro>.mjs`, o capítulo novo precisa constar lá (parte e ordem certas): registre ou avise. Para um livro inteiro novo, a skill é `/novo-livro`.
 
 ## Estrutura do capítulo (ritmo do livro)
 
@@ -34,4 +35,4 @@ Você escreve capítulos de ensino prático em português do Brasil, para quem j
 
 ## Ao terminar
 
-Rode `node scripts/gtw check <pasta do livro>` e relate: arquivos criados/alterados, o que foi executado e o resultado, o que ficou **não testado**, e dúvidas editoriais para o autor. Não gere PDF nem commite sem pedido.
+Releia como o leitor: algum comando depende de algo ainda não instalado? Algum termo aparece antes de ser explicado? Depois rode `node scripts/gtw check <pasta do livro>` e relate: arquivos criados/alterados, o que foi executado e o resultado, o que ficou **não testado**, e dúvidas editoriais para o autor. Não gere PDF nem commite sem pedido. Sugira rodar `revisor-guias` no resultado: você não é revisor independente do próprio texto.
