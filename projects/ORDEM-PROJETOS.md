@@ -1,6 +1,6 @@
 # Ordem de Projetos — Foco em Portfólio/Emprego
 
-> **Estrutura das pastas:** `fila/` = projetos a fazer, na ordem abaixo · `_pausados/` = projetos parados esperando a próxima versão (hoje só o Beatspan, que volta depois da fila) · `ideias/` = banco de ideias e trilhas de estudo. Quando um projeto for concluído ou pausado, mova a pasta para o lugar certo e atualize os links.
+> **Estrutura das pastas:** `fila/` = projetos a fazer, na ordem abaixo · `_pausados/` = projetos parados, fora da fila por ora (Beatspan e Progride) · `ideias/` = banco de ideias e trilhas de estudo. Quando um projeto for concluído ou pausado, mova a pasta para o lugar certo e atualize os links.
 
 ## Como esta ordem foi montada
 
@@ -16,7 +16,7 @@ Revisão de 23/11/2026, **tratando cada item como se nada estivesse feito**. Os 
 | 2 | GymTag | `fila/gymtag/` | O item mais diferenciado e demonstrável fisicamente (NFC + BLE + impressora). Os services do DeviceHub (NFC Lab concluído) estão frescos e já validados | Médio-grande |
 | 3 | Vistoria de Imóveis | `fila/vistoria/` | Cliente real e o produto mais completo do backlog. Só a Fase 1 (vistoria e laudo). O que se aprende nos itens 1 e 2 (offline, câmera, sync) é o que o app de campo exige | Grande |
 | 4 | Contador de Jogos | `fila/contador-jogos/` | Vitória rápida: 4 sprints, 100% offline, sem backend. Bom para respirar entre dois projetos grandes | Pequeno |
-| 5 | Utilitários web | `fila/carro_financiamento/`, `fila/santo_novela/`, `fila/progride/` | Caminho mais curto até "no ar", mas pouco peso individual para portfólio. Publicar o AutoFin primeiro | Pequeno |
+| 5 | Utilitários web | `fila/carro_financiamento/`, `fila/santo_novela/` | Caminho mais curto até "no ar", mas pouco peso individual para portfólio. Publicar o AutoFin primeiro | Pequeno |
 | 6 | Nexus Core | `fila/nexus-core/` | A vitrine entra agora, com 5 ou mais itens para listar. Será refeito do zero | Médio |
 | 7 | Estante | `fila/estante/` | Boa especificação, mas a parte social é cara. Fazer o MVP offline e deixar a camada social como evolução | Médio-grande |
 | 8 | Imaji (café) | `fila/cafe/` | Domínio simples e tempo real (pedido na mesa → painel) é um bom demo, mas precisa de backend | Médio |
@@ -75,16 +75,14 @@ Placar de jogos de tabuleiro: Flutter + Hive, 100% offline (sem backend).
 
 ## 5. Utilitários web (páginas únicas)
 
-Três ferramentas em HTML/CSS/JS puros, offline e sem build. Já funcionam; o trabalho é polir, publicar (ex.: GitHub Pages) e listar no Nexus Core.
+Duas ferramentas em HTML/CSS/JS puros, offline e sem build. Já funcionam; o trabalho é polir, publicar (ex.: GitHub Pages) e listar no Nexus Core.
 
 | Projeto | O que é | Já existe |
 |---|---|---|
 | AutoFin | Simulador de financiamento de carro: Price/SAC, IOF, CET, comparação de carros, conferência da parcela do vendedor | [carro_financiamento_facil.html](fila/carro_financiamento/carro_financiamento_facil.html) + [documentação](fila/carro_financiamento/carro_financiamento-DOCUMENTACAO.md) |
 | Santo, Novela, Literatura | Sugestor de nomes de bebê pela data de nascimento (santo do dia, novelas, literatura) | [santo_novela_literatura.html](fila/santo_novela/santo_novela_literatura.html) + [documentação](fila/santo_novela/DOCUMENTACAO.md) |
-| Progride | Desafios de treino em casa (flexões, barra, agachamento, abdominal, corrida 40 min, alongamento): teste inicial, plano progressivo por semana, timer de séries/descanso, progresso salvo no navegador. Estilo Orchid | [site.html](fila/progride/site.html) (versão web, menu com submenus) + [index.html](fila/progride/index.html) (versão app); as duas compartilham os dados |
 
-- Falta: corrigir as inconsistências listadas em cada documentação e publicar. O Progride ainda não tem `DOCUMENTACAO.md` e não foi testado num navegador real.
-- Triagem: o Progride sobrepõe o Treino Livre (treino em casa); decidir se continua separado ou se vira uma evolução dele.
+- Falta: corrigir as inconsistências listadas em cada documentação e publicar.
 - Por que aqui: é o caminho mais curto de todo o backlog até "no ar", mas cada página pesa pouco no portfólio. Publicar o AutoFin primeiro; ele é o mais útil para qualquer pessoa.
 
 ## 6. Nexus Core
@@ -150,13 +148,14 @@ Escolher **apenas um** de [ideias/02-saas/catalogo.md](ideias/02-saas/catalogo.m
 
 | Item | Onde |
 |---|---|
-| Folio | `C:/Projetos/mine/folio`: galeria e gerenciador local de fotos e vídeos para Android (Flutter), com editor, lixeira e cofre; protótipo, guias e Stitch em `docs/` lá |
+| Folio | [github.com/DaviBorgesSistemas/folio](https://github.com/DaviBorgesSistemas/folio): galeria e gerenciador local de fotos e vídeos para Android (Flutter), com editor, lixeira e cofre; protótipo, guias e Stitch em `docs/` lá |
 | NFC Lab (DeviceHub) | `C:/Projetos/mine/DeviceHub`: app Flutter com NFC, BLE/ESP32, backend e impressora térmica; guias, protótipos e temas em `docs/` lá. Seus services são a base do GymTag |
 
 ## Deixado para trás por ora
 
 | Item | Motivo |
 |---|---|
-| Beatspan | v1 concluída e lançada. A próxima rodada é expansão de produto (ver [_pausados/beatspan/ROADMAP_PROXIMAS_VERSOES.md](_pausados/beatspan/ROADMAP_PROXIMAS_VERSOES.md)), não "terminar o que falta" |
+| Beatspan | v1 concluída e lançada. A próxima rodada é expansão de produto (código em [github.com/DaviBorgesSistemas/Beatspan](https://github.com/DaviBorgesSistemas/Beatspan); ver o [roadmap](https://github.com/DaviBorgesSistemas/Beatspan/blob/HEAD/docs/ROADMAP_PROXIMAS_VERSOES.md)), não "terminar o que falta" |
+| Progride | Desafios de treino em casa; talvez um dia. Em [_pausados/progride/](_pausados/progride/). Sem `DOCUMENTACAO.md` e não testado num navegador real; se voltar, avaliar se vira evolução do Treino Livre |
 | ERP/CRM Node.js | Guia de padrões genérico, sem identidade de produto própria ([ideias/03-arquitetura/erp-crm-nodejs.md](ideias/03-arquitetura/erp-crm-nodejs.md)) |
 | Trilha de apps Flutter (1-15) | Pré-requisito de prática, roda em paralelo, não é projeto principal ([ideias/01-estudo/trilha-flutter.md](ideias/01-estudo/trilha-flutter.md)) |
