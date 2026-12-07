@@ -31,7 +31,7 @@ Revisão de 23/11/2026, **tratando cada item como se nada estivesse feito**. Os 
 
 Protótipo de acompanhamento de treino sem rotina fixa, com Estatísticas, Perfil, lista de treinos e exercícios.
 
-- Já existe: [prototipo-treino-livre.html](fila/evolift/prototipo-treino-livre.html), [DOCUMENTACAO.md](fila/evolift/DOCUMENTACAO.md) (triagem proposta, MVP, regras, modelo de dados e roteiro) e [STITCH-PROMPTS.md](fila/evolift/STITCH-PROMPTS.md).
+- Já existe: [prototipo-treino-livre.html](fila/evolift/prototipo/prototipo-treino-livre.html), [DOCUMENTACAO.md](fila/evolift/DOCUMENTACAO.md) (triagem proposta, MVP, regras, modelo de dados e roteiro) e [STITCH-PROMPTS.md](fila/evolift/STITCH-PROMPTS.md).
 - Decisão: produto próprio, **sem NFC**, para quem treina numa academia que não tem aplicativo ou cujo aplicativo é ruim. O GymTag é o produto para academias com NFC nos equipamentos; ele reaproveita o núcleo do Evolift (registro de séries, histórico, evolução) e acrescenta NFC, BLE e impressora.
 - Falta: revisar a triagem, gerar as telas no Stitch e implementar em Flutter + Hive.
 - Por que aqui: valida o núcleo de registro e evolução sem a parte de hardware, e ensina a persistência offline que o GymTag e o app de campo da Vistoria também usam.
