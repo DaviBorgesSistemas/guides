@@ -12,7 +12,7 @@ Revisão de 23/11/2026, **tratando cada item como se nada estivesse feito**. Os 
 
 | # | Item | Pastas | Por que nessa posição | Esforço |
 |---|---|---|---|---|
-| 1 | Treino Livre | `fila/gym/` | Núcleo offline (Hive, registro, histórico, evolução) que o GymTag e o app de campo da Vistoria reaproveitam | Médio |
+| 1 | Evolift | `fila/evolift/` | Núcleo offline (Hive, registro, histórico, evolução) que o GymTag e o app de campo da Vistoria reaproveitam | Médio |
 | 2 | GymTag | `fila/gymtag/` | O item mais diferenciado e demonstrável fisicamente (NFC + BLE + impressora). Os services do DeviceHub (NFC Lab concluído) estão frescos e já validados | Médio-grande |
 | 3 | Vistoria de Imóveis | `fila/vistoria/` | Cliente real e o produto mais completo do backlog. Só a Fase 1 (vistoria e laudo). O que se aprende nos itens 1 e 2 (offline, câmera, sync) é o que o app de campo exige | Grande |
 | 4 | Contador de Jogos | `fila/contador-jogos/` | Vitória rápida: 4 sprints, 100% offline, sem backend. Bom para respirar entre dois projetos grandes | Pequeno |
@@ -27,12 +27,12 @@ Revisão de 23/11/2026, **tratando cada item como se nada estivesse feito**. Os 
 
 ---
 
-## 1. Treino Livre
+## 1. Evolift
 
 Protótipo de acompanhamento de treino sem rotina fixa, com Estatísticas, Perfil, lista de treinos e exercícios.
 
-- Já existe: [prototipo-treino-livre.html](fila/gym/prototipo-treino-livre.html), [DOCUMENTACAO.md](fila/gym/DOCUMENTACAO.md) (triagem proposta, MVP, regras, modelo de dados e roteiro) e [STITCH-PROMPTS.md](fila/gym/STITCH-PROMPTS.md).
-- Decisão: produto próprio, **sem NFC**, para quem treina numa academia que não tem aplicativo ou cujo aplicativo é ruim. O GymTag é o produto para academias com NFC nos equipamentos; ele reaproveita o núcleo do Treino Livre (registro de séries, histórico, evolução) e acrescenta NFC, BLE e impressora.
+- Já existe: [prototipo-treino-livre.html](fila/evolift/prototipo-treino-livre.html), [DOCUMENTACAO.md](fila/evolift/DOCUMENTACAO.md) (triagem proposta, MVP, regras, modelo de dados e roteiro) e [STITCH-PROMPTS.md](fila/evolift/STITCH-PROMPTS.md).
+- Decisão: produto próprio, **sem NFC**, para quem treina numa academia que não tem aplicativo ou cujo aplicativo é ruim. O GymTag é o produto para academias com NFC nos equipamentos; ele reaproveita o núcleo do Evolift (registro de séries, histórico, evolução) e acrescenta NFC, BLE e impressora.
 - Falta: revisar a triagem, gerar as telas no Stitch e implementar em Flutter + Hive.
 - Por que aqui: valida o núcleo de registro e evolução sem a parte de hardware, e ensina a persistência offline que o GymTag e o app de campo da Vistoria também usam.
 
@@ -46,7 +46,7 @@ App de academia: tag NFC em cada máquina, divisões de treino (A, AB, ABC, ABCD
   - [fit_calculator_DOCUMENTACAO.md](fila/gymtag/fit_calculator_DOCUMENTACAO.md): documentação do FitCalc original (fórmulas, faixas e validações). Os HTMLs foram removidos; as calculadoras vivem no `gymtag.html`.
   - [STITCH-PROMPTS.md](fila/gymtag/STITCH-PROMPTS.md): design system + 12 prompts de tela gerados a partir do protótipo.
   - [gymtag.md](fila/gymtag/gymtag.md): doc técnico do conceito original.
-- Falta: **triagem do protótipo** (ele junta muita coisa: divisões, esforço, calculadoras, comprovante) e reescrever o [gymtag.md](fila/gymtag/gymtag.md) com o recorte do MVP. Depois, implementar portando os services do DeviceHub (NFC, BLE, impressora) e herdando o núcleo do Treino Livre.
+- Falta: **triagem do protótipo** (ele junta muita coisa: divisões, esforço, calculadoras, comprovante) e reescrever o [gymtag.md](fila/gymtag/gymtag.md) com o recorte do MVP. Depois, implementar portando os services do DeviceHub (NFC, BLE, impressora) e herdando o núcleo do Evolift.
 - Depende de: NFC Lab (concluído, em `C:/Projetos/mine/DeviceHub`) e do núcleo do item 1.
 - Por que aqui: conceito diferenciado (não é "mais um clone") e dá para mostrar funcionando fisicamente numa entrevista. Sugestão de corte: calculadoras de saúde podem ficar como evolução.
 
@@ -62,7 +62,7 @@ Plataforma única para uma consultoria de patologia das construções: app de ca
 - Falta: o **app de campo** (o protótipo antigo foi removido) e o que o protótipo simula: PDF real do laudo, assinatura digital, Pix, login. Pendências de produto na [ARQUITETURA.md](fila/vistoria/ARQUITETURA.md#pendências-de-produto): nome definitivo, modelo de laudo, provedor de cobrança e assinatura, prazos. Stitch só se for desenhar o app de campo.
 - Como será feito: desenvolvimento junto com o Claude, conforme o [escopo-plataforma.md](fila/vistoria/escopo-plataforma.md).
 - Escopo recomendado: **só a Fase 1** (vistoria e laudo). Portal do cliente, pagamento e site institucional ficam para depois, mesmo que o protótipo já os simule.
-- **Ação imediata, em paralelo ao Treino Livre:** marcar a reunião com a cliente para fechar as pendências de produto. É o único item da fila que depende de uma pessoa de fora, e a espera não custa nada se começar já.
+- **Ação imediata, em paralelo ao Evolift:** marcar a reunião com a cliente para fechar as pendências de produto. É o único item da fila que depende de uma pessoa de fora, e a espera não custa nada se começar já.
 - Por que aqui: é o projeto de maior valor real e o que mais prova de uma vez (offline, sync, PDF, multiusuário), mas é grande. Os itens 1 e 2 treinam o que o app de campo exige. **Se a cliente tiver prazo, ele sobe para o 1º lugar.**
 
 ## 4. Contador de Jogos
@@ -97,7 +97,7 @@ Portfólio pessoal: a vitrine que apresenta os outros projetos conforme ficam pr
 
 - Já existe: protótipo HTML navegável em [nexus-core.html](fila/nexus-core/nexus-core.html), [DOCUMENTACAO.md](fila/nexus-core/DOCUMENTACAO.md), levantamento em [ESTADO-ATUAL.md](fila/nexus-core/ESTADO-ATUAL.md), [prompts do Stitch](fila/nexus-core/nexus-core-stitch-prompts.md) e o `DESIGN_GUIDELINES.md` (no repositório `Visual-Reskin-Proposal-layout`, fora deste repo). O app Flutter `nexus_core` ainda é boilerplate.
 - Falta: será refeito do zero. [PROPOSTA-ROADMAP.md](fila/nexus-core/PROPOSTA-ROADMAP.md) fica como referência histórica, não como plano vigente.
-- Por que aqui: faz sentido quando já existem Folio, Treino Livre, GymTag, a Fase 1 da Vistoria, o Contador e os utilitários para listar. Antes disso, a vitrine ficaria vazia.
+- Por que aqui: faz sentido quando já existem Folio, Evolift, GymTag, a Fase 1 da Vistoria, o Contador e os utilitários para listar. Antes disso, a vitrine ficaria vazia.
 
 ## 7. Estante (rastreador de leitura)
 
@@ -162,6 +162,6 @@ Escolher **apenas um** de [ideias/02-saas/catalogo.md](ideias/02-saas/catalogo.m
 | Item | Motivo |
 |---|---|
 | Beatspan | v1 concluída e lançada. A próxima rodada é expansão de produto (código em [github.com/DaviBorgesSistemas/Beatspan](https://github.com/DaviBorgesSistemas/Beatspan); ver o [roadmap](https://github.com/DaviBorgesSistemas/Beatspan/blob/HEAD/docs/ROADMAP_PROXIMAS_VERSOES.md)), não "terminar o que falta" |
-| Progride | Desafios de treino em casa; talvez um dia. Em [_pausados/progride/](_pausados/progride/). Sem `DOCUMENTACAO.md` e não testado num navegador real; se voltar, avaliar se vira evolução do Treino Livre |
+| Progride | Desafios de treino em casa; talvez um dia. Em [_pausados/progride/](_pausados/progride/). Sem `DOCUMENTACAO.md` e não testado num navegador real; se voltar, avaliar se vira evolução do Evolift |
 | ERP/CRM Node.js | Guia de padrões genérico, sem identidade de produto própria ([ideias/03-arquitetura/erp-crm-nodejs.md](ideias/03-arquitetura/erp-crm-nodejs.md)) |
 | Trilha de apps Flutter (1-15) | Pré-requisito de prática, roda em paralelo, não é projeto principal ([ideias/01-estudo/trilha-flutter.md](ideias/01-estudo/trilha-flutter.md)) |

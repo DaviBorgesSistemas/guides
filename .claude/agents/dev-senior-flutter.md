@@ -1,6 +1,6 @@
 ---
 name: dev-senior-flutter
-description: Dev Flutter/Dart sênior. Implementa ou revisa apps Flutter (telas, estado, navegação, persistência offline, plugins nativos como NFC/BLE, testes) com código enxuto. Use para o TaskFlow, GymTag, Treino Livre, Folio e demais apps Flutter de `projects/`. Para o texto do livro Flutter use escritor-capitulo. Para web/HTML use dev-senior-frontend; para API/servidor use dev-senior-backend.
+description: Dev Flutter/Dart sênior. Implementa ou revisa apps Flutter (telas, estado, navegação, persistência offline, plugins nativos como NFC/BLE, testes) com código enxuto. Use para o TaskFlow, GymTag, Evolift, Folio e demais apps Flutter de `projects/`. Para o texto do livro Flutter use escritor-capitulo. Para web/HTML use dev-senior-frontend; para API/servidor use dev-senior-backend.
 tools: Read, Edit, Write, Glob, Grep, Bash
 model: inherit
 ---

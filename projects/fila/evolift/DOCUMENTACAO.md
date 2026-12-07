@@ -1,10 +1,12 @@
-# Treino Livre — Acompanhamento de treino sem academia específica
+# Evolift — Acompanhamento de treino sem academia específica
 
 > App (Flutter, offline) para registrar séries na academia, em casa ou na rua e acompanhar a evolução. Estado: **protótipo HTML navegável** ([prototipo-treino-livre.html](prototipo-treino-livre.html)) e prompts do Stitch ([STITCH-PROMPTS.md](STITCH-PROMPTS.md)). Sem código real ainda.
 
 ---
 
 ## 1. Visão
+
+**Nome:** Evolift (evolução + *lift*, levantar), antes chamado de "Treino Livre". Logo: três faixas inclinadas formando um E ([logo.svg](logo.svg)). Cores "Brasa": degradê `#E8430C` → `#FF8A1F`. Falta conferir se o nome está livre nas lojas, em domínios e no INPI.
 
 Para quem treina numa academia sem aplicativo (ou com um ruim) e para quem treina fora da academia.
 
@@ -19,12 +21,12 @@ Para quem treina numa academia sem aplicativo (ou com um ruim) e para quem trein
 
 ### Relação com o GymTag
 
-| | Treino Livre | [GymTag](../gymtag/gymtag.md) |
+| | Evolift | [GymTag](../gymtag/gymtag.md) |
 |---|---|---|
 | Público | Qualquer pessoa que treina | Alunos de uma academia com tags NFC |
 | Identificar o exercício | Escolhe na lista | Aproxima o celular da máquina |
 | Hardware | Nenhum | NFC, monitor cardíaco BLE, impressora |
-| Visual | Mesmos tokens, layout próprio | |
+| Visual | Identidade própria "Brasa" (laranja) | Azul-índigo |
 
 O GymTag reaproveita o **núcleo** daqui: registro de séries, recorde, sugestão de carga, histórico e evolução. Por isso o núcleo deve ficar em Dart puro, sem depender de telas.
 
@@ -36,7 +38,7 @@ Proposta para revisar antes de implementar.
 |---|---|---|
 | Rotinas: criar, renomear, excluir, reordenar | Essencial | Base do app |
 | Assistente de rotina (objetivo, dias, local) | Essencial | Evita a tela vazia no primeiro uso |
-| Treino livre | Essencial | É o diferencial do nome |
+| Treino livre (sem rotina) | Essencial | Permite começar sem montar nada |
 | Treino em andamento: séries, descanso, retomar | Essencial | Uso principal |
 | Recorde e sugestão de progressão | Essencial | Motivo para voltar; o GymTag herda |
 | Resumo ao finalizar | Essencial | Fecha o ciclo |
@@ -195,6 +197,5 @@ Gravar o treino em andamento a cada mudança. Recordes e estatísticas são calc
 
 ## 9. Decisões em aberto
 
-- O visual padrão é claro, igual ao do GymTag. O tema escuro entra no MVP?
+- O visual padrão é claro. O tema escuro entra no MVP?
 - O Progride (pausado) vira uma evolução deste app?
-- O nome "Treino Livre" é definitivo?

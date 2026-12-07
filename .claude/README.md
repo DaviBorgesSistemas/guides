@@ -80,7 +80,7 @@ Ficam em `.claude/agents/<nome>.md`. Todos usam o mesmo modelo da sessão (`mode
 |---|---|---|
 | `dev-senior-backend` | Endpoints, modelagem de dados, queries, filas, concorrência, autenticação | Autorização no servidor (IDOR), idempotência, N+1, segredos, injeção, migrações seguras |
 | `dev-senior-frontend` | Telas web, HTML/CSS/JS de protótipo, componentes, estado, formulários | Estados de UI (carregando/vazio/erro), acessibilidade, tokens de design, XSS; avisa se a mesma regra de CSS existe em outros arquivos |
-| `dev-senior-flutter` | TaskFlow, GymTag, Treino Livre, Folio e demais apps Flutter | `const`, `mounted` após `await`, `dispose`, permissões de NFC/BLE, persistência offline, `flutter analyze/test` |
+| `dev-senior-flutter` | TaskFlow, GymTag, Evolift, Folio e demais apps Flutter | `const`, `mounted` após `await`, `dispose`, permissões de NFC/BLE, persistência offline, `flutter analyze/test` |
 
 **Como usar:** descreva o resultado que você quer, não o código.
 
