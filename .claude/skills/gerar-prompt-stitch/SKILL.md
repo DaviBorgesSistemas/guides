@@ -26,7 +26,7 @@ Nunca copie: domínio, textos, nomes de entidades, layout de tela específico ou
 
 2. **Ler a referência.** Liste `.claude/estilo-referencia/` e leia só arquivos de imagem. Há muitas imagens: leia **até 6, escolhendo variedade** (telas diferentes, claro/escuro se houver); leia mais só se o estilo estiver ambíguo. Se a pasta estiver vazia, avise e pergunte se quer adicionar imagens ou descrever o estilo em palavras.
 
-3. **Compor.** Siga a estrutura dos exemplos reais do repo — `projects/fila/gymtag/STITCH-PROMPTS.md` é o modelo (há também `folio/` e `Anagennesi/`). Leia um deles antes de escrever. Estrutura:
+3. **Compor.** Siga a estrutura dos exemplos reais do repo — `projects/fila/gymtag/STITCH-PROMPTS.md` é o modelo (há também `Anagennesi/`). Leia um deles antes de escrever. Estrutura:
    - **Design System** (colar primeiro): visão do app, LOOK & FEEL, COLORS (hex), TYPOGRAPHY, SHAPE & ELEVATION, COMPONENTS, tom. Escrito como direção de design, não como descrição das imagens.
    - **Prompt de tela** (um por tela): objetivo da tela, conteúdo real, estados (vazio/carregando/erro quando relevantes), layout; repete o essencial do estilo para funcionar isolado.
    - Idioma do texto da interface: informe explicitamente (ex.: "all UI text in Brazilian Portuguese").
