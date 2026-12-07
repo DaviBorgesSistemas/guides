@@ -141,13 +141,13 @@ guides/
     │   └── beatspan/                                  # Beatspan — v1 lançada; v2 depois dos demais (arquitetura, cartas, roadmap)
     └── fila/                                          # Projetos na fila de ORDEM-PROJETOS.md
         ├── nfc/                                       # NFC Lab: guia ESP32+NFC, arquitetura Flutter e backend
-        ├── gymtag/                                    # GymTag — app de academia com NFC (protótipo + calculadoras FitCalc)
+        ├── tagfit/                                    # Tagfit — app de academia com NFC (protótipo + calculadoras FitCalc)
         ├── nexus-core/                                # Nexus Core — documentação, estado atual e roadmap
         ├── carro_financiamento/                       # Simulador de financiamento de veículo
         ├── santo_novela/                              # Sugestor de nomes: santo, novela, literatura
         ├── progride/                                  # Desafios de treino em casa (site + app)
         ├── cafe/                                      # Imaji — protótipos do app de café
-        ├── contador-jogos/                            # Contador de pontos para jogos de tabuleiro
+        ├── meeplar/                                   # Meeplar — contador de pontos para jogos de tabuleiro
         ├── instagram-clone-docs/                      # Documentação arquitetural de um clone do Instagram
         ├── geracaosonora/                             # Geração Sonora — protótipo e prompts
         ├── music-school-admin/                        # Administração de escola de música
@@ -279,7 +279,7 @@ Livro completo: [guides/impressao-3d/README.md](guides/impressao-3d/README.md). 
 | **Ideias** | Banco de ideias: trilha Flutter, catálogo de 26 SaaS, produtos offline-first, arquitetura ERP/CRM e sistemas para recriar. Índice em `ideias/README.md`. |
 | **Vistoria** | Vistoria de imóveis: pesquisa, arquitetura offline e protótipos (web e app). |
 | **Instagram Clone Docs** | Documentação arquitetural completa de um clone do Instagram (Flutter + Golang). |
-| **GymTag** | App de academia com NFC: usuário aproxima o celular da máquina e registra a série. |
+| **Tagfit** | App de academia com NFC: usuário aproxima o celular da máquina e registra a série. |
 | **NFC Lab** | Arquitetura Flutter NFC Lab, guia ESP32 + Flutter + NFC + BLE + Supabase e backend (nível 4). |
 | **Nexus Core** | Documentação, estado atual e proposta de roadmap. |
 | **Beatspan** | Arquitetura, pipeline de cartas, débitos e roadmap das próximas versões. |
@@ -288,7 +288,7 @@ Livro completo: [guides/impressao-3d/README.md](guides/impressao-3d/README.md). 
 | **Imaji (café)** | Protótipos do app de café: tela do cliente e dashboard. |
 | **Fit Calculator** | Calculadora fitness com múltiplas ferramentas independentes. |
 | **Financiamento de Carro** | Simulador de financiamento de veículo. |
-| **Contador de Jogos** | Contador de pontos para jogos de tabuleiro. |
+| **Meeplar** | Contador de pontos para jogos de tabuleiro. |
 | **Santo/Novela Literatura** | Protótipo de literatura/novela. |
 | **Watermark Tool** | Ferramenta de marca d'água e limpeza de rastros de IA. |
 | **Proto — Guia de IA** | Guia de estudos sobre a stack de IA moderna. |

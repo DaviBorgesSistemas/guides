@@ -2,7 +2,7 @@
 
 > Levantamento de 12/10/2026, feito nos sites dos fornecedores e nas lojas de apps. Preços e recursos são o que cada empresa **declara** e podem mudar; nenhum app foi testado na prática ainda (ver [Lacunas](#lacunas)).
 >
-> **Como usar depois de 30/10/2026:** o produto deixou de ser um SaaS de vistoria locativa e virou o sistema interno de uma consultoria de patologia das construções ([escopo-plataforma.md](escopo-plataforma.md)). Por isso este levantamento serve de **referência para o app de campo** (offline, fotos, voz, assinatura), não para preço, planos nem concorrência direta. Os trechos sobre locação, planos e ERPs imobiliários ficam como histórico.
+> **Como usar depois de 30/10/2026:** o produto deixou de ser um SaaS de vistoria locativa e virou o sistema interno de uma consultoria de patologia das construções ([DOCUMENTACAO.md](DOCUMENTACAO.md)). Por isso este levantamento serve de **referência para o app de campo** (offline, fotos, voz, assinatura), não para preço, planos nem concorrência direta. Os trechos sobre locação, planos e ERPs imobiliários ficam como histórico.
 
 ## Resumo
 

@@ -4,14 +4,14 @@
 
 ## 1. Visão em camadas
 
-Flutter, Hive e `go_router`, no mesmo padrão previsto para o GymTag. O domínio fica em Dart puro para o GymTag poder herdá-lo.
+Flutter, Hive e `go_router`, no mesmo padrão previsto para o Tagfit. O domínio fica em Dart puro para o Tagfit poder herdá-lo.
 
 ```mermaid
 flowchart LR
     F["features<br/>telas e estado"] --> D["domain<br/>modelos e regras<br/>(Dart puro)"]
     R["data<br/>repositórios"] -- implementa --> D
     R --> H[("Hive<br/>no aparelho")]
-    G["GymTag"] -. reaproveita .-> D
+    G["Tagfit"] -. reaproveita .-> D
 ```
 
 ## 2. Decisões
@@ -19,7 +19,7 @@ flowchart LR
 | Tema | Escolha | Descartado | Por quê |
 |---|---|---|---|
 | Persistência | Hive, 100% local | Backend e conta | Princípio "offline e sem conta"; o CSV é o backup |
-| Domínio | Dart puro, sem Flutter | Regras dentro das telas | O GymTag herda o núcleo |
+| Domínio | Dart puro, sem Flutter | Regras dentro das telas | O Tagfit herda o núcleo |
 | Unidades | Sempre kg e cm guardados | Guardar na unidade exibida | Evita o erro do protótipo em libras |
 | Identificação | `exerciseId` fixo | Nome do exercício | Renomear não pode quebrar o histórico |
 | Recordes e estatísticas | Calculados do histórico | Tabela própria | Uma fonte só, sem divergir |

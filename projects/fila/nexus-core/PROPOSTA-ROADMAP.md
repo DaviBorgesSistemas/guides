@@ -9,7 +9,7 @@
 Não vale a pena implementar telas em cima de dados fictícios (`seuusuario`, `TechCorp Solutions`, `projeto1.com`). Antes de programar:
 
 1. Preencher `hero` (nome, título, subtítulo, stats reais, links reais).
-2. Escolher os projetos reais a exibir — de preferência os que também estão no backlog do `guides/projects` (GymTag, Imaji, Instagram Clone, Beatspan) assim que tiverem algo publicável.
+2. Escolher os projetos reais a exibir — de preferência os que também estão no backlog do `guides/projects` (Tagfit, Imaji, Instagram Clone, Beatspan) assim que tiverem algo publicável.
 3. Escrever as experiências profissionais reais.
 4. Decidir as categorias de skill reais (Frontend/Backend/DevOps/Soft Skills é só o placeholder do protótipo).
 
@@ -41,4 +41,4 @@ O protótipo tem login + dashboard CRUD completo, mas com autenticação hardcod
 
 ## Observação sobre o Beatspan e demais projetos
 
-Assim que GymTag, Imaji, Instagram Clone ou Beatspan tiverem algo publicável (link ao vivo, repositório público, screenshot real), eles são candidatos naturais a entrar em `ProjectsSection` do Nexus Core — os dois backlogs se conectam por aí.
+Assim que Tagfit, Imaji, Instagram Clone ou Beatspan tiverem algo publicável (link ao vivo, repositório público, screenshot real), eles são candidatos naturais a entrar em `ProjectsSection` do Nexus Core — os dois backlogs se conectam por aí.

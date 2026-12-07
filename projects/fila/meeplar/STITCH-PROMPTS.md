@@ -1,4 +1,6 @@
-# Prompts Stitch — Game Counter (Tabletop Chronical) — v2, identidades por jogo
+# Meeplar — Prompts Stitch (v2, identidades por jogo)
+
+> **Nome:** Meeplar (meeple + placar), antes "Game Counter" / codinome "Tabletop Chronical". Os textos de interface dos prompts estão em inglês porque o Stitch responde melhor, mas o app final é pt-BR. Logo, paleta e temas: [DOCUMENTACAO.md](DOCUMENTACAO.md#6-identidade-visual) e [assets/](assets/).
 
 A paleta anterior usava tons de dourado/oliva em todos os jogos, então os destaques se misturavam. Abaixo está uma paleta mais ampla e separada (um jogo por região da roda de cores) mais um **prompt completo e independente por jogo** — sem template compartilhado com placeholder `[COLOR]` desta vez.
 
@@ -25,7 +27,7 @@ Isso espalha os jogos entre azul, vermelho-violeta, laranja, ciano, magenta, ver
 ## 0. Prompt Mestre (contexto do projeto)
 
 ```
-I'm building a mobile app (not web) called **Game Counter** (project codename: Tabletop Chronical), a score counter for modern board games, supporting both group matches and solo matches. Every screen should follow the same design system across all future generations:
+I'm building a mobile app (not web) called **Meeplar** (meeple + "placar", Portuguese for scoreboard), a score counter for modern board games, supporting both group matches and solo matches. Every screen should follow the same design system across all future generations:
 
  **Overall style:** Tactile & Skeuomorphic-lite. Combines Material Design 3 structure (surface containers, FABs, standard interaction patterns) with a "physical" board-game skin: kraft/parchment paper, deep shadows like wooden blocks, a subtle paper-grain texture (~3% opacity) over the whole UI.
 
@@ -61,8 +63,24 @@ I'll send you one prompt per screen from now on, keeping this design system and 
 
 ## 0.5 Ícone do App / Logo
 ```
-Design an app icon/logo for **Game Counter** (Tabletop Chronical), a board-game score-counter mobile app. Square format (1024x1024, safe-area centered so it crops well to a rounded-square app icon), flat/vector illustration style — no photo-realism, no gradients beyond subtle shading, must read clearly at small sizes (like a real home-screen icon). Background: solid deep Wood color `#3d2410` (or a very subtle wood-grain texture at low contrast), giving it a "carved wooden game box" feel rather than the light parchment used inside the app. Main subject, centered: a stylized quill or tally-counter icon combined with a single six-sided die, rendered in Gold `#c8a040` line-art with the die's pips as small parchment-colored `#f2e8cc` dots — symbolizing "counting scores for board games." Keep the mark simple enough to work as a monochrome favicon too. Typography (only if a wordmark version is requested separately, not inside the square icon itself): the app name set in Cinzel, gold on wood, for use on a splash screen or the app store listing page — not embedded in the icon itself, which should stay symbol-only. Provide the icon on a plain wood-colored background with no other UI chrome around it.
+Design an app icon for **Meeplar**, a board-game score-counter mobile app. Square 1024x1024, safe area centered so it crops to a rounded-square (22% radius) icon. Flat vector, no photo-realism, no gradients; it must read clearly at 24 px.
+
+Background: solid wood brown `#3D2410`. Main subject, centered and filling about 70% of the square: a classic **meeple** (the wooden person-shaped game piece: round head, arms spread wide, tapered body, two legs) in solid gold `#C8A040` with softly rounded corners. On the meeple's torso, cut out in the background color, a **tally mark**: four short vertical strokes crossed by one diagonal stroke (the "five-bar gate" of counting). The meeple says "board games", the tally says "score counter", and together they say "Meeplar". Symbol only, no text.
+
+Also provide the same icon recolored per game, keeping the exact same shapes and only swapping the two colors (background / meeple): Puerto Rico `#0A2540` / `#D4A62A`; Viticulture `#6B1029` / `#C9A13B`; Terraforming Mars `#1C1411` / `#C1440E`; Maracaibo `#0F8B8D` / `#E0B354`; Munchkin `#9B1FB0` / `#2B2B2B`; Carcassonne `#37552C` / `#F2E8CC`; Nucleum `#232323` / `#39FF88`. The tally marks always use the background color.
+
+Wordmark (separate from the icon, for splash and store listing): "Meeplar" in Cinzel bold, wood brown `#3D2410` on parchment `#F2E8CC`, tagline "Placar para jogos de tabuleiro." in Inter.
 ```
+
+## 0.6 Tema do app por jogo (galeria)
+```
+Create a "theme gallery" reference board for **Meeplar**, mobile app (390x844), to show how the whole app re-skins itself while a match of each game is open. Layout: a 2-column grid of 8 miniature phone frames, each showing the SAME Scoreboard screen (header with game title, three player cards with names Ana / Bruno / Carla and big totals 128 / 114 / 97, one row "Buildings  +  12  -", bottom nav Players / Scores / Leaderboard) in a different theme, with a caption under each frame.
+
+Themes (page background / accent / trim): Meeplar default (parchment `#F2E8CC`, wood `#3D2410`, gold `#C8A040`, used on game selection and history); Puerto Rico (navy `#0A2540`, brass `#B8860B`); Viticulture (burgundy `#6B1029`, muted gold `#C9A13B`); Terraforming Mars (near-black `#1C1411`, rust `#C1440E`, teal `#1F7A6C` only for greenery); Maracaibo (turquoise `#0F8B8D`, sand `#E0B354`); Munchkin (near-black `#2B2B2B`, magenta `#9B1FB0`); Carcassonne (forest green `#37552C`, terracotta `#B5533C`); Nucleum (graphite `#232323`, reactor green `#39FF88` only as glow).
+
+What changes per theme: background, header, accent, score numbers, primary button, the meeple icon in the header, and the texture. What NEVER changes: Cinzel for numbers and titles, Inter for labels, corner radii (4px buttons, 8px cards), 48px touch targets, spacing, bottom-navigation structure, and the positions of the - / + controls. A player should recognize the app instantly and the game by color alone.
+```
+
 ---
 
 ## 1. Seleção de Jogo (tela inicial)

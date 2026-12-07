@@ -3,7 +3,7 @@
 > Análise das referências enviadas em 12/10/2026 (16 sites, em duas levas). Lista ainda aberta.
 > Complementa a [PESQUISA.md](PESQUISA.md) (concorrentes do app) e alimentou o site do [protótipo](prototipo/index.html).
 >
-> **Atualização de 30/10/2026:** o projeto deixou de ser um produto à venda e virou o sistema interno da Fidelix & Cavalcante ([escopo-plataforma.md](escopo-plataforma.md)). O site do protótipo é, portanto, **institucional (tipo A)**, e não uma landing de produto (tipo B). A decisão de 12/10 abaixo está superada; as análises dos sites continuam valendo como referência de linguagem e estrutura.
+> **Atualização de 30/10/2026:** o projeto deixou de ser um produto à venda e virou o sistema interno da Fidelix & Cavalcante ([DOCUMENTACAO.md](DOCUMENTACAO.md)). O site do protótipo é, portanto, **institucional (tipo A)**, e não uma landing de produto (tipo B). A decisão de 12/10 abaixo está superada; as análises dos sites continuam valendo como referência de linguagem e estrutura.
 
 ## As referências são de três tipos
 

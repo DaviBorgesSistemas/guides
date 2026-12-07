@@ -37,16 +37,16 @@ flowchart LR
 3. **Offline.** Tudo fica no aparelho.
 4. **Usável no meio do treino.** Uma mão, alvos grandes, números legíveis.
 
-### Relação com o GymTag
+### Relação com o Tagfit
 
-| | Evolift | [GymTag](../../fila/gymtag/gymtag.md) |
+| | Evolift | [Tagfit](../../fila/tagfit/DOCUMENTACAO.md) |
 |---|---|---|
 | Público | Qualquer pessoa que treina | Alunos de uma academia com tags NFC |
 | Identificar o exercício | Escolhe na lista | Aproxima o celular da máquina |
 | Hardware | Nenhum | NFC, monitor cardíaco BLE, impressora |
 | Visual | Identidade própria "Brasa" (laranja) | Azul-índigo |
 
-O GymTag reaproveita o **núcleo** daqui: registro de séries, recorde, sugestão de carga, histórico e evolução. Por isso o núcleo deve ficar em Dart puro, sem depender de telas.
+O Tagfit reaproveita o **núcleo** daqui: registro de séries, recorde, sugestão de carga, histórico e evolução. Por isso o núcleo deve ficar em Dart puro, sem depender de telas.
 
 ## 2. Escopo
 
@@ -58,7 +58,7 @@ Triagem **proposta**, a revisar antes de implementar.
 | Assistente de rotina (objetivo, dias, local) | essencial | Evita a tela vazia no primeiro uso |
 | Treino livre (sem rotina) | essencial | Permite começar sem montar nada |
 | Treino em andamento: séries, descanso, retomar | essencial | Uso principal |
-| Recorde e sugestão de progressão | essencial | Motivo para voltar; o GymTag herda |
+| Recorde e sugestão de progressão | essencial | Motivo para voltar; o Tagfit herda |
 | Resumo ao finalizar | essencial | Fecha o ciclo |
 | Biblioteca (43 exercícios) e exercício próprio | essencial | |
 | Histórico, detalhe do treino e evolução por exercício | essencial | |

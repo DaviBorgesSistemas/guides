@@ -1,4 +1,6 @@
-# 🎲 Contador de Jogos App — Documentação Técnica Completa
+# 🎲 Meeplar — Documentação Técnica Completa
+
+> **Nome:** Meeplar, antes "Contador de Jogos" (renomeado em 2026-12-07). Visão e identidade em [DOCUMENTACAO.md](DOCUMENTACAO.md); prompts de tela em [STITCH-PROMPTS.md](STITCH-PROMPTS.md), que substitui o `STITCH.md` citado abaixo.
 
 > Placar/contador de pontos para jogos de tabuleiro. App utilitário, mobile-first, **100% local e offline** — sem backend, sem conta de usuário, sem sincronização remota. Este documento adapta o [template padrão](../../TEMPLATE.md) do portfólio ao tamanho real do projeto: como não há back-end, banco relacional remoto, cache distribuído ou autenticação, essas seções foram removidas ou substituídas pelo equivalente local (persistência on-device).
 
@@ -32,12 +34,12 @@
 
 ## Contexto e Escopo
 
-"Contador de Jogos" é um app **utilitário de uso rápido**: o jogador abre o app, escolhe um jogo de tabuleiro de um catálogo pré-definido, registra jogadores (ou joga sozinho, modo "Minha Pontuação"), incrementa/decrementa pontos por categoria durante a partida, vê o ranking em tempo real e, ao encerrar, a partida vai para o histórico. Não existe cadastro de conta, login, rede social entre jogadores nem qualquer dado que precise sobreviver à troca de aparelho — cada instalação do app é autocontida.
+"Meeplar" é um app **utilitário de uso rápido**: o jogador abre o app, escolhe um jogo de tabuleiro de um catálogo pré-definido, registra jogadores (ou joga sozinho, modo "Minha Pontuação"), incrementa/decrementa pontos por categoria durante a partida, vê o ranking em tempo real e, ao encerrar, a partida vai para o histórico. Não existe cadastro de conta, login, rede social entre jogadores nem qualquer dado que precise sobreviver à troca de aparelho — cada instalação do app é autocontida.
 
 Já existem dois artefatos anteriores a este documento, usados como fonte de verdade do domínio:
 
 - **`proto/contador-jogos.html` (fora do repositório)** — protótipo funcional completo em HTML/CSS/JS vanilla, já implementando o fluxo de ponta a ponta (seleção de jogo → setup de jogadores → pontuação → ranking → histórico), com 8 jogos catalogados (Puerto Rico, Viticulture, Terraforming Mars, Maracaibo, Munchkin, Carcassonne, Nucleum) e persistência via `localStorage`.
-- **`STITCH.md` (ausente nesta pasta)** — registro do design system "Tabletop Chronical" gerado no Google Stitch, com ~19 telas já desenhadas.
+- **`STITCH.md` (ausente nesta pasta)** — registro do design system "Meeplar" gerado no Google Stitch, com ~19 telas já desenhadas.
 
 Este documento **não reinventa o domínio**: formaliza a migração desse protótipo para um app Flutter real, mantendo o mesmo modelo conceitual (jogos com categorias de pontuação configuráveis, modo grupo/solo, um modo especial para Munchkin) e trocando `localStorage` por persistência nativa via Hive.
 
@@ -49,7 +51,7 @@ Este documento **não reinventa o domínio**: formaliza a migração desse prot�
 
 | Critério | **Flutter** ✅ | React Native | Ionic |
 |---|---|---|---|
-| Consistência com portfólio | Já usado em Beatspan, GymTag e Instagram Clone — reaproveita conhecimento, componentes e configuração de CI | Stack diferente, curva de contexto nova | Stack diferente (web-view based) |
+| Consistência com portfólio | Já usado em Beatspan, Tagfit e Instagram Clone — reaproveita conhecimento, componentes e configuração de CI | Stack diferente, curva de contexto nova | Stack diferente (web-view based) |
 | Performance de UI | Compila para código nativo (ARM), renderização via Skia/Impeller — ótimo para animações de contador (+1/-1 rápido) | Boa, mas passa pela ponte JS↔nativo em interações intensas | Roda em WebView — pior para toques rápidos repetidos (score tapping) |
 | Fidelidade ao design Stitch | Widgets customizados replicam com exatidão o design tátil "wood/parchment" (radius, sombras, grão de papel) | Possível, mas exige mais libs de estilo | Difícil manter fidelidade pixel-perfect fora de CSS |
 | Tamanho do app | APK/IPA compacto para um app sem backend | Similar | Tende a ser maior pelo WebView embutido |
@@ -91,7 +93,7 @@ Este documento **não reinventa o domínio**: formaliza a migração desse prot�
 | Critério | **go_router** ✅ | Navigator 2.0 manual | auto_route |
 |---|---|---|---|
 | Adequação ao app | Fluxo de telas é raso (seleção → setup → placar → resultado/histórico), sem deep-linking complexo | Controle total, mas verboso para um fluxo simples | Poderoso, mas exige geração de código extra sem ganho real aqui |
-| Consistência com portfólio | Já usado no GymTag | — | — |
+| Consistência com portfólio | Já usado no Tagfit | — | — |
 
 **Decisão**: **go_router**, com rotas nomeadas simples (`/`, `/jogo/:jogoId/setup`, `/jogo/:jogoId/placar`, `/jogo/:jogoId/resultado`, `/historico`).
 
@@ -135,15 +137,15 @@ Cada jogador pode acompanhar e atualizar sua própria pontuação no próprio ce
 
 ### 1.7 Impressão do placar final (impressora térmica)
 
-Ao encerrar uma partida (grupo ou solo), o usuário pode imprimir um comprovante físico do placar final numa impressora térmica portátil (mesmo padrão de hardware já usado no GymTag, outro app do portfólio: impressora Bluetooth 58mm).
+Ao encerrar uma partida (grupo ou solo), o usuário pode imprimir um comprovante físico do placar final numa impressora térmica portátil (mesmo padrão de hardware já usado no Tagfit, outro app do portfólio: impressora Bluetooth 58mm).
 
 | Critério | Decisão |
 |---|---|
 | Conexão | Bluetooth Classic/BLE com a impressora térmica 58mm (SDK do fabricante, ex.: `esc_pos_bluetooth` ou SDK proprietário da impressora usada) |
 | Formato do conteúdo | Protocolo ESC/POS (texto + linhas + corte de papel), gerado a partir do `HistoricoEntry`/`ResultadoJogador` da partida encerrada |
-| Identidade visual do recibo | Ao contrário do GymTag (recibo genérico), aqui o recibo herda o **tema do jogo jogado** sempre que o hardware permitir (ex.: título do jogo em destaque, ordem de acabamento, pontuação por categoria) — na prática o ESC/POS só imprime em preto/branco, então a "identidade do jogo" se expressa em texto (nome do jogo em caixa alta, separadores diferentes por jogo) e não em cor real de tinta |
+| Identidade visual do recibo | Ao contrário do Tagfit (recibo genérico), aqui o recibo herda o **tema do jogo jogado** sempre que o hardware permitir (ex.: título do jogo em destaque, ordem de acabamento, pontuação por categoria) — na prática o ESC/POS só imprime em preto/branco, então a "identidade do jogo" se expressa em texto (nome do jogo em caixa alta, separadores diferentes por jogo) e não em cor real de tinta |
 | Pré-visualização na tela | Uma tela de "Recibo" no app mostra o preview do que será impresso, estilizado com a paleta/tema do jogo daquela partida (ver prompt Stitch, seção 17), antes de enviar para a impressora |
-| Fallback sem impressora pareada | Botão "Salvar como texto/PDF" gera o mesmo conteúdo sem depender de hardware — igual ao padrão já adotado no GymTag |
+| Fallback sem impressora pareada | Botão "Salvar como texto/PDF" gera o mesmo conteúdo sem depender de hardware — igual ao padrão já adotado no Tagfit |
 | Escopo do MVP | Impressão do **placar final apenas** (Final Standings / Solo Result) — não há impressão de estado parcial durante a partida |
 
 ---
@@ -203,7 +205,7 @@ Não existem camadas de rede remota, cache distribuído nem media storage — to
 
 ### 2.2 Estrutura de Pastas Completa
 
-Organização por feature, mesmo padrão usado no GymTag (outro app pequeno do portfólio):
+Organização por feature, mesmo padrão usado no Tagfit (outro app pequeno do portfólio):
 
 ```
 lib/
@@ -211,7 +213,7 @@ lib/
 │
 ├── core/
 │   ├── theme/
-│   │   ├── app_theme.dart       ← ThemeData base "Tabletop Chronical" (light/dark)
+│   │   ├── app_theme.dart       ← ThemeData base "Meeplar" (light/dark)
 │   │   ├── game_themes.dart     ← mapa de temas por jogo (cores dinâmicas — ver STITCH.md)
 │   │   └── app_fonts.dart       ← configuração de Cinzel (títulos/placares) + Inter (corpo)
 │   ├── routes/
@@ -297,7 +299,7 @@ lib/
         └── hive_adapters/          ← *.g.dart gerados pelo build_runner (TypeAdapters)
 ```
 
-**Responsabilidade de cada camada** (mesmo padrão do GymTag):
+**Responsabilidade de cada camada** (mesmo padrão do Tagfit):
 
 | Camada | Responsabilidade |
 |---|---|
@@ -447,7 +449,7 @@ Usuário volta para seleção de jogo (ação explícita "Nova Partida" ou botã
 - **Modo Munchkin**: foge do padrão "categoria numérica" — em vez disso, cada jogador tem um "nível" de 1 a 10 (nível 10 = vitória), representado como uma trilha de células que se preenchem sequencialmente. Isso é modelado como um tipo de partida diferente (`isMunchkin: true`) com sua própria tela (`munchkin_track_screen.dart`), não reaproveitando o widget genérico de categorias.
 - **Sincronização multi-device (P2P)**: opcional em qualquer partida de grupo — o host é sempre quem criou a partida em "Match Setup" e é a única fonte de verdade (`syncRole: "host"`); guests (`syncRole: "guest"`) nunca persistem `HistoricoEntry` próprio, apenas espelham o estado recebido. Se a conexão P2P cair no meio da partida, o guest continua utilizável localmente (mostra indicador "offline — sincronizando...") e tenta reconectar; o host nunca trava esperando um guest.
 - **Impressão do placar final**: disponível em Final Standings (grupo) e Solo Result, sempre como ação opcional pós-encerramento — nunca bloqueia o fluxo de salvar no histórico, que acontece independentemente de o usuário imprimir ou não.
-- **Temas por jogo**: cada `GameDefinition` tem um `themeKey` que sobrescreve a paleta de cores do app inteiro enquanto aquela partida está ativa (ex.: Terraforming Mars usa tons industriais escuros, Carcassonne usa verde medieval) — o tema "Tabletop Chronical" padrão (wood/gold/parchment) é usado apenas na tela de seleção e no histórico.
+- **Temas por jogo**: cada `GameDefinition` tem um `themeKey` que sobrescreve a paleta de cores do app inteiro enquanto aquela partida está ativa (ex.: Terraforming Mars usa tons industriais escuros, Carcassonne usa verde medieval) — o tema "Meeplar" padrão (wood/gold/parchment) é usado apenas na tela de seleção e no histórico.
 
 ---
 
@@ -530,7 +532,7 @@ Escopo pequeno o suficiente para **6 sprints de 7 dias**, sem necessidade de div
 - Criar projeto Flutter, configurar lints (`flutter_lints`), estrutura de pastas (seção 2.2).
 - Configurar Hive (`hive_flutter`, `build_runner`, adapters vazios) e Riverpod (`flutter_riverpod`).
 - Configurar `go_router` com rotas placeholder.
-- Portar o design system "Tabletop Chronical" do STITCH.md para `app_theme.dart` (cores, Cinzel/Inter via `google_fonts`, radius 8px cards / 4px botões).
+- Portar o design system "Meeplar" do STITCH.md para `app_theme.dart` (cores, Cinzel/Inter via `google_fonts`, radius 8px cards / 4px botões).
 - Configurar CI básico (analyze + test).
 - **Critério de aceite**: app roda e navega entre telas vazias com o tema correto aplicado.
 
@@ -572,7 +574,7 @@ Escopo pequeno o suficiente para **6 sprints de 7 dias**, sem necessidade de div
 - **Critério de aceite**: dois dispositivos físicos completam uma partida de grupo com o placar sincronizado em tempo real, host finalizando a partida para ambos.
 
 ### Sprint 5 — Impressão térmica do placar final (7 dias)
-- Integrar SDK de impressão ESC/POS via Bluetooth (`printer_service.dart`), reaproveitando o padrão já usado no GymTag.
+- Integrar SDK de impressão ESC/POS via Bluetooth (`printer_service.dart`), reaproveitando o padrão já usado no Tagfit.
 - Implementar `receipt_builder.dart` (monta o conteúdo do recibo a partir do `HistoricoEntry`, com nome/ordem/pontuação por categoria).
 - Implementar `PrintPreviewScreen` com o recibo estilizado na identidade do jogo daquela partida (tema herdado do `GameDefinition`).
 - Implementar fallback "Salvar como texto/PDF" quando não há impressora pareada.
@@ -592,14 +594,14 @@ Escopo pequeno o suficiente para **6 sprints de 7 dias**, sem necessidade de div
 
 ## PARTE 5 - Prompt para Google Stitch (UI/UX)
 
-> Prompt autônomo, pronto para colar no Google Stitch. Reaproveita **exatamente** o design system "Tabletop Chronical" já registrado em `STITCH.md` (ausente nesta pasta) e as ~19 telas já geradas no projeto Stitch (https://stitch.withgoogle.com/projects/7229397567565030990) — use como continuação/refinamento daquele projeto, não como um novo design do zero.
+> Prompt autônomo, pronto para colar no Google Stitch. Reaproveita **exatamente** o design system "Meeplar" já registrado em `STITCH.md` (ausente nesta pasta) e as ~19 telas já geradas no projeto Stitch (https://stitch.withgoogle.com/projects/7229397567565030990) — use como continuação/refinamento daquele projeto, não como um novo design do zero.
 
 ```
-Crie o design completo de um app mobile chamado "Contador de Jogos" — um
+Crie o design completo de um app mobile chamado "Meeplar" — um
 placar/contador de pontos para jogos de tabuleiro, com estética tátil que mistura
 Material Design 3 com materiais físicos (papel kraft, madeira, couro de mesa de jogo).
 
-IDENTIDADE VISUAL — Design System "Tabletop Chronical"
+IDENTIDADE VISUAL — Design System "Meeplar"
 - Cor primária: #251001 (wood escuro), container #3d2410
 - Cor secundária/dourada: #785a00, container #fed16c (usada em indicadores de placar,
   estado ativo, badges de destaque)
@@ -712,7 +714,7 @@ TELAS OBRIGATÓRIAS (mobile, 375x812 como base, com variante tablet leve):
      Munchkin em roxo neon) — mesmo em preto/branco na impressão real, a tela de preview mostra a cor
    - Conteúdo do recibo, em fonte monoespaçada dentro do card: nome do app centralizado, nome do jogo
      em destaque, data/hora, lista de jogadores em ordem de colocação com pontuação final, linha
-     divisória tracejada, rodapé com "Impresso via Contador de Jogos"
+     divisória tracejada, rodapé com "Impresso via Meeplar"
    - Dois botões no rodapé da tela: primário "🖨️ Imprimir" (cor-tema do jogo) que envia via Bluetooth
      para a impressora térmica pareada, e secundário "Salvar como texto" para quando não há impressora
      disponível
@@ -782,4 +784,4 @@ RESPONSIVIDADE
 
 ---
 
-**Notas finais**: este documento cobre o MVP definido para "Contador de Jogos", que inclui sincronização P2P local entre dispositivos (seção 1.5.1) e impressão térmica do placar final (seção 1.7) como parte do escopo — não como "features de luxo" à parte. Por ser um app pequeno e local por natureza, deliberadamente **não** contém seções de API REST, autenticação, cache distribuído, media storage remoto ou Docker/backend deploy presentes no [template padrão](../../TEMPLATE.md): mesmo com sync entre dispositivos, não existe nenhum servidor — a ausência dessas seções continua sendo uma decisão de arquitetura documentada (Parte 1.5), não uma omissão.
+**Notas finais**: este documento cobre o MVP definido para "Meeplar", que inclui sincronização P2P local entre dispositivos (seção 1.5.1) e impressão térmica do placar final (seção 1.7) como parte do escopo — não como "features de luxo" à parte. Por ser um app pequeno e local por natureza, deliberadamente **não** contém seções de API REST, autenticação, cache distribuído, media storage remoto ou Docker/backend deploy presentes no [template padrão](../../TEMPLATE.md): mesmo com sync entre dispositivos, não existe nenhum servidor — a ausência dessas seções continua sendo uma decisão de arquitetura documentada (Parte 1.5), não uma omissão.

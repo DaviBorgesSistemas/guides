@@ -2,7 +2,7 @@
 
 > Plataforma interna da **Fidelix & Cavalcante, Engenharia Diagnóstica** (nome de trabalho do projeto: Vistoria). Consultoria de patologia das construções: vistorias, laudos e perícias.
 >
-> Fontes: [escopo-plataforma.md](escopo-plataforma.md) (escopo e fases, 30/10/2026), [prototipo/](prototipo/) (site, portal do cliente e painel navegáveis, com as regras de negócio em `prototipo/dados.js`), [PESQUISA.md](PESQUISA.md) e [REFERENCIAS-WEB.md](REFERENCIAS-WEB.md) (mercado e referências).
+> Fontes: [DOCUMENTACAO.md](DOCUMENTACAO.md) (escopo e fases, 30/10/2026), [prototipo/](prototipo/) (site, portal do cliente e painel navegáveis, com as regras de negócio em `prototipo/dados.js`), [PESQUISA.md](PESQUISA.md) e [REFERENCIAS-WEB.md](REFERENCIAS-WEB.md) (mercado e referências).
 >
 > **Mudança de rumo (30/10/2026):** a versão anterior deste documento descrevia um SaaS multi-empresa de vistoria locativa, com planos e cobrança por vistoria. O produto agora é de uso interno de uma empresa só, focado em engenharia diagnóstica. Foram removidos: multi-tenant (`organization_id`), tipos de vistoria locativa, comparação entrada × saída, planos do SaaS e a landing de venda. A stack foi fechada em 30/10/2026: **Flutter (Dart) no campo e TypeScript em todo o resto** (Next.js, funções do Supabase e serviço de PDF), com Supabase/Postgres no banco. Saiu a API Go com Redis.
 
@@ -244,7 +244,7 @@ Todo evento acima grava uma linha em `activities`, com a origem (site, portal, e
 
 ### 2.5 Sincronização offline do app de campo
 
-É a parte mais arriscada do sistema (ver riscos no [escopo](escopo-plataforma.md#fora-do-escopo-riscos-e-perguntas-em-aberto)). O protótipo **não cobre** o app de campo: o painel só lê apontamentos de exemplo, ou do `localStorage` (chave `prumo_apontamentos_v1`) se existirem. O app e o seu protótipo antigo foram removidos do repositório.
+É a parte mais arriscada do sistema (ver riscos no [escopo](DOCUMENTACAO.md#fora-do-escopo-riscos-e-perguntas-em-aberto)). O protótipo **não cobre** o app de campo: o painel só lê apontamentos de exemplo, ou do `localStorage` (chave `prumo_apontamentos_v1`) se existirem. O app e o seu protótipo antigo foram removidos do repositório.
 
 **No app**
 1. Toda escrita vai para o Drift **e** para a tabela `outbox` (`entity`, `entity_id`, `op`, `payload`, `created_at`) na mesma transação.
@@ -341,7 +341,7 @@ Commits: Conventional Commits (`feat:`, `fix:`, `chore:`...).
 
 ## Parte 4 — Roteiro por fases
 
-As fases seguem o [escopo](escopo-plataforma.md#fases-e-entregas). Como o desenvolvimento será feito junto com o Claude (ver o [guia](#guia-de-desenvolvimento-com-o-claude)), os sprints abaixo têm tamanho **a ajustar** conforme o ritmo real. Os sprints 3 a 5 (offline) são a prova de conceito e devem ser feitos primeiro.
+As fases seguem o [escopo](DOCUMENTACAO.md#8-roteiro). Como o desenvolvimento será feito junto com o Claude (ver o [guia](#guia-de-desenvolvimento-com-o-claude)), os sprints abaixo têm tamanho **a ajustar** conforme o ritmo real. Os sprints 3 a 5 (offline) são a prova de conceito e devem ser feitos primeiro.
 
 | Fase | Sprint | Entregas | Critério de aceite |
 |---|---|---|---|
@@ -365,7 +365,7 @@ O protótipo já fixou as telas e as regras das sprints 7 a 11; o que falta lá 
 
 ## Guia de desenvolvimento com o Claude
 
-Este documento é o contrato de trabalho. A cada sessão, o Claude deve ler este arquivo, o [escopo](escopo-plataforma.md) e o `prototipo/dados.js` antes de escrever código.
+Este documento é o contrato de trabalho. A cada sessão, o Claude deve ler este arquivo, o [escopo](DOCUMENTACAO.md) e o `prototipo/dados.js` antes de escrever código.
 
 **Ordem de trabalho**
 1. **Prova de conceito do offline primeiro** (sprints 3 a 5): vistoria offline, foto, reconexão e sync sem perda. É o maior risco e o protótipo não o cobre; se falhar, a arquitetura muda.
@@ -379,7 +379,7 @@ Este documento é o contrato de trabalho. A cada sessão, o Claude deve ler este
 - Segredos (Pix, assinatura, `service_role`) só no serviço ou nas funções, nunca no front nem no app.
 - Textos da interface em português do Brasil, copiados do protótipo quando existirem.
 - Não alterar contrato, política de privacidade nem texto jurídico sem sinalizar para revisão de advogado.
-- Escopo fechado: o que não está no [escopo](escopo-plataforma.md) ou nas [pendências](#pendências-de-produto) é perguntado, não inventado.
+- Escopo fechado: o que não está no [escopo](DOCUMENTACAO.md) ou nas [pendências](#pendências-de-produto) é perguntado, não inventado.
 
 **Critério de pronto (por fatia):** migration aplicada, política RLS testada, tipos gerados, tela funcionando com dados reais do seed, teste do fluxo passando e `lint` limpo.
 

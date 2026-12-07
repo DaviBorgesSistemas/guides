@@ -57,11 +57,11 @@ No protótipo React, o Header traz um seletor PT/EN que é só estado local, sem
 ### 3.4 Protótipo HTML `nexus-core.html`
 Um arquivo com três "views" alternadas por JavaScript (`goTo()`):
 
-1. **Home (`homeView`):** header sticky (nome "Davi Cezário Borges", tagline "Full Stack · Rev. 2026.08", ícones GitHub/LinkedIn/e-mail e engrenagem de acesso admin), Hero, Habilidades (4 cartões: Frontend com Flutter/React/TypeScript/Next.js; Backend com Node.js/Golang/PostgreSQL/REST-GraphQL; DevOps com Docker/CI-CD/Git/Firebase; Soft Skills), Projetos (apenas **GymTag** e **Beatspan**, legendados "Fig. 01/02"), Contato (apenas botão "Enviar e-mail") e Footer ("Sheet 01/01 · Construído com Flutter"). A engrenagem leva ao login.
+1. **Home (`homeView`):** header sticky (nome "Davi Cezário Borges", tagline "Full Stack · Rev. 2026.08", ícones GitHub/LinkedIn/e-mail e engrenagem de acesso admin), Hero, Habilidades (4 cartões: Frontend com Flutter/React/TypeScript/Next.js; Backend com Node.js/Golang/PostgreSQL/REST-GraphQL; DevOps com Docker/CI-CD/Git/Firebase; Soft Skills), Projetos (apenas **Tagfit** e **Beatspan**, legendados "Fig. 01/02"), Contato (apenas botão "Enviar e-mail") e Footer ("Sheet 01/01 · Construído com Flutter"). A engrenagem leva ao login.
 2. **Login (`loginView`):** cartão com "Área Administrativa", campos Usuário/Senha com botão mostrar/ocultar senha; "Entrar" (e o submit do formulário) apenas navega ao dashboard — não há validação. "Voltar ao portfólio" retorna à Home.
 3. **Dashboard (`dashView`):** sidebar "DCB · Painel" com 4 abas e "Sair" (volta à Home).
    - **Perfil:** nome, título (textarea de 2 linhas), subtítulo, GitHub, LinkedIn, e-mail, localização, switch "Disponível para novos projetos" e 3 pares de estatísticas.
-   - **Projetos:** cartões GymTag e Beatspan com editar/remover e botão "Adicionar projeto".
+   - **Projetos:** cartões Tagfit e Beatspan com editar/remover e botão "Adicionar projeto".
    - **Experiências:** um cartão ("Desenvolvedor Full Stack", Remoto, Jan 2023 — Presente, tags Flutter/Node.js/Golang) e "Adicionar experiência".
    - **Habilidades:** cartões por categoria com chips removíveis.
 
@@ -134,7 +134,7 @@ Comum aos dois: espaçamento base 8px, container máx. 1280px, seções com py-2
 
 | Prioridade | Conteúdo |
 |---|---|
-| 0 — Conteúdo real antes de código | Preencher hero, escolher projetos reais (candidatos: GymTag, Imaji, Instagram Clone, Beatspan), escrever experiências reais, decidir categorias de skills |
+| 0 — Conteúdo real antes de código | Preencher hero, escolher projetos reais (candidatos: Tagfit, Imaji, Instagram Clone, Beatspan), escrever experiências reais, decidir categorias de skills |
 | 1 — Site público em Flutter Web | Portar o design para `AppTheme`; implementar seções; portar modelo de dados para classes Dart; persistência local; sem admin nesta fase |
 | 2 — Responsividade | Três breakpoints com `LayoutBuilder`/`MediaQuery` |
 | 3 — Painel admin (opcional) | Decidir se vale ter painel ou editar no código e redeployar; se sim, autenticação real e backend/CMS |
@@ -149,7 +149,7 @@ Gaps adicionais do `ESTADO-ATUAL.md`: nenhuma tela Flutter existe; dados ainda s
 1. **Identidade visual divergente:** o `nexus-core.html` (vermelho, JetBrains Mono/IBM Plex) contradiz o design "fonte da verdade" (laranja, Space Grotesk/Inter), embora o roadmap o descreva como "fiel ao design system existente".
 2. **Link de navegação quebrado:** o menu aponta para `#experiencia`, mas o HTML não tem seção "Experiência" (só Sobre, Habilidades, Projetos, Contato); a aba admin de Experiências existe sem contraparte pública.
 3. **Contato:** o prompt Stitch prevê formulário e 4 itens de contato; o HTML só tem um botão "Enviar e-mail" sem destino (`href="#"`). Links de GitHub/LinkedIn/CV/repositório também são `#`.
-4. **Dados diferentes entre artefatos:** `ESTADO-ATUAL` cita 4 projetos e 2 experiências placeholder (TechCorp, StartupX); o HTML usa GymTag e Beatspan e uma experiência genérica; URLs de exemplo variam (`seuusuario`, `davicb`). Localização e e-mail aparecem preenchidos só no HTML.
+4. **Dados diferentes entre artefatos:** `ESTADO-ATUAL` cita 4 projetos e 2 experiências placeholder (TechCorp, StartupX); o HTML usa Tagfit e Beatspan e uma experiência genérica; URLs de exemplo variam (`seuusuario`, `davicb`). Localização e e-mail aparecem preenchidos só no HTML.
 5. **Imagem vs. prompts/HTML:** seletor de cor de destaque, pré-visualização ao vivo, campo "Descrição" e campo "Destaque/Frase de impacto" aparecem na imagem, mas não nos prompts da aba Perfil nem no HTML (que usa "Título" e "Subtítulo"). A imagem também mostra botão X/Twitter, ausente dos demais artefatos.
 6. **Contagem v2:** "18 telas novas" no título vs. 20 prompts (incluindo editor de post e dois modais).
 7. **Estatísticas do hero** ("5+ anos", "50+ projetos", "20+ clientes") são tratadas como placeholder, mas o HTML as apresenta como dado do perfil.

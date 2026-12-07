@@ -1,6 +1,6 @@
-# GymTag — Prompts Stitch
+# Tagfit — Prompts Stitch
 
-Prompts em inglês para o Google Stitch, gerados a partir do protótipo [gymtag.html](gymtag.html) (cores, fontes, componentes, telas e dados reais do app).
+Prompts em inglês para o Google Stitch, gerados a partir do protótipo [tagfit.html](prototipo/tagfit.html) (cores, fontes, componentes, telas e dados reais do app).
 
 **Como usar:** cole primeiro o **Design System** (abaixo) em uma conversa/projeto novo do Stitch; depois gere uma tela por vez colando o prompt da tela. Cada prompt de tela já repete o essencial do estilo para funcionar isolado.
 
@@ -9,7 +9,7 @@ Prompts em inglês para o Google Stitch, gerados a partir do protótipo [gymtag.
 ## Design System (colar primeiro)
 
 ```
-Create a mobile design system for "GymTag", a gym companion app where every machine has an NFC tag. The user taps the phone on the machine, the app identifies it, shows history and suggested load, and logs sets. Used mid-workout, one-handed: big tap targets, strong contrast, no tiny text. Portrait 375x812, iOS-style status bar.
+Create a mobile design system for "Tagfit", a gym companion app where every machine has an NFC tag. The user taps the phone on the machine, the app identifies it, shows history and suggested load, and logs sets. Used mid-workout, one-handed: big tap targets, strong contrast, no tiny text. Portrait 375x812, iOS-style status bar.
 
 LOOK & FEEL: soft, light, premium "indigo-to-cyan gradient" fitness UI. Airy, rounded, friendly. Never dark mode. No neon, no heavy borders.
 
@@ -36,6 +36,8 @@ COMPONENTS
 - List card: white 22px card containing rows (icon tile, bold name, muted meta line, trailing chip/chevron) separated by hairline dividers.
 - Icons: thin outline (1.8px stroke, round caps), friendly, consistent. Language: Brazilian Portuguese for all UI text.
 
+LOGO / BRAND MARK: a rounded-square app icon (24% radius) filled with the signature indigo-to-cyan gradient. Inside, a bold white geometric "T" with fully rounded ends (thick crossbar, short stem) and two thin NFC signal arcs (inner solid, outer 60% opacity) to the right of the stem. Wordmark "tagfit" in Poppins: "tag" regular ink #151B30, "fit" bold accent #4559E8, tight letter-spacing. Splash and login use the icon on the gradient; headers use the icon at 28px next to the wordmark.
+
 Tone: energetic, motivating, polished — Whoop/Strava-adjacent but softer and more colorful.
 ```
 
@@ -44,7 +46,7 @@ Tone: energetic, motivating, polished — Whoop/Strava-adjacent but softer and m
 ## 1. Home
 
 ```
-Design the HOME screen of "GymTag" (mobile, 375x812, Brazilian Portuguese UI), following the GymTag design system: cool blue-gray #E6EAF6 page, #F5F7FC surface, white 22px cards, indigo->cyan gradient (#4559E8 -> #2BB3E0), Poppins, floating rounded bottom nav with a raised gradient NFC button in the center.
+Design the HOME screen of "Tagfit" (mobile, 375x812, Brazilian Portuguese UI), following the Tagfit design system: cool blue-gray #E6EAF6 page, #F5F7FC surface, white 22px cards, indigo->cyan gradient (#4559E8 -> #2BB3E0), Poppins, floating rounded bottom nav with a raised gradient NFC button in the center.
 
 Top to bottom:
 1. Header: small muted date "Quarta, 4 de novembro"; big bold greeting "Bom treino, Rafael 💪" with the name in gradient text; on the right a 46px gradient circular avatar with initials "RS".
@@ -61,7 +63,7 @@ Top to bottom:
 ## 2. Treinos — Da academia / Meus treinos
 
 ```
-Design the TREINOS (workout plans) screen of "GymTag" (mobile 375x812, pt-BR), same design system: cool blue-gray background, white 22px cards, indigo->cyan gradient, Poppins, floating bottom nav ("Treinos" active).
+Design the TREINOS (workout plans) screen of "Tagfit" (mobile 375x812, pt-BR), same design system: cool blue-gray background, white 22px cards, indigo->cyan gradient, Poppins, floating bottom nav ("Treinos" active).
 
 1. Title "Treinos" (26px bold) with a small gradient circular "+" icon button on the right.
 2. Segmented control (white pill track, active gradient): "Da academia" (active) | "Meus treinos".
@@ -75,7 +77,7 @@ Also design a second phone frame with the other tab: "Meus treinos" selected, wi
 ## 3. Detalhe do treino
 
 ```
-Design the WORKOUT DETAIL screen of "GymTag" (mobile 375x812, pt-BR), same design system.
+Design the WORKOUT DETAIL screen of "Tagfit" (mobile 375x812, pt-BR), same design system.
 
 1. Header: round white back button, title "Treino A · Peito + Tríceps" (21px bold, ellipsis), tint badge "ACADEMIA".
 2. White card: bold "Peito + Tríceps"; info lines with indigo-blue icons: building "Ficha da Academia Forma · personal Ana Lima" and refresh "Hipertrofia ABC · treino A de ABC". A divided 4-column mini-stat row: "5 Exercícios", "18 Séries", "~47' Duração", "5/5 Com tag".
@@ -88,7 +90,7 @@ Design the WORKOUT DETAIL screen of "GymTag" (mobile 375x812, pt-BR), same desig
 ## 4. Editar treino
 
 ```
-Design the EDIT WORKOUT screen of "GymTag" (mobile 375x812, pt-BR), same design system (white inputs 16px radius with soft shadow and indigo-blue focus border).
+Design the EDIT WORKOUT screen of "Tagfit" (mobile 375x812, pt-BR), same design system (white inputs 16px radius with soft shadow and indigo-blue focus border).
 
 1. Header: back button, title "Editar Treino A", muted hint "Minha divisão ABC · treino A de ABC".
 2. Fields with small muted labels: "Nome" (Treino A), "Foco" (Peito + Tríceps).
@@ -102,7 +104,7 @@ Design the EDIT WORKOUT screen of "GymTag" (mobile 375x812, pt-BR), same design 
 ## 5. Sheet — adicionar / vincular exercício
 
 ```
-Design a BOTTOM SHEET for "GymTag" (mobile 375x812, pt-BR), same design system, over a dimmed (rgba(21,27,48,.35)) background. Sheet: #F5F7FC, 30px top radius, small grab handle, max 82% height.
+Design a BOTTOM SHEET for "Tagfit" (mobile 375x812, pt-BR), same design system, over a dimmed (rgba(21,27,48,.35)) background. Sheet: #F5F7FC, 30px top radius, small grab handle, max 82% height.
 
 1. Header "Adicionar exercício" with a small round "x" button.
 2. A gradient card (22px radius) with a translucent icon tile: bold "Ler tag NFC da máquina" and small text "Aproxime o celular para vincular".
@@ -117,7 +119,7 @@ Design a BOTTOM SHEET for "GymTag" (mobile 375x812, pt-BR), same design system, 
 ## 6. NFC — Escanear (aguardando e lido)
 
 ```
-Design the NFC SCAN screen of "GymTag" (mobile 375x812, pt-BR), same design system. This is the core screen, show TWO states side by side as two phone frames.
+Design the NFC SCAN screen of "Tagfit" (mobile 375x812, pt-BR), same design system. This is the core screen, show TWO states side by side as two phone frames.
 
 STATE A — waiting/scanning:
 - Header: title "Escanear" and a tint badge "AGUARDANDO".
@@ -142,7 +144,7 @@ STATE B — tag read:
 ## 7. Resumo do treino
 
 ```
-Design the WORKOUT SUMMARY screen of "GymTag" (mobile 375x812, pt-BR), same design system.
+Design the WORKOUT SUMMARY screen of "Tagfit" (mobile 375x812, pt-BR), same design system.
 
 1. Header with back button and title "Resumo do treino".
 2. Gradient hero: label "Treino concluído 🎉", title "Treino A", subtitle "Peito + Tríceps". 4 translucent stat boxes: "52'" Duração, "6.840" Vol (kg), "18" Séries, "2" Recordes. Note pill "▲ 8% de volume vs. Treino A de 28 out".
@@ -156,7 +158,7 @@ Design the WORKOUT SUMMARY screen of "GymTag" (mobile 375x812, pt-BR), same desi
 ## 8. Comprovante (recibo térmico)
 
 ```
-Design the RECEIPT screen of "GymTag" (mobile 375x812, pt-BR), same app chrome but the main content is a thermal-printer paper slip (58mm).
+Design the RECEIPT screen of "Tagfit" (mobile 375x812, pt-BR), same app chrome but the main content is a thermal-printer paper slip (58mm).
 
 1. Header: back button, title "Comprovante", tint badge "N7" (printer model).
 2. A cream/white paper card with torn zig-zag edges at top and bottom, DM Mono typography (the only monospace screen), centered content: "GYMTAG" bold; "Academia Forma · Unidade Centro"; "Comprovante de Treino"; dashed divider; two-column rows ALUNO / RAFAEL SOUZA, DATA / 04/11/2026, HORA / 18:42, DURAÇÃO / 52 min, FC / 128 / 151 máx bpm, GASTO EST. / ~310 kcal, TREINO / TREINO A · PEITO + TRÍCEPS; dashed divider; exercise block "SUPINO RETO", "Tag: NFC:EQ:001", rows SÉRIE 1 — 60kg × 10, SÉRIE 2 — 62,5kg × 10, SÉRIE 3 ★PR — 65kg × 8, SUBTOTAL — 1.800 kg, ESFORÇO — MODERADO, "OBS: BANCO NO FURO 3"; dashed divider; totals EXERCÍCIOS, SÉRIES, VOLUME TOTAL, RECORDES; dashed divider; centered indigo-blue bold "✓ TREINO REGISTRADO" and small "BLE_PRINTER_58 · 58mm".
@@ -168,7 +170,7 @@ Design the RECEIPT screen of "GymTag" (mobile 375x812, pt-BR), same app chrome b
 ## 9. Evolução (resumo e histórico)
 
 ```
-Design the EVOLUÇÃO (progress) screen of "GymTag" (mobile 375x812, pt-BR), same design system, bottom nav "Evolução" active. Show TWO states as two phone frames.
+Design the EVOLUÇÃO (progress) screen of "Tagfit" (mobile 375x812, pt-BR), same design system, bottom nav "Evolução" active. Show TWO states as two phone frames.
 
 STATE A — "Resumo" tab:
 - Title "Evolução". Segmented control: "Resumo" (active gradient) | "Histórico".
@@ -190,7 +192,7 @@ STATE B — "Histórico" tab:
 ## 10. Perfil
 
 ```
-Design the PERFIL (profile & settings) screen of "GymTag" (mobile 375x812, pt-BR), same design system, bottom nav "Perfil" active.
+Design the PERFIL (profile & settings) screen of "Tagfit" (mobile 375x812, pt-BR), same design system, bottom nav "Perfil" active.
 
 1. Title "Perfil". White card: 56px gradient avatar "RS", bold "Rafael Souza", muted "Academia Forma · Unidade Centro / Aluno desde mar 2025"; divided mini-stats "34 Treinos", "9 Recordes", "186.400 kg Volume total".
 2. Section "Treino" (white list card of settings rows with tint icon tiles): "Fonte dos treinos — Fichas da academia + 1 divisão(ões) sua(s)" with chevron; "Unidade de carga — Usada em todo o app" with a mini segmented kg|lb; "Incremento sugerido — Quando você bate as reps" with mini segmented 1 | 2,5 | 5.
@@ -205,7 +207,7 @@ Design the PERFIL (profile & settings) screen of "GymTag" (mobile 375x812, pt-BR
 ## 11. Calculadoras (lista e formulário)
 
 ```
-Design the CALCULATORS screens of "GymTag" (mobile 375x812, pt-BR), same design system. Show TWO phone frames.
+Design the CALCULATORS screens of "Tagfit" (mobile 375x812, pt-BR), same design system. Show TWO phone frames.
 
 FRAME A — list: header with back button and title "Calculadoras"; muted hint "Ferramentas do FitCalc com os seus dados já preenchidos". White list card with 6 rows, each with a colored icon tile (muscle-group palette), title, meta and chevron: "Avaliação física — IMC 24,7 · 18,2% gordura · há 3 meses" (body icon), "FC e zonas — FC máx 188 · repouso 62 bpm" (heart), "Gasto calórico — ~260 kcal no seu treino médio (52 min)" (flame), "Consumo calórico — Meta: 2.450 kcal/dia" (apple), "Velocidade e pace — Ritmo, tempo e distância de corrida" (clock), "Conversor — Peso, distância, velocidade e temperatura" (refresh).
 
@@ -217,7 +219,7 @@ FRAME B — form: header "Avaliação física"; a sex selector (two-option pill 
 ## 12. Dispositivos (BLE)
 
 ```
-Design the DEVICES screen of "GymTag" (mobile 375x812, pt-BR), same design system.
+Design the DEVICES screen of "Tagfit" (mobile 375x812, pt-BR), same design system.
 
 1. Header: back button, title "Dispositivos", tint badge "BLE".
 2. Large white heart-rate card: left "Polar H10" with green subtitle "♥ Conectado · RSSI -44 dBm"; right a huge bold "132" with "bpm" below; a bar-style heart-rate history chart (rounded indigo-blue bars, last bars colored by zone); a 5-zone bar Z1–Z5 with colored dots and BPM ranges, current zone (Z3) highlighted; centered info line "FC máx 188 · repouso 62 bpm · ajuste em Perfil".

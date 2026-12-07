@@ -12,10 +12,10 @@ Revisão de 23/11/2026, **tratando cada item como se nada estivesse feito**. Os 
 
 | # | Item | Pastas | Por que nessa posição | Esforço |
 |---|---|---|---|---|
-| 1 | Evolift | `fila/evolift/` | Núcleo offline (Hive, registro, histórico, evolução) que o GymTag e o app de campo da Vistoria reaproveitam | Médio |
-| 2 | GymTag | `fila/gymtag/` | O item mais diferenciado e demonstrável fisicamente (NFC + BLE + impressora). Os services do DeviceHub (NFC Lab concluído) estão frescos e já validados | Médio-grande |
+| 1 | Evolift | `fila/evolift/` | Núcleo offline (Hive, registro, histórico, evolução) que o Tagfit e o app de campo da Vistoria reaproveitam | Médio |
+| 2 | Tagfit (antes GymTag) | `fila/tagfit/` | O item mais diferenciado e demonstrável fisicamente (NFC + BLE + impressora). Os services do DeviceHub (NFC Lab concluído) estão frescos e já validados | Médio-grande |
 | 3 | Vistoria de Imóveis | `fila/vistoria/` | Cliente real e o produto mais completo do backlog. Só a Fase 1 (vistoria e laudo). O que se aprende nos itens 1 e 2 (offline, câmera, sync) é o que o app de campo exige | Grande |
-| 4 | Contador de Jogos | `fila/contador-jogos/` | Vitória rápida: 4 sprints, 100% offline, sem backend. Bom para respirar entre dois projetos grandes | Pequeno |
+| 4 | Meeplar (antes Contador de Jogos) | `fila/meeplar/` | Vitória rápida: 4 sprints, 100% offline, sem backend. Bom para respirar entre dois projetos grandes | Pequeno |
 | 5 | Utilitários web | `fila/utilitarios/` | Caminho mais curto até "no ar", mas pouco peso individual para portfólio. Publicar o AutoFin primeiro | Pequeno |
 | 6 | Nexus Core | `fila/nexus-core/` | A vitrine entra agora, com 5 ou mais itens para listar. Será refeito do zero | Médio |
 | 7 | Estante | `fila/estante/` | Boa especificação, mas a parte social é cara. Fazer o MVP offline e deixar a camada social como evolução | Médio-grande |
@@ -32,21 +32,23 @@ Revisão de 23/11/2026, **tratando cada item como se nada estivesse feito**. Os 
 Protótipo de acompanhamento de treino sem rotina fixa, com Estatísticas, Perfil, lista de treinos e exercícios.
 
 - Já existe: [prototipo-treino-livre.html](fila/evolift/prototipo/prototipo-treino-livre.html), [DOCUMENTACAO.md](fila/evolift/DOCUMENTACAO.md) (triagem proposta, MVP, regras, modelo de dados e roteiro) e [STITCH-PROMPTS.md](fila/evolift/STITCH-PROMPTS.md).
-- Decisão: produto próprio, **sem NFC**, para quem treina numa academia que não tem aplicativo ou cujo aplicativo é ruim. O GymTag é o produto para academias com NFC nos equipamentos; ele reaproveita o núcleo do Evolift (registro de séries, histórico, evolução) e acrescenta NFC, BLE e impressora.
+- Decisão: produto próprio, **sem NFC**, para quem treina numa academia que não tem aplicativo ou cujo aplicativo é ruim. O Tagfit é o produto para academias com NFC nos equipamentos; ele reaproveita o núcleo do Evolift (registro de séries, histórico, evolução) e acrescenta NFC, BLE e impressora.
 - Falta: revisar a triagem, gerar as telas no Stitch e implementar em Flutter + Hive.
-- Por que aqui: valida o núcleo de registro e evolução sem a parte de hardware, e ensina a persistência offline que o GymTag e o app de campo da Vistoria também usam.
+- Por que aqui: valida o núcleo de registro e evolução sem a parte de hardware, e ensina a persistência offline que o Tagfit e o app de campo da Vistoria também usam.
 
-## 2. GymTag (com as calculadoras do FitCalc)
+## 2. Tagfit, antes GymTag (com as calculadoras do FitCalc)
 
 App de academia: tag NFC em cada máquina, divisões de treino (A, AB, ABC, ABCD) em rotação, registro de séries com esforço percebido e sugestão de carga, evolução, monitor cardíaco BLE, comprovante do treino na impressora térmica e calculadoras de saúde.
 
 - Já existe:
-  - [gymtag.html](fila/gymtag/gymtag.html): protótipo único (estilo Orchid) com Início, Treinos (fichas da academia + divisões próprias, vínculo exercício ↔ máquina), NFC (série prevista, sugestão de carga, esforço, anotação), resumo + comprovante do treino, Evolução (volume, frequência, carga por máquina, composição corporal, histórico), Perfil, Calculadoras e Dispositivos BLE.
+  - [tagfit.html](fila/tagfit/prototipo/tagfit.html): protótipo único (estilo Orchid) com Início, Treinos (fichas da academia + divisões próprias, vínculo exercício ↔ máquina), NFC (série prevista, sugestão de carga, esforço, anotação), resumo + comprovante do treino, Evolução (volume, frequência, carga por máquina, composição corporal, histórico), Perfil, Calculadoras e Dispositivos BLE.
   - **Calculadoras** (Perfil › Calculadoras), portadas do FitCalc: avaliação física, FC e zonas (Tanaka + Karvonen), gasto calórico, consumo calórico, velocidade/pace e conversor. Os campos vêm preenchidos com os dados do aluno, e os resultados alimentam o app: zonas de FC, avaliações na Evolução, kcal no resumo e no comprovante, meta diária no Perfil.
-  - [fit_calculator_DOCUMENTACAO.md](fila/gymtag/fit_calculator_DOCUMENTACAO.md): documentação do FitCalc original (fórmulas, faixas e validações). Os HTMLs foram removidos; as calculadoras vivem no `gymtag.html`.
-  - [STITCH-PROMPTS.md](fila/gymtag/STITCH-PROMPTS.md): design system + 12 prompts de tela gerados a partir do protótipo.
-  - [gymtag.md](fila/gymtag/gymtag.md): doc técnico do conceito original.
-- Falta: **triagem do protótipo** (ele junta muita coisa: divisões, esforço, calculadoras, comprovante) e reescrever o [gymtag.md](fila/gymtag/gymtag.md) com o recorte do MVP. Depois, implementar portando os services do DeviceHub (NFC, BLE, impressora) e herdando o núcleo do Evolift.
+  - [FITCALC-FORMULAS.md](fila/tagfit/FITCALC-FORMULAS.md): documentação do FitCalc original (fórmulas, faixas e validações). Os HTMLs foram removidos; as calculadoras vivem no `tagfit.html`.
+  - [STITCH-PROMPTS.md](fila/tagfit/STITCH-PROMPTS.md): design system + 12 prompts de tela gerados a partir do protótipo.
+  - [DOCUMENTACAO.md](fila/tagfit/DOCUMENTACAO.md): visão, triagem proposta, MVP, regras, modelo de dados e roteiro.
+  - [ARQUITETURA.md](fila/tagfit/ARQUITETURA.md): conceito da tag NFC, camadas, stack e hardware.
+  - [logo e banner](fila/tagfit/assets/banner.svg): identidade do app (T com arcos de sinal NFC).
+- Falta: **revisar a triagem proposta** em [DOCUMENTACAO.md](fila/tagfit/DOCUMENTACAO.md), gerar as telas no Stitch e implementar, portando os services do DeviceHub (NFC, BLE, impressora) e herdando o núcleo do Evolift.
 - Depende de: NFC Lab (concluído, em `C:/Projetos/mine/DeviceHub`) e do núcleo do item 1.
 - Por que aqui: conceito diferenciado (não é "mais um clone") e dá para mostrar funcionando fisicamente numa entrevista. Sugestão de corte: calculadoras de saúde podem ficar como evolução.
 
@@ -55,21 +57,21 @@ App de academia: tag NFC em cada máquina, divisões de treino (A, AB, ABC, ABCD
 Plataforma única para uma consultoria de patologia das construções: app de campo com modo offline, painel administrativo, portal do cliente e landing page. **Tem cliente real**: uma engenheira civil abrindo a empresa com uma sócia e uma arquiteta, uso interno do negócio (revenda fora do escopo atual).
 
 - Já existe:
-  - [escopo-plataforma.md](fila/vistoria/escopo-plataforma.md) (30/10/2026): contexto, perfis de acesso (sócia, engenheira, arquiteta, comercial, marketing, cliente), módulos por parte do sistema e entrega em três fases a partir de um MVP centrado na vistoria e no laudo.
+  - [DOCUMENTACAO.md](fila/vistoria/DOCUMENTACAO.md) (escopo de 30/10/2026, revisto em 07/12/2026): contexto, perfis de acesso (sócia, engenheira, arquiteta, comercial, marketing, cliente), módulos por parte do sistema e entrega em três fases a partir de um MVP centrado na vistoria e no laudo.
   - [ARQUITETURA.md](fila/vistoria/ARQUITETURA.md): reescrita em 30/10/2026 a partir do protótipo e do escopo. Stack Supabase + Flutter + React, modelagem do banco, regras de negócio validadas, sync offline do app de campo e roteiro de 13 sprints em 3 fases.
   - [PESQUISA.md](fila/vistoria/PESQUISA.md) (11 concorrentes, hoje referência para o app de campo) e [REFERENCIAS-WEB.md](fila/vistoria/REFERENCIAS-WEB.md) (16 sites de referência para o site institucional).
   - [prototipo/](fila/vistoria/prototipo/): site, portal do cliente e painel da equipe funcionando juntos (fluxo do pedido ao pagamento), com a identidade da Fidelix & Cavalcante.
 - Falta: o **app de campo** (o protótipo antigo foi removido) e o que o protótipo simula: PDF real do laudo, assinatura digital, Pix, login. Pendências de produto na [ARQUITETURA.md](fila/vistoria/ARQUITETURA.md#pendências-de-produto): nome definitivo, modelo de laudo, provedor de cobrança e assinatura, prazos. Stitch só se for desenhar o app de campo.
-- Como será feito: desenvolvimento junto com o Claude, conforme o [escopo-plataforma.md](fila/vistoria/escopo-plataforma.md).
+- Como será feito: desenvolvimento junto com o Claude, conforme o [DOCUMENTACAO.md](fila/vistoria/DOCUMENTACAO.md).
 - Escopo recomendado: **só a Fase 1** (vistoria e laudo). Portal do cliente, pagamento e site institucional ficam para depois, mesmo que o protótipo já os simule.
 - **Ação imediata, em paralelo ao Evolift:** marcar a reunião com a cliente para fechar as pendências de produto. É o único item da fila que depende de uma pessoa de fora, e a espera não custa nada se começar já.
 - Por que aqui: é o projeto de maior valor real e o que mais prova de uma vez (offline, sync, PDF, multiusuário), mas é grande. Os itens 1 e 2 treinam o que o app de campo exige. **Se a cliente tiver prazo, ele sobe para o 1º lugar.**
 
-## 4. Contador de Jogos
+## 4. Meeplar, antes Contador de Jogos
 
 Placar de jogos de tabuleiro: Flutter + Hive, 100% offline (sem backend).
 
-- Já existe: [ARQUITETURA.md](fila/contador-jogos/ARQUITETURA.md) (4 sprints), [DOCUMENTACAO.md](fila/contador-jogos/DOCUMENTACAO.md) + prompts do Stitch em [stitch_prompts_game_counter_v2_per_game.md](fila/contador-jogos/stitch_prompts_game_counter_v2_per_game.md).
+- Já existe: [DOCUMENTACAO.md](fila/meeplar/DOCUMENTACAO.md) (visão, triagem proposta, identidade e temas por jogo), [ARQUITETURA.md](fila/meeplar/ARQUITETURA.md) (4 sprints), [STITCH-PROMPTS.md](fila/meeplar/STITCH-PROMPTS.md) (prompt mestre, ícone, galeria de temas e uma tela por prompt) e o [logo e banner](fila/meeplar/assets/banner.svg): um meeple com marcas de contagem, que troca de cor em cada jogo.
 - Falta: gerar as telas e implementar. O protótipo HTML antigo não existe mais no repo.
 - Por que aqui: escopo deliberadamente pequeno (sem API, sem auth, sem storage remoto); 4 sprints é o caminho mais curto até um app Flutter "pronto", bom depois de um projeto grande.
 
@@ -97,7 +99,7 @@ Portfólio pessoal: a vitrine que apresenta os outros projetos conforme ficam pr
 
 - Já existe: protótipo HTML navegável em [nexus-core.html](fila/nexus-core/nexus-core.html), [DOCUMENTACAO.md](fila/nexus-core/DOCUMENTACAO.md), levantamento em [ESTADO-ATUAL.md](fila/nexus-core/ESTADO-ATUAL.md), [prompts do Stitch](fila/nexus-core/nexus-core-stitch-prompts.md) e o `DESIGN_GUIDELINES.md` (no repositório `Visual-Reskin-Proposal-layout`, fora deste repo). O app Flutter `nexus_core` ainda é boilerplate.
 - Falta: será refeito do zero. [PROPOSTA-ROADMAP.md](fila/nexus-core/PROPOSTA-ROADMAP.md) fica como referência histórica, não como plano vigente.
-- Por que aqui: faz sentido quando já existem Folio, Evolift, GymTag, a Fase 1 da Vistoria, o Contador e os utilitários para listar. Antes disso, a vitrine ficaria vazia.
+- Por que aqui: faz sentido quando já existem Folio, Evolift, Tagfit, a Fase 1 da Vistoria, o Contador e os utilitários para listar. Antes disso, a vitrine ficaria vazia.
 
 ## 7. Estante (rastreador de leitura)
 
@@ -155,7 +157,7 @@ Escolher **apenas um** de [ideias/02-saas/catalogo.md](ideias/02-saas/catalogo.m
 | Item | Onde |
 |---|---|
 | Folio | [github.com/DaviBorgesSistemas/folio](https://github.com/DaviBorgesSistemas/folio): galeria e gerenciador local de fotos e vídeos para Android (Flutter), com editor, lixeira e cofre; [documentação](projects-docs/folio/DOCUMENTACAO.md) aqui, tutoriais em `docs/` lá |
-| NFC Lab (DeviceHub) | `C:/Projetos/mine/DeviceHub`: app Flutter com NFC, BLE/ESP32, backend e impressora térmica; guias, protótipos e temas em `docs/` lá. Seus services são a base do GymTag |
+| NFC Lab (DeviceHub) | `C:/Projetos/mine/DeviceHub`: app Flutter com NFC, BLE/ESP32, backend e impressora térmica; guias, protótipos e temas em `docs/` lá. Seus services são a base do Tagfit |
 
 ## Deixado para trás por ora
 
