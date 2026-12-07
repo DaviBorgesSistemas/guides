@@ -16,7 +16,7 @@ Revisão de 23/11/2026, **tratando cada item como se nada estivesse feito**. Os 
 | 2 | GymTag | `fila/gymtag/` | O item mais diferenciado e demonstrável fisicamente (NFC + BLE + impressora). Os services do DeviceHub (NFC Lab concluído) estão frescos e já validados | Médio-grande |
 | 3 | Vistoria de Imóveis | `fila/vistoria/` | Cliente real e o produto mais completo do backlog. Só a Fase 1 (vistoria e laudo). O que se aprende nos itens 1 e 2 (offline, câmera, sync) é o que o app de campo exige | Grande |
 | 4 | Contador de Jogos | `fila/contador-jogos/` | Vitória rápida: 4 sprints, 100% offline, sem backend. Bom para respirar entre dois projetos grandes | Pequeno |
-| 5 | Utilitários web | `fila/carro_financiamento/`, `fila/santo_novela/` | Caminho mais curto até "no ar", mas pouco peso individual para portfólio. Publicar o AutoFin primeiro | Pequeno |
+| 5 | Utilitários web | `fila/utilitarios/` | Caminho mais curto até "no ar", mas pouco peso individual para portfólio. Publicar o AutoFin primeiro | Pequeno |
 | 6 | Nexus Core | `fila/nexus-core/` | A vitrine entra agora, com 5 ou mais itens para listar. Será refeito do zero | Médio |
 | 7 | Estante | `fila/estante/` | Boa especificação, mas a parte social é cara. Fazer o MVP offline e deixar a camada social como evolução | Médio-grande |
 | 8 | Imaji (café) | `fila/cafe/` | Domínio simples e tempo real (pedido na mesa → painel) é um bom demo, mas precisa de backend | Médio |
@@ -31,9 +31,9 @@ Revisão de 23/11/2026, **tratando cada item como se nada estivesse feito**. Os 
 
 Protótipo de acompanhamento de treino sem rotina fixa, com Estatísticas, Perfil, lista de treinos e exercícios.
 
-- Já existe: só [prototipo-treino-livre.html](fila/gym/prototipo-treino-livre.html) (~1.100 linhas). Sem documentação, sem Stitch, sem arquitetura.
+- Já existe: [prototipo-treino-livre.html](fila/gym/prototipo-treino-livre.html), [DOCUMENTACAO.md](fila/gym/DOCUMENTACAO.md) (triagem proposta, MVP, regras, modelo de dados e roteiro) e [STITCH-PROMPTS.md](fila/gym/STITCH-PROMPTS.md).
 - Decisão: produto próprio, **sem NFC**, para quem treina numa academia que não tem aplicativo ou cujo aplicativo é ruim. O GymTag é o produto para academias com NFC nos equipamentos; ele reaproveita o núcleo do Treino Livre (registro de séries, histórico, evolução) e acrescenta NFC, BLE e impressora.
-- Falta: **triagem do protótipo** e MVP em uma página; depois DOCUMENTACAO, Stitch e arquitetura (modelo de dados já pensando no que o GymTag herda), e então a implementação em Flutter + Hive.
+- Falta: revisar a triagem, gerar as telas no Stitch e implementar em Flutter + Hive.
 - Por que aqui: valida o núcleo de registro e evolução sem a parte de hardware, e ensina a persistência offline que o GymTag e o app de campo da Vistoria também usam.
 
 ## 2. GymTag (com as calculadoras do FitCalc)
@@ -73,17 +73,23 @@ Placar de jogos de tabuleiro: Flutter + Hive, 100% offline (sem backend).
 - Falta: gerar as telas e implementar. O protótipo HTML antigo não existe mais no repo.
 - Por que aqui: escopo deliberadamente pequeno (sem API, sem auth, sem storage remoto); 4 sprints é o caminho mais curto até um app Flutter "pronto", bom depois de um projeto grande.
 
-## 5. Utilitários web (páginas únicas)
+## 5. Utilitários web (um site, várias ferramentas)
 
-Duas ferramentas em HTML/CSS/JS puros, offline e sem build. Já funcionam; o trabalho é polir, publicar (ex.: GitHub Pages) e listar no Nexus Core.
+Ferramentas pequenas num só site, em HTML/CSS/JS puros, sem build e sem backend. Protótipo em [utilitarios/index.html](fila/utilitarios/index.html).
 
-| Projeto | O que é | Já existe |
+| Ferramenta | O que faz | Estado |
 |---|---|---|
-| AutoFin | Simulador de financiamento de carro: Price/SAC, IOF, CET, comparação de carros, conferência da parcela do vendedor | [carro_financiamento_facil.html](fila/carro_financiamento/carro_financiamento_facil.html) + [documentação](fila/carro_financiamento/carro_financiamento-DOCUMENTACAO.md) |
-| Santo, Novela, Literatura | Sugestor de nomes de bebê pela data de nascimento (santo do dia, novelas, literatura) | [santo_novela_literatura.html](fila/santo_novela/santo_novela_literatura.html) + [documentação](fila/santo_novela/DOCUMENTACAO.md) |
+| AutoFin | Price/SAC, IOF, CET e comparação de carros ([documentação](fila/utilitarios/autofin/carro_financiamento-DOCUMENTACAO.md)) | Já funcionava |
+| Santo, Novela, Literatura | Nomes de bebê pela data de nascimento ([documentação](fila/utilitarios/santo-novela/DOCUMENTACAO.md)) | Já funcionava |
+| Álcool ou gasolina | Compara pelo consumo do carro ou pela regra dos 70% | Protótipo |
+| À vista ou parcelado | Juro embutido e valor das parcelas hoje | Protótipo |
+| Rachar a conta | Divisão por item, com 10% de serviço | Protótipo |
 
-- Falta: corrigir as inconsistências listadas em cada documentação e publicar.
-- Por que aqui: é o caminho mais curto de todo o backlog até "no ar", mas cada página pesa pouco no portfólio. Publicar o AutoFin primeiro; ele é o mais útil para qualquer pessoa.
+- Falta: testar no celular, corrigir as inconsistências das duas documentações, unificar o visual do AutoFin e do Santo/Novela e publicar.
+- Ideias para depois: financiamento de imóvel, juros compostos, custo de viagem, conversor de unidades, dias entre datas, sorteador e amigo secreto, material de obra, salário/férias/rescisão (exigem atualizar tabelas).
+- Por que aqui: é o caminho mais curto até "no ar", e um site único pesa mais no portfólio do que páginas soltas.
+
+---
 
 ## 6. Nexus Core
 

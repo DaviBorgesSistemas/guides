@@ -137,7 +137,7 @@ Nota dinâmica com a taxa, o sistema e a situação do IOF, mais as fontes e o a
 
 ## 6. Como visualizar ou executar
 
-Abrir `projects/fila/carro_financiamento/carro_financiamento_facil.html` diretamente em qualquer navegador moderno. Não requer servidor, build nem internet.
+Abrir `projects/fila/utilitarios/autofin/carro_financiamento_facil.html` diretamente em qualquer navegador moderno. Não requer servidor, build nem internet.
 
 ## 7. Pendências e próximos passos visíveis
 
@@ -158,5 +158,5 @@ Nenhum TODO explícito no arquivo. O próprio rodapé lembra que tarifas e segur
 
 ## 9. Fontes
 
-- `projects/fila/carro_financiamento/carro_financiamento_facil.html` (leitura integral).
+- `projects/fila/utilitarios/autofin/carro_financiamento_facil.html` (leitura integral).
 - Referências citadas na página: Decreto 6.306/2007 (IOF PF: 0,38% + 0,0082% ao dia, base de até 365 dias); Banco Central (crédito para aquisição de veículos PF, 26,4% a.a. em jun/2026 ≈ 1,97% a.m.); Tabela FIPE set/2026 (preços de exemplo); Código de Defesa do Consumidor, arts. 39, I, e 52, § 2º.

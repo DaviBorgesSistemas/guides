@@ -1,0 +1,44 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Álcool ou gasolina</title>
+<script src="../tema.js"></script>
+<link rel="stylesheet" href="../base.css">
+<style>:root, :root[data-theme="dark"] { --accent: #b45309; }</style>
+</head>
+<body>
+<div class="wrap">
+<header><a href="../index.html">← Utilitários</a><button class="ghost" type="button" onclick="trocarTema()">Tema</button></header>
+<div class="hero"><h1>⛽ Álcool ou gasolina?</h1></div>
+<form class="card" id="f">
+  <div class="grid">
+    <label>Gasolina (R$/litro)<input id="g" inputmode="decimal" placeholder="6,29"></label>
+    <label>Etanol (R$/litro)<input id="e" inputmode="decimal" placeholder="4,19"></label>
+    <label>Km/l com gasolina (opcional)<input id="kg" inputmode="decimal" placeholder="12"></label>
+    <label>Km/l com etanol (opcional)<input id="ke" inputmode="decimal" placeholder="8,5"></label>
+  </div>
+</form>
+<div class="card" id="r" aria-live="polite"></div>
+<script src="../calc.js"></script>
+<script>
+function atualizar() {
+  const v = id => Calc.numero(document.getElementById(id).value, false);
+  const g = v("g"), e = v("e"), kg = v("kg"), ke = v("ke");
+  if (!g || !e) return r.innerHTML = '<p class="muted">Informe os dois preços.</p>';
+  const x = Calc.combustivel(g, e, kg, ke);
+  const pct = n => (n * 100).toFixed(1).replace(".", ",") + "%";
+  r.innerHTML = `<p class="big">Abasteça com ${x.melhor}</p>
+    <p>O etanol custa ${pct(x.razao)} da gasolina. Ele compensa abaixo de ${pct(x.limite)}.</p>` +
+    (kg && ke ? `<div class="row"><span>Gasolina por 100 km</span><b>${Calc.reais(g / kg * 100)}</b></div>
+    <div class="row"><span>Etanol por 100 km</span><b>${Calc.reais(e / ke * 100)}</b></div>`
+    : '<p class="muted">Sem o consumo do carro, usamos a regra dos 70%.</p>');
+}
+f.addEventListener("input", atualizar);
+f.addEventListener("submit", ev => ev.preventDefault());
+atualizar();
+</script>
+</div>
+</body>
+</html>
