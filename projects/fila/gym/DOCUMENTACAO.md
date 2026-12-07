@@ -74,6 +74,7 @@ Barra inferior: **Meu treino · Exercícios · Estatísticas · Perfil**.
 
 | Tela | Conteúdo |
 |---|---|
+| Splash | [Logo](logo.svg), nome e "Seu treino, em qualquer lugar"; some sozinho em cerca de 2 s |
 | Boas-vindas | Nome, "Começar" ou "Explorar com dados de exemplo" |
 | Meu treino | Rotinas, cartão do dia, treino em andamento, lista de exercícios, adicionar, iniciar |
 | Treino em andamento | Cronômetro, passos por exercício, última vez e recorde, séries, descanso |

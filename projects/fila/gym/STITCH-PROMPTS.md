@@ -2,7 +2,7 @@
 
 Prompts em inglês para o Google Stitch, gerados a partir do protótipo [prototipo-treino-livre.html](prototipo-treino-livre.html) e do recorte de MVP da [DOCUMENTACAO.md](DOCUMENTACAO.md).
 
-**Como usar:** cole primeiro o **Design System** em um projeto novo do Stitch; depois gere uma tela por vez. As telas 1 a 10 são o MVP; a 11 e a 12 ficam para depois.
+**Como usar:** cole primeiro o **Design System** em um projeto novo do Stitch; depois gere uma tela por vez. O logo (também em [logo.svg](logo.svg)), o splash e as telas 1 a 10 são o MVP; a 11 e a 12 ficam para depois.
 
 ---
 
@@ -26,6 +26,8 @@ TYPOGRAPHY: Poppins. Root screen titles 26px bold, left aligned, tight letter-sp
 
 SHAPE: cards 22px radius with soft indigo-tinted shadow; hero card 28px; inputs 16px; buttons and chips fully rounded. 20px side margins, 12px between cards.
 
+LOGO: a white mark on the signature gradient, inside a rounded square: a dumbbell whose four rounded vertical plates grow in height from left to right, like a rising progress chart, joined in the middle by a short horizontal bar. Solid fills, geometric, no outlines, no ring, no text inside the mark.
+
 COMPONENTS
 - Floating bottom nav (white, 26px radius), 4 items: "Meu treino" (dumbbell), "Exercícios" (search), "Estatísticas" (bar chart), "Perfil" (user). Active: indigo label and tint pill behind the icon.
 - Primary button: gradient, white semibold, pill, soft indigo shadow. Secondary: white pill with soft shadow. Destructive: #FDE8EF with #E5487D text.
@@ -38,12 +40,26 @@ All UI text in Brazilian Portuguese.
 
 ---
 
+## Logo e ícone do app
+
+```
+Design the logo and app icon for "Treino Livre", a workout logging app for training anywhere. Mark: white on a 135deg gradient #4559E8 -> #3A8EE6 -> #2BB3E0 inside a rounded square: a dumbbell whose four rounded vertical plates grow in height from left to right, like a rising progress chart, joined in the middle by a short horizontal bar. Solid fills, geometric, flat, legible at 48px. Show: (a) the app icon, (b) horizontal lockup with the wordmark "Treino Livre" in Poppins bold #151B30 on white, (c) a single-color indigo #4559E8 version.
+```
+
+## Splash
+
+```
+Design the splash screen of "Treino Livre" (mobile 375x812, Brazilian Portuguese). Full-bleed 135deg gradient #4559E8 -> #3A8EE6 -> #2BB3E0. Centered: the white logo mark at 132px (a dumbbell whose four rounded vertical plates grow in height from left to right, like a rising progress chart), then "Treino Livre" in Poppins bold 30px white, and "Seu treino, em qualquer lugar" in 13px white at 85% opacity. No buttons, no navigation, no loading bar.
+```
+
+---
+
 ## 1. Boas-vindas e Nova rotina
 
 ```
 Design two screens for "Treino Livre" (mobile 375x812, all UI text in Brazilian Portuguese). Style: soft light fitness UI, surface #F5F7FC, white rounded cards, indigo->cyan gradient #4559E8->#2BB3E0, Poppins.
 
-Screen A - Welcome, centered: 96px gradient circle with a white dumbbell icon; title "Treino Livre"; muted text "Na academia, em casa ou na rua. Registre cada série e acompanhe sua evolução."; white input "Como podemos te chamar?"; gradient button "Começar"; white button "Explorar com dados de exemplo".
+Screen A - Welcome, centered: 96px gradient circle with the white logo mark (dumbbell with plates rising like a chart); title "Treino Livre"; muted text "Na academia, em casa ou na rua. Registre cada série e acompanhe sua evolução."; white input "Como podemos te chamar?"; gradient button "Começar"; white button "Explorar com dados de exemplo".
 
 Screen B - bottom sheet "Nova rotina" over a dimmed home screen: group "Objetivo" with chips Hipertrofia (selected), Força, Emagrecer; group "Dias por semana" with chips 2x, 3x (selected), 4x, 5x, 6x; group "Onde você vai treinar?" with chips Academia (selected), Casa, Sem equipamento; full-width gradient button "Gerar rotina".
 ```
