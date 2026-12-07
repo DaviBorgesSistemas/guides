@@ -117,6 +117,7 @@ guides/
 │   └── PROMPT_ANALISE_MONOREPO_MELOS.md               # Prompt: viabilidade de migração para monorepo com Melos
 ├── scripts/                                           # Ferramentas em Node.js (índice em scripts/README.md)
 │   ├── gtw                                            # Gateway: `node gtw <ferramenta>` (dentro de scripts/), sem extensão
+│   ├── check-projetos/                                # Confere a documentação dos projetos contra projects/PADRAO.md
 │   ├── check-guides/                                  # Valida os .md: links, âncoras, imagens órfãs, numeração, README
 │   ├── analise-arquitetural/                          # Roda PROMPT_ANALISE_ARQUITETURAL.md ponta a ponta:
 │   │                                                  #   coleta evidências reais e chama `claude -p` headless
@@ -127,7 +128,9 @@ guides/
 │   └── watermark-tool/                                # Marca d'água de autoria em código e limpeza de rastros de IA
 └── projects/
     ├── ORDEM-PROJETOS.md                              # Ordem de prioridade dos projetos (portfólio/emprego)
-    ├── TEMPLATE.md                                    # Template de documentação técnica para novos projetos
+    ├── PADRAO.md                                      # Padrão de documentação: onde mora, estados e arquivos
+    ├── _modelos/                                      # Modelos: documentação, arquitetura, roadmap, débitos e ADR
+    ├── TEMPLATE.md                                    # Prompt para gerar uma arquitetura extensa (sistemas com backend)
     ├── ideias/                                        # Banco de ideias e estudo (índice em ideias/README.md)
     │   ├── roadmap.md                                 # Ordem de execução: trilha de estudo + produto
     │   ├── 01-estudo/                                 # Trilha Flutter (apps 1–15 + backlog) e ferramentas
@@ -271,7 +274,8 @@ Livro completo: [guides/impressao-3d/README.md](guides/impressao-3d/README.md). 
 
 | Arquivo | Descrição |
 | --- | --- |
-| **TEMPLATE** | Template de documentação técnica para bootstrapar novos projetos. |
+| **PADRAO** | Padrão de documentação dos projetos, com modelos em `_modelos/`. |
+| **TEMPLATE** | Prompt para gerar uma documentação técnica extensa de um sistema com backend. |
 | **Ideias** | Banco de ideias: trilha Flutter, catálogo de 26 SaaS, produtos offline-first, arquitetura ERP/CRM e sistemas para recriar. Índice em `ideias/README.md`. |
 | **Vistoria** | Vistoria de imóveis: pesquisa, arquitetura offline e protótipos (web e app). |
 | **Instagram Clone Docs** | Documentação arquitetural completa de um clone do Instagram (Flutter + Golang). |

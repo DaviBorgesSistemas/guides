@@ -1,6 +1,6 @@
 # Beatspan — Débitos e riscos verificados
 
-> Achados confirmados lendo o código e o histórico git de `C:\Projetos\mine\Beatspan` (branch `master`, igual a `origin/master` em `98b492b`). Cada item traz a evidência e a correção sugerida. **Nenhum valor secreto é reproduzido aqui.**
+> Achados confirmados lendo o código e o histórico git de `C:\Projetos\mine\Beatspan` (branch `master`, igual a `origin/master` em `a7ea1ed`, que só acrescenta `assets/Beatspan.fig`). Cada item traz a evidência e a correção sugerida. **Nenhum valor secreto é reproduzido aqui.**
 >
 > Severidade: **Crítico** (agir antes de qualquer outra coisa) · **Alto** (bloqueia publicar) · **Médio** · **Baixo**.
 > Os documentos `docs/1-ARCHITECTURAL_REVIEW.md` a `5-IMPROVEMENT_ROADMAP.md`, citados no README, foram removidos do repositório (commit `991e1a9`); estes IDs `R-xx` são novos e **não** correspondem aos antigos `ARQ-`/`SEC-`/`DEBT-`.
@@ -16,11 +16,16 @@
 | R-07 | Médio | Gerador de QR de teste não funciona com o app |
 | R-08 | Médio | FAQ e nomes herdados do Hitster |
 | R-09 | Baixo | Escopos do Spotify maiores que o uso |
-| R-10 | Baixo | Documentação referenciada não existe mais |
+| R-10 | Baixo | Referências a documentos removidos (resta `firestore.rules`) |
 | R-11 | Baixo | Estado "plano nulo" no jogo termina em silêncio |
 | R-12 | Baixo | Estado de lançamento inconsistente entre documentos |
 | R-13 | Baixo | Metadados do catálogo inconsistentes |
 | R-14 | Baixo | Pastas de exceção duplicadas |
+| R-15 | Médio | Abrir Configurações sobrescreve "Vire o telefone" |
+| R-16 | Baixo | Textos errados em "Vire o telefone" |
+| R-17 | Médio | Contato quase inacessível e com campo do Hitster |
+| R-18 | Médio | Player de prévia revela a resposta |
+| R-19 | Baixo | Tela sem internet em pt-PT e checagem só na Home |
 
 ---
 
@@ -44,7 +49,7 @@
 4. Guardar a chave de Admin fora da árvore do projeto e passá-la por `--service-account <caminho>`.
 5. Remover o secret em texto claro dos comentários do `.env`.
 
-Se o repositório for público **(não verificado)**, trate o passo 1 como urgente.
+**O repositório `DaviBorgesSistemas/Beatspan` é público** (conferido com `gh repo view` em 2026-12-07). Qualquer pessoa pode ter copiado esses arquivos: o passo 1 é urgente.
 
 ## R-02 — Release assinado com a chave de debug (Alto)
 
@@ -95,6 +100,9 @@ Ver [PIPELINE-CARTAS.md](PIPELINE-CARTAS.md#1-a-invariante-que-tudo-sustenta). R
 ## R-08 — FAQ e nomes herdados do Hitster (Médio)
 
 - `assets/json/faq.json` (25 perguntas) é texto do jogo Hitster: "app gratuito HITSTER", "mais de 300 músicas… entre 1908 e 2021", "QUAL É A DIFERENÇA…". O catálogo do Beatspan é gospel brasileiro e as respostas não o descrevem.
+- `assets/images/How-to-Play.png`, no topo da tela de regras, é uma **foto do produto Hitster** (cartas e fichas, com artistas internacionais).
+- O FAQ aponta para a playlist "Hitster Original" no Spotify.
+- `rules_view.dart` manda gritar "HITSTER" e diz que o catálogo tem "diversas décadas e gêneros", sem mencionar que é gospel.
 - Identificadores como `ScaffoldHitster` (`presentation/share/widgets/scaffold_hitster.dart`) e referências em `rules_view.dart` e no README.
 - Risco de marca e de direitos autorais ao publicar nas lojas; **decisão e avaliação jurídica ficam com o autor**.
 
@@ -104,9 +112,11 @@ Ver [PIPELINE-CARTAS.md](PIPELINE-CARTAS.md#1-a-invariante-que-tudo-sustenta). R
 
 `SpotifyService.scopes` inclui `playlist-read-private`, mas nenhum código do app lê playlists **(conferido em `spotify_webapi.dart`)**. O diálogo de consentimento diz que o app lê playlists "para localizar as faixas", o que não é o que acontece (a localização é por Firestore). Revisar escopos e texto; escopos a mais aumentam o que o usuário autoriza e o risco em revisão de privacidade.
 
-## R-10 — Documentação referenciada não existe mais (Baixo)
+## R-10 — Referências a documentos removidos (Baixo)
 
-`README.md`, `.gitignore` e comentários de `firestore.rules` citam `docs/1-ARCHITECTURAL_REVIEW.md`, `docs/2-SECURITY_REPORT.md` (inclusive "schema e regras", "SEC-S2") e `docs/4-ACTION_PLAN.md`, removidos em `991e1a9`. O schema do Firestore agora está em `firestore.rules` e em [ARQUITETURA.md](ARQUITETURA.md#5-modelo-de-dados). Atualizar o README.
+`docs/1-ARCHITECTURAL_REVIEW.md` a `5-IMPROVEMENT_ROADMAP.md` foram removidos em `991e1a9`. Em 2026-12-07 as referências saíram de `README.md`, `README.en.md`, `.gitignore` e do template de PR (alterações locais, sem commit). `firestore.rules` não os cita.
+
+---
 
 ## R-11 — Plano nulo termina em silêncio (Baixo)
 
@@ -126,6 +136,33 @@ Lista de origem intitulada "300 Músicas" com 455 linhas; relatório com 450 lin
 
 ---
 
+## R-15 — Abrir Configurações sobrescreve "Vire o telefone" (Médio)
+
+**Evidência.** `GameMode.initState` chama `onTap` depois do primeiro quadro, e `SettingsView` traduz isso em `_isTurnPhoneEnabled.value = value == 1`. Só de abrir a tela, o interruptor vira **ligado** no modo prévia (o padrão) e **desligado** no modo faixa completa. Ao religar, o modo volta para giroscópio. Reproduzido em 2026-12-07 com um teste de widget temporário (fora do repositório): a preferência `false` virou `true`.
+
+**Correção.** Chamar `onTap` apenas em toque do usuário; remover o `addPostFrameCallback`. Cobrir com um teste de `SettingsView`.
+
+## R-16 — Textos errados em "Vire o telefone" (Baixo)
+
+- `TurnPhoneReadyView._modeBadge` mostra sempre "Pre-escuta" (sem acento), mesmo no modo faixa completa.
+- Em Configurações, "Usar Contagem Regressiva" repete a descrição do giroscópio ("quando você vira o telefone").
+
+## R-17 — Contato quase inacessível e com campo do Hitster (Médio)
+
+- A rota `/contact` só é alcançada por links `@contact` dentro do FAQ. Não há entrada em Configurações.
+- O campo obrigatório "Num. do item" pede os dígitos "próximos ao código de barras" de uma caixa que o Beatspan não tem.
+- Mesmo preenchido, o envio tende a falhar (R-03).
+
+## R-18 — Player de prévia revela a resposta (Médio)
+
+`PlayerMusicFreeView` mostra capa, título e artista assim que a música toca; o player Premium não mostra nada. Quem opera o aparelho vê a resposta. "Vire o telefone" só adia a revelação até o aparelho ser levantado. Se a revelação for intencional, vale um botão "Revelar" (há proposta em [STITCH-PROMPTS.md](STITCH-PROMPTS.md), tela 12).
+
+## R-19 — Tela sem internet em pt-PT e checagem só na Home (Baixo)
+
+`NoInternetView` usa "teu dispositivo" e "Certifica-te", num app só pt-BR. `requireInternetConnection` só é chamado em "JOGAR AGORA"; quedas depois disso caem nas telas de erro do jogo.
+
+---
+
 ## Pontos fortes confirmados
 
 - Falhas tipadas (`sealed`) com `switch` exaustivo; sem códigos numéricos.
@@ -140,5 +177,6 @@ Lista de origem intitulada "300 Músicas" com 455 linhas; relatório com 450 lin
 1. R-01 (revogar e limpar) — antes de qualquer coisa.
 2. R-02 e R-03 — bloqueiam um lançamento real.
 3. R-05 e R-04 — protegem as cartas já impressas.
-4. R-08, R-07, R-06.
-5. Baixos, junto de outras mudanças.
+4. R-08 (inclui trocar a foto das regras), R-15, R-17, R-18.
+5. R-07, R-06.
+6. Baixos, junto de outras mudanças.

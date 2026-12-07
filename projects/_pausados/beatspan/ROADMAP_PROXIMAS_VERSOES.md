@@ -14,7 +14,7 @@
 - Jogo hoje é **100% local com cartas físicas**: o app só resolve QR code  música via Firestore e toca a faixa (Premium via Spotify App Remote, Free via preview 30s + fallback iTunes). Pontuação, rodadas e linha do tempo são geridas pelos jogadores fisicamente.
 - Backend é só **Firestore de leitura pública** (coleção `musicas`, sem autenticação de usuário) — não existe conceito de "sessão de jogo", "sala" ou "jogador" no backend.
 - App é **Android-only**, só em português (pt-BR), sem seleção de idioma/país (decisão de produto já tomada).
-- Débito técnico crítico (arquitetura, segurança, cobertura de teste, CI/CD, analytics, LGPD) já foi trabalhado nas últimas sessões — a base está sólida o suficiente para investir em produto sem reabrir essas frentes.
+- Arquitetura, testes, CI, analytics e consentimento LGPD já têm uma base. **Antes de investir em produto**, ainda faltam: assinatura de release, regra de escrita do formulário de contato, higiene de credenciais e substituição do conteúdo herdado do Hitster.
 
 ## Os quatro eixos deste roadmap
 
@@ -81,7 +81,7 @@ Hoje a linha do tempo é física (cartas sobre a mesa) e o app só toca a músic
 ### Riscos e perguntas em aberto (recomendado resolver antes de codar)
 
 - **Web + Spotify App Remote**: o `spotify_sdk` (App Remote) depende do app nativo do Spotify instalado no aparelho — isso **não funciona em web**. Se o modo digital rodar em navegador, faixas completas via Spotify Premium precisam de outra estratégia (Web Playback SDK do próprio Spotify, que roda em navegador mas exige uma integração diferente da atual) ou o modo web fica limitado a prévias de 30s. Se rodar como app Android/tablet nativo (não web), o App Remote atual já funciona sem mudança. **Esta decisão determina boa parte do esforço técnico da versão** e vale validar antes de estimar com mais precisão.
-- **Fonte da imagem/nome do artista para conferência visual**: hoje o app não exibe capa/nome da faixa em nenhum fluxo (o jogador descobre pela própria música/carta física). O modo digital provavelmente precisa exibir isso na revelação — dado que já vem do Spotify/iTunes nas respostas de busca atuais, é mais dado a expor na UI do que uma integração nova.
+- **Nome e capa na revelação**: o player de prévia já exibe capa, título e artista assim que a música toca; o player Premium não exibe nada. O modo digital precisa de um estado "oculto" e de uma revelação controlada, com dados que já vêm do Spotify/iTunes.
 - **Validação de "acerto"**: definir a régua de pontuação (acertar o ano exato? uma faixa de anos? posição relativa na linha do tempo, como no Hitster original?) — decisão de regra de jogo, não técnica, mas que muda a lógica do motor de linha do tempo.
 
 ### Por que isso antes do multiplayer remoto

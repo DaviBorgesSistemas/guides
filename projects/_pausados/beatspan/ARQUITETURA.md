@@ -187,7 +187,7 @@ Observação sobre escopos: o app pede `playlist-read-private`, mas nenhuma cham
 
 ## 8. Testes
 
-37 arquivos em `test/`, cerca de 225 casos (`mocktail`). Cobrem: `AppPreferences`; data sources e repositórios (Firestore, Spotify, iTunes, retry, FAQ); use cases; view models (game, connect Spotify, FAQ); views (game, error, players free/premium, turn-phone, câmera, privacidade, FAQ); recursos de cor/estilo; acessibilidade; widgets de settings. O CI exige 60 % de cobertura de linhas. **Não há** teste de integração nem de `HomeView`, `SettingsView`, `ContactView` e `RulesView` por arquivo próprio.
+37 arquivos em `test/`, 225 casos (`mocktail`), todos aprovados em 2026-12-07. Cobrem: `AppPreferences`; data sources e repositórios (Firestore, Spotify, iTunes, retry, FAQ); use cases; view models (game, connect Spotify, FAQ); views (game, error, players free/premium, turn-phone, câmera, privacidade, FAQ); recursos de cor/estilo; acessibilidade; widgets de settings. O CI exige 60 % de cobertura de linhas. **Não há** teste de integração nem de `HomeView`, `SettingsView`, `ContactView` e `RulesView` por arquivo próprio.
 
 ## 9. Convenções observadas
 

@@ -154,7 +154,7 @@ Escolher **apenas um** de [ideias/02-saas/catalogo.md](ideias/02-saas/catalogo.m
 
 | Item | Onde |
 |---|---|
-| Folio | [github.com/DaviBorgesSistemas/folio](https://github.com/DaviBorgesSistemas/folio): galeria e gerenciador local de fotos e vídeos para Android (Flutter), com editor, lixeira e cofre; protótipo, guias e Stitch em `docs/` lá |
+| Folio | [github.com/DaviBorgesSistemas/folio](https://github.com/DaviBorgesSistemas/folio): galeria e gerenciador local de fotos e vídeos para Android (Flutter), com editor, lixeira e cofre; [documentação](projects-docs/folio/DOCUMENTACAO.md) aqui, tutoriais em `docs/` lá |
 | NFC Lab (DeviceHub) | `C:/Projetos/mine/DeviceHub`: app Flutter com NFC, BLE/ESP32, backend e impressora térmica; guias, protótipos e temas em `docs/` lá. Seus services são a base do GymTag |
 
 ## Deixado para trás por ora

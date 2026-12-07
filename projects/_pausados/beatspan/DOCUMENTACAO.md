@@ -2,7 +2,7 @@
 
 > App Flutter (Android) que acompanha um jogo de cartas de música no estilo Hitster. Cada carta física tem um QR code; o app lê o código, resolve a faixa no Firestore e toca no Spotify. O catálogo atual é de **música gospel brasileira** (409 cartas numeradas `0001`–`0409`).
 >
-> **Fonte desta documentação:** o código do projeto original em `C:\Projetos\mine\Beatspan` (83 commits, `master`), lido diretamente: `lib/`, `test/`, `scripts/`, `hosting/`, `android/`, `.github/`, `firestore.rules`, `pubspec.yaml`. Onde algo é inferência ou depende de configuração externa (console Firebase, Spotify Dashboard), está marcado como **(inferido)** ou **(não verificado)**.
+> **Fonte desta documentação:** o código do projeto original em `C:\Projetos\mine\Beatspan` (84 commits, `master` em `a7ea1ed`, revisado em 2026-12-07), lido diretamente: `lib/`, `test/`, `scripts/`, `hosting/`, `android/`, `.github/`, `firestore.rules`, `pubspec.yaml`. Onde algo é inferência ou depende de configuração externa (console Firebase, Spotify Dashboard), está marcado como **(inferido)** ou **(não verificado)**.
 
 Documentos desta pasta:
 
@@ -12,6 +12,7 @@ Documentos desta pasta:
 | [ARQUITETURA.md](ARQUITETURA.md) | Camadas, DI, fluxos de ponta a ponta, tratamento de erros, modelo de dados, integrações. |
 | [PIPELINE-CARTAS.md](PIPELINE-CARTAS.md) | Como uma música vira carta: lista → playlist Spotify → Firestore → Prensa → impressão. |
 | [DEBITOS-E-RISCOS.md](DEBITOS-E-RISCOS.md) | Achados verificados no código, com severidade e correção sugerida. **Leia antes de publicar.** |
+| [STITCH-PROMPTS.md](STITCH-PROMPTS.md) | Design System e prompts de tela para o Google Stitch. |
 | `README.md` | Espelho do README do app (atualizado a partir do original). |
 | `ROADMAP_PROXIMAS_VERSOES.md` | Proposta de versões v1.1 a v1.6 (idêntica à do original em `docs/`). |
 | `prensa-beatspan.html` | Ferramenta web para montar e imprimir o baralho (idêntica à do original). |
@@ -28,7 +29,7 @@ Documentos desta pasta:
 | Idioma | Somente pt-BR |
 | Framework | Flutter, Dart SDK `^3.9.2`; CI fixa Flutter `3.35.7` |
 | Backend | Firebase (projeto `beatspan`): Firestore, Hosting, Crashlytics, Analytics, App Distribution (via CI) |
-| Repositório | `github.com/davicezarborgesdeveloper/Beatspan` |
+| Repositório | `github.com/DaviBorgesSistemas/Beatspan` (**público**, ver R-01) |
 | Estado | Pré-lançamento: distribuição por Firebase App Distribution; botões de loja na landing estão **desabilitados** (`hosting/index.html`) |
 
 **Como o jogo funciona.** Cada carta traz no verso um QR com uma URL `https://<domínio>/<código>` (ex.: `.../0006`). Os jogadores escaneiam, ouvem a música e tentam posicionar a carta na linha do tempo adivinhando o ano; o ano vem impresso na frente da carta. **Decisão de produto:** rodadas, pontuação e linha do tempo são feitas pelos jogadores com as cartas físicas; o app só escaneia e toca. Sem multiplayer.
@@ -60,6 +61,8 @@ Antes de qualquer chamada ao Spotify o app exige o **consentimento do Spotify** 
 4. Resultado: `NavigateToPlayer` (tela de player) ou `NavigateToError` (tela de erro com título/mensagem específicos).
 5. Se **"Vire o telefone"** estiver ativo, passa antes por `TurnPhoneReadyView`, que só libera o player quando o aparelho é virado para baixo (acelerômetro com `z` abaixo de `-8,5`, apoiado por sensor de proximidade com fallback de 1,5 s) ou quando a contagem regressiva termina.
 
+O player Premium não mostra dados da faixa; o de prévia mostra capa, título e artista (R-18). Se o Premium falha por autorização, o app tenta tocar a prévia.
+
 ### 2.4 Configurações
 
 | Seção | Opções |
@@ -67,13 +70,13 @@ Antes de qualquer chamada ao Spotify o app exige o **consentimento do Spotify** 
 | Modo de jogo | **Faixas completas** (Premium) ou **Pré-escuta de 30 s**; a opção de faixa completa aparece "Indisponível" sem Premium |
 | Vire o telefone | Liga/desliga; modo **Giroscópio** (vira o aparelho) ou **Contagem regressiva** |
 | Conta Spotify | Trocar conta / virar Premium (`ChangeSpotifyView`) |
-| Geral | Como jogar (regras), Perguntas frequentes (FAQ), Contato, Compartilhar |
+| Geral | Como jogar (regras) e Perguntas frequentes (FAQ) |
 | Privacidade | Analytics opt-in, links para Política e Termos |
 
 ### 2.5 FAQ, regras e contato
 
 - **FAQ:** `assets/json/faq.json`, duas seções (14 + 11 perguntas). **O texto é do jogo Hitster** (cita "app HITSTER", "mais de 300 músicas… entre 1908 e 2021"); ver R-08.
-- **Contato:** grava um documento na coleção `contact_messages` com `created_at` do servidor. **As regras versionadas bloqueiam essa escrita**; ver R-03.
+- **Contato:** aberto só por links dentro do FAQ (R-17). Grava um documento na coleção `contact_messages` com `created_at` do servidor. **As regras versionadas bloqueiam essa escrita** (R-03).
 
 ### 2.6 Observabilidade
 
@@ -117,6 +120,8 @@ Tema escuro fixo; fundo `#08050D`. Fonte da verdade: `lib/presentation/resource/
 | `spotifyGreen` | `#1DB954` | elementos Spotify |
 | `errorOrange` | `#FF5A1B` | erros |
 
+Marca: um "B" com uma cruz vazada e barras de equalizador em gradiente violeta → rosa → laranja; assinatura "MUSIC. FAITH. CONNECT." na splash. O arquivo de design é `assets/Beatspan.fig` (cerca de 20 MB, versionado; não inspecionado nesta revisão).
+
 A landing page (`hosting/index.html`) usa a mesma base (`#08050D`, roxo `#6C2BFF`, rosa `#FF1B8D`, laranja `#FF5A1B`). A Prensa usa a variante clara/escura própria descrita em [PIPELINE-CARTAS.md](PIPELINE-CARTAS.md#4-prensa-beatspan-prensa-beatspanhtml).
 
 ## 5. Estrutura do repositório original
@@ -124,7 +129,7 @@ A landing page (`hosting/index.html`) usa a mesma base (`#08050D`, roxo `#6C2BFF
 ```
 Beatspan/
 ├── lib/                 app (app/, data/, domain/, presentation/) — ver ARQUITETURA.md
-├── test/                37 arquivos de teste (~225 casos), espelha lib/
+├── test/                37 arquivos de teste, 225 casos (passaram em 2026-12-07), espelha lib/
 ├── assets/              fonts/ (Montserrat), images/, json/faq.json, lista_corrigida_apenas_musicas.txt
 ├── scripts/             Python: sync da playlist, import no Firestore, geração do lote da Prensa; env_to_json.py; scan_dependencies.sh
 ├── hosting/             landing page + /privacidade + /termos (Firebase Hosting)
@@ -167,6 +172,8 @@ Tag `vX.Y.Z` → analyze, test, restaura keystore/`key.properties`/`env.json` de
 ### Commits e release
 
 Conventional Commits (`feat`, `fix`, `refactor`, `docs`, `test`, `chore`, `security`, `style`, `perf`), validados pelo CI e pelo hook `.githooks/commit-msg` (`git config core.hooksPath .githooks`). Processo de release e formato do `CHANGELOG.md` (Keep a Changelog + SemVer) estão no próprio `CHANGELOG.md`; hoje tudo está em "[Não lançado]".
+
+Verificado em 2026-12-07 com Flutter `3.35.7`, numa cópia do projeto: `flutter test` com 225 testes aprovados e `flutter analyze` sem apontamentos. Cobertura, build de APK e execução em aparelho **não** foram verificados.
 
 ## 7. Roadmap
 

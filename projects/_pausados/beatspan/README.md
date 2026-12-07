@@ -2,18 +2,19 @@
 
 *Read in English: `README.en.md` (no repositório do app)*
 
-Beatspan é um app em Flutter que acompanha um jogo de cartas de música no estilo **Hitster**: cada carta física traz um QR code apontando para `beatspangame.com/<código>`. Lido pelo app, o código é resolvido no Firestore (coleção `musicas`) para a faixa correspondente no Spotify e tocado; lido por qualquer outro leitor de QR, abre a landing page de download hospedada no Firebase Hosting (`hosting/`). Os jogadores tentam adivinhar música, artista e ano posicionando a carta numa linha do tempo.
+Beatspan é um app em Flutter que acompanha um jogo de cartas de música no estilo **Hitster**: cada carta física traz um QR code apontando para `beatspangame.com/<código>`. Lido pelo app, o código é resolvido no Firestore (coleção `musicas`) para a faixa correspondente no Spotify e tocado; lido por qualquer outro leitor de QR, abre a landing page de download hospedada no Firebase Hosting (`hosting/`). Os jogadores tentam adivinhar música, artista e ano posicionando a carta numa linha do tempo. O catálogo atual é de música gospel brasileira (409 cartas, `0001` a `0409`).
 
 ## Funcionalidades
 
 - **Splash** e onboarding no primeiro acesso (`first_time`, `privacy_consent`), com persistência local das preferências. App em português (pt-BR) apenas — sem seleção de idioma/país.
 - **Permissão de câmera** tratada em uma tela dedicada (`camera_permission`) antes de abrir o scanner.
 - **Leitura de QR code** via câmera (`mobile_scanner`), validando links do domínio `beatspangame.com` (e dos domínios do Firebase Hosting usados durante o desenvolvimento).
-- **Resolução da faixa via Firestore** — o código extraído da URL é buscado na coleção `musicas`, que retorna o `spotify_uri` da faixa (ver `docs/2-SECURITY_REPORT.md` para o schema e as regras de segurança).
+- **Resolução da faixa via Firestore** — o código extraído da URL é buscado na coleção `musicas`, que retorna o `spotify_uri` da faixa (regras de segurança em `firestore.rules`).
 - **Reprodução da faixa via Spotify** — usuários Premium tocam a música completa pelo Spotify App Remote (`spotify_sdk`); usuários do plano Free buscam a prévia de 30s via Spotify Web API, com fallback para iTunes Search API (`spotify_free_transition` cobre a transição entre os dois modos).
 - **Tela de regras** do jogo com ilustrações.
 - **FAQ** carregado de um JSON local (`assets/json/faq.json`), com repositório e use case dedicados.
-- **Configurações**: troca de conta Spotify, upgrade para Premium, contato e compartilhamento do app.
+- **Configurações**: modo de jogo (faixa completa ou prévia), "Vire o telefone" (giroscópio ou contagem regressiva), conta Spotify (virar Premium), regras, FAQ e privacidade.
+- **Contato**: formulário aberto por links dentro do FAQ.
 - **Crash reporting e analytics** via `firebase_crashlytics` e `firebase_analytics`.
 
 ## Stack técnica
@@ -110,8 +111,8 @@ Isso gera `lib/firebase_options.dart` e os arquivos de configuração nativos. C
 # instalar dependências
 flutter pub get
 
-# rodar em um dispositivo/emulador conectado
-flutter run
+# rodar em um dispositivo/emulador conectado (exige env.json, ver acima)
+flutter run --dart-define-from-file=env.json
 ```
 
 ### Gerar ícone e splash screen
@@ -121,9 +122,18 @@ dart run flutter_launcher_icons
 dart run flutter_native_splash:create
 ```
 
+## Cartas e catálogo
+
+O número impresso no QR é a posição da faixa na playlist "Beatspan" do Spotify. **Depois de imprimir, não reordene nem remova faixas dessa playlist**, só acrescente no fim.
+
+1. `scripts/spotify_playlist_sync.py`: monta a playlist a partir de `assets/lista_corrigida_apenas_musicas.txt` (ver `scripts/spotify_playlist_sync_README.md`).
+2. `scripts/firestore_musicas_import.py`: grava a coleção `musicas` na ordem da playlist.
+3. `scripts/generate_prensa_bulk.py`: gera `scripts/prensa_bulk.txt` (`código;ano;artista;música`).
+4. [prensa-beatspan.html](prensa-beatspan.html): cole o lote e imprima frente e verso.
+
 ## Convenção de commits
 
-O projeto adota [Conventional Commits](https://www.conventionalcommits.org/pt-br/): `<tipo>: <descrição>`, com tipos `feat`, `fix`, `refactor`, `docs`, `test`, `chore`, `security`, `style`, `perf`. Mensagens genéricas (`...`, `..`, nomes de tela soltos) não devem mais ser usadas — commits anteriores a essa convenção não foram reescritos (ver `docs/1-ARCHITECTURAL_REVIEW.md`, achado `DOC-004`).
+O projeto adota [Conventional Commits](https://www.conventionalcommits.org/pt-br/): `<tipo>: <descrição>`, com tipos `feat`, `fix`, `refactor`, `docs`, `test`, `chore`, `security`, `style`, `perf`. Mensagens genéricas (`...`, `..`, nomes de tela soltos) não devem mais ser usadas. Commits anteriores a essa convenção não foram reescritos.
 
 Exemplo: `fix: valida corretamente links de faixa sem prefixo de locale`.
 
@@ -163,25 +173,22 @@ O job roda `flutter analyze`/`flutter test` antes de compilar, reconstrói `andr
 | `FIREBASE_APP_ID` | App ID do Firebase (Project settings  General  seção Android) |
 | `FIREBASE_SERVICE_ACCOUNT` | JSON da service account com permissão de Firebase App Distribution |
 
+> **Limitação atual:** `android/app/build.gradle.kts` ainda assina o build de release com a chave de debug e não lê `key.properties`. Configure a assinatura de release antes de publicar em uma loja.
+
 O grupo de testers do Firebase App Distribution usado é `testers` (configurável em `.github/workflows/cd.yml`).
 
-## Estrutura de documentação
+## Documentação
 
-A pasta `docs/` contém uma análise arquitetural completa (fundamentos, segurança, experiência, operações, documentação, performance), gerada a partir de `guides/prompts/PROMPT_ANALISE_ARQUITETURAL.md`:
-
-- `docs/1-ARCHITECTURAL_REVIEW.md` — relatório técnico completo, todos os achados com ID
-- `docs/2-SECURITY_REPORT.md` — achados de segurança, checklist LGPD/GDPR, status do supply chain
-- `docs/3-TECH_DEBT_REGISTER.md` — catálogo de débito técnico priorizado
-- `docs/4-ACTION_PLAN.md` — plano de ação por prazo, com checklist de progresso
-- `docs/5-IMPROVEMENT_ROADMAP.md` — roadmap de melhoria por fase
+- `CHANGELOG.md`: histórico e processo de release.
+- [ROADMAP_PROXIMAS_VERSOES.md](ROADMAP_PROXIMAS_VERSOES.md): proposta de versões futuras.
+- `docs/GERAR_SHA1.md`: impressões digitais do keystore de debug.
 
 ## Status do projeto
 
-Projeto em desenvolvimento ativo, pré-lançamento (ainda não publicado nas lojas). Pontos conhecidos em aberto:
+Pré-lançamento (ainda não publicado nas lojas). Pontos conhecidos em aberto:
 
-- Rodadas, pontuação e linha do tempo são geridas pelos próprios jogadores com as cartas físicas (o ano vem impresso na carta) — por design, o app só cobre o fluxo de escanear e tocar a música, sem precisar modelar isso digitalmente.
+- Rodadas, pontuação e linha do tempo são geridas pelos próprios jogadores com as cartas físicas (o ano vem impresso na carta). Por design, o app só cobre o fluxo de escanear e tocar a música.
 - Sem suporte a multiplayer ou estado sincronizado entre dispositivos.
-- Cobertura de testes já cobre `GameView`/viewmodel/players (ver `test/presentation/game/`), mas ainda não é completa em todas as features.
-- Build iOS não configurado — apenas Android está funcional hoje.
-
-Consulte `docs/1-ARCHITECTURAL_REVIEW.md` para o levantamento técnico completo e `docs/4-ACTION_PLAN.md` para o plano de correção priorizado, com checklist de progresso.
+- O FAQ, parte das regras e a imagem da tela de regras ainda são material do Hitster e precisam ser substituídos antes de publicar.
+- Cobertura de testes não é completa em todas as features.
+- Build iOS não configurado. Apenas Android está funcional hoje.
