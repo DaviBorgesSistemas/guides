@@ -114,7 +114,15 @@ const loadProject = (dirName) => {
   docs.sort((a, b) => (order.indexOf(a.rel) + 1 || 99) - (order.indexOf(b.rel) + 1 || 99) || a.rel.localeCompare(b.rel));
   const htmls = files.filter((f) => /\.html?$/i.test(f) && !f.startsWith('design/') && !f.startsWith('assets/'));
   const titleOf = (f) => readFileSync(join(root, f), 'utf8').match(/<title>([^<]*)<\/title>/i)?.[1]?.trim() || basename(f);
-  const protos = htmls.map((f) => ({ file: f, title: titleOf(f) }));
+  // Responsivo = tem layout de tablet ou desktop (media query com min-width >= 600px ou max-width >= 700px),
+  // no HTML ou nos .css locais que ele carrega. Queries pequenas (<= 600px) só tiram a moldura de celular.
+  const isResponsive = (f) => {
+    const html = readFileSync(join(root, f), 'utf8');
+    const css = [...html.matchAll(/<link[^>]+href="([^"]+\.css)"/gi)].map((m) => m[1]).filter((h) => !/^(https?:)?\/\//.test(h))
+      .map((h) => posix.join(posix.dirname(f), h)).filter((h) => fileSet.has(h)).map((h) => readFileSync(join(root, h), 'utf8'));
+    return [html, ...css].some((t) => [...t.matchAll(/@media[^{]*?\(\s*(min|max)-width\s*:\s*(\d+)px/gi)].some(([, k, v]) => (k.toLowerCase() === 'min' ? +v >= 600 : +v >= 700)));
+  };
+  const protos = htmls.map((f) => ({ file: f, title: titleOf(f), responsive: isResponsive(f) }));
   const imgs = files.filter((f) => IMG.has(extname(f).toLowerCase()) && !f.startsWith('design/'));
   const assetHtml = files.filter((f) => f.startsWith('assets/') && /\.html?$/i.test(f));
   const logoFile = pick(files, ['assets/logo.svg', 'assets/icon.svg', 'assets/mark.svg', 'assets/icon.png', 'assets/logo-completo.png', 'assets/logo-simbolo.png']);
@@ -163,8 +171,8 @@ const docPage = (p, d) => {
 
 const protoPage = (p) => {
   const root = '../';
-  const body = p.protos.length ? `<div class="viewer"><aside class="vlist">${p.protos.map((x, i) => `<a href="#${i}" data-f="${esc(x.file)}" data-i="${i}"><b>${esc(x.title)}</b><small>${esc(x.file)}</small></a>`).join('')}</aside>
-<div class="vmain"><div class="vbar"><button data-w="390">Celular</button><button data-w="820">Tablet</button><button data-w="100%" class="on">Largura total</button><a id="open" target="_blank" rel="noopener">Abrir em nova aba ↗</a></div>
+  const body = p.protos.length ? `<div class="viewer"><aside class="vlist">${p.protos.map((x, i) => `<a href="#${i}" data-f="${esc(x.file)}" data-i="${i}" data-r="${x.responsive ? 1 : 0}"><b>${esc(x.title)}</b><small>${esc(x.file)}</small></a>`).join('')}</aside>
+<div class="vmain"><div class="vbar"><span id="sizes"><button data-w="390">Celular</button><button data-w="820">Tablet</button><button data-w="100%" class="on">Largura total</button></span><span id="fixed" class="hint" hidden>Este protótipo é de um tamanho só (celular): não muda com a largura.</span><a id="open" target="_blank" rel="noopener">Abrir em nova aba ↗</a></div>
 <div class="vstage"><iframe id="frame" title="Protótipo" loading="lazy"></iframe></div></div></div>` : '<p class="empty">Este projeto ainda não tem protótipo HTML.</p>';
   return head(`Protótipos · ${p.name}`, root, p.accent, p.accentDark) + `<body class="proj">${topbar(root)}<main class="wrap">${projectHeader(p, '', 'proto')}${body}</main>${tail(root)}`;
 };
@@ -190,14 +198,13 @@ const designPage = (p) => {
 
 const homePage = (ps) => {
   const root = '';
-  const estados = [...new Set(ps.map((p) => p.estado).filter(Boolean))].sort();
   const card = (p) => `<a class="card" href="${p.slug}/index.html" data-q="${esc((p.name + ' ' + p.tagline + ' ' + p.estado + ' ' + (p.ficha.Stack ?? '')).toLowerCase())}" data-e="${esc(p.estado)}" style="${p.accent ? `--accent:${p.accent}` : ''}">
 <div class="cban">${p.bannerFile ? `<img src="${p.slug}/${esc(p.bannerFile)}" alt="" loading="lazy">` : ''}</div>
 <div class="cbody"><h3>${esc(p.name)}</h3><p>${esc(p.tagline)}</p><div class="chips">${chips(p)}</div>
 <div class="meta">${p.docs.length} docs · ${p.protos.length} protótipos · ${p.imgs.length} imagens${p.hasDesign ? ' · design' : ''}</div></div></a>`;
   return head('Projetos', root, null) + `<body class="home">${topbar(root)}<main class="wrap">
 <section class="hero"><h1>Projetos</h1><p>${ps.length} projetos documentados: leia a documentação, abra os protótipos, veja logos, banners e o design system de cada um.</p>
-<div class="filters"><button class="on" data-e="">Todos</button>${estados.map((e) => `<button data-e="${esc(e)}">${esc(e)}</button>`).join('')}<input id="fq" type="search" placeholder="Filtrar…"></div></section>
+<div class="filters"><input id="fq" type="search" placeholder="Filtrar…"></div></section>
 <div class="grid" id="grid">${ps.map(card).join('')}</div></main>${tail(root)}`;
 };
 
@@ -217,7 +224,7 @@ a{color:var(--accent)}img{max-width:100%}
 .wrap{max-width:1320px;margin:0 auto;padding:24px}
 .hero h1{font-size:36px;margin:12px 0 4px;letter-spacing:-.02em}.hero p{color:var(--muted);margin:0 0 18px;max-width:680px}
 .filters{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-bottom:22px}.filters button{border:1px solid var(--line);background:var(--surface);color:var(--text);padding:6px 14px;border-radius:999px;cursor:pointer;font:inherit;font-size:13.5px}
-.filters button.on{background:var(--text);color:var(--bg);border-color:var(--text)}.filters input{margin-left:auto;padding:7px 14px;border-radius:999px;border:1px solid var(--line);background:var(--surface);color:var(--text);font:inherit;font-size:14px}
+.filters button.on{background:var(--text);color:var(--bg);border-color:var(--text)}.filters input{padding:7px 14px;border-radius:999px;border:1px solid var(--line);background:var(--surface);color:var(--text);font:inherit;font-size:14px}
 .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(290px,1fr));gap:20px}
 .card{display:block;background:var(--surface);border:1px solid var(--line);border-radius:18px;overflow:hidden;text-decoration:none;color:var(--text);box-shadow:var(--shadow);transition:transform .15s,border-color .15s}
 .card:hover{transform:translateY(-3px);border-color:var(--accent)}.cban{aspect-ratio:1000/280;background:color-mix(in srgb,var(--accent) 14%,var(--surface));display:grid;place-items:center;overflow:hidden}
@@ -247,7 +254,7 @@ a{color:var(--accent)}img{max-width:100%}
 .viewer{display:grid;grid-template-columns:260px minmax(0,1fr);gap:20px;align-items:start}.vlist{display:flex;flex-direction:column;gap:6px}
 .vlist a{padding:10px 12px;border-radius:12px;border:1px solid var(--line);background:var(--surface);text-decoration:none;color:var(--text);font-size:14px}.vlist a small{display:block;color:var(--muted);word-break:break-all}.vlist a.on{border-color:var(--accent);background:color-mix(in srgb,var(--accent) 10%,var(--surface))}
 .vbar{display:flex;gap:8px;align-items:center;margin-bottom:12px;flex-wrap:wrap}.vbar button{border:1px solid var(--line);background:var(--surface);color:var(--text);padding:6px 14px;border-radius:999px;cursor:pointer;font:inherit;font-size:13.5px}
-.vbar button.on{background:var(--accent);border-color:var(--accent);color:#fff}.vbar a{margin-left:auto;font-size:13.5px}
+.vbar button.on{background:var(--accent);border-color:var(--accent);color:#fff}.hint{color:var(--muted);font-size:13.5px}.vbar a{margin-left:auto;font-size:13.5px}
 .vstage{background:repeating-conic-gradient(var(--code) 0 25%,transparent 0 50%) 0 0/20px 20px;border:1px solid var(--line);border-radius:16px;padding:16px;display:flex;justify-content:center;overflow:auto}
 .vstage iframe{width:100%;height:78vh;border:1px solid var(--line);border-radius:12px;background:#fff;transition:width .2s}.vstage.tall iframe{height:82vh}
 h2{margin:28px 0 12px}.agrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:16px}
@@ -292,9 +299,9 @@ var grid=d.getElementById('grid');if(grid){var est='',txt='';var apply=function(
  d.getElementById('fq').oninput=function(e){txt=e.target.value.toLowerCase();apply()}}
 /* protótipos */
 var fr=d.getElementById('frame');if(fr){var links=[].slice.call(d.querySelectorAll('.vlist a'));
- var sel=function(i){var a=links[i]||links[0];links.forEach(function(x){x.classList.toggle('on',x===a)});fr.src=a.dataset.f;d.getElementById('open').href=a.dataset.f};
+ var sel=function(i){var a=links[i]||links[0];links.forEach(function(x){x.classList.toggle('on',x===a)});fr.src=a.dataset.f;var r=a.dataset.r==='1';d.getElementById('sizes').hidden=!r;d.getElementById('fixed').hidden=r;fr.style.width='100%';[].forEach.call(d.querySelectorAll('#sizes button'),function(x){x.classList.toggle('on',x.dataset.w==='100%')});d.getElementById('open').href=a.dataset.f};
  links.forEach(function(a,i){a.onclick=function(e){e.preventDefault();history.replaceState(null,'','#'+i);sel(i)}});sel(parseInt(location.hash.slice(1))||0);
- [].forEach.call(d.querySelectorAll('.vbar button'),function(b){b.onclick=function(){[].forEach.call(d.querySelectorAll('.vbar button'),function(x){x.classList.toggle('on',x===b)});fr.style.width=b.dataset.w==='100%'?'100%':b.dataset.w+'px'}})}
+ [].forEach.call(d.querySelectorAll('#sizes button'),function(b){b.onclick=function(){[].forEach.call(d.querySelectorAll('#sizes button'),function(x){x.classList.toggle('on',x===b)});fr.style.width=b.dataset.w==='100%'?'100%':b.dataset.w+'px'}})}
 /* design */
 var df=d.getElementById('dframe');if(df){var op=d.getElementById('open');op.href=df.getAttribute('src');
  [].forEach.call(d.querySelectorAll('.vbar button'),function(b){b.onclick=function(){[].forEach.call(d.querySelectorAll('.vbar button'),function(x){x.classList.toggle('on',x===b)});df.src=b.dataset.d;op.href=b.dataset.d}})}

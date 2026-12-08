@@ -16,7 +16,8 @@ node gtw <ferramenta> --help-gateway    # exemplos da ferramenta
 | `check` | valida os `.md` | `check-guides/` |
 | `projetos` | confere a documentação dos projetos | `check-projetos/` |
 | `livros` | PDFs (`livros all`, `livros flutter`) | `book-pdf/` |
-| `proto` | temas, storybook, design-system, prints, tudo | `prototipo/` |
+| `proto` | temas, storybook, design-system, projeto, prints, tudo | `prototipo/` |
+| `plataforma` | site navegável de `projects/projects-docs` (docs, protótipos, assets, design) | `plataforma/` |
 | `analise` | análise arquitetural | `analise-arquitetural/` |
 | `imagens` | Pinterest/DeviantArt | `image-downloader/` |
 | `duplicadas` | acha/move imagens duplicadas | `achar-duplicadas/` |
@@ -38,6 +39,7 @@ Ferramentas de apoio do repositório. Cada pasta tem o seu `README.md`; o `gtw` 
 | [`achar-duplicadas/`](achar-duplicadas/README.md) | Acha imagens duplicadas (idênticas e parecidas) numa pasta e move para `_duplicadas` | Node.js | só Node.js; `sharp` para parecidas |
 | [`genImages/`](genImages/README.md) | Baixa imagens aleatórias de placeholder (picsum.photos) | Node.js | só Node.js 18+ |
 | [`gerar-massa/`](gerar-massa/README.md) | Gera massa de teste (dados falsos pt-BR) em txt, csv, pdf, xlsx, docx, jpg e png | Node.js | só Node.js 18+ |
+| [`plataforma/`](plataforma/README.md) | Site estático de `projects/projects-docs`: documentação em html, protótipos, assets e design de cada projeto (`gtw plataforma`) | Node.js | `marked` (`npm install`) |
 | [`prototipo/`](prototipo/README.md) | Protótipos HTML: temas (themify), storybook, design system e prints de tela, num `proto.mjs` só (`gtw proto`) | Node.js | só Node.js; Playwright para storybook/prints |
 | [`analise-arquitetural/`](analise-arquitetural/README.md) | Roda a análise arquitetural de um projeto com o Claude Code | Node.js | Node.js 18+, Claude Code logado (**gasta créditos**) |
 | [`check-guides/`](check-guides/README.md) | Valida os `.md`: links, âncoras, imagens órfãs, numeração, README raiz | Node.js | só Node.js |
