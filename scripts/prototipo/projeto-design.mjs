@@ -120,11 +120,31 @@ ${(d.extras ?? []).map((e) => `<h2>${esc(e.titulo)}</h2><table>${e.linhas.map((l
 };
 
 // ---------- storybook ----------
+// "estilo" opcional no design.json: contorno grosso + sombra dura (e, se quiser, cor de destaque e motivo de etiqueta).
+// { "contorno": "2px solid var(--line)", "sombraDura": "3px 3px 0 var(--line)", "destaque": "#D6FF3A", "etiqueta": true }
+const estiloExtra = (e, id) => {
+  const bd = e.contorno ?? '2px solid var(--line)', sh = e.sombraDura ?? '3px 3px 0 var(--line)', hl = e.destaque;
+  const on = hl ? `background:${hl};color:var(--text)` : 'background:var(--accent);color:var(--on-accent)';
+  const etiqueta = e.etiqueta
+    ? `\n.cd.hi{position:relative;padding-top:30px}.cd.hi::before{content:'';position:absolute;top:9px;left:50%;width:46px;height:11px;margin-left:-23px;border-radius:8px;background:var(--bg);border:${bd}}\n.cd.hi p{border-top:2px dashed currentColor;padding-top:8px}`
+    : '';
+  return ({
+    button: `.b{border:${bd};border-radius:var(--r-md);box-shadow:${sh};transition:transform .08s,box-shadow .08s}.b:active{transform:translate(3px,3px);box-shadow:none}\n.b.s{border-color:var(--line)}.b.g{border-color:transparent;box-shadow:none}${hl ? `\n.b.s{background:${hl};color:var(--text)}` : ''}`,
+    chip: `.chip{border:1.5px solid var(--line);border-radius:6px;font-family:var(--f-mono);font-size:11.5px}\n.chip.on{border-color:var(--line);${on}}`,
+    input: `.f input{border:${bd};border-radius:var(--r-md);box-shadow:2px 2px 0 var(--line)}\n.f input.foc{border-color:var(--line);box-shadow:3px 3px 0 var(--accent)}`,
+    card: `.cd{border:${bd};border-radius:var(--r-lg);box-shadow:${sh}}.cd.hi{border:${bd}}${etiqueta}`,
+    list: `.li{border:${bd};box-shadow:${sh}}.li i{border:2px solid var(--line);border-radius:10px}`,
+    nav: `.nv{border:${bd};box-shadow:${sh}}.nv a.on{${on};outline:2px solid var(--line)}`,
+    alert: `.al{border:${bd};box-shadow:2px 2px 0 var(--line)}`,
+    progress: `.pg{height:14px;border:${bd};background:var(--surface)}`,
+  })[id] ?? '';
+};
+
 const COMPONENTS = (d) => {
   const label = d.rotulos ?? {};
   const g = d.tokens.light.gradient;
   const prim = g ? `background:${g};` : 'background:var(--accent);';
-  return [
+  const lista = [
     { id: 'button', name: 'Button', group: 'Ações', desc: 'Primário preenche com a cor de destaque; secundário usa contorno; perigo é só para excluir.',
       html: `<button class="b p">${esc(label.acao ?? 'Salvar')}</button> <button class="b s">${esc(label.sec ?? 'Cancelar')}</button> <button class="b g">Ghost</button> <button class="b d">${esc(label.perigo ?? 'Excluir')}</button>`,
       css: `.b{font:600 14px var(--f-body);padding:10px 20px;border-radius:var(--r-pill);border:1px solid transparent;cursor:pointer}\n.b.p{${prim}color:var(--on-accent)}\n.b.s{background:transparent;border-color:var(--accent);color:var(--accent)}\n.b.g{background:transparent;color:var(--accent)}\n.b.d{background:var(--danger);color:var(--on-danger)}` },
@@ -150,6 +170,7 @@ const COMPONENTS = (d) => {
       html: `<div class="pg"><div style="width:35%"></div></div><div class="pg"><div style="width:72%"></div></div>`,
       css: `.pg{max-width:440px;height:10px;border-radius:var(--r-pill);background:var(--line);margin-bottom:10px;overflow:hidden}\n.pg div{height:100%;border-radius:inherit;${prim}}` },
   ];
+  return d.estilo ? lista.map((c) => ({ ...c, css: c.css + '\n' + estiloExtra(d.estilo, c.id) })) : lista;
 };
 
 const storybook = (d) => {

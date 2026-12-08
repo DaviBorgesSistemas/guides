@@ -6,7 +6,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Tagfit</title>
     <link
-        href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&family=DM+Mono:wght@400;500&display=swap"
+        href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&family=Poppins:wght@400;500;600;700&family=DM+Mono:wght@400;500&display=swap"
         rel="stylesheet">
     <style>
         *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0 }
@@ -1163,6 +1163,148 @@
         @keyframes spPop { from { transform: scale(.5); opacity: 0 } to { transform: scale(1); opacity: 1 } }
         @keyframes spPulse { from { transform: scale(1); opacity: .8 } to { transform: scale(1.5); opacity: 0 } }
         @keyframes spUp { from { transform: translateY(10px); opacity: 0 } to { transform: none; opacity: .95 } }
+        /* ═══ TÁTIL ═══════════════════════════════════════════════════
+           Identidade "etiqueta NFC": contorno de tinta, sombra dura que afunda ao toque,
+           cartões com cara de tag (furo de cordão, picote), número em mono e destaque volt. */
+        :root {
+            --bg: #dcdacf;
+            --s1: #f6f4ee;
+            --s2: #ffffff;
+            --s3: #ecebe3;
+            --bd: #cfccbf;
+            --tint: #e4e7fd;
+            --mu: #6f7590;
+            --volt: #d6ff3a;
+            --line: 2px solid var(--ink);
+            --hard: 3px 3px 0 var(--ink);
+            --hard-sm: 2px 2px 0 var(--ink);
+            --sh: var(--hard);
+            --sh-sm: var(--hard-sm);
+            --sans: 'Space Grotesk', 'Poppins', sans-serif;
+        }
+
+        body {
+            background-color: var(--bg);
+            background-image: radial-gradient(rgba(21, 27, 48, .16) 1.2px, transparent 1.4px);
+            background-size: 18px 18px;
+        }
+
+        .phone { border: 8px solid var(--ink); box-shadow: 10px 12px 0 rgba(21, 27, 48, .85) }
+        .phone::before { background: var(--ink) }
+
+        /* números e rótulos técnicos em mono */
+        .hero-stats .v, .mini-stats .v, .wd b, .num, .tagchip, .badge, .chip, .pc-letter, .ring b, .lend { font-family: var(--mono) }
+        .hero-stats .v, .mini-stats .v { font-weight: 500 }
+
+        /* cabeçalhos */
+        .phdr h1 { font-size: 30px; font-weight: 700; letter-spacing: -.035em }
+        .hdr-sub h1 { font-weight: 700; letter-spacing: -.03em }
+        .phdr .back, .hdr-sub .back, .icon-btn { border: var(--line); box-shadow: var(--hard-sm); background: var(--s2) }
+
+        /* rótulo de seção: etiqueta mono com marcador volt */
+        .slabel {
+            font-family: var(--mono);
+            font-size: 11.5px;
+            font-weight: 500;
+            letter-spacing: .1em;
+            text-transform: uppercase;
+            justify-content: flex-start;
+            gap: 8px;
+        }
+        .slabel::before { content: ''; width: 10px; height: 10px; background: var(--volt); border: 2px solid var(--ink); flex-shrink: 0 }
+        .slabel small { margin-left: auto; font-family: var(--mono); letter-spacing: 0; text-transform: none; color: var(--mu) }
+        .slabel.hint { text-transform: none; letter-spacing: 0; font-family: var(--sans); font-size: 13px }
+        .slabel.hint::before { display: none }
+
+        /* cartões com contorno de tinta e sombra dura */
+        .card, .list, .scan-zone, .plan-card, .wd, .tile, .ed-item, .nfc-opt, .sheet.on, .split-pick button, .effort button, .gym-banner {
+            border: var(--line);
+        }
+        .card, .list, .plan-card, .scan-zone, .ed-item { border-radius: 16px; box-shadow: var(--hard) }
+        .tile { border-radius: 10px }
+        .lrow { border-bottom: 2px dashed var(--bd) }
+
+        /* botões: físicos, afundam ao toque */
+        .btn { border: var(--line); border-radius: 14px; box-shadow: var(--hard); transition: transform .08s, box-shadow .08s }
+        .btn:active { opacity: 1; transform: translate(3px, 3px); box-shadow: 0 0 0 var(--ink) }
+        .bp { background: var(--grad); color: #fff }
+        .bo { background: var(--s2); color: var(--ink) }
+        .bw { background: var(--volt); color: var(--ink) }
+        .bgl { background: rgba(255, 255, 255, .22); color: #fff; border-color: var(--ink) }
+        .bt { border: none; box-shadow: none; background: none }
+        .bt:active { transform: none }
+
+        /* chips, badges, tag ID */
+        .badge, .chip, .tagchip { border: 1.5px solid var(--ink); border-radius: 6px }
+        .badge { background: var(--volt); color: var(--ink); letter-spacing: .08em }
+        .chip { background: var(--s2) }
+        .chip.acc, .tagchip { background: var(--tint); color: var(--acc) }
+        .tagchip { border-style: dashed }
+
+        /* controle segmentado e filtros */
+        .seg { border: var(--line); border-radius: 14px; box-shadow: var(--hard-sm) }
+        .seg button { border-radius: 10px }
+        .seg button.on { background: var(--ink); color: var(--volt); box-shadow: none }
+        .fc { border: 2px solid var(--ink); border-radius: 10px; box-shadow: none }
+        .fc.on { background: var(--ink); color: var(--volt) }
+
+        /* semana */
+        .wd { border-radius: 12px; box-shadow: var(--hard-sm) }
+        .wd.fut { border: 2px dashed var(--bd); box-shadow: none }
+        .wd.today { background: var(--volt); color: var(--ink) }
+        .wd.today span { color: var(--ink) }
+        .wd.today.done i { background: var(--ink) }
+
+        /* hero = etiqueta pendurada: rasgo do cordão, picote e canto cortado */
+        .hero {
+            border: var(--line);
+            border-radius: 18px;
+            box-shadow: 4px 5px 0 var(--ink);
+            padding-top: 28px;
+        }
+        .hero::before {
+            width: 46px; height: 11px; right: auto; left: 50%; top: 9px; margin-left: -23px;
+            border-radius: 8px; background: var(--s1); border: var(--line);
+        }
+        .hero-stats { border-top: 2px dashed rgba(255, 255, 255, .55); padding-top: 12px; margin-top: 4px }
+        .hero-stats > div { background: none; border-radius: 0; padding-left: 0; padding-right: 0 }
+        .ring .rt { stroke: rgba(255, 255, 255, .28) }
+        .ring .rp { stroke: var(--volt) }
+
+        /* barra inferior */
+        .nav { border: var(--line); border-radius: 18px; box-shadow: var(--hard) }
+        .nb .nb-i { border-radius: 10px; border: 2px solid transparent }
+        .nb.on { color: var(--ink); font-weight: 700 }
+        .nb.on .nb-i { background: var(--volt); border-color: var(--ink) }
+        .nb.fab .nb-i { border: var(--line); border-radius: 50%; box-shadow: var(--hard); outline: 5px solid var(--s1) }
+        .nb.fab.on .nb-i { background: var(--grad) }
+
+        /* inputs */
+        .inp, .num { border: var(--line); border-radius: 12px; box-shadow: var(--hard-sm); background: var(--s2) }
+        .inp:focus, .num:focus { box-shadow: 3px 3px 0 var(--acc); outline: none; border-color: var(--ink) }
+
+        /* NFC: a leitura é a tela-herói */
+        .scan-zone { border-radius: 20px; background: var(--s2); overflow: hidden; position: relative; padding-top: 40px }
+        .scan-zone::before { /* furo de cordão */
+            content: ''; position: absolute; top: 12px; left: 50%; width: 46px; height: 11px; margin-left: -23px;
+            border-radius: 8px; background: var(--s1); border: var(--line);
+        }
+        .scan-zone::after { /* picote */
+            content: ''; position: absolute; left: 14px; right: 14px; bottom: 49px; border-top: 2px dashed var(--bd);
+        }
+        .scan-zone.active { box-shadow: 4px 5px 0 var(--acc) }
+        .sz-ring { border: var(--line); background: var(--volt); color: var(--ink); box-shadow: var(--hard) }
+        .scan-zone.active .sz-ring { background: var(--grad); color: #fff }
+        .scan-zone.active .sz-ring::before { border: 2px solid var(--ink) }
+        .scan-zone.active .sz-ring::after { border: 2px solid var(--acc) }
+        .sz-lbl { font-family: var(--mono); letter-spacing: .14em; font-weight: 500; margin-top: 6px }
+        .scan-zone.active .sz-lbl { color: var(--ink) }
+
+        /* detalhes */
+        .pc-letter, .avatar, .icon-btn.acc { border: var(--line) }
+        .icon-btn.acc { box-shadow: var(--hard-sm) }
+        .toast { border: var(--line); border-radius: 12px; box-shadow: var(--hard) }
+
     </style>
 </head>
 

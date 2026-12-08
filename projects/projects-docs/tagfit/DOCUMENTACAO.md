@@ -117,19 +117,21 @@ Sessões, séries e histórico ficam no Hive, no aparelho. O catálogo de máqui
 
 ## 6. Identidade visual
 
-**Estilo:** claro, leve e arredondado, nunca escuro. O degradê índigo → ciano lembra o brilho de um sinal de contato; o "T" é a inicial de tag, com a barra superior de um halter e dois arcos de sinal NFC ao lado do cabo.
+**Estilo:** **Tátil**, de etiqueta NFC. Contorno de tinta de 2px, sombra dura que afunda ao toque, cartões com cara de tag (furo de cordão, picote tracejado) e números em mono. Continua claro, sobre um papel cru com pontos, e o degradê índigo → ciano fica para o que é "sinal": o botão NFC, o cartão do treino e o anel de leitura. O destaque é o **volt**, para a aba ativa, o dia de hoje, selos e o botão sobre o degradê. O "T" é a inicial de tag, com a barra superior de um halter e dois arcos de sinal NFC ao lado do cabo.
 
 | Papel | Cor |
 |---|---|
-| Fundo da página | `#E6EAF6` |
-| Superfície / cartão | `#F5F7FC` / `#FFFFFF` |
+| Fundo da página / telas | `#DCDACF` / `#F6F4EE` |
+| Cartão | `#FFFFFF` |
+| Tinta (contorno e sombra) | `#151B30` |
 | Acento principal | `#4559E8` |
 | Acento secundário | `#2BB3E0` |
 | Degradê | `#4559E8` → `#3A8EE6` → `#2BB3E0` |
-| Texto / apoio | `#151B30` / `#898FA3` |
+| Volt (destaque) | `#D6FF3A` |
+| Texto / apoio | `#151B30` / `#6F7590` |
 | Sucesso / alerta / perigo | `#1FB57A` / `#F29A2E` / `#E5487D` |
 
-**Fontes:** Poppins; DM Mono só para IDs de tag e para o comprovante.
+**Fontes:** Space Grotesk; DM Mono para IDs de tag, números das estatísticas e o comprovante.
 
 **Logo:** [ícone](assets/logo.svg) e [banner](assets/banner.svg).
 

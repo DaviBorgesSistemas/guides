@@ -35,6 +35,8 @@ node proto.mjs projeto --todos ../../projects/projects-docs      # todos com des
 
 Os componentes do storybook (button, chip, input, card, list item, navegação, alerta, progresso) são montados a partir dos tokens; não são o código do app. Projeto novo: copie um `design.json` existente, troque os valores pelos da seção "Identidade visual" da DOCUMENTACAO.md e rode o comando. Modo escuro aparece quando `tokens` tem `light` e `dark`.
 
+**Estilo tátil (opcional):** o campo `estilo` do `design.json` troca o visual padrão (borda fina, cantos redondos) por contorno grosso e sombra dura: `{ "contorno": "2px solid var(--line)", "sombraDura": "3px 3px 0 var(--line)", "destaque": "#D6FF3A", "etiqueta": true }`. `destaque` pinta o botão secundário, o chip e a aba ativos; `etiqueta` põe furo de cordão e picote no cartão principal. Sem o campo, nada muda. Hoje só o Tagfit usa.
+
 ---
 
 # Temas (themify)

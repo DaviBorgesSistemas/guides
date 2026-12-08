@@ -11,34 +11,37 @@ Prompts em inglês para o Google Stitch, gerados a partir do protótipo [tagfit.
 ```
 Create a mobile design system for "Tagfit", a gym companion app where every machine has an NFC tag. The user taps the phone on the machine, the app identifies it, shows history and suggested load, and logs sets. Used mid-workout, one-handed: big tap targets, strong contrast, no tiny text. Portrait 375x812, iOS-style status bar.
 
-LOOK & FEEL: soft, light, premium "indigo-to-cyan gradient" fitness UI. Airy, rounded, friendly. Never dark mode. No neon, no heavy borders.
+LOOK & FEEL: "tactile", like a physical NFC tag or luggage label. Light UI with chunky ink outlines, hard offset shadows and pressable, sticker-like components; the indigo-to-cyan gradient is reserved for "signal" moments (NFC button, workout hero card, scan ring). One sharp electric-lime highlight ("volt"). Never dark mode, no soft blurry shadows, no glassmorphism.
 
 COLORS
-- Page background: #E6EAF6 (cool blue-gray) with faint radial glows; app surface #F5F7FC; cards #FFFFFF; subtle fill #EEF1FB; divider #E4E9F5.
-- Primary accent: indigo-blue #4559E8. Secondary accent: cyan #2BB3E0. Signature gradient: linear 135deg #4559E8 -> #3A8EE6 -> #2BB3E0 (primary buttons, hero cards, active segmented control, center NFC button, avatar, progress ring).
-- Tint (soft accent background for active nav pill, chips, icon tiles): #E8ECFD.
-- Ink / text: #151B30. Muted text: #898FA3.
-- Semantic: success #1FB57A (bg #E3F6EE), danger/heart #E5487D (bg #FDE8EF), warning/PR gold #C9761A text on #FDF0E0, info teal #0F9FA0 (bg #E0F4F4).
+- Page background: #DCDACF (raw paper) with a faint 18px dot grid in ink at 16% opacity; app surface #F6F4EE; cards #FFFFFF; subtle fill #ECEBE3; dashed divider #CFCCBF.
+- Ink (all outlines and hard shadows): #151B30. Text: #151B30. Muted text: #6F7590.
+- Primary accent: indigo-blue #4559E8. Secondary accent: cyan #2BB3E0. Signal gradient: linear 135deg #4559E8 -> #3A8EE6 -> #2BB3E0 (primary buttons, workout hero card, center NFC button, avatar, scan ring when active).
+- Volt highlight: #D6FF3A (active nav tab, today in the week strip, status badges, the white-on-gradient button, section-label marker). Always paired with ink text or ink outline.
+- Tint (icon tiles, tag chips): #E4E7FD.
+- Semantic: success #1FB57A (bg #E3F6EE), danger #E5487D (bg #FDE8EF), warning/PR gold #C9761A text on #FDF0E0, info teal #0F9FA0 (bg #E0F4F4).
 - Muscle-group identity colors (icon tile bg / stroke): Chest #E8ECFD/#4559E8, Back #E0F4F4/#0F9FA0, Legs #E3F6EE/#1A9E6B, Shoulders #FDE8EF/#E5487D, Arms #FDF0E0/#D97B12, Core #EEF0F4/#6B7280.
 - Heart-rate zones: Z1 #9AA3B8, Z2 #0F9FA0, Z3 #1FB57A, Z4 #F29A2E, Z5 #E5487D.
 
-TYPOGRAPHY: Poppins. Screen titles 26px bold, tight letter-spacing; section labels 16px semibold; body 14px medium; meta 11-12px regular muted. Big stat numbers 17-24px semibold/bold with tabular numerals. DM Mono only for NFC tag IDs (e.g. NFC:EQ:001) and the thermal receipt.
+TYPOGRAPHY: Space Grotesk. Screen titles 30px bold, tight letter-spacing (-0.035em); body 14px medium; meta 11-12px regular muted. Section labels are small caps-like: DM Mono 11.5px, uppercase, letter-spaced 0.1em, preceded by a 10px volt square with a 2px ink outline. All numbers (stats, set values, weekdays dates, ring counter) and NFC tag IDs (e.g. NFC:EQ:001) in DM Mono; also the thermal receipt.
 
-SHAPE & ELEVATION: cards 22px radius, white, soft indigo-tinted shadow (0 4px 14px -6px rgba(40,55,160,.18)); hero cards 28px radius with gradient and a translucent white circle decoration in the corner; icon tiles 14px radius; pills/buttons fully rounded (999px); inputs 16px radius, white, 1.5px accent border on focus. Generous 20px side margins, 12px between cards.
+SHAPE & ELEVATION: every card, button, input, chip and nav bar has a 2px solid ink outline and a hard, un-blurred offset shadow (3px 3px 0 ink; small elements 2px 2px 0). Radii: cards 16px, buttons and inputs 12-14px, icon tiles 10px, chips and badges 6px (rectangular label look). Pressed state: the element translates 3px down-right and the shadow disappears. TAG MOTIF: the workout hero card and the scan card look like a hanging tag: a small outlined slot (46x11px pill, page-colored) centered at the top edge, and a dashed 2px perforation line separating header from stats. Lists use dashed (not solid) hairline dividers. Generous 20px side margins, 12px between cards.
 
 COMPONENTS
-- Floating bottom nav: white rounded bar (26px radius, soft shadow), 5 items: Home, Treinos (clipboard), NFC (center, raised 58px gradient circle with white 5px ring and glow, contactless/NFC icon), Evolução (chart), Perfil (user). Active item: indigo-blue label + tint pill behind the icon.
-- Primary button: gradient fill, white semibold text, pill, soft indigo-blue shadow. Secondary: white pill with soft shadow. Ghost on gradient: white 18% fill. White button on gradient hero: white fill, indigo-blue text.
-- Segmented control: white pill track, active segment gradient fill.
-- Filter chips: white pills; active one filled dark ink (#151B30) with white text.
-- Chips/badges: tiny pills (10px semibold) in tint/success/gold/danger variants. Tag chip: DM Mono 10px, indigo-blue on tint, with a small NFC icon.
-- Set chips ("80x12"): rounded 10px, #EEF1FB; personal-record variant: gradient fill, white text, trophy.
-- List card: white 22px card containing rows (icon tile, bold name, muted meta line, trailing chip/chevron) separated by hairline dividers.
-- Icons: thin outline (1.8px stroke, round caps), friendly, consistent. Language: Brazilian Portuguese for all UI text.
+- Floating bottom nav: white bar with ink outline and hard shadow (18px radius), 5 items: Home, Treinos (clipboard), NFC (center, raised 58px gradient circle with ink outline, hard shadow and a 5px surface-colored ring, contactless icon), Evolução (chart), Perfil (user). Active item: ink bold label + volt rounded-square behind the icon with ink outline.
+- Primary button: gradient fill, white bold text, ink outline, hard shadow. Secondary: white fill, ink text. On gradient: volt fill with ink text (outlined), or translucent white 22% with ink outline. Destructive text button: no outline.
+- Segmented control: white track with ink outline and small hard shadow; active segment filled ink with volt text.
+- Filter chips: white, 2px ink outline, 10px radius; active one filled ink with volt text.
+- Chips/badges: rectangular 6px-radius labels, 1.5px ink outline, DM Mono 10px; status badge volt fill; tag chip dashed outline, indigo-blue on tint, with a small NFC icon.
+- Week strip: 7 outlined day cards with mono dates; today volt; future days dashed outline, no shadow.
+- Set chips ("80x12"): rounded 10px, #ECEBE3; personal-record variant: gradient fill, white text, trophy.
+- List card: white card, ink outline, hard shadow, rows (outlined icon tile, bold name, muted meta line, trailing chip/chevron) separated by dashed dividers.
+- Inputs: white, 2px ink outline, 12px radius, small hard shadow; focus turns the shadow indigo-blue (#4559E8).
+- Icons: outline (1.8px stroke, round caps), consistent. Language: Brazilian Portuguese for all UI text.
 
-LOGO / BRAND MARK: a rounded-square app icon (24% radius) filled with the signature indigo-to-cyan gradient. Inside, a bold white geometric "T" with fully rounded ends (thick crossbar, short stem) and two thin NFC signal arcs (inner solid, outer 60% opacity) to the right of the stem. Wordmark "tagfit" in Poppins: "tag" regular ink #151B30, "fit" bold accent #4559E8, tight letter-spacing. Splash and login use the icon on the gradient; headers use the icon at 28px next to the wordmark.
+LOGO / BRAND MARK: a rounded-square app icon (24% radius) filled with the signature indigo-to-cyan gradient. Inside, a bold white geometric "T" with fully rounded ends (thick crossbar, short stem) and two thin NFC signal arcs (inner solid, outer 60% opacity) to the right of the stem. Wordmark "tagfit" in Space Grotesk: "tag" regular ink #151B30, "fit" bold accent #4559E8, tight letter-spacing. Splash and login use the icon on the gradient; headers use the icon at 28px next to the wordmark.
 
-Tone: energetic, motivating, polished — Whoop/Strava-adjacent but softer and more colorful.
+Tone: energetic, physical, a bit playful — like a gym locker tag you can press, not a soft wellness app.
 ```
 
 ---
@@ -46,12 +49,12 @@ Tone: energetic, motivating, polished — Whoop/Strava-adjacent but softer and m
 ## 1. Home
 
 ```
-Design the HOME screen of "Tagfit" (mobile, 375x812, Brazilian Portuguese UI), following the Tagfit design system: cool blue-gray #E6EAF6 page, #F5F7FC surface, white 22px cards, indigo->cyan gradient (#4559E8 -> #2BB3E0), Poppins, floating rounded bottom nav with a raised gradient NFC button in the center.
+Design the HOME screen of "Tagfit" (mobile, 375x812, Brazilian Portuguese UI), following the Tagfit design system (tactile NFC-tag look): raw-paper #DCDACF page with faint dot grid, #F6F4EE surface, white 16px cards with 2px ink (#151B30) outline and hard 3px offset shadow, indigo->cyan gradient only for the hero card and NFC button, volt #D6FF3A highlight, Space Grotesk + DM Mono for numbers, floating outlined bottom nav with a raised gradient NFC button in the center.
 
 Top to bottom:
 1. Header: small muted date "Quarta, 4 de novembro"; big bold greeting "Bom treino, Rafael 💪" with the name in gradient text; on the right a 46px gradient circular avatar with initials "RS".
-2. Week strip: 7 small white day cards (D S T Q Q S S) with date number and a small indigo-blue dot under days already trained; today's card filled dark ink with white text; future days faded.
-3. Hero gradient card (28px radius, translucent circle decoration): label "Treino em andamento", title "Treino A", subtitle "Peito + Tríceps · Hipertrofia ABC"; on the right a white progress ring "2/5". Below, 3 translucent-white stat boxes: "38'" Duração, "4.250" Volume (kg), "12" Séries. Note pill "▲ 8% de volume vs. Treino A de 28 out". Two buttons: white "Encerrar treino" (flag icon) and translucent "Escanear" (NFC icon).
+2. Week strip: 7 small white day cards (D S T Q Q S S) with date number and a small indigo-blue dot under days already trained; today's card filled volt with ink text; future days with dashed outline and no shadow.
+3. Hero gradient card shaped like a hanging tag (18px radius, ink outline, hard shadow, a small outlined slot centered on the top edge, dashed perforation above the stats): label "Treino em andamento", title "Treino A", subtitle "Peito + Tríceps · Hipertrofia ABC"; on the right a white progress ring "2/5". Below, 3 translucent-white stat boxes: "38'" Duração, "4.250" Volume (kg), "12" Séries. Note pill "▲ 8% de volume vs. Treino A de 28 out". Two buttons: white "Encerrar treino" (flag icon) and translucent "Escanear" (NFC icon).
 4. BLE pill (white, rounded 20px): green glowing dot, "Polar H10 conectado" with subtitle "Monitor cardíaco · BLE", and on the right a big red "132 bpm".
 5. Section label "Exercícios de hoje" with muted "2 de 5".
 6. White list card of 5 exercise rows, each with a muscle-colored icon tile, name, meta "4 × 10 · 60 kg". Done rows have a gradient circular check at the right and muted name; the next one has a small tint chip "Próximo" and the others show a faint NFC icon: Supino Reto (done), Supino Inclinado (done), Crucifixo Máquina (Próximo), Tríceps Corda, Tríceps Francês.
@@ -63,7 +66,7 @@ Top to bottom:
 ## 2. Treinos — Da academia / Meus treinos
 
 ```
-Design the TREINOS (workout plans) screen of "Tagfit" (mobile 375x812, pt-BR), same design system: cool blue-gray background, white 22px cards, indigo->cyan gradient, Poppins, floating bottom nav ("Treinos" active).
+Design the TREINOS (workout plans) screen of "Tagfit" (mobile 375x812, pt-BR), same design system: raw-paper background, white 16px ink-outlined cards with hard shadows, indigo->cyan gradient, volt highlight, Space Grotesk, floating bottom nav ("Treinos" active, volt tile behind the icon).
 
 1. Title "Treinos" (26px bold) with a small gradient circular "+" icon button on the right.
 2. Segmented control (white pill track, active gradient): "Da academia" (active) | "Meus treinos".
@@ -90,7 +93,7 @@ Design the WORKOUT DETAIL screen of "Tagfit" (mobile 375x812, pt-BR), same desig
 ## 4. Editar treino
 
 ```
-Design the EDIT WORKOUT screen of "Tagfit" (mobile 375x812, pt-BR), same design system (white inputs 16px radius with soft shadow and indigo-blue focus border).
+Design the EDIT WORKOUT screen of "Tagfit" (mobile 375x812, pt-BR), same design system (white inputs 12px radius, 2px ink outline, small hard shadow turning indigo-blue on focus).
 
 1. Header: back button, title "Editar Treino A", muted hint "Minha divisão ABC · treino A de ABC".
 2. Fields with small muted labels: "Nome" (Treino A), "Foco" (Peito + Tríceps).
@@ -107,7 +110,7 @@ Design the EDIT WORKOUT screen of "Tagfit" (mobile 375x812, pt-BR), same design 
 Design a BOTTOM SHEET for "Tagfit" (mobile 375x812, pt-BR), same design system, over a dimmed (rgba(21,27,48,.35)) background. Sheet: #F5F7FC, 30px top radius, small grab handle, max 82% height.
 
 1. Header "Adicionar exercício" with a small round "x" button.
-2. A gradient card (22px radius) with a translucent icon tile: bold "Ler tag NFC da máquina" and small text "Aproxime o celular para vincular".
+2. A gradient card (16px radius, ink outline, hard shadow) with a translucent icon tile: bold "Ler tag NFC da máquina" and small text "Aproxime o celular para vincular".
 3. Search field with a magnifier icon: "Buscar máquina...".
 4. Horizontal filter chips: Todos (active, dark), Peito, Costas, Pernas, Ombro, Braços, Core.
 5. Label "ou escolha no catálogo"; white list card with machine rows: icon tile in muscle color, name, muscle meta ("Supino Reto — Peitoral · Tríceps"), and a mono tag chip "NFC:EQ:001".
@@ -124,7 +127,7 @@ Design the NFC SCAN screen of "Tagfit" (mobile 375x812, pt-BR), same design syst
 STATE A — waiting/scanning:
 - Header: title "Escanear" and a tint badge "AGUARDANDO".
 - Muted hint: "aproxime o celular da tag NFC da máquina".
-- Large white card (28px radius) with a 108px tint circle with an indigo-blue NFC icon. In the scanning variant the circle turns gradient with white icon and two concentric ripple rings (indigo-blue and cyan, fading). Label "TOQUE PARA LER TAG" (13px semibold, letter-spaced) and muted "Cada máquina tem sua tag NFC".
+- Large white tag-shaped card (20px radius, ink outline, hard shadow, outlined slot at the top edge, dashed perforation above the hint) with a 108px volt circle (ink outline, hard shadow) with an ink NFC icon. In the scanning variant the circle turns gradient with white icon and two concentric ripple rings (indigo-blue and cyan, fading). Label "TOQUE PARA LER TAG" (13px semibold, letter-spaced) and muted "Cada máquina tem sua tag NFC".
 - Section "Próximo do plano": a list row with muscle icon tile, "Crucifixo Máquina", "4 × 12 · 30 kg", mono tag chip "NFC:EQ:007".
 - Section "Simular tag de outra máquina": horizontal scroll of white pill chips with small icon tiles (Supino Reto, Leg Press, Puxada Alta, Desenvolvimento...).
 
@@ -161,7 +164,7 @@ Design the WORKOUT SUMMARY screen of "Tagfit" (mobile 375x812, pt-BR), same desi
 Design the RECEIPT screen of "Tagfit" (mobile 375x812, pt-BR), same app chrome but the main content is a thermal-printer paper slip (58mm).
 
 1. Header: back button, title "Comprovante", tint badge "N7" (printer model).
-2. A cream/white paper card with torn zig-zag edges at top and bottom, DM Mono typography (the only monospace screen), centered content: "GYMTAG" bold; "Academia Forma · Unidade Centro"; "Comprovante de Treino"; dashed divider; two-column rows ALUNO / RAFAEL SOUZA, DATA / 04/11/2026, HORA / 18:42, DURAÇÃO / 52 min, FC / 128 / 151 máx bpm, GASTO EST. / ~310 kcal, TREINO / TREINO A · PEITO + TRÍCEPS; dashed divider; exercise block "SUPINO RETO", "Tag: NFC:EQ:001", rows SÉRIE 1 — 60kg × 10, SÉRIE 2 — 62,5kg × 10, SÉRIE 3 ★PR — 65kg × 8, SUBTOTAL — 1.800 kg, ESFORÇO — MODERADO, "OBS: BANCO NO FURO 3"; dashed divider; totals EXERCÍCIOS, SÉRIES, VOLUME TOTAL, RECORDES; dashed divider; centered indigo-blue bold "✓ TREINO REGISTRADO" and small "BLE_PRINTER_58 · 58mm".
+2. A cream/white paper card with torn zig-zag edges at top and bottom, DM Mono typography (the only monospace screen), centered content: "TAGFIT" bold; "Academia Forma · Unidade Centro"; "Comprovante de Treino"; dashed divider; two-column rows ALUNO / RAFAEL SOUZA, DATA / 04/11/2026, HORA / 18:42, DURAÇÃO / 52 min, FC / 128 / 151 máx bpm, GASTO EST. / ~310 kcal, TREINO / TREINO A · PEITO + TRÍCEPS; dashed divider; exercise block "SUPINO RETO", "Tag: NFC:EQ:001", rows SÉRIE 1 — 60kg × 10, SÉRIE 2 — 62,5kg × 10, SÉRIE 3 ★PR — 65kg × 8, SUBTOTAL — 1.800 kg, ESFORÇO — MODERADO, "OBS: BANCO NO FURO 3"; dashed divider; totals EXERCÍCIOS, SÉRIES, VOLUME TOTAL, RECORDES; dashed divider; centered indigo-blue bold "✓ TREINO REGISTRADO" and small "BLE_PRINTER_58 · 58mm".
 3. Below the paper: primary gradient "Imprimir" button and secondary white "Salvar PDF".
 ```
 
