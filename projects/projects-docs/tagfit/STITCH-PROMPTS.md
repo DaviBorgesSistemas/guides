@@ -46,7 +46,27 @@ Tone: energetic, physical, a bit playful — like a gym locker tag you can press
 
 ---
 
-## 1. Home
+## 1. Splash e login
+
+```
+Design the SPLASH and LOGIN screens of "Tagfit" (mobile 375x812, Brazilian Portuguese UI), following the Tagfit design system (tactile NFC-tag look: raw-paper #DCDACF page with faint dot grid, #F6F4EE surface, 2px ink #151B30 outlines, hard un-blurred offset shadows, indigo->cyan gradient only for "signal" moments, volt #D6FF3A highlight, Space Grotesk + DM Mono). Show TWO phone frames side by side.
+
+FRAME A — SPLASH: full-bleed signature gradient (linear 135deg #4559E8 -> #3A8EE6 -> #2BB3E0), no status clutter. Centered: the app icon (96px rounded square, translucent white 25% fill with a 2px ink outline and a hard 4px ink shadow) holding the white "T" mark with two NFC signal arcs; around the icon two faint concentric rounded-square rings that suggest an NFC signal expanding. Below it the wordmark "Tagfit" in Space Grotesk bold 34px white, and the tagline "Aproxime. Treine. Evolua." 14px white at 90% opacity. At the bottom, a tiny DM Mono caption "v1.0.0" in white at 60%. Calm and confident, nothing else on screen.
+
+FRAME B — LOGIN: raw-paper background with faint dot grid, content left-aligned with 24px side margins, top third empty.
+1. App icon 72px (gradient fill, ink outline, hard 3px shadow) with the white "T" and NFC arcs.
+2. Title "Tagfit" Space Grotesk bold 30px, tight letter-spacing; below it muted "Entre para registrar seus treinos com NFC."
+3. Field "E-mail ou matrícula" (small muted label, white input, 2px ink outline, 12px radius, small hard shadow) pre-filled "rafael.souza@email.com".
+4. Field "Senha" (same style) showing six dots.
+5. Primary button "Entrar": full width, gradient fill, white bold text, ink outline and hard 3px shadow (pressed state: moves 3px down-right, shadow gone).
+6. Centered text link "Esqueci minha senha" in indigo-blue #4559E8.
+7. Pinned to the bottom: small muted "Primeira vez?" followed by an indigo-blue link "Fale com a recepção". Add a dashed 2px perforation line above this footer, like a tag's tear-off edge.
+No social logins, no illustration.
+```
+
+---
+
+## 2. Home
 
 ```
 Design the HOME screen of "Tagfit" (mobile, 375x812, Brazilian Portuguese UI), following the Tagfit design system (tactile NFC-tag look): raw-paper #DCDACF page with faint dot grid, #F6F4EE surface, white 16px cards with 2px ink (#151B30) outline and hard 3px offset shadow, indigo->cyan gradient only for the hero card and NFC button, volt #D6FF3A highlight, Space Grotesk + DM Mono for numbers, floating outlined bottom nav with a raised gradient NFC button in the center.
@@ -63,7 +83,7 @@ Top to bottom:
 
 ---
 
-## 2. Treinos — Da academia / Meus treinos
+## 3. Treinos — Da academia / Meus treinos
 
 ```
 Design the TREINOS (workout plans) screen of "Tagfit" (mobile 375x812, pt-BR), same design system: raw-paper background, white 16px ink-outlined cards with hard shadows, indigo->cyan gradient, volt highlight, Space Grotesk, floating bottom nav ("Treinos" active, volt tile behind the icon).
@@ -77,7 +97,7 @@ Also design a second phone frame with the other tab: "Meus treinos" selected, wi
 
 ---
 
-## 3. Detalhe do treino
+## 4. Detalhe do treino
 
 ```
 Design the WORKOUT DETAIL screen of "Tagfit" (mobile 375x812, pt-BR), same design system.
@@ -90,7 +110,7 @@ Design the WORKOUT DETAIL screen of "Tagfit" (mobile 375x812, pt-BR), same desig
 
 ---
 
-## 4. Editar treino
+## 5. Editar treino
 
 ```
 Design the EDIT WORKOUT screen of "Tagfit" (mobile 375x812, pt-BR), same design system (white inputs 12px radius, 2px ink outline, small hard shadow turning indigo-blue on focus).
@@ -104,7 +124,7 @@ Design the EDIT WORKOUT screen of "Tagfit" (mobile 375x812, pt-BR), same design 
 
 ---
 
-## 5. Sheet — adicionar / vincular exercício
+## 6. Sheet — adicionar / vincular exercício
 
 ```
 Design a BOTTOM SHEET for "Tagfit" (mobile 375x812, pt-BR), same design system, over a dimmed (rgba(21,27,48,.35)) background. Sheet: #F5F7FC, 30px top radius, small grab handle, max 82% height.
@@ -119,7 +139,7 @@ Design a BOTTOM SHEET for "Tagfit" (mobile 375x812, pt-BR), same design system, 
 
 ---
 
-## 6. NFC — Escanear (aguardando e lido)
+## 7. NFC — Escanear (aguardando e lido)
 
 ```
 Design the NFC SCAN screen of "Tagfit" (mobile 375x812, pt-BR), same design system. This is the core screen, show TWO states side by side as two phone frames.
@@ -144,7 +164,7 @@ STATE B — tag read:
 
 ---
 
-## 7. Resumo do treino
+## 8. Resumo do treino
 
 ```
 Design the WORKOUT SUMMARY screen of "Tagfit" (mobile 375x812, pt-BR), same design system.
@@ -158,7 +178,7 @@ Design the WORKOUT SUMMARY screen of "Tagfit" (mobile 375x812, pt-BR), same desi
 
 ---
 
-## 8. Comprovante (recibo térmico)
+## 9. Comprovante (recibo térmico)
 
 ```
 Design the RECEIPT screen of "Tagfit" (mobile 375x812, pt-BR), same app chrome but the main content is a thermal-printer paper slip (58mm).
@@ -170,7 +190,7 @@ Design the RECEIPT screen of "Tagfit" (mobile 375x812, pt-BR), same app chrome b
 
 ---
 
-## 9. Evolução (resumo e histórico)
+## 10. Evolução (resumo e histórico)
 
 ```
 Design the EVOLUÇÃO (progress) screen of "Tagfit" (mobile 375x812, pt-BR), same design system, bottom nav "Evolução" active. Show TWO states as two phone frames.
@@ -192,7 +212,7 @@ STATE B — "Histórico" tab:
 
 ---
 
-## 10. Perfil
+## 11. Perfil
 
 ```
 Design the PERFIL (profile & settings) screen of "Tagfit" (mobile 375x812, pt-BR), same design system, bottom nav "Perfil" active.
@@ -207,7 +227,7 @@ Design the PERFIL (profile & settings) screen of "Tagfit" (mobile 375x812, pt-BR
 
 ---
 
-## 11. Calculadoras (lista e formulário)
+## 12. Calculadoras (lista e formulário)
 
 ```
 Design the CALCULATORS screens of "Tagfit" (mobile 375x812, pt-BR), same design system. Show TWO phone frames.
@@ -219,7 +239,7 @@ FRAME B — form: header "Avaliação física"; a sex selector (two-option pill 
 
 ---
 
-## 12. Dispositivos (BLE)
+## 13. Dispositivos (BLE)
 
 ```
 Design the DEVICES screen of "Tagfit" (mobile 375x812, pt-BR), same design system.

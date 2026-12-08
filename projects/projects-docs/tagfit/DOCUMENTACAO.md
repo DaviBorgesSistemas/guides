@@ -165,7 +165,7 @@ Abra [prototipo/tagfit.html](prototipo/tagfit.html) no navegador. É um arquivo 
 | Arquivo | Conteúdo |
 |---|---|
 | [ARQUITETURA.md](ARQUITETURA.md) | Camadas, decisões, dados, fluxos e hardware |
-| [STITCH-PROMPTS.md](STITCH-PROMPTS.md) | Design system e 12 prompts de tela |
+| [STITCH-PROMPTS.md](STITCH-PROMPTS.md) | Design system e 13 prompts de tela |
 | [FITCALC-FORMULAS.md](FITCALC-FORMULAS.md) | Fórmulas, faixas e validações das calculadoras do FitCalc original |
 | [prototipo/tagfit.html](prototipo/tagfit.html) | Protótipo navegável |
 | [assets/](assets/) | Logo e banner |

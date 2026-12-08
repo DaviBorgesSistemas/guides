@@ -9,7 +9,7 @@ Ferramentas para **protótipos HTML** num ponto de entrada só: `node proto.mjs 
 | `design-system <app.html>` | Página de tokens (cores, tipografia, raios...) | `design-system.mjs` |
 | `prints [app.html] [saida]` | Um PNG por tela do protótipo | `prints.mjs` |
 | `projeto <pasta|--todos dir>` | Design System e Storybook de um projeto a partir de `design/design.json`, sem protótipo e sem Playwright | `projeto-design.mjs` |
-| (direto) `node prototipo/stitch-proto.mjs <pasta-stitch> <fluxo.json> <saida>` | Protótipo navegável (moldura de celular, lista de telas, fluxo clicável) a partir de uma exportação do Stitch (`*/code.html`); o `fluxo.json` diz qual botão leva a qual tela | `stitch-proto.mjs` |
+| (direto) `node prototipo/stitch-proto.mjs <pasta-stitch> <fluxo.json> <saida>` | Protótipo navegável (só a moldura de celular; as telas se ligam pelos botões) a partir de uma exportação do Stitch (`*/code.html`); o `fluxo.json` diz qual botão leva a qual tela | `stitch-proto.mjs` |
 | `tudo <app.html>` | Tudo acima, para cada tema, em `out/<tema>/` | `proto.mjs` |
 
 ```bash

@@ -1,30 +1,17 @@
 <!DOCTYPE html><html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Beatspan — protótipo</title><style>
 :root{color-scheme:dark}*{box-sizing:border-box}
-body{margin:0;background:#08050d;color:#f8f7fc;font:14px/1.4 system-ui,sans-serif;display:grid;grid-template-columns:260px 1fr;min-height:100vh}
-aside{padding:18px 14px;border-right:1px solid #2a2234;overflow:auto;max-height:100vh;position:sticky;top:0}
-aside h1{font-size:16px;margin:0 0 4px}aside p{margin:0 0 14px;color:#a9a2b5;font-size:12.5px}
-aside h3{font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:#a9a2b5;margin:16px 0 6px}
-aside button{display:block;width:100%;text-align:left;border:0;background:none;color:inherit;padding:6px 10px;border-radius:8px;cursor:pointer;font:inherit}
-aside button:hover{background:#1f1928}aside button.on{background:#6c2bff;color:#fff}
-main{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;padding:20px}
-.phone{width:410px;height:870px;max-height:92vh;border-radius:44px;background:#000;padding:10px;box-shadow:0 0 0 2px #342d3e,0 20px 60px rgba(108,43,255,.25)}
+html,body{height:100%}body{margin:0;background:#08050d;color:#f8f7fc;display:flex;align-items:center;justify-content:center;overflow:hidden}
+.phone{width:410px;height:870px;max-height:96vh;border-radius:44px;background:#000;padding:10px;box-shadow:0 0 0 2px #342d3e,0 20px 60px rgba(108,43,255,.25)}
 iframe{width:100%;height:100%;border:0;border-radius:34px;background:#08050d}
-.bar{display:flex;gap:10px;align-items:center;color:#a9a2b5;font-size:13px}.bar button{border:1px solid #342d3e;background:#110b1a;color:#f8f7fc;border-radius:999px;padding:5px 14px;cursor:pointer;font:inherit}
-@media(max-width:700px){body{grid-template-columns:1fr}aside{display:none}.phone{width:100%;height:100vh;max-height:none;border-radius:0;padding:0}iframe{border-radius:0}}
+@media(max-width:600px){.phone{width:100%;height:100vh;max-height:none;border-radius:0;padding:0;box-shadow:none}iframe{border-radius:0}}
 </style></head><body>
-<aside><h1>Beatspan — protótipo</h1><p>Clique nos botões da tela ou escolha uma tela aqui.</p><h3>Primeira vez</h3><button data-id="splash">Splash</button><button data-id="primeira_vez">Primeira vez</button><button data-id="privacidade_e_termos">Privacidade e termos</button><button data-id="conex_o_spotify">Conexão Spotify</button><button data-id="conex_o_spotify_di_logo">Conexão Spotify (diálogo)</button><button data-id="sem_spotify_premium">Sem Spotify Premium</button><button data-id="permiss_o_da_c_mera">Permissão da câmera</button><h3>Jogo</h3><button data-id="home">Home</button><button data-id="leitor_de_qr_code">Leitor de QR</button><button data-id="leitor_de_qr_code_buscando">Leitor de QR (buscando)</button><button data-id="vire_o_telefone_contagem">Vire o telefone (contagem)</button><button data-id="vire_o_telefone_girosc_pio">Vire o telefone (giroscópio)</button><button data-id="player_premium_carregando">Player Premium (carregando)</button><button data-id="player_premium">Player Premium</button><h3>Sem Premium (prévia 30s)</h3><button data-id="player_pr_via_30s_carregando">Prévia 30s (carregando)</button><button data-id="player_pr_via_30s_oculto">Prévia 30s (oculto)</button><button data-id="player_pr_via_30s">Prévia 30s</button><button data-id="player_pr_via_30s_salvo">Prévia 30s (salvo)</button><h3>Erros</h3><button data-id="erro_qr_desconhecido">Erro: QR desconhecido</button><button data-id="erro_m_sica_n_o_encontrada">Erro: música não encontrada</button><button data-id="erro_pr_via_indispon_vel">Erro: prévia indisponível</button><button data-id="erro_spotify_n_o_autorizado">Erro: Spotify não autorizado</button><button data-id="erro_sem_conex_o">Erro: sem conexão</button><button data-id="erro_algo_deu_errado">Erro: algo deu errado</button><button data-id="sem_internet">Sem internet</button><h3>Ajuda e ajustes</h3><button data-id="configura_es">Configurações</button><button data-id="como_jogar">Como jogar</button><button data-id="perguntas_frequentes">Perguntas frequentes</button><button data-id="contato">Contato</button><button data-id="contato_valida_o">Contato (validação)</button></aside>
-<main><div class="bar"><button id="back">← Voltar</button><button id="reset">↺ Recomeçar</button><span id="cur"></span></div>
-<div class="phone"><iframe id="f" title="Tela"></iframe></div></main>
+<div class="phone"><iframe id="f" title="Tela"></iframe></div>
 <script>
 var NOMES={"como_jogar":"Como jogar","conex_o_spotify":"Conexão Spotify","conex_o_spotify_di_logo":"Conexão Spotify (diálogo)","configura_es":"Configurações","contato":"Contato","contato_valida_o":"Contato (validação)","erro_algo_deu_errado":"Erro: algo deu errado","erro_m_sica_n_o_encontrada":"Erro: música não encontrada","erro_pr_via_indispon_vel":"Erro: prévia indisponível","erro_qr_desconhecido":"Erro: QR desconhecido","erro_sem_conex_o":"Erro: sem conexão","erro_spotify_n_o_autorizado":"Erro: Spotify não autorizado","home":"Home","leitor_de_qr_code":"Leitor de QR","leitor_de_qr_code_buscando":"Leitor de QR (buscando)","perguntas_frequentes":"Perguntas frequentes","permiss_o_da_c_mera":"Permissão da câmera","player_premium":"Player Premium","player_premium_carregando":"Player Premium (carregando)","player_pr_via_30s":"Prévia 30s","player_pr_via_30s_carregando":"Prévia 30s (carregando)","player_pr_via_30s_oculto":"Prévia 30s (oculto)","player_pr_via_30s_salvo":"Prévia 30s (salvo)","primeira_vez":"Primeira vez","privacidade_e_termos":"Privacidade e termos","sem_internet":"Sem internet","sem_spotify_premium":"Sem Spotify Premium","splash":"Splash","vire_o_telefone_contagem":"Vire o telefone (contagem)","vire_o_telefone_girosc_pio":"Vire o telefone (giroscópio)"},INICIO="splash";
-var f=document.getElementById('f'),hist=[],cur=null,btns=[].slice.call(document.querySelectorAll('aside button'));
-function show(id,push){if(!NOMES[id])return;if(push&&cur)hist.push(cur);cur=id;f.src='telas/'+id+'.html';
- document.getElementById('cur').textContent=NOMES[id];btns.forEach(function(b){b.classList.toggle('on',b.dataset.id===id)});location.hash=id}
+var f=document.getElementById('f'),hist=[],cur=null;
+function show(id,push){if(!NOMES[id])return;if(push&&cur)hist.push(cur);cur=id;f.src='telas/'+id+'.html';document.title=NOMES[id]+' — Beatspan — protótipo';history.replaceState(null,'','#'+id)}
 window.addEventListener('message',function(e){var d=e.data;if(!d||d.beatspan!=='go')return;
  if(d.to==='back'){if(hist.length)show(hist.pop(),false)}else show(d.to,true)});
-btns.forEach(function(b){b.onclick=function(){hist=[];show(b.dataset.id,false)}});
-document.getElementById('back').onclick=function(){if(hist.length)show(hist.pop(),false)};
-document.getElementById('reset').onclick=function(){hist=[];show(INICIO,false)};
 show(location.hash.slice(1)||INICIO,false);
 </script></body></html>
