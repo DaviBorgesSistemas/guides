@@ -1,170 +1,161 @@
-# Nexus Core — Documentação do Projeto
+# Nexus Core — portfólio com painel para editar o próprio conteúdo
 
-O **Nexus Core** é o portfólio pessoal de Davi Cezário Borges: um site público (Hero, Habilidades, Experiência, Projetos, Contato) mais uma área administrativa (login + dashboard CRUD) para editar o conteúdo do próprio site. Destino final planejado: **Flutter** (web primeiro, depois mobile), reproduzindo um design já definido em React/Tailwind.
-**Estado:** protótipo. Há um protótipo React funcional (em outro repositório), um protótipo HTML estático nesta pasta, e prompts do Google Stitch; o app Flutter ainda é boilerplate sem telas.
+![Nexus Core: portfólio com painel próprio](assets/banner.svg)
 
----
+| Ficha | |
+|---|---|
+| Estado | prototipo |
+| Atualizado em | 2026-12-08 |
+| Plataforma | Web primeiro (Flutter Web), depois Android e iOS |
+| Stack | Flutter (destino). Referência: React, TypeScript e Tailwind, sem backend |
+| Código | ainda não há app Flutter. Os repositórios citados no [ESTADO-ATUAL.md](ESTADO-ATUAL.md) (`nexus_core` e `Visual-Reskin-Proposal-layout`) **não estão** em `C:\Projetos\mine` (não verificado) |
 
-## 1. Visão geral e objetivo
+> **Fonte:** o [nexus-core.html](nexus-core.html), o [ESTADO-ATUAL.md](ESTADO-ATUAL.md), o [ROADMAP.md](ROADMAP.md) e o [STITCH-PROMPTS.md](STITCH-PROMPTS.md). Segundo a [ORDEM-PROJETOS.md](../../ORDEM-PROJETOS.md), o projeto **será refeito do zero**: o que existe é referência, não base de código. A triagem da seção 2 é **proposta**.
 
-- **Problema/objetivo:** ter um portfólio publicável que exiba perfil, habilidades, experiência e projetos, com a possibilidade de editar esse conteúdo sem mexer no código.
-- **Público:** visitantes do portfólio (recrutadores, clientes) e o próprio dono, como administrador.
-- **Proposta:** reaproveitar um design já validado (gerado no Figma Make/AI) como especificação para construir o app em Flutter, publicando primeiro como Flutter Web.
-- **Expansão "Nexus Core v2"** (somente em prompts do Stitch): evolução para plataforma multi-portfólio/SaaS, com autenticação real, planos, blog, analytics, depoimentos e mídia.
+## 1. Visão
 
-### Os dois repositórios (conforme `ESTADO-ATUAL.md`)
+**Em uma frase:** um site público com perfil, habilidades, experiência e projetos de Davi Cezário Borges, mais uma área administrativa para editar esse conteúdo sem mexer no código.
 
-| Repositório (fora desta pasta) | Papel | Estado |
+**Nome:** *Nexus* (ponto de ligação) + *Core* (núcleo): o portfólio é o ponto central que reúne e liga os projetos. Nome já em uso desde o protótipo, mantido.
+
+**Problema e público:** o dono precisa de uma vitrine publicável do próprio trabalho. Os visitantes são recrutadores e clientes; o administrador é o próprio dono.
+
+**Princípios**
+
+1. **Conteúdo real antes de código.** Nenhuma tela vale a pena em cima de dados fictícios (`seuusuario`, `TechCorp`).
+2. **Web primeiro.** Um portfólio existe para ser visto num navegador.
+3. **Um design só.** O design de referência é a fonte da verdade (seção 6); o protótipo HTML não pode divergir dele.
+4. **Painel só se compensar.** Um portfólio atualizado raramente pode ser editado no código; o painel exige autenticação real e backend.
+
+## 2. Escopo
+
+Triagem **proposta**, a revisar antes de implementar.
+
+| Funcionalidade | Triagem | Observação |
 |---|---|---|
-| `Visual-Reskin-Proposal-layout` | Protótipo de referência em React + TypeScript + Tailwind, dados mock, dashboard admin com localStorage | Funcional (`npm run dev`) |
-| `nexus_core` | Destino em Flutter | Boilerplate do `flutter create` (`main.dart` ainda é o contador de exemplo); contém cópia estática do protótipo HTML/CSS/JS em `prototype/` |
+| Site público: Hero, Habilidades, Experiência, Projetos, Contato, Footer | essencial | Núcleo do produto; âncoras em uma página só |
+| Layout responsivo (< 768, 768–1024, 1024+ px) | essencial | O mesmo código roda na web e no celular |
+| Publicação em Vercel, Netlify ou Firebase Hosting, com domínio próprio | essencial | |
+| Dados em `shared_preferences` ou fixos no código | essencial | Basta para um site de dados quase estáticos |
+| Painel admin com 4 abas (Perfil, Projetos, Experiências, Habilidades) | depois | Decisão pendente: painel ou editar no código |
+| Login com autenticação real | depois | Só se houver painel; o `admin`/`admin123` do protótipo não vai a produção |
+| Seletor PT/EN | depois | Sem estratégia de tradução |
+| Formulário de contato com envio real | depois | O HTML só tem um botão de e-mail |
+| Dark mode, SEO e analytics | depois | Sem decisão |
+| Expansão v2: contas, planos, blog, depoimentos, mídia, domínio próprio por usuário | cortar do MVP | Vira plataforma multi-portfólio (SaaS); existe só em prompts do Stitch |
 
-Os dois repositórios ficam em `C:\Projetos\mine\nexus_core` e `C:\Projetos\mine\Visual-Reskin-Proposal-layout`; esta pasta serve de referência/planejamento.
+**MVP:** o site público em Flutter Web com conteúdo real, responsivo e publicado em domínio próprio, sem painel. **Pronto quando** as cinco seções abrem com dados reais em celular e desktop e o site está no ar.
 
----
+## 3. Telas e fluxos
 
-## 2. Conteúdo da pasta
+| Tela | O que se faz nela |
+|---|---|
+| Site público (`/`) | Navegar pelas âncoras `#sobre`, `#habilidades`, `#experiencia`, `#projetos`, `#contato`; ver o Hero com estatísticas, cartões de habilidades por categoria, a linha do tempo de experiência e o grid de projetos |
+| Login (`/admin`) | Entrar com usuário e senha *(depois)* |
+| Painel, aba Perfil | Editar nome, título, subtítulo, links, localização, a flag "Disponível" e 3 estatísticas *(depois)* |
+| Painel, aba Projetos | Adicionar, editar e remover projetos *(depois)* |
+| Painel, aba Experiências | Cargo, empresa, período, conquistas e tecnologias *(depois)* |
+| Painel, aba Habilidades | Categorias com chips removíveis *(depois)* |
 
-| Arquivo | Tipo | Para que serve |
-|---|---|---|
-| `ESTADO-ATUAL.md` (~5 KB) | Levantamento | Diagnóstico dos dois repositórios, design definido, modelo de dados, telas do protótipo React e lacunas para o Flutter |
-| `PROPOSTA-ROADMAP.md` (~4 KB) | Roadmap | Prioridades 0 a 4 para chegar a um app Flutter publicável |
-| `nexus-core.html` (~53 KB) | Protótipo HTML/CSS/JS | Protótipo navegável de uma página: Home pública, login e dashboard admin (4 abas) |
-| `nexus-core-stitch-prompts.md` (~39 KB) | Prompts (português) | Design system, 3 telas atuais com abas/modais e 20 prompts de expansão v2 para o Google Stitch |
-| `ChatGPT Image 27 de abr. de 2026, 10_20_11.png` (~435 KB) | Imagem | Captura/mockup da aba "Perfil" do painel admin com pré-visualização ao vivo (descrita na seção 3.4) |
+As telas e os modais, mais 20 prompts da expansão v2 (autenticação, SaaS, analytics, blog), estão em [STITCH-PROMPTS.md](STITCH-PROMPTS.md).
 
----
+**Fluxo principal**
 
-## 3. Funcionalidades, telas e fluxos
+```mermaid
+flowchart LR
+    A["Visitante abre o site"] --> B["Hero"] --> C["Habilidades e experiência"] --> D["Projetos"] --> E["Contato"]
+    F["Dono"] -. "engrenagem do header" .-> G["Login"] -.-> H["Painel: 4 abas"] -. "salvar" .-> A
+```
 
-### 3.1 Site público (rota `/`, single-page com âncoras)
-Header fixo com nome e links `#sobre`, `#habilidades`, `#experiencia`, `#projetos`, `#contato`; Hero com badge "Disponível para novos projetos", título em duas linhas, subtítulo, CTAs (Ver projetos, Entre em contato, Baixar CV) e três estatísticas; Skills em cartões por categoria (Frontend, Backend, DevOps, Soft Skills); Experiência em linha do tempo; Projetos em grid de cartões; Contato; Footer.
-No protótipo React, o Header traz um seletor PT/EN que é só estado local, sem i18n real.
+O que o protótipo HTML realmente faz: três "views" (Home, Login, Dashboard) trocadas por JavaScript. "Entrar" só navega, sem validar; salvar, editar, remover e adicionar são só visuais; os dados são estáticos (sem `localStorage`). No protótipo React (descrito no ESTADO-ATUAL, fora deste repositório) o painel grava em `localStorage`.
 
-### 3.2 Admin (rotas `/admin` e `/admin/dashboard`)
-- **Login:** no protótipo React, usuário/senha fixos no cliente (`admin`/`admin123`) gravando `admin_auth` no localStorage — sem segurança real.
-- **Dashboard:** 4 abas (Perfil, Projetos, Experiências, Habilidades) que editam todo o `PortfolioData` e salvam no localStorage.
+## 4. Regras de negócio
 
-### 3.3 Modelo de dados do protótipo React (`PortfolioData`)
+1. O conteúdo do portfólio é um único objeto `PortfolioData` com `hero`, `projects[]`, `experiences[]` e `skillCategories[]` (seção 5).
+2. Só pode haver **uma** experiência marcada como "atual" por vez (inferido do campo `atual`; o protótipo não valida).
+3. O painel só é acessível autenticado. O login fixo no cliente é aceito apenas no protótipo.
+4. Sem painel, o conteúdo é alterado no código e republicado.
+
+## 5. Dados e arquitetura
+
+Modelo do protótipo React, a portar para classes Dart:
 
 | Entidade | Campos |
 |---|---|
-| `hero` | nome, título (2 linhas), subtítulo, flag "disponível", 3 stats (valor + label), links (GitHub/LinkedIn/e-mail), localização |
-| `projects[]` | título, descrição, tags, imagem, links GitHub/live (4 placeholders com URLs fictícias) |
-| `experiences[]` | cargo, empresa, local, período, flag "atual", descrição, conquistas, tecnologias (2 placeholders) |
-| `skillCategories[]` | Frontend, Backend, DevOps, Soft Skills, cada uma com lista de skills |
+| `hero` | nome, título (2 linhas), subtítulo, flag "disponível", 3 estatísticas (valor e rótulo), links (GitHub, LinkedIn, e-mail), localização |
+| `projects[]` | título, descrição, tags, imagem, links GitHub e ao vivo |
+| `experiences[]` | cargo, empresa, local, período, flag "atual", descrição, conquistas, tecnologias |
+| `skillCategories[]` | nome (Frontend, Backend, DevOps, Soft Skills) e lista de habilidades |
 
-### 3.4 Protótipo HTML `nexus-core.html`
-Um arquivo com três "views" alternadas por JavaScript (`goTo()`):
+```mermaid
+flowchart TB
+    UI["Flutter Web e mobile<br/>AppTheme, AppColors, LayoutBuilder"] --> D["PortfolioData"]
+    D --> L["Fase 1: shared_preferences ou dados no código"]
+    D -. "se houver painel" .-> B["Backend mínimo ou CMS headless<br/>(ex.: Firebase) com autenticação real"]
+    UI --> H["Deploy: flutter build web<br/>Vercel, Netlify ou Firebase Hosting"]
+```
 
-1. **Home (`homeView`):** header sticky (nome "Davi Cezário Borges", tagline "Full Stack · Rev. 2026.08", ícones GitHub/LinkedIn/e-mail e engrenagem de acesso admin), Hero, Habilidades (4 cartões: Frontend com Flutter/React/TypeScript/Next.js; Backend com Node.js/Golang/PostgreSQL/REST-GraphQL; DevOps com Docker/CI-CD/Git/Firebase; Soft Skills), Projetos (apenas **Tagfit** e **Beatspan**, legendados "Fig. 01/02"), Contato (apenas botão "Enviar e-mail") e Footer ("Sheet 01/01 · Construído com Flutter"). A engrenagem leva ao login.
-2. **Login (`loginView`):** cartão com "Área Administrativa", campos Usuário/Senha com botão mostrar/ocultar senha; "Entrar" (e o submit do formulário) apenas navega ao dashboard — não há validação. "Voltar ao portfólio" retorna à Home.
-3. **Dashboard (`dashView`):** sidebar "DCB · Painel" com 4 abas e "Sair" (volta à Home).
-   - **Perfil:** nome, título (textarea de 2 linhas), subtítulo, GitHub, LinkedIn, e-mail, localização, switch "Disponível para novos projetos" e 3 pares de estatísticas.
-   - **Projetos:** cartões Tagfit e Beatspan com editar/remover e botão "Adicionar projeto".
-   - **Experiências:** um cartão ("Desenvolvedor Full Stack", Remoto, Jan 2023 — Presente, tags Flutter/Node.js/Golang) e "Adicionar experiência".
-   - **Habilidades:** cartões por categoria com chips removíveis.
+A `ARQUITETURA.md` ainda não existe e será necessária para passar a `especificado`.
 
-Os botões de salvar/editar/remover/adicionar são apenas visuais (sem handlers); somente navegação entre views, troca de abas e mostrar/ocultar senha têm JavaScript. Os dados são estáticos no HTML (nenhum localStorage). Sem dependências externas além de Google Fonts.
+## 6. Identidade visual
 
-### 3.5 Imagem PNG (descrição)
-Mockup de 2 painéis lado a lado da aba **Perfil** do painel admin, com tema claro azul:
-- **Esquerda — "Perfil" ("Edite as informações que serão exibidas no seu perfil."):** campos Nome ("Davi Cezário Borges"), Título principal ("Desenvolvedor Full Stack"), Destaque / Frase de impacto ("Criando soluções digitais"), Descrição (texto sobre desenvolvimento web moderno), **Cor do destaque** (5 amostras: azul selecionado, roxo, verde-água, rosa, laranja) e GitHub URL (placeholder `https://github.com/seuusuario`).
-- **Direita — "Pré-visualização" ("Veja como seu perfil ficará para os visitantes."):** hero ao vivo com o título em preto, a frase de impacto em azul, a descrição, botão azul "Ver no GitHub" e três botões circulares (LinkedIn, e-mail, X/Twitter).
-O nome do arquivo indica geração pelo ChatGPT em 27/04/2026 (inferido: é uma imagem conceitual). Ela mostra recursos que **não existem** no protótipo HTML nem nos prompts da aba Perfil: seletor de cor de destaque e pré-visualização ao vivo.
+**Estilo:** limpo e corporativo, azul profundo com um acento laranja nos botões de ação.
 
-### 3.6 Prompts Stitch (`nexus-core-stitch-prompts.md`), resumo
+![O logo do Nexus Core](assets/logo.svg)
 
-**Parte 1 — Protótipo atual (3 telas):**
-- **0. Design System** "Nexus Core": cores, tipografia, forma/espaçamento, sombras, ícones estilo lucide e tom visual.
-- **1. Portfolio (landing `/`):** 7 blocos (header fixo 64px, hero com blobs, skills, experiência em timeline, projetos com overlay, contato com formulário e info, footer).
-- **2. Login administrativo (`/admin`):** cartão 400px centralizado, usuário/senha, erro condicional, nota "Acesso restrito".
-- **3. Shell do painel:** header com badge "Admin", "Ver portfólio", "Sair"; sidebar de ~208px; botão Salvar que fica verde "Salvo!".
-- **4 a 7m. Abas e modais:** Perfil (campos + toggle + estatísticas), Projetos (cartões expansíveis + modal Novo/Editar), Experiências (cartões + modal com conquistas e tecnologias), Habilidades (cartões de categoria + modal com seletor de ícone).
+**Logo:** um núcleo laranja ligado por seis linhas a seis nós, dentro de um quadrado azul. O núcleo é o portfólio; os nós são as seções e os projetos que partem dele. Arquivos: [logo.svg](assets/logo.svg) (ícone do app), [mark.svg](assets/mark.svg) (só o símbolo) e [banner.svg](assets/banner.svg).
 
-**Parte 2 — Expansão v2 (4 fases; o título diz 18 telas, há 20 prompts):**
-- **A. Autenticação real:** cadastro (com Google), esqueci a senha, redefinir senha (requisitos de senha), verificação de e-mail (reenvio com contador), conta e segurança (2FA, sessões, excluir conta).
-- **B. Multi-tenant/SaaS:** onboarding em 3 passos (slug com disponibilidade, template), planos e preços (Grátis, Pro R$29/mês, Business R$79/mês, FAQ), meus portfólios, equipe (papéis Proprietário/Editor/Visualizador, convite).
-- **C. Admin robusto:** analytics (KPIs, gráfico de linha, donut), blog (lista + editor rico com SEO), depoimentos (lista + modal), biblioteca de mídia (uso de armazenamento), configurações do site (domínio padrão/customizado, DNS).
-- **D. Público/social:** blog público, post individual, case study de projeto, busca/filtro de projetos por tecnologia.
-
-Ordem sugerida: Design System, Portfolio, Login, Shell, abas, e depois Fases A, B, C, D.
-
----
-
-## 4. Arquitetura e tecnologias
-
-- **Protótipo de referência:** React + TypeScript + Tailwind, rotas `/`, `/admin`, `/admin/dashboard`; persistência em `localStorage` via `loadPortfolioData`/`savePortfolioData`; sem backend.
-- **Destino:** Flutter (web primeiro: `flutter build web`; depois responsivo com `LayoutBuilder`/`MediaQuery` para mobile/tablet).
-- **Persistência inicial proposta:** `shared_preferences` (dados quase estáticos). Se houver edição de fora do dispositivo, um backend mínimo (exemplo citado: Firebase) ou CMS headless.
-- **Pacotes sugeridos no design:** `GoogleFonts.spaceGrotesk()`, classes `AppColors`, `AppSpacing`, `AppTheme`/`AppTypography` (seção "Implementação Flutter" do `DESIGN_GUIDELINES.md`, arquivo que não está nesta pasta).
-- **Segurança:** o login hardcoded é aceito apenas como protótipo; para produção exige autenticação real e persistência fora do navegador. A Fase A da v2 descreve contas reais (cadastro, recuperação, verificação, 2FA).
-- **Breakpoints definidos no guia de design:** < 768, 768–1024, 1024+ px.
-- **Deploy previsto:** Vercel, Netlify ou Firebase Hosting, com domínio próprio.
-
----
-
-## 5. Design / identidade visual
-
-Há **duas identidades diferentes** nesta pasta:
-
-| Aspecto | Design definido (`ESTADO-ATUAL`, prompts Stitch) | `nexus-core.html` |
-|---|---|---|
-| Primária | `#1e3a8a` (clara `#3b82f6`) | `#16324F` (clara `#3E6E96`) |
-| Secundária | `#475569` | `#4C616B` |
-| Acento (CTAs) | `#f97316` laranja | `#C1272D` vermelho |
-| Fundo | branco `#ffffff` | `#F6F7F5` com grade de linhas 40px |
-| Tipografia | Space Grotesk (headings 500–700) + Inter (corpo 300–700) | JetBrains Mono (headings) + IBM Plex Sans (corpo) |
-| Forma | raio 12px; sombras em 3 níveis; blobs decorativos sutis | cantos pequenos (tags 2px); estética de "folha técnica/blueprint" |
-| Detalhes | badge "Disponível" com ponto pulsante; hover com translateY + sombra | marcas de registro (cruzes) fixas nos 4 cantos da tela (ocultas abaixo de 768px), legendas "Fig. 01", "Sheet 01/01" |
-
-Comum aos dois: espaçamento base 8px, container máx. 1280px, seções com py-24 (96px) no design de referência, cards p-6, escala neutra azulada de 50 a 900, ícones de traço fino. Tipografia de referência: H1 72px, H2 48px, H3 24px, corpo 16px, small 14px. Sem dark mode definido. Estados do protótipo HTML: respeita `prefers-reduced-motion` na animação do badge.
-
----
-
-## 6. Como visualizar ou executar
-
-- **Protótipo HTML:** abrir `nexus-core.html` em um navegador (duplo clique; sem build; só precisa de internet para Google Fonts, com fallback para fontes do sistema). Fluxo: Home -> engrenagem -> Login -> "Entrar" -> Dashboard -> "Sair"/"Voltar ao portfólio".
-- **Protótipo React:** no repositório `Visual-Reskin-Proposal-layout`, `npm run dev` (conforme `ESTADO-ATUAL.md`).
-- **Stitch:** colar os prompts de `nexus-core-stitch-prompts.md` (não há outros comandos para o Flutter documentados; o app ainda não tem telas).
-
----
-
-## 7. Roadmap e próximos passos (`PROPOSTA-ROADMAP.md`)
-
-| Prioridade | Conteúdo |
+| Papel | Valor |
 |---|---|
-| 0 — Conteúdo real antes de código | Preencher hero, escolher projetos reais (candidatos: Tagfit, Imaji, Instagram Clone, Beatspan), escrever experiências reais, decidir categorias de skills |
-| 1 — Site público em Flutter Web | Portar o design para `AppTheme`; implementar seções; portar modelo de dados para classes Dart; persistência local; sem admin nesta fase |
-| 2 — Responsividade | Três breakpoints com `LayoutBuilder`/`MediaQuery` |
-| 3 — Painel admin (opcional) | Decidir se vale ter painel ou editar no código e redeployar; se sim, autenticação real e backend/CMS |
-| 4 — Deploy | `flutter build web` em Vercel/Netlify/Firebase Hosting + domínio próprio |
+| Primária | `#1e3a8a` (clara `#3b82f6`) |
+| Secundária | `#475569` |
+| Acento (CTAs) | `#f97316` |
+| Fundo | `#ffffff`, neutros azulados de `#f8fafc` a `#0f172a` |
+| Tipografia | Space Grotesk (títulos, 500–700) e Inter (corpo, 300–700) |
+| Forma | raio 12 px, sombras em 3 níveis, espaçamento base 8 px, container de até 1280 px, ícones de traço fino |
 
-Gaps adicionais do `ESTADO-ATUAL.md`: nenhuma tela Flutter existe; dados ainda são placeholder nos dois repositórios; definir onde os dados vivem.
+Fonte: `DESIGN_GUIDELINES.md`, citado pelo [ESTADO-ATUAL.md](ESTADO-ATUAL.md) mas fora deste repositório (não verificado).
 
----
+**O protótipo HTML usa outra identidade**, de "folha técnica" (blueprint): primária `#16324F`, acento vermelho `#C1272D`, fundo `#F6F7F5` com grade de 40 px, JetBrains Mono e IBM Plex Sans, marcas de registro nos cantos e legendas "Fig. 01". Ela é coerente com um portfólio de desenvolvedor, mas contradiz o design de referência. É preciso escolher uma (seção 9).
 
-## 8. Lacunas e inconsistências
+## 7. Como rodar ou visualizar
 
-1. **Identidade visual divergente:** o `nexus-core.html` (vermelho, JetBrains Mono/IBM Plex) contradiz o design "fonte da verdade" (laranja, Space Grotesk/Inter), embora o roadmap o descreva como "fiel ao design system existente".
-2. **Link de navegação quebrado:** o menu aponta para `#experiencia`, mas o HTML não tem seção "Experiência" (só Sobre, Habilidades, Projetos, Contato); a aba admin de Experiências existe sem contraparte pública.
-3. **Contato:** o prompt Stitch prevê formulário e 4 itens de contato; o HTML só tem um botão "Enviar e-mail" sem destino (`href="#"`). Links de GitHub/LinkedIn/CV/repositório também são `#`.
-4. **Dados diferentes entre artefatos:** `ESTADO-ATUAL` cita 4 projetos e 2 experiências placeholder (TechCorp, StartupX); o HTML usa Tagfit e Beatspan e uma experiência genérica; URLs de exemplo variam (`seuusuario`, `davicb`). Localização e e-mail aparecem preenchidos só no HTML.
-5. **Imagem vs. prompts/HTML:** seletor de cor de destaque, pré-visualização ao vivo, campo "Descrição" e campo "Destaque/Frase de impacto" aparecem na imagem, mas não nos prompts da aba Perfil nem no HTML (que usa "Título" e "Subtítulo"). A imagem também mostra botão X/Twitter, ausente dos demais artefatos.
-6. **Contagem v2:** "18 telas novas" no título vs. 20 prompts (incluindo editor de post e dois modais).
-7. **Estatísticas do hero** ("5+ anos", "50+ projetos", "20+ clientes") são tratadas como placeholder, mas o HTML as apresenta como dado do perfil.
-8. **Persistência:** o roadmap prevê `shared_preferences` (um dado estático por dispositivo), o que não permite editar o site publicado remotamente; a decisão está marcada como pendente.
-9. **i18n:** seletor PT/EN existe no React e no prompt do Stitch, mas não há estratégia de tradução e o HTML não o inclui.
-10. Não há decisão sobre dark mode, SEO, analytics ou envio real do formulário de contato na versão Flutter.
-11. `DESIGN_GUIDELINES.md` e o código dos repositórios são citados mas não estão nesta pasta; as afirmações sobre eles vêm apenas de `ESTADO-ATUAL.md`.
-12. O HTML não tem `<!doctype>`, `<html>`, `<head>`/`<body>` explícitos nem meta viewport (apenas `<title>`, `<link>` e `<style>` no início); abre em modo quirks (inferido).
+Abrir [nexus-core.html](nexus-core.html) no navegador (sem build; a internet só serve às Google Fonts). Fluxo: Home, engrenagem, Login, "Entrar", Dashboard, "Sair". Para colar os prompts no Google Stitch, ver o [STITCH-PROMPTS.md](STITCH-PROMPTS.md).
 
----
+## 8. Roteiro
 
-## 9. Fontes
+Resumo do [ROADMAP.md](ROADMAP.md), que é referência histórica e não plano vigente.
 
-- `C:\Projetos\mine\guides\projects\fila\nexus-core\ESTADO-ATUAL.md`
-- `C:\Projetos\mine\guides\projects\fila\nexus-core\PROPOSTA-ROADMAP.md`
-- `C:\Projetos\mine\guides\projects\fila\nexus-core\nexus-core.html` (lido: cabeçalho/CSS inicial, estrutura completa do corpo e script; CSS intermediário inspecionado por busca)
-- `C:\Projetos\mine\guides\projects\fila\nexus-core\nexus-core-stitch-prompts.md`
-- `C:\Projetos\mine\guides\projects\fila\nexus-core\ChatGPT Image 27 de abr. de 2026, 10_20_11.png`
+| Etapa | Entrega | Pronto quando |
+|---|---|---|
+| 0. Conteúdo real | Hero, projetos reais (Tagfit, Imaji, Instagram Clone, Beatspan), experiências e categorias de habilidades | Nenhum dado fictício sobra |
+| 1. Site público | Tema, seções e modelo de dados em Flutter Web | Cinco seções abrem com dados reais |
+| 2. Responsividade | Três breakpoints | Sem quebra em celular, tablet e desktop |
+| 3. Painel (opcional) | Autenticação real e persistência remota | Decisão tomada e, se sim, edição funcionando |
+| 4. Deploy | Build web e domínio próprio | Site no ar |
+
+## 9. Pontos em aberto
+
+- [ ] Revisar a triagem da seção 2 e decidir se o painel entra.
+- [ ] Escolher uma identidade visual: a do design de referência (azul e laranja) ou a blueprint do HTML. O banner e o logo desta pasta seguem a de referência.
+- [ ] Onde os dados vivem: `shared_preferences` não permite editar o site publicado de fora do aparelho.
+- [ ] Corrigir o HTML: o menu aponta para `#experiencia`, que não existe; "Enviar e-mail", GitHub, LinkedIn e CV são `href="#"`; falta `<!doctype>`, `<head>` e meta viewport.
+- [ ] Dados divergentes entre artefatos: o ESTADO-ATUAL cita 4 projetos e 2 experiências placeholder; o HTML usa Tagfit e Beatspan; URLs de exemplo variam (`seuusuario`, `davicb`).
+- [ ] A imagem PNG mostra seletor de cor de destaque, pré-visualização ao vivo e botão X, que não existem no HTML nem nos prompts da aba Perfil.
+- [ ] O título da v2 diz 18 telas, mas há 20 prompts.
+- [ ] Estatísticas do Hero ("5+ anos", "50+ projetos", "20+ clientes") são placeholder, mas o HTML as exibe como dado.
+- [ ] Sem decisão sobre i18n, dark mode, SEO, analytics e envio real do formulário de contato.
+- [ ] Localizar ou recriar os repositórios `nexus_core` e `Visual-Reskin-Proposal-layout`, e o `DESIGN_GUIDELINES.md`.
+- [ ] Nome: conferir disponibilidade de domínio e de marca **(não verificado)**.
+- [ ] **Duas cópias:** a original fica em `fila/nexus-core/` (o padrão mantém em `fila/` enquanto não há repositório de código, ver [PADRAO.md](../../PADRAO.md)) e `projects-docs/nexus-core/` é uma cópia para o índice de documentação dos projetos. Atualizar as duas juntas.
+
+## 10. Arquivos e fontes
+
+| Arquivo | Conteúdo |
+|---|---|
+| [ESTADO-ATUAL.md](ESTADO-ATUAL.md) | Levantamento dos dois repositórios, design definido, modelo de dados, telas do protótipo React e lacunas |
+| [ROADMAP.md](ROADMAP.md) | Prioridades 0 a 4 até um app Flutter publicável (referência histórica) |
+| [STITCH-PROMPTS.md](STITCH-PROMPTS.md) | Design system, 3 telas atuais com abas e modais, e 20 prompts da expansão v2 |
+| [nexus-core.html](nexus-core.html) | Protótipo navegável de uma página: Home, Login e Dashboard (identidade blueprint) |
+| [mockup-perfil-admin.png](mockup-perfil-admin.png) | Mockup conceitual da aba Perfil com pré-visualização ao vivo (gerado por IA, não corresponde ao HTML) |
+| [assets/](assets/) | Logo, símbolo e banner |

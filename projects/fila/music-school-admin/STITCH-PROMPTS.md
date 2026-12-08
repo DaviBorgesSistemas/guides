@@ -1,6 +1,6 @@
 # Google Stitch — Music School Admin Dashboard
 
-> Registro do projeto de UI gerado no [Google Stitch](https://stitch.withgoogle.com/projects/7177640488207648010). Ainda sem documentação de arquitetura própria — usar [TEMPLATE.md](../../TEMPLATE.md) para gerar quando este projeto entrar em desenvolvimento.
+> Registro do projeto de UI gerado no [Google Stitch](https://stitch.withgoogle.com/projects/7177640488207648010). A arquitetura está em [ARQUITETURA.md](ARQUITETURA.md) (o prompt único de UI é a Parte 5); este arquivo registra só o projeto de UI no Stitch.
 
 - **Link do projeto**: https://stitch.withgoogle.com/projects/7177640488207648010
 - **Dispositivo**: Desktop

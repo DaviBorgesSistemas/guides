@@ -173,5 +173,6 @@ As versões estão no [ROADMAP.md](ROADMAP.md).
 | [STITCH-PROMPTS.md](STITCH-PROMPTS.md) | Design system e prompts de tela |
 | [prototipo/folio.html](prototipo/folio.html) | Protótipo navegável |
 | [assets/](assets/) | Banner e ícone |
+| [design/design-system.html](design/design-system.html) e [design/storybook.html](design/storybook.html) | Design system (cores, fontes, formas) e catálogo de componentes, gerados de [design/design.json](design/design.json) com `node scripts/gtw proto projeto <pasta>` |
 
 No repositório do app ficam `README.md`, `CHANGELOG.md` e `CONTRIBUTING.md`. Em `docs/` de lá continuam, sem cópia aqui: os tutoriais (`guia-folio-flutter.md`, `guia-passo-a-passo.md`, `guia-tela-lendo-seu-celular.md`), o `Folio.fig`, as telas exportadas do Stitch e as evidências da análise de 2026-12-04.

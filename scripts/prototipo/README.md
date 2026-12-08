@@ -8,6 +8,7 @@ Ferramentas para **protótipos HTML** num ponto de entrada só: `node proto.mjs 
 | `storybook <app.html>` | Storybook de componentes | `storybook.mjs` |
 | `design-system <app.html>` | Página de tokens (cores, tipografia, raios...) | `design-system.mjs` |
 | `prints [app.html] [saida]` | Um PNG por tela do protótipo | `prints.mjs` |
+| `projeto <pasta|--todos dir>` | Design System e Storybook de um projeto a partir de `design/design.json`, sem protótipo e sem Playwright | `projeto-design.mjs` |
 | `tudo <app.html>` | Tudo acima, para cada tema, em `out/<tema>/` | `proto.mjs` |
 
 ```bash
@@ -21,6 +22,17 @@ node proto.mjs tudo app.html --themes dusk,folio --out minha-saida
 **Requisitos:** Node.js 18+. `storybook`, `design-system`, `prints` e `tudo` usam Playwright (`cd scripts && npm install && npx playwright install chromium`). `temas` não precisa de nada.
 
 Arquivos: `themes/` `base/` `adapters/` (temas), `template.html` e `nfc-lab.stories.json` (storybook).
+
+### Design System e Storybook de projeto (sem protótipo)
+
+`storybook` e `design-system` abaixo foram feitos para protótipos no formato do NFC Lab (`.phone`, `.scr`, `.nav`). Para os projetos de `projects/projects-docs/`, que na maioria não têm esse protótipo, use `projeto`: ele lê `<projeto>/design/design.json` (cores, fontes, raios, temas, rótulos de exemplo) e escreve `design-system.html` e `storybook.html` na mesma pasta.
+
+```bash
+node proto.mjs projeto ../../projects/projects-docs/cafe        # um projeto
+node proto.mjs projeto --todos ../../projects/projects-docs      # todos com design/design.json
+```
+
+Os componentes do storybook (button, chip, input, card, list item, navegação, alerta, progresso) são montados a partir dos tokens; não são o código do app. Projeto novo: copie um `design.json` existente, troque os valores pelos da seção "Identidade visual" da DOCUMENTACAO.md e rode o comando. Modo escuro aparece quando `tokens` tem `light` e `dark`.
 
 ---
 

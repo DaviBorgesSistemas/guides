@@ -1,171 +1,154 @@
-# Geração Sonora — App de Escola de Música (protótipo)
+# Geração Sonora — app do aluno da escola de música
 
-Protótipo clicável (HTML único, 17 telas) de um app mobile para alunos da escola de música Geração Sonora, em Brasília/DF: agenda de aulas, notificações, materiais didáticos (vídeos, partituras, guias) e perfil do aluno. Acompanha um conjunto de prompts para o Google Stitch que reproduzem o mesmo design system ("Sonora Aurora"). Estado: **protótipo visual com dados de exemplo**, sem back-end nem persistência.
+![Geração Sonora: app da escola de música](assets/banner.svg)
 
-## 1. Visão geral e objetivo
+| Ficha | |
+|---|---|
+| Estado | prototipo |
+| Atualizado em | 2026-12-08 |
+| Plataforma | Mobile (o prompt do Stitch diz "iOS-style"; plataforma real não decidida) |
+| Stack | Protótipo em HTML, CSS e JavaScript puros, arquivo único. Stack do app real não decidida |
+| Código | ainda não há (só o protótipo e os prompts de design) |
 
-- **O que é**: um protótipo de interface (nada funcional além de navegação e interações locais) que apresenta o app do aluno. O rodapé do próprio HTML informa que foi "reconstruído a partir das telas originais do Figma (2018–2020)", com conteúdo de exemplo (lorem ipsum, imagens de banco) onde o dado real não estava disponível.
-- **Público** (conforme o conteúdo das telas): alunos e famílias da escola, que têm aulas em unidades de Brasília.
-- **Proposta de valor** (conforme a tela "Quem somos" e os guias): "Desenvolvemos pessoas através da música"; a jornada inclui o Tour Musical™, o Método Descoberta Musical™, o Gerson App™ (acompanhamento de evolução do aluno) e Recitais.
-- **Dados da escola exibidos**: 4 unidades (Águas Claras, Sudoeste, Asa Sul, Asa Norte), 17 modalidades, atendimento Seg a sex 8h–21h e Sáb 8h–17h (unidade Águas Claras), central de ajuda (61) 99934-3704 e geracaosonora@gmail.com.
+> **Fonte:** o [geracao-sonora-prototipo.html](geracao-sonora-prototipo.html) (17 telas) e o [STITCH-PROMPTS.md](STITCH-PROMPTS.md). O rodapé do HTML diz que foi "reconstruído a partir das telas originais do Figma (2018–2020)", com lorem ipsum e imagens de banco onde faltava dado real; o arquivo do Figma não está na pasta. A **escola Geração Sonora é a cliente**: o nome, o logotipo e o texto institucional são dela. A triagem da seção 2 é **proposta**.
 
-## 2. Conteúdo da pasta
+## 1. Visão
 
-| Arquivo | Tipo | Para que serve |
+**Em uma frase:** o aluno vê a agenda de aulas, as notificações, os materiais didáticos (vídeos, partituras, guias) e o próprio perfil, no celular.
+
+**Problema e público:** alunos e famílias de uma escola de música em Brasília/DF, com 4 unidades (Águas Claras, Sudoeste, Asa Sul, Asa Norte), 17 modalidades, atendimento de seg a sex 8h–21h e sáb 8h–17h (Águas Claras) e central de ajuda no (61) 99934-3704. A escola se apresenta como "Desenvolvemos pessoas através da música", com Tour Musical™, Método Descoberta Musical™, Gerson App™ e Recitais (afirmações da escola, **não verificadas**).
+
+**Princípios** (do design "Sonora Aurora")
+
+1. **Suave e musical.** Cantos generosos, vidro flutuante, gradientes sutis; sem neon e sem preto ou branco puros.
+2. **Âmbar é a marca.** Teal para sucesso, coral para alerta e exclusão.
+3. **Estados vazios cuidados.** Toda lista tem a sua mensagem ("Nada marcado", "Nenhuma notificação por aqui").
+
+## 2. Escopo
+
+Triagem **proposta**: o material não traz requisitos nem backlog.
+
+| Funcionalidade | Triagem | Observação |
 |---|---|---|
-| `geracao-sonora-prototipo.html` (~890 KB, 1007 linhas) | Protótipo HTML/CSS/JS autocontido | App em moldura de celular 375x812 com 17 telas navegáveis. O tamanho vem de 20 imagens embutidas em base64 (`data:image`; logo, fotos, thumbnails); as linhas 464, 473 e 538 têm ~270 KB cada. |
-| `geracao-sonora-stitch-prompts.md` (~18 KB, 238 linhas) | Prompts de design | Bloco "Design System" (Sonora Aurora) e 18 prompts em inglês, um por tela, para o Google Stitch. Os textos de UI dentro dos prompts já estão em português. |
+| Login, criar conta e redefinir senha | essencial | No protótipo, só visual |
+| Agenda mensal com detalhe do dia | essencial | Eventos de exemplo (dias 12, 20 e 27) |
+| Notificações com detalhe e exclusão | essencial | Aula, vencimento do plano, aniversário |
+| Perfil, edição do perfil e saldo de aulas | essencial | 48 aulas no pacote, 35 restantes (exemplo) |
+| Materiais: vídeos, partituras e guias | depois | Hoje só visual: o player não reproduz e a partitura é decorativa |
+| Reagendamento, renovação de plano e troca de unidade | depois | Não representados |
+| Favoritar e progresso de vídeos | depois | O ícone existe, sem ação |
+| Acompanhamento de evolução (Gerson App™) | depois | Citado no texto institucional, sem relação clara com este app |
 
-## 3. Funcionalidades, telas e fluxos
+**MVP:** login, agenda, notificações e perfil com dados reais da escola. **Pronto quando** o aluno entra com a própria conta e vê suas aulas e seu saldo.
 
-### 3.1 Mapa de navegação
+## 3. Telas e fluxos
 
-Navegação por função `go(nome)`, que alterna a classe `.active` entre os elementos `.screen`. A barra inferior flutuante tem 5 abas (Home, Agenda, Notificações, Material, Perfil); as telas filhas de Material (vídeos, partituras, apostilas e seus detalhes) mantêm a aba "Material" ativa.
+17 ids de navegação (`SCREEN_MAP`), em moldura de celular 375×812. A barra inferior tem 5 abas: Home, Agenda, Notificações, Material e Perfil.
 
-```
-Splash --toque--> Login --Entrar--> Home <--> Agenda | Notificações | Material | Perfil
-Login --> Esqueci minha senha --> Verifique seu email --> Login
-Login --> Criar conta --> Login
-Material --> Vídeos --> Player
-Material --> Partituras --> Visualizador de partitura
-Material --> Guias e Conteúdos --> Detalhe do guia
-Perfil --> Editar perfil --> Perfil
-Agenda --dia--> bottom sheet de detalhe do dia
-Notificações --item--> bottom sheet de detalhe
-```
-
-### 3.2 Telas (17 ids em `SCREEN_MAP`)
-
-| Tela | Conteúdo e comportamento |
+| Tela | O que se faz nela |
 |---|---|
-| Splash | Fundo escuro `#0E0C08` com brilho âmbar, logo, wordmark "GERAÇÃO / SONORA", equalizador animado de 5 barras e "toque para continuar". Clique leva ao login. |
-| Login | E-mail e senha pré-preenchidos (campos estáticos, não editáveis), link "Esqueceu sua senha?", botão "Entrar" (vai direto para Home, sem validação), "Criar conta". |
-| Esqueci minha senha | Ícone de chave, campo de e-mail editável (`contenteditable`), botão "Enviar link". |
-| Verifique seu email | Confirmação "Enviamos um link de redefinição... expira em 30 minutos", "Voltar para o login", "Reenviar email" (volta à tela anterior). |
-| Criar conta | Campos editáveis: nome completo, e-mail, telefone, instrumento de interesse, senha (estática); botão "Criar conta" volta ao login. |
-| Home ("Quem somos") | Texto institucional, foto, três indicadores (4 unidades, 17 modalidades, Brasília/DF). |
-| Agenda | Calendário mensal gerado por JS (cabeçalho "Junho 2020"); dias 12, 20 e 27 têm evento (ponto âmbar). Clique em qualquer dia abre bottom sheet com os eventos ou o estado vazio "Nada marcado". |
-| Notificações | Cabeçalho âmbar com contador "(n) Notificações" e lixeira (limpar tudo). Cada item tem ícone, status (check teal ou x coral), título, data/hora e lixeira individual; clique abre sheet com detalhe e botão "Excluir notificação". Estado vazio "Nenhuma notificação por aqui". |
-| Material (hub) | Saudação "Bom dia / Luis Araujo", avatar, banner "O que você quer aprender hoje?" e três cards: Vídeos (17 modalidades), Partituras (Repertório clássico), Apostilas (Guias e conteúdos). |
-| Vídeos | Busca em tempo real e lista de 8 modalidades com thumbnail, descrição, duração, tags e selo de concluído. Qualquer card abre o mesmo player. |
-| Player | Layout vertical "deitado": barra de progresso vertical (17:04 / 57:40, valores fixos), título rotacionado, controles centrais e ícones de ação. Apenas visual; não reproduz vídeo. |
-| Partituras | Busca e lista de 6 peças com compositor. |
-| Visualizador de partitura | Título, opus e compositor; quatro pautas "aleatórias" decorativas geradas por `randomStaff()` (cinco linhas, clave de sol e notas em alturas fixas pelo array `heights`). Não há partitura real. |
-| Guias e Conteúdos (apostilas) | Busca e lista de 3 artigos. |
-| Detalhe do guia | Tags de categoria e público, tempo de leitura e seções com subtítulo e parágrafo. |
-| Perfil | Capa, avatar, nome e linhas: documento, telefone, instrumento, unidade (com endereço), pacote, aulas restantes, central de ajuda (`alert` com telefone/e-mail/horário) e "Sair da conta" (`alert` mock e volta ao login). |
-| Editar perfil | Campos editáveis (nome, documento, telefone, instrumento), "Nova senha (opcional)", avatar com selo de câmera e botão "Salvar alterações" (volta ao Perfil sem salvar). |
+| Splash | Ver a marca, o equalizador animado e tocar para continuar |
+| Login | E-mail e senha (estáticos), "Esqueceu sua senha?", "Entrar" (sem validação) e "Criar conta" |
+| Esqueci minha senha e Verifique seu email | Informar o e-mail, enviar o link (expira em 30 minutos) e reenviar |
+| Criar conta | Nome, e-mail, telefone, instrumento de interesse e senha |
+| Home ("Quem somos") | Ler o texto institucional e os três indicadores (4 unidades, 17 modalidades, Brasília/DF) |
+| Agenda | Calendário de Junho de 2020; tocar num dia abre o detalhe ou "Nada marcado" |
+| Notificações | Ver o contador, abrir o detalhe e excluir uma ou todas |
+| Material | Hub com Vídeos (17 modalidades), Partituras e Apostilas |
+| Vídeos e Player | Buscar entre 8 modalidades e abrir o player (visual, 17:04 / 57:40 fixos) |
+| Partituras e Visualizador | Buscar entre 6 peças e ver pautas decorativas |
+| Guias e Detalhe do guia | Buscar entre 3 artigos e ler as seções |
+| Perfil e Editar perfil | Ver documento, telefone, instrumento, unidade, pacote e aulas restantes; ajuda; sair; editar (sem salvar) |
 
-### 3.3 Dados de exemplo embutidos no JavaScript
+**Fluxo principal**
 
-| Conjunto | Conteúdo |
-|---|---|
-| `videoData` (8) | Violão, Piano, Bateria, Canto, Guitarra, Violino, Cavaquinho, Teoria Musical; cada um com família (Cordas, Teclas e fole, Ritmo e percussão, Voz e formação), tagline, duração, tags (nível Iniciante/Intermediário/Avançado), flag `done` e imagem. Os títulos são renderizados como "Aulas de X". |
-| `sheetData` (6) | Für Elise (Beethoven, WoO 59), Fantasia (Bach, BWV 906), Adieu (Schubert, D. 957), Sonata No. 56 (Cimarosa), Romance sem Palavras (Fauré, Op. 17), Bailado Infantil (Villa-Lobos). |
-| `apostilaData` (3) | "Como escolher um instrumento musical para uma criança?" (Descoberta musical, Para famílias, 7 min), "É tarde para aprender música depois de adulto?" (Realização pessoal, Para adultos, 8 min), "Como escolher uma escola de música em Brasília?" (Guia local, Para alunos e famílias, 9 min), cada um com 5 ou 6 seções de texto. |
-| `notifData` (6) | Três tipos duplicados: "Aniversáriante" (27/05, 15:40), "Seu plano vence daqui a 5 dias" (27/05, 12:30), "Aula de Guitarra" (20/05, 14:30). |
-| `dayEvents` | Dia 12: Aula de Guitarra 14:30 (Prof. Vitor Azevedo); dia 20: Aula de Violão 10:00 (Prof. Daniel Barbosa); dia 27: vencimento do plano 12:30 e aniversário de aluno 15:40. |
-| Aluno de exemplo | Luis Araujo, documento 147.910.293-80, Violão, unidade Águas Claras (Av. das Castanheiras, Qd. 101, Ed. Laguna Mall, Loja 06), pacote de 48 aulas, 35 restantes. |
+```mermaid
+flowchart LR
+    A["Splash"] --> B["Login"] --> C["Home"]
+    C --> D["Agenda"]
+    C --> E["Notificações"]
+    C --> F["Material: vídeos, partituras, guias"]
+    C --> G["Perfil"]
+```
 
-A busca (`filterList`) faz filtro de substring sobre o JSON do item (sem acentuação normalizada) e exibe estado vazio se não houver resultado.
+Interações reais: navegação por `go(nome)`, bottom sheet (agenda e notificações), busca nas três listas (substring sem normalizar acentos), exclusão de notificações em memória e campos `contenteditable`. Ajuda e "Sair" usam `alert`.
 
-### 3.4 Interações implementadas
+## 4. Regras de negócio
 
-Navegação entre telas, bottom sheet (genérico, usado por agenda e notificações), busca nas três listas, exclusão individual e em massa de notificações (apenas em memória; reiniciam ao recarregar), campos `contenteditable` nos formulários de cadastro/edição, `alert` nativo para ajuda e logout.
+O protótipo não define regras. O que aparece nos dados de exemplo e vale confirmar com a escola:
 
-## 4. Arquitetura e tecnologias
+1. O aluno tem um pacote de aulas e um saldo (48 e 35 no exemplo).
+2. O plano vence numa data, e a notificação avisa 5 dias antes (inferido do exemplo).
+3. A redefinição de senha envia um link que expira em 30 minutos.
+4. Cada aluno pertence a uma unidade.
 
-- **Stack do protótipo**: HTML, CSS e JavaScript vanilla em um único arquivo; sem frameworks, sem build, sem bibliotecas externas, sem chamadas de rede. Imagens em base64 embutidas; ícones como `<symbol>` SVG em um sprite inline (cerca de 40 ícones, `<use href="#i-...">`).
-- **Estado**: variáveis globais em memória (`notifData`, `DATASETS` etc.). Não há `localStorage` nem back-end.
-- **Renderização**: telas estáticas no HTML; listas e calendário gerados por template literals; barra inferior montada por `buildNav()` a partir do array `TABS` e do mapa `NAV_HOSTS`.
-- **Moldura**: `.phone` 375x812 com notch simulado e barra de status fixa ("09:30"). O corpo da página tem fundo escuro com gradientes e a legenda "Geração Sonora · Protótipo interativo".
-- **Back-end, API, autenticação, modelo de dados reais**: não existem nesta pasta. Os prompts de Stitch citam apenas a aparência; nenhuma decisão de stack para o app real é documentada.
+## 5. Dados e arquitetura
 
-## 5. Design / identidade visual — "Sonora Aurora"
+Tudo em memória, sem `localStorage` nem back-end: `videoData` (8), `sheetData` (6), `apostilaData` (3), `notifData` (6, três tipos duplicados) e `dayEvents`. Aluno de exemplo: Luis Araujo, violão, unidade Águas Claras, 35 aulas restantes. As telas estáticas ficam no HTML; listas e calendário saem de template literals; a barra inferior é montada por `buildNav()`. Ícones em sprite SVG inline. As 20 imagens embutidas em base64 explicam os ~890 KB do arquivo.
 
-Declarado como "token system" em `:root` do HTML e como "Design System" nos prompts. Estilo: suave, elegante, inspirado em música; cantos generosos, elementos de vidro flutuantes, gradientes sutis; evita neon/ciberpunk e preto/branco puros.
+Back-end, API, autenticação e modelo de dados reais não existem. A [ORDEM-PROJETOS.md](../../ORDEM-PROJETOS.md) (item 10) discute unir este app ao [music-school-admin](../music-school-admin/): decidir se o app do aluno é o PWA do painel ou um app Flutter consumindo a API NestJS.
 
-### 5.1 Paleta (tokens de `:root`)
+## 6. Identidade visual
+
+**Estilo "Sonora Aurora":** claro e quente, âmbar como marca, inspirado em música.
+
+![O ícone do app Geração Sonora](assets/logo.svg)
+
+**Marca da escola:** o logotipo oficial é dela e está em PNG: [logo-completo.png](assets/logo-completo.png) (símbolo e nome), [logo-simbolo.png](assets/logo-simbolo.png) (quatro figuras em volta de uma nota musical, com ondas de som) e [logo-nome.png](assets/logo-nome.png) ("GERAÇÃO" em âmbar, "SONORA" em cinza, fonte de estilo retrô).
+
+**Ícone do app (proposta):** [logo.svg](assets/logo.svg) em SVG, com as quatro figuras do símbolo oficial em âmbar em volta de uma nota, sobre o fundo escuro da splash (`#0E0C08`) e um equalizador teal e âmbar embaixo. É uma releitura simplificada, não substitui o logotipo da escola; falta a aprovação dela. Também há [mark.svg](assets/mark.svg) (só o símbolo) e [banner.svg](assets/banner.svg).
 
 | Token | Valor | Uso |
 |---|---|---|
-| `--ink` | `#171410` | Texto principal |
-| `--ink-600` | `#5B5548` | Texto secundário |
-| `--ink-300` | `#B9B2A2` | Bordas, placeholders |
+| `--ink` / `--ink-600` / `--ink-300` | `#171410` / `#5B5548` / `#B9B2A2` | Texto principal, secundário, bordas |
 | `--paper` | `#FBF8F2` | Fundo das telas |
 | `--surface` / `--surface-tint` | `#FFFFFF` / `#F2ECDD` | Cards / inputs e chips |
 | `--amber-100/400/500/600/700` | `#FBE8C3`, `#EFB13C`, `#E7A73C`, `#C9862A`, `#9C6A1F` | Marca, botões, destaques |
 | `--teal-100/500/600` | `#D3F1EA`, `#1FAFA0`, `#178C80` | Sucesso, acento secundário |
 | `--coral-100/500` | `#FBDCD5`, `#E15A46` | Alertas, exclusão |
 
-O HTML ainda define "aliases legados" (`--yellow`, `--gray-900` etc.) para regras antigas. Há cores fora dos tokens: rosa `#C56AA0` e roxo `#7C6FCF` (acentos dos cards Partituras e Apostilas) e azul `#3049C4` no botão "Salvar" do Editar perfil.
+Fora dos tokens: rosa `#C56AA0` e roxo `#7C6FCF` (cards Partituras e Apostilas) e azul `#3049C4` (botão "Salvar" do Editar perfil).
 
-### 5.2 Tipografia, formas e componentes
+- **Tipografia:** fonte sans do sistema, títulos em peso 800; horas, durações e datas em fonte monoespaçada.
+- **Formas:** raios de 14, 20 e 28 px e pílula; sombras `--shadow-soft` e `--shadow-elev`.
+- **Componentes:** barra inferior em cápsula de vidro com aba ativa em círculo âmbar, botão pílula com gradiente âmbar, bottom sheet com alça e equalizador de 5 barras como assinatura musical.
 
-- Fonte sans do sistema (`-apple-system`, `Segoe UI`, Roboto etc.), títulos em peso 800 com leve espaçamento negativo; dados numéricos (horas, durações, datas, contadores) em fonte monoespaçada (`--font-mono`).
-- Raios `--r-sm` 14, `--r-md` 20, `--r-lg` 28 px e `--r-full` (pílula); sombras `--shadow-soft` e `--shadow-elev`.
-- Componentes: barra inferior em "cápsula de vidro" (blur, 5 abas, aba ativa com círculo âmbar), botão pílula com gradiente âmbar (`.btn-enter`), cards com sombra suave, topbar com botões circulares fantasma (voltar/favoritar), campos de formulário em `--surface-tint`, bottom sheet com alça, estado vazio padronizado, equalizador de 5 barras como assinatura musical.
+O [STITCH-PROMPTS.md](STITCH-PROMPTS.md) traz o bloco de Design System e 18 prompts em inglês, um por tela, com os textos de UI em português.
 
-### 5.3 Prompts do Stitch (`geracao-sonora-stitch-prompts.md`)
+## 7. Como rodar ou visualizar
 
-O arquivo orienta colar o bloco de Design System no início e depois um prompt por tela, repetindo paleta e tipografia. Os 18 prompts geram:
+Abrir [geracao-sonora-prototipo.html](geracao-sonora-prototipo.html) no navegador (sem servidor nem internet). Clicar na splash e em "Entrar" leva à Home. Para o Stitch, colar o bloco "Design System" e depois cada prompt.
 
-| Nº | Tela | O que o prompt descreve |
+## 8. Roteiro
+
+Sem roteiro no material. Proposta mínima:
+
+| Etapa | Entrega | Pronto quando |
 |---|---|---|
-| 1 | Splash | Fundo escuro, brilho âmbar, logo (quatro figuras âmbar orbitando uma nota), equalizador âmbar-teal. |
-| 2 | Login | Logo, campos Email/Password, "Esqueceu sua senha?", botão "Entrar". |
-| 3 | Home ("Quem somos") | Foto de estúdio, dois parágrafos, três chips de estatística. |
-| 4 | Agenda | "Junho 2026", grade mensal, três dias com ponto âmbar. |
-| 5 | Agenda, detalhe do dia | Bottom sheet com "20 de junho", horário e aula. |
-| 6 | Notificações | Cabeçalho âmbar "(3) Notificações" e lista com ícones e status. |
-| 7 | Material Hub | Saudação, banner e três cards (Vídeos teal, Partituras rosa, Apostilas roxo). |
-| 8 | Lista de vídeos | Busca em pílula, cards com thumbnails por família de instrumento. |
-| 9 | Video Player | Player escuro com barra vertical, título rotacionado, controles centrais. |
-| 10 | Lista de partituras | Busca e cards com ilustração de partitura. |
-| 11 | Visualizador de partitura | Cartão com pautas, clave e notas. |
-| 12 | Guias e Conteúdos | Busca e cards com ícone de lâmpada. |
-| 13 | Detalhe do guia | Tags, tempo de leitura e seções. |
-| 14 | Perfil | Capa, avatar sobreposto, lista de dados e "Sair da conta". |
-| 15 | Esqueci minha senha | Ícone de chave, e-mail e "Enviar link". |
-| 16 | Verifique seu email | Ícone de envelope com check teal, "Voltar para o login", "Reenviar email". |
-| 17 | Criar conta | Formulário de 5 campos. |
-| 18 | Editar perfil | Avatar com selo de câmera, campos, "Salvar alterações". |
+| 1. Escopo | Decidir o escopo e se o app é PWA ou Flutter | Decisão escrita em `ARQUITETURA.md` |
+| 2. Dados reais | Login, agenda, notificações e perfil conectados | Aluno vê as próprias aulas |
+| 3. Materiais | Player, partituras e guias reais | Conteúdo carregado de verdade |
 
-Os 18 prompts cobrem as mesmas telas do protótipo (o protótipo tem 17 ids de navegação mais o bottom sheet, que o prompt 5 representa).
+## 9. Pontos em aberto
 
-## 6. Como visualizar ou executar
+- [ ] Revisar a triagem da seção 2 com a escola.
+- [ ] Aprovar o ícone proposto, ou usar o logotipo oficial.
+- [ ] **Ano da agenda:** o protótipo mostra "Junho 2020" e o prompt pede "Junho 2026".
+- [ ] **Telefone do aluno inconsistente:** `(61) 98352-7325` no Perfil, `(94) 8352-7325` nos formulários do HTML e `(61) 8352-7325` nos prompts.
+- [ ] **Contagem de notificações:** o HTML começa com 6 itens, o prompt mostra 3 e o `<div>` inicial diz 1 (sobrescrito pelo JS).
+- [ ] **Player:** mostra sempre 17:04 / 57:40, e usa `caret-down` como botão principal em vez de play.
+- [ ] Rótulo da aba `home` em minúsculas, e cores fora dos tokens (seção 6).
+- [ ] **Dados pessoais no protótipo:** o e-mail de login é um endereço pessoal do autor e o documento `147.910.293-80` não está marcado como fictício; trocar por dados de exemplo antes de compartilhar.
+- [ ] Campos de senha sem alternar visibilidade; e-mail do login não editável.
+- [ ] A lista de vídeos mostra 8 modalidades, mas o hub diz 17.
+- [ ] Plataforma-alvo, stack e integração com o Gerson App™.
+- [ ] Os logotipos PNG pesam 200 a 450 KB cada; otimizar antes de usar em app.
+- [ ] **Duas cópias:** a original fica em `fila/geracaosonora/` (ver [PADRAO.md](../../PADRAO.md)) e `projects-docs/geracaosonora/` é uma cópia para o índice de documentação dos projetos. Atualizar as duas juntas.
 
-1. Abrir `geracao-sonora-prototipo.html` em um navegador moderno (duplo clique; não precisa de servidor nem de internet).
-2. Clicar na splash para entrar; "Entrar" no login leva à Home sem validar credenciais.
-3. Para gerar as telas no Google Stitch, colar o bloco "Design System" e depois cada prompt do arquivo `.md`.
+## 10. Arquivos e fontes
 
-Nenhum comando de build, instalação ou teste existe nesta pasta.
-
-## 7. Roadmap, pendências e próximos passos
-
-Nenhum roadmap, backlog ou plano de implementação é descrito nos arquivos. Pendências implícitas no próprio protótipo (inferido do que é mock):
-
-- (inferido) Player de vídeo, leitura de partituras e envio de e-mail de redefinição são apenas visuais.
-- (inferido) Notificações, agenda, perfil e saldo de aulas dependem de dados reais ainda não definidos.
-- O rodapé admite que há "lorem ipsum" e imagens de banco no lugar de dados reais.
-
-## 8. Lacunas e inconsistências encontradas
-
-1. **Ano da agenda**: o protótipo mostra "Junho 2020" (e o dia 1 de junho de 2020 cai numa segunda-feira, coerente com o calendário gerado: 31 de maio como domingo), enquanto o prompt do Stitch pede "Junho 2026". As datas das notificações (27/05, 20/05) não informam ano.
-2. **Telefone do aluno**: "(61) 98352-7325" no Perfil, "(94) 8352-7325" nos campos de Criar conta e Editar perfil do HTML e "(61) 8352-7325" nos prompts de Criar conta e Editar perfil.
-3. **Contagem de notificações**: o HTML começa com 6 itens (três tipos repetidos duas vezes); o prompt mostra "(3) Notificações"; o `<div>` inicial do HTML contém o texto "(1) Notificações", sobrescrito por JS ao carregar.
-4. **Vídeo "concluído"**: a lista de vídeos usa selo de check, mas o player mostra sempre 17:04/57:40, independente do vídeo clicado; os ícones de controle do player usam `caret-down` como botão principal (apesar de o prompt pedir um triângulo de play) e `caret-up`/`chevrons-down` como pular.
-5. **Rótulo da aba "home"**: o array `TABS` define o rótulo "home" em minúsculas, enquanto os demais (Agenda, Notificações, Material, Perfil) usam inicial maiúscula (o prompt pede "Home").
-6. **Cores fora do sistema**: `#3049C4` no "Salvar" do Editar perfil, rosa e roxo nos cards de Material, contrariando a paleta de tokens (o prompt 7 cita rosa/magenta e roxo).
-7. **E-mail fixo**: o login, "Esqueci minha senha" e "Verifique seu email" usam `borges.davi.cezar@gmail.com` (aparentemente e-mail pessoal do autor, (inferido)), distinto do aluno "Luis Araujo".
-8. **Dados pessoais de exemplo**: o documento CPF-like "147.910.293-80" aparece no Perfil e no Editar perfil; não está indicado se é fictício.
-9. **Campos de senha**: são visuais; o ícone de olho não alterna a visibilidade; o campo de e-mail do login não é editável (os outros formulários são).
-10. **Funcionalidades não representadas**: favoritar (ícone de bookmark sem ação), lista de modalidades "17" (apenas 8 vídeos), progresso de vídeos, renovação de plano, seleção de unidade, saldo de aulas dinâmico, reagendamento.
-11. **Falta de definição de produto**: não há requisitos, regras de negócio, integrações (por exemplo, o "Gerson App™" é citado no texto institucional sem relação explícita com este app), plataforma-alvo (o prompt diz "iOS-style mobile app"), nem decisão sobre stack real.
-12. **Origem das telas**: a nota de rodapé cita telas do Figma de 2018–2020; o arquivo do Figma não está na pasta.
-13. **Avisos**: o texto institucional e os guias fazem afirmações de marketing (por exemplo, marcas "Tour Musical™", "Método Descoberta Musical™") que não foram verificadas.
-
-## 9. Fontes
-
-- `C:\Projetos\mine\guides\projects\fila\geracaosonora\geracao-sonora-prototipo.html` (CSS, marcação, scripts e dados lidos integralmente; as imagens base64 foram ignoradas)
-- `C:\Projetos\mine\guides\projects\fila\geracaosonora\geracao-sonora-stitch-prompts.md` (lido integralmente)
+| Arquivo | Conteúdo |
+|---|---|
+| [geracao-sonora-prototipo.html](geracao-sonora-prototipo.html) | Protótipo autocontido com 17 telas navegáveis (~890 KB, 20 imagens em base64) |
+| [STITCH-PROMPTS.md](STITCH-PROMPTS.md) | Design System "Sonora Aurora" e 18 prompts, um por tela |
+| [assets/](assets/) | Logotipos oficiais da escola (PNG) e ícone, símbolo e banner em SVG |

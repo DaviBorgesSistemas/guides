@@ -2,6 +2,7 @@
 // proto — ferramentas de protótipo HTML num lugar só.
 //   node proto.mjs temas <list|build|learn> ...   refaz um .md/.html em todos os temas (themify.mjs)
 //   node proto.mjs storybook <app.html> ...        storybook de componentes (storybook.mjs)
+//   node proto.mjs projeto <pasta|--todos dir>     design system + storybook de um projeto, a partir de design/design.json (projeto-design.mjs)
 //   node proto.mjs design-system <app.html> ...    página de tokens (design-system.mjs)
 //   node proto.mjs prints [app.html] [saida] ...   um print por tela (prints.mjs)
 //   node proto.mjs tudo <app.html> [--themes a,b] [--stories f.json] [--out dir]
@@ -13,7 +14,7 @@ import { existsSync } from 'node:fs';
 
 const HERE = dirname(fileURLToPath(import.meta.url));
 const [cmd, ...rest] = process.argv.slice(2);
-const FILES = { temas: 'themify.mjs', storybook: 'storybook.mjs', 'design-system': 'design-system.mjs', prints: 'prints.mjs' };
+const FILES = { temas: 'themify.mjs', storybook: 'storybook.mjs', 'design-system': 'design-system.mjs', prints: 'prints.mjs', projeto: 'projeto-design.mjs' };
 const run = (file, a) => {
   const r = spawnSync(process.execPath, [join(HERE, file), ...a], { stdio: 'inherit' });
   if (r.status) process.exit(r.status);
@@ -38,6 +39,6 @@ else if (cmd === 'tudo') {
     run('prints.mjs', [app, join(out, id, 'prints')]);
   }
 } else {
-  console.log(`uso: node proto.mjs <temas|storybook|design-system|prints|tudo> ...\nVeja README.md desta pasta.`);
+  console.log(`uso: node proto.mjs <temas|storybook|design-system|prints|projeto|tudo> ...\nVeja README.md desta pasta.`);
   process.exit(cmd ? 1 : 0);
 }

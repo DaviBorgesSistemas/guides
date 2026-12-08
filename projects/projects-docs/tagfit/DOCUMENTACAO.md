@@ -167,3 +167,4 @@ Abra [prototipo/tagfit.html](prototipo/tagfit.html) no navegador. É um arquivo 
 | [FITCALC-FORMULAS.md](FITCALC-FORMULAS.md) | Fórmulas, faixas e validações das calculadoras do FitCalc original |
 | [prototipo/tagfit.html](prototipo/tagfit.html) | Protótipo navegável |
 | [assets/](assets/) | Logo e banner |
+| [design/design-system.html](design/design-system.html) e [design/storybook.html](design/storybook.html) | Design system (cores, fontes, formas) e catálogo de componentes, gerados de [design/design.json](design/design.json) com `node scripts/gtw proto projeto <pasta>` |

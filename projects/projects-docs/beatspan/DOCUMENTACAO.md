@@ -174,5 +174,6 @@ Retomada, na ordem sugerida pelos débitos. As versões de produto estão no [RO
 | [ferramentas/prensa-beatspan.html](ferramentas/prensa-beatspan.html) | Monta e imprime o baralho |
 | [ferramentas/gerador-qr-teste.html](ferramentas/gerador-qr-teste.html) | Mostra o QR de uma carta na tela, para testar sem imprimir |
 | [assets/icon.png](assets/icon.png) | Ícone do app |
+| [design/design-system.html](design/design-system.html) e [design/storybook.html](design/storybook.html) | Design system (cores, fontes, formas) e catálogo de componentes, gerados de [design/design.json](design/design.json) com `node scripts/gtw proto projeto <pasta>` |
 
 No repositório do app: `README.md`, `README.en.md`, `CHANGELOG.md` e `scripts/spotify_playlist_sync_README.md`.

@@ -214,3 +214,4 @@ O `ROADMAP.md` só passa a ser obrigatório quando o app for lançado.
 | [prototipo/prototipo-treino-livre.html](prototipo/prototipo-treino-livre.html) | Protótipo navegável |
 | [assets/logo.svg](assets/logo.svg) | Logo |
 | [assets/banner.svg](assets/banner.svg) | Banner |
+| [design/design-system.html](design/design-system.html) e [design/storybook.html](design/storybook.html) | Design system (cores, fontes, formas) e catálogo de componentes, gerados de [design/design.json](design/design.json) com `node scripts/gtw proto projeto <pasta>` |

@@ -138,3 +138,4 @@ As decisões de produto ficam em [ARQUITETURA.md](ARQUITETURA.md#pendências-de-
 | [REFERENCIAS-WEB.md](REFERENCIAS-WEB.md) | 16 sites de referência para o site institucional |
 | [prototipo/](prototipo/) | Site, portal e painel navegáveis, com a identidade da cliente |
 | [assets/](assets/) | Banner desta documentação e ícone do app de campo |
+| [design/design-system.html](design/design-system.html) e [design/storybook.html](design/storybook.html) | Design system (cores, fontes, formas) e catálogo de componentes, gerados de [design/design.json](design/design.json) com `node scripts/gtw proto projeto <pasta>` |

@@ -1,6 +1,6 @@
 # Geração Sonora — Prompts para o Google Stitch
 
-**Como usar:** no Stitch escolha o modo **App** e anexe a logo indicada em cada tela (logo_3.png no Splash/Login, logo_1.png na Home); sem anexo ele redesenha a logo em texto. Cole primeiro o bloco "Design System" (uma vez, para o Stitch fixar o estilo) e, em seguida, gere cada tela colando o prompt correspondente. Os prompts estão em inglês porque geradores de UI por IA costumam responder com mais qualidade e consistência nesse idioma — mas todo o conteúdo de texto das telas já vem em português, exatamente como deve aparecer no app.
+**Como usar:** no Stitch escolha o modo **App** e anexe a logo indicada em cada tela (assets/logo-completo.png no Splash/Login, assets/logo-nome.png na Home); sem anexo ele redesenha a logo em texto. Cole primeiro o bloco "Design System" (uma vez, para o Stitch fixar o estilo) e, em seguida, gere cada tela colando o prompt correspondente. Os prompts estão em inglês porque geradores de UI por IA costumam responder com mais qualidade e consistência nesse idioma — mas todo o conteúdo de texto das telas já vem em português, exatamente como deve aparecer no app.
 
 Todos os prompts referenciam o mesmo sistema visual ("Sonora Aurora"), então repita a paleta/tipografia em cada um — isso ajuda o modelo a manter consistência mesmo gerando telas em conversas separadas.
 
@@ -47,7 +47,7 @@ Brand assets: when a logo image is attached, place it exactly as supplied (trans
 ```
 Mobile app splash screen for "Geração Sonora", a music school app, following the Sonora Aurora design system (see above).
 Dark warm background (#0E0C08) with a soft radial amber glow coming from the top center.
-Centered vertically: the official Geração Sonora stacked logo (attach logo_3.png): an amber icon of four dancing figures around a music note with two sound-wave arcs, above the wordmark "GERAÇÃO" in amber and "SONORA" in warm gray, both in a retro-futuristic inline/double-stroke display typeface with a tilde on the Ã. Use the logo exactly as supplied (transparent PNG), do not redraw it.
+Centered vertically: the official Geração Sonora stacked logo (attach assets/logo-completo.png): an amber icon of four dancing figures around a music note with two sound-wave arcs, above the wordmark "GERAÇÃO" in amber and "SONORA" in warm gray, both in a retro-futuristic inline/double-stroke display typeface with a tilde on the Ã. Use the logo exactly as supplied (transparent PNG), do not redraw it.
 Below the logo, a small animated 5-bar equalizer/waveform graphic in amber-to-teal gradient.
 Near the bottom, small muted uppercase text: "toque para continuar".
 No status bar content needed besides time. Minimal, cinematic, elegant.
@@ -56,7 +56,7 @@ No status bar content needed besides time. Minimal, cinematic, elegant.
 ## 2. Login
 ```
 Mobile login screen for "Geração Sonora" music school app, Sonora Aurora design system.
-Warm ivory background (#FBF8F2). Centered near top: the official stacked logo lockup (attach logo_3.png: icon above "GERAÇÃO SONORA" wordmark), about 170px wide, used exactly as supplied.
+Warm ivory background (#FBF8F2). Centered near top: the official stacked logo lockup (attach assets/logo-completo.png: icon above "GERAÇÃO SONORA" wordmark), about 170px wide, used exactly as supplied.
 Below: a form with:
 - Label "Email" above a rounded input field (background #F2ECDD, 20px radius) containing "borges.davi.cezar@gmail.com"
 - Label "Password" above a similar rounded field with masked dots and an eye icon on the right to toggle visibility
@@ -69,7 +69,7 @@ Clean, warm, friendly, generous spacing.
 ## 3. Home ("Quem somos")
 ```
 Mobile home/about screen for "Geração Sonora" music school app, Sonora Aurora design system, ivory background.
-Top: small centered brand wordmark logo (attach logo_1.png: "GERAÇÃO" amber over "SONORA" gray, wordmark only, about 150px wide, used exactly as supplied).
+Top: small centered brand wordmark logo (attach assets/logo-nome.png: "GERAÇÃO" amber over "SONORA" gray, wordmark only, about 150px wide, used exactly as supplied).
 Below: large bold heading "Quem somos".
 A rounded photo (20px radius, soft shadow) of a warm, dimly lit music rehearsal studio with a drum kit and mic stand.
 Below the photo, two short paragraphs of body text in muted dark gray:

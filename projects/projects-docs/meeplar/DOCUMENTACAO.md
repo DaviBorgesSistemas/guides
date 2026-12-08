@@ -174,3 +174,4 @@ Sete sprints de 7 dias (0 a 6), só front-end. O resumo está abaixo; o detalhe,
 | [ARQUITETURA.md](ARQUITETURA.md) | Decisões de stack, estrutura de pastas, dados, regras, sincronização, impressão, boas práticas, sprints e um prompt único do Stitch |
 | [STITCH-PROMPTS.md](STITCH-PROMPTS.md) | Prompt mestre, ícone, galeria de temas e um prompt por tela, com a identidade de cada jogo |
 | [assets/](assets/) | Logo, símbolo, banner e o logo nas cores de cada jogo |
+| [design/design-system.html](design/design-system.html) e [design/storybook.html](design/storybook.html) | Design system (cores, fontes, formas) e catálogo de componentes, gerados de [design/design.json](design/design.json) com `node scripts/gtw proto projeto <pasta>` |

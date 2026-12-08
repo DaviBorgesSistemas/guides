@@ -38,6 +38,7 @@ Nomes fixos. Só crie o arquivo quando houver o que escrever nele.
 | `prototipo/` | HTML navegável | opcional | não |
 | `ferramentas/` | Páginas e scripts de apoio ao projeto | opcional | não |
 | `assets/` | Logo e imagens | opcional | não |
+| `design/` | `design.json` (tokens), `design-system.html` e `storybook.html`, gerados por `node scripts/gtw proto projeto <pasta>`. **Só em `projects-docs/`**: não existe na cópia de `fila/` | opcional | não |
 
 Documento específico do projeto (ex.: `PIPELINE-CARTAS.md`) pode existir, em `MAIUSCULAS-COM-HIFEN.md`, desde que apareça na seção "Arquivos e fontes" da `DOCUMENTACAO.md`.
 
