@@ -1,0 +1,2379 @@
+<!doctype html><html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>🎼 Music School Admin Dashboard — Documentação Técnica Completa · Music School Admin</title><link rel="stylesheet" href="../_static/app.css">
+<style>:root{--accent:#170338}html[data-theme=dark]{--accent:#170338}</style>
+<script>(function(){var t=localStorage.getItem('pd-theme')||(matchMedia('(prefers-color-scheme:dark)').matches?'dark':'light');document.documentElement.dataset.theme=t})()</script></head><body class="proj"><header class="top"><a class="brand" href="../index.html"><span class="dot"></span>Projetos</a>
+<div class="search"><input id="q" type="search" placeholder="Buscar em todos os projetos…" autocomplete="off"><div id="res" hidden></div></div>
+<button id="theme" type="button" title="Alternar claro/escuro">◐</button></header>
+<main class="wrap"><section class="phead"><img class="plogo" src="assets/logo.svg" alt=""><div><h1>Music School Admin</h1><p>painel de gestão da escola de música</p><div class="chips"><span class="chip estado e-especificado">especificado</span><span class="chip">Web desktop-first</span></div></div></section>
+<nav class="tabs"><a href="index.html" class="on">Documentação</a><a href="_prototipos.html" class="">Protótipos</a><a href="_assets.html" class="">Assets <small>3</small></a><a href="_design.html" class="">Design</a></nav>
+<div class="cols"><aside class="docs"><b>Documentos</b><a href="index.html" class="">Documentação<small>DOCUMENTACAO.md</small></a><a href="ARQUITETURA.html" class="on">Arquitetura<small>ARQUITETURA.md</small></a><a href="STITCH-PROMPTS.html" class="">Prompts do Stitch<small>STITCH-PROMPTS.md</small></a></aside>
+<article class="md"><h1 id="music-school-admin-dashboard-documentação-técnica-completa">🎼 Music School Admin Dashboard — Documentação Técnica Completa<a class="anchor" href="#music-school-admin-dashboard-documentação-técnica-completa" aria-label="link para esta seção">#</a></h1>
+<blockquote>
+<p>Mapa da mina para o desenvolvimento full-stack de um <strong>dashboard administrativo para escola de música</strong> (conservatório/escola de instrumentos), com <strong>Next.js (React/TypeScript)</strong> no front-end e <strong>Node.js (TypeScript/NestJS)</strong> no back-end.
+Este documento é uma referência arquitetural. Ele <strong>não contém o código-fonte da aplicação</strong> — apenas decisões, estruturas, contratos de API e roteiro de execução.</p>
+</blockquote>
+<h2 id="índice">📚 Índice<a class="anchor" href="#índice" aria-label="link para esta seção">#</a></h2>
+<ol>
+<li><a href="#parte-1---decisões-tecnológicas-justificadas">Decisões Tecnológicas</a></li>
+<li><a href="#parte-2---arquitetura-do-sistema">Arquitetura do Sistema</a><ul>
+<li>2.1 <a href="#21-diagrama-de-arquitetura-em-textoascii">Diagrama de Arquitetura</a></li>
+<li>2.2 <a href="#22-estrutura-de-pastas-completa">Estrutura de Pastas</a></li>
+<li>2.3 <a href="#23-modelagem-do-banco-de-dados">Modelagem do Banco de Dados</a></li>
+<li>2.4 <a href="#24-endpoints-da-api-rest--tempo-real">Endpoints da API</a></li>
+<li>2.5 <a href="#25-fluxos-de-autenticação-e-autorização">Fluxos de Autenticação</a></li>
+</ul>
+</li>
+<li><a href="#parte-3---boas-práticas-e-diretrizes">Boas Práticas e Diretrizes</a></li>
+<li><a href="#parte-4---roteiro-de-desenvolvimento-passo-a-passo">Roteiro de Desenvolvimento</a></li>
+<li><a href="#parte-5---prompt-para-google-stitch-uiux">Prompt para Google Stitch (UI/UX)</a></li>
+</ol>
+<hr>
+<h2 id="parte-1---decisões-tecnológicas-justificadas">PARTE 1 - DECISÕES TECNOLÓGICAS (Justificadas)<a class="anchor" href="#parte-1---decisões-tecnológicas-justificadas" aria-label="link para esta seção">#</a></h2>
+<blockquote>
+<p>⚠️ Cada decisão abaixo é otimizada para o contexto de um <strong>dashboard administrativo desktop-first</strong>: telas densas em dados (tabelas, formulários multi-etapa, calendários, relatórios financeiros), múltiplos perfis de acesso (admin, instrutor, aluno/responsável), forte necessidade de <strong>consistência transacional</strong> (matrícula ↔ turma ↔ pagamento) e uso majoritário em navegador de trabalho (secretaria, coordenação pedagógica), não em campo/mobile.</p>
+</blockquote>
+<h3 id="11-front-end-nextjs-reacttypescript-vs-flutter-web-vs-vuenuxt">1.1 Front-end: Next.js (React/TypeScript) vs. Flutter Web vs. Vue/Nuxt<a class="anchor" href="#11-front-end-nextjs-reacttypescript-vs-flutter-web-vs-vuenuxt" aria-label="link para esta seção">#</a></h3>
+<div class="tw"><table>
+<thead>
+<tr>
+<th>Critério</th>
+<th>Next.js (React) ✅</th>
+<th>Flutter Web</th>
+<th>Vue/Nuxt</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Adequação a dashboards desktop com muitas tabelas/forms</td>
+<td>Ecossistema maduríssimo de componentes de dashboard (TanStack Table, shadcn/ui, React Hook Form)</td>
+<td>Bom para apps visuais/animados, mas componentes de &quot;tabela densa de dados&quot; e formulários complexos exigem mais trabalho manual (widgets não foram desenhados para isso)</td>
+<td>Também maduro, mas ecossistema de componentes enterprise é menor que o do React</td>
+</tr>
+<tr>
+<td>SEO / SSR (login, páginas públicas de matrícula)</td>
+<td>Nativo (App Router, SSR/SSG/ISR)</td>
+<td>Fraco — Flutter Web renderiza em <code>&lt;canvas&gt;</code>/CanvasKit, HTML semântico limitado, SEO ruim</td>
+<td>Bom (Nuxt tem SSR nativo), mas ecossistema menor</td>
+</tr>
+<tr>
+<td>Acessibilidade (a11y)</td>
+<td>HTML real, ARIA nativo, leitor de tela funciona bem — importante para um sistema usado por secretaria/administração o dia todo</td>
+<td>HTML sintético; acessibilidade historicamente fraca no Flutter Web</td>
+<td>Boa, HTML real</td>
+</tr>
+<tr>
+<td>Tamanho do bundle inicial / TTI (Time to Interactive)</td>
+<td>Code-splitting automático por rota, bundle inicial pequeno</td>
+<td>Bundle inicial pesado (motor de renderização + fontes embarcadas), ruim para primeira carga de um dashboard acessado via link direto</td>
+<td>Bundle pequeno, comparável ao React</td>
+</tr>
+<tr>
+<td>Contratação/mão de obra e maturidade de bibliotecas para &quot;admin dashboard&quot; (gráficos, DataGrid, DatePicker, calendário de agenda)</td>
+<td>Enorme: Recharts/Nivo, TanStack Table/Query, FullCalendar, React Big Calendar</td>
+<td>Ecossistema mais voltado a apps mobile-first; menos exemplos prontos de &quot;admin panel&quot;</td>
+<td>Bom, mas menor que React</td>
+</tr>
+</tbody></table></div>
+<p><strong>✅ Escolha final: Next.js 14+ (React 18, TypeScript, App Router).</strong>
+<strong>Por quê:</strong> este produto é, por definição, um <strong>admin dashboard desktop-first</strong> — o oposto do caso de uso onde Flutter brilha (apps visuais mobile multiplataforma com muita animação, como o Instagram Clone). Aqui o que importa é: tabelas densas com paginação/filtro/ordenação server-side, formulários multi-etapa (wizards de matrícula), calendário de aulas, HTML semântico acessível para uso profissional prolongado (8h/dia por uma secretaria), e SEO/SSR para páginas de login e talvez um portal público de matrícula. O ecossistema React tem, de longe, o maior catálogo de componentes prontos para exatamente esse tipo de aplicação (TanStack Table, shadcn/ui, React Hook Form + Zod, FullCalendar). Flutter Web ainda tem problemas reais de acessibilidade e SEO por renderizar em canvas, o que é uma desvantagem direta para um painel administrativo. Uma versão mobile mínima (para instrutores consultarem a agenda, ou responsáveis verem boletos) é viável como <strong>PWA responsivo</strong> do próprio Next.js, sem precisar de um segundo código-base.</p>
+<h3 id="12-back-end-nodejs-nestjstypescript-vs-go-vs-python-django-vs-java-spring-boot">1.2 Back-end: Node.js (NestJS/TypeScript) vs. Go vs. Python (Django) vs. Java (Spring Boot)<a class="anchor" href="#12-back-end-nodejs-nestjstypescript-vs-go-vs-python-django-vs-java-spring-boot" aria-label="link para esta seção">#</a></h3>
+<div class="tw"><table>
+<thead>
+<tr>
+<th>Critério</th>
+<th>Node.js + NestJS (TS) ✅</th>
+<th>Go</th>
+<th>Python (Django)</th>
+<th>Java (Spring Boot)</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Adequação ao domínio (CRUD rico, regras de negócio, muitas entidades relacionadas)</td>
+<td>Excelente — NestJS traz Injeção de Dependência, Módulos e Decorators que organizam bem domínios complexos (matrícula, turma, pagamento, presença)</td>
+<td>Ótimo em concorrência, mas escrever CRUDs ricos e validação de DTO é mais verboso — Go não tem um framework &quot;batteries included&quot; equivalente ao Nest</td>
+<td>Excelente para CRUD (Django Admin, ORM maduro), mas tipagem dinâmica pesa em um domínio com muitas regras de negócio entrelaçadas</td>
+<td>Excelente para domínios corporativos complexos, mas overhead de boilerplate e tempo de desenvolvimento maior</td>
+</tr>
+<tr>
+<td>Concorrência/carga esperada</td>
+<td>Um dashboard administrativo de escola tem carga <strong>moderada e previsível</strong> (dezenas a poucas centenas de usuários simultâneos: secretaria, professores, alunos) — event loop do Node é mais que suficiente, sem exigir o paralelismo massivo de uma rede social</td>
+<td>Concorrência altíssima (goroutines) — poder computacional não aproveitado neste domínio</td>
+<td>Boa para a carga esperada</td>
+<td>Boa, mas footprint de memória/JVM é desproporcional para a escala do produto</td>
+</tr>
+<tr>
+<td>Tipagem compartilhada front/back</td>
+<td>TypeScript ponta a ponta — DTOs, tipos de resposta e até validação (Zod) podem ser compartilhados/espelhados entre Next.js e NestJS, reduzindo bugs de contrato de API</td>
+<td>Tipagem forte, mas sem compartilhamento de tipos com o front (linguagens diferentes)</td>
+<td>Tipagem opcional (type hints), sem compartilhamento nativo com TS</td>
+<td>Tipagem forte, mas sem compartilhamento com TS</td>
+</tr>
+<tr>
+<td>Curva de aprendizado / produtividade para CRUD+regras de negócio</td>
+<td>Alta produtividade — Decorators (<code>@Controller</code>, <code>@Injectable</code>), Pipes de validação e Guards prontos aceleram exatamente o tipo de tela que este produto tem (formulários, listagens, permissões por papel)</td>
+<td>Precisa montar mais manualmente (roteamento, DI, validação)</td>
+<td>Alta produtividade também (Django), mas stack seria inteiramente diferente da do front (perde o benefício do TS compartilhado)</td>
+<td>Alta robustez, mas produtividade menor no dia a dia de features</td>
+</tr>
+<tr>
+<td>Ecossistema para regras de negócio &quot;corporativas&quot; (RBAC, agendamento, cálculo de mensalidade/atraso, jobs agendados)</td>
+<td>Maduro: <code>@nestjs/schedule</code> (cron de geração de boletos/lembretes), <code>casl</code>/Guards para RBAC, <code>bullmq</code> para filas</td>
+<td>Exigiria mais código próprio para os mesmos padrões</td>
+<td>Maduro (Celery, Django permissions)</td>
+<td>Muito maduro (Spring Security, Spring Batch), mas peso arquitetural desproporcional ao escopo</td>
+</tr>
+</tbody></table></div>
+<p><strong>✅ Escolha final: Node.js + NestJS + TypeScript.</strong>
+<strong>Por quê:</strong> o domínio de uma escola de música é <strong>rico em regras de negócio e relacionamentos</strong> (aluno → matrícula → turma → instrutor → horário → pagamento → avaliação), mas com <strong>carga de tráfego moderada</strong> — não é um sistema que precisa de milhares de conexões concorrentes como uma rede social, então o diferencial de concorrência do Go não é o fator decisivo aqui. O que pesa mais é <strong>velocidade de desenvolvimento de CRUDs bem estruturados com regras de autorização por papel (admin/instrutor/aluno)</strong> — e é exatamente para isso que o NestJS foi desenhado (Módulos, Guards, Interceptors, Pipes de validação). Usar <strong>TypeScript em toda a stack</strong> (Next.js + NestJS) permite compartilhar contratos de tipos/DTOs entre front e back, reduzindo uma classe inteira de bugs de integração — vantagem que nenhuma combinação com Go, Python ou Java oferece com a mesma naturalidade.</p>
+<h3 id="13-banco-de-dados-postgresql-vs-mongodb-vs-mysql">1.3 Banco de Dados: PostgreSQL vs. MongoDB vs. MySQL<a class="anchor" href="#13-banco-de-dados-postgresql-vs-mongodb-vs-mysql" aria-label="link para esta seção">#</a></h3>
+<div class="tw"><table>
+<thead>
+<tr>
+<th>Critério</th>
+<th>PostgreSQL ✅</th>
+<th>MongoDB</th>
+<th>MySQL</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Consistência relacional/transacional</td>
+<td>ACID completo, essencial para: uma matrícula não pode existir sem aluno e turma; um pagamento não pode ficar &quot;órfão&quot;; vagas de turma não podem estourar sob concorrência (<code>SELECT ... FOR UPDATE</code>)</td>
+<td>Eventual/documento — o domínio é fortemente relacional (aluno↔turma↔instrutor↔pagamento), forçaria <code>$lookup</code>s custosos ou desnormalização arriscada</td>
+<td>ACID também, mas recursos avançados (JSONB rico, CTEs recursivas, particionamento nativo, extensões) são mais limitados</td>
+</tr>
+<tr>
+<td>Modelagem do domínio (alunos, turmas M:N via matrículas, horários recorrentes, pagamentos parcelados)</td>
+<td>Relacionamentos N:N nativos com integridade referencial garantida por FK — crítico para não cobrar mensalidade de matrícula cancelada, por exemplo</td>
+<td>Requereria replicar dados entre coleções (ex: nome do aluno duplicado em várias matrículas), risco real de inconsistência em um sistema financeiro</td>
+<td>Similar ao Postgres, funcional, mas ecossistema de tooling/relatórios é menos rico</td>
+</tr>
+<tr>
+<td>Relatórios financeiros e consultas analíticas (inadimplência, ocupação de turma, receita por instrumento)</td>
+<td>Window functions, CTEs, <code>GROUP BY</code> avançado, extensões como <code>pg_stat_statements</code> para tuning</td>
+<td>Agregação via pipeline é poderosa mas menos natural para relatórios tabulares tradicionais</td>
+<td>Suporta, mas com menos recursos analíticos que o Postgres</td>
+</tr>
+<tr>
+<td>Tipos avançados úteis ao domínio</td>
+<td><code>JSONB</code> (ex: preferências de horário, metadados de avaliação), <code>daterange</code>/<code>tsrange</code> (períodos de matrícula, bloqueios de agenda), Full Text Search (busca de alunos/instrutores)</td>
+<td>JSON nativo, mas sem JOINs eficientes para o restante do modelo relacional</td>
+<td>JSON existe, suporte a tipos de intervalo é mais limitado</td>
+</tr>
+</tbody></table></div>
+<p><strong>✅ Escolha final: PostgreSQL.</strong>
+<strong>Por quê:</strong> um sistema de gestão escolar é o exemplo canônico de domínio <strong>fortemente relacional e transacional</strong>: matrícula depende de aluno e turma existirem; pagamento depende de matrícula; presença depende de aula agendada; vaga de turma não pode ser vendida duas vezes sob concorrência. O PostgreSQL garante essas invariantes via <strong>FKs, constraints e transações ACID</strong> de forma nativa, algo que o MongoDB exigiria reconstruir na camada de aplicação (com risco real de inconsistência financeira — inaceitável em um sistema que lida com mensalidades). Além disso, o Postgres oferece <code>JSONB</code> para os poucos campos verdadeiramente semiestruturados (ex: metadados de uma avaliação de repertório) sem abrir mão da integridade relacional no restante do schema.</p>
+<h3 id="14-orm-no-nodejs-prisma-vs-typeorm-vs-drizzle">1.4 ORM no Node.js: Prisma vs. TypeORM vs. Drizzle<a class="anchor" href="#14-orm-no-nodejs-prisma-vs-typeorm-vs-drizzle" aria-label="link para esta seção">#</a></h3>
+<div class="tw"><table>
+<thead>
+<tr>
+<th>Critério</th>
+<th>Prisma ✅</th>
+<th>TypeORM</th>
+<th>Drizzle</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Segurança contra SQL Injection</td>
+<td>Queries sempre parametrizadas via Query Engine próprio</td>
+<td>Parametrizadas, mas Query Builder manual é mais fácil de usar incorretamente</td>
+<td>Parametrizadas, API mais &quot;SQL-like&quot; exige mais atenção do dev</td>
+</tr>
+<tr>
+<td>Produtividade (schema, migrations, tipos)</td>
+<td><code>schema.prisma</code> declarativo gera migrations E tipos TypeScript automaticamente a partir de uma única fonte de verdade</td>
+<td>Migrations e entidades como classes decoradas — mais boilerplate, geração de tipos menos automática</td>
+<td>Muito leve e performático, mas migrations/tooling ainda menos &quot;batteries included&quot; que o Prisma</td>
+</tr>
+<tr>
+<td>Integração com NestJS</td>
+<td>Excelente, padrão de mercado (<code>@nestjs/prisma</code> / módulo customizado)</td>
+<td>Integração histórica/nativa do Nest (<code>@nestjs/typeorm</code>), mas com problemas conhecidos de N+1 e lazy loading confuso</td>
+<td>Integração possível, porém menos madura/documentada com Nest especificamente</td>
+</tr>
+<tr>
+<td>DX (Prisma Studio, autocomplete, type-safety ponta a ponta)</td>
+<td>Prisma Studio (GUI de inspeção de dados), autocomplete rico, erros de tipo em compile-time quando o schema muda</td>
+<td>DX inferior, decorators espalhados nas entidades tornam o schema menos &quot;visível&quot; em um único lugar</td>
+<td>DX muito boa para quem prefere SQL explícito, mas exige mais conhecimento de SQL da equipe</td>
+</tr>
+<tr>
+<td>Suporte a transações e relações complexas (matrícula + pagamento + atualização de vaga na mesma transação)</td>
+<td><code>$transaction()</code> interativo bem documentado</td>
+<td>Suporta, via <code>QueryRunner</code>, mais verboso</td>
+<td>Suporta, API baixo nível</td>
+</tr>
+</tbody></table></div>
+<p><strong>✅ Escolha final: Prisma.</strong>
+<strong>Por quê:</strong> o domínio tem dezenas de entidades relacionadas e a produtividade de ter <strong>um único <code>schema.prisma</code></strong> como fonte de verdade — gerando migrations versionadas E os tipos TypeScript do cliente automaticamente — reduz drasticamente o retrabalho manual de manter models sincronizados com o banco (problema recorrente no TypeORM). A segurança contra SQL Injection é garantida por padrão (todas as queries parametrizadas pelo Query Engine do Prisma), e o suporte a transações interativas (<code>prisma.$transaction</code>) cobre bem o caso crítico de &quot;criar matrícula + gerar primeira cobrança + decrementar vaga da turma&quot; como operação atômica.</p>
+<h3 id="15-framework-web-no-nodejs-nestjs-vs-express-vs-fastify">1.5 Framework Web no Node.js: NestJS vs. Express vs. Fastify<a class="anchor" href="#15-framework-web-no-nodejs-nestjs-vs-express-vs-fastify" aria-label="link para esta seção">#</a></h3>
+<div class="tw"><table>
+<thead>
+<tr>
+<th>Critério</th>
+<th>NestJS ✅</th>
+<th>Express</th>
+<th>Fastify</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Estrutura para domínio grande (dezenas de entidades: alunos, turmas, matrículas, pagamentos, avaliações, eventos)</td>
+<td>Arquitetura modular imposta (Módulos, Controllers, Providers) — escala bem em equipes e em número de entidades</td>
+<td>Sem estrutura opinativa — cresce desorganizado se a equipe não impuser convenções próprias</td>
+<td>Performance altíssima, mas também sem estrutura opinativa por padrão</td>
+</tr>
+<tr>
+<td>Validação e DI nativas</td>
+<td><code>class-validator</code> + <code>class-transformer</code> integrados via Pipes; DI nativa facilita testes (mock de serviços)</td>
+<td>Requer bibliotecas de terceiros montadas manualmente (<code>express-validator</code>, container de DI externo)</td>
+<td>Schema-based validation nativo (JSON Schema), rápido, mas DI não é nativa</td>
+</tr>
+<tr>
+<td>RBAC (papéis admin/instrutor/aluno) e Guards</td>
+<td><code>Guards</code> + <code>Decorators</code> customizados (<code>@Roles(&#39;admin&#39;)</code>) — padrão consolidado e legível</td>
+<td>Implementado via middlewares customizados, mais artesanal</td>
+<td>Também via plugins/hooks, funcional mas menos padronizado que Nest</td>
+</tr>
+<tr>
+<td>Performance</td>
+<td>Muito boa (roda sobre Express ou, opcionalmente, sobre o adapter Fastify)</td>
+<td>Boa, mas sem otimizações de serialização</td>
+<td>A mais rápida do ecossistema Node (schema-based serialization)</td>
+</tr>
+<tr>
+<td>Curva de aprendizado</td>
+<td>Média-alta (Decorators, Módulos, Injeção de Dependência — inspirado em Angular)</td>
+<td>Baixa</td>
+<td>Baixa-média</td>
+</tr>
+</tbody></table></div>
+<p><strong>✅ Escolha final: NestJS</strong> (usando o adapter <strong>Fastify</strong> por baixo, para ganhar a performance de serialização do Fastify sem abrir mão da estrutura do Nest).
+<strong>Por quê:</strong> um dashboard administrativo com múltiplos papéis de acesso (admin, instrutor, aluno/responsável) e dezenas de entidades relacionadas se beneficia diretamente da <strong>estrutura modular imposta pelo NestJS</strong> — cada domínio (Alunos, Turmas, Matrículas, Pagamentos, Agenda) vira um <code>Module</code> isolado e testável, com <code>Guards</code> padronizados para controle de acesso por papel. Isso evita o &quot;espaguete de middlewares&quot; comum em projetos Express que crescem sem disciplina. Rodando o <strong>adapter Fastify</strong> dentro do Nest, ainda se ganha desempenho de serialização JSON sem abrir mão dessa organização.</p>
+<h3 id="16-gerenciamento-de-estadodados-no-front-end-tanstack-query-zustand-vs-redux-toolkit-vs-só-context-api">1.6 Gerenciamento de Estado/Dados no Front-end: TanStack Query + Zustand vs. Redux Toolkit vs. só Context API<a class="anchor" href="#16-gerenciamento-de-estadodados-no-front-end-tanstack-query-zustand-vs-redux-toolkit-vs-só-context-api" aria-label="link para esta seção">#</a></h3>
+<div class="tw"><table>
+<thead>
+<tr>
+<th>Critério</th>
+<th>TanStack Query + Zustand ✅</th>
+<th>Redux Toolkit</th>
+<th>Context API pura</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Cache de dados de servidor (listagens paginadas, filtros, refetch automático)</td>
+<td>TanStack Query é feito exatamente para isso: cache, invalidação, refetch em foco de janela, paginação/infinite scroll prontos</td>
+<td>Redux não resolve cache de servidor nativamente — precisaria de RTK Query (redundante com a proposta)</td>
+<td>Nenhum suporte nativo — reimplementar cache manualmente é inviável em um dashboard com dezenas de listagens</td>
+</tr>
+<tr>
+<td>Estado de UI local/global simples (sidebar aberta, tema, wizard em andamento)</td>
+<td>Zustand — API mínima, sem boilerplate de actions/reducers</td>
+<td>Muito boilerplate para estados simples, mesmo com Toolkit</td>
+<td>Funciona para estados pequenos, mas re-renderiza a árvore inteira sem seletores</td>
+</tr>
+<tr>
+<td>Boilerplate</td>
+<td>Baixo (hooks declarativos: <code>useQuery</code>, <code>useMutation</code>, stores Zustand de poucas linhas)</td>
+<td>Médio mesmo com Toolkit (slices, actions)</td>
+<td>Baixo, mas não escala bem para estados globais complexos</td>
+</tr>
+<tr>
+<td>Adequação ao padrão de dashboard (tabelas com paginação/filtro/ordenação server-side, formulários com autosave)</td>
+<td>Ideal — <code>useQuery</code> por endpoint de listagem, <code>useMutation</code> para forms, invalidação automática após criar/editar/excluir</td>
+<td>Possível mas redundante com o que TanStack Query já resolve melhor para dados remotos</td>
+<td>Insuficiente sozinho</td>
+</tr>
+</tbody></table></div>
+<p><strong>✅ Escolha final: TanStack Query (estado de servidor) + Zustand (estado de UI local/global).</strong>
+<strong>Por quê:</strong> um admin dashboard é, essencialmente, uma interface sobre <strong>dados remotos paginados e filtráveis</strong> (lista de alunos, turmas, pagamentos) mais um punhado de estado de UI (sidebar, modais, wizard). O TanStack Query resolve o primeiro problema — cache, invalidação automática após mutações, refetch — de forma muito mais direta que Redux, que foi desenhado para estado de aplicação genérico, não para dados de servidor. O Zustand cobre o restante (estado de UI compartilhado) com uma fração do boilerplate do Redux Toolkit, mantendo o código enxuto conforme o número de telas cresce.</p>
+<h3 id="17-tempo-real-socketio-vs-server-sent-events-sse-nativo">1.7 Tempo real: Socket.IO vs. Server-Sent Events (SSE) nativo<a class="anchor" href="#17-tempo-real-socketio-vs-server-sent-events-sse-nativo" aria-label="link para esta seção">#</a></h3>
+<div class="tw"><table>
+<thead>
+<tr>
+<th>Critério</th>
+<th>Socket.IO ✅</th>
+<th>SSE nativo</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Casos de uso do produto (notificações de novo pagamento recebido, lembrete de aula em X minutos, atualização ao vivo do calendário quando outro admin edita)</td>
+<td>Bidirecional — permite também que o cliente emita eventos (ex: &quot;estou editando esta turma agora&quot;, presença colaborativa no calendário)</td>
+<td>Apenas servidor → cliente; suficiente para notificações simples, mas não para eventos colaborativos</td>
+</tr>
+<tr>
+<td>Reconexão automática e fallback</td>
+<td>Reconexão automática nativa, fallback para long-polling se WebSocket for bloqueado (redes corporativas de escolas às vezes bloqueiam WS)</td>
+<td>Reconexão automática do browser, mas sem fallback de transporte</td>
+</tr>
+<tr>
+<td>Integração com NestJS</td>
+<td><code>@nestjs/websockets</code> com Gateway decorator, first-class support</td>
+<td>Precisa implementar manualmente via <code>EventSource</code>/streaming de resposta HTTP</td>
+</tr>
+<tr>
+<td>Salas/broadcast segmentado (ex: notificar só os instrutores de uma turma)</td>
+<td>Suporte nativo a &quot;rooms&quot; — essencial para não notificar todo mundo de tudo</td>
+<td>Precisaria de lógica própria de filtragem por conexão</td>
+</tr>
+</tbody></table></div>
+<p><strong>✅ Escolha final: Socket.IO.</strong>
+<strong>Por quê:</strong> embora o produto não seja um chat, ele tem casos reais de tempo real com granularidade por grupo: notificar apenas os <strong>instrutores de uma turma específica</strong> sobre uma alteração de horário, atualizar o <strong>calendário de agenda</strong> ao vivo para quem está com a tela aberta quando outro admin move uma aula, e notificações de pagamento recebido para o financeiro. O suporte nativo a <strong>&quot;rooms&quot;</strong> do Socket.IO resolve exatamente esse broadcast segmentado, e o fallback automático para long-polling é relevante porque escolas às vezes operam atrás de redes/firewalls corporativos restritivos que podem bloquear WebSocket puro.</p>
+<h3 id="18-autenticação-jwt-access-refresh-token-com-rbac">1.8 Autenticação: JWT (Access + Refresh Token) com RBAC<a class="anchor" href="#18-autenticação-jwt-access-refresh-token-com-rbac" aria-label="link para esta seção">#</a></h3>
+<div class="tw"><table>
+<thead>
+<tr>
+<th>Componente</th>
+<th>Duração</th>
+<th>Armazenamento</th>
+<th>Propósito</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><strong>Access Token</strong></td>
+<td>Curta (15 min)</td>
+<td>Memória do app (store em memória no Next.js, nunca em <code>localStorage</code>)</td>
+<td>Autoriza requisições à API, carrega claims <code>user_id</code> + <code>role</code> (<code>admin</code>, <code>instructor</code>, <code>student</code>, <code>guardian</code>)</td>
+</tr>
+<tr>
+<td><strong>Refresh Token</strong></td>
+<td>Longa (7 dias, renovável)</td>
+<td>Cookie <code>HttpOnly</code> + <code>Secure</code> + <code>SameSite=Strict</code> (Next.js roda como app web único, sem necessidade de storage mobile dedicado)</td>
+<td>Gera novos Access Tokens sem novo login</td>
+</tr>
+</tbody></table></div>
+<p><strong>Por quê esse desenho:</strong></p>
+<ul>
+<li>✅ Access Token curto reduz a janela de exposição em caso de vazamento (XSS).</li>
+<li>✅ Refresh Token em Cookie <code>HttpOnly</code> é <strong>imune a XSS</strong> (JavaScript não consegue lê-lo) — importante porque este é um painel administrativo com acesso a dados sensíveis (financeiro, dados de menores de idade).</li>
+<li>✅ Claim <code>role</code> no JWT permite que o <strong>Guard de autorização</strong> do NestJS decida acesso por rota sem consulta adicional ao banco a cada requisição.</li>
+<li>❌ <strong>Nunca</strong> armazenar tokens em <code>localStorage</code>/<code>sessionStorage</code> — vulnerável a XSS, inaceitável dado que o sistema lida com dados de alunos menores de idade (LGPD).</li>
+</ul>
+<h3 id="19-hospedagem-e-deploy">1.9 Hospedagem e Deploy<a class="anchor" href="#19-hospedagem-e-deploy" aria-label="link para esta seção">#</a></h3>
+<div class="tw"><table>
+<thead>
+<tr>
+<th>Camada</th>
+<th>Opção Recomendada</th>
+<th>Justificativa</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><strong>Back-end NestJS</strong></td>
+<td>Railway ou Render</td>
+<td>Deploy via Docker, Postgres gerenciado no mesmo painel (Railway), escala vertical simples adequada à carga moderada esperada</td>
+</tr>
+<tr>
+<td><strong>Front-end Next.js</strong></td>
+<td>Vercel</td>
+<td>Integração nativa com Next.js (criador do framework), SSR/ISR sem configuração extra, preview deployments por PR</td>
+</tr>
+<tr>
+<td><strong>Armazenamento de arquivos (fotos de alunos, materiais didáticos, partituras em PDF)</strong></td>
+<td>Cloudflare R2 ou AWS S3</td>
+<td>Custo previsível, URLs assinadas para acesso controlado a documentos sensíveis</td>
+</tr>
+</tbody></table></div>
+<hr>
+<h2 id="parte-2---arquitetura-do-sistema">PARTE 2 - ARQUITETURA DO SISTEMA<a class="anchor" href="#parte-2---arquitetura-do-sistema" aria-label="link para esta seção">#</a></h2>
+<h3 id="21-diagrama-de-arquitetura-em-textoascii">2.1 Diagrama de Arquitetura (em texto/ASCII)<a class="anchor" href="#21-diagrama-de-arquitetura-em-textoascii" aria-label="link para esta seção">#</a></h3>
+<pre><code>┌──────────────────────────────────────────────────────────────────────────┐
+│                         CLIENTE (Next.js / React)                         │
+│   ┌────────────────────┐   ┌────────────────────┐   ┌──────────────────┐ │
+│   │  Painel Admin       │   │  Painel Instrutor   │   │ Portal Aluno/    │ │
+│   │  (desktop, 1440px)  │   │  (desktop/tablet)    │   │ Responsável (PWA)│ │
+│   └──────────┬──────────┘   └──────────┬───────────┘   └────────┬─────────┘ │
+│              │                          │                        │           │
+│              └──────────────────────────┴────────────────────────┘           │
+│                                    │                                          │
+│                     api_client.ts (Axios/Fetch)      socket_client.ts         │
+│                     HTTPS + JWT Bearer                 WSS (Socket.IO)        │
+└────────────────────────────────────┼────────────────────────┼────────────────┘
+                                      │                        │
+                                      ▼                        ▼
+                     ┌─────────────────────────────────────────────────┐
+                     │        API GATEWAY (NestJS + adapter Fastify)     │
+                     │  Middlewares: Helmet, CORS, RateLimit             │
+                     │  Guards: JwtAuthGuard, RolesGuard                 │
+                     └───────────────────────┬─────────────────────────┘
+                                              │
+              ┌────────────────────────────────┼──────────────────────────────┐
+              ▼                                ▼                              ▼
+   ┌─────────────────────┐        ┌─────────────────────────┐    ┌─────────────────────┐
+   │  Controllers REST    │        │  Gateway WebSocket        │    │  Jobs Agendados      │
+   │  (alunos, turmas,    │        │  (Socket.IO — rooms por    │    │  (@nestjs/schedule:  │
+   │   matrículas,        │        │   turma/usuário)           │    │   gerar cobranças     │
+   │   pagamentos, ...)   │        │  notificações em tempo real │    │   mensais, lembretes  │
+   └──────────┬───────────┘        └─────────────┬─────────────┘    │   de aula, marcar      │
+              │                                   │                  │   inadimplência)       │
+              └─────────────────┬─────────────────┘                  └──────────┬───────────┘
+                                 ▼                                              │
+                 ┌───────────────────────────────────────┐                     │
+                 │       CAMADA DE SERVIÇOS (NestJS)        │◄────────────────┘
+                 │  students · classes · enrollments ·      │
+                 │  payments · schedule · notifications     │
+                 └──────────────────┬─────────────────────────┘
+                                      ▼
+                 ┌───────────────────────────────────────┐
+                 │    CAMADA DE ACESSO A DADOS (Prisma)     │
+                 └───────┬───────────────────┬───────────────┘
+                          ▼                   ▼
+            ┌───────────────────────┐  ┌───────────────────────┐
+            │   PostgreSQL            │  │   Redis                 │
+            │   (dados relacionais,   │  │   (cache de listagens,  │
+            │   fonte da verdade)     │  │   filas de jobs BullMQ, │
+            │                         │  │   pub/sub p/ Socket.IO) │
+            └───────────────────────┘  └───────────────────────┘
+
+                       ┌───────────────────────┐
+                       │   Cloudflare R2 / S3     │
+                       │   (fotos de alunos,       │
+                       │   materiais didáticos,    │
+                       │   partituras PDF)          │
+                       └───────────────────────┘
+                                  ▲
+                                  │  Upload via URL assinada
+                                  │
+                          App Next.js / API NestJS</code></pre>
+<p><strong>Papel do Socket.IO:</strong> o <code>NotificationsGateway</code> mantém conexões autenticadas por usuário, organizadas em <strong>rooms</strong> (<code>user:&lt;id&gt;</code>, <code>class:&lt;id&gt;</code>, <code>role:admin</code>). Quando um pagamento é registrado, uma aula é remarcada, ou uma matrícula é criada, o serviço correspondente publica o evento no <strong>Redis Pub/Sub</strong>; o Gateway consome e retransmite apenas para as rooms relevantes — isso garante broadcast correto mesmo com <strong>múltiplas instâncias da API</strong> rodando atrás de um load balancer.</p>
+<p><strong>Papel dos Jobs Agendados:</strong> <code>@nestjs/schedule</code> roda tarefas cron dentro do próprio processo NestJS (ou em um processo <code>worker</code> dedicado usando <strong>BullMQ</strong> sobre Redis, para não bloquear a API): geração automática de cobrança mensal no dia configurado, envio de lembrete de aula (24h antes), marcação de matrícula como inadimplente após N dias de atraso.</p>
+<h3 id="22-estrutura-de-pastas-completa">2.2 Estrutura de Pastas COMPLETA<a class="anchor" href="#22-estrutura-de-pastas-completa" aria-label="link para esta seção">#</a></h3>
+<h4 id="front-end-nextjs">Front-end (Next.js)<a class="anchor" href="#front-end-nextjs" aria-label="link para esta seção">#</a></h4>
+<pre><code>music-school-admin-web/
+├── app/                             # App Router do Next.js
+│   ├── (auth)/                       # Grupo de rotas públicas
+│   │   ├── login/page.tsx
+│   │   └── forgot-password/page.tsx
+│   ├── (dashboard)/                  # Grupo de rotas protegidas (layout com Sidebar)
+│   │   ├── layout.tsx                 # Sidebar fixa 280px + Topbar + guarda de sessão
+│   │   ├── dashboard/page.tsx         # Home/overview (KPIs, gráficos)
+│   │   ├── students/                  # Módulo Alunos
+│   │   │   ├── page.tsx                # Listagem
+│   │   │   ├── [id]/page.tsx           # Perfil do aluno
+│   │   │   └── new/page.tsx            # Wizard de novo aluno/matrícula
+│   │   ├── instructors/               # Módulo Instrutores
+│   │   ├── classes/                   # Módulo Turmas/Aulas
+│   │   ├── enrollments/               # Módulo Matrículas
+│   │   ├── schedule/                  # Agenda/Calendário
+│   │   ├── payments/                  # Módulo Financeiro/Mensalidades
+│   │   ├── materials/                 # Materiais didáticos
+│   │   ├── assessments/               # Avaliações/Progresso
+│   │   ├── events/                    # Recitais/Eventos
+│   │   └── settings/                  # Configurações da escola/usuário
+│   └── api/                          # Route handlers (proxy/BFF, se necessário)
+├── components/
+│   ├── ui/                           # Componentes base (shadcn/ui): Button, Input, Dialog...
+│   ├── layout/                       # Sidebar, Topbar, Breadcrumbs
+│   ├── data-table/                   # Tabela genérica (TanStack Table) reutilizada por todos os módulos
+│   └── charts/                       # Componentes de gráfico (Recharts) para KPIs
+├── features/                         # Lógica por domínio (hooks + tipos + mutations)
+│   ├── students/
+│   │   ├── api.ts                     # Funções de chamada à API (queries/mutations)
+│   │   ├── hooks.ts                   # useStudents(), useCreateStudent(), etc (TanStack Query)
+│   │   └── types.ts                   # Tipos TS espelhando os DTOs do back-end
+│   ├── classes/
+│   ├── enrollments/
+│   ├── payments/
+│   ├── schedule/
+│   └── notifications/
+├── lib/
+│   ├── api-client.ts                  # Instância Axios/Fetch com interceptor de JWT + refresh
+│   ├── socket-client.ts               # Conexão Socket.IO única do app
+│   └── auth.ts                        # Helpers de sessão (ler claims do token, checar role)
+├── stores/                            # Zustand — estado de UI global
+│   ├── ui-store.ts                    # Sidebar aberta/fechada, tema
+│   └── wizard-store.ts                # Estado do wizard multi-etapa de matrícula
+├── styles/
+│   └── globals.css                    # Tokens de design system (cores, tipografia) via CSS vars
+├── public/
+├── next.config.ts
+├── package.json
+└── tsconfig.json</code></pre>
+<div class="tw"><table>
+<thead>
+<tr>
+<th>Pasta</th>
+<th>Responsabilidade</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><code>app/(auth)</code></td>
+<td>Rotas públicas — sem Sidebar, layout minimalista de autenticação.</td>
+</tr>
+<tr>
+<td><code>app/(dashboard)</code></td>
+<td>Rotas protegidas por sessão; o <code>layout.tsx</code> do grupo valida o token e redireciona para <code>/login</code> se ausente.</td>
+</tr>
+<tr>
+<td><code>components/ui/</code></td>
+<td>Componentes visuais puros e reutilizáveis, sem lógica de negócio (design system &quot;Melodic Enterprise&quot;).</td>
+</tr>
+<tr>
+<td><code>components/data-table/</code></td>
+<td>Tabela genérica parametrizável (colunas, filtros, paginação server-side) usada por Alunos, Turmas, Pagamentos, etc — evita reimplementar paginação em cada módulo.</td>
+</tr>
+<tr>
+<td><code>features/&lt;domínio&gt;/</code></td>
+<td>Toda a lógica de acesso a dados de um domínio: chamadas HTTP, hooks de query/mutation, tipos — a única camada que conhece os endpoints da API.</td>
+</tr>
+<tr>
+<td><code>lib/</code></td>
+<td>Infraestrutura transversal (cliente HTTP, WebSocket, sessão) — não conhece nenhum domínio específico.</td>
+</tr>
+<tr>
+<td><code>stores/</code></td>
+<td>Estado de UI compartilhado entre componentes que não vem do servidor.</td>
+</tr>
+</tbody></table></div>
+<h4 id="back-end-nestjs">Back-end (NestJS)<a class="anchor" href="#back-end-nestjs" aria-label="link para esta seção">#</a></h4>
+<pre><code>music-school-admin-api/
+├── src/
+│   ├── main.ts                      # Bootstrap: Fastify adapter, Helmet, CORS, pipes globais
+│   ├── app.module.ts                # Módulo raiz — importa todos os módulos de domínio
+│   ├── common/                      # Código transversal
+│   │   ├── guards/                   # JwtAuthGuard, RolesGuard
+│   │   ├── decorators/                # @Roles(), @CurrentUser()
+│   │   ├── filters/                   # ExceptionFilter global (formata erros padronizados)
+│   │   ├── interceptors/              # LoggingInterceptor, TransformInterceptor
+│   │   └── pipes/                     # ValidationPipe customizado
+│   ├── modules/
+│   │   ├── auth/                      # Login, refresh, recuperação de senha
+│   │   │   ├── auth.controller.ts
+│   │   │   ├── auth.service.ts
+│   │   │   └── strategies/             # JwtStrategy (Passport)
+│   │   ├── users/                     # Usuários do sistema (admin/instrutor/aluno/responsável)
+│   │   ├── students/                  # Alunos (dados cadastrais, responsável se menor)
+│   │   ├── instructors/               # Instrutores (especialidades, disponibilidade)
+│   │   ├── classes/                   # Turmas/Aulas (individual ou em grupo, instrumento)
+│   │   ├── enrollments/               # Matrículas (vincula aluno ↔ turma)
+│   │   ├── schedule/                  # Sessões de aula agendadas (recorrência, calendário)
+│   │   ├── attendance/                # Registro de presença por sessão
+│   │   ├── payments/                  # Mensalidades, cobranças, histórico de pagamento
+│   │   ├── materials/                 # Materiais didáticos (upload, vínculo com turma)
+│   │   ├── assessments/               # Avaliações/progresso do aluno
+│   │   ├── events/                    # Recitais/eventos e inscrições
+│   │   └── notifications/             # Gateway WebSocket + histórico de notificações
+│   ├── jobs/                         # Tarefas agendadas (cron) e processors de fila (BullMQ)
+│   │   ├── billing.job.ts             # Geração mensal de cobranças
+│   │   ├── reminders.job.ts           # Lembretes de aula/pagamento
+│   │   └── overdue.job.ts             # Marcação de inadimplência
+│   ├── prisma/
+│   │   ├── prisma.service.ts          # Cliente Prisma injetável
+│   │   └── schema.prisma              # Schema único do banco (fonte de verdade)
+│   └── config/                        # Validação de variáveis de ambiente (Joi/Zod)
+├── prisma/
+│   └── migrations/                    # Histórico de migrations versionadas
+├── test/                              # Testes e2e (Supertest)
+├── .env.example
+├── Dockerfile
+├── package.json
+└── tsconfig.json</code></pre>
+<div class="tw"><table>
+<thead>
+<tr>
+<th>Pasta</th>
+<th>Responsabilidade</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><code>common/guards/</code></td>
+<td><code>JwtAuthGuard</code> valida o token em toda rota protegida; <code>RolesGuard</code> verifica se o <code>role</code> do usuário tem permissão para a rota (<code>@Roles(&#39;admin&#39;)</code>).</td>
+</tr>
+<tr>
+<td><code>common/filters/</code></td>
+<td>Captura exceções e as transforma em um formato de erro JSON padronizado em toda a API.</td>
+</tr>
+<tr>
+<td><code>modules/&lt;domínio&gt;/</code></td>
+<td>Cada módulo segue o padrão <code>Controller</code> (HTTP) → <code>Service</code> (regras de negócio) → <code>Prisma</code> (dados), isolado e testável independentemente.</td>
+</tr>
+<tr>
+<td><code>jobs/</code></td>
+<td>Processos assíncronos que não são disparados por requisição HTTP direta — cron jobs e workers de fila.</td>
+</tr>
+<tr>
+<td><code>prisma/schema.prisma</code></td>
+<td>Única fonte de verdade do schema — gera migrations e os tipos TypeScript do <code>PrismaClient</code>.</td>
+</tr>
+<tr>
+<td><code>config/</code></td>
+<td>Valida na inicialização que todas as variáveis de ambiente obrigatórias existem e têm o formato esperado — falha rápido em vez de quebrar em runtime.</td>
+</tr>
+</tbody></table></div>
+<h3 id="23-modelagem-do-banco-de-dados">2.3 Modelagem do Banco de Dados<a class="anchor" href="#23-modelagem-do-banco-de-dados" aria-label="link para esta seção">#</a></h3>
+<h4 id="diagrama-entidade-relacionamento-descritivo">Diagrama Entidade-Relacionamento (descritivo)<a class="anchor" href="#diagrama-entidade-relacionamento-descritivo" aria-label="link para esta seção">#</a></h4>
+<pre><code>users (admin/instructor/student/guardian) ──┬──&lt; students (perfil, 1:1 com user quando aluno)
+                                             │        │
+                                             │        └──&lt; guardians_students (N:N, aluno menor ↔ responsável)
+                                             │
+                                    instructors (perfil, 1:1 com user quando instrutor)
+                                             │
+                                             └──&lt; classes &gt;──┬──&lt; enrollments &gt;──── students
+                                                              │            │
+                                                              │            └──&lt; payments
+                                                              │
+                                                              ├──&lt; class_sessions &gt;──&lt; attendance &gt;──── students
+                                                              │
+                                                              └──&lt; materials
+
+students ──&lt; assessments (avaliação de progresso, vinculada a instructor + class)
+
+events ──&lt; event_registrations &gt;──── students
+
+notifications ──── users (recipient)</code></pre>
+<ul>
+<li><code>users</code> é a entidade de autenticação central; <code>students</code> e <code>instructors</code> guardam dados de perfil específicos e referenciam <code>users</code> (1:1) quando aquele papel tem login próprio — um aluno menor de idade pode não ter <code>user</code> próprio, apenas o <code>guardian</code>.</li>
+<li><code>classes</code> (turmas) é o núcleo do agendamento: pode ser individual (1 aluno) ou em grupo (N alunos via <code>enrollments</code>), sempre vinculada a um <code>instructor</code> e um <code>instrument</code>.</li>
+<li><code>class_sessions</code> são as ocorrências concretas de uma <code>class</code> no calendário (uma turma semanal recorrente gera várias sessões) — é sobre <code>class_sessions</code> que a <code>attendance</code> (presença) é registrada.</li>
+<li><code>enrollments</code> é a tabela de junção N:N entre <code>students</code> e <code>classes</code>, e é a partir dela que <code>payments</code> (mensalidades) são geradas.</li>
+<li><code>guardians_students</code> resolve o caso de alunos menores de idade, permitindo múltiplos responsáveis por aluno (ex: pai e mãe) e múltiplos alunos por responsável (irmãos).</li>
+</ul>
+<h4 id="tabelas-campos-e-índices">Tabelas, campos e índices<a class="anchor" href="#tabelas-campos-e-índices" aria-label="link para esta seção">#</a></h4>
+<p><strong><code>users</code></strong></p>
+<div class="tw"><table>
+<thead>
+<tr>
+<th>Campo</th>
+<th>Tipo</th>
+<th>Constraints</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>id</td>
+<td>UUID</td>
+<td>PK, default <code>gen_random_uuid()</code></td>
+</tr>
+<tr>
+<td>email</td>
+<td>VARCHAR(255)</td>
+<td>UNIQUE, NOT NULL</td>
+</tr>
+<tr>
+<td>password_hash</td>
+<td>VARCHAR(255)</td>
+<td>NOT NULL (argon2)</td>
+</tr>
+<tr>
+<td>full_name</td>
+<td>VARCHAR(150)</td>
+<td>NOT NULL</td>
+</tr>
+<tr>
+<td>role</td>
+<td>VARCHAR(20)</td>
+<td>NOT NULL (<code>admin</code>, <code>instructor</code>, <code>student</code>, <code>guardian</code>)</td>
+</tr>
+<tr>
+<td>avatar_url</td>
+<td>TEXT</td>
+<td>NULL</td>
+</tr>
+<tr>
+<td>is_active</td>
+<td>BOOLEAN</td>
+<td>DEFAULT true</td>
+</tr>
+<tr>
+<td>created_at</td>
+<td>TIMESTAMPTZ</td>
+<td>DEFAULT now()</td>
+</tr>
+<tr>
+<td>updated_at</td>
+<td>TIMESTAMPTZ</td>
+<td>DEFAULT now()</td>
+</tr>
+</tbody></table></div>
+<p>Índices: <code>UNIQUE(email)</code>, <code>INDEX(role)</code>.</p>
+<p><strong><code>students</code></strong></p>
+<div class="tw"><table>
+<thead>
+<tr>
+<th>Campo</th>
+<th>Tipo</th>
+<th>Constraints</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>id</td>
+<td>UUID</td>
+<td>PK</td>
+</tr>
+<tr>
+<td>user_id</td>
+<td>UUID</td>
+<td>FK → users.id, NULL (nulo se aluno menor sem login próprio)</td>
+</tr>
+<tr>
+<td>full_name</td>
+<td>VARCHAR(150)</td>
+<td>NOT NULL</td>
+</tr>
+<tr>
+<td>birth_date</td>
+<td>DATE</td>
+<td>NOT NULL</td>
+</tr>
+<tr>
+<td>document_number</td>
+<td>VARCHAR(30)</td>
+<td>NULL (CPF, quando maior de idade)</td>
+</tr>
+<tr>
+<td>phone</td>
+<td>VARCHAR(20)</td>
+<td>NULL</td>
+</tr>
+<tr>
+<td>enrollment_status</td>
+<td>VARCHAR(20)</td>
+<td>NOT NULL DEFAULT &#39;active&#39; (<code>active</code>, <code>inactive</code>, <code>suspended</code>)</td>
+</tr>
+<tr>
+<td>notes</td>
+<td>TEXT</td>
+<td>NULL</td>
+</tr>
+<tr>
+<td>created_at</td>
+<td>TIMESTAMPTZ</td>
+<td>DEFAULT now()</td>
+</tr>
+</tbody></table></div>
+<p>Índices: <code>INDEX(enrollment_status)</code>, <code>INDEX</code> em <code>full_name</code> com <code>pg_trgm</code> (busca por nome).</p>
+<p><strong><code>guardians_students</code></strong></p>
+<div class="tw"><table>
+<thead>
+<tr>
+<th>Campo</th>
+<th>Tipo</th>
+<th>Constraints</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>id</td>
+<td>UUID</td>
+<td>PK</td>
+</tr>
+<tr>
+<td>guardian_user_id</td>
+<td>UUID</td>
+<td>FK → users.id, NOT NULL</td>
+</tr>
+<tr>
+<td>student_id</td>
+<td>UUID</td>
+<td>FK → students.id, NOT NULL</td>
+</tr>
+<tr>
+<td>relationship</td>
+<td>VARCHAR(30)</td>
+<td>NULL (ex: &quot;mãe&quot;, &quot;pai&quot;, &quot;responsável legal&quot;)</td>
+</tr>
+</tbody></table></div>
+<p>Índices: <code>UNIQUE(guardian_user_id, student_id)</code>.</p>
+<p><strong><code>instructors</code></strong></p>
+<div class="tw"><table>
+<thead>
+<tr>
+<th>Campo</th>
+<th>Tipo</th>
+<th>Constraints</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>id</td>
+<td>UUID</td>
+<td>PK</td>
+</tr>
+<tr>
+<td>user_id</td>
+<td>UUID</td>
+<td>FK → users.id, UNIQUE, NOT NULL</td>
+</tr>
+<tr>
+<td>specialties</td>
+<td>JSONB</td>
+<td>NOT NULL (array de instrumentos, ex: <code>[&quot;piano&quot;, &quot;teoria musical&quot;]</code>)</td>
+</tr>
+<tr>
+<td>bio</td>
+<td>TEXT</td>
+<td>NULL</td>
+</tr>
+<tr>
+<td>hourly_rate</td>
+<td>NUMERIC(10,2)</td>
+<td>NULL (repasse por hora, uso interno/financeiro)</td>
+</tr>
+<tr>
+<td>created_at</td>
+<td>TIMESTAMPTZ</td>
+<td>DEFAULT now()</td>
+</tr>
+</tbody></table></div>
+<p>Índices: <code>UNIQUE(user_id)</code>.</p>
+<p><strong><code>instruments</code></strong></p>
+<div class="tw"><table>
+<thead>
+<tr>
+<th>Campo</th>
+<th>Tipo</th>
+<th>Constraints</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>id</td>
+<td>UUID</td>
+<td>PK</td>
+</tr>
+<tr>
+<td>name</td>
+<td>VARCHAR(60)</td>
+<td>UNIQUE, NOT NULL (ex: &quot;Piano&quot;, &quot;Violão&quot;, &quot;Canto&quot;)</td>
+</tr>
+</tbody></table></div>
+<p><strong><code>classes</code></strong></p>
+<div class="tw"><table>
+<thead>
+<tr>
+<th>Campo</th>
+<th>Tipo</th>
+<th>Constraints</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>id</td>
+<td>UUID</td>
+<td>PK</td>
+</tr>
+<tr>
+<td>name</td>
+<td>VARCHAR(120)</td>
+<td>NOT NULL (ex: &quot;Piano Intermediário — Turma B&quot;)</td>
+</tr>
+<tr>
+<td>instructor_id</td>
+<td>UUID</td>
+<td>FK → instructors.id, NOT NULL</td>
+</tr>
+<tr>
+<td>instrument_id</td>
+<td>UUID</td>
+<td>FK → instruments.id, NOT NULL</td>
+</tr>
+<tr>
+<td>type</td>
+<td>VARCHAR(10)</td>
+<td>NOT NULL (<code>individual</code>, <code>group</code>)</td>
+</tr>
+<tr>
+<td>capacity</td>
+<td>SMALLINT</td>
+<td>NOT NULL DEFAULT 1 (1 para individual, N para grupo)</td>
+</tr>
+<tr>
+<td>weekday</td>
+<td>SMALLINT</td>
+<td>NOT NULL (0-6, dia recorrente)</td>
+</tr>
+<tr>
+<td>start_time</td>
+<td>TIME</td>
+<td>NOT NULL</td>
+</tr>
+<tr>
+<td>duration_minutes</td>
+<td>SMALLINT</td>
+<td>NOT NULL DEFAULT 50</td>
+</tr>
+<tr>
+<td>monthly_price</td>
+<td>NUMERIC(10,2)</td>
+<td>NOT NULL</td>
+</tr>
+<tr>
+<td>status</td>
+<td>VARCHAR(15)</td>
+<td>NOT NULL DEFAULT &#39;active&#39; (<code>active</code>, <code>archived</code>)</td>
+</tr>
+<tr>
+<td>created_at</td>
+<td>TIMESTAMPTZ</td>
+<td>DEFAULT now()</td>
+</tr>
+</tbody></table></div>
+<p>Índices: <code>INDEX(instructor_id, weekday, start_time)</code> (checar conflito de agenda do instrutor), <code>INDEX(status)</code>.</p>
+<p><strong><code>enrollments</code></strong></p>
+<div class="tw"><table>
+<thead>
+<tr>
+<th>Campo</th>
+<th>Tipo</th>
+<th>Constraints</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>id</td>
+<td>UUID</td>
+<td>PK</td>
+</tr>
+<tr>
+<td>student_id</td>
+<td>UUID</td>
+<td>FK → students.id, NOT NULL</td>
+</tr>
+<tr>
+<td>class_id</td>
+<td>UUID</td>
+<td>FK → classes.id, NOT NULL</td>
+</tr>
+<tr>
+<td>status</td>
+<td>VARCHAR(15)</td>
+<td>NOT NULL DEFAULT &#39;active&#39; (<code>active</code>, <code>cancelled</code>, <code>completed</code>)</td>
+</tr>
+<tr>
+<td>started_at</td>
+<td>DATE</td>
+<td>NOT NULL</td>
+</tr>
+<tr>
+<td>ended_at</td>
+<td>DATE</td>
+<td>NULL</td>
+</tr>
+<tr>
+<td>created_at</td>
+<td>TIMESTAMPTZ</td>
+<td>DEFAULT now()</td>
+</tr>
+</tbody></table></div>
+<p>Índices: <code>UNIQUE(student_id, class_id, status)</code> parcial (<code>WHERE status = &#39;active&#39;</code> — impede matrícula ativa duplicada), <code>INDEX(class_id)</code> (checar capacidade).</p>
+<p><strong><code>class_sessions</code></strong></p>
+<div class="tw"><table>
+<thead>
+<tr>
+<th>Campo</th>
+<th>Tipo</th>
+<th>Constraints</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>id</td>
+<td>UUID</td>
+<td>PK</td>
+</tr>
+<tr>
+<td>class_id</td>
+<td>UUID</td>
+<td>FK → classes.id, NOT NULL</td>
+</tr>
+<tr>
+<td>session_date</td>
+<td>DATE</td>
+<td>NOT NULL</td>
+</tr>
+<tr>
+<td>start_time</td>
+<td>TIME</td>
+<td>NOT NULL</td>
+</tr>
+<tr>
+<td>duration_minutes</td>
+<td>SMALLINT</td>
+<td>NOT NULL</td>
+</tr>
+<tr>
+<td>status</td>
+<td>VARCHAR(15)</td>
+<td>NOT NULL DEFAULT &#39;scheduled&#39; (<code>scheduled</code>, <code>completed</code>, <code>cancelled</code>)</td>
+</tr>
+<tr>
+<td>room</td>
+<td>VARCHAR(50)</td>
+<td>NULL</td>
+</tr>
+</tbody></table></div>
+<p>Índices: <code>UNIQUE(class_id, session_date)</code>, <code>INDEX(session_date, start_time)</code> (renderizar calendário por período).</p>
+<p><strong><code>attendance</code></strong></p>
+<div class="tw"><table>
+<thead>
+<tr>
+<th>Campo</th>
+<th>Tipo</th>
+<th>Constraints</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>id</td>
+<td>UUID</td>
+<td>PK</td>
+</tr>
+<tr>
+<td>session_id</td>
+<td>UUID</td>
+<td>FK → class_sessions.id, NOT NULL</td>
+</tr>
+<tr>
+<td>student_id</td>
+<td>UUID</td>
+<td>FK → students.id, NOT NULL</td>
+</tr>
+<tr>
+<td>present</td>
+<td>BOOLEAN</td>
+<td>NOT NULL</td>
+</tr>
+<tr>
+<td>notes</td>
+<td>TEXT</td>
+<td>NULL</td>
+</tr>
+</tbody></table></div>
+<p>Índices: <code>UNIQUE(session_id, student_id)</code>.</p>
+<p><strong><code>payments</code></strong></p>
+<div class="tw"><table>
+<thead>
+<tr>
+<th>Campo</th>
+<th>Tipo</th>
+<th>Constraints</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>id</td>
+<td>UUID</td>
+<td>PK</td>
+</tr>
+<tr>
+<td>enrollment_id</td>
+<td>UUID</td>
+<td>FK → enrollments.id, NOT NULL</td>
+</tr>
+<tr>
+<td>reference_month</td>
+<td>DATE</td>
+<td>NOT NULL (primeiro dia do mês referente)</td>
+</tr>
+<tr>
+<td>amount</td>
+<td>NUMERIC(10,2)</td>
+<td>NOT NULL</td>
+</tr>
+<tr>
+<td>due_date</td>
+<td>DATE</td>
+<td>NOT NULL</td>
+</tr>
+<tr>
+<td>paid_at</td>
+<td>TIMESTAMPTZ</td>
+<td>NULL</td>
+</tr>
+<tr>
+<td>status</td>
+<td>VARCHAR(15)</td>
+<td>NOT NULL DEFAULT &#39;pending&#39; (<code>pending</code>, <code>paid</code>, <code>overdue</code>, <code>cancelled</code>)</td>
+</tr>
+<tr>
+<td>payment_method</td>
+<td>VARCHAR(20)</td>
+<td>NULL (<code>pix</code>, <code>card</code>, <code>boleto</code>, <code>cash</code>)</td>
+</tr>
+<tr>
+<td>created_at</td>
+<td>TIMESTAMPTZ</td>
+<td>DEFAULT now()</td>
+</tr>
+</tbody></table></div>
+<p>Índices: <code>UNIQUE(enrollment_id, reference_month)</code>, <code>INDEX(status, due_date)</code> (job de inadimplência e relatórios).</p>
+<p><strong><code>materials</code></strong></p>
+<div class="tw"><table>
+<thead>
+<tr>
+<th>Campo</th>
+<th>Tipo</th>
+<th>Constraints</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>id</td>
+<td>UUID</td>
+<td>PK</td>
+</tr>
+<tr>
+<td>class_id</td>
+<td>UUID</td>
+<td>FK → classes.id, NOT NULL</td>
+</tr>
+<tr>
+<td>title</td>
+<td>VARCHAR(150)</td>
+<td>NOT NULL</td>
+</tr>
+<tr>
+<td>file_url</td>
+<td>TEXT</td>
+<td>NOT NULL</td>
+</tr>
+<tr>
+<td>uploaded_by</td>
+<td>UUID</td>
+<td>FK → users.id, NOT NULL</td>
+</tr>
+<tr>
+<td>created_at</td>
+<td>TIMESTAMPTZ</td>
+<td>DEFAULT now()</td>
+</tr>
+</tbody></table></div>
+<p>Índices: <code>INDEX(class_id)</code>.</p>
+<p><strong><code>assessments</code></strong></p>
+<div class="tw"><table>
+<thead>
+<tr>
+<th>Campo</th>
+<th>Tipo</th>
+<th>Constraints</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>id</td>
+<td>UUID</td>
+<td>PK</td>
+</tr>
+<tr>
+<td>student_id</td>
+<td>UUID</td>
+<td>FK → students.id, NOT NULL</td>
+</tr>
+<tr>
+<td>class_id</td>
+<td>UUID</td>
+<td>FK → classes.id, NOT NULL</td>
+</tr>
+<tr>
+<td>instructor_id</td>
+<td>UUID</td>
+<td>FK → instructors.id, NOT NULL</td>
+</tr>
+<tr>
+<td>assessment_date</td>
+<td>DATE</td>
+<td>NOT NULL</td>
+</tr>
+<tr>
+<td>technical_score</td>
+<td>SMALLINT</td>
+<td>NULL (0-10)</td>
+</tr>
+<tr>
+<td>theory_score</td>
+<td>SMALLINT</td>
+<td>NULL (0-10)</td>
+</tr>
+<tr>
+<td>comments</td>
+<td>TEXT</td>
+<td>NULL</td>
+</tr>
+<tr>
+<td>created_at</td>
+<td>TIMESTAMPTZ</td>
+<td>DEFAULT now()</td>
+</tr>
+</tbody></table></div>
+<p>Índices: <code>INDEX(student_id, assessment_date DESC)</code>.</p>
+<p><strong><code>events</code></strong></p>
+<div class="tw"><table>
+<thead>
+<tr>
+<th>Campo</th>
+<th>Tipo</th>
+<th>Constraints</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>id</td>
+<td>UUID</td>
+<td>PK</td>
+</tr>
+<tr>
+<td>title</td>
+<td>VARCHAR(150)</td>
+<td>NOT NULL (ex: &quot;Recital de Fim de Ano&quot;)</td>
+</tr>
+<tr>
+<td>description</td>
+<td>TEXT</td>
+<td>NULL</td>
+</tr>
+<tr>
+<td>event_date</td>
+<td>TIMESTAMPTZ</td>
+<td>NOT NULL</td>
+</tr>
+<tr>
+<td>location</td>
+<td>VARCHAR(255)</td>
+<td>NULL</td>
+</tr>
+<tr>
+<td>capacity</td>
+<td>SMALLINT</td>
+<td>NULL</td>
+</tr>
+<tr>
+<td>created_at</td>
+<td>TIMESTAMPTZ</td>
+<td>DEFAULT now()</td>
+</tr>
+</tbody></table></div>
+<p><strong><code>event_registrations</code></strong></p>
+<div class="tw"><table>
+<thead>
+<tr>
+<th>Campo</th>
+<th>Tipo</th>
+<th>Constraints</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>id</td>
+<td>UUID</td>
+<td>PK</td>
+</tr>
+<tr>
+<td>event_id</td>
+<td>UUID</td>
+<td>FK → events.id, NOT NULL</td>
+</tr>
+<tr>
+<td>student_id</td>
+<td>UUID</td>
+<td>FK → students.id, NOT NULL</td>
+</tr>
+<tr>
+<td>registered_at</td>
+<td>TIMESTAMPTZ</td>
+<td>DEFAULT now()</td>
+</tr>
+</tbody></table></div>
+<p>Índices: <code>UNIQUE(event_id, student_id)</code>.</p>
+<p><strong><code>notifications</code></strong></p>
+<div class="tw"><table>
+<thead>
+<tr>
+<th>Campo</th>
+<th>Tipo</th>
+<th>Constraints</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>id</td>
+<td>UUID</td>
+<td>PK</td>
+</tr>
+<tr>
+<td>recipient_id</td>
+<td>UUID</td>
+<td>FK → users.id, NOT NULL</td>
+</tr>
+<tr>
+<td>type</td>
+<td>VARCHAR(30)</td>
+<td>NOT NULL (<code>payment_received</code>, <code>class_rescheduled</code>, <code>overdue_alert</code>, <code>new_enrollment</code>)</td>
+</tr>
+<tr>
+<td>payload</td>
+<td>JSONB</td>
+<td>NOT NULL</td>
+</tr>
+<tr>
+<td>read_at</td>
+<td>TIMESTAMPTZ</td>
+<td>NULL</td>
+</tr>
+<tr>
+<td>created_at</td>
+<td>TIMESTAMPTZ</td>
+<td>DEFAULT now()</td>
+</tr>
+</tbody></table></div>
+<p>Índices: <code>INDEX(recipient_id, created_at DESC)</code>, <code>INDEX(recipient_id, read_at)</code>.</p>
+<h4 id="exemplo-de-schema-sql">Exemplo de Schema SQL<a class="anchor" href="#exemplo-de-schema-sql" aria-label="link para esta seção">#</a></h4>
+<pre><code class="language-sql">CREATE EXTENSION IF NOT EXISTS &quot;pgcrypto&quot;;
+CREATE EXTENSION IF NOT EXISTS &quot;pg_trgm&quot;;
+
+CREATE TABLE users (
+    id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+    email VARCHAR(255) UNIQUE NOT NULL,
+    password_hash VARCHAR(255) NOT NULL,
+    full_name VARCHAR(150) NOT NULL,
+    role VARCHAR(20) NOT NULL CHECK (role IN ('admin','instructor','student','guardian')),
+    avatar_url TEXT,
+    is_active BOOLEAN NOT NULL DEFAULT true,
+    created_at TIMESTAMPTZ NOT NULL DEFAULT now(),
+    updated_at TIMESTAMPTZ NOT NULL DEFAULT now()
+);
+CREATE INDEX idx_users_role ON users(role);
+
+CREATE TABLE students (
+    id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+    user_id UUID REFERENCES users(id) ON DELETE SET NULL,
+    full_name VARCHAR(150) NOT NULL,
+    birth_date DATE NOT NULL,
+    document_number VARCHAR(30),
+    phone VARCHAR(20),
+    enrollment_status VARCHAR(20) NOT NULL DEFAULT 'active'
+        CHECK (enrollment_status IN ('active','inactive','suspended')),
+    notes TEXT,
+    created_at TIMESTAMPTZ NOT NULL DEFAULT now()
+);
+CREATE INDEX idx_students_status ON students(enrollment_status);
+CREATE INDEX idx_students_name_trgm ON students USING gin (full_name gin_trgm_ops);
+
+CREATE TABLE guardians_students (
+    id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+    guardian_user_id UUID NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+    student_id UUID NOT NULL REFERENCES students(id) ON DELETE CASCADE,
+    relationship VARCHAR(30),
+    UNIQUE(guardian_user_id, student_id)
+);
+
+CREATE TABLE instructors (
+    id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+    user_id UUID UNIQUE NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+    specialties JSONB NOT NULL DEFAULT '[]',
+    bio TEXT,
+    hourly_rate NUMERIC(10,2),
+    created_at TIMESTAMPTZ NOT NULL DEFAULT now()
+);
+
+CREATE TABLE instruments (
+    id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+    name VARCHAR(60) UNIQUE NOT NULL
+);
+
+CREATE TABLE classes (
+    id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+    name VARCHAR(120) NOT NULL,
+    instructor_id UUID NOT NULL REFERENCES instructors(id) ON DELETE RESTRICT,
+    instrument_id UUID NOT NULL REFERENCES instruments(id) ON DELETE RESTRICT,
+    type VARCHAR(10) NOT NULL CHECK (type IN ('individual','group')),
+    capacity SMALLINT NOT NULL DEFAULT 1,
+    weekday SMALLINT NOT NULL CHECK (weekday BETWEEN 0 AND 6),
+    start_time TIME NOT NULL,
+    duration_minutes SMALLINT NOT NULL DEFAULT 50,
+    monthly_price NUMERIC(10,2) NOT NULL,
+    status VARCHAR(15) NOT NULL DEFAULT 'active' CHECK (status IN ('active','archived')),
+    created_at TIMESTAMPTZ NOT NULL DEFAULT now()
+);
+CREATE INDEX idx_classes_instructor_schedule ON classes(instructor_id, weekday, start_time);
+CREATE INDEX idx_classes_status ON classes(status);
+
+CREATE TABLE enrollments (
+    id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+    student_id UUID NOT NULL REFERENCES students(id) ON DELETE CASCADE,
+    class_id UUID NOT NULL REFERENCES classes(id) ON DELETE CASCADE,
+    status VARCHAR(15) NOT NULL DEFAULT 'active' CHECK (status IN ('active','cancelled','completed')),
+    started_at DATE NOT NULL,
+    ended_at DATE,
+    created_at TIMESTAMPTZ NOT NULL DEFAULT now()
+);
+CREATE UNIQUE INDEX idx_enrollments_active_unique ON enrollments(student_id, class_id)
+    WHERE status = 'active';
+CREATE INDEX idx_enrollments_class ON enrollments(class_id);
+
+CREATE TABLE class_sessions (
+    id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+    class_id UUID NOT NULL REFERENCES classes(id) ON DELETE CASCADE,
+    session_date DATE NOT NULL,
+    start_time TIME NOT NULL,
+    duration_minutes SMALLINT NOT NULL,
+    status VARCHAR(15) NOT NULL DEFAULT 'scheduled' CHECK (status IN ('scheduled','completed','cancelled')),
+    room VARCHAR(50),
+    UNIQUE(class_id, session_date)
+);
+CREATE INDEX idx_sessions_date ON class_sessions(session_date, start_time);
+
+CREATE TABLE attendance (
+    id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+    session_id UUID NOT NULL REFERENCES class_sessions(id) ON DELETE CASCADE,
+    student_id UUID NOT NULL REFERENCES students(id) ON DELETE CASCADE,
+    present BOOLEAN NOT NULL,
+    notes TEXT,
+    UNIQUE(session_id, student_id)
+);
+
+CREATE TABLE payments (
+    id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+    enrollment_id UUID NOT NULL REFERENCES enrollments(id) ON DELETE CASCADE,
+    reference_month DATE NOT NULL,
+    amount NUMERIC(10,2) NOT NULL,
+    due_date DATE NOT NULL,
+    paid_at TIMESTAMPTZ,
+    status VARCHAR(15) NOT NULL DEFAULT 'pending' CHECK (status IN ('pending','paid','overdue','cancelled')),
+    payment_method VARCHAR(20),
+    created_at TIMESTAMPTZ NOT NULL DEFAULT now(),
+    UNIQUE(enrollment_id, reference_month)
+);
+CREATE INDEX idx_payments_status_due ON payments(status, due_date);
+
+CREATE TABLE materials (
+    id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+    class_id UUID NOT NULL REFERENCES classes(id) ON DELETE CASCADE,
+    title VARCHAR(150) NOT NULL,
+    file_url TEXT NOT NULL,
+    uploaded_by UUID NOT NULL REFERENCES users(id),
+    created_at TIMESTAMPTZ NOT NULL DEFAULT now()
+);
+CREATE INDEX idx_materials_class ON materials(class_id);
+
+CREATE TABLE assessments (
+    id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+    student_id UUID NOT NULL REFERENCES students(id) ON DELETE CASCADE,
+    class_id UUID NOT NULL REFERENCES classes(id) ON DELETE CASCADE,
+    instructor_id UUID NOT NULL REFERENCES instructors(id),
+    assessment_date DATE NOT NULL,
+    technical_score SMALLINT CHECK (technical_score BETWEEN 0 AND 10),
+    theory_score SMALLINT CHECK (theory_score BETWEEN 0 AND 10),
+    comments TEXT,
+    created_at TIMESTAMPTZ NOT NULL DEFAULT now()
+);
+CREATE INDEX idx_assessments_student_date ON assessments(student_id, assessment_date DESC);
+
+CREATE TABLE events (
+    id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+    title VARCHAR(150) NOT NULL,
+    description TEXT,
+    event_date TIMESTAMPTZ NOT NULL,
+    location VARCHAR(255),
+    capacity SMALLINT,
+    created_at TIMESTAMPTZ NOT NULL DEFAULT now()
+);
+
+CREATE TABLE event_registrations (
+    id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+    event_id UUID NOT NULL REFERENCES events(id) ON DELETE CASCADE,
+    student_id UUID NOT NULL REFERENCES students(id) ON DELETE CASCADE,
+    registered_at TIMESTAMPTZ NOT NULL DEFAULT now(),
+    UNIQUE(event_id, student_id)
+);
+
+CREATE TABLE notifications (
+    id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+    recipient_id UUID NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+    type VARCHAR(30) NOT NULL,
+    payload JSONB NOT NULL DEFAULT '{}',
+    read_at TIMESTAMPTZ,
+    created_at TIMESTAMPTZ NOT NULL DEFAULT now()
+);
+CREATE INDEX idx_notifications_recipient_created ON notifications(recipient_id, created_at DESC);
+CREATE INDEX idx_notifications_unread ON notifications(recipient_id, read_at);</code></pre>
+<h3 id="24-endpoints-da-api-rest-tempo-real">2.4 Endpoints da API (REST + Tempo Real)<a class="anchor" href="#24-endpoints-da-api-rest-tempo-real" aria-label="link para esta seção">#</a></h3>
+<blockquote>
+<p>Convenção: todas as rotas protegidas exigem <code>Authorization: Bearer &lt;access_token&gt;</code>. Respostas de erro seguem o formato:</p>
+<pre><code class="language-json">{ &quot;error&quot;: { &quot;code&quot;: &quot;VALIDATION_ERROR&quot;, &quot;message&quot;: &quot;descrição legível&quot; } }</code></pre>
+<p>Papéis: <code>admin</code> (acesso total), <code>instructor</code> (suas turmas/alunos/avaliações), <code>student</code>/<code>guardian</code> (dados próprios/do dependente, somente leitura na maioria dos recursos).</p>
+</blockquote>
+<h4 id="auth">Auth<a class="anchor" href="#auth" aria-label="link para esta seção">#</a></h4>
+<div class="tw"><table>
+<thead>
+<tr>
+<th>Método</th>
+<th>Rota</th>
+<th>Headers</th>
+<th>Body</th>
+<th>Sucesso</th>
+<th>Erros</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>POST</td>
+<td><code>/api/v1/auth/login</code></td>
+<td>-</td>
+<td><code>{ &quot;email&quot;, &quot;password&quot; }</code></td>
+<td><code>200</code> <code>{ &quot;access_token&quot;, &quot;user&quot; }</code> + Set-Cookie refresh_token</td>
+<td><code>401</code> (credenciais inválidas)</td>
+</tr>
+<tr>
+<td>POST</td>
+<td><code>/api/v1/auth/refresh</code></td>
+<td>Cookie <code>refresh_token</code></td>
+<td>-</td>
+<td><code>200</code> <code>{ &quot;access_token&quot; }</code></td>
+<td><code>401</code></td>
+</tr>
+<tr>
+<td>POST</td>
+<td><code>/api/v1/auth/logout</code></td>
+<td>Bearer</td>
+<td>-</td>
+<td><code>204</code></td>
+<td><code>401</code></td>
+</tr>
+<tr>
+<td>POST</td>
+<td><code>/api/v1/auth/forgot-password</code></td>
+<td>-</td>
+<td><code>{ &quot;email&quot; }</code></td>
+<td><code>200</code> <code>{ &quot;message&quot; }</code></td>
+<td><code>400</code></td>
+</tr>
+<tr>
+<td>POST</td>
+<td><code>/api/v1/auth/reset-password</code></td>
+<td>-</td>
+<td><code>{ &quot;token&quot;, &quot;new_password&quot; }</code></td>
+<td><code>200</code></td>
+<td><code>400</code> (token inválido/expirado)</td>
+</tr>
+</tbody></table></div>
+<h4 id="users">Users<a class="anchor" href="#users" aria-label="link para esta seção">#</a></h4>
+<div class="tw"><table>
+<thead>
+<tr>
+<th>Método</th>
+<th>Rota</th>
+<th>Headers</th>
+<th>Body</th>
+<th>Sucesso</th>
+<th>Erros</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>GET</td>
+<td><code>/api/v1/users</code></td>
+<td>Bearer (admin)</td>
+<td>-</td>
+<td><code>200</code> <code>{ &quot;users&quot;: [...], &quot;total&quot; }</code></td>
+<td><code>403</code></td>
+</tr>
+<tr>
+<td>POST</td>
+<td><code>/api/v1/users</code></td>
+<td>Bearer (admin)</td>
+<td><code>{ &quot;email&quot;, &quot;full_name&quot;, &quot;role&quot;, &quot;password&quot; }</code></td>
+<td><code>201</code> <code>{ &quot;user&quot;: {...} }</code></td>
+<td><code>400</code>, <code>403</code>, <code>409</code></td>
+</tr>
+<tr>
+<td>PATCH</td>
+<td><code>/api/v1/users/me</code></td>
+<td>Bearer</td>
+<td><code>{ &quot;full_name&quot;, &quot;avatar_url&quot; }</code></td>
+<td><code>200</code> <code>{ &quot;user&quot;: {...} }</code></td>
+<td><code>400</code>, <code>401</code></td>
+</tr>
+<tr>
+<td>PATCH</td>
+<td><code>/api/v1/users/:id/deactivate</code></td>
+<td>Bearer (admin)</td>
+<td>-</td>
+<td><code>200</code></td>
+<td><code>403</code>, <code>404</code></td>
+</tr>
+</tbody></table></div>
+<h4 id="students-alunos">Students (Alunos)<a class="anchor" href="#students-alunos" aria-label="link para esta seção">#</a></h4>
+<div class="tw"><table>
+<thead>
+<tr>
+<th>Método</th>
+<th>Rota</th>
+<th>Headers</th>
+<th>Body</th>
+<th>Sucesso</th>
+<th>Erros</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>GET</td>
+<td><code>/api/v1/students?page=&amp;search=&amp;status=</code></td>
+<td>Bearer (admin, instructor)</td>
+<td>-</td>
+<td><code>200</code> <code>{ &quot;students&quot;: [...], &quot;total&quot;, &quot;page&quot; }</code></td>
+<td><code>401</code></td>
+</tr>
+<tr>
+<td>POST</td>
+<td><code>/api/v1/students</code></td>
+<td>Bearer (admin)</td>
+<td><code>{ &quot;full_name&quot;, &quot;birth_date&quot;, &quot;document_number&quot;, &quot;guardians&quot;: [...] }</code></td>
+<td><code>201</code> <code>{ &quot;student&quot;: {...} }</code></td>
+<td><code>400</code>, <code>403</code></td>
+</tr>
+<tr>
+<td>GET</td>
+<td><code>/api/v1/students/:id</code></td>
+<td>Bearer</td>
+<td>-</td>
+<td><code>200</code> <code>{ &quot;student&quot;: {...}, &quot;enrollments&quot;: [...] }</code></td>
+<td><code>403</code> (fora do escopo), <code>404</code></td>
+</tr>
+<tr>
+<td>PATCH</td>
+<td><code>/api/v1/students/:id</code></td>
+<td>Bearer (admin)</td>
+<td><code>{ &quot;full_name&quot;, &quot;phone&quot;, &quot;notes&quot;, ... }</code></td>
+<td><code>200</code> <code>{ &quot;student&quot;: {...} }</code></td>
+<td><code>400</code>, <code>403</code>, <code>404</code></td>
+</tr>
+<tr>
+<td>DELETE</td>
+<td><code>/api/v1/students/:id</code></td>
+<td>Bearer (admin)</td>
+<td>-</td>
+<td><code>204</code> (soft delete → <code>enrollment_status = inactive</code>)</td>
+<td><code>403</code>, <code>404</code></td>
+</tr>
+</tbody></table></div>
+<h4 id="instructors-instrutores">Instructors (Instrutores)<a class="anchor" href="#instructors-instrutores" aria-label="link para esta seção">#</a></h4>
+<div class="tw"><table>
+<thead>
+<tr>
+<th>Método</th>
+<th>Rota</th>
+<th>Headers</th>
+<th>Body</th>
+<th>Sucesso</th>
+<th>Erros</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>GET</td>
+<td><code>/api/v1/instructors</code></td>
+<td>Bearer</td>
+<td>-</td>
+<td><code>200</code> <code>{ &quot;instructors&quot;: [...] }</code></td>
+<td><code>401</code></td>
+</tr>
+<tr>
+<td>POST</td>
+<td><code>/api/v1/instructors</code></td>
+<td>Bearer (admin)</td>
+<td><code>{ &quot;user_id&quot; | &quot;email&quot;+&quot;full_name&quot;, &quot;specialties&quot;: [], &quot;hourly_rate&quot; }</code></td>
+<td><code>201</code> <code>{ &quot;instructor&quot;: {...} }</code></td>
+<td><code>400</code>, <code>403</code></td>
+</tr>
+<tr>
+<td>GET</td>
+<td><code>/api/v1/instructors/:id</code></td>
+<td>Bearer</td>
+<td>-</td>
+<td><code>200</code> <code>{ &quot;instructor&quot;: {...}, &quot;classes&quot;: [...] }</code></td>
+<td><code>404</code></td>
+</tr>
+<tr>
+<td>PATCH</td>
+<td><code>/api/v1/instructors/:id</code></td>
+<td>Bearer (admin)</td>
+<td><code>{ &quot;specialties&quot;, &quot;bio&quot;, &quot;hourly_rate&quot; }</code></td>
+<td><code>200</code></td>
+<td><code>400</code>, <code>403</code>, <code>404</code></td>
+</tr>
+<tr>
+<td>GET</td>
+<td><code>/api/v1/instructors/:id/availability?date=</code></td>
+<td>Bearer</td>
+<td>-</td>
+<td><code>200</code> <code>{ &quot;busy_slots&quot;: [...] }</code></td>
+<td><code>404</code></td>
+</tr>
+</tbody></table></div>
+<h4 id="classes-turmas">Classes (Turmas)<a class="anchor" href="#classes-turmas" aria-label="link para esta seção">#</a></h4>
+<div class="tw"><table>
+<thead>
+<tr>
+<th>Método</th>
+<th>Rota</th>
+<th>Headers</th>
+<th>Body</th>
+<th>Sucesso</th>
+<th>Erros</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>GET</td>
+<td><code>/api/v1/classes?instrument=&amp;instructor_id=&amp;status=</code></td>
+<td>Bearer</td>
+<td>-</td>
+<td><code>200</code> <code>{ &quot;classes&quot;: [...], &quot;total&quot; }</code></td>
+<td><code>401</code></td>
+</tr>
+<tr>
+<td>POST</td>
+<td><code>/api/v1/classes</code></td>
+<td>Bearer (admin)</td>
+<td><code>{ &quot;name&quot;, &quot;instructor_id&quot;, &quot;instrument_id&quot;, &quot;type&quot;, &quot;capacity&quot;, &quot;weekday&quot;, &quot;start_time&quot;, &quot;duration_minutes&quot;, &quot;monthly_price&quot; }</code></td>
+<td><code>201</code> <code>{ &quot;class&quot;: {...} }</code></td>
+<td><code>400</code> (conflito de agenda do instrutor), <code>403</code></td>
+</tr>
+<tr>
+<td>GET</td>
+<td><code>/api/v1/classes/:id</code></td>
+<td>Bearer</td>
+<td>-</td>
+<td><code>200</code> <code>{ &quot;class&quot;: {...}, &quot;enrolled_count&quot; }</code></td>
+<td><code>404</code></td>
+</tr>
+<tr>
+<td>PATCH</td>
+<td><code>/api/v1/classes/:id</code></td>
+<td>Bearer (admin)</td>
+<td><code>{ &quot;name&quot;, &quot;start_time&quot;, &quot;status&quot;, ... }</code></td>
+<td><code>200</code></td>
+<td><code>400</code>, <code>403</code>, <code>404</code></td>
+</tr>
+<tr>
+<td>DELETE</td>
+<td><code>/api/v1/classes/:id</code></td>
+<td>Bearer (admin)</td>
+<td>-</td>
+<td><code>204</code> (arquiva, não deleta se houver histórico)</td>
+<td><code>403</code>, <code>404</code>, <code>409</code> (matrículas ativas)</td>
+</tr>
+</tbody></table></div>
+<h4 id="enrollments-matrículas">Enrollments (Matrículas)<a class="anchor" href="#enrollments-matrículas" aria-label="link para esta seção">#</a></h4>
+<div class="tw"><table>
+<thead>
+<tr>
+<th>Método</th>
+<th>Rota</th>
+<th>Headers</th>
+<th>Body</th>
+<th>Sucesso</th>
+<th>Erros</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>GET</td>
+<td><code>/api/v1/enrollments?student_id=&amp;class_id=&amp;status=</code></td>
+<td>Bearer</td>
+<td>-</td>
+<td><code>200</code> <code>{ &quot;enrollments&quot;: [...] }</code></td>
+<td><code>401</code></td>
+</tr>
+<tr>
+<td>POST</td>
+<td><code>/api/v1/enrollments</code></td>
+<td>Bearer (admin)</td>
+<td><code>{ &quot;student_id&quot;, &quot;class_id&quot;, &quot;started_at&quot; }</code></td>
+<td><code>201</code> <code>{ &quot;enrollment&quot;: {...} }</code> (gera 1ª cobrança automaticamente)</td>
+<td><code>400</code>, <code>403</code>, <code>409</code> (turma lotada ou já matriculado)</td>
+</tr>
+<tr>
+<td>PATCH</td>
+<td><code>/api/v1/enrollments/:id/cancel</code></td>
+<td>Bearer (admin)</td>
+<td><code>{ &quot;ended_at&quot;, &quot;reason&quot; }</code></td>
+<td><code>200</code></td>
+<td><code>403</code>, <code>404</code></td>
+</tr>
+</tbody></table></div>
+<h4 id="schedule-class-sessions-agenda">Schedule / Class Sessions (Agenda)<a class="anchor" href="#schedule-class-sessions-agenda" aria-label="link para esta seção">#</a></h4>
+<div class="tw"><table>
+<thead>
+<tr>
+<th>Método</th>
+<th>Rota</th>
+<th>Headers</th>
+<th>Body</th>
+<th>Sucesso</th>
+<th>Erros</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>GET</td>
+<td><code>/api/v1/schedule?from=&amp;to=&amp;instructor_id=</code></td>
+<td>Bearer</td>
+<td>-</td>
+<td><code>200</code> <code>{ &quot;sessions&quot;: [...] }</code> (formato compatível com calendário)</td>
+<td><code>401</code></td>
+</tr>
+<tr>
+<td>POST</td>
+<td><code>/api/v1/schedule/sessions/:id/reschedule</code></td>
+<td>Bearer (admin, instructor)</td>
+<td><code>{ &quot;session_date&quot;, &quot;start_time&quot;, &quot;room&quot; }</code></td>
+<td><code>200</code> <code>{ &quot;session&quot;: {...} }</code> (emite evento WS <code>class_rescheduled</code>)</td>
+<td><code>400</code>, <code>403</code>, <code>404</code></td>
+</tr>
+<tr>
+<td>POST</td>
+<td><code>/api/v1/schedule/sessions/:id/cancel</code></td>
+<td>Bearer (admin, instructor)</td>
+<td><code>{ &quot;reason&quot; }</code></td>
+<td><code>200</code></td>
+<td><code>403</code>, <code>404</code></td>
+</tr>
+<tr>
+<td>POST</td>
+<td><code>/api/v1/schedule/sessions/:id/attendance</code></td>
+<td>Bearer (instructor)</td>
+<td><code>{ &quot;records&quot;: [{ &quot;student_id&quot;, &quot;present&quot;, &quot;notes&quot; }] }</code></td>
+<td><code>200</code> <code>{ &quot;attendance&quot;: [...] }</code></td>
+<td><code>400</code>, <code>403</code>, <code>404</code></td>
+</tr>
+</tbody></table></div>
+<h4 id="payments-financeiromensalidades">Payments (Financeiro/Mensalidades)<a class="anchor" href="#payments-financeiromensalidades" aria-label="link para esta seção">#</a></h4>
+<div class="tw"><table>
+<thead>
+<tr>
+<th>Método</th>
+<th>Rota</th>
+<th>Headers</th>
+<th>Body</th>
+<th>Sucesso</th>
+<th>Erros</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>GET</td>
+<td><code>/api/v1/payments?status=&amp;student_id=&amp;reference_month=</code></td>
+<td>Bearer</td>
+<td>-</td>
+<td><code>200</code> <code>{ &quot;payments&quot;: [...], &quot;total_amount&quot; }</code></td>
+<td><code>401</code></td>
+</tr>
+<tr>
+<td>GET</td>
+<td><code>/api/v1/payments/:id</code></td>
+<td>Bearer</td>
+<td>-</td>
+<td><code>200</code> <code>{ &quot;payment&quot;: {...} }</code></td>
+<td><code>403</code>, <code>404</code></td>
+</tr>
+<tr>
+<td>PATCH</td>
+<td><code>/api/v1/payments/:id/mark-paid</code></td>
+<td>Bearer (admin)</td>
+<td><code>{ &quot;payment_method&quot;, &quot;paid_at&quot; }</code></td>
+<td><code>200</code> <code>{ &quot;payment&quot;: {...} }</code> (emite evento WS <code>payment_received</code>)</td>
+<td><code>400</code>, <code>403</code>, <code>404</code></td>
+</tr>
+<tr>
+<td>GET</td>
+<td><code>/api/v1/payments/reports/overdue</code></td>
+<td>Bearer (admin)</td>
+<td>-</td>
+<td><code>200</code> <code>{ &quot;overdue&quot;: [...], &quot;total_amount&quot; }</code></td>
+<td><code>403</code></td>
+</tr>
+<tr>
+<td>GET</td>
+<td><code>/api/v1/payments/reports/revenue?from=&amp;to=</code></td>
+<td>Bearer (admin)</td>
+<td>-</td>
+<td><code>200</code> <code>{ &quot;by_month&quot;: [...], &quot;by_instrument&quot;: [...] }</code></td>
+<td><code>403</code></td>
+</tr>
+</tbody></table></div>
+<h4 id="materials-materiais-didáticos">Materials (Materiais Didáticos)<a class="anchor" href="#materials-materiais-didáticos" aria-label="link para esta seção">#</a></h4>
+<div class="tw"><table>
+<thead>
+<tr>
+<th>Método</th>
+<th>Rota</th>
+<th>Headers</th>
+<th>Body</th>
+<th>Sucesso</th>
+<th>Erros</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>GET</td>
+<td><code>/api/v1/classes/:classId/materials</code></td>
+<td>Bearer</td>
+<td>-</td>
+<td><code>200</code> <code>{ &quot;materials&quot;: [...] }</code></td>
+<td><code>403</code>, <code>404</code></td>
+</tr>
+<tr>
+<td>POST</td>
+<td><code>/api/v1/classes/:classId/materials</code></td>
+<td>Bearer (admin, instructor)</td>
+<td><code>multipart/form-data { file, title }</code></td>
+<td><code>201</code> <code>{ &quot;material&quot;: {...} }</code></td>
+<td><code>400</code>, <code>403</code></td>
+</tr>
+<tr>
+<td>DELETE</td>
+<td><code>/api/v1/materials/:id</code></td>
+<td>Bearer (admin, instructor)</td>
+<td>-</td>
+<td><code>204</code></td>
+<td><code>403</code>, <code>404</code></td>
+</tr>
+</tbody></table></div>
+<h4 id="assessments-avaliaçõesprogresso">Assessments (Avaliações/Progresso)<a class="anchor" href="#assessments-avaliaçõesprogresso" aria-label="link para esta seção">#</a></h4>
+<div class="tw"><table>
+<thead>
+<tr>
+<th>Método</th>
+<th>Rota</th>
+<th>Headers</th>
+<th>Body</th>
+<th>Sucesso</th>
+<th>Erros</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>GET</td>
+<td><code>/api/v1/students/:studentId/assessments</code></td>
+<td>Bearer</td>
+<td>-</td>
+<td><code>200</code> <code>{ &quot;assessments&quot;: [...] }</code></td>
+<td><code>403</code>, <code>404</code></td>
+</tr>
+<tr>
+<td>POST</td>
+<td><code>/api/v1/assessments</code></td>
+<td>Bearer (instructor)</td>
+<td><code>{ &quot;student_id&quot;, &quot;class_id&quot;, &quot;assessment_date&quot;, &quot;technical_score&quot;, &quot;theory_score&quot;, &quot;comments&quot; }</code></td>
+<td><code>201</code> <code>{ &quot;assessment&quot;: {...} }</code></td>
+<td><code>400</code>, <code>403</code></td>
+</tr>
+</tbody></table></div>
+<h4 id="events-recitaiseventos">Events (Recitais/Eventos)<a class="anchor" href="#events-recitaiseventos" aria-label="link para esta seção">#</a></h4>
+<div class="tw"><table>
+<thead>
+<tr>
+<th>Método</th>
+<th>Rota</th>
+<th>Headers</th>
+<th>Body</th>
+<th>Sucesso</th>
+<th>Erros</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>GET</td>
+<td><code>/api/v1/events</code></td>
+<td>Bearer</td>
+<td>-</td>
+<td><code>200</code> <code>{ &quot;events&quot;: [...] }</code></td>
+<td><code>401</code></td>
+</tr>
+<tr>
+<td>POST</td>
+<td><code>/api/v1/events</code></td>
+<td>Bearer (admin)</td>
+<td><code>{ &quot;title&quot;, &quot;description&quot;, &quot;event_date&quot;, &quot;location&quot;, &quot;capacity&quot; }</code></td>
+<td><code>201</code> <code>{ &quot;event&quot;: {...} }</code></td>
+<td><code>400</code>, <code>403</code></td>
+</tr>
+<tr>
+<td>POST</td>
+<td><code>/api/v1/events/:id/register</code></td>
+<td>Bearer</td>
+<td><code>{ &quot;student_id&quot; }</code></td>
+<td><code>201</code> <code>{ &quot;registration&quot;: {...} }</code></td>
+<td><code>400</code>, <code>404</code>, <code>409</code> (lotado)</td>
+</tr>
+</tbody></table></div>
+<h4 id="notifications">Notifications<a class="anchor" href="#notifications" aria-label="link para esta seção">#</a></h4>
+<div class="tw"><table>
+<thead>
+<tr>
+<th>Método</th>
+<th>Rota</th>
+<th>Headers</th>
+<th>Body</th>
+<th>Sucesso</th>
+<th>Erros</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>GET</td>
+<td><code>/api/v1/notifications</code></td>
+<td>Bearer</td>
+<td>-</td>
+<td><code>200</code> <code>{ &quot;notifications&quot;: [...] }</code></td>
+<td><code>401</code></td>
+</tr>
+<tr>
+<td>PATCH</td>
+<td><code>/api/v1/notifications/read</code></td>
+<td>Bearer</td>
+<td><code>{ &quot;ids&quot;: [] }</code></td>
+<td><code>204</code></td>
+<td><code>401</code></td>
+</tr>
+</tbody></table></div>
+<h4 id="websocket-wssapiexemplocomwstokenaccess_token-socketio">WebSocket — <code>wss://api.exemplo.com/ws?token=&lt;access_token&gt;</code> (Socket.IO)<a class="anchor" href="#websocket-wssapiexemplocomwstokenaccess_token-socketio" aria-label="link para esta seção">#</a></h4>
+<div class="tw"><table>
+<thead>
+<tr>
+<th>Evento</th>
+<th>Direção</th>
+<th>Payload</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><code>payment_received</code></td>
+<td>Server → Client (room <code>role:admin</code>)</td>
+<td><code>{ &quot;payment_id&quot;, &quot;student_name&quot;, &quot;amount&quot; }</code></td>
+</tr>
+<tr>
+<td><code>class_rescheduled</code></td>
+<td>Server → Client (room <code>class:&lt;id&gt;</code>)</td>
+<td><code>{ &quot;session_id&quot;, &quot;class_id&quot;, &quot;new_date&quot;, &quot;new_time&quot; }</code></td>
+</tr>
+<tr>
+<td><code>overdue_alert</code></td>
+<td>Server → Client (room <code>role:admin</code>)</td>
+<td><code>{ &quot;payment_id&quot;, &quot;student_name&quot;, &quot;days_overdue&quot; }</code></td>
+</tr>
+<tr>
+<td><code>new_enrollment</code></td>
+<td>Server → Client (room <code>role:admin</code>)</td>
+<td><code>{ &quot;enrollment_id&quot;, &quot;student_name&quot;, &quot;class_name&quot; }</code></td>
+</tr>
+</tbody></table></div>
+<h3 id="25-fluxos-de-autenticação-e-autorização">2.5 Fluxos de Autenticação e Autorização<a class="anchor" href="#25-fluxos-de-autenticação-e-autorização" aria-label="link para esta seção">#</a></h3>
+<p><strong>Cadastro de usuário</strong> (feito apenas por um <code>admin</code>, não é auto-cadastro público — é um sistema administrativo interno):</p>
+<ol>
+<li>Admin envia <code>POST /users</code> com email, nome, <code>role</code> desejado.</li>
+<li>Servidor gera senha temporária (ou aceita senha definida pelo admin), aplica hash (<code>argon2</code>).</li>
+<li>Envia e-mail de boas-vindas com link de definição de senha (<code>reset-password</code> reaproveitado).</li>
+</ol>
+<p><strong>Login:</strong></p>
+<ol>
+<li>Cliente envia <code>POST /auth/login</code> com email/senha.</li>
+<li>Servidor valida com <code>argon2.verify</code>.</li>
+<li>Gera <strong>Access Token</strong> (JWT, exp 15 min, claims: <code>sub</code> (user_id), <code>role</code>, <code>exp</code>) e <strong>Refresh Token</strong> (armazenado com hash em tabela <code>refresh_tokens</code>, exp 7 dias, permite revogação/logout de todos os dispositivos).</li>
+<li>Access Token retorna no corpo; Refresh Token é setado como Cookie <code>HttpOnly; Secure; SameSite=Strict</code>.</li>
+</ol>
+<p><strong>Renovação (Refresh):</strong></p>
+<ol>
+<li>Quando o Access Token expira (interceptor Axios detecta <code>401</code>), o front chama <code>POST /auth/refresh</code> (cookie enviado automaticamente pelo browser).</li>
+<li>Servidor valida o Refresh Token contra o hash armazenado, emite novo Access Token.</li>
+<li>Se inválido/expirado/revogado, força novo login.</li>
+</ol>
+<p><strong>Guard de autorização (NestJS):</strong></p>
+<pre><code class="language-typescript">// common/guards/roles.guard.ts — ilustrativo, não é implementação completa
+@Injectable()
+export class RolesGuard implements CanActivate {
+  constructor(private reflector: Reflector) {}
+
+  canActivate(context: ExecutionContext): boolean {
+    const requiredRoles = this.reflector.get&lt;string[]&gt;('roles', context.getHandler());
+    if (!requiredRoles) return true;
+
+    const { user } = context.switchToHttp().getRequest();
+    return requiredRoles.includes(user.role);
+  }
+}
+
+// Uso em um controller:
+@UseGuards(JwtAuthGuard, RolesGuard)
+@Roles('admin')
+@Post()
+createClass(@Body() dto: CreateClassDto) { /* ... */ }</code></pre>
+<p>Esse par de Guards é aplicado globalmente via <code>APP_GUARD</code> no <code>app.module.ts</code>, exceto nas rotas de <code>auth</code> marcadas com <code>@Public()</code>.</p>
+<p><strong>Regras de autorização por escopo (além do papel):</strong> um <code>instructor</code> só pode ler/editar dados de <strong>suas próprias</strong> turmas e alunos matriculados nelas (verificado no <code>Service</code>, não apenas no <code>Guard</code> de papel); um <code>guardian</code> só acessa dados dos alunos vinculados a ele via <code>guardians_students</code>. Essa verificação de &quot;propriedade do recurso&quot; é feita na camada de serviço, comparando <code>user.sub</code> com os relacionamentos do registro solicitado.</p>
+<hr>
+<h2 id="parte-3---boas-práticas-e-diretrizes">PARTE 3 - BOAS PRÁTICAS E DIRETRIZES<a class="anchor" href="#parte-3---boas-práticas-e-diretrizes" aria-label="link para esta seção">#</a></h2>
+<h3 id="31-padrões-de-código">3.1 Padrões de Código<a class="anchor" href="#31-padrões-de-código" aria-label="link para esta seção">#</a></h3>
+<ul>
+<li><strong>Back-end (NestJS/TypeScript)</strong>: seguir <code>eslint</code> + <code>prettier</code> com a config recomendada do NestJS. Classes em <code>PascalCase</code> (<code>StudentsService</code>), arquivos em <code>kebab-case.type.ts</code> (<code>students.service.ts</code>, <code>create-student.dto.ts</code>). DTOs de entrada sempre validados com <code>class-validator</code> (<code>@IsUUID()</code>, <code>@IsDateString()</code>); nunca confiar em <code>body</code> bruto sem <code>ValidationPipe</code>.</li>
+<li><strong>Front-end (Next.js/React)</strong>: componentes em <code>PascalCase.tsx</code>, hooks em <code>useCamelCase.ts</code>. Componentes de servidor (Server Components) por padrão; <code>&quot;use client&quot;</code> apenas onde há interatividade/estado. Formulários usando <code>React Hook Form</code> + <code>zodResolver</code> para validação compartilhada com os schemas de DTO.</li>
+<li><strong>Commits</strong>: <a href="https://www.conventionalcommits.org/" target="_blank" rel="noopener">Conventional Commits</a> — <code>feat:</code>, <code>fix:</code>, <code>chore:</code>, <code>refactor:</code>, <code>test:</code>, <code>docs:</code>.</li>
+<li><strong>Linters</strong>: <code>eslint</code> + <code>@typescript-eslint</code> em ambos os projetos; <code>prettier</code> compartilhando a mesma config (<code>.prettierrc</code> na raiz do monorepo, se optar por monorepo).</li>
+</ul>
+<h3 id="32-segurança">3.2 Segurança<a class="anchor" href="#32-segurança" aria-label="link para esta seção">#</a></h3>
+<ul>
+<li>✅ Validação de input: <code>class-validator</code>/DTOs no back-end; <code>zod</code> + <code>React Hook Form</code> no front — o mesmo schema Zod pode, idealmente, ser espelhado/reexportado para ambas as camadas.</li>
+<li>✅ Proteção contra SQL Injection: uso exclusivo do Prisma Client (queries sempre parametrizadas) — <strong>nunca</strong> usar <code>$queryRawUnsafe</code> com input do usuário.</li>
+<li>✅ Rate Limiting: <code>@nestjs/throttler</code> configurado para, por exemplo, 100 req/min por IP nas rotas gerais e um limite mais agressivo (5 req/min) em <code>/auth/login</code> para mitigar força bruta.</li>
+<li>✅ CORS: configurado apenas para o domínio do front-end em produção (nunca <code>origin: &#39;*&#39;</code>).</li>
+<li>✅ Upload seguro (materiais didáticos, avatares): validar <code>mimetype</code> real (não confiar na extensão), limite de tamanho (ex: 20MB para PDFs de partitura), URLs assinadas de curta duração para download de documentos sensíveis.</li>
+<li>✅ <strong>LGPD</strong>: o sistema armazena dados de menores de idade — aplicar princípio de minimização (só coletar o necessário), logs de acesso a dados sensíveis, e permitir exportação/exclusão de dados de um aluno a pedido do responsável.</li>
+<li>❌ Nunca logar senhas, tokens, ou dados de pagamento em texto plano, mesmo em desenvolvimento.</li>
+</ul>
+<h3 id="33-performance">3.3 Performance<a class="anchor" href="#33-performance" aria-label="link para esta seção">#</a></h3>
+<ul>
+<li><strong>Cache com Redis</strong>: listagens frequentemente acessadas e pouco voláteis (lista de instrumentos, especialidades), contadores de vagas por turma (invalidado a cada nova matrícula/cancelamento), sessões de refresh token revogáveis.</li>
+<li><strong>Otimização de queries</strong>: índices compostos (ver seção 2.3), usar <code>include</code>/<code>select</code> do Prisma de forma deliberada para evitar N+1 (ex: carregar <code>enrollments</code> já com <code>student</code> e <code>class</code> em uma única query), paginação <strong>sempre</strong> via <code>skip</code>/<code>take</code> ou cursor nas listagens (nunca retornar tabela inteira).</li>
+<li><strong>Front-end</strong>: <code>React Server Components</code> para reduzir JS enviado ao cliente em telas majoritariamente de leitura (relatórios); <code>TanStack Query</code> com <code>staleTime</code> ajustado por tipo de dado (ex: lista de instrutores muda pouco, cache mais longo; agenda do dia muda mais, cache curto); virtualização de listas longas (<code>@tanstack/react-virtual</code>) na grade de alunos/pagamentos quando a paginação não for suficiente.</li>
+<li><strong>Back-end</strong>: jobs pesados (geração em lote de cobranças mensais, envio de e-mails/notificações) sempre via fila (<strong>BullMQ</strong>) e nunca de forma síncrona dentro da requisição HTTP.</li>
+</ul>
+<h3 id="34-testes">3.4 Testes<a class="anchor" href="#34-testes" aria-label="link para esta seção">#</a></h3>
+<ul>
+<li><strong>Back-end</strong>: testes unitários com <code>Jest</code> (padrão do NestJS, já incluído no boilerplate) para <code>Services</code>; testes de integração/e2e com <code>Supertest</code> contra um banco de teste (Postgres efêmero via <code>testcontainers</code> ou banco Docker dedicado a testes).</li>
+<li><strong>Front-end</strong>: testes unitários de hooks/utilitários com <code>Vitest</code>; testes de componente com <code>React Testing Library</code>; testes E2E de fluxos críticos (login, criar matrícula, registrar pagamento) com <code>Playwright</code>.</li>
+<li><strong>Mocks</strong>: <code>jest.mock()</code>/<code>ts-mockito</code> no back-end para isolar <code>Services</code> de suas dependências (Prisma, filas); <code>msw</code> (Mock Service Worker) no front-end para simular respostas da API em testes de componente.</li>
+</ul>
+<h3 id="35-devops-e-deploy">3.5 DevOps e Deploy<a class="anchor" href="#35-devops-e-deploy" aria-label="link para esta seção">#</a></h3>
+<p><strong>Dockerfile multi-stage (NestJS) — ilustrativo:</strong></p>
+<pre><code class="language-dockerfile">FROM node:20-alpine AS builder
+WORKDIR /app
+COPY package*.json ./
+RUN npm ci
+COPY . .
+RUN npx prisma generate &amp;&amp; npm run build
+
+FROM node:20-alpine
+WORKDIR /app
+COPY --from=builder /app/dist ./dist
+COPY --from=builder /app/node_modules ./node_modules
+COPY --from=builder /app/prisma ./prisma
+EXPOSE 3000
+CMD [&quot;node&quot;, &quot;dist/main.js&quot;]</code></pre>
+<p><strong>docker-compose.yml (ambiente local) — ilustrativo:</strong></p>
+<pre><code class="language-yaml">services:
+  api:
+    build: .
+    ports: [&quot;3000:3000&quot;]
+    env_file: .env
+    depends_on: [postgres, redis]
+  postgres:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_DB: music_school_admin
+      POSTGRES_PASSWORD: postgres
+    ports: [&quot;5432:5432&quot;]
+    volumes: [&quot;pgdata:/var/lib/postgresql/data&quot;]
+  redis:
+    image: redis:7-alpine
+    ports: [&quot;6379:6379&quot;]
+volumes:
+  pgdata:</code></pre>
+<p><strong>CI/CD (GitHub Actions) — ilustrativo:</strong></p>
+<pre><code class="language-yaml">name: CI
+on: [push, pull_request]
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: '20' }
+      - run: npm ci
+      - run: npx prisma generate
+      - run: npm run lint
+      - run: npm run test
+      - run: npm run test:e2e
+  deploy:
+    needs: test
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    steps:
+      - run: echo &quot;Deploy para Railway/Render via CLI ou webhook&quot;</code></pre>
+<p><strong>Variáveis de ambiente necessárias:</strong></p>
+<div class="tw"><table>
+<thead>
+<tr>
+<th>Variável</th>
+<th>Descrição</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><code>DATABASE_URL</code></td>
+<td>String de conexão PostgreSQL</td>
+</tr>
+<tr>
+<td><code>REDIS_URL</code></td>
+<td>String de conexão Redis</td>
+</tr>
+<tr>
+<td><code>JWT_ACCESS_SECRET</code></td>
+<td>Chave de assinatura do Access Token</td>
+</tr>
+<tr>
+<td><code>JWT_REFRESH_SECRET</code></td>
+<td>Chave de assinatura do Refresh Token</td>
+</tr>
+<tr>
+<td><code>S3_BUCKET</code> / <code>S3_ACCESS_KEY</code> / <code>S3_SECRET_KEY</code></td>
+<td>Credenciais de armazenamento de arquivos (R2/S3)</td>
+</tr>
+<tr>
+<td><code>SMTP_HOST</code> / <code>SMTP_USER</code> / <code>SMTP_PASSWORD</code></td>
+<td>Envio de e-mails transacionais (boas-vindas, lembretes)</td>
+</tr>
+<tr>
+<td><code>ALLOWED_ORIGINS</code></td>
+<td>Lista de origens permitidas para CORS</td>
+</tr>
+<tr>
+<td><code>PORT</code></td>
+<td>Porta do servidor HTTP</td>
+</tr>
+</tbody></table></div>
+<hr>
+<h2 id="parte-4---roteiro-de-desenvolvimento-passo-a-passo">PARTE 4 - ROTEIRO DE DESENVOLVIMENTO (PASSO A PASSO)<a class="anchor" href="#parte-4---roteiro-de-desenvolvimento-passo-a-passo" aria-label="link para esta seção">#</a></h2>
+<blockquote>
+<p>Cada Sprint dura 7 dias. ✅ = critério de aceite obrigatório para considerar o sprint concluído.</p>
+</blockquote>
+<h3 id="sprint-0-configuração-do-ambiente">Sprint 0 — Configuração do Ambiente<a class="anchor" href="#sprint-0-configuração-do-ambiente" aria-label="link para esta seção">#</a></h3>
+<ul>
+<li><strong>Arquivos criados</strong>: <code>package.json</code> (API e Web), <code>Dockerfile</code>, <code>docker-compose.yml</code>, <code>.env.example</code>, <code>prisma/schema.prisma</code> inicial, projeto Next.js (<code>create-next-app</code>), <code>.github/workflows/ci.yml</code>.</li>
+<li><strong>Dependências</strong>: NestJS (<code>@nestjs/core</code>, <code>@nestjs/platform-fastify</code>, <code>prisma</code>), Next.js (<code>react</code>, <code>@tanstack/react-query</code>, <code>zustand</code>, <code>tailwindcss</code>).</li>
+<li><strong>Critérios de aceite</strong>: ✅ <code>docker-compose up</code> sobe Postgres+Redis+API; ✅ <code>npm run dev</code> do front exibe página padrão; ✅ CI roda lint e testes sem erros.</li>
+</ul>
+<h3 id="sprint-1-modelagem-do-bd-crud-de-usuáriosautenticação-back-end">Sprint 1 — Modelagem do BD + CRUD de Usuários/Autenticação (Back-end)<a class="anchor" href="#sprint-1-modelagem-do-bd-crud-de-usuáriosautenticação-back-end" aria-label="link para esta seção">#</a></h3>
+<ul>
+<li><strong>Arquivos</strong>: <code>prisma/schema.prisma</code> (users, students, instructors), <code>modules/auth/*</code>, <code>modules/users/*</code>.</li>
+<li><strong>Dependências</strong>: <code>@nestjs/jwt</code>, <code>@nestjs/passport</code>, <code>passport-jwt</code>, <code>argon2</code>.</li>
+<li><strong>Critérios de aceite</strong>: ✅ Migration cria tabelas base; ✅ login retorna tokens válidos; ✅ rota protegida retorna <code>401</code> sem token.</li>
+</ul>
+<h3 id="sprint-2-design-system-layout-base-login-no-front-end">Sprint 2 — Design System + Layout Base + Login no Front-end<a class="anchor" href="#sprint-2-design-system-layout-base-login-no-front-end" aria-label="link para esta seção">#</a></h3>
+<ul>
+<li><strong>Arquivos</strong>: <code>styles/globals.css</code> (tokens &quot;Melodic Enterprise&quot;), <code>components/ui/*</code> (shadcn/ui configurado), <code>app/(auth)/login</code>, <code>app/(dashboard)/layout.tsx</code> (Sidebar 280px).</li>
+<li><strong>Dependências</strong>: <code>shadcn/ui</code>, <code>tailwindcss</code>, <code>lucide-react</code> (ícones), fontes Google (EB Garamond, Inter).</li>
+<li><strong>Critérios de aceite</strong>: ✅ Login funcional integrado à API; ✅ Sidebar/Topbar renderizam conforme design system; ✅ sessão persiste (refresh automático).</li>
+</ul>
+<h3 id="sprint-3-módulo-alunos-crud-completo-back-front">Sprint 3 — Módulo Alunos (CRUD completo, back + front)<a class="anchor" href="#sprint-3-módulo-alunos-crud-completo-back-front" aria-label="link para esta seção">#</a></h3>
+<ul>
+<li><strong>Arquivos</strong>: <code>modules/students/*</code>, <code>features/students/*</code>, <code>app/(dashboard)/students/*</code>, <code>components/data-table/*</code>.</li>
+<li><strong>Critérios de aceite</strong>: ✅ Listagem paginada/filtrável de alunos; ✅ criação/edição de aluno com wizard (dados + responsável se menor); ✅ perfil do aluno exibe dados cadastrais.</li>
+</ul>
+<h3 id="sprint-4-módulo-instrutores-turmas-classes">Sprint 4 — Módulo Instrutores + Turmas (Classes)<a class="anchor" href="#sprint-4-módulo-instrutores-turmas-classes" aria-label="link para esta seção">#</a></h3>
+<ul>
+<li><strong>Arquivos</strong>: <code>modules/instructors/*</code>, <code>modules/classes/*</code>, <code>app/(dashboard)/instructors/*</code>, <code>app/(dashboard)/classes/*</code>.</li>
+<li><strong>Critérios de aceite</strong>: ✅ Cadastro de instrutor com especialidades; ✅ criação de turma valida conflito de horário do instrutor; ✅ listagem de turmas com ocupação (X/Y vagas).</li>
+</ul>
+<h3 id="sprint-5-matrículas-agendacalendário">Sprint 5 — Matrículas + Agenda/Calendário<a class="anchor" href="#sprint-5-matrículas-agendacalendário" aria-label="link para esta seção">#</a></h3>
+<ul>
+<li><strong>Arquivos</strong>: <code>modules/enrollments/*</code>, <code>modules/schedule/*</code>, <code>app/(dashboard)/enrollments/*</code>, <code>app/(dashboard)/schedule/*</code> (FullCalendar/React Big Calendar).</li>
+<li><strong>Dependências</strong>: <code>react-big-calendar</code> ou <code>@fullcalendar/react</code>.</li>
+<li><strong>Critérios de aceite</strong>: ✅ Matricular aluno em turma respeita capacidade; ✅ calendário exibe sessões geradas a partir da recorrência da turma; ✅ reagendamento de sessão funciona ponta a ponta.</li>
+</ul>
+<h3 id="sprint-6-financeiro-pagamentos-jobs-agendados">Sprint 6 — Financeiro (Pagamentos) + Jobs Agendados<a class="anchor" href="#sprint-6-financeiro-pagamentos-jobs-agendados" aria-label="link para esta seção">#</a></h3>
+<ul>
+<li><strong>Arquivos</strong>: <code>modules/payments/*</code>, <code>jobs/billing.job.ts</code>, <code>jobs/overdue.job.ts</code>, <code>app/(dashboard)/payments/*</code>.</li>
+<li><strong>Dependências</strong>: <code>@nestjs/schedule</code>, <code>bullmq</code>.</li>
+<li><strong>Critérios de aceite</strong>: ✅ Job mensal gera cobranças para matrículas ativas; ✅ marcar pagamento como pago atualiza status; ✅ relatório de inadimplência lista pagamentos vencidos.</li>
+</ul>
+<h3 id="sprint-7-presença-materiais-didáticos-e-avaliações">Sprint 7 — Presença, Materiais Didáticos e Avaliações<a class="anchor" href="#sprint-7-presença-materiais-didáticos-e-avaliações" aria-label="link para esta seção">#</a></h3>
+<ul>
+<li><strong>Arquivos</strong>: <code>modules/attendance</code> (dentro de schedule), <code>modules/materials/*</code>, <code>modules/assessments/*</code>, telas correspondentes no front (<code>app/(dashboard)/materials</code>, <code>app/(dashboard)/assessments</code>).</li>
+<li><strong>Dependências</strong>: cliente S3/R2 (<code>@aws-sdk/client-s3</code>) para upload de materiais.</li>
+<li><strong>Critérios de aceite</strong>: ✅ Instrutor registra presença por sessão; ✅ upload de material vinculado à turma funciona; ✅ avaliação de progresso salva notas técnica/teórica.</li>
+</ul>
+<h3 id="sprint-8-notificações-em-tempo-real-eventosrecitais">Sprint 8 — Notificações em Tempo Real + Eventos/Recitais<a class="anchor" href="#sprint-8-notificações-em-tempo-real-eventosrecitais" aria-label="link para esta seção">#</a></h3>
+<ul>
+<li><strong>Arquivos</strong>: <code>modules/notifications/*</code> (Gateway Socket.IO), <code>modules/events/*</code>, <code>lib/socket-client.ts</code>, <code>app/(dashboard)/events/*</code>.</li>
+<li><strong>Dependências</strong>: <code>socket.io</code>, <code>socket.io-client</code>.</li>
+<li><strong>Critérios de aceite</strong>: ✅ Pagamento recebido dispara notificação em tempo real para admins conectados; ✅ reagendamento de aula notifica instrutor/alunos da turma; ✅ inscrição em evento/recital funciona com controle de capacidade.</li>
+</ul>
+<h3 id="sprint-9-portal-do-alunoresponsável-versão-reduzida-dashboard-de-kpis">Sprint 9 — Portal do Aluno/Responsável (versão reduzida) + Dashboard de KPIs<a class="anchor" href="#sprint-9-portal-do-alunoresponsável-versão-reduzida-dashboard-de-kpis" aria-label="link para esta seção">#</a></h3>
+<ul>
+<li><strong>Arquivos</strong>: <code>app/(dashboard)/dashboard/page.tsx</code> (gráficos com Recharts: receita mensal, ocupação de turmas, inadimplência), permissões de escopo (<code>guardian</code>/<code>student</code> só veem seus próprios dados).</li>
+<li><strong>Critérios de aceite</strong>: ✅ Dashboard exibe KPIs principais com dados reais; ✅ usuário <code>guardian</code> vê apenas os alunos vinculados a ele; ✅ Guards de escopo testados (tentar acessar aluno de outro responsável retorna <code>403</code>).</li>
+</ul>
+<h3 id="sprint-10-testes-e2e-polimento-deploy-e-documentação-final">Sprint 10 — Testes E2E, Polimento, Deploy e Documentação Final<a class="anchor" href="#sprint-10-testes-e2e-polimento-deploy-e-documentação-final" aria-label="link para esta seção">#</a></h3>
+<ul>
+<li><strong>Arquivos</strong>: suíte <code>Playwright</code> cobrindo fluxos críticos (login, matrícula completa, pagamento, reagendamento), ajustes finos de responsividade/acessibilidade, <code>README.md</code> de deploy.</li>
+<li><strong>Critérios de aceite</strong>: ✅ Deploy do back-end em produção (Railway/Render); ✅ deploy do front-end na Vercel; ✅ testes E2E cobrindo os fluxos críticos passam no CI; ✅ checklist de LGPD revisado.</li>
+</ul>
+<hr>
+<h2 id="parte-5---prompt-para-google-stitch-uiux">PARTE 5 - PROMPT PARA GOOGLE STITCH (UI/UX)<a class="anchor" href="#parte-5---prompt-para-google-stitch-uiux" aria-label="link para esta seção">#</a></h2>
+<blockquote>
+<p>Copie o bloco abaixo integralmente para o Google Stitch para gerar/expandir as telas do Music School Admin Dashboard, mantendo consistência com o design system &quot;Melodic Enterprise&quot; já iniciado no projeto (link: <a href="https://stitch.withgoogle.com/projects/7177640488207648010" target="_blank" rel="noopener">https://stitch.withgoogle.com/projects/7177640488207648010</a>).</p>
+</blockquote>
+<pre><code>Crie o design completo de um dashboard administrativo desktop-first (com adaptação responsiva para tablet, e versões mobile simplificadas para os papéis de Instrutor e Aluno/Responsável) chamado &quot;Music School Admin Dashboard&quot; — um sistema de gestão para escola de música (conservatório/escola de instrumentos), com estética &quot;clássica-moderna&quot;: autoridade, prestígio e sofisticação de conservatório, combinada com a clareza funcional de um dashboard SaaS moderno.
+
+IDENTIDADE VISUAL — Design System &quot;Melodic Enterprise&quot;
+- Paleta de cores:
+  - Primária (Deep Indigo): #170338, container/hover #2d1b4e — usada em sidebar, cabeçalhos, botões primários, ícones de destaque.
+  - Secundária (Gold/Amber, para CTAs e destaques premium): #735c00, container #fed65b — usada em botões de ação principal (ex: &quot;Nova Matrícula&quot;, &quot;Registrar Pagamento&quot;), badges de status &quot;pago&quot;/&quot;confirmado&quot;, elementos de prestígio (medalhas de progresso, destaques de recital).
+  - Fundo (light mode): #f8f9fa · Fundo de cards: #ffffff.
+  - Texto principal: #1a1a1a · Texto secundário: #6b6b6b.
+  - Estados: Sucesso #2e7d32 (pago, presente, ativo) · Alerta #b45309 (pendente, aguardando) · Erro #c62828 (atrasado, cancelado, ausente).
+- Tipografia:
+  - Títulos e headings: Google Font &quot;EB Garamond&quot;, pesos 500/600 — usar em `&lt;h1&gt;`/`&lt;h2&gt;` de páginas, nomes de seções, títulos de card, logotipo textual &quot;Music School Admin&quot;.
+  - Corpo, labels, dados de tabela, botões: Google Font &quot;Inter&quot;, pesos 400/500/600.
+- Layout base:
+  - Sidebar fixa de 280px de largura, fundo Deep Indigo (#170338), com logo no topo, itens de navegação em Inter 500 com ícones (Dashboard, Alunos, Instrutores, Turmas, Matrículas, Agenda, Financeiro, Materiais, Avaliações, Eventos, Configurações), item ativo destacado com fundo #2d1b4e e borda esquerda dourada (#fed65b).
+  - Container de conteúdo com largura máxima de 1440px, centralizado, padding lateral de 32px.
+  - Topbar fixa acima do conteúdo: breadcrumb à esquerda, busca global centralizada, avatar do usuário + sino de notificações à direita.
+  - Cantos arredondados: 16px em cards e painéis, 8px em botões/inputs/badges.
+  - Espaçamento base: grid de 8px (paddings/margins múltiplos de 8).
+  - Sombra sutil em cards (`0 1px 3px rgba(23,3,56,0.08)`), sem sombras pesadas — visual &quot;clean enterprise&quot;.
+
+TELAS OBRIGATÓRIAS
+
+1. LOGIN
+   - Painel dividido: metade esquerda com ilustração/textura relacionada a música (partitura estilizada, instrumentos em silhueta, tons dourado sobre indigo), metade direita com formulário (logo, campo Email, campo Senha, botão &quot;Entrar&quot; em dourado sólido, link &quot;Esqueci minha senha&quot;).
+
+2. DASHBOARD (Home/Overview) — visão do Admin
+   - Linha de KPI cards no topo (4 cards): Total de Alunos Ativos, Receita do Mês, Taxa de Inadimplência, Turmas Ativas — cada card com ícone, valor grande em EB Garamond, variação percentual (seta verde/vermelha).
+   - Gráfico de linha &quot;Receita nos últimos 12 meses&quot; (área principal, 2/3 da largura).
+   - Card lateral &quot;Próximas Aulas de Hoje&quot; (lista compacta com horário + turma + instrutor).
+   - Seção &quot;Pagamentos Pendentes&quot; (tabela resumida, 5 primeiros, com link &quot;ver todos&quot;).
+   - Seção &quot;Atividade Recente&quot; (feed de eventos: nova matrícula, pagamento recebido, aula reagendada).
+
+3. LISTAGEM DE ALUNOS
+   - Barra de filtros superior (busca por nome, filtro por status, filtro por instrumento), botão dourado &quot;+ Novo Aluno&quot; à direita.
+   - Tabela densa: Avatar+Nome, Instrumento(s), Turma(s), Status (badge colorido), Responsável (se menor), Última Aula, ações (ver/editar/inativar).
+   - Paginação no rodapé.
+
+4. WIZARD DE NOVA MATRÍCULA (multi-etapa)
+   - Indicador de progresso horizontal no topo (steps: 1. Dados do Aluno → 2. Responsável [se menor] → 3. Escolher Turma → 4. Confirmar Pagamento).
+   - Cada etapa em card centralizado (máx. 720px), botões &quot;Voltar&quot;/&quot;Continuar&quot; fixos no rodapé do card, botão final &quot;Confirmar Matrícula&quot; em dourado.
+   - Etapa 3 mostra grade de turmas disponíveis com vagas, horário, instrutor e preço mensal em cards selecionáveis.
+
+5. PERFIL DO ALUNO
+   - Header com avatar grande, nome, badges de status e instrumento(s), botões &quot;Editar&quot; e &quot;Nova Avaliação&quot;.
+   - Abas: Visão Geral (dados cadastrais + responsável), Matrículas/Turmas, Frequência (histórico de presença em lista/heatmap), Pagamentos (histórico), Avaliações (linha do tempo de progresso com notas).
+
+6. LISTAGEM DE TURMAS (Classes)
+   - Toggle de visualização Grade/Lista. Cards de turma: nome, instrumento (ícone), instrutor (avatar+nome), horário recorrente, ocupação &quot;8/10 vagas&quot; (barra de progresso dourada), preço mensal, badge de status.
+   - Botão &quot;+ Nova Turma&quot; abre modal/wizard (instrumento, instrutor, tipo individual/grupo, capacidade, horário recorrente, preço).
+
+7. AGENDA/CALENDÁRIO
+   - Visualização de calendário semanal (estilo Google Calendar), colunas por dia, blocos coloridos por instrumento, filtro por instrutor no topo.
+   - Clique em um bloco abre painel lateral (drawer) com detalhes da sessão: turma, alunos matriculados, botões &quot;Registrar Presença&quot;, &quot;Reagendar&quot;, &quot;Cancelar&quot;.
+   - Tela de &quot;Registrar Presença&quot;: lista de alunos da turma com toggle Presente/Ausente e campo de observação.
+
+8. FINANCEIRO / PAGAMENTOS
+   - KPI cards no topo: Total a Receber, Recebido no Mês, Inadimplência Total.
+   - Tabela de cobranças: Aluno, Turma, Mês de Referência, Valor, Vencimento, Status (badge: Pendente/Pago/Atrasado), ação &quot;Marcar como Pago&quot; (abre modal com método de pagamento).
+   - Aba de Relatórios: gráfico de receita por instrumento (barras), gráfico de inadimplência ao longo do tempo.
+
+9. MATERIAIS DIDÁTICOS
+   - Visualização por turma: lista de arquivos (ícone por tipo — PDF de partitura, áudio, vídeo) com nome, data de upload, autor, botão de download.
+   - Botão &quot;+ Enviar Material&quot; abre modal de upload (drag-and-drop) com campo de título e seleção de turma.
+
+10. AVALIAÇÕES / PROGRESSO
+    - Formulário de nova avaliação: seleção de aluno+turma, data, sliders/inputs de nota técnica e teórica (0-10), campo de comentários (textarea).
+    - Visualização de progresso do aluno: gráfico de linha mostrando evolução das notas ao longo do tempo, lista de avaliações anteriores.
+
+11. EVENTOS / RECITAIS
+    - Grid de cards de eventos (imagem/ilustração de topo, título em EB Garamond, data, local, contador de inscritos &quot;24/40&quot;), botão &quot;+ Novo Evento&quot;.
+    - Página de detalhe do evento: informações completas + lista de alunos inscritos + botão &quot;Inscrever Aluno&quot;.
+
+12. CONFIGURAÇÕES
+    - Abas: Perfil (dados do usuário logado, trocar senha), Escola (nome, logo, dados de contato), Usuários e Permissões (lista de admins/instrutores com papel), Notificações (preferências de e-mail/sistema).
+
+13. PORTAL DO INSTRUTOR (versão mobile/tablet simplificada)
+    - Bottom navigation (Agenda, Minhas Turmas, Alunos, Perfil) substituindo a Sidebar em telas &lt; 768px.
+    - Tela &quot;Minha Agenda de Hoje&quot;: lista vertical de aulas do dia com horário, turma, ação rápida &quot;Registrar Presença&quot;.
+
+14. PORTAL DO ALUNO/RESPONSÁVEL (versão mobile simplificada)
+    - Bottom navigation (Início, Minhas Aulas, Pagamentos, Materiais).
+    - Tela &quot;Início&quot;: próxima aula em destaque (card grande), status de pagamento do mês (badge), atalhos para materiais recentes.
+
+COMPONENTES REUTILIZÁVEIS
+- StatusBadge (cores semânticas: verde/dourado/vermelho conforme pago/pendente/atrasado), DataTable (cabeçalho fixo, ordenação por coluna, paginação), KPICard (ícone + valor + variação), StudentAvatar (com indicador de status online/ativo), ClassCard, CalendarEventBlock, Sidebar (colapsável para modo compacto, apenas ícones), StepperWizard (indicador de progresso multi-etapa), NotificationDropdown (lista com marcação de lida/não lida), EmptyState (ilustração + texto para listas vazias), ConfirmDialog (para ações destrutivas como cancelar matrícula).
+
+MICROINTERAÇÕES
+- Hover em linhas de tabela: leve elevação de sombra + fundo #f8f9fa.
+- Botões primários (dourado): leve escurecimento no hover, ripple sutil no clique.
+- Loading skeletons: blocos cinza-claro pulsantes no formato exato dos elementos (linhas de tabela, KPI cards, avatar) durante carregamento de dados.
+- Transição de abas/steps do wizard: fade + slide horizontal sutil (200ms).
+- Toast de confirmação (canto superior direito) após ações de sucesso (&quot;Matrícula criada com sucesso&quot;, &quot;Pagamento registrado&quot;), com ícone e cor semântica.
+- Drawer lateral (detalhes de sessão da agenda): slide-in da direita, overlay escurecido no fundo.
+
+RESPONSIVIDADE
+- Desktop (1440px+, público principal — secretaria/admin/coordenação): Sidebar fixa expandida (280px) + conteúdo com container máx. 1440px, tabelas com todas as colunas visíveis.
+- Tablet (768px–1439px): Sidebar colapsa para modo compacto (apenas ícones, 72px), tabelas priorizam colunas essenciais com scroll horizontal para o restante, KPI cards em grade 2x2 em vez de linha única.
+- Mobile (até 767px, usado principalmente pelos portais de Instrutor e Aluno/Responsável): Sidebar substituída por Bottom Navigation, telas de listagem viram cards empilhados em vez de tabela, wizards ocupam a tela cheia em vez de modal centralizado.</code></pre>
+<hr>
+<blockquote>
+<p>⚠️ <strong>Lembrete final</strong>: este documento é uma referência arquitetural. O código-fonte completo do projeto deve ser desenvolvido incrementalmente seguindo o roteiro da Parte 4 — os trechos de código aqui são <strong>ilustrativos</strong>, não a implementação final.</p>
+</blockquote>
+<footer class="src">Origem: <code>projects-docs/music-school-admin/ARQUITETURA.md</code></footer></article>
+<aside class="toc"><b>Nesta página</b><a class="d2" href="#índice">📚 Índice</a><a class="d2" href="#parte-1---decisões-tecnológicas-justificadas">PARTE 1 - DECISÕES TECNOLÓGICAS (Justificadas)</a><a class="d3" href="#11-front-end-nextjs-reacttypescript-vs-flutter-web-vs-vuenuxt">1.1 Front-end: Next.js (React/TypeScript) vs. Flutter Web vs. Vue/Nuxt</a><a class="d3" href="#12-back-end-nodejs-nestjstypescript-vs-go-vs-python-django-vs-java-spring-boot">1.2 Back-end: Node.js (NestJS/TypeScript) vs. Go vs. Python (Django) vs. Java (Spring Boot)</a><a class="d3" href="#13-banco-de-dados-postgresql-vs-mongodb-vs-mysql">1.3 Banco de Dados: PostgreSQL vs. MongoDB vs. MySQL</a><a class="d3" href="#14-orm-no-nodejs-prisma-vs-typeorm-vs-drizzle">1.4 ORM no Node.js: Prisma vs. TypeORM vs. Drizzle</a><a class="d3" href="#15-framework-web-no-nodejs-nestjs-vs-express-vs-fastify">1.5 Framework Web no Node.js: NestJS vs. Express vs. Fastify</a><a class="d3" href="#16-gerenciamento-de-estadodados-no-front-end-tanstack-query-zustand-vs-redux-toolkit-vs-só-context-api">1.6 Gerenciamento de Estado/Dados no Front-end: TanStack Query + Zustand vs. Redux Toolkit vs. só Context API</a><a class="d3" href="#17-tempo-real-socketio-vs-server-sent-events-sse-nativo">1.7 Tempo real: Socket.IO vs. Server-Sent Events (SSE) nativo</a><a class="d3" href="#18-autenticação-jwt-access-refresh-token-com-rbac">1.8 Autenticação: JWT (Access + Refresh Token) com RBAC</a><a class="d3" href="#19-hospedagem-e-deploy">1.9 Hospedagem e Deploy</a><a class="d2" href="#parte-2---arquitetura-do-sistema">PARTE 2 - ARQUITETURA DO SISTEMA</a><a class="d3" href="#21-diagrama-de-arquitetura-em-textoascii">2.1 Diagrama de Arquitetura (em texto/ASCII)</a><a class="d3" href="#22-estrutura-de-pastas-completa">2.2 Estrutura de Pastas COMPLETA</a><a class="d3" href="#23-modelagem-do-banco-de-dados">2.3 Modelagem do Banco de Dados</a><a class="d3" href="#24-endpoints-da-api-rest-tempo-real">2.4 Endpoints da API (REST + Tempo Real)</a><a class="d3" href="#25-fluxos-de-autenticação-e-autorização">2.5 Fluxos de Autenticação e Autorização</a><a class="d2" href="#parte-3---boas-práticas-e-diretrizes">PARTE 3 - BOAS PRÁTICAS E DIRETRIZES</a><a class="d3" href="#31-padrões-de-código">3.1 Padrões de Código</a><a class="d3" href="#32-segurança">3.2 Segurança</a><a class="d3" href="#33-performance">3.3 Performance</a><a class="d3" href="#34-testes">3.4 Testes</a><a class="d3" href="#35-devops-e-deploy">3.5 DevOps e Deploy</a><a class="d2" href="#parte-4---roteiro-de-desenvolvimento-passo-a-passo">PARTE 4 - ROTEIRO DE DESENVOLVIMENTO (PASSO A PASSO)</a><a class="d3" href="#sprint-0-configuração-do-ambiente">Sprint 0 — Configuração do Ambiente</a><a class="d3" href="#sprint-1-modelagem-do-bd-crud-de-usuáriosautenticação-back-end">Sprint 1 — Modelagem do BD + CRUD de Usuários/Autenticação (Back-end)</a><a class="d3" href="#sprint-2-design-system-layout-base-login-no-front-end">Sprint 2 — Design System + Layout Base + Login no Front-end</a><a class="d3" href="#sprint-3-módulo-alunos-crud-completo-back-front">Sprint 3 — Módulo Alunos (CRUD completo, back + front)</a><a class="d3" href="#sprint-4-módulo-instrutores-turmas-classes">Sprint 4 — Módulo Instrutores + Turmas (Classes)</a><a class="d3" href="#sprint-5-matrículas-agendacalendário">Sprint 5 — Matrículas + Agenda/Calendário</a><a class="d3" href="#sprint-6-financeiro-pagamentos-jobs-agendados">Sprint 6 — Financeiro (Pagamentos) + Jobs Agendados</a><a class="d3" href="#sprint-7-presença-materiais-didáticos-e-avaliações">Sprint 7 — Presença, Materiais Didáticos e Avaliações</a><a class="d3" href="#sprint-8-notificações-em-tempo-real-eventosrecitais">Sprint 8 — Notificações em Tempo Real + Eventos/Recitais</a><a class="d3" href="#sprint-9-portal-do-alunoresponsável-versão-reduzida-dashboard-de-kpis">Sprint 9 — Portal do Aluno/Responsável (versão reduzida) + Dashboard de KPIs</a><a class="d3" href="#sprint-10-testes-e2e-polimento-deploy-e-documentação-final">Sprint 10 — Testes E2E, Polimento, Deploy e Documentação Final</a><a class="d2" href="#parte-5---prompt-para-google-stitch-uiux">PARTE 5 - PROMPT PARA GOOGLE STITCH (UI/UX)</a></aside></div></main>
+<script type="module">window.PD_MERMAID="https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.esm.min.mjs"</script><script>window.PD_ROOT="../"</script><script src="../_static/app.js"></script></body></html>

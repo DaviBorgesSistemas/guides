@@ -1,0 +1,89 @@
+<!doctype html><html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Nexus Core — Estado Atual · Nexus Core</title><link rel="stylesheet" href="../_static/app.css">
+<style>:root{--accent:#1e3a8a}html[data-theme=dark]{--accent:#1e3a8a}</style>
+<script>(function(){var t=localStorage.getItem('pd-theme')||(matchMedia('(prefers-color-scheme:dark)').matches?'dark':'light');document.documentElement.dataset.theme=t})()</script></head><body class="proj"><header class="top"><a class="brand" href="../index.html"><span class="dot"></span>Projetos</a>
+<div class="search"><input id="q" type="search" placeholder="Buscar em todos os projetos…" autocomplete="off"><div id="res" hidden></div></div>
+<button id="theme" type="button" title="Alternar claro/escuro">◐</button></header>
+<main class="wrap"><section class="phead"><img class="plogo" src="assets/logo.svg" alt=""><div><h1>Nexus Core</h1><p>portfólio com painel para editar o próprio conteúdo</p><div class="chips"><span class="chip estado e-prototipo">prototipo</span><span class="chip">Web primeiro</span></div></div></section>
+<nav class="tabs"><a href="index.html" class="on">Documentação</a><a href="_prototipos.html" class="">Protótipos <small>1</small></a><a href="_assets.html" class="">Assets <small>4</small></a><a href="_design.html" class="">Design</a></nav>
+<div class="cols"><aside class="docs"><b>Documentos</b><a href="index.html" class="">Documentação<small>DOCUMENTACAO.md</small></a><a href="ROADMAP.html" class="">Roadmap<small>ROADMAP.md</small></a><a href="STITCH-PROMPTS.html" class="">Prompts do Stitch<small>STITCH-PROMPTS.md</small></a><a href="ESTADO-ATUAL.html" class="on">Nexus Core — Estado Atual<small>ESTADO-ATUAL.md</small></a></aside>
+<article class="md"><h1 id="nexus-core-estado-atual">Nexus Core — Estado Atual<a class="anchor" href="#nexus-core-estado-atual" aria-label="link para esta seção">#</a></h1>
+<blockquote>
+<p>Levantamento feito lendo o código real em <code>C:\Projetos\mine\nexus_core</code> e <code>C:\Projetos\mine\Visual-Reskin-Proposal-layout</code> (dois repositórios separados — este documento vive em <code>guides/projects</code> apenas como referência/planejamento).</p>
+</blockquote>
+<h2 id="o-que-é">O que é<a class="anchor" href="#o-que-é" aria-label="link para esta seção">#</a></h2>
+<p>O portfólio pessoal de Davi Cezário Borges, a ser construído em Flutter (<code>nexus_core</code>) reproduzindo um design já definido em React/TSX (<code>Visual-Reskin-Proposal-layout</code>). O design foi gerado no Figma Make/AI e inclui <strong>site público</strong> (Hero, Skills, Experience, Projects, Contact) + <strong>área administrativa</strong> (login + dashboard CRUD para editar o conteúdo do próprio site).</p>
+<h2 id="os-dois-repositórios">Os dois repositórios<a class="anchor" href="#os-dois-repositórios" aria-label="link para esta seção">#</a></h2>
+<div class="tw"><table>
+<thead>
+<tr>
+<th>Repo</th>
+<th>Papel</th>
+<th>Estado</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><code>Visual-Reskin-Proposal-layout</code></td>
+<td>Protótipo de referência <strong>completo</strong> em React + TypeScript + Tailwind, com dados mock e um dashboard admin funcional (localStorage)</td>
+<td>Funcional, roda com <code>npm run dev</code></td>
+</tr>
+<tr>
+<td><code>nexus_core</code></td>
+<td>Destino final em <strong>Flutter</strong> — onde o portfólio deveria de fato ser construído/publicado</td>
+<td><strong>Boilerplate puro</strong> (<code>flutter create</code> sem nenhuma tela própria); contém uma cópia do protótipo HTML/CSS/JS dentro de <code>prototype/</code> só como referência estática</td>
+</tr>
+</tbody></table></div>
+<p><code>nexus_core/lib/main.dart</code> ainda é o contador de exemplo do Flutter (<code>_incrementCounter</code>) — nenhuma tela do portfólio foi implementada.</p>
+<h2 id="design-já-definido-fonte-da-verdade-design_guidelinesmd">Design já definido (fonte da verdade: <code>DESIGN_GUIDELINES.md</code>)<a class="anchor" href="#design-já-definido-fonte-da-verdade-design_guidelinesmd" aria-label="link para esta seção">#</a></h2>
+<ul>
+<li><strong>Cores</strong>: primária azul profundo <code>#1e3a8a</code> (com variante clara <code>#3b82f6</code>), secundária slate <code>#475569</code>, acento coral/laranja <code>#f97316</code> para CTAs, escala de neutros azulados de <code>#f8fafc</code> a <code>#0f172a</code>. Fundo branco puro, sem dark mode definido.</li>
+<li><strong>Tipografia</strong>: <code>Space Grotesk</code> para headings (500/600/700), <code>Inter</code> para corpo (300–700). Escala de H1 72px a Small 14px.</li>
+<li><strong>Espaçamento</strong>: base 8px, seções com <code>py-24</code> (96px), cards <code>p-6</code> (24px), container max-width 1280px.</li>
+<li><strong>Componentes</strong>: border-radius 12px padrão, sombras em 3 níveis, hover com <code>translateY</code> + sombra, badge &quot;Disponível&quot; com ponto pulsante.</li>
+<li>O próprio <code>DESIGN_GUIDELINES.md</code> já inclui uma seção <strong>&quot;Implementação Flutter&quot;</strong> com nomes de classe sugeridos (<code>AppColors</code>, <code>AppSpacing</code>, <code>GoogleFonts.spaceGrotesk()</code>) — foi escrito prevendo esse port.</li>
+</ul>
+<h2 id="estrutura-de-conteúdo-do-protótipo-react-portfoliodatats">Estrutura de conteúdo do protótipo React (<code>portfolioData.ts</code>)<a class="anchor" href="#estrutura-de-conteúdo-do-protótipo-react-portfoliodatats" aria-label="link para esta seção">#</a></h2>
+<p>Modelo de dados único (<code>PortfolioData</code>) com:</p>
+<ul>
+<li><strong><code>hero</code></strong>: nome, título (2 linhas), subtítulo, flag &quot;disponível&quot;, 3 stats (valor+label), links (GitHub/LinkedIn/email), localização</li>
+<li><strong><code>projects[]</code></strong>: título, descrição, tags de tecnologia, imagem, links GitHub/live — <strong>4 projetos placeholder com URLs fictícias</strong> (<code>seuusuario</code>, <code>projeto1.com</code> etc.)</li>
+<li><strong><code>experiences[]</code></strong>: cargo, empresa, local, período, flag &quot;atual&quot;, descrição, lista de conquistas, tecnologias — <strong>2 experiências placeholder</strong> (&quot;TechCorp Solutions&quot;, &quot;StartupX Inovação&quot;)</li>
+<li><strong><code>skillCategories[]</code></strong>: Frontend, Backend, DevOps, Soft Skills, cada uma com lista de skills</li>
+</ul>
+<p>No protótipo React, esses dados são lidos/escritos via <code>localStorage</code> (<code>loadPortfolioData</code>/<code>savePortfolioData</code>) — não há backend.</p>
+<h2 id="telas-do-protótipo-react">Telas do protótipo React<a class="anchor" href="#telas-do-protótipo-react" aria-label="link para esta seção">#</a></h2>
+<div class="tw"><table>
+<thead>
+<tr>
+<th>Rota</th>
+<th>Componente</th>
+<th>Função</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><code>/</code></td>
+<td><code>Header</code> + <code>HeroSection</code> + <code>SkillsSection</code> + <code>ExperienceSection</code> + <code>ProjectsSection</code> + <code>ContactSection</code> + <code>Footer</code></td>
+<td>Site público, single-page com âncoras (<code>#sobre</code>, <code>#habilidades</code>, <code>#experiencia</code>, <code>#projetos</code>, <code>#contato</code>)</td>
+</tr>
+<tr>
+<td><code>/admin</code></td>
+<td><code>LoginPage</code></td>
+<td>Login com usuário/senha <strong>hardcoded no client</strong> (<code>admin</code> / <code>admin123</code>), grava <code>admin_auth</code> no localStorage — <strong>sem segurança real</strong>, é só front-end de protótipo</td>
+</tr>
+<tr>
+<td><code>/admin/dashboard</code></td>
+<td><code>AdminDashboard</code></td>
+<td>4 abas (Perfil, Projetos, Experiências, Habilidades) para editar <code>PortfolioData</code> inteiro via formulários, com um botão salvar que grava tudo no localStorage</td>
+</tr>
+</tbody></table></div>
+<p>O <code>Header</code> também tem um seletor de idioma PT/EN, mas é só estado local (<code>useState</code>) sem i18n real — trocar o idioma não traduz nada no protótipo atual.</p>
+<h2 id="gaps-para-o-flutter-nexus_core-ficar-equivalente">Gaps para o Flutter (<code>nexus_core</code>) ficar equivalente<a class="anchor" href="#gaps-para-o-flutter-nexus_core-ficar-equivalente" aria-label="link para esta seção">#</a></h2>
+<ul>
+<li>Nenhuma tela existe ainda — é começar do zero usando o design já validado como spec.</li>
+<li>Precisa decidir onde os dados do portfólio vivem de fato: o protótipo usa <code>localStorage</code> do browser (só funciona porque é uma SPA web); em Flutter mobile isso precisaria virar <code>shared_preferences</code>/Hive local, ou — se o objetivo é editar o conteúdo de fora do próprio dispositivo — um backend simples.</li>
+<li>Dados de conteúdo (nome real, links reais, projetos reais, experiências reais) ainda são todos placeholder nos dois repositórios — precisa ser preenchido antes de publicar, independente da stack.</li>
+<li>Login admin hardcoded no client não deve ir para produção como está — é aceitável para o protótipo, não para uma versão pública do site com dashboard editável.</li>
+</ul>
+<footer class="src">Origem: <code>projects-docs/nexus-core/ESTADO-ATUAL.md</code></footer></article>
+<aside class="toc"><b>Nesta página</b><a class="d2" href="#o-que-é">O que é</a><a class="d2" href="#os-dois-repositórios">Os dois repositórios</a><a class="d2" href="#design-já-definido-fonte-da-verdade-design_guidelinesmd">Design já definido (fonte da verdade: DESIGN_GUIDELINES.md)</a><a class="d2" href="#estrutura-de-conteúdo-do-protótipo-react-portfoliodatats">Estrutura de conteúdo do protótipo React (portfolioData.ts)</a><a class="d2" href="#telas-do-protótipo-react">Telas do protótipo React</a><a class="d2" href="#gaps-para-o-flutter-nexus_core-ficar-equivalente">Gaps para o Flutter (nexus_core) ficar equivalente</a></aside></div></main>
+<script type="module">window.PD_MERMAID="https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.esm.min.mjs"</script><script>window.PD_ROOT="../"</script><script src="../_static/app.js"></script></body></html>

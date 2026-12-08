@@ -1,0 +1,403 @@
+<!doctype html><html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Meeplar — placar para jogos de tabuleiro · Meeplar</title><link rel="stylesheet" href="../_static/app.css">
+<style>:root{--accent:#3D2410}html[data-theme=dark]{--accent:#3D2410}</style>
+<script>(function(){var t=localStorage.getItem('pd-theme')||(matchMedia('(prefers-color-scheme:dark)').matches?'dark':'light');document.documentElement.dataset.theme=t})()</script></head><body class="proj"><header class="top"><a class="brand" href="../index.html"><span class="dot"></span>Projetos</a>
+<div class="search"><input id="q" type="search" placeholder="Buscar em todos os projetos…" autocomplete="off"><div id="res" hidden></div></div>
+<button id="theme" type="button" title="Alternar claro/escuro">◐</button></header>
+<main class="wrap"><section class="phead"><img class="plogo" src="assets/logo.svg" alt=""><div><h1>Meeplar</h1><p>placar para jogos de tabuleiro</p><div class="chips"><span class="chip estado e-especificado">especificado</span><span class="chip">Android e iOS</span></div></div></section>
+<nav class="tabs"><a href="index.html" class="on">Documentação</a><a href="_prototipos.html" class="">Protótipos</a><a href="_assets.html" class="">Assets <small>4</small></a><a href="_design.html" class="">Design</a></nav>
+<div class="cols"><aside class="docs"><b>Documentos</b><a href="index.html" class="on">Documentação<small>DOCUMENTACAO.md</small></a><a href="ARQUITETURA.html" class="">Arquitetura<small>ARQUITETURA.md</small></a><a href="STITCH-PROMPTS.html" class="">Prompts do Stitch<small>STITCH-PROMPTS.md</small></a></aside>
+<article class="md"><h1 id="meeplar-placar-para-jogos-de-tabuleiro">Meeplar — placar para jogos de tabuleiro<a class="anchor" href="#meeplar-placar-para-jogos-de-tabuleiro" aria-label="link para esta seção">#</a></h1>
+<p><img src="assets/banner.svg" alt="Meeplar: placar para jogos de tabuleiro" loading="lazy"></p>
+<div class="tw"><table>
+<thead>
+<tr>
+<th>Ficha</th>
+<th></th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Estado</td>
+<td>especificado</td>
+</tr>
+<tr>
+<td>Atualizado em</td>
+<td>2026-12-07</td>
+</tr>
+<tr>
+<td>Plataforma</td>
+<td>Android e iOS (Flutter), só pt-BR</td>
+</tr>
+<tr>
+<td>Stack</td>
+<td>Flutter, Hive, Riverpod e <code>go_router</code>, sem backend</td>
+</tr>
+<tr>
+<td>Código</td>
+<td>ainda não há (só especificação e prompts de design)</td>
+</tr>
+</tbody></table></div>
+<blockquote>
+<p><strong>Fonte:</strong> a <a href="ARQUITETURA.html">ARQUITETURA.md</a> e o <a href="STITCH-PROMPTS.html">STITCH-PROMPTS.md</a>. O app se chamava <strong>Contador de Jogos</strong> (codinome de design &quot;Tabletop Chronical&quot;) até 2026-12-07. O protótipo HTML que a arquitetura cita (<code>proto/contador-jogos.html</code>) <strong>não está neste repositório</strong>, e o <code>STITCH.md</code> que ela cita também não; a triagem da seção 2 é <strong>proposta</strong>.</p>
+</blockquote>
+<h2 id="1-visão">1. Visão<a class="anchor" href="#1-visão" aria-label="link para esta seção">#</a></h2>
+<p><strong>Em uma frase:</strong> escolher o jogo, somar os pontos por categoria com toques de +/- e ver o ranking e o histórico, no celular e sem internet.</p>
+<p><strong>Nome:</strong> Meeplar, de <em>meeple</em> (a peça de madeira em forma de pessoa, símbolo dos jogos de tabuleiro modernos) + <em>placar</em>. Falta conferir se está livre nas lojas, em domínios e no INPI <strong>(não verificado)</strong>.</p>
+<p><strong>Problema e público:</strong> em jogos de tabuleiro complexos (Puerto Rico, Terraforming Mars) a pontuação se divide em muitas categorias, e somar no papel é lento e dá erro. O público é quem joga board games, em grupo ou sozinho.</p>
+<p><strong>Princípios</strong></p>
+<ol>
+<li><strong>Uso rápido.</strong> Abrir, escolher o jogo e pontuar em poucos toques, com alvos de 48 px.</li>
+<li><strong>100% local.</strong> Sem conta, sem back-end; o histórico fica no aparelho.</li>
+<li><strong>Cada jogo tem a sua cara.</strong> A cor e o layout mudam conforme o jogo escolhido, e o app inteiro se parece com a mesa daquele jogo.</li>
+<li><strong>Uma família só.</strong> Tipografia, raios e controles são os mesmos em todos os temas.</li>
+</ol>
+<h2 id="2-escopo">2. Escopo<a class="anchor" href="#2-escopo" aria-label="link para esta seção">#</a></h2>
+<p>Triagem <strong>proposta</strong>, a revisar antes de implementar.</p>
+<div class="tw"><table>
+<thead>
+<tr>
+<th>Funcionalidade</th>
+<th>Triagem</th>
+<th>Observação</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Catálogo de 7 jogos com categorias de pontuação</td>
+<td>essencial</td>
+<td>Puerto Rico, Viticulture, Terraforming Mars, Maracaibo, Munchkin, Carcassonne, Nucleum</td>
+</tr>
+<tr>
+<td>Partida em grupo: jogadores, placar com +/- por categoria, ranking</td>
+<td>essencial</td>
+<td>Núcleo do app</td>
+</tr>
+<tr>
+<td>Tema por jogo (cor, textura e layout próprios)</td>
+<td>essencial</td>
+<td>É a identidade do produto (seção 6)</td>
+</tr>
+<tr>
+<td>Histórico das últimas 50 partidas</td>
+<td>essencial</td>
+<td></td>
+</tr>
+<tr>
+<td>Modo solo (&quot;Minha pontuação&quot;) e resultado</td>
+<td>essencial</td>
+<td>Mesmo motor com um jogador</td>
+</tr>
+<tr>
+<td>Munchkin: trilha de nível de 1 a 10</td>
+<td>essencial</td>
+<td>Regra especial do jogo</td>
+</tr>
+<tr>
+<td>Jogos customizados (nome, ícone, cor, categorias ou trilha)</td>
+<td>depois</td>
+<td>Boa evolução, mas o catálogo já cobre o uso inicial</td>
+</tr>
+<tr>
+<td>Impressão do placar em impressora térmica 58 mm, com salvar como texto</td>
+<td>depois</td>
+<td>Opcional; nunca bloqueia salvar</td>
+</tr>
+<tr>
+<td>Sincronização entre celulares da mesma mesa (P2P)</td>
+<td>depois</td>
+<td>Maior risco técnico; o celular único é o padrão</td>
+</tr>
+<tr>
+<td>Playlist de áudio ambiente por jogo</td>
+<td>depois</td>
+<td>Existe só nos prompts do Stitch, sem especificação técnica</td>
+</tr>
+<tr>
+<td>Gerenciamento de jogadores salvos e estatísticas de vitórias</td>
+<td>depois</td>
+<td>Existe só nos prompts, sem modelo de dados</td>
+</tr>
+<tr>
+<td>Compartilhar resultado e salvar em PDF</td>
+<td>depois</td>
+<td>Sem especificação técnica</td>
+</tr>
+</tbody></table></div>
+<p><strong>MVP:</strong> escolher um dos 7 jogos, pontuar em grupo ou sozinho com o tema do jogo, ver o ranking e guardar a partida no histórico, tudo offline. <strong>Pronto quando</strong> uma partida completa sobrevive a fechar e reabrir o app, e cada um dos 7 jogos abre com o seu tema.</p>
+<h2 id="3-telas-e-fluxos">3. Telas e fluxos<a class="anchor" href="#3-telas-e-fluxos" aria-label="link para esta seção">#</a></h2>
+<div class="tw"><table>
+<thead>
+<tr>
+<th>Tela</th>
+<th>O que se faz nela</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Seleção de jogo</td>
+<td>Alternar Grupo/Solo, escolher o jogo, ver &quot;Meus jogos&quot;, abrir o histórico</td>
+</tr>
+<tr>
+<td>Configuração da partida</td>
+<td>Número de jogadores, nomes, iniciar</td>
+</tr>
+<tr>
+<td>Placar (um layout por jogo)</td>
+<td>Tocar em <code>-</code> e <code>+</code> por categoria, ver o total e o ranking ao vivo</td>
+</tr>
+<tr>
+<td>Trilha de nível (Munchkin)</td>
+<td>Subir e descer o nível de 1 a 10</td>
+</tr>
+<tr>
+<td>Classificação final</td>
+<td>Ranking com o 1º lugar em dourado, salvar no histórico</td>
+</tr>
+<tr>
+<td>Minha pontuação (solo) e resultado</td>
+<td>Pontuar sozinho e ver a nota final e o detalhe por categoria</td>
+</tr>
+<tr>
+<td>Histórico</td>
+<td>Partidas anteriores com o pódio e &quot;Top Winners&quot;</td>
+</tr>
+<tr>
+<td>Jogo customizado e modal de categoria</td>
+<td>Criar o próprio jogo <em>(depois)</em></td>
+</tr>
+<tr>
+<td>Código de sala e entrar em partida</td>
+<td>Sincronizar celulares <em>(depois)</em></td>
+</tr>
+<tr>
+<td>Recibo e playlist</td>
+<td>Imprimir e ambientar <em>(depois)</em></td>
+</tr>
+</tbody></table></div>
+<p>As telas de cada jogo e os modais estão em <a href="STITCH-PROMPTS.html">STITCH-PROMPTS.md</a>, seções 1 a 19.</p>
+<p><strong>Fluxo principal</strong></p>
+<pre class="mermaid" data-src="flowchart LR
+    A[&quot;🎲 Escolher o jogo&quot;] --&gt; B[&quot;👥 Jogadores&quot;]
+    B --&gt; C[&quot;➕ Pontuar&lt;br/&gt;(tema do jogo)&quot;]
+    C --&gt; D[&quot;🏆 Ranking&quot;]
+    D --&gt; E[&quot;💾 Salvar no histórico&quot;]">flowchart LR
+    A[&quot;🎲 Escolher o jogo&quot;] --&gt; B[&quot;👥 Jogadores&quot;]
+    B --&gt; C[&quot;➕ Pontuar&lt;br/&gt;(tema do jogo)&quot;]
+    C --&gt; D[&quot;🏆 Ranking&quot;]
+    D --&gt; E[&quot;💾 Salvar no histórico&quot;]</pre>
+<h2 id="4-regras-de-negócio">4. Regras de negócio<a class="anchor" href="#4-regras-de-negócio" aria-label="link para esta seção">#</a></h2>
+<ol>
+<li>Jogadores dentro do mínimo e do máximo do jogo; nome vazio vira &quot;Jogador N&quot;, com até 20 caracteres.</li>
+<li>O total é a soma das categorias, recalculada a cada toque; o ranking é decrescente pelo total.</li>
+<li>Munchkin não usa categorias: o nível vai de 1 a 10, e o nível 10 é a vitória.</li>
+<li>O histórico guarda no máximo 50 partidas; ao passar disso, sai a mais antiga.</li>
+<li>Cada jogador recebe uma de 6 cores pessoais, em ciclo.</li>
+<li>Excluir um jogo customizado não apaga o histórico, que guarda uma cópia do nome e do tema.</li>
+<li>Sair antes de finalizar pede confirmação; a partida atual se perde.</li>
+<li>Com sincronização, o host é a fonte da verdade e só ele grava o histórico.</li>
+</ol>
+<p>Regras completas e modelo de dados em <a href="ARQUITETURA.html">ARQUITETURA.md</a>.</p>
+<h2 id="5-dados-e-arquitetura">5. Dados e arquitetura<a class="anchor" href="#5-dados-e-arquitetura" aria-label="link para esta seção">#</a></h2>
+<p>Tudo local no Hive: a partida ativa, o histórico e os jogos customizados. O catálogo de jogos é estático no código (<code>GameDefinition</code>, com <code>themeKey</code>). Camadas por feature (<code>data</code>, <code>domain</code>, <code>presentation</code>) e estado em Riverpod. Detalhes, decisões, sincronização e impressão em <a href="ARQUITETURA.html">ARQUITETURA.md</a>.</p>
+<h2 id="6-identidade-visual">6. Identidade visual<a class="anchor" href="#6-identidade-visual" aria-label="link para esta seção">#</a></h2>
+<p>O app tem <strong>um tema base</strong> e <strong>sete temas de jogo</strong>. O tema base vale na seleção de jogo, no histórico e nos ajustes. Ao abrir uma partida, o <code>themeKey</code> do jogo troca a paleta, a textura e o layout do placar, até a partida acabar.</p>
+<p><img src="assets/temas.svg" alt="O logo do Meeplar nas cores de cada jogo" loading="lazy"></p>
+<p><strong>Logo:</strong> um meeple (a peça de madeira) dourado sobre madeira escura, com uma contagem de cinco riscos (quatro traços e a diagonal) vazada no corpo. O meeple lembra o nome e os jogos de tabuleiro; os riscos lembram o placar. Arquivos: <a href="assets/logo.svg">logo.svg</a> (ícone do app), <a href="assets/mark.svg">mark.svg</a> (só o símbolo) e <a href="assets/banner.svg">banner.svg</a>. O mesmo desenho troca só as duas cores em cada tema, como na imagem acima.</p>
+<p><strong>Tema base</strong></p>
+<div class="tw"><table>
+<thead>
+<tr>
+<th>Papel</th>
+<th>Cor</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Fundo (pergaminho)</td>
+<td><code>#F2E8CC</code></td>
+</tr>
+<tr>
+<td>Superfície (kraft)</td>
+<td><code>#EDE4D0</code></td>
+</tr>
+<tr>
+<td>Madeira (bordas, cabeçalho, ícone)</td>
+<td><code>#3D2410</code></td>
+</tr>
+<tr>
+<td>Dourado (acento, ícone do app)</td>
+<td><code>#C8A040</code></td>
+</tr>
+<tr>
+<td>Dourado legível sobre pergaminho</td>
+<td><code>#785A00</code></td>
+</tr>
+<tr>
+<td>Texto</td>
+<td><code>#1E1B19</code></td>
+</tr>
+</tbody></table></div>
+<p><strong>Temas de jogo</strong></p>
+<div class="tw"><table>
+<thead>
+<tr>
+<th>Jogo</th>
+<th>Identidade</th>
+<th>Destaque</th>
+<th>Acabamento</th>
+<th>Layout do placar</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Puerto Rico</td>
+<td>Azul colonial e latão</td>
+<td><code>#0A2540</code></td>
+<td><code>#B8860B</code></td>
+<td>Livro-razão do porto</td>
+</tr>
+<tr>
+<td>Viticulture</td>
+<td>Adega toscana</td>
+<td><code>#6B1029</code></td>
+<td><code>#C9A13B</code></td>
+<td>Rótulo de vinho</td>
+</tr>
+<tr>
+<td>Terraforming Mars</td>
+<td>Ferrugem e teal</td>
+<td><code>#C1440E</code></td>
+<td><code>#1F7A6C</code></td>
+<td>HUD de controle de missão</td>
+</tr>
+<tr>
+<td>Maracaibo</td>
+<td>Teal caribenho</td>
+<td><code>#0F8B8D</code></td>
+<td><code>#E0B354</code></td>
+<td>Mapa de viagem</td>
+</tr>
+<tr>
+<td>Munchkin</td>
+<td>Masmorra neon</td>
+<td><code>#9B1FB0</code></td>
+<td><code>#2B2B2B</code></td>
+<td>Ficha de personagem</td>
+</tr>
+<tr>
+<td>Carcassonne</td>
+<td>Floresta medieval</td>
+<td><code>#37552C</code></td>
+<td><code>#B5533C</code></td>
+<td>Mapa de ladrilhos</td>
+</tr>
+<tr>
+<td>Nucleum</td>
+<td>Reator industrial</td>
+<td><code>#232323</code></td>
+<td><code>#39FF88</code> (só brilho)</td>
+<td>Painel do reator</td>
+</tr>
+</tbody></table></div>
+<p>Os sete destaques ficam em regiões diferentes da roda de cores, para que dois jogos vizinhos na lista nunca se confundam.</p>
+<p><strong>O que muda e o que nunca muda</strong></p>
+<div class="tw"><table>
+<thead>
+<tr>
+<th>Muda por jogo</th>
+<th>Fica igual em todos</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Fundo, cabeçalho, acento, números do placar, botão primário, textura, layout do placar, cor do meeple e do ícone</td>
+<td>Cinzel nos números e títulos, Inter nos textos, raios (4 px nos botões, 8 px nos cards), alvos de 48 px, espaçamentos, a barra de navegação (Jogadores, Pontos, Placar) e a posição dos botões <code>-</code> e <code>+</code></td>
+</tr>
+</tbody></table></div>
+<p><strong>Decisão desta revisão:</strong> a ARQUITETURA.md e os prompts tinham duas paletas diferentes para o tema base (<code>#FFF8F5</code>, <code>#251001</code> e <code>#785A00</code> contra <code>#F2E8CC</code>, <code>#3D2410</code> e <code>#C8A040</code>). Vale a dos prompts, que é a do ícone e a das telas já pensadas; o <code>#785A00</code> ficou só como cor de texto dourado. A ARQUITETURA.md ainda cita a paleta antiga e deve ser atualizada quando o tema for implementado.</p>
+<p><strong>Tipografia:</strong> Cinzel (títulos, placares e números, sempre em caixa alta nos títulos) e Inter (texto e rótulos). Sombras quentes cor de madeira e grão de papel a 3% de opacidade.</p>
+<h2 id="7-como-rodar-ou-visualizar">7. Como rodar ou visualizar<a class="anchor" href="#7-como-rodar-ou-visualizar" aria-label="link para esta seção">#</a></h2>
+<p>Não há projeto executável. Para ver o design, cole o prompt mestre do <a href="STITCH-PROMPTS.html">STITCH-PROMPTS.md</a> no Google Stitch e depois um prompt por tela; a seção 0.6 gera a galeria dos temas. A ARQUITETURA.md cita um projeto antigo no Stitch com cerca de 19 telas, como base de continuação <strong>(não verificado)</strong>.</p>
+<h2 id="8-roteiro">8. Roteiro<a class="anchor" href="#8-roteiro" aria-label="link para esta seção">#</a></h2>
+<p>Sete sprints de 7 dias (0 a 6), só front-end. O resumo está abaixo; o detalhe, na <a href="ARQUITETURA.html">ARQUITETURA.md</a>.</p>
+<div class="tw"><table>
+<thead>
+<tr>
+<th>Etapa</th>
+<th>Entrega</th>
+<th>Pronto quando</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Sprint 0</td>
+<td>Projeto Flutter, lints, Hive, Riverpod, go_router, tema base e CI</td>
+<td>O app navega entre telas vazias com o tema</td>
+</tr>
+<tr>
+<td>Sprint 1</td>
+<td>Catálogo dos 7 jogos, seleção, configuração e os temas por jogo</td>
+<td>Escolher o jogo e ver o placar vazio com o tema certo</td>
+</tr>
+<tr>
+<td>Sprint 2</td>
+<td>Partida no Hive, placar, ranking e modo solo</td>
+<td>Partida completa sobrevive a fechar e reabrir</td>
+</tr>
+<tr>
+<td>Sprint 3</td>
+<td>Munchkin, jogos customizados e histórico</td>
+<td>Os 7 jogos e o histórico funcionam</td>
+</tr>
+<tr>
+<td>Sprint 4</td>
+<td>Sincronização P2P</td>
+<td>Dois aparelhos completam uma partida</td>
+</tr>
+<tr>
+<td>Sprint 5</td>
+<td>Impressão térmica</td>
+<td>Imprime em 58 mm ou salva como texto</td>
+</tr>
+<tr>
+<td>Sprint 6</td>
+<td>Testes de ponta a ponta, acessibilidade, ícone, splash e builds</td>
+<td>Release instalável sem falhas nos fluxos principais</td>
+</tr>
+</tbody></table></div>
+<h2 id="9-pontos-em-aberto">9. Pontos em aberto<a class="anchor" href="#9-pontos-em-aberto" aria-label="link para esta seção">#</a></h2>
+<ul>
+<li><input disabled="" type="checkbox"> Revisar a triagem da seção 2 (jogos customizados, P2P e impressão ficam fora do MVP?).</li>
+<li><input disabled="" type="checkbox"> Conferir a disponibilidade do nome Meeplar e definir o bundle id.</li>
+<li><input disabled="" type="checkbox"> Atualizar a paleta da ARQUITETURA.md (seção 6).</li>
+<li><input disabled="" type="checkbox"> Especificar a playlist de áudio ambiente e o gerenciamento de jogadores, que só existem nos prompts, ou cortar.</li>
+<li><input disabled="" type="checkbox"> Decidir o idioma dos prompts: eles estão em inglês, mas o app é pt-BR.</li>
+<li><input disabled="" type="checkbox"> Reconciliar a contagem de jogos do protótipo (a arquitetura fala em 8 e lista 7).</li>
+<li><input disabled="" type="checkbox"> Definir o schema do box <code>jogos_customizados</code> (sem <code>@HiveType</code>) e os typeIds, que são ilustrativos.</li>
+<li><input disabled="" type="checkbox"> Definir como o código de sala de 4 caracteres vira o anúncio do <code>nearby_connections</code>.</li>
+<li><input disabled="" type="checkbox"> Decidir se as preferências vão em <code>shared_preferences</code> ou num box do Hive.</li>
+<li><input disabled="" type="checkbox"> Versão mínima de Android e iOS e política de privacidade.</li>
+<li><input disabled="" type="checkbox"> <strong>Duas cópias:</strong> a original fica em <code>fila/meeplar/</code> (o padrão mantém em <code>fila/</code> enquanto não há repositório de código, ver <span class="ext" title="Este arquivo fica fora da plataforma">PADRAO.md</span>) e <code>projects-docs/meeplar/</code> é uma cópia para o índice de documentação dos projetos. Atualizar as duas juntas.</li>
+</ul>
+<h2 id="10-arquivos-e-fontes">10. Arquivos e fontes<a class="anchor" href="#10-arquivos-e-fontes" aria-label="link para esta seção">#</a></h2>
+<div class="tw"><table>
+<thead>
+<tr>
+<th>Arquivo</th>
+<th>Conteúdo</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><a href="ARQUITETURA.html">ARQUITETURA.md</a></td>
+<td>Decisões de stack, estrutura de pastas, dados, regras, sincronização, impressão, boas práticas, sprints e um prompt único do Stitch</td>
+</tr>
+<tr>
+<td><a href="STITCH-PROMPTS.html">STITCH-PROMPTS.md</a></td>
+<td>Prompt mestre, ícone, galeria de temas e um prompt por tela, com a identidade de cada jogo</td>
+</tr>
+<tr>
+<td><a href="assets/">assets/</a></td>
+<td>Logo, símbolo, banner e o logo nas cores de cada jogo</td>
+</tr>
+<tr>
+<td><a href="design/design-system.html" target="_blank" rel="noopener">design/design-system.html</a> e <a href="design/storybook.html" target="_blank" rel="noopener">design/storybook.html</a></td>
+<td>Design system (cores, fontes, formas) e catálogo de componentes, gerados de <a href="design/design.json">design/design.json</a> com <code>node scripts/gtw proto projeto &lt;pasta&gt;</code></td>
+</tr>
+</tbody></table></div>
+<footer class="src">Origem: <code>projects-docs/meeplar/DOCUMENTACAO.md</code></footer></article>
+<aside class="toc"><b>Nesta página</b><a class="d2" href="#1-visão">1. Visão</a><a class="d2" href="#2-escopo">2. Escopo</a><a class="d2" href="#3-telas-e-fluxos">3. Telas e fluxos</a><a class="d2" href="#4-regras-de-negócio">4. Regras de negócio</a><a class="d2" href="#5-dados-e-arquitetura">5. Dados e arquitetura</a><a class="d2" href="#6-identidade-visual">6. Identidade visual</a><a class="d2" href="#7-como-rodar-ou-visualizar">7. Como rodar ou visualizar</a><a class="d2" href="#8-roteiro">8. Roteiro</a><a class="d2" href="#9-pontos-em-aberto">9. Pontos em aberto</a><a class="d2" href="#10-arquivos-e-fontes">10. Arquivos e fontes</a></aside></div></main>
+<script type="module">window.PD_MERMAID="https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.esm.min.mjs"</script><script>window.PD_ROOT="../"</script><script src="../_static/app.js"></script></body></html>

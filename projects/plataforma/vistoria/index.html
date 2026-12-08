@@ -1,0 +1,296 @@
+<!doctype html><html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Vistoria — plataforma de engenharia diagnóstica · Vistoria</title><link rel="stylesheet" href="../_static/app.css">
+<style>:root{--accent:#0C2543}html[data-theme=dark]{--accent:#0C2543}</style>
+<script>(function(){var t=localStorage.getItem('pd-theme')||(matchMedia('(prefers-color-scheme:dark)').matches?'dark':'light');document.documentElement.dataset.theme=t})()</script></head><body class="proj"><header class="top"><a class="brand" href="../index.html"><span class="dot"></span>Projetos</a>
+<div class="search"><input id="q" type="search" placeholder="Buscar em todos os projetos…" autocomplete="off"><div id="res" hidden></div></div>
+<button id="theme" type="button" title="Alternar claro/escuro">◐</button></header>
+<main class="wrap"><section class="phead"><img class="plogo" src="assets/icon.svg" alt=""><div><h1>Vistoria</h1><p>plataforma de engenharia diagnóstica</p><div class="chips"><span class="chip estado e-prototipo">prototipo</span><span class="chip">App de campo Android e iOS</span></div></div></section>
+<nav class="tabs"><a href="index.html" class="on">Documentação</a><a href="_prototipos.html" class="">Protótipos <small>4</small></a><a href="_assets.html" class="">Assets <small>14</small></a><a href="_design.html" class="">Design</a></nav>
+<div class="cols"><aside class="docs"><b>Documentos</b><a href="index.html" class="on">Documentação<small>DOCUMENTACAO.md</small></a><a href="ARQUITETURA.html" class="">Arquitetura<small>ARQUITETURA.md</small></a><a href="PESQUISA.html" class="">Vistoria de Imóveis — Pesquisa de Concorrentes<small>PESQUISA.md</small></a><a href="REFERENCIAS-WEB.html" class="">Vistoria — Referências para a parte web<small>REFERENCIAS-WEB.md</small></a></aside>
+<article class="md"><h1 id="vistoria-plataforma-de-engenharia-diagnóstica">Vistoria — plataforma de engenharia diagnóstica<a class="anchor" href="#vistoria-plataforma-de-engenharia-diagnóstica" aria-label="link para esta seção">#</a></h1>
+<p><img src="assets/banner.svg" alt="Vistoria: da vistoria em campo ao laudo, sem retrabalho" loading="lazy"></p>
+<div class="tw"><table>
+<thead>
+<tr>
+<th>Ficha</th>
+<th></th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Estado</td>
+<td>prototipo</td>
+</tr>
+<tr>
+<td>Atualizado em</td>
+<td>2026-12-07</td>
+</tr>
+<tr>
+<td>Plataforma</td>
+<td>App de campo Android e iOS; site, portal e painel na web</td>
+</tr>
+<tr>
+<td>Stack</td>
+<td>Flutter (campo) e Next.js (web), Supabase/Postgres, serviço Node/TypeScript para PDF (planejado); o protótipo é HTML, CSS e JS puros</td>
+</tr>
+<tr>
+<td>Código</td>
+<td>ainda não há (só o <a href="prototipo/index.html" target="_blank" rel="noopener">protótipo</a>)</td>
+</tr>
+</tbody></table></div>
+<blockquote>
+<p><strong>Fonte:</strong> o escopo de 2026-10-30 (que estava em <code>escopo-plataforma.md</code> e foi absorvido por este arquivo), a <a href="ARQUITETURA.html">ARQUITETURA.md</a>, a <a href="PESQUISA.html">PESQUISA.md</a> e o protótipo. Em 2026-12-07 foram conferidos no navegador o site e a tela de entrada; o portal e o painel logados <strong>não foram reabertos (não verificado)</strong>.</p>
+</blockquote>
+<h2 id="1-visão">1. Visão<a class="anchor" href="#1-visão" aria-label="link para esta seção">#</a></h2>
+<p><strong>Em uma frase:</strong> a engenheira anota a vistoria em campo, mesmo sem internet, e isso vira o laudo técnico quase sem redigitação; a empresa e o cliente acompanham tudo numa plataforma só.</p>
+<p><strong>Problema e público:</strong> a Fidelix &amp; Cavalcante, Engenharia Diagnóstica, é uma consultoria de patologia das construções (vistorias, laudos, perícias) aberta por uma engenheira civil, uma sócia engenheira civil e uma arquiteta. Ainda não há processo, planilha nem modelo de laudo; o sistema nasce junto com o negócio. Uso <strong>interno</strong> da empresa. Revenda a outros engenheiros não faz parte do escopo.</p>
+<p><strong>Princípios</strong></p>
+<ol>
+<li><strong>O campo manda.</strong> O que é anotado na vistoria alimenta o laudo; nada se digita duas vezes.</li>
+<li><strong>Funciona sem internet.</strong> Tudo é salvo no aparelho e sincroniza depois.</li>
+<li><strong>Cada pessoa vê só o que é dela.</strong> As permissões valem no banco, não só na tela.</li>
+<li><strong>Crescer sem retrabalho.</strong> O banco já nasce preparado para equipe e perfis, mesmo que as telas cheguem depois.</li>
+</ol>
+<h2 id="2-escopo">2. Escopo<a class="anchor" href="#2-escopo" aria-label="link para esta seção">#</a></h2>
+<p>Quatro frentes, entregues em três fases. A recomendação é fazer <strong>só a Fase 1</strong> primeiro, mesmo que o protótipo já simule as outras.</p>
+<div class="tw"><table>
+<thead>
+<tr>
+<th>Funcionalidade</th>
+<th>Triagem</th>
+<th>Observação</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Login e perfis (sócia, engenheira, arquiteta, comercial, marketing, cliente)</td>
+<td>essencial</td>
+<td>Regras no banco</td>
+</tr>
+<tr>
+<td>Clientes e imóveis</td>
+<td>essencial</td>
+<td></td>
+</tr>
+<tr>
+<td>Vistorias e agenda</td>
+<td>essencial</td>
+<td></td>
+</tr>
+<tr>
+<td>App de campo offline (apontamentos, fotos com anotação, medições, GPS, checklists)</td>
+<td>essencial</td>
+<td>O maior risco: o protótipo não o cobre</td>
+</tr>
+<tr>
+<td>Modelos de laudo e laudo em PDF</td>
+<td>essencial</td>
+<td>O modelo de laudo ainda não existe</td>
+</tr>
+<tr>
+<td>Propostas, contratos com assinatura digital, financeiro (Pix)</td>
+<td>depois</td>
+<td>Fase 2</td>
+</tr>
+<tr>
+<td>Portal do cliente</td>
+<td>depois</td>
+<td>Fase 2; o protótipo já o simula</td>
+</tr>
+<tr>
+<td>Site institucional com captação</td>
+<td>depois</td>
+<td>Fase 3; o protótipo já o simula</td>
+</tr>
+<tr>
+<td>Equipe e contratos de pessoas, relatórios gerenciais</td>
+<td>depois</td>
+<td>Fase 3</td>
+</tr>
+<tr>
+<td>Folha de pagamento e obrigações trabalhistas</td>
+<td>cortar</td>
+<td>Fica com a contabilidade</td>
+</tr>
+<tr>
+<td>Emissão de nota fiscal</td>
+<td>cortar</td>
+<td>Avaliar com a contabilidade, integração depois</td>
+</tr>
+<tr>
+<td>App nativo separado para o cliente</td>
+<td>cortar</td>
+<td>O portal web atende</td>
+</tr>
+</tbody></table></div>
+<p><strong>MVP (Fase 1):</strong> login e perfis, clientes e imóveis, vistorias, app de campo offline, modelos de laudo e laudo em PDF. <strong>Pronto quando</strong> as sócias fazem vistorias e emitem laudos pelo sistema, e uma vistoria feita em modo avião sobe sem perda ao reconectar.</p>
+<h2 id="3-telas-e-fluxos">3. Telas e fluxos<a class="anchor" href="#3-telas-e-fluxos" aria-label="link para esta seção">#</a></h2>
+<div class="tw"><table>
+<thead>
+<tr>
+<th>Parte</th>
+<th>Quem usa</th>
+<th>O que se faz</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>App de campo (Flutter)</td>
+<td>Engenheiras e arquiteta</td>
+<td>Lista das vistorias do dia, apontamentos (patologia, local, severidade, observações), fotos com anotação, medições, GPS, checklists, tudo offline</td>
+</tr>
+<tr>
+<td>Painel da equipe (Next.js, <code>/painel</code>)</td>
+<td>Sócias, engenheira, arquiteta, comercial</td>
+<td>Pedidos do site, clientes, propostas e contratos, agenda, revisão e emissão do laudo, equipe, financeiro</td>
+</tr>
+<tr>
+<td>Portal do cliente (Next.js, <code>/portal</code>)</td>
+<td>Contratante externo</td>
+<td>Acompanhar as etapas, aprovar proposta, assinar contrato, baixar laudos, pagar por Pix</td>
+</tr>
+<tr>
+<td>Site institucional (Next.js, área pública)</td>
+<td>Visitante</td>
+<td>Serviços, método, equipe, medidor de fissura, pedido de orçamento</td>
+</tr>
+</tbody></table></div>
+<p><strong>Fluxo principal: da vistoria ao laudo</strong></p>
+<pre class="mermaid" data-src="flowchart LR
+    A[&quot;📨 Pedido&lt;br/&gt;e proposta&quot;] --&gt; B[&quot;✍️ Contrato&quot;]
+    B --&gt; C[&quot;📅 Agenda&quot;]
+    C --&gt; D[&quot;📱 Vistoria em campo&lt;br/&gt;(offline)&quot;]
+    D --&gt; E[&quot;🔄 Sincroniza&quot;]
+    E --&gt; F[&quot;📝 Revisão e laudo PDF&quot;]
+    F --&gt; G[&quot;📬 Entrega no portal&lt;br/&gt;e cobrança&quot;]">flowchart LR
+    A[&quot;📨 Pedido&lt;br/&gt;e proposta&quot;] --&gt; B[&quot;✍️ Contrato&quot;]
+    B --&gt; C[&quot;📅 Agenda&quot;]
+    C --&gt; D[&quot;📱 Vistoria em campo&lt;br/&gt;(offline)&quot;]
+    D --&gt; E[&quot;🔄 Sincroniza&quot;]
+    E --&gt; F[&quot;📝 Revisão e laudo PDF&quot;]
+    F --&gt; G[&quot;📬 Entrega no portal&lt;br/&gt;e cobrança&quot;]</pre>
+<h2 id="4-regras-de-negócio">4. Regras de negócio<a class="anchor" href="#4-regras-de-negócio" aria-label="link para esta seção">#</a></h2>
+<p>As regras completas, validadas no protótipo, estão em <a href="ARQUITETURA.html#24-regras-de-negócio-validadas-no-protótipo">ARQUITETURA.md</a>. As principais:</p>
+<ol>
+<li>Proposta aprovada gera a cobrança de <strong>entrada (50%)</strong>, vencendo em 7 dias.</li>
+<li>Contrato assinado gera a vistoria &quot;A agendar&quot; (modelo <code>cautelar</code> se o serviço contiver &quot;cautelar&quot;, senão <code>patologia</code>).</li>
+<li>Laudo entregue gera a cobrança do <strong>saldo (50%)</strong>, vencendo em 10 dias.</li>
+<li>Contrato só pode ser enviado com a proposta aprovada.</li>
+<li>Classificação por abertura, no medidor do site (faixas ilustrativas, a validar com a engenheira): até 0,5 mm fissura; até 1,5 mm trinca; até 5 mm rachadura; acima disso fenda ou brecha.</li>
+<li>Prazos prometidos (a confirmar): resposta ao pedido em 2 dias úteis, vistoria em 10 dias úteis após a assinatura, laudo em 7 dias úteis após a vistoria.</li>
+</ol>
+<h2 id="5-dados-e-arquitetura">5. Dados e arquitetura<a class="anchor" href="#5-dados-e-arquitetura" aria-label="link para esta seção">#</a></h2>
+<p>Supabase (Postgres com JSONB, login, permissões e arquivos), com um serviço Node/TypeScript só onde o Supabase não resolve (PDF, assinatura, cobrança). Duas linguagens: Dart no campo e TypeScript no resto. O banco é relacional demais para Mongo; o JSONB cobre os modelos de laudo e os checklists, que mudam de formato. Assinatura digital por serviço pronto (Autentique, ClickSign ou D4Sign), com o contrato revisado por advogado. Detalhes, modelagem e sincronização offline em <a href="ARQUITETURA.html">ARQUITETURA.md</a>.</p>
+<h2 id="6-identidade-visual">6. Identidade visual<a class="anchor" href="#6-identidade-visual" aria-label="link para esta seção">#</a></h2>
+<p>A identidade é a <strong>da cliente</strong>, Fidelix &amp; Cavalcante: azul-marinho e dourado da logo original. A logo é o arquivo da empresa e <strong>não deve ser redesenhada</strong>; o protótipo a usa em PNG (<a href="prototipo/shared/img/logo.png">logo</a>, <a href="prototipo/shared/img/logo-horizontal.png">horizontal</a>, <a href="prototipo/shared/img/logo-original.png">original</a>).</p>
+<div class="tw"><table>
+<thead>
+<tr>
+<th>Papel</th>
+<th>Cor</th>
+<th>Conferência</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Azul-marinho (fundo da logo)</td>
+<td><code>#0C2543</code></td>
+<td>Igual ao fundo da logo original</td>
+</tr>
+<tr>
+<td>Dourado</td>
+<td><code>#E3B714</code></td>
+<td>Próximo ao dourado da logo (tons entre <code>#DCB826</code> e <code>#F5C711</code>)</td>
+</tr>
+<tr>
+<td>Dourado legível sobre branco</td>
+<td><code>#8A6A00</code></td>
+<td>Contraste para texto</td>
+</tr>
+<tr>
+<td>Fundo / superfície / texto</td>
+<td><code>#F5F6F8</code> / <code>#FFFFFF</code> / <code>#0C2543</code></td>
+<td></td>
+</tr>
+<tr>
+<td>Gravidade leve / moderada / grave</td>
+<td><code>#1F8A55</code> / <code>#B26B00</code> / <code>#C2382B</code></td>
+<td>Semânticas, fora da marca</td>
+</tr>
+</tbody></table></div>
+<p><strong>Ícone do app de campo:</strong> <a href="assets/icon.svg">icon.svg</a>, uma lupa dourada com um prédio dentro, sobre o azul-marinho. É um ícone próprio do app, separado da logo da empresa, que continua sendo a marca nos documentos e no site.</p>
+<p><strong>Fontes:</strong> Montserrat nos rótulos, Inter no corpo e Source Serif 4 nos títulos grandes, que ecoam o &quot;Engenharia Diagnóstica&quot; da logo. Os tokens ficam em <a href="prototipo/shared/tokens.css">tokens.css</a> e devem alimentar também o tema do app Flutter.</p>
+<p><strong>Revisão de 2026-12-07:</strong> as cores do protótipo estão coerentes com a logo. As poucas cores soltas no CSS (texto claro sobre azul, contorno dourado, silhuetas) viraram tokens. A <code>logo-horizontal.png</code> (1120 × 204) é de baixa resolução e fica borrada em telas grandes; pedir à empresa o arquivo vetorial (SVG ou PDF) da logo.</p>
+<h2 id="7-como-rodar-ou-visualizar">7. Como rodar ou visualizar<a class="anchor" href="#7-como-rodar-ou-visualizar" aria-label="link para esta seção">#</a></h2>
+<p>Abra <a href="prototipo/index.html" target="_blank" rel="noopener">prototipo/index.html</a> no navegador (HTML, CSS e JS puros; dados no <code>localStorage</code>). A barra &quot;Ver como&quot;, no rodapé, troca entre site, portal do cliente e painel da equipe sem login, e &quot;Reiniciar dados&quot; volta ao estado inicial. As regras estão em <code>prototipo/dados.js</code>.</p>
+<p>O protótipo já valida do passo 1 ao 7 do fluxo, exceto o campo. <strong>Não cobre:</strong> app de campo, PDF real, assinatura digital real, Pix real, login real, modelos de laudo e contrato editáveis e agenda em calendário. Os dados são fictícios (&quot;Nome da sócia&quot;, CNPJ zerado, fotos de banco de imagens).</p>
+<h2 id="8-roteiro">8. Roteiro<a class="anchor" href="#8-roteiro" aria-label="link para esta seção">#</a></h2>
+<div class="tw"><table>
+<thead>
+<tr>
+<th>Fase</th>
+<th>Entregas</th>
+<th>Resultado esperado</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>1. Base (MVP)</td>
+<td>Login e perfis, clientes e imóveis, vistorias, app de campo offline, modelos de laudo, laudo em PDF</td>
+<td>As sócias fazem vistorias e emitem laudos pelo sistema</td>
+</tr>
+<tr>
+<td>2. Operação</td>
+<td>Propostas, contratos com assinatura digital, agenda, financeiro, portal do cliente</td>
+<td>O ciclo do orçamento ao pagamento roda no sistema</td>
+</tr>
+<tr>
+<td>3. Crescimento</td>
+<td>Site com captação, equipe e contratos de pessoas, relatórios gerenciais</td>
+<td>A empresa contrata e capta clientes sem mudar de ferramenta</td>
+</tr>
+</tbody></table></div>
+<p>Os sprints de cada fase estão em <a href="ARQUITETURA.html#parte-4--roteiro-por-fases">ARQUITETURA.md</a>. A prova de conceito do offline (sprints 3 a 5) vem primeiro. Desenvolvimento feito junto com o Claude, que lê este arquivo, a ARQUITETURA e o <code>prototipo/dados.js</code> a cada sessão.</p>
+<h2 id="9-pontos-em-aberto">9. Pontos em aberto<a class="anchor" href="#9-pontos-em-aberto" aria-label="link para esta seção">#</a></h2>
+<p>As decisões de produto ficam em <a href="ARQUITETURA.html#pendências-de-produto">ARQUITETURA.md</a>. As principais:</p>
+<ul>
+<li><input disabled="" type="checkbox"> Prazo e orçamento do desenvolvimento.</li>
+<li><input disabled="" type="checkbox"> Nome definitivo do sistema e domínio (&quot;Vistoria&quot; é nome de trabalho).</li>
+<li><input disabled="" type="checkbox"> Modelo de laudo: seções e norma (ABNT, IBAPE).</li>
+<li><input disabled="" type="checkbox"> Cobrança (Pix, boleto ou cartão) e provedor; confirmar os 50% e 50%.</li>
+<li><input disabled="" type="checkbox"> Provedor de assinatura e revisão do contrato por advogado.</li>
+<li><input disabled="" type="checkbox"> Volume esperado de vistorias e laudos por mês.</li>
+<li><input disabled="" type="checkbox"> Arquivo vetorial da logo, fornecido pela empresa.</li>
+<li><input disabled="" type="checkbox"> <strong>Duas cópias:</strong> a original fica em <code>fila/vistoria/</code> (o padrão mantém em <code>fila/</code> enquanto não há repositório de código, ver <span class="ext" title="Este arquivo fica fora da plataforma">PADRAO.md</span>) e <code>projects-docs/vistoria/</code> é uma cópia para o índice de documentação dos projetos. Atualizar as duas juntas.</li>
+</ul>
+<h2 id="10-arquivos-e-fontes">10. Arquivos e fontes<a class="anchor" href="#10-arquivos-e-fontes" aria-label="link para esta seção">#</a></h2>
+<div class="tw"><table>
+<thead>
+<tr>
+<th>Arquivo</th>
+<th>Conteúdo</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><a href="ARQUITETURA.html">ARQUITETURA.md</a></td>
+<td>Decisões de stack, diagrama, banco, regras, sincronização offline, roteiro por sprint e pendências</td>
+</tr>
+<tr>
+<td><a href="PESQUISA.html">PESQUISA.md</a></td>
+<td>11 concorrentes; hoje serve de referência para o app de campo</td>
+</tr>
+<tr>
+<td><a href="REFERENCIAS-WEB.html">REFERENCIAS-WEB.md</a></td>
+<td>16 sites de referência para o site institucional</td>
+</tr>
+<tr>
+<td><a href="prototipo/">prototipo/</a></td>
+<td>Site, portal e painel navegáveis, com a identidade da cliente</td>
+</tr>
+<tr>
+<td><a href="assets/">assets/</a></td>
+<td>Banner desta documentação e ícone do app de campo</td>
+</tr>
+<tr>
+<td><a href="design/design-system.html" target="_blank" rel="noopener">design/design-system.html</a> e <a href="design/storybook.html" target="_blank" rel="noopener">design/storybook.html</a></td>
+<td>Design system (cores, fontes, formas) e catálogo de componentes, gerados de <a href="design/design.json">design/design.json</a> com <code>node scripts/gtw proto projeto &lt;pasta&gt;</code></td>
+</tr>
+</tbody></table></div>
+<footer class="src">Origem: <code>projects-docs/vistoria/DOCUMENTACAO.md</code></footer></article>
+<aside class="toc"><b>Nesta página</b><a class="d2" href="#1-visão">1. Visão</a><a class="d2" href="#2-escopo">2. Escopo</a><a class="d2" href="#3-telas-e-fluxos">3. Telas e fluxos</a><a class="d2" href="#4-regras-de-negócio">4. Regras de negócio</a><a class="d2" href="#5-dados-e-arquitetura">5. Dados e arquitetura</a><a class="d2" href="#6-identidade-visual">6. Identidade visual</a><a class="d2" href="#7-como-rodar-ou-visualizar">7. Como rodar ou visualizar</a><a class="d2" href="#8-roteiro">8. Roteiro</a><a class="d2" href="#9-pontos-em-aberto">9. Pontos em aberto</a><a class="d2" href="#10-arquivos-e-fontes">10. Arquivos e fontes</a></aside></div></main>
+<script type="module">window.PD_MERMAID="https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.esm.min.mjs"</script><script>window.PD_ROOT="../"</script><script src="../_static/app.js"></script></body></html>

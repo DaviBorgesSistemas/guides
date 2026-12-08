@@ -1,0 +1,412 @@
+<!doctype html><html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Tagfit — treino de academia por toque na máquina · Tagfit</title><link rel="stylesheet" href="../_static/app.css">
+<style>:root{--accent:#4559E8}html[data-theme=dark]{--accent:#4559E8}</style>
+<script>(function(){var t=localStorage.getItem('pd-theme')||(matchMedia('(prefers-color-scheme:dark)').matches?'dark':'light');document.documentElement.dataset.theme=t})()</script></head><body class="proj"><header class="top"><a class="brand" href="../index.html"><span class="dot"></span>Projetos</a>
+<div class="search"><input id="q" type="search" placeholder="Buscar em todos os projetos…" autocomplete="off"><div id="res" hidden></div></div>
+<button id="theme" type="button" title="Alternar claro/escuro">◐</button></header>
+<main class="wrap"><section class="phead"><img class="plogo" src="assets/logo.svg" alt=""><div><h1>Tagfit</h1><p>treino de academia por toque na máquina</p><div class="chips"><span class="chip estado e-prototipo">prototipo</span><span class="chip">Android</span></div></div></section>
+<nav class="tabs"><a href="index.html" class="on">Documentação</a><a href="_prototipos.html" class="">Protótipos <small>1</small></a><a href="_assets.html" class="">Assets <small>2</small></a><a href="_design.html" class="">Design</a></nav>
+<div class="cols"><aside class="docs"><b>Documentos</b><a href="index.html" class="on">Documentação<small>DOCUMENTACAO.md</small></a><a href="ARQUITETURA.html" class="">Arquitetura<small>ARQUITETURA.md</small></a><a href="STITCH-PROMPTS.html" class="">Prompts do Stitch<small>STITCH-PROMPTS.md</small></a><a href="FITCALC-FORMULAS.html" class="">FitCalc - Documentação do protótipo fit_calculator (hoje den<small>FITCALC-FORMULAS.md</small></a></aside>
+<article class="md"><h1 id="tagfit-treino-de-academia-por-toque-na-máquina">Tagfit — treino de academia por toque na máquina<a class="anchor" href="#tagfit-treino-de-academia-por-toque-na-máquina" aria-label="link para esta seção">#</a></h1>
+<p><img src="assets/banner.svg" alt="Tagfit: aproxime, treine, evolua" loading="lazy"></p>
+<div class="tw"><table>
+<thead>
+<tr>
+<th>Ficha</th>
+<th></th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Estado</td>
+<td>prototipo</td>
+</tr>
+<tr>
+<td>Atualizado em</td>
+<td>2026-12-07</td>
+</tr>
+<tr>
+<td>Plataforma</td>
+<td>Android (planejado), só pt-BR</td>
+</tr>
+<tr>
+<td>Stack</td>
+<td>Flutter, Hive e <code>go_router</code> (planejado); o protótipo é HTML</td>
+</tr>
+<tr>
+<td>Código</td>
+<td>ainda não há (só o <a href="prototipo/tagfit.html" target="_blank" rel="noopener">protótipo HTML</a>)</td>
+</tr>
+</tbody></table></div>
+<blockquote>
+<p><strong>Fonte:</strong> o protótipo, o conceito original (antigo <code>gymtag.md</code>, hoje em <a href="ARQUITETURA.html">ARQUITETURA.md</a>) e <span class="ext" title="Este arquivo fica fora da plataforma">ORDEM-PROJETOS.md</span>. O app se chamava <strong>GymTag</strong> até 2026-12-07. A triagem da seção 2 é <strong>proposta</strong>, ainda não revisada. O protótipo não foi reaberto no navegador nesta revisão <strong>(não verificado)</strong>.</p>
+</blockquote>
+<h2 id="1-visão">1. Visão<a class="anchor" href="#1-visão" aria-label="link para esta seção">#</a></h2>
+<p><strong>Em uma frase:</strong> aproximar o celular da tag NFC colada na máquina e registrar a série na hora, já vendo a carga da última vez e a sugestão de hoje.</p>
+<p><strong>Nome:</strong> Tagfit (tag NFC + treino), antes GymTag. Falta conferir se está livre nas lojas, em domínios e no INPI <strong>(não verificado)</strong>.</p>
+<p><strong>Problema e público:</strong> o aluno de uma academia que tem (ou vai ter) tags NFC nas máquinas. Hoje ele anota no papel, decora a carga ou abre um app que não sabe em qual máquina ele está.</p>
+<p><strong>Princípios</strong></p>
+<ol>
+<li><strong>O toque é a entrada.</strong> Nada de procurar exercício em lista quando a máquina já se identifica.</li>
+<li><strong>Mostrar antes de perguntar.</strong> Última carga, recorde e sugestão aparecem sem o aluno pedir.</li>
+<li><strong>Funciona sem sinal.</strong> O registro fica no aparelho.</li>
+<li><strong>Usável no meio do treino.</strong> Uma mão, alvos grandes, números legíveis.</li>
+</ol>
+<h3 id="relação-com-o-evolift">Relação com o Evolift<a class="anchor" href="#relação-com-o-evolift" aria-label="link para esta seção">#</a></h3>
+<div class="tw"><table>
+<thead>
+<tr>
+<th></th>
+<th><span class="ext" title="Este arquivo fica fora da plataforma">Evolift</span></th>
+<th>Tagfit</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Público</td>
+<td>Qualquer pessoa que treina</td>
+<td>Alunos de uma academia com tags NFC</td>
+</tr>
+<tr>
+<td>Identificar o exercício</td>
+<td>Escolhe na lista</td>
+<td>Aproxima o celular da máquina</td>
+</tr>
+<tr>
+<td>Hardware</td>
+<td>Nenhum</td>
+<td>NFC, monitor cardíaco BLE, impressora</td>
+</tr>
+<tr>
+<td>Visual</td>
+<td>&quot;Brasa&quot; (laranja)</td>
+<td>Índigo → ciano</td>
+</tr>
+</tbody></table></div>
+<p>O Tagfit herda o núcleo do Evolift: registro de séries, recorde, sugestão de carga, histórico e evolução. O Evolift deve ser feito primeiro.</p>
+<h2 id="2-escopo">2. Escopo<a class="anchor" href="#2-escopo" aria-label="link para esta seção">#</a></h2>
+<p>Triagem <strong>proposta</strong>, a revisar antes de implementar. O protótipo junta muita coisa; o MVP precisa provar o toque na máquina.</p>
+<div class="tw"><table>
+<thead>
+<tr>
+<th>Funcionalidade</th>
+<th>Triagem</th>
+<th>Observação</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Leitura da tag NFC e identificação da máquina</td>
+<td>essencial</td>
+<td>A razão de existir do app</td>
+</tr>
+<tr>
+<td>Registro de séries (peso × reps) com volume</td>
+<td>essencial</td>
+<td>Núcleo herdado do Evolift</td>
+</tr>
+<tr>
+<td>Última carga, recorde e sugestão de carga</td>
+<td>essencial</td>
+<td>O que o aluno vê ao encostar</td>
+</tr>
+<tr>
+<td>Esforço percebido (Fácil, Moderado, Difícil, Falhei)</td>
+<td>essencial</td>
+<td>É o que regula a sugestão</td>
+</tr>
+<tr>
+<td>Ficha da academia (Treino A, B, C) e série prevista</td>
+<td>essencial</td>
+<td>Responde &quot;o que falta hoje&quot;</td>
+</tr>
+<tr>
+<td>Histórico e Evolução por máquina</td>
+<td>essencial</td>
+<td>Fecha o ciclo</td>
+</tr>
+<tr>
+<td>Resumo do treino</td>
+<td>essencial</td>
+<td></td>
+</tr>
+<tr>
+<td>Anotação por máquina (ex.: &quot;banco no furo 3&quot;)</td>
+<td>depois</td>
+<td>Útil, mas não prova o conceito</td>
+</tr>
+<tr>
+<td>Divisões próprias (A, AB, ABC, ABCD) e vínculo exercício ↔ máquina</td>
+<td>depois</td>
+<td>Exige editor; começar só com a ficha da academia</td>
+</tr>
+<tr>
+<td>Monitor cardíaco BLE (BPM, zonas)</td>
+<td>depois</td>
+<td>Hardware extra; vem após o NFC funcionar</td>
+</tr>
+<tr>
+<td>Comprovante na impressora térmica</td>
+<td>depois</td>
+<td>Diferencial físico, mas depende do SDK da impressora</td>
+</tr>
+<tr>
+<td>Calculadoras de saúde (FitCalc)</td>
+<td>depois</td>
+<td>Útil, mas independente do toque; podem virar um app à parte</td>
+</tr>
+<tr>
+<td>Composição corporal na Evolução</td>
+<td>depois</td>
+<td>Depende das calculadoras</td>
+</tr>
+<tr>
+<td>Login e conta</td>
+<td>cortar</td>
+<td>Sem backend de contas no MVP <strong>(a confirmar)</strong></td>
+</tr>
+<tr>
+<td>Modo admin para gravar tags</td>
+<td>depois</td>
+<td>Hoje as tags seriam gravadas à parte</td>
+</tr>
+</tbody></table></div>
+<p><strong>MVP:</strong> encostar o celular na máquina, ver a carga anterior, o recorde e a sugestão, registrar as séries com o esforço e ver o histórico, tudo offline. <strong>Pronto quando</strong> uma tag gravada, lida num Android físico, abrir a máquina certa e a série registrada aparecer no histórico depois de fechar o app.</p>
+<h2 id="3-telas-e-fluxos">3. Telas e fluxos<a class="anchor" href="#3-telas-e-fluxos" aria-label="link para esta seção">#</a></h2>
+<p>Barra inferior: <strong>Início · Treinos · NFC · Evolução · Perfil</strong> (NFC é o botão central, em destaque).</p>
+<div class="tw"><table>
+<thead>
+<tr>
+<th>Tela</th>
+<th>O que se faz nela</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Splash e login</td>
+<td>Logo e &quot;Aproxime. Treine. Evolua.&quot;; entrar (no protótipo é simulado)</td>
+</tr>
+<tr>
+<td>Início</td>
+<td>Treino em andamento, progresso (2/5), BPM, exercícios de hoje, atalho de scan</td>
+</tr>
+<tr>
+<td>Treinos</td>
+<td>Fichas da academia e divisões próprias</td>
+</tr>
+<tr>
+<td>Detalhe e edição do treino</td>
+<td>Ver exercícios, editar séries, vincular a máquina</td>
+</tr>
+<tr>
+<td>NFC</td>
+<td>Ler a tag, ver a máquina, registrar séries, esforço e anotação</td>
+</tr>
+<tr>
+<td>Resumo</td>
+<td>Volume, séries, duração, kcal e comparação com o treino anterior</td>
+</tr>
+<tr>
+<td>Comprovante</td>
+<td>Pré-visualizar e imprimir o comprovante</td>
+</tr>
+<tr>
+<td>Evolução</td>
+<td>Volume, frequência, carga por máquina, composição corporal, histórico</td>
+</tr>
+<tr>
+<td>Perfil</td>
+<td>Dados do aluno, incremento de carga, metas</td>
+</tr>
+<tr>
+<td>Calculadoras</td>
+<td>Avaliação física, FC e zonas, gasto e consumo calórico, pace, conversor</td>
+</tr>
+<tr>
+<td>Dispositivos</td>
+<td>Parear monitor cardíaco BLE</td>
+</tr>
+</tbody></table></div>
+<p><strong>Fluxo principal</strong></p>
+<pre class="mermaid" data-src="flowchart LR
+    A[&quot;📱 Início&quot;] --&gt; B[&quot;🏷️ Encosta na máquina&quot;]
+    B --&gt; C[&quot;📊 Última carga e sugestão&quot;]
+    C --&gt; D[&quot;✅ Registra a série&quot;]
+    D --&gt; D
+    D --&gt; E[&quot;😤 Esforço&quot;]
+    E --&gt; F[&quot;🏁 Resumo&quot;]
+    F --&gt; G[&quot;🧾 Comprovante&quot;]">flowchart LR
+    A[&quot;📱 Início&quot;] --&gt; B[&quot;🏷️ Encosta na máquina&quot;]
+    B --&gt; C[&quot;📊 Última carga e sugestão&quot;]
+    C --&gt; D[&quot;✅ Registra a série&quot;]
+    D --&gt; D
+    D --&gt; E[&quot;😤 Esforço&quot;]
+    E --&gt; F[&quot;🏁 Resumo&quot;]
+    F --&gt; G[&quot;🧾 Comprovante&quot;]</pre>
+<h2 id="4-regras-de-negócio">4. Regras de negócio<a class="anchor" href="#4-regras-de-negócio" aria-label="link para esta seção">#</a></h2>
+<ol>
+<li><strong>Recorde:</strong> maior carga já registrada na máquina, contando as séries da sessão em curso.</li>
+<li><strong>Sugestão de carga</strong> (código do protótipo): parte da maior carga da última vez e soma <code>incremento × passos</code>, com <code>incremento</code> configurável (1, 2,5 ou 5 kg; padrão 2,5).</li>
+</ol>
+<div class="tw"><table>
+<thead>
+<tr>
+<th>Esforço da última vez</th>
+<th>Bateu as reps</th>
+<th>Não bateu</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Fácil</td>
+<td>+2 passos</td>
+<td>+1 passo</td>
+</tr>
+<tr>
+<td>Moderado</td>
+<td>+1 passo</td>
+<td>mantém</td>
+</tr>
+<tr>
+<td>Difícil</td>
+<td>mantém</td>
+<td>mantém</td>
+</tr>
+<tr>
+<td>Falhei</td>
+<td>−1 passo</td>
+<td>−1 passo</td>
+</tr>
+</tbody></table></div>
+<ol start="3">
+<li><strong>Primeira vez na máquina:</strong> usa a carga prevista na ficha.</li>
+<li><strong>Rotação:</strong> a ficha seguinte à do último treino (A → B → C → A).</li>
+<li><strong>Gasto calórico:</strong> musculação com MET 5 e o peso do aluno, mostrado no resumo e no comprovante.</li>
+<li><strong>Comprovante:</strong> data, horário, FC, séries, volume e o ID da tag.</li>
+<li><strong>Tag:</strong> carrega só <code>{ &quot;type&quot;: &quot;equipment&quot;, &quot;id&quot;: &quot;...&quot; }</code>; o resto vem do catálogo (<a href="ARQUITETURA.html">ARQUITETURA.md</a>).</li>
+</ol>
+<h2 id="5-dados-e-arquitetura">5. Dados e arquitetura<a class="anchor" href="#5-dados-e-arquitetura" aria-label="link para esta seção">#</a></h2>
+<p>Sessões, séries e histórico ficam no Hive, no aparelho. O catálogo de máquinas e as fichas vêm de um backend ainda não escolhido. Entidades e camadas em <a href="ARQUITETURA.html">ARQUITETURA.md</a>.</p>
+<h2 id="6-identidade-visual">6. Identidade visual<a class="anchor" href="#6-identidade-visual" aria-label="link para esta seção">#</a></h2>
+<p><strong>Estilo:</strong> claro, leve e arredondado, nunca escuro. O degradê índigo → ciano lembra o brilho de um sinal de contato; o &quot;T&quot; é a inicial de tag, com a barra superior de um halter e dois arcos de sinal NFC ao lado do cabo.</p>
+<div class="tw"><table>
+<thead>
+<tr>
+<th>Papel</th>
+<th>Cor</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Fundo da página</td>
+<td><code>#E6EAF6</code></td>
+</tr>
+<tr>
+<td>Superfície / cartão</td>
+<td><code>#F5F7FC</code> / <code>#FFFFFF</code></td>
+</tr>
+<tr>
+<td>Acento principal</td>
+<td><code>#4559E8</code></td>
+</tr>
+<tr>
+<td>Acento secundário</td>
+<td><code>#2BB3E0</code></td>
+</tr>
+<tr>
+<td>Degradê</td>
+<td><code>#4559E8</code> → <code>#3A8EE6</code> → <code>#2BB3E0</code></td>
+</tr>
+<tr>
+<td>Texto / apoio</td>
+<td><code>#151B30</code> / <code>#898FA3</code></td>
+</tr>
+<tr>
+<td>Sucesso / alerta / perigo</td>
+<td><code>#1FB57A</code> / <code>#F29A2E</code> / <code>#E5487D</code></td>
+</tr>
+</tbody></table></div>
+<p><strong>Fontes:</strong> Poppins; DM Mono só para IDs de tag e para o comprovante.</p>
+<p><strong>Logo:</strong> <a href="assets/logo.svg">ícone</a> e <a href="assets/banner.svg">banner</a>.</p>
+<h2 id="7-como-rodar-ou-visualizar">7. Como rodar ou visualizar<a class="anchor" href="#7-como-rodar-ou-visualizar" aria-label="link para esta seção">#</a></h2>
+<p>Abra <a href="prototipo/tagfit.html" target="_blank" rel="noopener">prototipo/tagfit.html</a> no navegador. É um arquivo só; o NFC, o BLE e a impressora são simulados.</p>
+<h2 id="8-roteiro">8. Roteiro<a class="anchor" href="#8-roteiro" aria-label="link para esta seção">#</a></h2>
+<div class="tw"><table>
+<thead>
+<tr>
+<th>Etapa</th>
+<th>Entrega</th>
+<th>Pronto quando</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>0</td>
+<td>Revisar esta triagem e escolher o backend</td>
+<td>Seção 9 sem itens de produto em aberto</td>
+</tr>
+<tr>
+<td>1</td>
+<td>Núcleo do Evolift em Dart puro</td>
+<td>Registro, recorde e sugestão com testes</td>
+</tr>
+<tr>
+<td>2</td>
+<td>Telas no Stitch (<a href="STITCH-PROMPTS.html">STITCH-PROMPTS.md</a>)</td>
+<td>As telas do MVP geradas</td>
+</tr>
+<tr>
+<td>3</td>
+<td>Leitura NFC e catálogo local, portando o service do NFC Lab</td>
+<td>Tag lida num Android físico abre a máquina</td>
+</tr>
+<tr>
+<td>4</td>
+<td>Registro, histórico e Evolução</td>
+<td>Série salva sobrevive ao fechar o app</td>
+</tr>
+<tr>
+<td>5</td>
+<td>BLE e comprovante</td>
+<td>BPM na sessão e recibo impresso</td>
+</tr>
+</tbody></table></div>
+<h2 id="9-pontos-em-aberto">9. Pontos em aberto<a class="anchor" href="#9-pontos-em-aberto" aria-label="link para esta seção">#</a></h2>
+<ul>
+<li><input disabled="" type="checkbox"> Revisar a triagem da seção 2 (divisões próprias, anotação e calculadoras ficam para depois?).</li>
+<li><input disabled="" type="checkbox"> Escolher o backend do catálogo: Supabase ou Firebase.</li>
+<li><input disabled="" type="checkbox"> Quem grava as tags, e como evitar uma tag falsa?</li>
+<li><input disabled="" type="checkbox"> As calculadoras viram um app à parte?</li>
+<li><input disabled="" type="checkbox"> Conferir disponibilidade do nome Tagfit.</li>
+<li><input disabled="" type="checkbox"> Conferir as versões dos pacotes listados em <a href="ARQUITETURA.html">ARQUITETURA.md</a>.</li>
+<li><input disabled="" type="checkbox"> <strong>Duas cópias:</strong> a original fica em <code>fila/tagfit/</code> (o padrão mantém em <code>fila/</code> enquanto não há repositório de código, ver <span class="ext" title="Este arquivo fica fora da plataforma">PADRAO.md</span>) e <code>projects-docs/tagfit/</code> é uma cópia para o índice de documentação dos projetos. Atualizar as duas juntas.</li>
+</ul>
+<h2 id="10-arquivos-e-fontes">10. Arquivos e fontes<a class="anchor" href="#10-arquivos-e-fontes" aria-label="link para esta seção">#</a></h2>
+<div class="tw"><table>
+<thead>
+<tr>
+<th>Arquivo</th>
+<th>Conteúdo</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><a href="ARQUITETURA.html">ARQUITETURA.md</a></td>
+<td>Camadas, decisões, dados, fluxos e hardware</td>
+</tr>
+<tr>
+<td><a href="STITCH-PROMPTS.html">STITCH-PROMPTS.md</a></td>
+<td>Design system e 12 prompts de tela</td>
+</tr>
+<tr>
+<td><a href="FITCALC-FORMULAS.html">FITCALC-FORMULAS.md</a></td>
+<td>Fórmulas, faixas e validações das calculadoras do FitCalc original</td>
+</tr>
+<tr>
+<td><a href="prototipo/tagfit.html" target="_blank" rel="noopener">prototipo/tagfit.html</a></td>
+<td>Protótipo navegável</td>
+</tr>
+<tr>
+<td><a href="assets/">assets/</a></td>
+<td>Logo e banner</td>
+</tr>
+<tr>
+<td><a href="design/design-system.html" target="_blank" rel="noopener">design/design-system.html</a> e <a href="design/storybook.html" target="_blank" rel="noopener">design/storybook.html</a></td>
+<td>Design system (cores, fontes, formas) e catálogo de componentes, gerados de <a href="design/design.json">design/design.json</a> com <code>node scripts/gtw proto projeto &lt;pasta&gt;</code></td>
+</tr>
+</tbody></table></div>
+<footer class="src">Origem: <code>projects-docs/tagfit/DOCUMENTACAO.md</code></footer></article>
+<aside class="toc"><b>Nesta página</b><a class="d2" href="#1-visão">1. Visão</a><a class="d3" href="#relação-com-o-evolift">Relação com o Evolift</a><a class="d2" href="#2-escopo">2. Escopo</a><a class="d2" href="#3-telas-e-fluxos">3. Telas e fluxos</a><a class="d2" href="#4-regras-de-negócio">4. Regras de negócio</a><a class="d2" href="#5-dados-e-arquitetura">5. Dados e arquitetura</a><a class="d2" href="#6-identidade-visual">6. Identidade visual</a><a class="d2" href="#7-como-rodar-ou-visualizar">7. Como rodar ou visualizar</a><a class="d2" href="#8-roteiro">8. Roteiro</a><a class="d2" href="#9-pontos-em-aberto">9. Pontos em aberto</a><a class="d2" href="#10-arquivos-e-fontes">10. Arquivos e fontes</a></aside></div></main>
+<script type="module">window.PD_MERMAID="https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.esm.min.mjs"</script><script>window.PD_ROOT="../"</script><script src="../_static/app.js"></script></body></html>

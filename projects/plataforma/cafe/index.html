@@ -1,0 +1,369 @@
+<!doctype html><html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Imaji Coffee — pedido na mesa e painel da cafeteria · Imaji Coffee</title><link rel="stylesheet" href="../_static/app.css">
+<style>:root{--accent:#0F4C55}html[data-theme=dark]{--accent:#F2C3B3}</style>
+<script>(function(){var t=localStorage.getItem('pd-theme')||(matchMedia('(prefers-color-scheme:dark)').matches?'dark':'light');document.documentElement.dataset.theme=t})()</script></head><body class="proj"><header class="top"><a class="brand" href="../index.html"><span class="dot"></span>Projetos</a>
+<div class="search"><input id="q" type="search" placeholder="Buscar em todos os projetos…" autocomplete="off"><div id="res" hidden></div></div>
+<button id="theme" type="button" title="Alternar claro/escuro">◐</button></header>
+<main class="wrap"><section class="phead"><img class="plogo" src="assets/logo.svg" alt=""><div><h1>Imaji Coffee</h1><p>pedido na mesa e painel da cafeteria</p><div class="chips"><span class="chip estado e-prototipo">prototipo</span><span class="chip">Web mobile</span></div></div></section>
+<nav class="tabs"><a href="index.html" class="on">Documentação</a><a href="_prototipos.html" class="">Protótipos <small>4</small></a><a href="_assets.html" class="">Assets <small>15</small></a><a href="_design.html" class="">Design</a></nav>
+<div class="cols"><aside class="docs"><b>Documentos</b><a href="index.html" class="on">Documentação<small>DOCUMENTACAO.md</small></a><a href="img/CREDITOS.html" class="">Créditos das fotos<small>img/CREDITOS.md</small></a></aside>
+<article class="md"><h1 id="imaji-coffee-pedido-na-mesa-e-painel-da-cafeteria">Imaji Coffee — pedido na mesa e painel da cafeteria<a class="anchor" href="#imaji-coffee-pedido-na-mesa-e-painel-da-cafeteria" aria-label="link para esta seção">#</a></h1>
+<p><img src="assets/banner.svg" alt="Imaji Coffee: pedido na mesa e painel da cafeteria" loading="lazy"></p>
+<div class="tw"><table>
+<thead>
+<tr>
+<th>Ficha</th>
+<th></th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Estado</td>
+<td>prototipo</td>
+</tr>
+<tr>
+<td>Atualizado em</td>
+<td>2026-12-08</td>
+</tr>
+<tr>
+<td>Plataforma</td>
+<td>Web mobile (app do cliente) e web responsiva (painel)</td>
+</tr>
+<tr>
+<td>Stack</td>
+<td>HTML, CSS e JavaScript puros, um arquivo por tela; Chart.js 4.4.1 no painel. Sem backend</td>
+</tr>
+<tr>
+<td>Código</td>
+<td>ainda não há (só os protótipos desta pasta)</td>
+</tr>
+</tbody></table></div>
+<blockquote>
+<p><strong>Fonte:</strong> os dois protótipos HTML (<code>imaji-customer-app.html</code>, <code>imaji-dashboard.html</code>) e a versão 1 em <code>v1/</code>. A cafeteria &quot;Imaji Coffee Co.&quot; é <strong>fictícia</strong>. A triagem da seção 2 é <strong>proposta</strong>.</p>
+</blockquote>
+<h2 id="1-visão">1. Visão<a class="anchor" href="#1-visão" aria-label="link para esta seção">#</a></h2>
+<p><strong>Em uma frase:</strong> o cliente lê o QR da mesa, faz quantos pedidos quiser, chama o atendente e fecha a conta pelo celular; a gerência acompanha fila, vendas, cardápio e clientes num painel.</p>
+<p><strong>Problema e público:</strong> numa cafeteria com atendimento na mesa, cada pedido vira ida ao balcão ou espera pelo atendente, e fechar a conta é lento. O público é o cliente na mesa (app) e o gerente ou caixa da loja (painel; usuário exibido: &quot;João Dias, Gerente da loja&quot;).</p>
+<p><strong>Princípios</strong></p>
+<ol>
+<li><strong>Sem fricção.</strong> O cliente entra no cardápio direto, sem login; entrar serve só para juntar pontos.</li>
+<li><strong>Uma comanda por mesa.</strong> Cada pedido vai direto para a barra e soma na comanda; o pagamento só acontece no fim.</li>
+<li><strong>O balcão vê tudo.</strong> O que o cliente pede aparece na fila da gerência (hoje não aparece: ver seção 9).</li>
+</ol>
+<h2 id="2-escopo">2. Escopo<a class="anchor" href="#2-escopo" aria-label="link para esta seção">#</a></h2>
+<p>Triagem <strong>proposta</strong>, a revisar antes de implementar.</p>
+<div class="tw"><table>
+<thead>
+<tr>
+<th>Funcionalidade</th>
+<th>Triagem</th>
+<th>Observação</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Cardápio com foto, tamanho, leite, açúcar e observação</td>
+<td>essencial</td>
+<td>12 itens nos protótipos</td>
+</tr>
+<tr>
+<td>Pedido na mesa (<code>?mesa=12</code>) enviado para a barra</td>
+<td>essencial</td>
+<td>Núcleo do produto</td>
+</tr>
+<tr>
+<td>Comanda da mesa com andamento do pedido</td>
+<td>essencial</td>
+<td>Recebido, Preparando, Finalizando, Pronto/Entregue</td>
+</tr>
+<tr>
+<td>Chamar atendente</td>
+<td>essencial</td>
+<td>Bloqueia novo chamado por 20 s</td>
+</tr>
+<tr>
+<td>Fila de pedidos no painel, com avanço de status</td>
+<td>essencial</td>
+<td>Hoje independente do app</td>
+</tr>
+<tr>
+<td>Fechar conta, taxa de 10% opcional e dividir por pessoa</td>
+<td>essencial</td>
+<td>Pix, cartão ou caixa</td>
+</tr>
+<tr>
+<td>Backend e tempo real (app → painel)</td>
+<td>essencial</td>
+<td>Sem isso o demo não fecha o ciclo</td>
+</tr>
+<tr>
+<td>PDV (balcão, mesa e viagem, com troco)</td>
+<td>depois</td>
+<td>Já prototipado</td>
+</tr>
+<tr>
+<td>Painel: cardápio com disponibilidade, clientes, análises e ajustes</td>
+<td>depois</td>
+<td>Prototipado; a disponibilidade não chega ao app</td>
+</tr>
+<tr>
+<td>Fidelidade (selos, pontos, nível)</td>
+<td>depois</td>
+<td>Estático nos protótipos</td>
+</tr>
+<tr>
+<td>Pagamento Pix e cartão reais</td>
+<td>depois</td>
+<td>Código Pix é simulado</td>
+</tr>
+</tbody></table></div>
+<p><strong>MVP:</strong> o cliente pede da mesa, o pedido aparece na fila do painel em tempo real, a gerência avança o status e o cliente fecha a conta. <strong>Pronto quando</strong> um pedido feito no app muda de status no painel e o cliente vê o andamento.</p>
+<h2 id="3-telas-e-fluxos">3. Telas e fluxos<a class="anchor" href="#3-telas-e-fluxos" aria-label="link para esta seção">#</a></h2>
+<h3 id="31-app-do-cliente">3.1 App do cliente<a class="anchor" href="#31-app-do-cliente" aria-label="link para esta seção">#</a></h3>
+<p>Coluna centralizada de até 430 px. Sem parâmetro <code>?mesa</code>, a mesa é <code>07</code>.</p>
+<div class="tw"><table>
+<thead>
+<tr>
+<th>Tela</th>
+<th>O que se faz nela</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Abertura</td>
+<td>Ver a marca, trocar o tema e entrar no cardápio</td>
+</tr>
+<tr>
+<td>Entrar (opcional)</td>
+<td>Celular com máscara e código de 4 dígitos (qualquer código serve no protótipo)</td>
+</tr>
+<tr>
+<td>Início</td>
+<td>Chamar atendente, buscar, filtrar por categoria, ver destaque, &quot;Mais pedidos&quot; e o cardápio</td>
+</tr>
+<tr>
+<td>Detalhe</td>
+<td>Escolher tamanho P/M/G (−R$ 1,00 / padrão / +R$ 1,50), leite (Aveia +R$ 1,50), açúcar, observação e quantidade; favoritar. Comidas e doces não têm opções</td>
+</tr>
+<tr>
+<td>Novo pedido</td>
+<td>Revisar itens e enviar para a barra, sem pagamento</td>
+</tr>
+<tr>
+<td>Comanda</td>
+<td>Ver o andamento do último pedido, todos os pedidos da mesa, consumo, taxa de serviço e total; &quot;Pedir mais&quot; ou &quot;Fechar conta&quot;</td>
+</tr>
+<tr>
+<td>Fechar conta</td>
+<td>Escolher a forma de pagamento (Pix, cartão com maquininha, caixa), pedir a conta e encerrar a mesa</td>
+</tr>
+<tr>
+<td>Favoritos</td>
+<td>Ver os itens favoritados</td>
+</tr>
+<tr>
+<td>Perfil</td>
+<td>Ver nível, visitas, pontos e cartão fidelidade (7 de 10 selos)</td>
+</tr>
+</tbody></table></div>
+<p>Navegação inferior: Início, Favoritos, sacola central (novo pedido, com contador), Comanda e Perfil.</p>
+<h3 id="32-painel">3.2 Painel<a class="anchor" href="#32-painel" aria-label="link para esta seção">#</a></h3>
+<p>Login com perfil Gerente (cai no Painel) ou Caixa (cai no PDV), com validação de e-mail e senha de 6+ caracteres.</p>
+<div class="tw"><table>
+<thead>
+<tr>
+<th>Página</th>
+<th>O que se faz nela</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Painel</td>
+<td>Ver a meta do dia (78% de R$ 1.200), a fila agora (checkbox conclui o pedido), indicadores, faturamento, pedidos por semana e mais vendidos</td>
+</tr>
+<tr>
+<td>PDV</td>
+<td>Vender no balcão, na mesa (taxa de R$ 1,00) ou para viagem; Pix, crédito, débito ou dinheiro com troco; finalizar cria o pedido na fila (#4822 em diante)</td>
+</tr>
+<tr>
+<td>Pedidos</td>
+<td>Filtrar por status (Todos, Recebido, Em preparo, Concluído, Cancelado), buscar e avançar o status</td>
+</tr>
+<tr>
+<td>Cardápio</td>
+<td>Ligar e desligar a disponibilidade dos 12 itens</td>
+</tr>
+<tr>
+<td>Clientes</td>
+<td>Ver 7 clientes, com selo VIP a partir de 20 visitas</td>
+</tr>
+<tr>
+<td>Análises</td>
+<td>Tendência de 7 dias, rosca por categoria (590 pedidos) e faturamento mensal</td>
+</tr>
+<tr>
+<td>Ajustes</td>
+<td>Perfil, preferências (notificações, som, imprimir comanda) e loja</td>
+</tr>
+</tbody></table></div>
+<p>Até 900 px a sidebar vira gaveta e aparece a navegação inferior.</p>
+<p><strong>Fluxo principal</strong></p>
+<pre class="mermaid" data-src="flowchart LR
+    A[&quot;Cliente lê o QR da mesa&quot;] --&gt; B[&quot;Escolhe e envia o pedido&quot;] --&gt; C[&quot;Barra recebe e prepara&quot;] --&gt; D[&quot;Comanda da mesa&quot;] --&gt; E[&quot;Fecha a conta&quot;]
+    B -. &quot;hoje não chega&quot; .-&gt; F[&quot;Fila do painel&quot;]
+    C -.-&gt; F">flowchart LR
+    A[&quot;Cliente lê o QR da mesa&quot;] --&gt; B[&quot;Escolhe e envia o pedido&quot;] --&gt; C[&quot;Barra recebe e prepara&quot;] --&gt; D[&quot;Comanda da mesa&quot;] --&gt; E[&quot;Fecha a conta&quot;]
+    B -. &quot;hoje não chega&quot; .-&gt; F[&quot;Fila do painel&quot;]
+    C -.-&gt; F</pre>
+<h2 id="4-regras-de-negócio">4. Regras de negócio<a class="anchor" href="#4-regras-de-negócio" aria-label="link para esta seção">#</a></h2>
+<ol>
+<li>Cada pedido da mesa entra na <strong>comanda</strong>; o pagamento só ocorre em &quot;Fechar conta&quot;.</li>
+<li>A taxa de serviço é de <strong>10%</strong>, opcional (chave na comanda). No PDV, a mesa soma R$ 1,00.</li>
+<li>&quot;Dividir por N pessoas&quot; divide o total da comanda pelo número informado.</li>
+<li>Tamanho: P −R$ 1,00, M padrão, G +R$ 1,50. Leite de aveia soma R$ 1,50.</li>
+<li>Chamar atendente bloqueia um novo chamado por 20 s.</li>
+<li>No PDV, pagar em dinheiro calcula o troco e bloqueia a venda se faltar valor; itens esgotados ficam desabilitados.</li>
+<li>Cliente VIP: a partir de 20 visitas.</li>
+<li>Receita dos &quot;mais vendidos&quot; = pedidos × preço do cardápio.</li>
+</ol>
+<h2 id="5-dados-e-arquitetura">5. Dados e arquitetura<a class="anchor" href="#5-dados-e-arquitetura" aria-label="link para esta seção">#</a></h2>
+<p>Tudo fica em memória nos protótipos: <code>cart</code>, <code>favs</code> e <code>order</code> no app; constantes JavaScript no painel. A única persistência é o tema, em <code>localStorage</code> (<code>imaji-theme</code>, compartilhada entre os dois arquivos). Ícones em sprite SVG inline (<code>&lt;symbol&gt;</code> + <code>&lt;use&gt;</code>, traço 1,6). Idioma pt-BR e moeda R$.</p>
+<p>Modelo do cardápio no app: <code>id, name, cat, price, cal, rating, milk, desc, popular, time</code>. O painel usa os mesmos nomes, categorias e preços.</p>
+<p>Falta a <code>ARQUITETURA.md</code>: backend, pedido em tempo real entre app e painel, e autenticação. A <span class="ext" title="Este arquivo fica fora da plataforma">ORDEM-PROJETOS.md</span> aponta o backend como a razão de o projeto ser &quot;médio&quot;.</p>
+<h2 id="6-identidade-visual">6. Identidade visual<a class="anchor" href="#6-identidade-visual" aria-label="link para esta seção">#</a></h2>
+<p><strong>Estilo v3:</strong> verde-petróleo, rosé e terracota, com serifa, inspirado em e-commerce de produtos naturais. Tem tema claro e escuro; a v2 (lavanda) foi substituída e a v1 (escuro, café) está em <code>v1/</code>.</p>
+<p><img src="assets/logo.svg" alt="O logo do Imaji" loading="lazy"></p>
+<p><strong>Logo:</strong> um grão de café rosé com a fenda petróleo, sobre fundo petróleo com uma onda verde-água na base. O grão é a marca que os protótipos já usavam (símbolo <code>i-gem</code>), e a onda repete o padrão de linhas onduladas dos heróis. Arquivos: <a href="assets/logo.svg">logo.svg</a> (ícone do app), <a href="assets/mark.svg">mark.svg</a> (só o grão) e <a href="assets/banner.svg">banner.svg</a>.</p>
+<div class="tw"><table>
+<thead>
+<tr>
+<th>Token</th>
+<th>Claro</th>
+<th>Escuro</th>
+<th>Uso</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><code>--bg</code></td>
+<td><code>#FAF6F3</code></td>
+<td><code>#0A2A2F</code></td>
+<td>Fundo</td>
+</tr>
+<tr>
+<td><code>--card</code></td>
+<td><code>#FFFFFF</code></td>
+<td><code>#103840</code></td>
+<td>Cards</td>
+</tr>
+<tr>
+<td><code>--ink</code> / <code>--ink2</code></td>
+<td><code>#0F3F45</code> / <code>#46666A</code></td>
+<td><code>#F6ECE7</code> / <code>#C6D6D4</code></td>
+<td>Texto</td>
+</tr>
+<tr>
+<td><code>--acc</code></td>
+<td><code>#0F4C55</code></td>
+<td><code>#F2C3B3</code></td>
+<td>Botões e chips ativos</td>
+</tr>
+<tr>
+<td><code>--hero</code></td>
+<td><code>#0F4C55</code></td>
+<td><code>#0D343A</code></td>
+<td>Abertura, login e sidebar</td>
+</tr>
+<tr>
+<td><code>--blush</code></td>
+<td><code>#F8DFD6</code></td>
+<td><code>#16454C</code></td>
+<td>Faixa promocional</td>
+</tr>
+<tr>
+<td><code>--clay</code></td>
+<td><code>#B9694F</code></td>
+<td><code>#E9A28A</code></td>
+<td>Estrelas, destaque nos títulos, badges</td>
+</tr>
+</tbody></table></div>
+<ul>
+<li><strong>Tipografia:</strong> títulos em DM Serif Display (a palavra de destaque em itálico terracota), interface em Inter, rótulos em caixa alta.</li>
+<li><strong>Componentes:</strong> botões em pílula, cards com foto sobre fundo rosé e coração no canto, sidebar petróleo com item ativo rosé.</li>
+<li><strong>Gráficos:</strong> linha petróleo, barras rosé com a última em petróleo, rosca em petróleo, verde-água, terracota e rosé.</li>
+</ul>
+<h2 id="7-como-rodar-ou-visualizar">7. Como rodar ou visualizar<a class="anchor" href="#7-como-rodar-ou-visualizar" aria-label="link para esta seção">#</a></h2>
+<p>Abrir cada arquivo no navegador; precisa de internet para as fontes e, no painel, para o Chart.js. Para o app, usar o modo dispositivo do DevTools; <code>?mesa=12</code> muda a mesa.</p>
+<h2 id="8-roteiro">8. Roteiro<a class="anchor" href="#8-roteiro" aria-label="link para esta seção">#</a></h2>
+<div class="tw"><table>
+<thead>
+<tr>
+<th>Etapa</th>
+<th>Entrega</th>
+<th>Pronto quando</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>1. Arquitetura</td>
+<td><code>ARQUITETURA.md</code> com backend e tempo real</td>
+<td>Decisão de stack escrita</td>
+</tr>
+<tr>
+<td>2. Pedido ponta a ponta</td>
+<td>Pedido do app aparece na fila do painel</td>
+<td>Status do painel chega ao cliente</td>
+</tr>
+<tr>
+<td>3. Cardápio vivo</td>
+<td>Disponibilidade e preços editáveis no painel</td>
+<td>Item esgotado some do app</td>
+</tr>
+<tr>
+<td>4. Pagamento</td>
+<td>Pix e cartão reais</td>
+<td>Conta fechada e conciliada</td>
+</tr>
+</tbody></table></div>
+<h2 id="9-pontos-em-aberto">9. Pontos em aberto<a class="anchor" href="#9-pontos-em-aberto" aria-label="link para esta seção">#</a></h2>
+<ul>
+<li><input disabled="" type="checkbox"> Revisar a triagem da seção 2.</li>
+<li><input disabled="" type="checkbox"> Integração app → painel: o pedido do app não aparece na fila e a disponibilidade do painel não chega ao app.</li>
+<li><input disabled="" type="checkbox"> Indicadores do painel (faturamento, pedidos, ticket, meta) são fixos e não reagem à fila.</li>
+<li><input disabled="" type="checkbox"> Login sem autenticação real (qualquer e-mail ou senha válidos entram).</li>
+<li><input disabled="" type="checkbox"> Botões sem função: notificações, &quot;Editar perfil&quot;, Pagamentos, Cupons e Configurações.</li>
+<li><input disabled="" type="checkbox"> Pontos, selos e nível do perfil são estáticos.</li>
+<li><input disabled="" type="checkbox"> Nome: a pasta se chama <code>cafe</code>, mas o produto é Imaji; decidir se a pasta é renomeada. Conferir disponibilidade da marca <strong>(não verificado)</strong>.</li>
+<li><input disabled="" type="checkbox"> Fotos do Unsplash em <code>img/</code>: manter os créditos em <a href="img/CREDITOS.html">img/CREDITOS.md</a>.</li>
+<li><input disabled="" type="checkbox"> <strong>Duas cópias:</strong> a original fica em <code>fila/cafe/</code> (o padrão mantém em <code>fila/</code> enquanto não há repositório de código, ver <span class="ext" title="Este arquivo fica fora da plataforma">PADRAO.md</span>) e <code>projects-docs/cafe/</code> é uma cópia para o índice de documentação dos projetos. Atualizar as duas juntas.</li>
+</ul>
+<h2 id="10-arquivos-e-fontes">10. Arquivos e fontes<a class="anchor" href="#10-arquivos-e-fontes" aria-label="link para esta seção">#</a></h2>
+<div class="tw"><table>
+<thead>
+<tr>
+<th>Arquivo</th>
+<th>Conteúdo</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><a href="imaji-customer-app.html" target="_blank" rel="noopener">imaji-customer-app.html</a></td>
+<td>App mobile do cliente (v3)</td>
+</tr>
+<tr>
+<td><a href="imaji-dashboard.html" target="_blank" rel="noopener">imaji-dashboard.html</a></td>
+<td>Painel responsivo da gerência (v3)</td>
+</tr>
+<tr>
+<td><a href="img/">img/</a></td>
+<td>12 fotos de produto (Unsplash, 640×640); créditos em <a href="img/CREDITOS.html">CREDITOS.md</a></td>
+</tr>
+<tr>
+<td><a href="v1/">v1/</a></td>
+<td>Versão 1, tema escuro, mantida como referência</td>
+</tr>
+<tr>
+<td><a href="assets/">assets/</a></td>
+<td>Logo, símbolo e banner</td>
+</tr>
+<tr>
+<td><a href="design/design-system.html" target="_blank" rel="noopener">design/design-system.html</a> e <a href="design/storybook.html" target="_blank" rel="noopener">design/storybook.html</a></td>
+<td>Design system (cores, fontes, formas) e catálogo de componentes, gerados de <a href="design/design.json">design/design.json</a> com <code>node scripts/gtw proto projeto &lt;pasta&gt;</code></td>
+</tr>
+</tbody></table></div>
+<footer class="src">Origem: <code>projects-docs/cafe/DOCUMENTACAO.md</code></footer></article>
+<aside class="toc"><b>Nesta página</b><a class="d2" href="#1-visão">1. Visão</a><a class="d2" href="#2-escopo">2. Escopo</a><a class="d2" href="#3-telas-e-fluxos">3. Telas e fluxos</a><a class="d3" href="#31-app-do-cliente">3.1 App do cliente</a><a class="d3" href="#32-painel">3.2 Painel</a><a class="d2" href="#4-regras-de-negócio">4. Regras de negócio</a><a class="d2" href="#5-dados-e-arquitetura">5. Dados e arquitetura</a><a class="d2" href="#6-identidade-visual">6. Identidade visual</a><a class="d2" href="#7-como-rodar-ou-visualizar">7. Como rodar ou visualizar</a><a class="d2" href="#8-roteiro">8. Roteiro</a><a class="d2" href="#9-pontos-em-aberto">9. Pontos em aberto</a><a class="d2" href="#10-arquivos-e-fontes">10. Arquivos e fontes</a></aside></div></main>
+<script type="module">window.PD_MERMAID="https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.esm.min.mjs"</script><script>window.PD_ROOT="../"</script><script src="../_static/app.js"></script></body></html>

@@ -1,0 +1,58 @@
+<!doctype html><html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Como gerar o SHA-1 / SHA-256 do keystore de debug · Beatspan</title><link rel="stylesheet" href="../_static/app.css">
+<style>:root{--accent:#FF1B8D}html[data-theme=dark]{--accent:#FF1B8D}</style>
+<script>(function(){var t=localStorage.getItem('pd-theme')||(matchMedia('(prefers-color-scheme:dark)').matches?'dark':'light');document.documentElement.dataset.theme=t})()</script></head><body class="proj"><header class="top"><a class="brand" href="../index.html"><span class="dot"></span>Projetos</a>
+<div class="search"><input id="q" type="search" placeholder="Buscar em todos os projetos…" autocomplete="off"><div id="res" hidden></div></div>
+<button id="theme" type="button" title="Alternar claro/escuro">◐</button></header>
+<main class="wrap"><section class="phead"><img class="plogo" src="assets/icon.png" alt=""><div><h1>Beatspan</h1><p>jogo de cartas de música com QR code</p><div class="chips"><span class="chip estado e-pausado">pausado</span><span class="chip">Android</span></div></div></section>
+<nav class="tabs"><a href="index.html" class="on">Documentação</a><a href="_prototipos.html" class="">Protótipos <small>2</small></a><a href="_assets.html" class="">Assets <small>3</small></a><a href="_design.html" class="">Design</a></nav>
+<div class="cols"><aside class="docs"><b>Documentos</b><a href="index.html" class="">Documentação<small>DOCUMENTACAO.md</small></a><a href="ARQUITETURA.html" class="">Arquitetura<small>ARQUITETURA.md</small></a><a href="ROADMAP.html" class="">Roadmap<small>ROADMAP.md</small></a><a href="DEBITOS-E-RISCOS.html" class="">Débitos e riscos<small>DEBITOS-E-RISCOS.md</small></a><a href="STITCH-PROMPTS.html" class="">Prompts do Stitch<small>STITCH-PROMPTS.md</small></a><a href="GERAR-SHA1.html" class="on">Como gerar o SHA-1 / SHA-256 do keystore de debug<small>GERAR-SHA1.md</small></a><a href="PIPELINE-CARTAS.html" class="">Beatspan — Do catálogo à carta impressa<small>PIPELINE-CARTAS.md</small></a></aside>
+<article class="md"><h1 id="como-gerar-o-sha-1-sha-256-do-keystore-de-debug">Como gerar o SHA-1 / SHA-256 do keystore de debug<a class="anchor" href="#como-gerar-o-sha-1-sha-256-do-keystore-de-debug" aria-label="link para esta seção">#</a></h1>
+<p>Esses fingerprints são necessários para configurar integrações como Firebase,
+Google Sign-In, Facebook Login e Spotify em modo de desenvolvimento (debug build).</p>
+<h2 id="comando">Comando<a class="anchor" href="#comando" aria-label="link para esta seção">#</a></h2>
+<pre><code class="language-powershell">keytool -list -v -alias androiddebugkey -keystore &quot;C:\Users\davi_\.android\debug.keystore&quot; -storepass android -keypass android</code></pre>
+<h3 id="o-que-cada-parte-faz">O que cada parte faz<a class="anchor" href="#o-que-cada-parte-faz" aria-label="link para esta seção">#</a></h3>
+<ul>
+<li><code>-list -v</code>  lista os detalhes do certificado (modo verboso)</li>
+<li><code>-alias androiddebugkey</code>  alias padrão usado no keystore de debug do Android</li>
+<li><code>-keystore &quot;...&quot;</code>  caminho do keystore de debug, gerado automaticamente em
+<code>C:\Users\&lt;seu-usuario&gt;\.android\debug.keystore</code></li>
+<li><code>-storepass android -keypass android</code>  senha padrão do keystore de debug
+(sempre <code>android</code> — não é segredo, é igual em qualquer máquina/projeto)</li>
+</ul>
+<h2 id="resultado-obtido-2026-08-27">Resultado obtido (2026-08-27)<a class="anchor" href="#resultado-obtido-2026-08-27" aria-label="link para esta seção">#</a></h2>
+<div class="tw"><table>
+<thead>
+<tr>
+<th>Item</th>
+<th>Valor</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>SHA1</td>
+<td><code>4E:22:5C:84:97:29:4F:4E:98:0F:19:1D:B7:52:07:87:0E:09:01:3E</code></td>
+</tr>
+<tr>
+<td>SHA256</td>
+<td><code>13:F8:03:03:76:64:1C:E0:3D:50:FC:54:F7:35:1C:70:22:BC:29:67:3A:7E:2F:BB:DF:A9:7C:92:77:05:0E:84</code></td>
+</tr>
+<tr>
+<td>Owner/Issuer</td>
+<td>CN=Android Debug, O=Android, C=US</td>
+</tr>
+<tr>
+<td>Validade</td>
+<td>até 26/03/2053</td>
+</tr>
+</tbody></table></div>
+<blockquote>
+<p><strong>Atenção:</strong> isso é o keystore de <strong>debug</strong>, reaproveitado por qualquer projeto Android
+na mesma máquina — ele não identifica o Beatspan especificamente. Para o build de
+<strong>release</strong> (app publicado), é preciso gerar o SHA-1 a partir do keystore de release
+real do projeto, com o alias e a senha definidos na hora de criá-lo:</p>
+<pre><code class="language-powershell">keytool -list -v -alias &lt;alias-do-release&gt; -keystore &quot;&lt;caminho&gt;\release.keystore&quot;</code></pre>
+</blockquote>
+<footer class="src">Origem: <code>projects-docs/beatspan/GERAR-SHA1.md</code></footer></article>
+<aside class="toc"><b>Nesta página</b><a class="d2" href="#comando">Comando</a><a class="d3" href="#o-que-cada-parte-faz">O que cada parte faz</a><a class="d2" href="#resultado-obtido-2026-08-27">Resultado obtido (2026-08-27)</a></aside></div></main>
+<script type="module">window.PD_MERMAID="https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.esm.min.mjs"</script><script>window.PD_ROOT="../"</script><script src="../_static/app.js"></script></body></html>

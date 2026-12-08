@@ -1,0 +1,374 @@
+<!doctype html><html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Vistoria de Imóveis — Pesquisa de Concorrentes · Vistoria</title><link rel="stylesheet" href="../_static/app.css">
+<style>:root{--accent:#0C2543}html[data-theme=dark]{--accent:#0C2543}</style>
+<script>(function(){var t=localStorage.getItem('pd-theme')||(matchMedia('(prefers-color-scheme:dark)').matches?'dark':'light');document.documentElement.dataset.theme=t})()</script></head><body class="proj"><header class="top"><a class="brand" href="../index.html"><span class="dot"></span>Projetos</a>
+<div class="search"><input id="q" type="search" placeholder="Buscar em todos os projetos…" autocomplete="off"><div id="res" hidden></div></div>
+<button id="theme" type="button" title="Alternar claro/escuro">◐</button></header>
+<main class="wrap"><section class="phead"><img class="plogo" src="assets/icon.svg" alt=""><div><h1>Vistoria</h1><p>plataforma de engenharia diagnóstica</p><div class="chips"><span class="chip estado e-prototipo">prototipo</span><span class="chip">App de campo Android e iOS</span></div></div></section>
+<nav class="tabs"><a href="index.html" class="on">Documentação</a><a href="_prototipos.html" class="">Protótipos <small>4</small></a><a href="_assets.html" class="">Assets <small>14</small></a><a href="_design.html" class="">Design</a></nav>
+<div class="cols"><aside class="docs"><b>Documentos</b><a href="index.html" class="">Documentação<small>DOCUMENTACAO.md</small></a><a href="ARQUITETURA.html" class="">Arquitetura<small>ARQUITETURA.md</small></a><a href="PESQUISA.html" class="on">Vistoria de Imóveis — Pesquisa de Concorrentes<small>PESQUISA.md</small></a><a href="REFERENCIAS-WEB.html" class="">Vistoria — Referências para a parte web<small>REFERENCIAS-WEB.md</small></a></aside>
+<article class="md"><h1 id="vistoria-de-imóveis-pesquisa-de-concorrentes">Vistoria de Imóveis — Pesquisa de Concorrentes<a class="anchor" href="#vistoria-de-imóveis-pesquisa-de-concorrentes" aria-label="link para esta seção">#</a></h1>
+<blockquote>
+<p>Levantamento de 12/10/2026, feito nos sites dos fornecedores e nas lojas de apps. Preços e recursos são o que cada empresa <strong>declara</strong> e podem mudar; nenhum app foi testado na prática ainda (ver <a href="#lacunas">Lacunas</a>).</p>
+<p><strong>Como usar depois de 30/10/2026:</strong> o produto deixou de ser um SaaS de vistoria locativa e virou o sistema interno de uma consultoria de patologia das construções (<a href="index.html">DOCUMENTACAO.md</a>). Por isso este levantamento serve de <strong>referência para o app de campo</strong> (offline, fotos, voz, assinatura), não para preço, planos nem concorrência direta. Os trechos sobre locação, planos e ERPs imobiliários ficam como histórico.</p>
+</blockquote>
+<h2 id="resumo">Resumo<a class="anchor" href="#resumo" aria-label="link para esta seção">#</a></h2>
+<p>O mercado tem dois grupos:</p>
+<ol>
+<li><strong>Apps de vistoria independentes</strong> (SaaS com preço público ou quase): Pleno, Vistor365, Devolus, Flash Vistoria, VistorIA. Atendem principalmente vistoriadores autônomos e empresas de vistoria.</li>
+<li><strong>Módulos de vistoria dentro de ERPs imobiliários</strong> (preço sob consulta): Superlógica, Group Check, InMediam, Pleno (via Pleno Locação). Atendem imobiliárias que já usam o ERP.</li>
+</ol>
+<p><strong>O que mudou em relação ao primeiro levantamento:</strong> laudo por voz com IA já é padrão. Cinco dos seis apps com página detalhada oferecem ditar a vistoria e deixar a IA organizar ambientes e itens. Na <a href="ARQUITETURA.html">ARQUITETURA.md</a> atual o ditado por voz <strong>não está no roteiro</strong>: a decisão de incluir (e quando) fica para depois do MVP do app de campo.</p>
+<h2 id="tabela-comparativa">Tabela comparativa<a class="anchor" href="#tabela-comparativa" aria-label="link para esta seção">#</a></h2>
+<div class="tw"><table>
+<thead>
+<tr>
+<th></th>
+<th>Pleno</th>
+<th>Vistor365</th>
+<th>Devolus</th>
+<th>Flash Vistoria</th>
+<th>VistorIA</th>
+<th>Group Check</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><strong>Android / iOS / web</strong></td>
+<td>✅ / ✅ / ✅</td>
+<td>✅ / ✅ / ✅</td>
+<td>✅ / ✅ / ❌</td>
+<td>✅ / ✅ / ✅</td>
+<td>✅ / ✅ / ❌</td>
+<td>✅ / ✅ / ✅</td>
+</tr>
+<tr>
+<td><strong>Offline</strong></td>
+<td>✅</td>
+<td>✅ (coleta)</td>
+<td>✅</td>
+<td>✅</td>
+<td>❓</td>
+<td>❓</td>
+</tr>
+<tr>
+<td><strong>Voz → texto / IA no laudo</strong></td>
+<td>✅ / ✅</td>
+<td>✅ / ✅</td>
+<td>✅ / ✅</td>
+<td>✅ / ✅</td>
+<td>✅ / ✅</td>
+<td>✅ / ❓</td>
+</tr>
+<tr>
+<td><strong>Entrada × saída</strong></td>
+<td>✅</td>
+<td>❓</td>
+<td>❓</td>
+<td>✅ (IA)</td>
+<td>❓</td>
+<td>❓</td>
+</tr>
+<tr>
+<td><strong>Assinatura</strong></td>
+<td>✅ incluída</td>
+<td>Gov.br grátis ou D4Sign (R$ 2–3/envio)</td>
+<td>✅ no app</td>
+<td>D4Sign (planos pagos)</td>
+<td>✅ (planos pagos)</td>
+<td>✅</td>
+</tr>
+<tr>
+<td><strong>Contestação pelo cliente</strong></td>
+<td>❓</td>
+<td>❓</td>
+<td>✅ online</td>
+<td>❓</td>
+<td>❓</td>
+<td>❓</td>
+</tr>
+<tr>
+<td><strong>Vários vistoriadores juntos</strong></td>
+<td>✅</td>
+<td>❓</td>
+<td>Usuários ilimitados</td>
+<td>Até 2 / até 5</td>
+<td>❓</td>
+<td>Usuários ilimitados</td>
+</tr>
+<tr>
+<td><strong>Financeiro / CRM</strong></td>
+<td>Só via Pleno Locação (ERP)</td>
+<td>❌</td>
+<td>❌ (tem API)</td>
+<td>❌</td>
+<td>❌</td>
+<td>Via Group Financeiro</td>
+</tr>
+<tr>
+<td><strong>Grátis</strong></td>
+<td>1 vistoria/mês</td>
+<td>14 dias</td>
+<td>2 vistorias/mês + 5 dias de teste</td>
+<td>3 vistorias (total)</td>
+<td>2 vistorias (total)</td>
+<td>7 dias</td>
+</tr>
+<tr>
+<td><strong>Preço de entrada</strong></td>
+<td>A partir de R$ 33,81/mês</td>
+<td>R$ 69 (5/mês)</td>
+<td>R$ 79,90 (5/mês)</td>
+<td>R$ 69,90 (10/mês)</td>
+<td>R$ 59,90 (5/mês)</td>
+<td>Sob consulta</td>
+</tr>
+</tbody></table></div>
+<p>✅ declarado · ❌ declarado que não tem, ou ausente onde seria esperado · ❓ a página não diz</p>
+<h2 id="preços">Preços<a class="anchor" href="#preços" aria-label="link para esta seção">#</a></h2>
+<p>Todos os planos públicos cobram por <strong>faixa de vistorias por mês</strong>:</p>
+<div class="tw"><table>
+<thead>
+<tr>
+<th>App</th>
+<th>Plano</th>
+<th>Preço/mês</th>
+<th>Vistorias/mês</th>
+<th>Custo por vistoria</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Vistor365</td>
+<td>—</td>
+<td>R$ 69,00</td>
+<td>5</td>
+<td>R$ 13,80</td>
+</tr>
+<tr>
+<td></td>
+<td>—</td>
+<td>R$ 119,00</td>
+<td>15</td>
+<td>R$ 7,93</td>
+</tr>
+<tr>
+<td></td>
+<td>—</td>
+<td>R$ 179,00</td>
+<td>30</td>
+<td>R$ 5,97</td>
+</tr>
+<tr>
+<td>Devolus</td>
+<td>Starter</td>
+<td>R$ 79,90</td>
+<td>5</td>
+<td>R$ 15,98</td>
+</tr>
+<tr>
+<td></td>
+<td>Ideal</td>
+<td>R$ 139,90</td>
+<td>10</td>
+<td>R$ 13,99</td>
+</tr>
+<tr>
+<td></td>
+<td>Pro</td>
+<td>R$ 199,90</td>
+<td>30</td>
+<td>R$ 6,66</td>
+</tr>
+<tr>
+<td>VistorIA</td>
+<td>Básico</td>
+<td>R$ 59,90</td>
+<td>5</td>
+<td>R$ 11,98</td>
+</tr>
+<tr>
+<td></td>
+<td>Pro</td>
+<td>R$ 99,90</td>
+<td>10</td>
+<td>R$ 9,99</td>
+</tr>
+<tr>
+<td></td>
+<td>Ultimate</td>
+<td>R$ 169,90</td>
+<td>20</td>
+<td>R$ 8,50</td>
+</tr>
+<tr>
+<td>Flash Vistoria</td>
+<td>Profissional mensal</td>
+<td>R$ 69,90</td>
+<td>10</td>
+<td>R$ 6,99</td>
+</tr>
+<tr>
+<td></td>
+<td>Profissional anual</td>
+<td>R$ 29,83 (R$ 358/ano)</td>
+<td>10</td>
+<td>R$ 2,98</td>
+</tr>
+<tr>
+<td></td>
+<td>Empresarial anual</td>
+<td>R$ 187,83 (R$ 2.254/ano)</td>
+<td>70</td>
+<td>R$ 2,68</td>
+</tr>
+<tr>
+<td>Pleno</td>
+<td>—</td>
+<td>a partir de R$ 33,81</td>
+<td>varia</td>
+<td>—</td>
+</tr>
+</tbody></table></div>
+<p><strong>Leitura:</strong></p>
+<ul>
+<li>A faixa de mercado para quem faz até 30 vistorias por mês é <strong>R$ 60 a R$ 200/mês</strong>.</li>
+<li>O custo por vistoria cai de ~R$ 14 (5/mês) para ~R$ 6 (30/mês), e para menos de R$ 3 no plano anual da Flash.</li>
+<li>Os planos ilustrativos do protótipo antigo (R$ 49 e R$ 149, por vistoriador) ficaram dentro dessa faixa, mas foram descartados junto com o modelo SaaS. Todo o mercado cobra por vistoria. Hoje o preço é a proposta de cada serviço, definida pela equipe (no protótipo atual, entre R$ 1.900 e R$ 4.800).</li>
+<li>O Pleno vende o oposto: &quot;tudo ilimitado&quot; (fotos, vídeos, IA, armazenamento, usuários) e preço por volume. Os concorrentes limitam fotos por cômodo, espaço em GB ou usuários.</li>
+</ul>
+<h2 id="concorrentes">Concorrentes<a class="anchor" href="#concorrentes" aria-label="link para esta seção">#</a></h2>
+<h3 id="1-pleno-vistorias-líder">1. Pleno Vistorias (líder)<a class="anchor" href="#1-pleno-vistorias-líder" aria-label="link para esta seção">#</a></h3>
+<ul>
+<li><strong>Empresa:</strong> Pleno Sistemas, Passo Fundo (RS). Também vende o Pleno Locação (ERP para imobiliárias). <a href="https://www.sistemaspleno.com/vistorias" target="_blank" rel="noopener">Site</a></li>
+<li><strong>Tração:</strong> nota 4,9 na Play Store (~430 avaliações, 10 mil+ downloads) e 4,8 na App Store (163 avaliações). Diz ter &quot;mais de 1.100 empresas parceiras&quot; e &quot;mais de 30 mil laudos mensais&quot;.</li>
+<li><strong>Preço:</strong> a partir de R$ 33,81/mês, varia com o volume de vistorias. Sem fidelidade, garantia de 7 dias. Pix, boleto e cartão.</li>
+<li><strong>Grátis:</strong> 1 vistoria completa por mês, para sempre.</li>
+<li><strong>Recursos:</strong> fotos, vídeos (abertos por QR code no PDF), IA e armazenamento ilimitados; voz para texto; descrição de fotos por IA; offline; comparação entrada × saída; assinatura e laudo finalizados no local; vários vistoriadores no mesmo imóvel ao mesmo tempo; laudo com logo, fontes, cores e layout próprios; painel web; envio por e-mail e WhatsApp; API; usuários ilimitados.</li>
+<li><strong>Extras de marketing:</strong> suporte por chat 24 h e curso gratuito de vistoria (11 h, com certificado).</li>
+<li><strong>Avaliações:</strong> as visíveis na App Store são todas positivas e quase sempre elogiam o <strong>suporte</strong>. Não aparece perfil no Reclame Aqui.</li>
+</ul>
+<h3 id="2-vistor365">2. Vistor365<a class="anchor" href="#2-vistor365" aria-label="link para esta seção">#</a></h3>
+<ul>
+<li><strong>Público:</strong> vistoriadores independentes e pequenos escritórios que atendem imobiliárias. <a href="https://vistor365.com/" target="_blank" rel="noopener">Site</a></li>
+<li><strong>Plataformas:</strong> iPhone, Android e navegador.</li>
+<li><strong>Recursos:</strong> vistoria por voz com transcrição por IA; laudo estruturado pela IA e revisado pelo usuário; fotos e vídeos por ambiente; PDF ou Word, mídias em ZIP; coleta offline (gerar e enviar o laudo exige internet).</li>
+<li><strong>Assinatura:</strong> Gov.br grátis, ou D4Sign em pacotes de R$ 3,00 a R$ 2,00 por envio. Não consome vistorias do plano.</li>
+<li><strong>Preço:</strong> R$ 69 / R$ 119 / R$ 179 para 5 / 15 / 30 vistorias por mês. Teste de 14 dias sem cartão.</li>
+</ul>
+<h3 id="3-devolus-vistoria">3. Devolus Vistoria<a class="anchor" href="#3-devolus-vistoria" aria-label="link para esta seção">#</a></h3>
+<ul>
+<li><strong>Empresa:</strong> Devolus, São Paulo (SP). <a href="https://www.aplicativodevistoria.com.br/" target="_blank" rel="noopener">Site</a></li>
+<li><strong>Recursos:</strong> IA por voz (dita a vistoria e a IA organiza ambientes e itens); fotos e vídeos com marcações; offline; replicação de cômodos; assinatura no app; PDF ou Word com a marca do cliente; agenda; <strong>contestação online pelo cliente</strong>; API.</li>
+<li><strong>Preço:</strong> Free (2/mês, 1 usuário, 1 GB), Starter R$ 79,90 (5/mês), Ideal R$ 139,90 (10/mês), Pro R$ 199,90 (30/mês). Usuários ilimitados nos pagos; espaço de 10 a 80 GB. Anual com 12% de desconto. Teste de 5 dias.</li>
+</ul>
+<h3 id="4-flash-vistoria">4. Flash Vistoria<a class="anchor" href="#4-flash-vistoria" aria-label="link para esta seção">#</a></h3>
+<ul>
+<li><strong>Empresa:</strong> Flash Vistoria Software (SC, pelo DDD 47). <a href="http://flashvistoria.com.br/" target="_blank" rel="noopener">Site</a></li>
+<li><strong>Recursos:</strong> &quot;Fale, fotografe, filme. A IA escreve o laudo.&quot; IA confere fotos contra o checklist do cômodo e escreve o resumo; compara entrada e saída; 5 tipos de vistoria (entrada, saída, periódica, compra e venda, obra); 4 modelos de laudo; fotos com data, hora e GPS; vídeo por cômodo com transcrição; preenchimento a partir do contrato em PDF; offline completo.</li>
+<li><strong>Assinatura:</strong> D4Sign integrada; ClickSign, ZapSign e SuperSign &quot;em breve&quot;.</li>
+<li><strong>Preço:</strong> grátis com 3 vistorias no total. Profissional R$ 69,90/mês (10 vistorias), R$ 149/trimestre (30) ou R$ 358/ano (120). Empresarial R$ 2.254/ano (840). Créditos não usados acumulam por até 2 ciclos. Extensão de mídia por R$ 19,90/mês.</li>
+<li><strong>Não tem:</strong> integração com CRM ou ERP (declarado).</li>
+</ul>
+<h3 id="5-vistoria">5. VistorIA<a class="anchor" href="#5-vistoria" aria-label="link para esta seção">#</a></h3>
+<ul>
+<li><strong>Empresa:</strong> Simia Tech. <a href="https://www.vistoriaapp.com/" target="_blank" rel="noopener">Site</a></li>
+<li><strong>Recursos:</strong> gravação de áudio transcrita por IA; análise por cômodo; agendamento e notificações; marca no laudo a partir do Básico; armazenamento ilimitado. Offline e comparação não são citados.</li>
+<li><strong>Preço:</strong> Grátis (2 vistorias no total, sem assinatura), Básico R$ 59,90 (5/mês), Pro R$ 99,90 (10/mês), Ultimate R$ 169,90 (20/mês).</li>
+</ul>
+<h3 id="6-group-check-group-software">6. Group Check (Group Software)<a class="anchor" href="#6-group-check-group-software" aria-label="link para esta seção">#</a></h3>
+<ul>
+<li><a href="https://www.groupsoftware.com.br/lp/group-check/" target="_blank" rel="noopener">Página do produto</a></li>
+<li><strong>Recursos:</strong> vídeo; fotos com GPS, data e hora; assinatura eletrônica; checklist personalizável; áudio para texto; usuários ilimitados; marca própria. Contas a pagar e receber aparecem, mas pelo outro produto da empresa (Group Financeiro).</li>
+<li><strong>Preço:</strong> sob consulta. O formulário pergunta a faixa de vistorias por mês (de até 5 a mais de 40). Teste de 7 dias.</li>
+<li>O blog da empresa chama o Group Check de &quot;melhor aplicativo&quot;. É autopromoção.</li>
+</ul>
+<h3 id="7-módulos-de-erp-imobiliário">7. Módulos de ERP imobiliário<a class="anchor" href="#7-módulos-de-erp-imobiliário" aria-label="link para esta seção">#</a></h3>
+<div class="tw"><table>
+<thead>
+<tr>
+<th>Produto</th>
+<th>O que é</th>
+<th>Preço</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><a href="https://superlogica.com/imobiliarias/vistoriador-aplicativo-de-vistoria-de-imoveis/" target="_blank" rel="noopener">Superlógica — Vistoriador</a></td>
+<td>App Owli Vistoriador, offline, preenchimento sugerido por machine learning, assinatura pelo OwliApp. Integra com a <strong>Rede Vistorias</strong> para terceirizar vistorias</td>
+<td>Sob consulta; aparentemente só junto com o ERP</td>
+</tr>
+<tr>
+<td><a href="https://www.inmediam.com.br/vistoria" target="_blank" rel="noopener">InMediam — Vistoria Digital</a></td>
+<td>Parte de uma plataforma de gestão imobiliária. <strong>Área própria para locatário e proprietário conferirem e contestarem</strong>, vídeo, vistoria de saída com relatório de pendências</td>
+<td>Sob consulta; um resultado de busca cita &quot;a partir de R$ 79,90&quot;</td>
+</tr>
+<tr>
+<td>Pleno Locação</td>
+<td>ERP da Pleno, integrado ao Pleno Vistorias</td>
+<td>Não pesquisado</td>
+</tr>
+</tbody></table></div>
+<h3 id="8-apps-pequenos-da-app-store">8. Apps pequenos da App Store<a class="anchor" href="#8-apps-pequenos-da-app-store" aria-label="link para esta seção">#</a></h3>
+<div class="tw"><table>
+<thead>
+<tr>
+<th>App</th>
+<th>Dados</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><a href="https://apps.apple.com/us/app/id1555879664" target="_blank" rel="noopener">Vistoria de Imóveis (BESOFT)</a></td>
+<td>iPhone/iPad, gratuito, laudo com assinatura digital. Nota 5,0 com 1 avaliação</td>
+</tr>
+<tr>
+<td><a href="https://apps.apple.com/us/app/id6472530250" target="_blank" rel="noopener">VistorTec</a></td>
+<td>iPhone, gratuito, vistorias técnicas para locação, sincronização em tempo real</td>
+</tr>
+<tr>
+<td><a href="https://apps.apple.com/BR/app/id1672787557" target="_blank" rel="noopener">VistoHouse</a></td>
+<td>iPhone, gratuito, nota 4,8 (43 avaliações), desenvolvedor individual</td>
+</tr>
+</tbody></table></div>
+<p>Sem tração relevante. Não são referência de produto.</p>
+<hr>
+<h2 id="o-que-isso-diz-para-o-nosso-produto">O que isso diz para o nosso produto<a class="anchor" href="#o-que-isso-diz-para-o-nosso-produto" aria-label="link para esta seção">#</a></h2>
+<p><strong>O mínimo para competir (todo mundo tem):</strong></p>
+<ul>
+<li>App Android + iOS com fotos e vídeos por ambiente</li>
+<li>Offline</li>
+<li>Laudo em PDF com a marca do cliente</li>
+<li>Assinatura digital</li>
+<li><strong>Voz para texto com IA organizando o laudo</strong> ← hoje está como v2 na arquitetura</li>
+</ul>
+<p><strong>Onde ainda há espaço:</strong></p>
+<ol>
+<li><strong>Financeiro e clientes para quem não tem ERP.</strong> Nenhum app independente tem cadastro de clientes e controle de cobranças. Quem tem são os ERPs, e eles vendem para imobiliárias. O <strong>vistoriador autônomo e a pequena empresa de vistoria</strong> (o público de Vistor365, Devolus, Flash e VistorIA) não têm onde controlar quem pagou. Esse é o diferencial mais claro do nosso painel administrativo.</li>
+<li><strong>Contestação pelo inquilino.</strong> Só Devolus e InMediam declaram. É um ponto de dor real: há várias reclamações no Reclame Aqui contra imobiliárias por &quot;vistoria abusiva&quot;, prazos de contestação confusos e conflito de interesses. Um portal com prazo claro, registro de cada contestação e histórico protege as duas partes. Nosso protótipo já tem isso.</li>
+<li><strong>Assinatura sem custo extra.</strong> Vistor365 e Flash cobram ou dependem da D4Sign. Pleno inclui. Incluir no plano é argumento de venda.</li>
+</ol>
+<p><strong>Onde é difícil ganhar:</strong></p>
+<ul>
+<li>O <strong>Pleno</strong> já tem &quot;tudo ilimitado&quot;, entrada a R$ 33,81, plano grátis permanente, suporte 24 h e base grande de clientes. Competir de frente com ele em preço e recursos não é realista no começo. O caminho é o nicho do item 1.</li>
+</ul>
+<p><strong>Modelo de cobrança:</strong> o mercado inteiro cobra por faixa de vistorias por mês. Cobrar por vistoriador (como está no protótipo) seria contra o padrão. Sugestão: faixas por vistoria, com grátis de 2 a 3 vistorias por mês, e o financeiro/CRM como argumento dos planos maiores.</p>
+<h2 id="lacunas">Lacunas<a class="anchor" href="#lacunas" aria-label="link para esta seção">#</a></h2>
+<ul>
+<li><input disabled="" type="checkbox"> Testar na prática o Pleno (grátis permanente) e a Flash Vistoria (3 grátis): fluxo completo e um laudo de exemplo</li>
+<li><input disabled="" type="checkbox"> Ler as avaliações negativas na Play Store (a página não carregou na pesquisa automática)</li>
+<li><input disabled="" type="checkbox"> Preços do Group Check, Superlógica e InMediam (só por contato comercial)</li>
+<li><input disabled="" type="checkbox"> Preço exato do Pleno por faixa de volume</li>
+<li><input disabled="" type="checkbox"> Confirmar validade jurídica da assinatura eletrônica simples para laudo de vistoria de locação</li>
+</ul>
+<h2 id="fontes">Fontes<a class="anchor" href="#fontes" aria-label="link para esta seção">#</a></h2>
+<ul>
+<li>Pleno Vistorias: <a href="https://www.sistemaspleno.com/vistorias" target="_blank" rel="noopener">sistemaspleno.com/vistorias</a>, <a href="https://play.google.com/store/apps/details?id=br.com.plenosoftware.vistoria" target="_blank" rel="noopener">Play Store</a>, <a href="https://apps.apple.com/br/app/pleno-vistoria-de-im%C3%B3veis/id1440077871" target="_blank" rel="noopener">App Store</a></li>
+<li><a href="https://vistor365.com/" target="_blank" rel="noopener">Vistor365</a></li>
+<li><a href="https://www.aplicativodevistoria.com.br/" target="_blank" rel="noopener">Devolus Vistoria</a></li>
+<li><a href="http://flashvistoria.com.br/" target="_blank" rel="noopener">Flash Vistoria</a></li>
+<li><a href="https://www.vistoriaapp.com/" target="_blank" rel="noopener">VistorIA</a></li>
+<li><a href="https://www.groupsoftware.com.br/lp/group-check/" target="_blank" rel="noopener">Group Check</a> e <a href="https://www.groupsoftware.com.br/blog/vistoria-de-imoveis-para-locacao/" target="_blank" rel="noopener">blog da Group Software</a></li>
+<li><a href="https://superlogica.com/imobiliarias/vistoriador-aplicativo-de-vistoria-de-imoveis/" target="_blank" rel="noopener">Superlógica — Vistoriador</a></li>
+<li><a href="https://www.inmediam.com.br/vistoria" target="_blank" rel="noopener">InMediam — Vistoria Digital</a></li>
+<li>Reclamações sobre vistoria abusiva: <a href="https://www.reclameaqui.com.br/atuale-imobiliaria/imobiliaria-tenta-impor-cobranca-abusiva-em-vistoria-tendenciosa-e-desconsidera-lei-do-inquilinato_8zrC8sBxhqyMYceq/" target="_blank" rel="noopener">Reclame Aqui (Atuale)</a>, <a href="https://www.reclameaqui.com.br/canah-imoveis/processo-de-vistoria-abusivo-e-conivencia-da-imobiliaria_uci56eQNvj75DDWn/" target="_blank" rel="noopener">Reclame Aqui (Canah)</a>, <a href="https://www.groupsoftware.com.br/blog/vistoria-abusiva/" target="_blank" rel="noopener">Group Software — vistoria abusiva</a></li>
+</ul>
+<footer class="src">Origem: <code>projects-docs/vistoria/PESQUISA.md</code></footer></article>
+<aside class="toc"><b>Nesta página</b><a class="d2" href="#resumo">Resumo</a><a class="d2" href="#tabela-comparativa">Tabela comparativa</a><a class="d2" href="#preços">Preços</a><a class="d2" href="#concorrentes">Concorrentes</a><a class="d3" href="#1-pleno-vistorias-líder">1. Pleno Vistorias (líder)</a><a class="d3" href="#2-vistor365">2. Vistor365</a><a class="d3" href="#3-devolus-vistoria">3. Devolus Vistoria</a><a class="d3" href="#4-flash-vistoria">4. Flash Vistoria</a><a class="d3" href="#5-vistoria">5. VistorIA</a><a class="d3" href="#6-group-check-group-software">6. Group Check (Group Software)</a><a class="d3" href="#7-módulos-de-erp-imobiliário">7. Módulos de ERP imobiliário</a><a class="d3" href="#8-apps-pequenos-da-app-store">8. Apps pequenos da App Store</a><a class="d2" href="#o-que-isso-diz-para-o-nosso-produto">O que isso diz para o nosso produto</a><a class="d2" href="#lacunas">Lacunas</a><a class="d2" href="#fontes">Fontes</a></aside></div></main>
+<script type="module">window.PD_MERMAID="https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.esm.min.mjs"</script><script>window.PD_ROOT="../"</script><script src="../_static/app.js"></script></body></html>

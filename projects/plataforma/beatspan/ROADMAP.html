@@ -1,0 +1,226 @@
+<!doctype html><html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Beatspan — Roadmap · Beatspan</title><link rel="stylesheet" href="../_static/app.css">
+<style>:root{--accent:#FF1B8D}html[data-theme=dark]{--accent:#FF1B8D}</style>
+<script>(function(){var t=localStorage.getItem('pd-theme')||(matchMedia('(prefers-color-scheme:dark)').matches?'dark':'light');document.documentElement.dataset.theme=t})()</script></head><body class="proj"><header class="top"><a class="brand" href="../index.html"><span class="dot"></span>Projetos</a>
+<div class="search"><input id="q" type="search" placeholder="Buscar em todos os projetos…" autocomplete="off"><div id="res" hidden></div></div>
+<button id="theme" type="button" title="Alternar claro/escuro">◐</button></header>
+<main class="wrap"><section class="phead"><img class="plogo" src="assets/icon.png" alt=""><div><h1>Beatspan</h1><p>jogo de cartas de música com QR code</p><div class="chips"><span class="chip estado e-pausado">pausado</span><span class="chip">Android</span></div></div></section>
+<nav class="tabs"><a href="index.html" class="on">Documentação</a><a href="_prototipos.html" class="">Protótipos <small>2</small></a><a href="_assets.html" class="">Assets <small>3</small></a><a href="_design.html" class="">Design</a></nav>
+<div class="cols"><aside class="docs"><b>Documentos</b><a href="index.html" class="">Documentação<small>DOCUMENTACAO.md</small></a><a href="ARQUITETURA.html" class="">Arquitetura<small>ARQUITETURA.md</small></a><a href="ROADMAP.html" class="on">Roadmap<small>ROADMAP.md</small></a><a href="DEBITOS-E-RISCOS.html" class="">Débitos e riscos<small>DEBITOS-E-RISCOS.md</small></a><a href="STITCH-PROMPTS.html" class="">Prompts do Stitch<small>STITCH-PROMPTS.md</small></a><a href="GERAR-SHA1.html" class="">Como gerar o SHA-1 / SHA-256 do keystore de debug<small>GERAR-SHA1.md</small></a><a href="PIPELINE-CARTAS.html" class="">Beatspan — Do catálogo à carta impressa<small>PIPELINE-CARTAS.md</small></a></aside>
+<article class="md"><h1 id="beatspan-roadmap">Beatspan — Roadmap<a class="anchor" href="#beatspan-roadmap" aria-label="link para esta seção">#</a></h1>
+<blockquote>
+<p>Versão atual: <code>1.0.0+1</code>. Atualizado em 2026-12-07.</p>
+<p>Documento de proposta, não um plano aprovado. Versão base do app na data desta proposta: <code>1.0.0+1</code> (pré-lançamento, Android-only). Escopo focado em <strong>expansão de produto</strong>, em quatro eixos: <strong>novos modos de jogo</strong>, <strong>conteúdo e catálogo</strong>, <strong>modo 100% digital em tela única (web/tablet)</strong> e <strong>social/multiplayer remoto</strong>. Monetização foi deliberadamente deixada fora deste roadmap.</p>
+</blockquote>
+<h2 id="versões">Versões<a class="anchor" href="#versões" aria-label="link para esta seção">#</a></h2>
+<div class="tw"><table>
+<thead>
+<tr>
+<th>Versão</th>
+<th>Eixo</th>
+<th>Tema central</th>
+<th>Esforço</th>
+<th>Risco arquitetural</th>
+<th>Depende de</th>
+<th>Estado</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>v1.1</td>
+<td>Conteúdo</td>
+<td>Catálogo dinâmico e packs temáticos</td>
+<td>Médio</td>
+<td>Baixo</td>
+<td>—</td>
+<td>planejada</td>
+</tr>
+<tr>
+<td>v1.2</td>
+<td>Modos de jogo</td>
+<td>Novos modos locais (equipes, blitz, temático)</td>
+<td>Médio-Alto</td>
+<td>Baixo-Médio</td>
+<td>v1.1 (modo temático)</td>
+<td>planejada</td>
+</tr>
+<tr>
+<td>v1.3</td>
+<td>Modo digital</td>
+<td>Linha do tempo digital em tela única (web/tablet)</td>
+<td>Alto</td>
+<td>Médio</td>
+<td>v1.1 (catálogo p/ sortear músicas)</td>
+<td>planejada</td>
+</tr>
+<tr>
+<td>v1.4</td>
+<td>Conteúdo + Social</td>
+<td>Compartilhamento e estatísticas locais</td>
+<td>Baixo-Médio</td>
+<td>Baixo</td>
+<td>v1.2 e/ou v1.3 (placar a compartilhar)</td>
+<td>planejada</td>
+</tr>
+<tr>
+<td>v1.5</td>
+<td>Social/multiplayer</td>
+<td>Multiplayer remoto (fundação)</td>
+<td>Alto</td>
+<td><strong>Alto</strong></td>
+<td>v1.2 (conceito de partida)</td>
+<td>planejada</td>
+</tr>
+<tr>
+<td>v1.6</td>
+<td>Social/multiplayer</td>
+<td>Multiplayer remoto (completo) + Rankings</td>
+<td>Alto</td>
+<td>Médio</td>
+<td>v1.5, opcionalmente v1.3</td>
+<td>planejada</td>
+</tr>
+</tbody></table></div>
+<pre class="mermaid" data-src="flowchart LR
+    V11[&quot;v1.1&lt;br/&gt;Catálogo e packs&quot;] --&gt; V12[&quot;v1.2&lt;br/&gt;Modos de jogo&quot;]
+    V11 --&gt; V13[&quot;v1.3&lt;br/&gt;Modo digital&quot;]
+    V12 --&gt; V14[&quot;v1.4&lt;br/&gt;Compartilhar e estatísticas&quot;]
+    V13 --&gt; V14
+    V12 --&gt; V15[&quot;v1.5&lt;br/&gt;Multiplayer: fundação&quot;]
+    V15 --&gt; V16[&quot;v1.6&lt;br/&gt;Multiplayer completo&quot;]
+    V13 -. opcional .-&gt; V16
+    classDef alto stroke:#FF469E,stroke-width:3px
+    class V15 alto">flowchart LR
+    V11[&quot;v1.1&lt;br/&gt;Catálogo e packs&quot;] --&gt; V12[&quot;v1.2&lt;br/&gt;Modos de jogo&quot;]
+    V11 --&gt; V13[&quot;v1.3&lt;br/&gt;Modo digital&quot;]
+    V12 --&gt; V14[&quot;v1.4&lt;br/&gt;Compartilhar e estatísticas&quot;]
+    V13 --&gt; V14
+    V12 --&gt; V15[&quot;v1.5&lt;br/&gt;Multiplayer: fundação&quot;]
+    V15 --&gt; V16[&quot;v1.6&lt;br/&gt;Multiplayer completo&quot;]
+    V13 -. opcional .-&gt; V16
+    classDef alto stroke:#FF469E,stroke-width:3px
+    class V15 alto</pre>
+<p>A borda rosa marca o maior risco arquitetural.</p>
+<h2 id="como-ler-este-documento">Como ler este documento<a class="anchor" href="#como-ler-este-documento" aria-label="link para esta seção">#</a></h2>
+<ul>
+<li>Cada versão é um incremento <strong>shippable</strong> — algo que dá para lançar sozinho, sem depender da próxima versão para fazer sentido.</li>
+<li>&quot;Esforço&quot; é relativo ao próprio projeto (app pequeno, sem backend próprio hoje), não uma estimativa em dias-pessoa.</li>
+<li>&quot;Risco arquitetural&quot; sinaliza quando a versão exige uma decisão estrutural nova (ex: autenticação, backend de sessão) que não existe hoje e que vale desenhar com cuidado antes de começar a implementar.</li>
+<li>Pré-requisitos técnicos listados por versão assumem que a versão anterior já foi entregue.</li>
+</ul>
+<h2 id="ponto-de-partida-estado-atual-resumido">Ponto de partida (estado atual, resumido)<a class="anchor" href="#ponto-de-partida-estado-atual-resumido" aria-label="link para esta seção">#</a></h2>
+<ul>
+<li>Jogo hoje é <strong>100% local com cartas físicas</strong>: o app só resolve QR code  música via Firestore e toca a faixa (Premium via Spotify App Remote, Free via preview 30s + fallback iTunes). Pontuação, rodadas e linha do tempo são geridas pelos jogadores fisicamente.</li>
+<li>Backend é só <strong>Firestore de leitura pública</strong> (coleção <code>musicas</code>, sem autenticação de usuário) — não existe conceito de &quot;sessão de jogo&quot;, &quot;sala&quot; ou &quot;jogador&quot; no backend.</li>
+<li>App é <strong>Android-only</strong>, só em português (pt-BR), sem seleção de idioma/país (decisão de produto já tomada).</li>
+<li>Arquitetura, testes, CI, analytics e consentimento LGPD já têm uma base. <strong>Antes de investir em produto</strong>, ainda faltam: assinatura de release, regra de escrita do formulário de contato, higiene de credenciais e substituição do conteúdo herdado do Hitster.</li>
+</ul>
+<h2 id="os-quatro-eixos-deste-roadmap">Os quatro eixos deste roadmap<a class="anchor" href="#os-quatro-eixos-deste-roadmap" aria-label="link para esta seção">#</a></h2>
+<ol>
+<li><strong>Novos modos de jogo</strong> — variações de regra sobre o formato físico existente (equipes, contra-relógio, desafios temáticos).</li>
+<li><strong>Conteúdo e catálogo</strong> — packs temáticos de músicas, curadoria, atualização periódica.</li>
+<li><strong>Modo digital em tela única</strong> — versão web/tablet com cartas 100% digitais: em vez do QR code físico, a pessoa vê a música tocando e <strong>toca na tela</strong> para encaixar a carta no ponto certo da linha do tempo. Jogado num único dispositivo compartilhado entre todos (sem multiplayer remoto) — é essencialmente um novo modo de jogo, não uma substituição do físico.</li>
+<li><strong>Social / multiplayer remoto</strong> — jogar com pessoas em aparelhos diferentes, rankings, compartilhamento.</li>
+</ol>
+<p>Esses eixos não são independentes: o eixo 3 (digital em tela única) é o que mais se aproxima de reverter a decisão de produto já tomada de &quot;não modelar pontuação/linha do tempo digitalmente&quot; — por isso ele é tratado como sua própria frente, e não como uma variação do eixo 1.</p>
+<hr>
+<h2 id="v11-catálogo-dinâmico-e-expansões-de-conteúdo">v1.1 — Catálogo dinâmico e expansões de conteúdo<a class="anchor" href="#v11-catálogo-dinâmico-e-expansões-de-conteúdo" aria-label="link para esta seção">#</a></h2>
+<p><strong>Eixo:</strong> Conteúdo e catálogo · <strong>Esforço:</strong> Médio · <strong>Risco arquitetural:</strong> Baixo (evolui o que já existe, não introduz conceitos novos)</p>
+<h3 id="escopo-proposto">Escopo proposto<a class="anchor" href="#escopo-proposto" aria-label="link para esta seção">#</a></h3>
+<ul>
+<li><strong>Packs temáticos de cartas</strong>: modelar a coleção <code>musicas</code> (ou uma nova <code>packs</code>) com metadado de pack (ex: &quot;Anos 2000&quot;, &quot;Rock Nacional&quot;, &quot;Sertanejo&quot;, &quot;Anos 80&quot;). Cada carta física já tem um código impresso — packs futuros são só novos códigos apontando para o mesmo schema.</li>
+<li><strong>Tela de catálogo no app</strong>: uma tela nova (<code>catalog_view</code> ou dentro de &quot;Regras&quot;/&quot;Home&quot;) que lista os packs disponíveis e quantas faixas cada um tem, mesmo sem &quot;comprar&quot; nada — serve hoje como transparência e amanhã como vitrine.</li>
+<li><strong>Import/curadoria assistida</strong>: os scripts já existentes (<code>scripts/spotify_playlist_sync.py</code>, <code>scripts/firestore_musicas_import.py</code>) evoluem para suportar tag de pack e validação de metadados (ano, artista, gênero) antes do import, reduzindo erro manual de curadoria.</li>
+<li><strong>Atualização periódica de conteúdo</strong>: processo documentado (não necessariamente automatizado ainda) para adicionar packs novos sem re-deploy do app — como o catálogo já é Firestore, isso já é tecnicamente possível hoje; o que falta é o app <em>comunicar</em> isso ao usuário (ex: &quot;novidades no catálogo&quot;).</li>
+</ul>
+<h3 id="por-que-priorizar-isso-primeiro">Por que priorizar isso primeiro<a class="anchor" href="#por-que-priorizar-isso-primeiro" aria-label="link para esta seção">#</a></h3>
+<p>Todos os outros eixos (modos de jogo, modo digital, multiplayer) ficam mais interessantes com catálogo maduro por trás — inclusive o modo digital da v1.3 depende diretamente de ter músicas bem marcadas com ano/artista para validar o acerto do jogador.</p>
+<hr>
+<h2 id="v12-novos-modos-de-jogo-locais-cartas-físicas">v1.2 — Novos modos de jogo (locais, cartas físicas)<a class="anchor" href="#v12-novos-modos-de-jogo-locais-cartas-físicas" aria-label="link para esta seção">#</a></h2>
+<p><strong>Eixo:</strong> Novos modos de jogo · <strong>Esforço:</strong> Médio-Alto · <strong>Risco arquitetural:</strong> Baixo-Médio (introduz estado de partida no app, que hoje não existe — hoje o app é <em>stateless</em> entre uma música e outra)</p>
+<h3 id="escopo-proposto-1">Escopo proposto<a class="anchor" href="#escopo-proposto-1" aria-label="link para esta seção">#</a></h3>
+<ul>
+<li><strong>Modo Equipes</strong>: interface para registrar 2+ times, com placar simples mantido no app (hoje o placar é 100% manual/físico). Precisa de uma tela de &quot;configurar partida&quot; antes de começar a escanear.</li>
+<li><strong>Modo Contra-relógio / Blitz</strong>: cada carta tem um tempo limite para o time acertar música/artista/ano antes de tocar a próxima; usa o cronômetro só como utilidade de apoio, sem mudar a mecânica central de QRSpotify.</li>
+<li><strong>Modo Desafio temático</strong>: uma partida restrita a um pack específico (depende de v1.1) — ex: &quot;só anos 2000&quot;, jogável como sessão fechada.</li>
+<li><strong>Persistência de partida em andamento</strong>: como o app hoje não guarda nenhum estado de &quot;jogo atual&quot;, isso é a mudança de maior risco desta versão — decidir se o estado vive só em memória (perde ao fechar o app) ou se vale persistir localmente (<code>shared_preferences</code> ou um store mais estruturado) para retomar uma partida interrompida.</li>
+</ul>
+<h3 id="dependências-e-decisões-a-tomar-antes-de-implementar">Dependências e decisões a tomar antes de implementar<a class="anchor" href="#dependências-e-decisões-a-tomar-antes-de-implementar" aria-label="link para esta seção">#</a></h3>
+<ul>
+<li>Definir se os modos ficam <strong>client-side apenas</strong> (cada aparelho mantém seu próprio placar, sem sincronizar entre jogadores com apps diferentes) — abordagem recomendada para esta versão, adiando sincronização real para a v1.5 (multiplayer remoto).</li>
+<li>Confirmar com o usuário/produto se placar dentro do app é desejável ou se foge do design original (&quot;por design, o app só cobre escanear e tocar, sem modelar pontuação digitalmente&quot;) — <strong>isto contraria uma decisão de produto já registrada</strong>, então precisa de validação explícita antes de iniciar, não é um follow-up automático deste roadmap.</li>
+</ul>
+<hr>
+<h2 id="v13-modo-digital-em-tela-única-webtablet">v1.3 — Modo digital em tela única (web/tablet)<a class="anchor" href="#v13-modo-digital-em-tela-única-webtablet" aria-label="link para esta seção">#</a></h2>
+<p><strong>Eixo:</strong> Modo digital em tela única · <strong>Esforço:</strong> Alto · <strong>Risco arquitetural:</strong> Médio (novo domínio de jogo dentro do app: linha do tempo digital, interação por toque/arraste, e possivelmente uma plataforma nova — web)</p>
+<h3 id="o-que-muda-em-relação-ao-jogo-físico">O que muda em relação ao jogo físico<a class="anchor" href="#o-que-muda-em-relação-ao-jogo-físico" aria-label="link para esta seção">#</a></h3>
+<p>Hoje a linha do tempo é física (cartas sobre a mesa) e o app só toca a música. Neste modo, <strong>a carta deixa de existir fisicamente</strong>: o app mostra a música tocando (sem revelar nome/artista/ano) e o jogador <strong>toca na tela</strong> no ponto onde acredita que ela se encaixa na linha do tempo já formada pelas cartas anteriores — depois revela o acerto/erro. É um modo adicional, o físico continua existindo sem alterações.</p>
+<h3 id="escopo-proposto-2">Escopo proposto<a class="anchor" href="#escopo-proposto-2" aria-label="link para esta seção">#</a></h3>
+<ul>
+<li><strong>Motor de linha do tempo digital</strong>: estrutura de dados e UI para representar a sequência de cartas já reveladas (ano + música), permitindo inserir uma nova carta em qualquer posição por toque/arraste. Este é o componente novo mais complexo do roadmap até aqui — não existe hoje nenhuma representação de &quot;linha do tempo&quot; em código, físico ou digital.</li>
+<li><strong>Fluxo de rodada digital</strong>: sorteia uma música do catálogo (reaproveita packs da v1.1)  toca a prévia/faixa  jogador toca a posição  app revela e valida automaticamente (comparando o ano)  atualiza a linha do tempo e o placar.</li>
+<li><strong>UI otimizada para tela grande / tablet</strong>: layout responsivo pensado para uma superfície compartilhada (várias pessoas ao redor de um tablet ou tela), diferente do layout atual do app, desenhado para uso individual em smartphone.</li>
+<li><strong>Decisão de plataforma</strong>: avaliar se este modo roda como parte do mesmo app Flutter (Flutter já compila para web e tem suporte a tablet/Android sem grandes mudanças) ou como um app/target separado. <strong>Recomendação</strong>: manter no mesmo código Flutter e usar <code>flutter build web</code> como novo target, em vez de criar um projeto separado — evita duplicar lógica de domínio (catálogo, playback, packs) que já existe e será reaproveitada.</li>
+<li><strong>Playback no modo digital</strong>: como não há carta física para ditar o momento de tocar, este modo precisa decidir a fonte de áudio por rodada (prévia Free vs. faixa completa Premium) dentro do próprio fluxo — reaproveita <code>MusicaPlaybackUsecase</code>/<code>SpotifyPlaybackUsecase</code> já existentes, mas exige uma orquestração de &quot;próxima rodada automática&quot; que hoje não existe (hoje cada música é disparada por um scan manual).</li>
+</ul>
+<h3 id="riscos-e-perguntas-em-aberto-recomendado-resolver-antes-de-codar">Riscos e perguntas em aberto (recomendado resolver antes de codar)<a class="anchor" href="#riscos-e-perguntas-em-aberto-recomendado-resolver-antes-de-codar" aria-label="link para esta seção">#</a></h3>
+<ul>
+<li><strong>Web + Spotify App Remote</strong>: o <code>spotify_sdk</code> (App Remote) depende do app nativo do Spotify instalado no aparelho — isso <strong>não funciona em web</strong>. Se o modo digital rodar em navegador, faixas completas via Spotify Premium precisam de outra estratégia (Web Playback SDK do próprio Spotify, que roda em navegador mas exige uma integração diferente da atual) ou o modo web fica limitado a prévias de 30s. Se rodar como app Android/tablet nativo (não web), o App Remote atual já funciona sem mudança. <strong>Esta decisão determina boa parte do esforço técnico da versão</strong> e vale validar antes de estimar com mais precisão.</li>
+<li><strong>Nome e capa na revelação</strong>: o player de prévia já exibe capa, título e artista assim que a música toca; o player Premium não exibe nada. O modo digital precisa de um estado &quot;oculto&quot; e de uma revelação controlada, com dados que já vêm do Spotify/iTunes.</li>
+<li><strong>Validação de &quot;acerto&quot;</strong>: definir a régua de pontuação (acertar o ano exato? uma faixa de anos? posição relativa na linha do tempo, como no Hitster original?) — decisão de regra de jogo, não técnica, mas que muda a lógica do motor de linha do tempo.</li>
+</ul>
+<h3 id="por-que-isso-antes-do-multiplayer-remoto">Por que isso antes do multiplayer remoto<a class="anchor" href="#por-que-isso-antes-do-multiplayer-remoto" aria-label="link para esta seção">#</a></h3>
+<p>Mesmo sendo a versão de maior esforço até aqui, ela é <strong>local e sem backend novo</strong> — o risco fica concentrado em UI/UX e decisões de plataforma (web vs. nativo, fonte de áudio), não em infraestrutura de sala/sessão. Validar a mecânica de linha do tempo digital aqui também deixa o terreno mais claro para, futuramente, oferecer esse mesmo modo em multiplayer remoto (v1.5+), caso faça sentido depois de testado localmente.</p>
+<hr>
+<h2 id="v14-conteúdo-social-e-compartilhamento-pós-jogo">v1.4 — Conteúdo social e compartilhamento pós-jogo<a class="anchor" href="#v14-conteúdo-social-e-compartilhamento-pós-jogo" aria-label="link para esta seção">#</a></h2>
+<p><strong>Eixo:</strong> Conteúdo e catálogo + Social (ponte leve) · <strong>Esforço:</strong> Baixo-Médio · <strong>Risco arquitetural:</strong> Baixo</p>
+<h3 id="escopo-proposto-3">Escopo proposto<a class="anchor" href="#escopo-proposto-3" aria-label="link para esta seção">#</a></h3>
+<ul>
+<li><strong>Cartão de resultado compartilhável</strong>: ao fim de uma partida (modos da v1.2 ou v1.3), gerar uma imagem/resumo (&quot;Time A venceu por 8x5 jogando o pack Anos 2000&quot;) pronta para compartilhar via <code>share</code> (o app já tem uma feature <code>share/</code> com widgets reaproveitáveis).</li>
+<li><strong>Estatísticas locais simples</strong>: histórico de partidas jogadas naquele aparelho (quantas partidas, packs mais jogados, desempenho no modo digital) — dado 100% local, sem backend novo.</li>
+<li><strong>Deep link de convite</strong>: link tipo <code>beatspangame.com/pack/&lt;id&gt;</code> que abre o app direto num pack específico, reaproveitando a infraestrutura de link que já existe para os QR codes das cartas.</li>
+</ul>
+<h3 id="por-que-isso-antes-do-multiplayer-remoto-completo">Por que isso antes do multiplayer remoto completo<a class="anchor" href="#por-que-isso-antes-do-multiplayer-remoto-completo" aria-label="link para esta seção">#</a></h3>
+<p>Entrega valor social real (compartilhar, comparar, convidar) com esforço e risco muito menores que sincronização em tempo real — e testa apetite do usuário por &quot;social&quot; antes de pagar o custo de introduzir autenticação e backend de sessão.</p>
+<hr>
+<h2 id="v15-multiplayer-remoto-fundação">v1.5 — Multiplayer remoto (fundação)<a class="anchor" href="#v15-multiplayer-remoto-fundação" aria-label="link para esta seção">#</a></h2>
+<p><strong>Eixo:</strong> Social / multiplayer remoto · <strong>Esforço:</strong> Alto · <strong>Risco arquitetural:</strong> Alto (novo domínio de backend, autenticação, meio de comunicação em tempo real)</p>
+<h3 id="por-que-isto-é-diferente-de-tudo-antes">Por que isto é diferente de tudo antes<a class="anchor" href="#por-que-isto-é-diferente-de-tudo-antes" aria-label="link para esta seção">#</a></h3>
+<p>Hoje o Firestore do projeto é só um catálogo de leitura pública, sem autenticação de usuário e sem modelagem de &quot;jogador&quot; ou &quot;partida&quot;. Multiplayer remoto exige:</p>
+<ol>
+<li><strong>Autenticação de usuário</strong> (mínimo: Firebase Auth anônimo, para identificar jogadores numa sala sem exigir cadastro completo).</li>
+<li><strong>Modelo de dados novo</strong>: coleções <code>salas</code>/<code>sessoes</code> com jogadores, estado da partida (quem já jogou, placar, pack escolhido), regras de segurança do Firestore que hoje são simples (<code>allow read: if true</code>) e precisarão de regras por sala/participante.</li>
+<li><strong>Sincronização em tempo real</strong>: Firestore já suporta listeners em tempo real (<code>snapshots()</code>), então tecnicamente não exige um serviço novo de infraestrutura — mas exige desenho cuidadoso de estado (otimista vs. servidor, reconexão, jogador que sai no meio).</li>
+<li><strong>UX de sala</strong>: criar sala, entrar por código/link, lobby de espera, sincronizar &quot;próxima carta&quot; entre aparelhos remotos.</li>
+</ol>
+<h3 id="escopo-proposto-para-esta-versão-fundação-não-o-produto-completo">Escopo proposto para esta versão (fundação, não o produto completo)<a class="anchor" href="#escopo-proposto-para-esta-versão-fundação-não-o-produto-completo" aria-label="link para esta seção">#</a></h3>
+<ul>
+<li>Autenticação anônima via Firebase Auth.</li>
+<li>Criar/entrar em sala com código curto (reaproveita o padrão de &quot;código curto&quot; já usado nas cartas).</li>
+<li>Sincronizar apenas o essencial: quem está na sala e de quem é a vez — <strong>sem</strong> ainda sincronizar automaticamente qual carta foi escaneada (isso pode continuar sendo &quot;cada jogador com sua carta física, o app só sincroniza o turno e o placar&quot;) ou, alternativamente, reaproveitar o motor de linha do tempo digital da v1.3 já sincronizado (opção mais ambiciosa, avaliar depois de validar a fundação).</li>
+<li>Regras de segurança do Firestore revisadas com o mesmo rigor que já foi aplicado à coleção <code>musicas</code> (ver histórico de segurança do projeto).</li>
+</ul>
+<h3 id="recomendação">Recomendação<a class="anchor" href="#recomendação" aria-label="link para esta seção">#</a></h3>
+<p>Tratar esta versão como um <strong>spike/protótipo validado com um grupo pequeno de usuários reais</strong> antes de generalizar — é a maior aposta técnica do roadmap e a mais fácil de superengenheirar sem validação de que o modo remoto é o que os jogadores querem.</p>
+<hr>
+<h2 id="v16-multiplayer-remoto-produto-completo-rankings">v1.6 — Multiplayer remoto (produto completo) + Rankings<a class="anchor" href="#v16-multiplayer-remoto-produto-completo-rankings" aria-label="link para esta seção">#</a></h2>
+<p><strong>Eixo:</strong> Social / multiplayer remoto · <strong>Esforço:</strong> Alto · <strong>Risco arquitetural:</strong> Médio (evolui a fundação já validada, não introduz conceitos novos)</p>
+<h3 id="escopo-proposto-4">Escopo proposto<a class="anchor" href="#escopo-proposto-4" aria-label="link para esta seção">#</a></h3>
+<ul>
+<li><strong>Sincronização completa de partida remota</strong>: placar, pack escolhido e progresso (quantas cartas já foram jogadas) sincronizados entre todos os aparelhos da sala em tempo real.</li>
+<li><strong>Modo digital em sala remota</strong> (opcional, se validado na v1.3/v1.5): a linha do tempo digital passa a ser compartilhada entre jogadores remotos, não só local em um dispositivo — a extensão natural do eixo 3 depois que ele provar valor localmente.</li>
+<li><strong>Reconexão e resiliência</strong>: jogador que perde conexão ou fecha o app consegue voltar à sala sem perder o estado da partida (Firestore facilita isso, mas a UX de &quot;jogador desconectado&quot; precisa ser desenhada).</li>
+<li><strong>Rankings</strong>: locais (por aparelho, &quot;seu recorde&quot;) e, se fizer sentido de produto, agregados (leaderboard entre salas/grupos de amigos) — depende de decisão sobre se o app quer coletar esse dado agregado (implicação de LGPD/privacidade a revisar, dado que o projeto já tem uma tela de consentimento dedicada).</li>
+<li><strong>Notificações leves</strong> (opcional): avisar quando é a vez do jogador, via <code>firebase_messaging</code> — dependência nova, avaliar custo/benefício antes de adicionar.</li>
+</ul>
+<hr>
+<h2 id="riscos-e-decisões-transversais-valem-para-todo-o-roadmap">Riscos e decisões transversais (valem para todo o roadmap)<a class="anchor" href="#riscos-e-decisões-transversais-valem-para-todo-o-roadmap" aria-label="link para esta seção">#</a></h2>
+<ul>
+<li><strong>Conflito com decisão de produto existente</strong>: o projeto já decidiu, deliberadamente, que &quot;rodadas, pontuação e linha do tempo são geridas pelos próprios jogadores com as cartas físicas&quot;. Os modos de jogo (v1.2), o modo digital (v1.3) e o multiplayer (v1.5/v1.6) revertem essa decisão parcialmente ou totalmente ao introduzir placar e/ou linha do tempo digital — isso deve ser validado explicitamente com o time antes de iniciar v1.2, não tratado como consequência automática deste documento.</li>
+<li><strong>iOS continua fora de escopo</strong> neste roadmap orientado a produto — se popular, tanto o modo digital (v1.3, se for web isso é multiplataforma &quot;de graça&quot;) quanto o multiplayer remoto (jogadores de plataformas diferentes na mesma sala) podem antecipar essa necessidade.</li>
+<li><strong>Spotify Web Playback vs. App Remote</strong>: a decisão de plataforma da v1.3 (web vs. nativo) tem implicação direta em como o Spotify Premium é reproduzido — resolver isso cedo evita retrabalho.</li>
+<li><strong>Custo de backend</strong>: Firestore com leitura pública e sem autenticação tem custo previsível; salas remotas com sincronização em tempo real mudam o perfil de custo (mais leituras/escritas, listeners ativos) — vale orçar antes de v1.5.</li>
+<li><strong>LGPD/privacidade</strong>: qualquer dado de jogador (mesmo anônimo) em sala remota ou ranking agregado precisa passar pela mesma régua já aplicada à tela de consentimento existente — não introduzir coleta de dados nova sem revisar isso primeiro.</li>
+</ul>
+<footer class="src">Origem: <code>projects-docs/beatspan/ROADMAP.md</code></footer></article>
+<aside class="toc"><b>Nesta página</b><a class="d2" href="#versões">Versões</a><a class="d2" href="#como-ler-este-documento">Como ler este documento</a><a class="d2" href="#ponto-de-partida-estado-atual-resumido">Ponto de partida (estado atual, resumido)</a><a class="d2" href="#os-quatro-eixos-deste-roadmap">Os quatro eixos deste roadmap</a><a class="d2" href="#v11-catálogo-dinâmico-e-expansões-de-conteúdo">v1.1 — Catálogo dinâmico e expansões de conteúdo</a><a class="d3" href="#escopo-proposto">Escopo proposto</a><a class="d3" href="#por-que-priorizar-isso-primeiro">Por que priorizar isso primeiro</a><a class="d2" href="#v12-novos-modos-de-jogo-locais-cartas-físicas">v1.2 — Novos modos de jogo (locais, cartas físicas)</a><a class="d3" href="#escopo-proposto-1">Escopo proposto</a><a class="d3" href="#dependências-e-decisões-a-tomar-antes-de-implementar">Dependências e decisões a tomar antes de implementar</a><a class="d2" href="#v13-modo-digital-em-tela-única-webtablet">v1.3 — Modo digital em tela única (web/tablet)</a><a class="d3" href="#o-que-muda-em-relação-ao-jogo-físico">O que muda em relação ao jogo físico</a><a class="d3" href="#escopo-proposto-2">Escopo proposto</a><a class="d3" href="#riscos-e-perguntas-em-aberto-recomendado-resolver-antes-de-codar">Riscos e perguntas em aberto (recomendado resolver antes de codar)</a><a class="d3" href="#por-que-isso-antes-do-multiplayer-remoto">Por que isso antes do multiplayer remoto</a><a class="d2" href="#v14-conteúdo-social-e-compartilhamento-pós-jogo">v1.4 — Conteúdo social e compartilhamento pós-jogo</a><a class="d3" href="#escopo-proposto-3">Escopo proposto</a><a class="d3" href="#por-que-isso-antes-do-multiplayer-remoto-completo">Por que isso antes do multiplayer remoto completo</a><a class="d2" href="#v15-multiplayer-remoto-fundação">v1.5 — Multiplayer remoto (fundação)</a><a class="d3" href="#por-que-isto-é-diferente-de-tudo-antes">Por que isto é diferente de tudo antes</a><a class="d3" href="#escopo-proposto-para-esta-versão-fundação-não-o-produto-completo">Escopo proposto para esta versão (fundação, não o produto completo)</a><a class="d3" href="#recomendação">Recomendação</a><a class="d2" href="#v16-multiplayer-remoto-produto-completo-rankings">v1.6 — Multiplayer remoto (produto completo) + Rankings</a><a class="d3" href="#escopo-proposto-4">Escopo proposto</a><a class="d2" href="#riscos-e-decisões-transversais-valem-para-todo-o-roadmap">Riscos e decisões transversais (valem para todo o roadmap)</a></aside></div></main>
+<script type="module">window.PD_MERMAID="https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.esm.min.mjs"</script><script>window.PD_ROOT="../"</script><script src="../_static/app.js"></script></body></html>

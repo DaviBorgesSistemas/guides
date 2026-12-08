@@ -1,0 +1,400 @@
+<!doctype html><html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Folio — galeria local de fotos e vídeos · Folio</title><link rel="stylesheet" href="../_static/app.css">
+<style>:root{--accent:#4F55C7}html[data-theme=dark]{--accent:#BFC2FF}</style>
+<script>(function(){var t=localStorage.getItem('pd-theme')||(matchMedia('(prefers-color-scheme:dark)').matches?'dark':'light');document.documentElement.dataset.theme=t})()</script></head><body class="proj"><header class="top"><a class="brand" href="../index.html"><span class="dot"></span>Projetos</a>
+<div class="search"><input id="q" type="search" placeholder="Buscar em todos os projetos…" autocomplete="off"><div id="res" hidden></div></div>
+<button id="theme" type="button" title="Alternar claro/escuro">◐</button></header>
+<main class="wrap"><section class="phead"><img class="plogo" src="assets/icon.svg" alt=""><div><h1>Folio</h1><p>galeria local de fotos e vídeos</p><div class="chips"><span class="chip estado e-desenvolvimento">desenvolvimento</span><span class="chip">Android</span></div></div></section>
+<nav class="tabs"><a href="index.html" class="on">Documentação</a><a href="_prototipos.html" class="">Protótipos <small>1</small></a><a href="_assets.html" class="">Assets <small>5</small></a><a href="_design.html" class="">Design</a></nav>
+<div class="cols"><aside class="docs"><b>Documentos</b><a href="index.html" class="on">Documentação<small>DOCUMENTACAO.md</small></a><a href="ARQUITETURA.html" class="">Arquitetura<small>ARQUITETURA.md</small></a><a href="ROADMAP.html" class="">Roadmap<small>ROADMAP.md</small></a><a href="DEBITOS-E-RISCOS.html" class="">Débitos e riscos<small>DEBITOS-E-RISCOS.md</small></a><a href="STITCH-PROMPTS.html" class="">Prompts do Stitch<small>STITCH-PROMPTS.md</small></a><a href="adr/0001-estrutura-por-feature-e-get-it.html" class="">ADR 0001 — Estrutura por feature, get_it e ValueNotifier<small>adr/0001-estrutura-por-feature-e-get-it.md</small></a><a href="adr/0002-varredura-por-sistema-de-arquivos.html" class="">ADR 0002 — Varredura por sistema de arquivos com MANAGE_EXTE<small>adr/0002-varredura-por-sistema-de-arquivos.md</small></a><a href="adr/0003-lixeira-propria.html" class="">ADR 0003 — Lixeira própria em pasta oculta<small>adr/0003-lixeira-propria.md</small></a><a href="adr/0004-cofre-no-armazenamento-privado.html" class="">ADR 0004 — Cofre no armazenamento privado, com PIN e biometr<small>adr/0004-cofre-no-armazenamento-privado.md</small></a><a href="adr/0005-tema-por-paleta-estatica.html" class="">ADR 0005 — Tema por paleta estática (AppColors)<small>adr/0005-tema-por-paleta-estatica.md</small></a><a href="ASSINATURA-RELEASE.html" class="">Folio — Assinatura do release<small>ASSINATURA-RELEASE.md</small></a><a href="LICENCAS-DEPENDENCIAS.html" class="">Folio — Licenças das dependências<small>LICENCAS-DEPENDENCIAS.md</small></a><a href="POLITICA-DE-PRIVACIDADE.html" class="">Política de privacidade — Folio<small>POLITICA-DE-PRIVACIDADE.md</small></a></aside>
+<article class="md"><h1 id="folio-galeria-local-de-fotos-e-vídeos">Folio — galeria local de fotos e vídeos<a class="anchor" href="#folio-galeria-local-de-fotos-e-vídeos" aria-label="link para esta seção">#</a></h1>
+<p><img src="assets/banner.svg" alt="Folio: sua galeria, organizada por pasta" loading="lazy"></p>
+<div class="tw"><table>
+<thead>
+<tr>
+<th>Ficha</th>
+<th></th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Estado</td>
+<td>desenvolvimento</td>
+</tr>
+<tr>
+<td>Atualizado em</td>
+<td>2026-12-07</td>
+</tr>
+<tr>
+<td>Plataforma</td>
+<td>Android (<code>br.com.dcbsys.folio</code>, versão <code>1.0.0+1</code>), só pt-BR, só retrato</td>
+</tr>
+<tr>
+<td>Stack</td>
+<td>Flutter <code>3.35.7</code> (Dart <code>^3.9.2</code>), <code>get_it</code>, <code>ValueNotifier</code>, <code>shared_preferences</code>; sem backend</td>
+</tr>
+<tr>
+<td>Código</td>
+<td><a href="https://github.com/DaviBorgesSistemas/folio" target="_blank" rel="noopener">github.com/DaviBorgesSistemas/folio</a> (público, ver <a href="DEBITOS-E-RISCOS.html">R-01</a>); cópia local em <code>C:\Projetos\mine\folio</code></td>
+</tr>
+</tbody></table></div>
+<blockquote>
+<p><strong>Fonte:</strong> o código no commit <code>b9c6ff9</code> (40 commits), lido em 2026-12-07. O que é dedução está marcado como <strong>(inferido)</strong> e o que não foi conferido, como <strong>(não verificado)</strong>.</p>
+</blockquote>
+<blockquote>
+<p>⚠️ <strong>Antes de qualquer coisa:</strong> as senhas de assinatura estão versionadas no repositório público. Ver <a href="DEBITOS-E-RISCOS.html">R-01</a>.</p>
+</blockquote>
+<h2 id="1-visão">1. Visão<a class="anchor" href="#1-visão" aria-label="link para esta seção">#</a></h2>
+<p><strong>Em uma frase:</strong> ver, organizar, editar e esconder as fotos e vídeos do celular, pasta por pasta, sem que nada saia do aparelho.</p>
+<pre class="mermaid" data-src="flowchart LR
+    A[&quot;📂 Ler o aparelho&quot;] --&gt; B[&quot;🗂️ Navegar por pasta&quot;]
+    B --&gt; C[&quot;🖼️ Ver&quot;]
+    C --&gt; D[&quot;✂️ Editar&quot;]
+    C --&gt; E[&quot;📦 Organizar&quot;]
+    C --&gt; F[&quot;🔒 Esconder no Cofre&quot;]
+    C --&gt; G[&quot;🗑️ Excluir com volta&quot;]">flowchart LR
+    A[&quot;📂 Ler o aparelho&quot;] --&gt; B[&quot;🗂️ Navegar por pasta&quot;]
+    B --&gt; C[&quot;🖼️ Ver&quot;]
+    C --&gt; D[&quot;✂️ Editar&quot;]
+    C --&gt; E[&quot;📦 Organizar&quot;]
+    C --&gt; F[&quot;🔒 Esconder no Cofre&quot;]
+    C --&gt; G[&quot;🗑️ Excluir com volta&quot;]</pre>
+<p><strong>Problema e público:</strong> quem acumula fotos em várias pastas (câmera, WhatsApp, capturas) e quer arrumá-las num app sem conta, anúncio ou nuvem <strong>(inferido)</strong>.</p>
+<p><strong>Princípios</strong></p>
+<ol>
+<li><strong>Tudo local.</strong> O app de produção não declara a permissão de internet.</li>
+<li><strong>Nada é apagado ou movido sem pedido</strong>, e o que se apaga tem volta (Lixeira).</li>
+<li><strong>A foto original nunca é alterada</strong> pelo editor.</li>
+<li><strong>A interface recua para a foto aparecer.</strong></li>
+</ol>
+<h2 id="2-escopo">2. Escopo<a class="anchor" href="#2-escopo" aria-label="link para esta seção">#</a></h2>
+<div class="tw"><table>
+<thead>
+<tr>
+<th>Funcionalidade</th>
+<th>Situação</th>
+<th>Observação</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Pastas com mosaico, busca, ordenação e visão em lista</td>
+<td>Entregue</td>
+<td></td>
+</tr>
+<tr>
+<td>Todos os arquivos, agrupados por dia ou mês</td>
+<td>Entregue</td>
+<td></td>
+</tr>
+<tr>
+<td>Visualizador de foto e vídeo, zoom e slideshow</td>
+<td>Entregue</td>
+<td></td>
+</tr>
+<tr>
+<td>Editor: cortar, girar, filtros, ajustes, desenho e texto</td>
+<td>Entregue</td>
+<td></td>
+</tr>
+<tr>
+<td>Colagem (até 9 imagens)</td>
+<td>Entregue</td>
+<td></td>
+</tr>
+<tr>
+<td>Mover, copiar, renomear, compartilhar, PDF/impressão, &quot;Abrir com&quot;</td>
+<td>Entregue</td>
+<td>&quot;Abrir com&quot; sem conferência no aparelho (<a href="DEBITOS-E-RISCOS.html">R-07</a>)</td>
+</tr>
+<tr>
+<td>Novo álbum com importação</td>
+<td>Entregue</td>
+<td></td>
+</tr>
+<tr>
+<td>Favoritos</td>
+<td>Entregue</td>
+<td>Presos ao caminho do arquivo (<a href="DEBITOS-E-RISCOS.html">R-06</a>)</td>
+</tr>
+<tr>
+<td>Lixeira com restauração</td>
+<td>Entregue</td>
+<td>Apaga sozinha após 30 dias</td>
+</tr>
+<tr>
+<td>Cofre com PIN e biometria</td>
+<td>Entregue</td>
+<td>Sem criptografia (<a href="DEBITOS-E-RISCOS.html">R-03</a>)</td>
+</tr>
+<tr>
+<td>Tema claro, escuro ou do sistema</td>
+<td>Entregue</td>
+<td></td>
+</tr>
+<tr>
+<td>&quot;Definir como&quot; e &quot;Bloquear&quot; de dentro de uma pasta</td>
+<td>Só no menu</td>
+<td>Mostram &quot;ainda não está disponível&quot; (<a href="DEBITOS-E-RISCOS.html">R-08</a>)</td>
+</tr>
+<tr>
+<td>Publicação na Play Store</td>
+<td>Depois</td>
+<td>Ver <a href="ROADMAP.html">ROADMAP.md</a></td>
+</tr>
+<tr>
+<td>Outros idiomas, paisagem e tablet</td>
+<td>Depois</td>
+<td></td>
+</tr>
+<tr>
+<td>iOS</td>
+<td>Fora</td>
+<td>O repositório não tem projeto iOS</td>
+</tr>
+<tr>
+<td>Conta, nuvem, anúncios, telemetria</td>
+<td>Fora</td>
+<td>Contraria o princípio 1</td>
+</tr>
+</tbody></table></div>
+<h2 id="3-telas-e-fluxos">3. Telas e fluxos<a class="anchor" href="#3-telas-e-fluxos" aria-label="link para esta seção">#</a></h2>
+<div class="tw"><table>
+<thead>
+<tr>
+<th>Tela</th>
+<th>O que se faz nela</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Splash</td>
+<td>Abre o app; depois do primeiro uso, já lê o aparelho</td>
+</tr>
+<tr>
+<td>Boas-vindas</td>
+<td>Entender o app e permitir o acesso</td>
+</tr>
+<tr>
+<td>Permissão</td>
+<td>Ir aos ajustes do Android e saber por que o acesso é pedido</td>
+</tr>
+<tr>
+<td>Leitura</td>
+<td>Acompanhar a contagem por pasta</td>
+</tr>
+<tr>
+<td>Pastas (inicial)</td>
+<td>Abrir pasta, buscar, ordenar, criar álbum, ir para Lixeira, Cofre e Definições</td>
+</tr>
+<tr>
+<td>Todos os arquivos</td>
+<td>Ver tudo por data e selecionar vários</td>
+</tr>
+<tr>
+<td>Dentro da pasta</td>
+<td>Selecionar, compartilhar, favoritar, excluir, copiar, mover, renomear, colagem</td>
+</tr>
+<tr>
+<td>Visualizador</td>
+<td>Girar, favoritar, ver informações, bloquear, excluir, editar, slideshow</td>
+</tr>
+<tr>
+<td>Editor</td>
+<td>Cinco abas: Cortar, Filtros, Ajustes, Desenhar, Texto</td>
+</tr>
+<tr>
+<td>Lixeira</td>
+<td>Restaurar ou excluir para sempre</td>
+</tr>
+<tr>
+<td>Cofre</td>
+<td>Criar PIN, desbloquear, ver e devolver arquivos</td>
+</tr>
+<tr>
+<td>Definições</td>
+<td>Tema, vídeo automático, mídia do WhatsApp, usar Lixeira, enviar registro de erros</td>
+</tr>
+</tbody></table></div>
+<p><strong>Fluxo principal</strong></p>
+<pre class="mermaid" data-src="flowchart TD
+    S([&quot;Splash&quot;]) --&gt; Q{&quot;Primeiro acesso?&quot;}
+    Q -- sim --&gt; W[&quot;Boas-vindas&quot;] --&gt; P[&quot;Permissão&quot;] --&gt; L[&quot;Leitura&quot;] --&gt; H
+    Q -- não --&gt; H[&quot;Pastas&quot;]
+    H --&gt; F[&quot;Dentro da pasta&quot;] --&gt; V[&quot;Visualizador&quot;] --&gt; E[&quot;Editor&quot;]
+    H --&gt; T[&quot;Todos os arquivos&quot;] --&gt; V
+    H --&gt; LX[&quot;Lixeira&quot;]
+    H --&gt; PIN[&quot;PIN ou biometria&quot;] --&gt; CF[&quot;Cofre&quot;]
+    H --&gt; CFG[&quot;Definições&quot;]">flowchart TD
+    S([&quot;Splash&quot;]) --&gt; Q{&quot;Primeiro acesso?&quot;}
+    Q -- sim --&gt; W[&quot;Boas-vindas&quot;] --&gt; P[&quot;Permissão&quot;] --&gt; L[&quot;Leitura&quot;] --&gt; H
+    Q -- não --&gt; H[&quot;Pastas&quot;]
+    H --&gt; F[&quot;Dentro da pasta&quot;] --&gt; V[&quot;Visualizador&quot;] --&gt; E[&quot;Editor&quot;]
+    H --&gt; T[&quot;Todos os arquivos&quot;] --&gt; V
+    H --&gt; LX[&quot;Lixeira&quot;]
+    H --&gt; PIN[&quot;PIN ou biometria&quot;] --&gt; CF[&quot;Cofre&quot;]
+    H --&gt; CFG[&quot;Definições&quot;]</pre>
+<h2 id="4-regras-de-negócio">4. Regras de negócio<a class="anchor" href="#4-regras-de-negócio" aria-label="link para esta seção">#</a></h2>
+<ol>
+<li><strong>Mídia aceita</strong>, pela extensão: <code>jpg jpeg png gif webp bmp heic heif</code> e <code>mp4 mkv mov avi webm 3gp m4v mpeg mpg</code>.</li>
+<li><strong>A leitura ignora</strong> pastas ocultas (nome com <code>.</code>) e a pasta <code>Android</code> da raiz.</li>
+<li><strong>WhatsApp só entra</strong> com a opção ligada (desligada por padrão), e sem stickers, fotos de perfil, avatares, papéis de parede, backups, bancos e status.</li>
+<li><strong>Excluir:</strong> com &quot;Mover para a Lixeira&quot; ligado (padrão), o arquivo pode ser restaurado.</li>
+<li><strong>Lixeira:</strong> itens com mais de <strong>30 dias</strong> são apagados ao abrir o app.</li>
+<li><strong>Restaurar</strong> devolve ao local de origem; se o nome estiver ocupado, acrescenta <code>(1)</code>, <code>(2)</code>. Arquivo sem origem conhecida vai para <code>Pictures/Recuperados</code>.</li>
+<li><strong>Mover e copiar</strong> nunca sobrescrevem, e a origem só é apagada depois de conferir o tamanho da cópia.</li>
+<li><strong>Nome de arquivo ou álbum:</strong> não vazio, sem <code>/</code> ou <code>\</code>, diferente de <code>.</code> e <code>..</code>, até 255 bytes.</li>
+<li><strong>Novo álbum</strong> é uma pasta em <code>Pictures/</code>.</li>
+<li><strong>PIN do Cofre:</strong> 4, 6 ou 8 dígitos. Não há recuperação, e desinstalar o app apaga o Cofre.</li>
+<li><strong>Erros de PIN:</strong> os 4 primeiros não geram espera; o 5º espera 30 s, dobrando a cada erro, até 1 h. Reiniciar o app não zera.</li>
+<li><strong>O Cofre fecha</strong> depois de 10 s com o app em segundo plano e bloqueia captura de tela.</li>
+<li><strong>O registro de erros</strong> (<code>folio.log</code>, até 256 KB) tira caminhos de arquivo e só sai do aparelho se o usuário compartilhar.</li>
+</ol>
+<h2 id="5-dados-e-arquitetura">5. Dados e arquitetura<a class="anchor" href="#5-dados-e-arquitetura" aria-label="link para esta seção">#</a></h2>
+<p>Não há servidor nem banco. As mídias são os próprios arquivos do aparelho; favoritos, definições e o hash do PIN ficam em <code>shared_preferences</code>; a Lixeira e o Cofre são pastas com um índice JSON. Detalhes em <a href="ARQUITETURA.html">ARQUITETURA.md</a>.</p>
+<h2 id="6-identidade-visual">6. Identidade visual<a class="anchor" href="#6-identidade-visual" aria-label="link para esta seção">#</a></h2>
+<p>Material 3 escuro com camadas de <strong>vidro fosco</strong> sobre três brilhos suaves (violeta, rosa e verde-água): calmo, para a foto ser o destaque. Existe tema claro. Fonte única: <strong>Plus Jakarta Sans</strong>. Fonte da verdade das cores: <code>lib/core/theme/app_colors.dart</code>.</p>
+<div class="tw"><table>
+<thead>
+<tr>
+<th>Token</th>
+<th>Escuro</th>
+<th>Claro</th>
+<th>Uso</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><code>bg</code></td>
+<td><code>#121318</code></td>
+<td><code>#E6E5F2</code></td>
+<td>fundo</td>
+</tr>
+<tr>
+<td><code>surface</code></td>
+<td><code>#1E1F25</code></td>
+<td><code>#FFFFFF</code></td>
+<td>superfícies</td>
+</tr>
+<tr>
+<td><code>text</code> / <code>muted</code></td>
+<td><code>#E3E1E9</code> / <code>#C5C5D0</code></td>
+<td><code>#1B1B21</code> / <code>#5B5C69</code></td>
+<td>texto</td>
+</tr>
+<tr>
+<td><code>accent</code></td>
+<td><code>#BFC2FF</code></td>
+<td><code>#4F55C7</code></td>
+<td>único acento</td>
+</tr>
+<tr>
+<td><code>danger</code></td>
+<td><code>#FFB4AB</code></td>
+<td><code>#BA1A1A</code></td>
+<td>excluir e descartar</td>
+</tr>
+</tbody></table></div>
+<p><strong>Marca:</strong> uma pilha de três fotos em leque, a da frente com sol coral e montanhas violeta: é uma galeria (<a href="assets/icon.svg">icon.svg</a>, <a href="assets/icon.png">icon.png</a>). Prompts de tela em <a href="STITCH-PROMPTS.html">STITCH-PROMPTS.md</a>.</p>
+<h2 id="7-como-rodar-ou-visualizar">7. Como rodar ou visualizar<a class="anchor" href="#7-como-rodar-ou-visualizar" aria-label="link para esta seção">#</a></h2>
+<p><strong>Protótipo:</strong> abra <a href="prototipo/folio.html" target="_blank" rel="noopener">prototipo/folio.html</a> no navegador (com <code>#pastas</code> no fim do endereço pula o onboarding).</p>
+<p><strong>App:</strong> precisa do Flutter e de um aparelho ou emulador Android.</p>
+<pre><code class="language-bash">flutter pub get
+flutter run</code></pre>
+<p>Atalhos em <code>rps.yaml</code>: <code>run</code>, <code>apk</code>, <code>apk:split</code>, <code>test</code>, <code>analyze</code>, <code>format</code>, <code>icons</code>, <code>splash</code>. Para o release, ver <a href="ASSINATURA-RELEASE.html">ASSINATURA-RELEASE.md</a>.</p>
+<p>Conferido em 2026-12-07: <code>flutter analyze</code> sem problemas e 166 testes aprovados em <code>flutter test</code>. Testes de integração, build de APK e execução em aparelho <strong>não</strong> foram conferidos.</p>
+<blockquote>
+<p>⚠️ <code>flutter test integration_test</code> <strong>desinstala o app</strong> no final e apaga PIN, preferências e Cofre. Use só emulador ou aparelho de teste.</p>
+</blockquote>
+<h2 id="8-roteiro">8. Roteiro<a class="anchor" href="#8-roteiro" aria-label="link para esta seção">#</a></h2>
+<p>As versões estão no <a href="ROADMAP.html">ROADMAP.md</a>.</p>
+<div class="tw"><table>
+<thead>
+<tr>
+<th>Etapa</th>
+<th>Entrega</th>
+<th>Pronto quando</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>1. Segurança</td>
+<td>R-01, R-02</td>
+<td>Senhas trocadas e fora do git; backup do Android sem o Cofre</td>
+</tr>
+<tr>
+<td>2. Conferir no aparelho</td>
+<td>R-07</td>
+<td>Roteiro executado e falhas registradas</td>
+</tr>
+<tr>
+<td>3. Cofre de verdade</td>
+<td>R-03</td>
+<td>Arquivos ilegíveis sem a chave</td>
+</tr>
+<tr>
+<td>4. Publicável</td>
+<td>R-04, R-16</td>
+<td>Permissão justificada, licença e política preenchidas</td>
+</tr>
+</tbody></table></div>
+<h2 id="9-pontos-em-aberto">9. Pontos em aberto<a class="anchor" href="#9-pontos-em-aberto" aria-label="link para esta seção">#</a></h2>
+<ul>
+<li><input disabled="" type="checkbox"> <strong>O app está em uso no dia a dia ou vai ser publicado?</strong> O código está funcional e o <code>ORDEM-PROJETOS.md</code> o dá como concluído, mas não há publicação. Se já é uso real, o estado passa a <code>lancado</code>.</li>
+<li><input disabled="" type="checkbox"> Publicar na Play Store? A permissão de acesso a todos os arquivos exige justificativa à Google.</li>
+<li><input disabled="" type="checkbox"> Qual licença usar?</li>
+<li><input disabled="" type="checkbox"> Qual e-mail de contato na <a href="POLITICA-DE-PRIVACIDADE.html">política de privacidade</a>?</li>
+<li><input disabled="" type="checkbox"> Apagar a pasta <code>docs/</code> do repositório do app, agora que a documentação mora aqui? (<a href="DEBITOS-E-RISCOS.html">R-14</a>)</li>
+</ul>
+<h2 id="10-arquivos-e-fontes">10. Arquivos e fontes<a class="anchor" href="#10-arquivos-e-fontes" aria-label="link para esta seção">#</a></h2>
+<div class="tw"><table>
+<thead>
+<tr>
+<th>Arquivo</th>
+<th>Conteúdo</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><a href="ARQUITETURA.html">ARQUITETURA.md</a></td>
+<td>Camadas, decisões, dados, fluxos, segurança, testes e entrega</td>
+</tr>
+<tr>
+<td><a href="ROADMAP.html">ROADMAP.md</a></td>
+<td>Próximas versões</td>
+</tr>
+<tr>
+<td><a href="DEBITOS-E-RISCOS.html">DEBITOS-E-RISCOS.md</a></td>
+<td>Achados no código, com severidade e correção</td>
+</tr>
+<tr>
+<td><a href="adr/">adr/</a></td>
+<td>Cinco decisões de arquitetura</td>
+</tr>
+<tr>
+<td><a href="ASSINATURA-RELEASE.html">ASSINATURA-RELEASE.md</a></td>
+<td>Como assinar o release</td>
+</tr>
+<tr>
+<td><a href="POLITICA-DE-PRIVACIDADE.html">POLITICA-DE-PRIVACIDADE.md</a></td>
+<td>Rascunho da política</td>
+</tr>
+<tr>
+<td><a href="LICENCAS-DEPENDENCIAS.html">LICENCAS-DEPENDENCIAS.md</a></td>
+<td>Licenças das dependências</td>
+</tr>
+<tr>
+<td><a href="STITCH-PROMPTS.html">STITCH-PROMPTS.md</a></td>
+<td>Design system e prompts de tela</td>
+</tr>
+<tr>
+<td><a href="prototipo/folio.html" target="_blank" rel="noopener">prototipo/folio.html</a></td>
+<td>Protótipo navegável</td>
+</tr>
+<tr>
+<td><a href="assets/">assets/</a></td>
+<td>Banner e ícone</td>
+</tr>
+<tr>
+<td><a href="design/design-system.html" target="_blank" rel="noopener">design/design-system.html</a> e <a href="design/storybook.html" target="_blank" rel="noopener">design/storybook.html</a></td>
+<td>Design system (cores, fontes, formas) e catálogo de componentes, gerados de <a href="design/design.json">design/design.json</a> com <code>node scripts/gtw proto projeto &lt;pasta&gt;</code></td>
+</tr>
+</tbody></table></div>
+<p>No repositório do app ficam <code>README.md</code>, <code>CHANGELOG.md</code> e <code>CONTRIBUTING.md</code>. Em <code>docs/</code> de lá continuam, sem cópia aqui: os tutoriais (<code>guia-folio-flutter.md</code>, <code>guia-passo-a-passo.md</code>, <code>guia-tela-lendo-seu-celular.md</code>), o <code>Folio.fig</code>, as telas exportadas do Stitch e as evidências da análise de 2026-12-04.</p>
+<footer class="src">Origem: <code>projects-docs/folio/DOCUMENTACAO.md</code></footer></article>
+<aside class="toc"><b>Nesta página</b><a class="d2" href="#1-visão">1. Visão</a><a class="d2" href="#2-escopo">2. Escopo</a><a class="d2" href="#3-telas-e-fluxos">3. Telas e fluxos</a><a class="d2" href="#4-regras-de-negócio">4. Regras de negócio</a><a class="d2" href="#5-dados-e-arquitetura">5. Dados e arquitetura</a><a class="d2" href="#6-identidade-visual">6. Identidade visual</a><a class="d2" href="#7-como-rodar-ou-visualizar">7. Como rodar ou visualizar</a><a class="d2" href="#8-roteiro">8. Roteiro</a><a class="d2" href="#9-pontos-em-aberto">9. Pontos em aberto</a><a class="d2" href="#10-arquivos-e-fontes">10. Arquivos e fontes</a></aside></div></main>
+<script type="module">window.PD_MERMAID="https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.esm.min.mjs"</script><script>window.PD_ROOT="../"</script><script src="../_static/app.js"></script></body></html>

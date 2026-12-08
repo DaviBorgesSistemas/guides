@@ -1,0 +1,117 @@
+<!doctype html><html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Evolift — Arquitetura · Evolift</title><link rel="stylesheet" href="../_static/app.css">
+<style>:root{--accent:#E8430C}html[data-theme=dark]{--accent:#E8430C}</style>
+<script>(function(){var t=localStorage.getItem('pd-theme')||(matchMedia('(prefers-color-scheme:dark)').matches?'dark':'light');document.documentElement.dataset.theme=t})()</script></head><body class="proj"><header class="top"><a class="brand" href="../index.html"><span class="dot"></span>Projetos</a>
+<div class="search"><input id="q" type="search" placeholder="Buscar em todos os projetos…" autocomplete="off"><div id="res" hidden></div></div>
+<button id="theme" type="button" title="Alternar claro/escuro">◐</button></header>
+<main class="wrap"><section class="phead"><img class="plogo" src="assets/logo.svg" alt=""><div><h1>Evolift</h1><p>registro de treino sem academia específica</p><div class="chips"><span class="chip estado e-prototipo">prototipo</span><span class="chip">Android</span></div></div></section>
+<nav class="tabs"><a href="index.html" class="on">Documentação</a><a href="_prototipos.html" class="">Protótipos <small>1</small></a><a href="_assets.html" class="">Assets <small>2</small></a><a href="_design.html" class="">Design</a></nav>
+<div class="cols"><aside class="docs"><b>Documentos</b><a href="index.html" class="">Documentação<small>DOCUMENTACAO.md</small></a><a href="ARQUITETURA.html" class="on">Arquitetura<small>ARQUITETURA.md</small></a><a href="STITCH-PROMPTS.html" class="">Prompts do Stitch<small>STITCH-PROMPTS.md</small></a></aside>
+<article class="md"><h1 id="evolift-arquitetura">Evolift — Arquitetura<a class="anchor" href="#evolift-arquitetura" aria-label="link para esta seção">#</a></h1>
+<blockquote>
+<p>Atualizado em 2026-12-07. Base: <strong>proposta, ainda sem código.</strong> Visão de produto na <a href="index.html">DOCUMENTACAO.md</a>.</p>
+</blockquote>
+<h2 id="1-visão-em-camadas">1. Visão em camadas<a class="anchor" href="#1-visão-em-camadas" aria-label="link para esta seção">#</a></h2>
+<p>Flutter, Hive e <code>go_router</code>, no mesmo padrão previsto para o Tagfit. O domínio fica em Dart puro para o Tagfit poder herdá-lo.</p>
+<pre class="mermaid" data-src="flowchart LR
+    F[&quot;features&lt;br/&gt;telas e estado&quot;] --&gt; D[&quot;domain&lt;br/&gt;modelos e regras&lt;br/&gt;(Dart puro)&quot;]
+    R[&quot;data&lt;br/&gt;repositórios&quot;] -- implementa --&gt; D
+    R --&gt; H[(&quot;Hive&lt;br/&gt;no aparelho&quot;)]
+    G[&quot;Tagfit&quot;] -. reaproveita .-&gt; D">flowchart LR
+    F[&quot;features&lt;br/&gt;telas e estado&quot;] --&gt; D[&quot;domain&lt;br/&gt;modelos e regras&lt;br/&gt;(Dart puro)&quot;]
+    R[&quot;data&lt;br/&gt;repositórios&quot;] -- implementa --&gt; D
+    R --&gt; H[(&quot;Hive&lt;br/&gt;no aparelho&quot;)]
+    G[&quot;Tagfit&quot;] -. reaproveita .-&gt; D</pre>
+<h2 id="2-decisões">2. Decisões<a class="anchor" href="#2-decisões" aria-label="link para esta seção">#</a></h2>
+<div class="tw"><table>
+<thead>
+<tr>
+<th>Tema</th>
+<th>Escolha</th>
+<th>Descartado</th>
+<th>Por quê</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Persistência</td>
+<td>Hive, 100% local</td>
+<td>Backend e conta</td>
+<td>Princípio &quot;offline e sem conta&quot;; o CSV é o backup</td>
+</tr>
+<tr>
+<td>Domínio</td>
+<td>Dart puro, sem Flutter</td>
+<td>Regras dentro das telas</td>
+<td>O Tagfit herda o núcleo</td>
+</tr>
+<tr>
+<td>Unidades</td>
+<td>Sempre kg e cm guardados</td>
+<td>Guardar na unidade exibida</td>
+<td>Evita o erro do protótipo em libras</td>
+</tr>
+<tr>
+<td>Identificação</td>
+<td><code>exerciseId</code> fixo</td>
+<td>Nome do exercício</td>
+<td>Renomear não pode quebrar o histórico</td>
+</tr>
+<tr>
+<td>Recordes e estatísticas</td>
+<td>Calculados do histórico</td>
+<td>Tabela própria</td>
+<td>Uma fonte só, sem divergir</td>
+</tr>
+</tbody></table></div>
+<h2 id="3-estrutura-de-pastas">3. Estrutura de pastas<a class="anchor" href="#3-estrutura-de-pastas" aria-label="link para esta seção">#</a></h2>
+<pre><code>lib/
+├── core/            tema (tokens), rotas, inicialização do Hive
+├── domain/          modelos e regras da seção 4 da DOCUMENTACAO, em Dart puro
+├── data/            repositórios: rotinas, treinos, exercícios, ajustes
+└── features/        home, player, exercises, stats, profile</code></pre>
+<h2 id="4-modelo-de-dados">4. Modelo de dados<a class="anchor" href="#4-modelo-de-dados" aria-label="link para esta seção">#</a></h2>
+<div class="tw"><table>
+<thead>
+<tr>
+<th>Entidade</th>
+<th>Campos principais</th>
+<th>Relações</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><code>Exercise</code></td>
+<td><code>id</code>, <code>name</code>, <code>muscle</code>, <code>equipment</code>, <code>timed</code></td>
+<td>Catálogo mais os criados pelo usuário</td>
+</tr>
+<tr>
+<td><code>Routine</code></td>
+<td><code>id</code>, <code>name</code>, <code>exercises</code></td>
+<td>A ordem da lista é a ordem do treino</td>
+</tr>
+<tr>
+<td><code>PlannedExercise</code></td>
+<td><code>exerciseId</code>, <code>notes</code>, <code>restSeconds</code>, <code>sets</code></td>
+<td>Pertence a uma rotina ou a um treino</td>
+</tr>
+<tr>
+<td><code>SetEntry</code></td>
+<td><code>amount</code>, <code>weightKg</code>, <code>done</code></td>
+<td><code>amount</code> é repetições ou segundos</td>
+</tr>
+<tr>
+<td><code>Workout</code></td>
+<td><code>id</code>, <code>name</code>, <code>routineId?</code>, <code>startedAt</code>, <code>finishedAt?</code>, <code>restEndsAt?</code>, <code>exercises</code></td>
+<td>Em andamento quando <code>finishedAt</code> é nulo</td>
+</tr>
+</tbody></table></div>
+<h2 id="5-fluxos-de-ponta-a-ponta">5. Fluxos de ponta a ponta<a class="anchor" href="#5-fluxos-de-ponta-a-ponta" aria-label="link para esta seção">#</a></h2>
+<p><strong>Treino em andamento:</strong> o treino é gravado a cada mudança. Se o app for fechado ou morto no meio, ao abrir o <code>Workout</code> com <code>finishedAt</code> nulo é retomado, com o descanso restante calculado por <code>restEndsAt</code>. Ao finalizar, só as séries concluídas entram no histórico; sem nenhuma, o app oferece descartar.</p>
+<h2 id="6-integrações-externas">6. Integrações externas<a class="anchor" href="#6-integrações-externas" aria-label="link para esta seção">#</a></h2>
+<p>Nenhuma. O app não usa rede, e as fontes (Poppins e DM Mono) entram como asset, ao contrário do protótipo.</p>
+<h2 id="7-segurança">7. Segurança<a class="anchor" href="#7-segurança" aria-label="link para esta seção">#</a></h2>
+<p>Sem conta e sem dados sensíveis além do histórico de treino, que fica no aparelho. A exportação em CSV é a única saída de dados, e só por ação do usuário.</p>
+<h2 id="8-testes-e-entrega">8. Testes e entrega<a class="anchor" href="#8-testes-e-entrega" aria-label="link para esta seção">#</a></h2>
+<p>Sprint 1 cobre o domínio com testes de Dart puro (recorde, 1RM, sugestão, sequência e duração). Entrega, CI e publicação ainda não definidos.</p>
+<footer class="src">Origem: <code>projects-docs/evolift/ARQUITETURA.md</code></footer></article>
+<aside class="toc"><b>Nesta página</b><a class="d2" href="#1-visão-em-camadas">1. Visão em camadas</a><a class="d2" href="#2-decisões">2. Decisões</a><a class="d2" href="#3-estrutura-de-pastas">3. Estrutura de pastas</a><a class="d2" href="#4-modelo-de-dados">4. Modelo de dados</a><a class="d2" href="#5-fluxos-de-ponta-a-ponta">5. Fluxos de ponta a ponta</a><a class="d2" href="#6-integrações-externas">6. Integrações externas</a><a class="d2" href="#7-segurança">7. Segurança</a><a class="d2" href="#8-testes-e-entrega">8. Testes e entrega</a></aside></div></main>
+<script type="module">window.PD_MERMAID="https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.esm.min.mjs"</script><script>window.PD_ROOT="../"</script><script src="../_static/app.js"></script></body></html>

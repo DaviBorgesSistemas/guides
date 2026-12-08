@@ -1,0 +1,179 @@
+<!doctype html><html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Beatspan — Do catálogo à carta impressa · Beatspan</title><link rel="stylesheet" href="../_static/app.css">
+<style>:root{--accent:#FF1B8D}html[data-theme=dark]{--accent:#FF1B8D}</style>
+<script>(function(){var t=localStorage.getItem('pd-theme')||(matchMedia('(prefers-color-scheme:dark)').matches?'dark':'light');document.documentElement.dataset.theme=t})()</script></head><body class="proj"><header class="top"><a class="brand" href="../index.html"><span class="dot"></span>Projetos</a>
+<div class="search"><input id="q" type="search" placeholder="Buscar em todos os projetos…" autocomplete="off"><div id="res" hidden></div></div>
+<button id="theme" type="button" title="Alternar claro/escuro">◐</button></header>
+<main class="wrap"><section class="phead"><img class="plogo" src="assets/icon.png" alt=""><div><h1>Beatspan</h1><p>jogo de cartas de música com QR code</p><div class="chips"><span class="chip estado e-pausado">pausado</span><span class="chip">Android</span></div></div></section>
+<nav class="tabs"><a href="index.html" class="on">Documentação</a><a href="_prototipos.html" class="">Protótipos <small>2</small></a><a href="_assets.html" class="">Assets <small>3</small></a><a href="_design.html" class="">Design</a></nav>
+<div class="cols"><aside class="docs"><b>Documentos</b><a href="index.html" class="">Documentação<small>DOCUMENTACAO.md</small></a><a href="ARQUITETURA.html" class="">Arquitetura<small>ARQUITETURA.md</small></a><a href="ROADMAP.html" class="">Roadmap<small>ROADMAP.md</small></a><a href="DEBITOS-E-RISCOS.html" class="">Débitos e riscos<small>DEBITOS-E-RISCOS.md</small></a><a href="STITCH-PROMPTS.html" class="">Prompts do Stitch<small>STITCH-PROMPTS.md</small></a><a href="GERAR-SHA1.html" class="">Como gerar o SHA-1 / SHA-256 do keystore de debug<small>GERAR-SHA1.md</small></a><a href="PIPELINE-CARTAS.html" class="on">Beatspan — Do catálogo à carta impressa<small>PIPELINE-CARTAS.md</small></a></aside>
+<article class="md"><h1 id="beatspan-do-catálogo-à-carta-impressa">Beatspan — Do catálogo à carta impressa<a class="anchor" href="#beatspan-do-catálogo-à-carta-impressa" aria-label="link para esta seção">#</a></h1>
+<blockquote>
+<p>Como uma música vira uma carta jogável: lista de músicas → playlist no Spotify → coleção <code>musicas</code> no Firestore → lote da Prensa → impressão. Baseado em <code>scripts/</code>, <code>assets/lista_corrigida_apenas_musicas.txt</code> e <a href="ferramentas/prensa-beatspan.html" target="_blank" rel="noopener">ferramentas/prensa-beatspan.html</a>. Complementa a <a href="index.html">DOCUMENTACAO.md</a>.</p>
+</blockquote>
+<p><img src="assets/carta.svg" alt="Frente e verso de uma carta" loading="lazy"></p>
+<h2 id="1-a-invariante-que-tudo-sustenta">1. A invariante que tudo sustenta<a class="anchor" href="#1-a-invariante-que-tudo-sustenta" aria-label="link para esta seção">#</a></h2>
+<p><strong>O número da carta é a posição da faixa na playlist &quot;Beatspan&quot; do Spotify.</strong> O código <code>0006</code> impresso no QR é o ID do documento <code>musicas/0006</code>, e esse ID foi atribuído por <code>enumerate(playlist, start=1)</code>. Se a playlist mudar de ordem depois do import, as cartas já impressas apontam para músicas erradas, e <strong>nada no app ou no Firestore detecta isso</strong>.</p>
+<pre class="mermaid" data-src="flowchart LR
+    subgraph antes[&quot;Quando a carta foi impressa&quot;]
+        A1[&quot;Carta 0002&quot;] --&gt; A2[&quot;2ª faixa da playlist: Raridade ✅&quot;]
+    end
+    subgraph depois[&quot;Se a 1ª faixa for removida e o import rodar de novo&quot;]
+        B1[&quot;Carta 0002&quot;] --&gt; B2[&quot;Outra música ❌&quot;]
+    end
+    antes --&gt; depois">flowchart LR
+    subgraph antes[&quot;Quando a carta foi impressa&quot;]
+        A1[&quot;Carta 0002&quot;] --&gt; A2[&quot;2ª faixa da playlist: Raridade ✅&quot;]
+    end
+    subgraph depois[&quot;Se a 1ª faixa for removida e o import rodar de novo&quot;]
+        B1[&quot;Carta 0002&quot;] --&gt; B2[&quot;Outra música ❌&quot;]
+    end
+    antes --&gt; depois</pre>
+<p>Regras que decorrem disso:</p>
+<ol>
+<li>Nunca reordenar nem remover faixas da playlist depois de imprimir. Só acrescentar no fim.</li>
+<li>Para acrescentar cartas, re-rodar <code>firestore_musicas_import.py</code> <strong>sem <code>--start</code></strong> (padrão 1) sobre a playlist completa: como a escrita é <code>set</code> por código e a ordem não mudou, os documentos antigos são regravados com o mesmo conteúdo e os novos entram no fim. <code>--start</code> renumera a playlist <strong>inteira</strong> a partir do valor informado (não pula faixas já importadas); usá-lo com valor diferente de 1 desloca todos os códigos.</li>
+<li>Gerar o lote da Prensa (<code>generate_prensa_bulk.py</code>) a partir da <strong>mesma</strong> playlist e ordem do import.</li>
+</ol>
+<h2 id="2-etapas">2. Etapas<a class="anchor" href="#2-etapas" aria-label="link para esta seção">#</a></h2>
+<pre class="mermaid" data-src="flowchart TD
+    A[&quot;assets/lista_corrigida_apenas_musicas.txt&lt;br/&gt;455 linhas: N:ANO - Título (Artista)&quot;] --&gt;|spotify_playlist_sync.py| B[&quot;Playlist Spotify 'Beatspan'&quot;]
+    A --&gt;|e relatório CSV| R[&quot;scripts/spotify_sync_report.csv&quot;]
+    B --&gt;|firestore_musicas_import.py| C[(&quot;Firestore musicas/0001…0409&quot;)]
+    B --&gt;|generate_prensa_bulk.py + A + R| D[&quot;scripts/prensa_bulk.txt&lt;br/&gt;codigo;ano;artista;musica&quot;]
+    D --&gt;|Colar em lote| E[&quot;Prensa Beatspan (HTML)&quot;]
+    E --&gt;|imprimir frente e verso| F[&quot;Cartas físicas com QR&quot;]
+    F --&gt;|escanear no app| C">flowchart TD
+    A[&quot;assets/lista_corrigida_apenas_musicas.txt&lt;br/&gt;455 linhas: N:ANO - Título (Artista)&quot;] --&gt;|spotify_playlist_sync.py| B[&quot;Playlist Spotify 'Beatspan'&quot;]
+    A --&gt;|e relatório CSV| R[&quot;scripts/spotify_sync_report.csv&quot;]
+    B --&gt;|firestore_musicas_import.py| C[(&quot;Firestore musicas/0001…0409&quot;)]
+    B --&gt;|generate_prensa_bulk.py + A + R| D[&quot;scripts/prensa_bulk.txt&lt;br/&gt;codigo;ano;artista;musica&quot;]
+    D --&gt;|Colar em lote| E[&quot;Prensa Beatspan (HTML)&quot;]
+    E --&gt;|imprimir frente e verso| F[&quot;Cartas físicas com QR&quot;]
+    F --&gt;|escanear no app| C</pre>
+<h3 id="21-lista-de-origem">2.1 Lista de origem<a class="anchor" href="#21-lista-de-origem" aria-label="link para esta seção">#</a></h3>
+<p><code>assets/lista_corrigida_apenas_musicas.txt</code>: cabeçalho &quot;Lista Gospel Brasileira Revisada - 300 Músicas&quot; e <strong>455 linhas</strong> no formato <code>N:ANO - Título (Artista)</code>. O ano é a fonte do ano impresso na frente da carta (não existe no Firestore). O artista pode conter parênteses; os scripts leem o último par de parênteses balanceado.</p>
+<h3 id="22-sincronizar-com-a-playlist-spotify_playlist_syncpy">2.2 Sincronizar com a playlist — <code>spotify_playlist_sync.py</code><a class="anchor" href="#22-sincronizar-com-a-playlist-spotify_playlist_syncpy" aria-label="link para esta seção">#</a></h3>
+<ul>
+<li>Procura cada música no Spotify com consultas cada vez mais frouxas e confere o artista; adiciona à playlist <code>Beatspan</code> as que ainda não estão nela.</li>
+<li>Estados no relatório <code>scripts/spotify_sync_report.csv</code>: <code>confident_match</code>, <code>low_confidence_match</code>, <code>not_found</code>, <code>already_in_playlist</code>.</li>
+<li>Estado atual do relatório: <strong>450 linhas; 439 <code>already_in_playlist</code>; 11 <code>low_confidence_match</code></strong>. As 11 de baixa confiança precisam de revisão manual (várias músicas têm vários intérpretes; hinos da Harpa Cristã podem não existir com aquele nome).</li>
+<li><code>--dry-run</code> simula sem alterar a playlist.</li>
+<li>Escopos OAuth: <code>playlist-modify-public/private</code>, <code>playlist-read-private/collaborative</code>.</li>
+</ul>
+<p>Diferença de contagem: 455 linhas na lista contra 450 no relatório; as 5 restantes provavelmente não casaram com o formato esperado <strong>(inferido; não verificado)</strong>.</p>
+<h3 id="23-importar-para-o-firestore-firestore_musicas_importpy">2.3 Importar para o Firestore — <code>firestore_musicas_import.py</code><a class="anchor" href="#23-importar-para-o-firestore-firestore_musicas_importpy" aria-label="link para esta seção">#</a></h3>
+<pre><code class="language-bash">python scripts/firestore_musicas_import.py --service-account &lt;chave.json&gt; --dry-run
+python scripts/firestore_musicas_import.py --service-account &lt;chave.json&gt;</code></pre>
+<ul>
+<li>Lê as faixas da playlist (<code>--playlist</code>, padrão <code>Beatspan</code>), atribui <code>0001, 0002, …</code> na ordem (<code>--start</code> muda o primeiro número) e escreve em <code>musicas/&lt;código&gt;</code> os campos <code>spotify_id</code> e <code>spotify_uri</code>.</li>
+<li>Escrita em lotes de 400 documentos (<code>set</code>, sobrescreve).</li>
+<li>Usa <strong>Admin SDK</strong> (service account) — por isso as regras de segurança, que bloqueiam escrita de clientes, não se aplicam.</li>
+<li>Resultado atual: <strong>409 faixas</strong> → documentos <code>0001</code>–<code>0409</code>.</li>
+</ul>
+<blockquote>
+<p>A chave da service account <strong>não deve ficar no repositório</strong> (ver R-01 em <a href="DEBITOS-E-RISCOS.html">DEBITOS-E-RISCOS.md</a>).</p>
+</blockquote>
+<h3 id="24-gerar-o-lote-da-prensa-generate_prensa_bulkpy">2.4 Gerar o lote da Prensa — <code>generate_prensa_bulk.py</code><a class="anchor" href="#24-gerar-o-lote-da-prensa-generate_prensa_bulkpy" aria-label="link para esta seção">#</a></h3>
+<p>Cruza a playlist (ordem e URIs) com a lista (anos) e o relatório CSV (URI → ano/artista/título) e escreve <code>scripts/prensa_bulk.txt</code>, uma carta por linha:</p>
+<pre><code>0001;2008;Regis Danese;Faz Um Milagre em Mim
+0002;2013;Anderson Freire;Raridade</code></pre>
+<p>Faixas da playlist sem correspondência no relatório saem com ano <code>?</code> e o artista/título do Spotify; o script as lista para correção manual. Atual: <strong>409 linhas</strong>.</p>
+<h3 id="25-imprimir">2.5 Imprimir<a class="anchor" href="#25-imprimir" aria-label="link para esta seção">#</a></h3>
+<p>Cole o conteúdo em <strong>&quot;Colar em lote&quot;</strong> na Prensa, confira o domínio, imprima frente e verso.</p>
+<h2 id="3-formato-do-qr-e-domínio">3. Formato do QR e domínio<a class="anchor" href="#3-formato-do-qr-e-domínio" aria-label="link para esta seção">#</a></h2>
+<ul>
+<li>Conteúdo do QR: <code>https://&lt;domínio&gt;/&lt;código&gt;</code>; ex.: <code>https://beatspan.web.app/0006</code>.</li>
+<li>O app aceita três domínios (<code>GameViewModel._beatspanHosts</code>): <code>beatspangame.com</code>, <code>beatspan.web.app</code>, <code>beatspan.firebaseapp.com</code>. A Prensa oferece os mesmos três; o padrão dela é <code>beatspan.web.app</code>.</li>
+<li>Único domínio que o <code>firebase.json</code> publica: o padrão do projeto (<code>beatspan.web.app</code> / <code>beatspan.firebaseapp.com</code>). Para <code>beatspangame.com</code> funcionar para quem <strong>não</strong> tem o app, o domínio precisa estar conectado ao Hosting <strong>(não verificado)</strong>.</li>
+<li><strong>Escolha o domínio antes de imprimir</strong>: ele fica gravado no QR. O app valida o host, então um domínio que o app não aceite produz carta inútil dentro do app.</li>
+<li>Qualquer caminho cai na landing (rewrite <code>**</code> → <code>/index.html</code>), então quem lê o QR sem o app vê a página de download; as lojas ainda estão desabilitadas.</li>
+</ul>
+<h2 id="4-prensa-beatspan-prensa-beatspanhtml">4. Prensa Beatspan (<code>prensa-beatspan.html</code>)<a class="anchor" href="#4-prensa-beatspan-prensa-beatspanhtml" aria-label="link para esta seção">#</a></h2>
+<p>Página única, sem servidor. Barra lateral de controles + área de &quot;prova de impressão&quot;. HTML/CSS/JS puro; <code>qrcodejs</code> 1.0.0 (cdnjs) e Google Fonts (Archivo Black, Barlow Condensed, Work Sans); estado em <code>localStorage</code> (chave <code>beatspan-prensa-v1</code>). Precisa de internet para carregar a biblioteca de QR e as fontes.</p>
+<p><strong>Entrada</strong></p>
+<ul>
+<li>&quot;Nova carta&quot;: código, ano, artista, música, URL opcional do QR.</li>
+<li>&quot;Colar em lote&quot;: uma carta por linha, campos separados por <code>;</code>, três formatos: <code>ano;artista;música</code>, <code>código;ano;artista;música</code>, <code>código;ano;artista;música;url</code>. Código omitido é gerado em sequência (<code>0001</code>…); URL omitida usa domínio padrão + código.</li>
+<li>Lista do baralho: trocar cor (clique no quadrado), editar URL do QR, remover, &quot;Limpar baralho&quot; (confirma).</li>
+</ul>
+<p><strong>Impressão</strong></p>
+<ul>
+<li>Tamanho da carta 3–9 cm (padrão 4,9) e 2–8 cartas por linha (padrão 4).</li>
+<li>Domínio padrão: <code>beatspan.web.app</code>, <code>beatspangame.com</code> ou <code>beatspan.firebaseapp.com</code>.</li>
+<li>Espelhar versos (borda longa; ligado), guias de corte (ligado), mostrar código no verso (desligado).</li>
+<li>&quot;Imprimir baralho&quot; → <code>window.print()</code>; o CSS de impressão esconde a barra e quebra página entre &quot;Frentes&quot; e &quot;Versos&quot;. Na impressora, usar &quot;virar na borda longa&quot;.</li>
+<li>Estimativa de páginas: <code>ceil(cartas / (colunas × 6)) × 2</code> — aproximada; o número de linhas por página é fixo, independente do tamanho da carta.</li>
+</ul>
+<p><strong>Aparência</strong></p>
+<ul>
+<li><strong>Frente:</strong> fundo em 12 cores Material em rotação (<code>#E53935, #D81B60, #8E24AA, #5E35B1, #3949AB, #1E88E5, #00897B, #43A047, #C0CA33, #FFB300, #FB8C00, #546E7A</code>), artista em maiúsculas no topo, ano grande ao centro (Archivo Black), título embaixo; cor do texto por luminância.</li>
+<li><strong>Verso:</strong> fundo <code>#0B0910</code> com anéis em gradiente roxo → rosa e QR central (50 % da carta), nível de correção <strong>H</strong>, convertido para <strong>branco sobre transparente</strong>.</li>
+</ul>
+<p><strong>Tema da ferramenta</strong></p>
+<div class="tw"><table>
+<thead>
+<tr>
+<th>Token</th>
+<th>Claro</th>
+<th>Escuro</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><code>--bg</code></td>
+<td><code>#EEECF4</code></td>
+<td><code>#131019</code></td>
+</tr>
+<tr>
+<td><code>--paper</code></td>
+<td><code>#FFFFFF</code></td>
+<td><code>#1B1725</code></td>
+</tr>
+<tr>
+<td><code>--panel</code></td>
+<td><code>#F7F6FB</code></td>
+<td><code>#1F1A2C</code></td>
+</tr>
+<tr>
+<td><code>--line</code></td>
+<td><code>#DAD6E6</code></td>
+<td><code>#332C46</code></td>
+</tr>
+<tr>
+<td><code>--text</code></td>
+<td><code>#1C1A22</code></td>
+<td><code>#F1EEF8</code></td>
+</tr>
+<tr>
+<td><code>--accent</code></td>
+<td><code>#6C2BFF</code></td>
+<td><code>#9B6BFF</code></td>
+</tr>
+<tr>
+<td><code>--accent-2</code></td>
+<td><code>#FF469E</code></td>
+<td><code>#FF6FB0</code></td>
+</tr>
+</tbody></table></div>
+<p>Claro/escuro automático (<code>prefers-color-scheme</code>), com sobrescrita por <code>data-theme</code>. Primeira abertura carrega 3 cartas de exemplo (Carpenters, Cássia Eller, Legião Urbana) — <strong>não fazem parte do catálogo real</strong>.</p>
+<p><strong>Limites conhecidos</strong></p>
+<ul>
+<li>QR invertido (branco sobre escuro) pode não ser lido por todo leitor; testar com aparelhos reais antes de imprimir tudo <strong>(não testado)</strong>.</li>
+<li>O arquivo não tem <code>&lt;!DOCTYPE&gt;</code>, <code>&lt;html&gt;</code>, <code>&lt;head&gt;</code> nem <code>&lt;body&gt;</code>; roda em modo quirks.</li>
+<li>O código da Prensa <strong>não valida</strong> se o código existe no Firestore: nada impede imprimir <code>0500</code> sem documento correspondente.</li>
+</ul>
+<h2 id="5-gerador-de-qr-de-teste-gerador-qr-testehtml">5. Gerador de QR de teste (<code>gerador-qr-teste.html</code>)<a class="anchor" href="#5-gerador-de-qr-de-teste-gerador-qr-testehtml" aria-label="link para esta seção">#</a></h2>
+<p>Mostra na tela o verso de uma carta, no mesmo desenho da Prensa, para escanear sem imprimir. Recebe o <strong>código</strong> (setas para o anterior e o próximo) e o domínio, e gera <code>https://&lt;domínio&gt;/&lt;código&gt;</code>. Avisa quando o código está fora do catálogo (<code>0001</code>–<code>0409</code>) e tem a opção &quot;Preto no branco&quot;, para comparar a leitura com a versão escura. Precisa de internet para carregar a biblioteca de QR e as fontes.</p>
+<h2 id="6-checklist-para-acrescentar-cartas">6. Checklist para acrescentar cartas<a class="anchor" href="#6-checklist-para-acrescentar-cartas" aria-label="link para esta seção">#</a></h2>
+<ol>
+<li>Adicionar as músicas ao <strong>fim</strong> da lista de origem (<code>N:ANO - Título (Artista)</code>).</li>
+<li><code>python scripts/spotify_playlist_sync.py --dry-run</code>, depois sem <code>--dry-run</code>; revisar <code>low_confidence_match</code> e <code>not_found</code> no CSV.</li>
+<li>Conferir que as novas faixas entraram <strong>no fim</strong> da playlist.</li>
+<li><code>python scripts/firestore_musicas_import.py --service-account &lt;chave&gt; --dry-run</code>; conferir que <code>0001</code> e o último código antigo apontam para as mesmas faixas de antes; depois rodar sem <code>--dry-run</code>.</li>
+<li><code>python scripts/generate_prensa_bulk.py</code> (sempre numera de 1) e usar só as linhas novas.</li>
+<li>Escanear uma carta nova no app (plano Free e Premium) antes de imprimir o lote.</li>
+</ol>
+<p>Atalhos: <code>rps spotify:sync</code> e <code>rps spotify:sync:dry</code>.</p>
+<footer class="src">Origem: <code>projects-docs/beatspan/PIPELINE-CARTAS.md</code></footer></article>
+<aside class="toc"><b>Nesta página</b><a class="d2" href="#1-a-invariante-que-tudo-sustenta">1. A invariante que tudo sustenta</a><a class="d2" href="#2-etapas">2. Etapas</a><a class="d3" href="#21-lista-de-origem">2.1 Lista de origem</a><a class="d3" href="#22-sincronizar-com-a-playlist-spotify_playlist_syncpy">2.2 Sincronizar com a playlist — spotify_playlist_sync.py</a><a class="d3" href="#23-importar-para-o-firestore-firestore_musicas_importpy">2.3 Importar para o Firestore — firestore_musicas_import.py</a><a class="d3" href="#24-gerar-o-lote-da-prensa-generate_prensa_bulkpy">2.4 Gerar o lote da Prensa — generate_prensa_bulk.py</a><a class="d3" href="#25-imprimir">2.5 Imprimir</a><a class="d2" href="#3-formato-do-qr-e-domínio">3. Formato do QR e domínio</a><a class="d2" href="#4-prensa-beatspan-prensa-beatspanhtml">4. Prensa Beatspan (prensa-beatspan.html)</a><a class="d2" href="#5-gerador-de-qr-de-teste-gerador-qr-testehtml">5. Gerador de QR de teste (gerador-qr-teste.html)</a><a class="d2" href="#6-checklist-para-acrescentar-cartas">6. Checklist para acrescentar cartas</a></aside></div></main>
+<script type="module">window.PD_MERMAID="https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.esm.min.mjs"</script><script>window.PD_ROOT="../"</script><script src="../_static/app.js"></script></body></html>

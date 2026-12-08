@@ -1,0 +1,390 @@
+<!doctype html><html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Beatspan — jogo de cartas de música com QR code · Beatspan</title><link rel="stylesheet" href="../_static/app.css">
+<style>:root{--accent:#FF1B8D}html[data-theme=dark]{--accent:#FF1B8D}</style>
+<script>(function(){var t=localStorage.getItem('pd-theme')||(matchMedia('(prefers-color-scheme:dark)').matches?'dark':'light');document.documentElement.dataset.theme=t})()</script></head><body class="proj"><header class="top"><a class="brand" href="../index.html"><span class="dot"></span>Projetos</a>
+<div class="search"><input id="q" type="search" placeholder="Buscar em todos os projetos…" autocomplete="off"><div id="res" hidden></div></div>
+<button id="theme" type="button" title="Alternar claro/escuro">◐</button></header>
+<main class="wrap"><section class="phead"><img class="plogo" src="assets/icon.png" alt=""><div><h1>Beatspan</h1><p>jogo de cartas de música com QR code</p><div class="chips"><span class="chip estado e-pausado">pausado</span><span class="chip">Android</span></div></div></section>
+<nav class="tabs"><a href="index.html" class="on">Documentação</a><a href="_prototipos.html" class="">Protótipos <small>2</small></a><a href="_assets.html" class="">Assets <small>3</small></a><a href="_design.html" class="">Design</a></nav>
+<div class="cols"><aside class="docs"><b>Documentos</b><a href="index.html" class="on">Documentação<small>DOCUMENTACAO.md</small></a><a href="ARQUITETURA.html" class="">Arquitetura<small>ARQUITETURA.md</small></a><a href="ROADMAP.html" class="">Roadmap<small>ROADMAP.md</small></a><a href="DEBITOS-E-RISCOS.html" class="">Débitos e riscos<small>DEBITOS-E-RISCOS.md</small></a><a href="STITCH-PROMPTS.html" class="">Prompts do Stitch<small>STITCH-PROMPTS.md</small></a><a href="GERAR-SHA1.html" class="">Como gerar o SHA-1 / SHA-256 do keystore de debug<small>GERAR-SHA1.md</small></a><a href="PIPELINE-CARTAS.html" class="">Beatspan — Do catálogo à carta impressa<small>PIPELINE-CARTAS.md</small></a></aside>
+<article class="md"><h1 id="beatspan-jogo-de-cartas-de-música-com-qr-code">Beatspan — jogo de cartas de música com QR code<a class="anchor" href="#beatspan-jogo-de-cartas-de-música-com-qr-code" aria-label="link para esta seção">#</a></h1>
+<p><img src="assets/banner.svg" alt="Beatspan: escaneie a carta, ouça e posicione na linha do tempo" loading="lazy"></p>
+<div class="tw"><table>
+<thead>
+<tr>
+<th>Ficha</th>
+<th></th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Estado</td>
+<td>pausado</td>
+</tr>
+<tr>
+<td>Atualizado em</td>
+<td>2026-12-07</td>
+</tr>
+<tr>
+<td>Plataforma</td>
+<td>Android (<code>br.com.dcbsys.beatspan</code>, versão <code>1.0.0+1</code>), só pt-BR</td>
+</tr>
+<tr>
+<td>Stack</td>
+<td>Flutter (Dart <code>^3.9.2</code>), Firebase (Firestore, Hosting, Crashlytics, Analytics), Spotify, iTunes Search</td>
+</tr>
+<tr>
+<td>Código</td>
+<td><a href="https://github.com/DaviBorgesSistemas/Beatspan" target="_blank" rel="noopener">github.com/DaviBorgesSistemas/Beatspan</a> (público, ver <a href="DEBITOS-E-RISCOS.html">R-01</a>); cópia local em <code>C:\Projetos\mine\Beatspan</code></td>
+</tr>
+</tbody></table></div>
+<blockquote>
+<p><strong>Fonte:</strong> o código no commit <code>a7ea1ed</code> (84 commits), lido em 2026-12-07. O que é dedução está marcado como <strong>(inferido)</strong> e o que depende de console externo, como <strong>(não verificado)</strong>.</p>
+</blockquote>
+<blockquote>
+<p>⚠️ <strong>Antes de qualquer coisa:</strong> há credenciais versionadas no repositório público. Ver <a href="DEBITOS-E-RISCOS.html">R-01</a>.</p>
+</blockquote>
+<h2 id="1-visão">1. Visão<a class="anchor" href="#1-visão" aria-label="link para esta seção">#</a></h2>
+<p><strong>Em uma frase:</strong> escanear o QR de uma carta física e ouvir a música, para o grupo adivinhar o ano e posicionar a carta na linha do tempo.</p>
+<pre class="mermaid" data-src="flowchart LR
+    A[&quot;🃏 Pegar uma carta&quot;] --&gt; B[&quot;📱 Escanear o QR&quot;]
+    B --&gt; C[&quot;🎵 Ouvir a música&quot;]
+    C --&gt; D[&quot;🤔 Chutar o ano&quot;]
+    D --&gt; E[&quot;📍 Colocar na linha do tempo&quot;]
+    E --&gt; F[&quot;🔄 Virar e conferir&quot;]
+    F --&gt; A">flowchart LR
+    A[&quot;🃏 Pegar uma carta&quot;] --&gt; B[&quot;📱 Escanear o QR&quot;]
+    B --&gt; C[&quot;🎵 Ouvir a música&quot;]
+    C --&gt; D[&quot;🤔 Chutar o ano&quot;]
+    D --&gt; E[&quot;📍 Colocar na linha do tempo&quot;]
+    E --&gt; F[&quot;🔄 Virar e conferir&quot;]
+    F --&gt; A</pre>
+<p><strong>Público:</strong> grupos jogando em volta de uma mesa, no estilo Hitster. O catálogo atual é de <strong>música gospel brasileira</strong> (409 cartas, <code>0001</code> a <code>0409</code>).</p>
+<p><strong>Princípios</strong></p>
+<ol>
+<li><strong>O jogo é físico.</strong> Rodadas, pontuação e linha do tempo são feitas pelos jogadores com as cartas; o app só escaneia e toca. Sem multiplayer.</li>
+<li><strong>Funciona com ou sem Spotify Premium.</strong> Premium toca a faixa completa; Free toca uma prévia de 30 s.</li>
+<li><strong>Nada é coletado sem consentimento.</strong></li>
+</ol>
+<h2 id="2-escopo">2. Escopo<a class="anchor" href="#2-escopo" aria-label="link para esta seção">#</a></h2>
+<div class="tw"><table>
+<thead>
+<tr>
+<th>Funcionalidade</th>
+<th>Situação</th>
+<th>Observação</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Escanear carta e tocar a faixa</td>
+<td>Entregue</td>
+<td>Premium: faixa completa; Free: prévia</td>
+</tr>
+<tr>
+<td>Escolha de plano e consentimento do Spotify</td>
+<td>Entregue</td>
+<td></td>
+</tr>
+<tr>
+<td>Privacidade (LGPD) com Analytics opt-in</td>
+<td>Entregue</td>
+<td>Revogável em Configurações</td>
+</tr>
+<tr>
+<td>&quot;Vire o telefone&quot; (sensor ou contagem)</td>
+<td>Entregue com defeito</td>
+<td><a href="DEBITOS-E-RISCOS.html">R-15, R-16</a></td>
+</tr>
+<tr>
+<td>Regras e FAQ</td>
+<td>Entregue com conteúdo do Hitster</td>
+<td><a href="DEBITOS-E-RISCOS.html">R-08</a></td>
+</tr>
+<tr>
+<td>Formulário de contato</td>
+<td>Provavelmente não envia</td>
+<td><a href="DEBITOS-E-RISCOS.html">R-03, R-17</a></td>
+</tr>
+<tr>
+<td>Impressão do baralho (Prensa)</td>
+<td>Entregue</td>
+<td><a href="PIPELINE-CARTAS.html">PIPELINE-CARTAS.md</a></td>
+</tr>
+<tr>
+<td>Packs, modos de jogo, modo digital, multiplayer</td>
+<td>Depois</td>
+<td>Proposta no <a href="ROADMAP.html">ROADMAP.md</a></td>
+</tr>
+<tr>
+<td>Pontuação no app</td>
+<td>Fora</td>
+<td>Contraria o princípio 1</td>
+</tr>
+<tr>
+<td>iOS e outros idiomas</td>
+<td>Fora</td>
+<td></td>
+</tr>
+</tbody></table></div>
+<h2 id="3-telas-e-fluxos">3. Telas e fluxos<a class="anchor" href="#3-telas-e-fluxos" aria-label="link para esta seção">#</a></h2>
+<div class="tw"><table>
+<thead>
+<tr>
+<th>Tela (rota)</th>
+<th>O que se faz nela</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Splash (<code>/splash</code>)</td>
+<td>Animação de 3,7 s e decisão da próxima tela</td>
+</tr>
+<tr>
+<td>Privacidade (<code>/privacy-consent</code>)</td>
+<td>Aceitar Política e Termos; ligar ou não o Analytics (desligado por padrão)</td>
+</tr>
+<tr>
+<td>Primeira vez (<code>/first</code>)</td>
+<td>Ler as regras e escolher Premium ou Free</td>
+</tr>
+<tr>
+<td>Conectar Spotify (<code>/change-spotify</code>)</td>
+<td>Virar Premium ou trocar de conta</td>
+</tr>
+<tr>
+<td>Continuar no Free (<code>/connect-spotify-free</code>)</td>
+<td>Confirmar o plano Free</td>
+</tr>
+<tr>
+<td>Home (<code>/home</code>)</td>
+<td>&quot;JOGAR AGORA&quot;, configurações</td>
+</tr>
+<tr>
+<td>Permissão de câmera</td>
+<td>Conceder a câmera, se ainda não houver</td>
+</tr>
+<tr>
+<td>Jogo (<code>/game</code>)</td>
+<td>Escanear o QR</td>
+</tr>
+<tr>
+<td>Vire o telefone</td>
+<td>Virar o aparelho para baixo ou esperar a contagem</td>
+</tr>
+<tr>
+<td>Player</td>
+<td>Premium: sem dados da faixa; prévia: capa, título e artista (<a href="DEBITOS-E-RISCOS.html">R-18</a>)</td>
+</tr>
+<tr>
+<td>Erro</td>
+<td>Título e mensagem conforme a falha</td>
+</tr>
+<tr>
+<td>Configurações (<code>/settings</code>)</td>
+<td>Modo de jogo, &quot;Vire o telefone&quot;, conta Spotify, regras, FAQ, privacidade</td>
+</tr>
+<tr>
+<td>Regras (<code>/rules</code>), FAQ (<code>/faq</code>), Contato (<code>/contact</code>)</td>
+<td>Consultar e enviar mensagem (contato só por links dentro do FAQ)</td>
+</tr>
+<tr>
+<td>Sem internet</td>
+<td>Aviso ao tocar em &quot;JOGAR AGORA&quot; sem conexão</td>
+</tr>
+</tbody></table></div>
+<p><strong>Fluxo principal</strong></p>
+<pre class="mermaid" data-src="flowchart TD
+    S([&quot;Splash&quot;]) --&gt; Q{&quot;Primeiro acesso?&quot;}
+    Q -- sim --&gt; P[&quot;Privacidade&quot;] --&gt; F[&quot;Primeira vez&quot;] --&gt; PL{&quot;Plano&quot;}
+    PL -- Premium --&gt; CS[&quot;Conectar Spotify&quot;] --&gt; H
+    PL -- Free --&gt; CF[&quot;Continuar no Free&quot;] --&gt; H
+    Q -- não --&gt; H[&quot;Home&quot;]
+    H --&gt; CFG[&quot;Configurações&quot;]
+    H -- Jogar agora --&gt; CAM[&quot;Permissão de câmera, se faltar&quot;] --&gt; J[&quot;Escanear&quot;]
+    J --&gt; V{&quot;Vire o telefone ligado?&quot;}
+    V -- sim --&gt; VT[&quot;Virar ou contar&quot;] --&gt; PLAY
+    V -- não --&gt; PLAY[&quot;Player&quot;]
+    J -- falha --&gt; ERR[&quot;Erro&quot;]
+    PLAY -- próxima carta --&gt; J">flowchart TD
+    S([&quot;Splash&quot;]) --&gt; Q{&quot;Primeiro acesso?&quot;}
+    Q -- sim --&gt; P[&quot;Privacidade&quot;] --&gt; F[&quot;Primeira vez&quot;] --&gt; PL{&quot;Plano&quot;}
+    PL -- Premium --&gt; CS[&quot;Conectar Spotify&quot;] --&gt; H
+    PL -- Free --&gt; CF[&quot;Continuar no Free&quot;] --&gt; H
+    Q -- não --&gt; H[&quot;Home&quot;]
+    H --&gt; CFG[&quot;Configurações&quot;]
+    H -- Jogar agora --&gt; CAM[&quot;Permissão de câmera, se faltar&quot;] --&gt; J[&quot;Escanear&quot;]
+    J --&gt; V{&quot;Vire o telefone ligado?&quot;}
+    V -- sim --&gt; VT[&quot;Virar ou contar&quot;] --&gt; PLAY
+    V -- não --&gt; PLAY[&quot;Player&quot;]
+    J -- falha --&gt; ERR[&quot;Erro&quot;]
+    PLAY -- próxima carta --&gt; J</pre>
+<p><strong>Quem lê o QR sem o app</strong> cai na landing page (Firebase Hosting).</p>
+<h2 id="4-regras-de-negócio">4. Regras de negócio<a class="anchor" href="#4-regras-de-negócio" aria-label="link para esta seção">#</a></h2>
+<ol>
+<li><strong>QR válido:</strong> <code>http</code>/<code>https</code>, host <code>beatspangame.com</code>, <code>beatspan.web.app</code> ou <code>beatspan.firebaseapp.com</code>, e último trecho do caminho com 1 a 100 letras ou números. Links do Spotify são recusados.</li>
+<li><strong>O número da carta é a posição da faixa na playlist</strong> do Spotify. Depois de imprimir, não reordene nem remova faixas; só acrescente no fim (<a href="PIPELINE-CARTAS.html#1-a-invariante-que-tudo-sustenta">detalhes</a>).</li>
+<li><strong>Fonte do áudio:</strong> plano Free ou modo &quot;Pré-escuta&quot; tocam a prévia; só Premium no modo &quot;Faixas completas&quot; toca a faixa inteira. Free nunca toca a faixa completa.</li>
+<li><strong>Prévia:</strong> primeiro a do Spotify; sem ela, a do iTunes, buscada por nome e artista.</li>
+<li><strong>Premium sem autorização:</strong> o app tenta tocar a prévia.</li>
+<li><strong>Spotify só após consentimento</strong> do usuário.</li>
+<li><strong>Analytics só liga com os dois aceites</strong> (privacidade e analytics). Crashlytics não coleta em debug.</li>
+<li><strong>O ano da música existe só na carta impressa</strong>, não no Firestore.</li>
+<li><strong>&quot;Vire o telefone&quot;</strong> libera o player quando o aparelho é virado para baixo (acelerômetro <code>z</code> abaixo de <code>-8,5</code>, com apoio do sensor de proximidade) ou quando a contagem termina.</li>
+</ol>
+<h2 id="5-dados-e-arquitetura">5. Dados e arquitetura<a class="anchor" href="#5-dados-e-arquitetura" aria-label="link para esta seção">#</a></h2>
+<p>O app consulta <code>musicas/{codigo}</code> no Firestore, que devolve o <code>spotify_id</code> e o <code>spotify_uri</code>; as preferências (plano, modo, consentimentos) ficam no aparelho. Detalhes em <a href="ARQUITETURA.html">ARQUITETURA.md</a>.</p>
+<h2 id="6-identidade-visual">6. Identidade visual<a class="anchor" href="#6-identidade-visual" aria-label="link para esta seção">#</a></h2>
+<p>Tema escuro fixo, de &quot;festa à noite&quot;, com gradiente de marca violeta → rosa → laranja. Fonte da verdade: <code>lib/presentation/resource/color_manager.dart</code>. Fonte tipográfica: Montserrat.</p>
+<p><strong>Marca:</strong> um &quot;B&quot; com uma cruz vazada (o catálogo é gospel) e barras de equalizador (música), com a assinatura &quot;MUSIC. FAITH. CONNECT.&quot;. Ícone em <a href="assets/icon.png">assets/icon.png</a>; arquivo de design em <code>assets/Beatspan.fig</code> no repositório (não inspecionado).</p>
+<div class="tw"><table>
+<thead>
+<tr>
+<th>Token</th>
+<th>Hex</th>
+<th>Uso</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><code>backgroundColor</code></td>
+<td><code>#08050D</code></td>
+<td>fundo de todas as telas</td>
+</tr>
+<tr>
+<td><code>cardBackground</code></td>
+<td><code>#110B1A</code></td>
+<td>cartões</td>
+</tr>
+<tr>
+<td><code>gradientPurple</code> → <code>gradientPink</code></td>
+<td><code>#6C2BFF</code> → <code>#FF469E</code></td>
+<td>botões primários e gradiente de marca</td>
+</tr>
+<tr>
+<td><code>accentPink</code></td>
+<td><code>#FF1B8D</code></td>
+<td>destaque</td>
+</tr>
+<tr>
+<td><code>textLight</code> / <code>textMuted</code></td>
+<td><code>#F8F7FC</code> / <code>#A9A2B5</code></td>
+<td>texto</td>
+</tr>
+<tr>
+<td><code>primary</code></td>
+<td><code>#2CCBF5</code></td>
+<td>ciano</td>
+</tr>
+<tr>
+<td><code>spotifyGreen</code></td>
+<td><code>#1DB954</code></td>
+<td>elementos do Spotify</td>
+</tr>
+<tr>
+<td><code>errorOrange</code></td>
+<td><code>#FF5A1B</code></td>
+<td>erros</td>
+</tr>
+</tbody></table></div>
+<p>A landing page usa a mesma base. As cores das cartas estão em <a href="PIPELINE-CARTAS.html#4-prensa-beatspan-prensa-beatspanhtml">PIPELINE-CARTAS.md</a>. Prompts de tela em <a href="STITCH-PROMPTS.html">STITCH-PROMPTS.md</a>.</p>
+<h2 id="7-como-rodar-ou-visualizar">7. Como rodar ou visualizar<a class="anchor" href="#7-como-rodar-ou-visualizar" aria-label="link para esta seção">#</a></h2>
+<p>Precisa de Flutter, do app do Spotify no aparelho, de um app no Spotify Dashboard (Client ID e Redirect URI) e de um projeto Firebase com Firestore.</p>
+<pre><code class="language-bash">cp env.json.example env.json      # preencher SPOTIFY_CLIENT_ID e SPOTIFY_REDIRECT_URL
+flutter pub get
+flutter run --dart-define-from-file=env.json</code></pre>
+<ul>
+<li>Sem as duas variáveis, o app lança um erro descritivo ao iniciar.</li>
+<li>O manifest registra o retorno <code>spotify-sdk://auth</code>; o Redirect URI precisa ser compatível <strong>(não verificado)</strong>.</li>
+<li>Para registrar o app no Firebase ou no Spotify: <a href="GERAR-SHA1.html">GERAR-SHA1.md</a>.</li>
+<li>Atalhos em <code>rps.yaml</code>: <code>run</code>, <code>build:apk</code>, <code>build:appbundle</code>, <code>test</code>, <code>analyze</code>, <code>spotify:sync</code>, entre outros.</li>
+</ul>
+<p>Conferido em 2026-12-07 com Flutter <code>3.35.7</code>: 225 testes aprovados e <code>flutter analyze</code> limpo. Build de APK e execução em aparelho <strong>não</strong> foram conferidos.</p>
+<h2 id="8-roteiro">8. Roteiro<a class="anchor" href="#8-roteiro" aria-label="link para esta seção">#</a></h2>
+<p>Retomada, na ordem sugerida pelos débitos. As versões de produto estão no <a href="ROADMAP.html">ROADMAP.md</a>.</p>
+<div class="tw"><table>
+<thead>
+<tr>
+<th>Etapa</th>
+<th>Entrega</th>
+<th>Pronto quando</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>1. Segurança</td>
+<td>R-01</td>
+<td>Chaves revogadas e arquivos fora do git</td>
+</tr>
+<tr>
+<td>2. Publicável</td>
+<td>R-02, R-03</td>
+<td>APK assinado com a chave própria e contato chegando no Firestore</td>
+</tr>
+<tr>
+<td>3. Proteger as cartas</td>
+<td>R-05, R-04</td>
+<td>Código → faixa versionado e taxa de prévia conhecida</td>
+</tr>
+<tr>
+<td>4. Produto</td>
+<td>R-08, R-15, R-17, R-18</td>
+<td>Sem conteúdo do Hitster e telas corrigidas</td>
+</tr>
+</tbody></table></div>
+<h2 id="9-pontos-em-aberto">9. Pontos em aberto<a class="anchor" href="#9-pontos-em-aberto" aria-label="link para esta seção">#</a></h2>
+<ul>
+<li><input disabled="" type="checkbox"> <strong>A v1 foi lançada?</strong> <code>ORDEM-PROJETOS.md</code> diz que sim; README, landing e <code>CHANGELOG.md</code> indicam pré-lançamento (R-12).</li>
+<li><input disabled="" type="checkbox"> <code>beatspangame.com</code> está conectado ao Hosting? <strong>(não verificado)</strong> Decidir o domínio antes de imprimir mais cartas.</li>
+<li><input disabled="" type="checkbox"> As regras publicadas no Firestore são iguais às versionadas? <strong>(não verificado)</strong></li>
+<li><input disabled="" type="checkbox"> O QR branco sobre fundo escuro é lido em aparelhos reais? <strong>(não testado)</strong></li>
+<li><input disabled="" type="checkbox"> Pontuação no app (v1.2 em diante) reverte o princípio 1: aceitar ou não?</li>
+</ul>
+<h2 id="10-arquivos-e-fontes">10. Arquivos e fontes<a class="anchor" href="#10-arquivos-e-fontes" aria-label="link para esta seção">#</a></h2>
+<div class="tw"><table>
+<thead>
+<tr>
+<th>Arquivo</th>
+<th>Conteúdo</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><a href="ARQUITETURA.html">ARQUITETURA.md</a></td>
+<td>Camadas, decisões, dados, fluxos, integrações, testes e entrega</td>
+</tr>
+<tr>
+<td><a href="ROADMAP.html">ROADMAP.md</a></td>
+<td>Proposta de versões v1.1 a v1.6</td>
+</tr>
+<tr>
+<td><a href="DEBITOS-E-RISCOS.html">DEBITOS-E-RISCOS.md</a></td>
+<td>Achados no código, com severidade e correção</td>
+</tr>
+<tr>
+<td><a href="PIPELINE-CARTAS.html">PIPELINE-CARTAS.md</a></td>
+<td>Como uma música vira carta impressa</td>
+</tr>
+<tr>
+<td><a href="STITCH-PROMPTS.html">STITCH-PROMPTS.md</a></td>
+<td>Design system e prompts de tela</td>
+</tr>
+<tr>
+<td><a href="GERAR-SHA1.html">GERAR-SHA1.md</a></td>
+<td>Impressão digital do keystore de debug</td>
+</tr>
+<tr>
+<td><a href="ferramentas/prensa-beatspan.html" target="_blank" rel="noopener">ferramentas/prensa-beatspan.html</a></td>
+<td>Monta e imprime o baralho</td>
+</tr>
+<tr>
+<td><a href="ferramentas/gerador-qr-teste.html" target="_blank" rel="noopener">ferramentas/gerador-qr-teste.html</a></td>
+<td>Mostra o QR de uma carta na tela, para testar sem imprimir</td>
+</tr>
+<tr>
+<td><a href="assets/icon.png">assets/icon.png</a></td>
+<td>Ícone do app</td>
+</tr>
+<tr>
+<td><a href="design/design-system.html" target="_blank" rel="noopener">design/design-system.html</a> e <a href="design/storybook.html" target="_blank" rel="noopener">design/storybook.html</a></td>
+<td>Design system (cores, fontes, formas) e catálogo de componentes, gerados de <a href="design/design.json">design/design.json</a> com <code>node scripts/gtw proto projeto &lt;pasta&gt;</code></td>
+</tr>
+</tbody></table></div>
+<p>No repositório do app: <code>README.md</code>, <code>README.en.md</code>, <code>CHANGELOG.md</code> e <code>scripts/spotify_playlist_sync_README.md</code>.</p>
+<footer class="src">Origem: <code>projects-docs/beatspan/DOCUMENTACAO.md</code></footer></article>
+<aside class="toc"><b>Nesta página</b><a class="d2" href="#1-visão">1. Visão</a><a class="d2" href="#2-escopo">2. Escopo</a><a class="d2" href="#3-telas-e-fluxos">3. Telas e fluxos</a><a class="d2" href="#4-regras-de-negócio">4. Regras de negócio</a><a class="d2" href="#5-dados-e-arquitetura">5. Dados e arquitetura</a><a class="d2" href="#6-identidade-visual">6. Identidade visual</a><a class="d2" href="#7-como-rodar-ou-visualizar">7. Como rodar ou visualizar</a><a class="d2" href="#8-roteiro">8. Roteiro</a><a class="d2" href="#9-pontos-em-aberto">9. Pontos em aberto</a><a class="d2" href="#10-arquivos-e-fontes">10. Arquivos e fontes</a></aside></div></main>
+<script type="module">window.PD_MERMAID="https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.esm.min.mjs"</script><script>window.PD_ROOT="../"</script><script src="../_static/app.js"></script></body></html>

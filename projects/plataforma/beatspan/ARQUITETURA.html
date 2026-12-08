@@ -1,0 +1,599 @@
+<!doctype html><html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Beatspan — Arquitetura · Beatspan</title><link rel="stylesheet" href="../_static/app.css">
+<style>:root{--accent:#FF1B8D}html[data-theme=dark]{--accent:#FF1B8D}</style>
+<script>(function(){var t=localStorage.getItem('pd-theme')||(matchMedia('(prefers-color-scheme:dark)').matches?'dark':'light');document.documentElement.dataset.theme=t})()</script></head><body class="proj"><header class="top"><a class="brand" href="../index.html"><span class="dot"></span>Projetos</a>
+<div class="search"><input id="q" type="search" placeholder="Buscar em todos os projetos…" autocomplete="off"><div id="res" hidden></div></div>
+<button id="theme" type="button" title="Alternar claro/escuro">◐</button></header>
+<main class="wrap"><section class="phead"><img class="plogo" src="assets/icon.png" alt=""><div><h1>Beatspan</h1><p>jogo de cartas de música com QR code</p><div class="chips"><span class="chip estado e-pausado">pausado</span><span class="chip">Android</span></div></div></section>
+<nav class="tabs"><a href="index.html" class="on">Documentação</a><a href="_prototipos.html" class="">Protótipos <small>2</small></a><a href="_assets.html" class="">Assets <small>3</small></a><a href="_design.html" class="">Design</a></nav>
+<div class="cols"><aside class="docs"><b>Documentos</b><a href="index.html" class="">Documentação<small>DOCUMENTACAO.md</small></a><a href="ARQUITETURA.html" class="on">Arquitetura<small>ARQUITETURA.md</small></a><a href="ROADMAP.html" class="">Roadmap<small>ROADMAP.md</small></a><a href="DEBITOS-E-RISCOS.html" class="">Débitos e riscos<small>DEBITOS-E-RISCOS.md</small></a><a href="STITCH-PROMPTS.html" class="">Prompts do Stitch<small>STITCH-PROMPTS.md</small></a><a href="GERAR-SHA1.html" class="">Como gerar o SHA-1 / SHA-256 do keystore de debug<small>GERAR-SHA1.md</small></a><a href="PIPELINE-CARTAS.html" class="">Beatspan — Do catálogo à carta impressa<small>PIPELINE-CARTAS.md</small></a></aside>
+<article class="md"><h1 id="beatspan-arquitetura">Beatspan — Arquitetura<a class="anchor" href="#beatspan-arquitetura" aria-label="link para esta seção">#</a></h1>
+<blockquote>
+<p>Atualizado em 2026-12-07. Base: código no commit <code>a7ea1ed</code>. Visão de produto na <a href="index.html">DOCUMENTACAO.md</a>.</p>
+</blockquote>
+<h2 id="1-visão-em-camadas">1. Visão em camadas<a class="anchor" href="#1-visão-em-camadas" aria-label="link para esta seção">#</a></h2>
+<p>Clean Architecture simplificada. <code>presentation/</code> é organizada por feature; <code>data/</code> e <code>domain/</code> são genéricas.</p>
+<pre class="mermaid" data-src="flowchart LR
+    subgraph app[&quot;App Flutter&quot;]
+        direction LR
+        P[&quot;presentation&lt;br/&gt;telas e view models&quot;] --&gt; Dm[&quot;domain&lt;br/&gt;use cases, modelos, contratos&quot;]
+        Da[&quot;data&lt;br/&gt;repositórios e rede&quot;] -- implementa --&gt; Dm
+    end
+    Da --&gt; FS[(&quot;Firestore&lt;br/&gt;catálogo e contato&quot;)]
+    Da --&gt; SP[&quot;Spotify&lt;br/&gt;App Remote e Web API&quot;]
+    Da --&gt; IT[&quot;iTunes Search&lt;br/&gt;prévia alternativa&quot;]
+    Da --&gt; LS[(&quot;shared_preferences&quot;)]">flowchart LR
+    subgraph app[&quot;App Flutter&quot;]
+        direction LR
+        P[&quot;presentation&lt;br/&gt;telas e view models&quot;] --&gt; Dm[&quot;domain&lt;br/&gt;use cases, modelos, contratos&quot;]
+        Da[&quot;data&lt;br/&gt;repositórios e rede&quot;] -- implementa --&gt; Dm
+    end
+    Da --&gt; FS[(&quot;Firestore&lt;br/&gt;catálogo e contato&quot;)]
+    Da --&gt; SP[&quot;Spotify&lt;br/&gt;App Remote e Web API&quot;]
+    Da --&gt; IT[&quot;iTunes Search&lt;br/&gt;prévia alternativa&quot;]
+    Da --&gt; LS[(&quot;shared_preferences&quot;)]</pre>
+<h3 id="injeção-de-dependências-didart">Injeção de dependências (<code>di.dart</code>)<a class="anchor" href="#injeção-de-dependências-didart" aria-label="link para esta seção">#</a></h3>
+<ul>
+<li>Todos os registros são <strong>idempotentes</strong> (<code>registerLazySingletonIfAbsent</code>, <code>registerFactoryIfAbsent</code>): módulos podem ser inicializados mais de uma vez sem <code>StateError</code>.</li>
+<li><strong><code>initAppModule</code></strong> (no <code>main</code>): <code>SharedPreferences</code>, <code>AppPreferences</code>, <code>NetworkInfo</code>, <code>SpotifyService</code> (lê <code>SPOTIFY_CLIENT_ID</code>/<code>SPOTIFY_REDIRECT_URL</code> com <code>String.fromEnvironment</code>, falha cedo se vazias), <code>MusicaFirestoreDataSource</code> → <code>MusicaRepository</code> → <code>GetMusicaUseCase</code>, <code>ItunesSearchApi</code> → <code>MusicaPlaybackRepository</code> → <code>MusicaPlaybackUseCase</code>, <code>SpotifyPlaybackControlRepository</code> → <code>SpotifyPlaybackUseCase</code>, <code>PreviewPlaybackUseCase</code>, <code>GameViewModel</code> (factory).</li>
+<li><strong>Módulos por rota:</strong> <code>initFaqsModule</code>, <code>initContactModule</code>, <code>initSpotifyModule</code> são chamados pelo <code>RouteGenerator</code> ao abrir cada rota; <code>disposeFaqsModule</code>/<code>disposeContactModule</code> desregistram.</li>
+<li>Singletons com cache em memória: <code>MusicaRepositoryImpl</code> (cacheia só <strong>sucesso</strong> por código) e <code>MusicaPlaybackRepositoryImpl</code> (cacheia a prévia por <code>trackId</code>, inclusive o resultado <code>null</code>).</li>
+</ul>
+<h3 id="rotas">Rotas<a class="anchor" href="#rotas" aria-label="link para esta seção">#</a></h3>
+<div class="tw"><table>
+<thead>
+<tr>
+<th>Rota</th>
+<th>Tela</th>
+<th>Observação</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><code>/splash</code></td>
+<td><code>SplashView</code></td>
+<td>decide o próximo destino</td>
+</tr>
+<tr>
+<td><code>/privacy-consent</code></td>
+<td><code>PrivacyConsentView</code></td>
+<td>fade</td>
+</tr>
+<tr>
+<td><code>/first</code></td>
+<td><code>FirstTimeView</code></td>
+<td>fade; back duplo para sair</td>
+</tr>
+<tr>
+<td><code>/home</code></td>
+<td><code>HomeView</code></td>
+<td>fade</td>
+</tr>
+<tr>
+<td><code>/rules</code></td>
+<td><code>RulesView</code></td>
+<td></td>
+</tr>
+<tr>
+<td><code>/change-spotify</code></td>
+<td><code>ChangeSpotifyView</code></td>
+<td>chama <code>initSpotifyModule</code></td>
+</tr>
+<tr>
+<td><code>/connect-spotify-free</code></td>
+<td><code>SpotifyFreeTransition</code></td>
+<td>grava plano <code>free</code></td>
+</tr>
+<tr>
+<td><code>/settings</code></td>
+<td><code>SettingsView</code></td>
+<td>chama <code>initSpotifyModule</code></td>
+</tr>
+<tr>
+<td><code>/faq</code></td>
+<td><code>FaqsView</code></td>
+<td>chama <code>initFaqsModule</code></td>
+</tr>
+<tr>
+<td><code>/contact</code></td>
+<td><code>ContactView</code></td>
+<td>chama <code>initContactModule</code></td>
+</tr>
+<tr>
+<td><code>/game</code></td>
+<td><code>GameView</code></td>
+<td>recebe use cases e <code>PreviewPlaybackUseCase</code> por factory</td>
+</tr>
+</tbody></table></div>
+<p>Orientação travada em retrato; modo edge-to-edge.</p>
+<h2 id="2-decisões">2. Decisões<a class="anchor" href="#2-decisões" aria-label="link para esta seção">#</a></h2>
+<div class="tw"><table>
+<thead>
+<tr>
+<th>Tema</th>
+<th>Escolha</th>
+<th>Descartado</th>
+<th>Por quê</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Pontuação e linha do tempo</td>
+<td>Nas cartas físicas</td>
+<td>Modelar no app</td>
+<td>Decisão de produto: o app só escaneia e toca</td>
+</tr>
+<tr>
+<td>Plataforma e idioma</td>
+<td>Android, pt-BR</td>
+<td>iOS, seleção de idioma</td>
+<td>Decisão de produto</td>
+</tr>
+<tr>
+<td>Catálogo</td>
+<td>Firestore, sem login</td>
+<td>não registrado</td>
+<td>Cartas novas sem publicar o app (inferido)</td>
+</tr>
+<tr>
+<td>Código da carta</td>
+<td>Posição na playlist</td>
+<td>não registrado</td>
+<td>Simples; custo: reordenar a playlist invalida cartas (R-05)</td>
+</tr>
+<tr>
+<td>Configuração</td>
+<td><code>--dart-define-from-file=env.json</code></td>
+<td><code>.env</code> como asset</td>
+<td>O arquivo não vai como asset extraível no APK</td>
+</tr>
+<tr>
+<td>Erros</td>
+<td><code>sealed class</code> + <code>switch</code> exaustivo</td>
+<td>códigos numéricos</td>
+<td>O compilador cobra o tratamento de cada falha</td>
+</tr>
+</tbody></table></div>
+<h3 id="stack">Stack<a class="anchor" href="#stack" aria-label="link para esta seção">#</a></h3>
+<div class="tw"><table>
+<thead>
+<tr>
+<th>Categoria</th>
+<th>Pacote / serviço</th>
+<th>Uso</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>DI</td>
+<td><code>get_it</code></td>
+<td><code>lib/app/di.dart</code>, registro idempotente</td>
+</tr>
+<tr>
+<td>Result</td>
+<td><code>dartz</code></td>
+<td><code>Either&lt;Failure, T&gt;</code> nos use cases</td>
+</tr>
+<tr>
+<td>Persistência local</td>
+<td><code>shared_preferences</code></td>
+<td><code>AppPreferences</code> (plano, modo, consentimentos)</td>
+</tr>
+<tr>
+<td>Config</td>
+<td><code>--dart-define-from-file=env.json</code></td>
+<td><code>SPOTIFY_CLIENT_ID</code>, <code>SPOTIFY_REDIRECT_URL</code></td>
+</tr>
+<tr>
+<td>Backend</td>
+<td><code>firebase_core</code>, <code>cloud_firestore</code></td>
+<td>coleções <code>musicas</code> (leitura) e <code>contact_messages</code> (escrita)</td>
+</tr>
+<tr>
+<td>Observabilidade</td>
+<td><code>firebase_crashlytics</code>, <code>firebase_analytics</code></td>
+<td>ver 2.6</td>
+</tr>
+<tr>
+<td>Spotify</td>
+<td><code>spotify_sdk</code> + Web API (<code>http</code>)</td>
+<td>App Remote e prévia</td>
+</tr>
+<tr>
+<td>Fallback de prévia</td>
+<td>iTunes Search API (<code>http</code>)</td>
+<td>busca <code>previewUrl</code> por nome/artista, <code>country=BR</code></td>
+</tr>
+<tr>
+<td>Áudio</td>
+<td><code>just_audio</code></td>
+<td>toca a prévia de 30 s</td>
+</tr>
+<tr>
+<td>QR</td>
+<td><code>mobile_scanner</code></td>
+<td>leitura</td>
+</tr>
+<tr>
+<td>Sensores</td>
+<td><code>sensors_plus</code>, <code>proximity_sensor</code></td>
+<td>&quot;Vire o telefone&quot;</td>
+</tr>
+<tr>
+<td>Permissões</td>
+<td><code>permission_handler</code></td>
+<td>câmera</td>
+</tr>
+<tr>
+<td>Rede</td>
+<td><code>connectivity_plus</code>, <code>http</code></td>
+<td><code>NetworkInfo</code>, <code>ConnectivityGuard</code></td>
+</tr>
+<tr>
+<td>UI</td>
+<td><code>cached_network_image</code>, <code>fluttertoast</code>, <code>url_launcher</code></td>
+<td>capa, toasts, links</td>
+</tr>
+<tr>
+<td>Tooling</td>
+<td><code>flutter_launcher_icons</code>, <code>flutter_native_splash</code>, <code>mocktail</code>, <code>flutter_lints</code></td>
+<td></td>
+</tr>
+</tbody></table></div>
+<p>Fonte: Montserrat (9 pesos, <code>assets/fonts/</code>).</p>
+<h2 id="3-estrutura-de-pastas">3. Estrutura de pastas<a class="anchor" href="#3-estrutura-de-pastas" aria-label="link para esta seção">#</a></h2>
+<h3 id="repositório">Repositório<a class="anchor" href="#repositório" aria-label="link para esta seção">#</a></h3>
+<pre><code>Beatspan/
+├── lib/                 app (app/, data/, domain/, presentation/) — ver abaixo
+├── test/                37 arquivos de teste, 225 casos (passaram em 2026-12-07), espelha lib/
+├── assets/              fonts/ (Montserrat), images/, json/faq.json, lista_corrigida_apenas_musicas.txt
+├── scripts/             Python: sync da playlist, import no Firestore, geração do lote da Prensa; env_to_json.py; scan_dependencies.sh
+├── hosting/             landing page + /privacidade + /termos (Firebase Hosting)
+├── docs/                ROADMAP, GERAR_SHA1.md, Prensa e gerador de QR
+├── android/             projeto nativo (applicationId br.com.dcbsys.beatspan)
+├── .github/workflows/   ci.yml e cd.yml
+├── .githooks/commit-msg Conventional Commits local
+├── firestore.rules      regras versionadas
+├── firebase.json        hosting + firestore + config FlutterFire
+├── rps.yaml             atalhos de comando (get, run, build:apk, test, spotify:sync…)
+└── env.json.example     modelo das variáveis de build</code></pre>
+<h3 id="lib"><code>lib/</code><a class="anchor" href="#lib" aria-label="link para esta seção">#</a></h3>
+<pre><code>lib/
+├── main.dart                runZonedGuarded → Firebase.initializeApp → Crashlytics → initAppModule → sincroniza consentimento de analytics → runApp
+├── app/
+│   ├── app.dart             MyApp (MaterialApp, RouteGenerator)
+│   ├── app_prefs.dart       AppPreferences (shared_preferences)
+│   └── di.dart              GetIt: módulos app / faqs / contact / spotify
+├── data/
+│   ├── data_source/         FaqLocalDataSource (assets/json/faq.json)
+│   ├── network/             SpotifyService, SpotifyWebApi, ItunesSearchApi, MusicaFirestoreDataSource,
+│   │                        ContactFirestoreDataSource, NetworkInfo, retry.dart, network_exceptions.dart
+│   └── repository/          *RepositoryImpl
+├── domain/
+│   ├── enum/                FlowState, PlanType, TurnPhoneMode, GameModeType
+│   ├── exception/, exceptions/   duas pastas por herança histórica
+│   ├── model/               Musica, MusicaPlaybackResult (sealed), PlaybackState, Faqs, ContactMessage
+│   ├── repository/          contratos
+│   ├── usecase/             BaseUseCase + 6 use cases
+│   ├── failure.dart         hierarquias sealed de falhas
+│   ├── analytics_reporting.dart / error_reporting.dart
+└── presentation/
+    ├── splash, privacy_consent, first_time, camera_permission, home, game, rules,
+    │   settings, faqs, contact, change_spotify, spotify_free_transition, share
+    ├── resource/            color/font/style/theme/screen/value/assets managers, legal_links
+    └── routes_manager.dart  Routes + RouteGenerator</code></pre>
+<h2 id="4-modelo-de-dados">4. Modelo de dados<a class="anchor" href="#4-modelo-de-dados" aria-label="link para esta seção">#</a></h2>
+<h3 id="firestore">Firestore<a class="anchor" href="#firestore" aria-label="link para esta seção">#</a></h3>
+<p><strong><code>musicas/{codigo}</code></strong> (leitura pública, escrita bloqueada pelas regras)</p>
+<div class="tw"><table>
+<thead>
+<tr>
+<th>Campo</th>
+<th>Tipo</th>
+<th>Exemplo</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><code>spotify_id</code></td>
+<td>string</td>
+<td><code>3n3Ppam7vgaVa1iaRUc9Lp</code></td>
+</tr>
+<tr>
+<td><code>spotify_uri</code></td>
+<td>string</td>
+<td><code>spotify:track:3n3Ppam7vgaVa1iaRUc9Lp</code></td>
+</tr>
+</tbody></table></div>
+<ul>
+<li>O ID do documento é o código curto do QR, com zeros à esquerda (<code>0001</code>). Ano, artista e título <strong>não</strong> estão no Firestore: ficam só na carta impressa (ver <a href="PIPELINE-CARTAS.html">PIPELINE-CARTAS.md</a>).</li>
+<li>Modelo no app: <code>Musica(id, spotifyId, spotifyUri)</code>; campos ausentes viram <code>&#39;&#39;</code>, e <code>spotifyUri</code> vazio é tratado como &quot;não encontrada&quot;.</li>
+</ul>
+<p><strong><code>contact_messages/{auto-id}</code></strong> — o app grava os campos de <code>ContactMessage.toMap()</code> mais <code>created_at</code> (server timestamp). <strong>Sem regra que permita escrita</strong> (R-03).</p>
+<p><strong><code>firestore.indexes.json</code></strong> está vazio (nenhum índice composto).</p>
+<h3 id="preferências-locais-apppreferences">Preferências locais (<code>AppPreferences</code>)<a class="anchor" href="#preferências-locais-apppreferences" aria-label="link para esta seção">#</a></h3>
+<div class="tw"><table>
+<thead>
+<tr>
+<th>Chave</th>
+<th>Tipo</th>
+<th>Padrão</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><code>PREFS_KEY_PLAN_TYPE</code></td>
+<td><code>PlanType</code> (<code>free</code>/<code>premium</code>)</td>
+<td><code>null</code> (define a rota inicial)</td>
+</tr>
+<tr>
+<td><code>PREFS_KEY_GAME_MODE</code></td>
+<td><code>GameModeType</code> (<code>fullTrack</code>/<code>preview</code>)</td>
+<td><code>preview</code></td>
+</tr>
+<tr>
+<td><code>PREFS_KEY_TURN_PHONE_ENABLED</code></td>
+<td>bool</td>
+<td><code>false</code></td>
+</tr>
+<tr>
+<td><code>PREFS_KEY_TURN_PHONE_MODE</code></td>
+<td><code>TurnPhoneMode</code> (<code>gyroscope</code>/<code>countdown</code>)</td>
+<td><code>gyroscope</code></td>
+</tr>
+<tr>
+<td><code>PREFS_KEY_SPOTIFY_CONSENT_ACCEPTED</code></td>
+<td>bool</td>
+<td><code>false</code></td>
+</tr>
+<tr>
+<td><code>PREFS_KEY_PRIVACY_CONSENT_ACCEPTED</code></td>
+<td>bool</td>
+<td><code>false</code></td>
+</tr>
+<tr>
+<td><code>PREFS_KEY_ANALYTICS_CONSENT_ENABLED</code></td>
+<td>bool</td>
+<td><code>false</code></td>
+</tr>
+</tbody></table></div>
+<p>A coleta de Analytics só liga quando <strong>ambos</strong> os consentimentos (privacidade e analytics) estão aceitos (<code>_syncAnalyticsConsent</code> no <code>main</code>).</p>
+<h2 id="5-fluxos-de-ponta-a-ponta">5. Fluxos de ponta a ponta<a class="anchor" href="#5-fluxos-de-ponta-a-ponta" aria-label="link para esta seção">#</a></h2>
+<h3 id="escaneamento">Escaneamento<a class="anchor" href="#escaneamento" aria-label="link para esta seção">#</a></h3>
+<pre class="mermaid" data-src="sequenceDiagram
+    participant U as Jogador
+    participant GV as GameView
+    participant VM as GameViewModel
+    participant FS as Firestore (musicas)
+    participant PB as MusicaPlaybackUseCase
+    participant SP as Spotify (Web API / App Remote)
+    participant IT as iTunes Search
+
+    U-&gt;&gt;GV: aponta a câmera para o QR
+    GV-&gt;&gt;VM: handleDetectedCode(rawValue)
+    VM-&gt;&gt;VM: analytics qr_scanned, extractCodigo()
+    alt URL inválida
+        VM--&gt;&gt;GV: NavigateToError (qr_invalid)
+    end
+    VM-&gt;&gt;FS: musicas/{codigo}.get() (timeout 10 s, 1 retry)
+    FS--&gt;&gt;VM: spotify_uri | não encontrada | erro
+    VM-&gt;&gt;VM: getAppPlanType() / getGameMode()
+    VM-&gt;&gt;PB: execute(spotifyUri, plan, gameMode)
+    alt plano premium E modo fullTrack
+        PB--&gt;&gt;VM: FullTrackPlayback(uri)
+    else free OU modo preview
+        PB-&gt;&gt;SP: getAccessToken() + GET /v1/tracks/{id}
+        alt sem preview_url
+            PB-&gt;&gt;IT: search?term=nome+artista&amp;country=BR
+        end
+        PB--&gt;&gt;VM: PreviewPlayback | prévia indisponível | erro
+    end
+    VM--&gt;&gt;GV: NavigateToPlayer | NavigateToError">sequenceDiagram
+    participant U as Jogador
+    participant GV as GameView
+    participant VM as GameViewModel
+    participant FS as Firestore (musicas)
+    participant PB as MusicaPlaybackUseCase
+    participant SP as Spotify (Web API / App Remote)
+    participant IT as iTunes Search
+
+    U-&gt;&gt;GV: aponta a câmera para o QR
+    GV-&gt;&gt;VM: handleDetectedCode(rawValue)
+    VM-&gt;&gt;VM: analytics qr_scanned, extractCodigo()
+    alt URL inválida
+        VM--&gt;&gt;GV: NavigateToError (qr_invalid)
+    end
+    VM-&gt;&gt;FS: musicas/{codigo}.get() (timeout 10 s, 1 retry)
+    FS--&gt;&gt;VM: spotify_uri | não encontrada | erro
+    VM-&gt;&gt;VM: getAppPlanType() / getGameMode()
+    VM-&gt;&gt;PB: execute(spotifyUri, plan, gameMode)
+    alt plano premium E modo fullTrack
+        PB--&gt;&gt;VM: FullTrackPlayback(uri)
+    else free OU modo preview
+        PB-&gt;&gt;SP: getAccessToken() + GET /v1/tracks/{id}
+        alt sem preview_url
+            PB-&gt;&gt;IT: search?term=nome+artista&amp;country=BR
+        end
+        PB--&gt;&gt;VM: PreviewPlayback | prévia indisponível | erro
+    end
+    VM--&gt;&gt;GV: NavigateToPlayer | NavigateToError</pre>
+<h4 id="validação-do-qr-gameviewmodelextractcodigo">Validação do QR (<code>GameViewModel.extractCodigo</code>)<a class="anchor" href="#validação-do-qr-gameviewmodelextractcodigo" aria-label="link para esta seção">#</a></h4>
+<p>Aceita somente: esquema <code>http</code>/<code>https</code>; host (sem <code>www.</code>) em <code>beatspangame.com</code>, <code>beatspan.web.app</code> ou <code>beatspan.firebaseapp.com</code>; último segmento do caminho com 1 a 100 caracteres <code>[a-zA-Z0-9]</code>. <strong>Qualquer outro QR é inválido</strong>, incluindo links diretos <code>open.spotify.com</code> (ver R-07).</p>
+<h4 id="decisão-de-reprodução-musicaplaybackusecase">Decisão de reprodução (<code>MusicaPlaybackUseCase</code>)<a class="anchor" href="#decisão-de-reprodução-musicaplaybackusecase" aria-label="link para esta seção">#</a></h4>
+<pre class="mermaid" data-src="flowchart TD
+    A[&quot;spotify_uri da carta&quot;] --&gt; B{&quot;Premium e modo&lt;br/&gt;Faixas completas?&quot;}
+    B -- sim --&gt; C[&quot;▶️ Faixa completa&lt;br/&gt;no app do Spotify&quot;]
+    B -- não --&gt; D{&quot;Spotify tem&lt;br/&gt;preview_url?&quot;}
+    D -- sim --&gt; E[&quot;▶️ Prévia de 30 s&quot;]
+    D -- não --&gt; F{&quot;iTunes achou&lt;br/&gt;a música?&quot;}
+    F -- sim --&gt; E
+    F -- não --&gt; G[&quot;⚠️ Prévia indisponível&quot;]">flowchart TD
+    A[&quot;spotify_uri da carta&quot;] --&gt; B{&quot;Premium e modo&lt;br/&gt;Faixas completas?&quot;}
+    B -- sim --&gt; C[&quot;▶️ Faixa completa&lt;br/&gt;no app do Spotify&quot;]
+    B -- não --&gt; D{&quot;Spotify tem&lt;br/&gt;preview_url?&quot;}
+    D -- sim --&gt; E[&quot;▶️ Prévia de 30 s&quot;]
+    D -- não --&gt; F{&quot;iTunes achou&lt;br/&gt;a música?&quot;}
+    F -- sim --&gt; E
+    F -- não --&gt; G[&quot;⚠️ Prévia indisponível&quot;]</pre>
+<pre><code>usePreview = plano == free  OU  modo == preview
+if !usePreview → Right(FullTrackPlayback(spotifyUri))      # nenhuma rede aqui
+senão extrai trackId de &quot;spotify:track:&lt;id&gt;&quot; (3 partes exatas)
+     → resolvePreview(trackId)</code></pre>
+<p>Um jogador Premium que escolhe &quot;Pré-escuta de 30 s&quot; também cai no caminho de prévia. Um jogador Free <strong>nunca</strong> vai para faixa completa.</p>
+<h4 id="resolução-da-prévia-musicaplaybackrepositoryimpl_fetchpreview">Resolução da prévia (<code>MusicaPlaybackRepositoryImpl._fetchPreview</code>)<a class="anchor" href="#resolução-da-prévia-musicaplaybackrepositoryimpl_fetchpreview" aria-label="link para esta seção">#</a></h4>
+<ol>
+<li>Token via <code>SpotifySdk.getAccessToken</code> (exige consentimento).</li>
+<li><code>GET /v1/tracks/{id}</code> → nome, primeiro artista, capa, <code>preview_url</code>.</li>
+<li>Se <code>preview_url == null</code> e há nome: iTunes Search (<code>media=music</code>, <code>entity=song</code>, <code>limit=1</code>, <code>country=BR</code>, termo <code>nome artista</code>); se achar, registra <code>itunes_fallback_used</code>.</li>
+<li>Sem URL → <code>null</code> → falha <code>MusicaPlaybackPreviaIndisponivel</code>.</li>
+</ol>
+<h4 id="mapa-de-erros-telas">Mapa de erros → telas<a class="anchor" href="#mapa-de-erros-telas" aria-label="link para esta seção">#</a></h4>
+<div class="tw"><table>
+<thead>
+<tr>
+<th>Origem</th>
+<th>Falha de domínio</th>
+<th>Tela de erro</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>URL fora do padrão</td>
+<td>—</td>
+<td>genérica (<code>NavigateToError()</code> sem título)</td>
+</tr>
+<tr>
+<td>Doc inexistente ou sem <code>spotify_uri</code></td>
+<td><code>MusicaNaoEncontrada</code></td>
+<td>&quot;MÚSICA NÃO ENCONTRADA&quot;</td>
+</tr>
+<tr>
+<td>Timeout/rede/Firestore</td>
+<td><code>MusicaConsultaErro</code></td>
+<td>&quot;ERRO DE CONEXÃO&quot;</td>
+</tr>
+<tr>
+<td>Sem prévia (Spotify e iTunes)</td>
+<td><code>MusicaPlaybackPreviaIndisponivel</code></td>
+<td>&quot;PRÉVIA INDISPONÍVEL&quot;</td>
+</tr>
+<tr>
+<td>Rede, 429 (após espera), resposta inválida</td>
+<td><code>MusicaPlaybackErroConexao</code></td>
+<td>&quot;ERRO DE CONEXÃO&quot;</td>
+</tr>
+<tr>
+<td>Sem consentimento, plugin ausente, <code>PlatformException</code></td>
+<td><code>MusicaPlaybackSpotifyNaoAutorizado</code></td>
+<td>&quot;SPOTIFY NÃO AUTORIZADO&quot;</td>
+</tr>
+<tr>
+<td>URI mal formada</td>
+<td><code>MusicaPlaybackUriInvalida</code></td>
+<td>genérica</td>
+</tr>
+<tr>
+<td>Qualquer outra</td>
+<td><code>MusicaPlaybackErroInesperado</code></td>
+<td>&quot;ALGO DEU ERRADO&quot; (+ <code>reportNonFatalError</code>)</td>
+</tr>
+</tbody></table></div>
+<p>Falhas são <code>sealed</code> e tratadas com <code>switch</code> exaustivo; não há códigos numéricos.</p>
+<blockquote>
+<p>Observação de comportamento: em <code>_handleSpotifyTrack</code>, se <code>getAppPlanType()</code> for <code>null</code>, o método simplesmente <strong>retorna</strong> sem emitir evento nem erro (a câmera fica esperando). No fluxo normal isso não ocorre porque a Splash só chega ao jogo com plano salvo.</p>
+</blockquote>
+<h3 id="resiliência-de-rede-retrydart-spotifywebapi">Resiliência de rede (<code>retry.dart</code>, <code>SpotifyWebApi</code>)<a class="anchor" href="#resiliência-de-rede-retrydart-spotifywebapi" aria-label="link para esta seção">#</a></h3>
+<div class="tw"><table>
+<thead>
+<tr>
+<th>Mecanismo</th>
+<th>Valor</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Timeout por requisição (Firestore, Spotify, iTunes)</td>
+<td>10 s</td>
+</tr>
+<tr>
+<td><code>withRetry</code></td>
+<td>no máximo 2 tentativas; backoff <code>300 ms × tentativa</code>; só para <code>TimeoutException</code>, <code>SocketException</code>, <code>http.ClientException</code> (Firestore: códigos <code>unavailable</code>, <code>deadline-exceeded</code>, <code>aborted</code>, <code>internal</code>)</td>
+</tr>
+<tr>
+<td>HTTP 429 (Spotify)</td>
+<td>lê <code>Retry-After</code>, espera no máximo 10 s, 2 tentativas; depois <code>RateLimitedException</code></td>
+</tr>
+<tr>
+<td>Erros de resposta (status ≠ 200, JSON inválido)</td>
+<td>sem retry → <code>InvalidServerResponseException</code></td>
+</tr>
+</tbody></table></div>
+<h2 id="6-integrações-externas">6. Integrações externas<a class="anchor" href="#6-integrações-externas" aria-label="link para esta seção">#</a></h2>
+<div class="tw"><table>
+<thead>
+<tr>
+<th>Serviço</th>
+<th>Uso</th>
+<th>Auth / escopos</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Spotify App Remote (<code>spotify_sdk</code>)</td>
+<td>tocar faixa completa (Premium); salvar/consultar faixa curtida</td>
+<td>escopos: <code>app-remote-control, user-read-playback-state, user-modify-playback-state, playlist-read-private, user-library-modify, user-library-read</code></td>
+</tr>
+<tr>
+<td>Spotify Web API</td>
+<td><code>GET /v1/tracks/{id}</code>; <code>PUT /v1/me/tracks</code>; <code>GET /v1/me/tracks/contains</code></td>
+<td>Bearer do SDK</td>
+</tr>
+<tr>
+<td>iTunes Search API</td>
+<td>prévia alternativa</td>
+<td>sem auth</td>
+</tr>
+<tr>
+<td>Firestore</td>
+<td>catálogo e mensagens</td>
+<td>regras públicas de leitura</td>
+</tr>
+<tr>
+<td>Firebase Hosting</td>
+<td>landing, política, termos</td>
+<td>—</td>
+</tr>
+<tr>
+<td>Firebase Crashlytics / Analytics</td>
+<td>observabilidade</td>
+<td>consentimento</td>
+</tr>
+</tbody></table></div>
+<p>Observação sobre escopos: o app pede <code>playlist-read-private</code>, mas nenhuma chamada do app lê playlists <strong>(inferido pela leitura de <code>spotify_webapi.dart</code>)</strong>; o texto do diálogo de consentimento menciona &quot;ler as playlists necessárias para localizar as faixas&quot;. Vale reduzir os escopos ao necessário.</p>
+<h2 id="7-segurança">7. Segurança<a class="anchor" href="#7-segurança" aria-label="link para esta seção">#</a></h2>
+<ul>
+<li><strong>Autenticação:</strong> não há login no app. O Spotify é autorizado pelo próprio SDK, após consentimento.</li>
+<li><strong>Firestore:</strong> <code>musicas</code> tem leitura pública e escrita bloqueada (R-06). <code>contact_messages</code> não tem regra que permita escrita (R-03).</li>
+<li><strong>Dados pessoais:</strong> Analytics é opt-in; Crashlytics não coleta em debug; preferências ficam no aparelho.</li>
+<li><strong>Segredos:</strong> há credenciais versionadas no repositório (<strong>R-01, crítico</strong>).</li>
+<li><strong>Assinatura:</strong> o release sai assinado com a chave de debug (R-02).</li>
+</ul>
+<p>Detalhes em <a href="DEBITOS-E-RISCOS.html">DEBITOS-E-RISCOS.md</a>.</p>
+<h2 id="8-testes-e-entrega">8. Testes e entrega<a class="anchor" href="#8-testes-e-entrega" aria-label="link para esta seção">#</a></h2>
+<p>37 arquivos em <code>test/</code>, 225 casos (<code>mocktail</code>), todos aprovados em 2026-12-07. Cobrem: <code>AppPreferences</code>; data sources e repositórios (Firestore, Spotify, iTunes, retry, FAQ); use cases; view models (game, connect Spotify, FAQ); views (game, error, players free/premium, turn-phone, câmera, privacidade, FAQ); recursos de cor/estilo; acessibilidade; widgets de settings. O CI exige 60 % de cobertura de linhas. <strong>Não há</strong> teste de integração nem de <code>HomeView</code>, <code>SettingsView</code>, <code>ContactView</code> e <code>RulesView</code> por arquivo próprio.</p>
+<h3 id="ci-githubworkflowsciyml">CI (<code>.github/workflows/ci.yml</code>)<a class="anchor" href="#ci-githubworkflowsciyml" aria-label="link para esta seção">#</a></h3>
+<pre class="mermaid" data-src="flowchart LR
+    PR[&quot;PR ou push&quot;] --&gt; A[&quot;gitleaks&quot;] --&gt; B[&quot;Conventional Commits&quot;] --&gt; C[&quot;analyze e format&quot;] --&gt; D[&quot;testes&lt;br/&gt;cobertura mín. 60%&quot;] --&gt; E[&quot;osv-scanner&quot;]
+    TAG[&quot;tag vX.Y.Z&quot;] --&gt; F[&quot;analyze e test&quot;] --&gt; G[&quot;APK release&quot;] --&gt; H[&quot;Firebase App Distribution&quot;]">flowchart LR
+    PR[&quot;PR ou push&quot;] --&gt; A[&quot;gitleaks&quot;] --&gt; B[&quot;Conventional Commits&quot;] --&gt; C[&quot;analyze e format&quot;] --&gt; D[&quot;testes&lt;br/&gt;cobertura mín. 60%&quot;] --&gt; E[&quot;osv-scanner&quot;]
+    TAG[&quot;tag vX.Y.Z&quot;] --&gt; F[&quot;analyze e test&quot;] --&gt; G[&quot;APK release&quot;] --&gt; H[&quot;Firebase App Distribution&quot;]</pre>
+<p>Em PR e em push para <code>master</code>/<code>beatspan_v2</code>: gitleaks; checagem de Conventional Commits; <code>flutter analyze --fatal-infos</code>; <code>dart format --set-exit-if-changed</code>; <code>flutter test --coverage</code> com <strong>gate de 60 %</strong> de linhas; osv-scanner sobre <code>pubspec.lock</code>.</p>
+<h3 id="cd-githubworkflowscdyml">CD (<code>.github/workflows/cd.yml</code>)<a class="anchor" href="#cd-githubworkflowscdyml" aria-label="link para esta seção">#</a></h3>
+<p>Tag <code>vX.Y.Z</code> → analyze, test, restaura keystore/<code>key.properties</code>/<code>env.json</code> de secrets, <code>flutter build apk --release</code>, publica no Firebase App Distribution (grupo <code>testers</code>) e apaga os segredos do runner. Secrets: <code>ANDROID_KEYSTORE_BASE64</code>, <code>ANDROID_STORE_PASSWORD</code>, <code>ANDROID_KEY_PASSWORD</code>, <code>ANDROID_KEY_ALIAS</code>, <code>SPOTIFY_CLIENT_ID</code>, <code>SPOTIFY_REDIRECT_URL</code>, <code>FIREBASE_APP_ID</code>, <code>FIREBASE_SERVICE_ACCOUNT</code>.</p>
+<blockquote>
+<p><strong>Atenção:</strong> o <code>build.gradle.kts</code> assina o release com a chave de <strong>debug</strong> e não lê <code>key.properties</code>; o passo de keystore do CD, hoje, não tem efeito (R-02).</p>
+</blockquote>
+<h3 id="commits-e-release">Commits e release<a class="anchor" href="#commits-e-release" aria-label="link para esta seção">#</a></h3>
+<p>Conventional Commits (<code>feat</code>, <code>fix</code>, <code>refactor</code>, <code>docs</code>, <code>test</code>, <code>chore</code>, <code>security</code>, <code>style</code>, <code>perf</code>), validados pelo CI e pelo hook <code>.githooks/commit-msg</code> (<code>git config core.hooksPath .githooks</code>). Processo de release e formato do <code>CHANGELOG.md</code> (Keep a Changelog + SemVer) estão no próprio <code>CHANGELOG.md</code>; hoje tudo está em &quot;[Não lançado]&quot;.</p>
+<h3 id="convenções">Convenções<a class="anchor" href="#convenções" aria-label="link para esta seção">#</a></h3>
+<ul>
+<li>Cabeçalho de copyright/watermark em todo arquivo <code>.dart</code> (<code>lib/_copyright.dart</code>, <code>.copyright</code>): <code>© 2026 Davi Borges</code>, com token <code>@wm:AFA32A23171530AD</code>.</li>
+<li>Falhas e eventos de navegação como <code>sealed class</code> + <code>switch</code> exaustivo.</li>
+<li>Comentários explicam o <em>porquê</em> (por exemplo, política de cache e de silêncio em analytics).</li>
+<li>Mensagens de commit: Conventional Commits.</li>
+</ul>
+<footer class="src">Origem: <code>projects-docs/beatspan/ARQUITETURA.md</code></footer></article>
+<aside class="toc"><b>Nesta página</b><a class="d2" href="#1-visão-em-camadas">1. Visão em camadas</a><a class="d3" href="#injeção-de-dependências-didart">Injeção de dependências (di.dart)</a><a class="d3" href="#rotas">Rotas</a><a class="d2" href="#2-decisões">2. Decisões</a><a class="d3" href="#stack">Stack</a><a class="d2" href="#3-estrutura-de-pastas">3. Estrutura de pastas</a><a class="d3" href="#repositório">Repositório</a><a class="d3" href="#lib">lib/</a><a class="d2" href="#4-modelo-de-dados">4. Modelo de dados</a><a class="d3" href="#firestore">Firestore</a><a class="d3" href="#preferências-locais-apppreferences">Preferências locais (AppPreferences)</a><a class="d2" href="#5-fluxos-de-ponta-a-ponta">5. Fluxos de ponta a ponta</a><a class="d3" href="#escaneamento">Escaneamento</a><a class="d3" href="#resiliência-de-rede-retrydart-spotifywebapi">Resiliência de rede (retry.dart, SpotifyWebApi)</a><a class="d2" href="#6-integrações-externas">6. Integrações externas</a><a class="d2" href="#7-segurança">7. Segurança</a><a class="d2" href="#8-testes-e-entrega">8. Testes e entrega</a><a class="d3" href="#ci-githubworkflowsciyml">CI (.github/workflows/ci.yml)</a><a class="d3" href="#cd-githubworkflowscdyml">CD (.github/workflows/cd.yml)</a><a class="d3" href="#commits-e-release">Commits e release</a><a class="d3" href="#convenções">Convenções</a></aside></div></main>
+<script type="module">window.PD_MERMAID="https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.esm.min.mjs"</script><script>window.PD_ROOT="../"</script><script src="../_static/app.js"></script></body></html>

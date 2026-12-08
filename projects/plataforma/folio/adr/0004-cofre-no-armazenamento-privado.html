@@ -1,0 +1,29 @@
+<!doctype html><html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>ADR 0004 — Cofre no armazenamento privado, com PIN e biometria · Folio</title><link rel="stylesheet" href="../../_static/app.css">
+<style>:root{--accent:#4F55C7}html[data-theme=dark]{--accent:#BFC2FF}</style>
+<script>(function(){var t=localStorage.getItem('pd-theme')||(matchMedia('(prefers-color-scheme:dark)').matches?'dark':'light');document.documentElement.dataset.theme=t})()</script></head><body class="proj"><header class="top"><a class="brand" href="../../index.html"><span class="dot"></span>Projetos</a>
+<div class="search"><input id="q" type="search" placeholder="Buscar em todos os projetos…" autocomplete="off"><div id="res" hidden></div></div>
+<button id="theme" type="button" title="Alternar claro/escuro">◐</button></header>
+<main class="wrap"><section class="phead"><img class="plogo" src="../assets/icon.svg" alt=""><div><h1>Folio</h1><p>galeria local de fotos e vídeos</p><div class="chips"><span class="chip estado e-desenvolvimento">desenvolvimento</span><span class="chip">Android</span></div></div></section>
+<nav class="tabs"><a href="../index.html" class="on">Documentação</a><a href="../_prototipos.html" class="">Protótipos <small>1</small></a><a href="../_assets.html" class="">Assets <small>5</small></a><a href="../_design.html" class="">Design</a></nav>
+<div class="cols"><aside class="docs"><b>Documentos</b><a href="../index.html" class="">Documentação<small>DOCUMENTACAO.md</small></a><a href="../ARQUITETURA.html" class="">Arquitetura<small>ARQUITETURA.md</small></a><a href="../ROADMAP.html" class="">Roadmap<small>ROADMAP.md</small></a><a href="../DEBITOS-E-RISCOS.html" class="">Débitos e riscos<small>DEBITOS-E-RISCOS.md</small></a><a href="../STITCH-PROMPTS.html" class="">Prompts do Stitch<small>STITCH-PROMPTS.md</small></a><a href="../adr/0001-estrutura-por-feature-e-get-it.html" class="">ADR 0001 — Estrutura por feature, get_it e ValueNotifier<small>adr/0001-estrutura-por-feature-e-get-it.md</small></a><a href="../adr/0002-varredura-por-sistema-de-arquivos.html" class="">ADR 0002 — Varredura por sistema de arquivos com MANAGE_EXTE<small>adr/0002-varredura-por-sistema-de-arquivos.md</small></a><a href="../adr/0003-lixeira-propria.html" class="">ADR 0003 — Lixeira própria em pasta oculta<small>adr/0003-lixeira-propria.md</small></a><a href="../adr/0004-cofre-no-armazenamento-privado.html" class="on">ADR 0004 — Cofre no armazenamento privado, com PIN e biometr<small>adr/0004-cofre-no-armazenamento-privado.md</small></a><a href="../adr/0005-tema-por-paleta-estatica.html" class="">ADR 0005 — Tema por paleta estática (AppColors)<small>adr/0005-tema-por-paleta-estatica.md</small></a><a href="../ASSINATURA-RELEASE.html" class="">Folio — Assinatura do release<small>ASSINATURA-RELEASE.md</small></a><a href="../LICENCAS-DEPENDENCIAS.html" class="">Folio — Licenças das dependências<small>LICENCAS-DEPENDENCIAS.md</small></a><a href="../POLITICA-DE-PRIVACIDADE.html" class="">Política de privacidade — Folio<small>POLITICA-DE-PRIVACIDADE.md</small></a></aside>
+<article class="md"><h1 id="adr-0004-cofre-no-armazenamento-privado-com-pin-e-biometria">ADR 0004 — Cofre no armazenamento privado, com PIN e biometria<a class="anchor" href="#adr-0004-cofre-no-armazenamento-privado-com-pin-e-biometria" aria-label="link para esta seção">#</a></h1>
+<p><strong>Status:</strong> Aceita, com lacunas de segurança · 2026-12-04 (atualizada em 2026-12-07)</p>
+<h2 id="contexto">Contexto<a class="anchor" href="#contexto" aria-label="link para esta seção">#</a></h2>
+<p>O usuário quer esconder fotos. A primeira versão usava uma pasta oculta no armazenamento compartilhado, que qualquer gerenciador de arquivos enxerga.</p>
+<h2 id="decisão">Decisão<a class="anchor" href="#decisão" aria-label="link para esta seção">#</a></h2>
+<ul>
+<li>Arquivos na pasta privada do app (<code>getApplicationSupportDirectory()/vault</code>), com migração automática da pasta antiga.</li>
+<li>PIN de 4, 6 ou 8 dígitos, guardado como PBKDF2-HMAC-SHA256 (100 mil voltas) com sal, e biometria opcional.</li>
+<li>Espera crescente a partir do 5º erro (30 s até 1 h), salva em disco. A biometria não passa por essa espera.</li>
+<li>Tela com <code>FLAG_SECURE</code>, re-bloqueio após 10 s fora e miniaturas só em memória.</li>
+</ul>
+<h2 id="consequências">Consequências<a class="anchor" href="#consequências" aria-label="link para esta seção">#</a></h2>
+<ul>
+<li>Outros apps não leem os arquivos.</li>
+<li><strong>Sem criptografia:</strong> com root ou acesso a um backup, as fotos são legíveis, e um PIN curto pode ser testado fora do app (<a href="../DEBITOS-E-RISCOS.html">R-02, R-03</a>).</li>
+<li>Desinstalar o app apaga o Cofre; a interface avisa.</li>
+</ul>
+<footer class="src">Origem: <code>projects-docs/folio/adr/0004-cofre-no-armazenamento-privado.md</code></footer></article>
+<aside class="toc"><b>Nesta página</b><a class="d2" href="#contexto">Contexto</a><a class="d2" href="#decisão">Decisão</a><a class="d2" href="#consequências">Consequências</a></aside></div></main>
+<script type="module">window.PD_MERMAID="https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.esm.min.mjs"</script><script>window.PD_ROOT="../../"</script><script src="../../_static/app.js"></script></body></html>

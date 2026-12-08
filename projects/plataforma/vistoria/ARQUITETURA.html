@@ -1,0 +1,790 @@
+<!doctype html><html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Vistoria — Documentação Técnica · Vistoria</title><link rel="stylesheet" href="../_static/app.css">
+<style>:root{--accent:#0C2543}html[data-theme=dark]{--accent:#0C2543}</style>
+<script>(function(){var t=localStorage.getItem('pd-theme')||(matchMedia('(prefers-color-scheme:dark)').matches?'dark':'light');document.documentElement.dataset.theme=t})()</script></head><body class="proj"><header class="top"><a class="brand" href="../index.html"><span class="dot"></span>Projetos</a>
+<div class="search"><input id="q" type="search" placeholder="Buscar em todos os projetos…" autocomplete="off"><div id="res" hidden></div></div>
+<button id="theme" type="button" title="Alternar claro/escuro">◐</button></header>
+<main class="wrap"><section class="phead"><img class="plogo" src="assets/icon.svg" alt=""><div><h1>Vistoria</h1><p>plataforma de engenharia diagnóstica</p><div class="chips"><span class="chip estado e-prototipo">prototipo</span><span class="chip">App de campo Android e iOS</span></div></div></section>
+<nav class="tabs"><a href="index.html" class="on">Documentação</a><a href="_prototipos.html" class="">Protótipos <small>4</small></a><a href="_assets.html" class="">Assets <small>14</small></a><a href="_design.html" class="">Design</a></nav>
+<div class="cols"><aside class="docs"><b>Documentos</b><a href="index.html" class="">Documentação<small>DOCUMENTACAO.md</small></a><a href="ARQUITETURA.html" class="on">Arquitetura<small>ARQUITETURA.md</small></a><a href="PESQUISA.html" class="">Vistoria de Imóveis — Pesquisa de Concorrentes<small>PESQUISA.md</small></a><a href="REFERENCIAS-WEB.html" class="">Vistoria — Referências para a parte web<small>REFERENCIAS-WEB.md</small></a></aside>
+<article class="md"><h1 id="vistoria-documentação-técnica">Vistoria — Documentação Técnica<a class="anchor" href="#vistoria-documentação-técnica" aria-label="link para esta seção">#</a></h1>
+<blockquote>
+<p>Plataforma interna da <strong>Fidelix &amp; Cavalcante, Engenharia Diagnóstica</strong> (nome de trabalho do projeto: Vistoria). Consultoria de patologia das construções: vistorias, laudos e perícias.</p>
+<p>Fontes: <a href="index.html">DOCUMENTACAO.md</a> (escopo e fases, 30/10/2026), <a href="prototipo/">prototipo/</a> (site, portal do cliente e painel navegáveis, com as regras de negócio em <code>prototipo/dados.js</code>), <a href="PESQUISA.html">PESQUISA.md</a> e <a href="REFERENCIAS-WEB.html">REFERENCIAS-WEB.md</a> (mercado e referências).</p>
+<p><strong>Mudança de rumo (30/10/2026):</strong> a versão anterior deste documento descrevia um SaaS multi-empresa de vistoria locativa, com planos e cobrança por vistoria. O produto agora é de uso interno de uma empresa só, focado em engenharia diagnóstica. Foram removidos: multi-tenant (<code>organization_id</code>), tipos de vistoria locativa, comparação entrada × saída, planos do SaaS e a landing de venda. A stack foi fechada em 30/10/2026: <strong>Flutter (Dart) no campo e TypeScript em todo o resto</strong> (Next.js, funções do Supabase e serviço de PDF), com Supabase/Postgres no banco. Saiu a API Go com Redis.</p>
+</blockquote>
+<h2 id="índice">Índice<a class="anchor" href="#índice" aria-label="link para esta seção">#</a></h2>
+<ul>
+<li><a href="#visão-do-produto">Visão do produto</a></li>
+<li><a href="#parte-1--decisões-tecnológicas">Parte 1 — Decisões tecnológicas</a></li>
+<li><a href="#parte-2--arquitetura-do-sistema">Parte 2 — Arquitetura do sistema</a><ul>
+<li><a href="#21-diagrama">2.1 Diagrama</a></li>
+<li><a href="#22-estrutura-de-pastas">2.2 Estrutura de pastas</a></li>
+<li><a href="#23-modelagem-do-banco">2.3 Modelagem do banco</a></li>
+<li><a href="#24-regras-de-negócio-validadas-no-protótipo">2.4 Regras de negócio validadas no protótipo</a></li>
+<li><a href="#25-sincronização-offline-do-app-de-campo">2.5 Sincronização offline do app de campo</a></li>
+<li><a href="#26-autenticação-e-autorização">2.6 Autenticação e autorização</a></li>
+<li><a href="#27-geração-do-laudo">2.7 Geração do laudo</a></li>
+</ul>
+</li>
+<li><a href="#parte-3--boas-práticas">Parte 3 — Boas práticas</a></li>
+<li><a href="#parte-4--roteiro-por-fases">Parte 4 — Roteiro por fases</a></li>
+<li><a href="#guia-de-desenvolvimento-com-o-claude">Guia de desenvolvimento com o Claude</a></li>
+<li><a href="#do-protótipo-ao-sistema-real">Do protótipo ao sistema real</a></li>
+<li><a href="#pendências-de-produto">Pendências de produto</a></li>
+</ul>
+<hr>
+<h2 id="visão-do-produto">Visão do produto<a class="anchor" href="#visão-do-produto" aria-label="link para esta seção">#</a></h2>
+<h3 id="as-quatro-frentes">As quatro frentes<a class="anchor" href="#as-quatro-frentes" aria-label="link para esta seção">#</a></h3>
+<div class="tw"><table>
+<thead>
+<tr>
+<th>Frente</th>
+<th>Quem usa</th>
+<th>O que faz</th>
+<th>Tecnologia</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><strong>App de campo</strong></td>
+<td>Engenheiras e arquiteta, em vistoria</td>
+<td>Lista as vistorias do dia, registra apontamentos (patologia, local, gravidade, medida), fotos e GPS, <strong>sem internet</strong></td>
+<td>Flutter (Android + iOS)</td>
+</tr>
+<tr>
+<td><strong>Painel da equipe</strong></td>
+<td>Sócias, engenheira, arquiteta, comercial</td>
+<td>Pedidos do site, propostas, contratos, agenda, revisão e emissão do laudo, clientes, equipe, financeiro</td>
+<td>Next.js (área <code>/painel</code>)</td>
+</tr>
+<tr>
+<td><strong>Portal do cliente</strong></td>
+<td>Quem contratou (condomínio, proprietário, empresa)</td>
+<td>Acompanha as etapas, aprova a proposta, assina o contrato, baixa laudos, paga por Pix</td>
+<td>Next.js (área <code>/portal</code>)</td>
+</tr>
+<tr>
+<td><strong>Site institucional</strong></td>
+<td>Visitante</td>
+<td>Apresenta serviços, método e equipe; medidor de fissura; formulário de pedido de orçamento</td>
+<td>Next.js (área pública)</td>
+</tr>
+</tbody></table></div>
+<p>O site é <strong>institucional da empresa</strong> (tipo A em <a href="REFERENCIAS-WEB.html">REFERENCIAS-WEB.md</a>), não uma página de venda de produto.</p>
+<h3 id="papéis">Papéis<a class="anchor" href="#papéis" aria-label="link para esta seção">#</a></h3>
+<p>Cada pessoa entra com login próprio e vê só o que cabe ao seu perfil (regras aplicadas no banco, não só na tela).</p>
+<div class="tw"><table>
+<thead>
+<tr>
+<th>Papel (<code>role</code>)</th>
+<th>Quem</th>
+<th>Pode</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><code>socia</code></td>
+<td>Sócias (admin)</td>
+<td>Tudo: financeiro, contratos de pessoas, equipe, configurações</td>
+</tr>
+<tr>
+<td><code>engenheira</code></td>
+<td>Engenheira civil</td>
+<td>Vistorias, laudos, agenda, clientes atribuídos</td>
+</tr>
+<tr>
+<td><code>arquiteta</code></td>
+<td>Arquiteta</td>
+<td>Vistorias, laudos e projetos em que atua</td>
+</tr>
+<tr>
+<td><code>comercial</code></td>
+<td>Futuro funcionário</td>
+<td>Clientes, pedidos, propostas, contratos de serviço</td>
+</tr>
+<tr>
+<td><code>marketing</code></td>
+<td>Futuro funcionário</td>
+<td>Conteúdo do site e formulários de contato</td>
+</tr>
+<tr>
+<td><code>cliente</code></td>
+<td>Contratante externo</td>
+<td>Portal: só os dados do próprio cliente</td>
+</tr>
+</tbody></table></div>
+<h3 id="o-que-o-protótipo-já-mostra">O que o protótipo já mostra<a class="anchor" href="#o-que-o-protótipo-já-mostra" aria-label="link para esta seção">#</a></h3>
+<p>O fluxo completo do pedido ao pagamento roda no navegador, com site, portal e painel lendo e gravando a mesma base (ver <a href="#24-regras-de-negócio-validadas-no-protótipo">2.4</a>):</p>
+<ol>
+<li>Pedido de orçamento pelo site cria o cliente e entra no painel na hora.</li>
+<li>A equipe cria e envia a proposta; o cliente aprova no portal.</li>
+<li>A equipe gera o contrato; o cliente assina no portal; a vistoria nasce &quot;A agendar&quot;.</li>
+<li>A equipe agenda; a vistoria avança até &quot;Laudo entregue&quot;.</li>
+<li>O painel monta o laudo com os apontamentos do campo; o cliente baixa no portal.</li>
+<li>As cobranças (entrada e saldo) nascem sozinhas e o cliente paga por Pix.</li>
+</ol>
+<hr>
+<h2 id="parte-1-decisões-tecnológicas">Parte 1 — Decisões tecnológicas<a class="anchor" href="#parte-1-decisões-tecnológicas" aria-label="link para esta seção">#</a></h2>
+<p>Fechada em 30/10/2026. <strong>Duas linguagens no projeto inteiro: Dart (app de campo) e TypeScript (todo o resto).</strong> O desenvolvimento é feito junto com o Claude, então a regra é poucas stacks, tipagem forte e tipos gerados a partir do banco, para o compilador pegar o que a revisão não pega.</p>
+<div class="tw"><table>
+<thead>
+<tr>
+<th>Parte</th>
+<th>Tecnologia</th>
+<th>Motivo</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>App de campo</td>
+<td>Flutter (Dart) + SQLite (Drift) + Riverpod</td>
+<td>Offline, câmera e GPS pedem app nativo; Drift dá banco local relacional e o Riverpod liga seus streams à tela. Um PWA no iOS limita o armazenamento e pode apagar fotos ainda não sincronizadas</td>
+</tr>
+<tr>
+<td>Site, painel e portal</td>
+<td><strong>Um só app Next.js</strong> (App Router, TypeScript <code>strict</code>), com grupos de rota <code>(site)</code>, <code>(painel)</code> e <code>(portal)</code></td>
+<td>Um projeto, um deploy, componentes e identidade visual compartilhados. O site precisa de SEO (SSG); painel e portal rodam como área autenticada do mesmo app</td>
+</tr>
+<tr>
+<td>Interface</td>
+<td>Tailwind CSS + shadcn/ui, tokens da identidade do protótipo</td>
+<td>Componentes prontos e acessíveis; os tokens (<code>tokens.css</code>) viram o tema</td>
+</tr>
+<tr>
+<td>Dados no front</td>
+<td><code>supabase-js</code> + TanStack Query + zod</td>
+<td>Painel e portal falam direto com o Postgres sob RLS, sem API própria para escrever</td>
+</tr>
+<tr>
+<td>Backend</td>
+<td><strong>Supabase</strong>: Postgres, Auth, Row Level Security, Storage, Realtime e funções de borda (TypeScript/Deno)</td>
+<td>Login, permissões por perfil e arquivos prontos; as regras de acesso ficam no banco</td>
+</tr>
+<tr>
+<td>Serviço de PDF, assinatura e Pix</td>
+<td>Node + TypeScript (Fastify), com Gotenberg em container</td>
+<td>Serviço pequeno, só para o que o Supabase não resolve. Node em vez de Go evita uma terceira linguagem</td>
+</tr>
+<tr>
+<td>Banco</td>
+<td>Postgres, com JSONB só para modelos de laudo e checklists</td>
+<td>Dados muito relacionais e financeiros (cliente → proposta → vistoria → apontamento → laudo → cobrança)</td>
+</tr>
+<tr>
+<td>Tipos</td>
+<td><code>supabase gen types typescript</code></td>
+<td>O esquema do banco vira tipos TypeScript; mudou a migration, o compilador mostra o que quebrou em todo o front e no serviço</td>
+</tr>
+<tr>
+<td>Assinatura digital</td>
+<td>Autentique, ClickSign ou D4Sign</td>
+<td>Integrar, não construir; o modelo do contrato passa por advogado</td>
+</tr>
+<tr>
+<td>Cobrança</td>
+<td>Pix por provedor (Asaas, Mercado Pago ou similar)</td>
+<td>Simulado no protótipo; provedor a definir</td>
+</tr>
+<tr>
+<td>Testes</td>
+<td>pgTAP (RLS), Vitest, Playwright, <code>flutter_test</code></td>
+<td>Ver <a href="#34-testes">3.4</a></td>
+</tr>
+</tbody></table></div>
+<p><strong>Por que Supabase e não a API Go da versão anterior:</strong> a empresa é uma só, com poucos usuários e sem multi-tenant. Auth, RLS e Storage prontos economizam semanas. Como o Supabase é Postgres puro, trocar por um backend próprio depois é tranquilo.</p>
+<p><strong>Por que um único Next.js:</strong> o escopo previa React para painel e portal e Next.js só para o site, mas manter dois projetos web só se justificaria com equipes diferentes. Com o Claude, um projeto só significa menos contexto para carregar, um único <code>supabase-js</code> e um único tema.</p>
+<p><strong>Por que não Mongo:</strong> os dados são relacionais e financeiros; Postgres garante integridade entre as tabelas.</p>
+<p><strong>Custo inicial estimado:</strong> plano pago do Supabase (cerca de US$ 25/mês) e o restante em planos gratuitos (Vercel, Fly.io pequeno), mais as taxas do provedor de Pix e do de assinatura, por uso.</p>
+<h3 id="hospedagem-proposta">Hospedagem (proposta)<a class="anchor" href="#hospedagem-proposta" aria-label="link para esta seção">#</a></h3>
+<div class="tw"><table>
+<thead>
+<tr>
+<th>Parte</th>
+<th>Onde</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Postgres, Auth, Storage</td>
+<td>Supabase</td>
+</tr>
+<tr>
+<td>Site, painel e portal (Next.js)</td>
+<td>Vercel (ou Cloudflare Pages)</td>
+</tr>
+<tr>
+<td>Serviço de PDF, assinatura e Pix</td>
+<td>Fly.io ou Railway</td>
+</tr>
+<tr>
+<td>App</td>
+<td>Firebase App Distribution (teste) → Play Store / App Store</td>
+</tr>
+</tbody></table></div>
+<hr>
+<h2 id="parte-2-arquitetura-do-sistema">Parte 2 — Arquitetura do sistema<a class="anchor" href="#parte-2-arquitetura-do-sistema" aria-label="link para esta seção">#</a></h2>
+<h3 id="21-diagrama">2.1 Diagrama<a class="anchor" href="#21-diagrama" aria-label="link para esta seção">#</a></h3>
+<pre><code> ┌────────────────────────┐        ┌───────────────────────────────────┐
+ │  App de campo Flutter  │        │  Web (Vercel)                     │
+ │  UI ← Riverpod ← Drift │        │  Next.js: site · painel · portal  │
+ │            ▲     │     │        └──────────────┬────────────────────┘
+ │            │  outbox   │                       │ supabase-js (RLS)
+ │      sync engine ──────┼── RPC / funções ──┐   │
+ └────────────┼───────────┘                   ▼   ▼
+              │                       ┌──────────────────────────┐
+              │ upload direto         │  Supabase                │
+              │ (URL assinada)        │  Postgres + RLS · Auth   │
+              ▼                       │  Funções de borda        │
+       ┌─────────────┐                └─────┬───────────┬────────┘
+       │ Storage     │◄─── PDFs ────────────┘           │ webhook / chamada
+       │ (fotos,PDF) │                                  ▼
+       └─────────────┘                       ┌────────────────────┐
+                                             │ Serviço Node/TS    │
+                                             │ PDF (Gotenberg),   │
+                                             │ assinatura, Pix    │
+                                             └────────────────────┘</code></pre>
+<p>Regras do desenho:</p>
+<ul>
+<li>O app de campo <strong>nunca</strong> espera a rede: escreve no Drift e o sync engine empurra depois.</li>
+<li>Arquivo binário não passa pelas funções: o app sobe direto para o Storage com URL assinada e depois registra os metadados.</li>
+<li>PDF é gerado fora da requisição do usuário (job), nunca no clique.</li>
+<li>Painel e portal conversam com o Postgres pelo <code>supabase-js</code>, e a <strong>RLS é a camada de segurança</strong>: o front não decide permissão.</li>
+</ul>
+<h3 id="22-estrutura-de-pastas">2.2 Estrutura de pastas<a class="anchor" href="#22-estrutura-de-pastas" aria-label="link para esta seção">#</a></h3>
+<p>Monorepo:</p>
+<pre><code>vistoria/
+├── apps/
+│   ├── campo/                # Flutter (app de campo)
+│   │   └── lib/{core/{db,sync,media,theme},features/{auth,agenda,vistoria,apontamentos},shared}
+│   └── web/                  # Next.js (um app só)
+│       └── src/app/{(site),(painel)/{pedidos,vistorias,laudo,clientes,propostas,equipe,financeiro},(portal),lib}
+├── services/
+│   └── laudo/                # Node + TypeScript (Fastify): PDF, assinatura, Pix
+├── packages/
+│   └── db-types/             # tipos gerados do Supabase, usados por web e serviço
+├── supabase/
+│   ├── migrations/           # SQL numerado
+│   ├── functions/            # funções de borda (sync push, webhooks)
+│   └── seed.sql              # dados de exemplo (os mesmos do protótipo)
+└── docker-compose.yml        # Supabase local, Gotenberg</code></pre>
+<p>Cada feature do Flutter segue <code>data/</code> (DAO e repositório), <code>application/</code> (providers Riverpod) e <code>presentation/</code>.</p>
+<h3 id="23-modelagem-do-banco">2.3 Modelagem do banco<a class="anchor" href="#23-modelagem-do-banco" aria-label="link para esta seção">#</a></h3>
+<p>Convenções: <code>id UUID</code> (UUIDv7, gerado no cliente nas tabelas que o app escreve), <code>created_at</code>, <code>updated_at</code>, <code>deleted_at</code> (soft delete, para o pull propagar exclusões). Os códigos legíveis do protótipo (<code>C-01</code>, <code>PED-007</code>, <code>P-041</code>, <code>VST-021</code>, <code>F-112</code>) viram uma coluna <code>code</code> gerada por sequência.</p>
+<pre><code>clients ──&lt; orders (pedidos)
+   │
+   └──&lt; proposals ──&lt; contracts
+           │
+           ├──&lt; charges (financeiro)
+           └──&lt; inspections ──&lt; findings ──&lt; media
+                    └──&lt; reports (versões)
+
+profiles (equipe) ──&lt; staff_contracts      activities (histórico, por client)
+report_templates · contract_templates</code></pre>
+<div class="tw"><table>
+<thead>
+<tr>
+<th>Tabela</th>
+<th>Campos principais</th>
+<th>Observações</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><code>profiles</code></td>
+<td><code>id</code> (= <code>auth.users.id</code>), <code>name</code>, <code>role</code>, <code>professional_registry</code> nullable, <code>client_id</code> nullable</td>
+<td><code>role</code> conforme <a href="#papéis">papéis</a>. Para <code>cliente</code>, <code>client_id</code> liga o login ao cadastro. Registro (CREA/CAU) e ART saem impressos no laudo</td>
+</tr>
+<tr>
+<td><code>clients</code></td>
+<td><code>code</code>, <code>name</code>, <code>kind</code> (<code>condominio</code>/<code>apartamento</code>/<code>comercial</code>/<code>casa</code>), <code>email</code>, <code>phone</code>, <code>city</code>, <code>address</code>, <code>source</code> (<code>site</code>/<code>indicacao</code>)</td>
+<td>Criado automaticamente pelo pedido do site; deduplicado por e-mail ou telefone</td>
+</tr>
+<tr>
+<td><code>orders</code></td>
+<td><code>code</code>, <code>client_id</code>, <code>property_kind</code>, <code>city</code>, <code>message</code>, <code>received_at</code>, <code>status</code> (<code>novo</code>/<code>proposta_enviada</code>)</td>
+<td>Pedido de orçamento vindo do formulário do site</td>
+</tr>
+<tr>
+<td><code>proposals</code></td>
+<td><code>code</code>, <code>client_id</code>, <code>order_id</code> nullable, <code>service</code>, <code>amount_cents</code>, <code>status</code> (<code>rascunho</code>/<code>enviada</code>/<code>aprovada</code>/<code>recusada</code>), <code>valid_until</code>, <code>contract_status</code> (<code>nenhum</code>/<code>enviado</code>/<code>assinado</code>)</td>
+<td>Validade padrão: 15 dias após o envio</td>
+</tr>
+<tr>
+<td><code>contracts</code></td>
+<td><code>proposal_id</code>, <code>template_id</code>, <code>body</code> (HTML congelado), <code>sent_at</code>, <code>signed_at</code>, <code>signature_provider_id</code>, <code>pdf_key</code></td>
+<td>Contrato de <strong>prestação de serviço</strong>, gerado da proposta aprovada</td>
+</tr>
+<tr>
+<td><code>inspections</code></td>
+<td><code>code</code>, <code>client_id</code>, <code>proposal_id</code> nullable, <code>address</code>, <code>scheduled_at</code> nullable, <code>assignee_id</code> nullable, <code>status</code>, <code>report_model</code> (<code>patologia</code>/<code>cautelar</code>), <code>art_number</code> nullable</td>
+<td><code>report_model</code> = <code>cautelar</code> quando o serviço da proposta contém &quot;cautelar&quot;</td>
+</tr>
+<tr>
+<td><code>findings</code></td>
+<td><code>inspection_id</code>, <code>pathology</code>, <code>location</code>, <code>severity</code> (<code>leve</code>/<code>moderada</code>/<code>grave</code>), <code>measure_mm</code> nullable, <code>notes</code>, <code>position</code>, <code>geo</code> nullable</td>
+<td>O <strong>apontamento</strong> do campo; é a matéria-prima do laudo</td>
+</tr>
+<tr>
+<td><code>media</code></td>
+<td><code>finding_id</code>, <code>kind</code>, <code>storage_key</code>, <code>upload_status</code> (<code>pending</code>/<code>uploaded</code>), <code>taken_at</code>, <code>caption</code></td>
+<td>Fotos com anotação (setas, texto)</td>
+</tr>
+<tr>
+<td><code>reports</code></td>
+<td><code>inspection_id</code>, <code>version</code>, <code>conclusion</code> (texto editável), <code>pdf_key</code>, <code>sha256</code>, <code>issued_at</code>, <code>issued_by</code></td>
+<td>Cada reemissão cria versão nova; o hash prova integridade</td>
+</tr>
+<tr>
+<td><code>charges</code></td>
+<td><code>code</code>, <code>client_id</code>, <code>proposal_id</code> nullable, <code>description</code>, <code>amount_cents</code>, <code>due_date</code>, <code>status</code> (<code>a_receber</code>/<code>pago</code>/<code>atrasado</code>), <code>paid_at</code>, <code>method</code></td>
+<td><code>atrasado</code> é calculado (vencida e não paga), não gravado</td>
+</tr>
+<tr>
+<td><code>staff_contracts</code></td>
+<td><code>profile_id</code> ou <code>name</code>, <code>role_title</code>, <code>bond</code> (<code>clt</code>/<code>pj</code>/<code>estagio</code>/<code>socia</code>), <code>starts_on</code>, <code>ends_on</code> nullable, <code>file_key</code></td>
+<td>Contratos de pessoas. Sem folha de pagamento</td>
+</tr>
+<tr>
+<td><code>activities</code></td>
+<td><code>client_id</code>, <code>origin</code> (<code>site</code>/<code>portal</code>/<code>equipe</code>/<code>campo</code>), <code>text</code>, <code>at</code></td>
+<td>Alimenta o histórico do portal e a atividade recente do painel</td>
+</tr>
+<tr>
+<td><code>report_templates</code>, <code>contract_templates</code></td>
+<td><code>name</code>, <code>body</code>, <code>sections JSONB</code></td>
+<td>Modelos editáveis; o de laudo não existe ainda e será ajustado com o uso</td>
+</tr>
+</tbody></table></div>
+<p><strong>Máquinas de estado</strong> (transições validadas no banco ou em função, não só na tela):</p>
+<pre><code>Vistoria:  A agendar ──► Agendada ──► Realizada ──► Laudo em revisão ──► Laudo entregue
+Proposta:  Rascunho ──► Enviada ──► Aprovada | Recusada
+Contrato:  nenhum ──► enviado ──► assinado      (só a partir de proposta Aprovada)
+Pedido:    Novo ──► Proposta enviada
+Cobrança:  A receber ──► Pago                   (Atrasado = vencida e não paga)</code></pre>
+<p><strong>Equipe e vencimento de contrato</strong> (regra do painel): sem <code>ends_on</code> = &quot;Sem prazo&quot;; vence em até 60 dias = alerta &quot;Vence em N dias&quot;; passou = &quot;Vencido&quot;.</p>
+<p><strong>RLS (exemplos):</strong></p>
+<pre><code class="language-sql">-- cliente só enxerga o que é dele
+CREATE POLICY cliente_ve_proprias_propostas ON proposals FOR SELECT
+USING (client_id = (SELECT client_id FROM profiles WHERE id = auth.uid()));
+
+-- engenheira e arquiteta só veem vistorias atribuídas a elas; sócia vê todas
+CREATE POLICY equipe_ve_vistorias ON inspections FOR SELECT
+USING (is_socia() OR assignee_id = auth.uid());</code></pre>
+<h3 id="24-regras-de-negócio-validadas-no-protótipo">2.4 Regras de negócio validadas no protótipo<a class="anchor" href="#24-regras-de-negócio-validadas-no-protótipo" aria-label="link para esta seção">#</a></h3>
+<p>Todas estão em <code>prototipo/dados.js</code> e valem para as três telas.</p>
+<div class="tw"><table>
+<thead>
+<tr>
+<th>Evento</th>
+<th>Quem dispara</th>
+<th>Efeito</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Pedido de orçamento</td>
+<td>Visitante, no site</td>
+<td>Procura cliente por e-mail ou telefone; se não achar, cria (origem &quot;site&quot;). Cria pedido &quot;Novo&quot; e registra atividade</td>
+</tr>
+<tr>
+<td>Criar proposta</td>
+<td>Equipe</td>
+<td>Proposta &quot;Enviada&quot; com validade de 15 dias; atualiza o endereço do cliente; pedido vira &quot;Proposta enviada&quot;</td>
+</tr>
+<tr>
+<td>Enviar rascunho</td>
+<td>Equipe</td>
+<td>Proposta &quot;Rascunho&quot; vira &quot;Enviada&quot; e aparece no portal</td>
+</tr>
+<tr>
+<td>Aprovar proposta</td>
+<td>Cliente, no portal</td>
+<td>Proposta &quot;Aprovada&quot;; <strong>cria cobrança &quot;Entrada, 50%&quot; vencendo em 7 dias</strong></td>
+</tr>
+<tr>
+<td>Gerar e enviar contrato</td>
+<td>Equipe</td>
+<td><code>contract_status = enviado</code>; só habilitado com proposta aprovada</td>
+</tr>
+<tr>
+<td>Assinar contrato</td>
+<td>Cliente, no portal</td>
+<td><code>contract_status = assinado</code>; <strong>cria a vistoria &quot;A agendar&quot;</strong> (modelo <code>cautelar</code> se o serviço contiver &quot;cautelar&quot;, senão <code>patologia</code>)</td>
+</tr>
+<tr>
+<td>Agendar</td>
+<td>Equipe</td>
+<td>Define data, hora e responsável (engenheira ou arquiteta); vistoria &quot;Agendada&quot;; a data aparece no portal</td>
+</tr>
+<tr>
+<td>Avançar vistoria</td>
+<td>Equipe</td>
+<td>Agendada → Realizada → Laudo em revisão → Laudo entregue</td>
+</tr>
+<tr>
+<td>Laudo entregue</td>
+<td>(automático)</td>
+<td><strong>Se a vistoria tem proposta, cria cobrança &quot;Saldo, 50%&quot; vencendo em 10 dias</strong></td>
+</tr>
+<tr>
+<td>Pagar por Pix</td>
+<td>Cliente, no portal</td>
+<td>Cobrança &quot;Pago&quot;; baixa no financeiro da equipe</td>
+</tr>
+</tbody></table></div>
+<p>Todo evento acima grava uma linha em <code>activities</code>, com a origem (site, portal, equipe ou campo).</p>
+<p><strong>Pendências do painel</strong> (&quot;Precisa da sua atenção&quot;), calculadas por consulta: pedido novo, proposta aprovada sem contrato, vistoria sem data, laudo para revisar ou emitir (status Realizada ou Laudo em revisão) e cobrança atrasada.</p>
+<p><strong>Portal do cliente:</strong> linha do tempo de 5 etapas (Proposta aprovada, Contrato assinado, Vistoria realizada, Laudo em revisão, Laudo entregue) e um card &quot;próximo passo&quot; que muda conforme o estado e oferece o botão certo: ver e aprovar proposta, ler e assinar contrato, aguardar agendamento, baixar laudo. Abaixo ficam documentos (proposta, contrato, laudos), pagamentos e histórico.</p>
+<p><strong>Prazos prometidos ao cliente</strong> (no site e no texto do contrato do protótipo): resposta ao pedido em até 2 dias úteis; vistoria em até 10 dias úteis após a assinatura; laudo em até 7 dias úteis após a vistoria. Valores a confirmar com a empresa.</p>
+<p><strong>Classificação por abertura</strong> (medidor do site, faixas ilustrativas a validar com a engenheira): até 0,5 mm fissura; até 1,5 mm trinca; até 5 mm rachadura; acima disso fenda ou brecha.</p>
+<h3 id="25-sincronização-offline-do-app-de-campo">2.5 Sincronização offline do app de campo<a class="anchor" href="#25-sincronização-offline-do-app-de-campo" aria-label="link para esta seção">#</a></h3>
+<p>É a parte mais arriscada do sistema (ver riscos no <a href="index.html#fora-do-escopo-riscos-e-perguntas-em-aberto">escopo</a>). O protótipo <strong>não cobre</strong> o app de campo: o painel só lê apontamentos de exemplo, ou do <code>localStorage</code> (chave <code>prumo_apontamentos_v1</code>) se existirem. O app e o seu protótipo antigo foram removidos do repositório.</p>
+<p><strong>No app</strong></p>
+<ol>
+<li>Toda escrita vai para o Drift <strong>e</strong> para a tabela <code>outbox</code> (<code>entity</code>, <code>entity_id</code>, <code>op</code>, <code>payload</code>, <code>created_at</code>) na mesma transação.</li>
+<li>O sync engine roda ao abrir o app, ao recuperar conexão e a cada N minutos com conexão.</li>
+<li><strong>Push:</strong> envia o outbox em lotes para uma função de borda <code>sync-push</code>. Itens confirmados saem do outbox.</li>
+<li><strong>Pull:</strong> <code>sync-pull(since)</code> devolve o que mudou para aquele usuário desde o cursor (<code>updated_at</code>); o app faz upsert no Drift e guarda o novo cursor. O app só baixa as vistorias atribuídas à pessoa.</li>
+<li><strong>Mídia:</strong> fila separada. Para cada <code>media</code> com <code>upload_status = pending</code>: URL assinada do Storage → <code>PUT</code> → confirma. Dados móveis só se o usuário permitir.</li>
+</ol>
+<p><strong>Conflitos</strong></p>
+<div class="tw"><table>
+<thead>
+<tr>
+<th>Entidade</th>
+<th>Estratégia</th>
+<th>Por quê</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><code>findings</code>, <code>media</code></td>
+<td>Last-write-wins por <code>updated_at</code> do cliente</td>
+<td>Uma vistoria tem uma pessoa responsável</td>
+</tr>
+<tr>
+<td><code>inspections.status</code></td>
+<td>Só aceita transição válida a partir do status do servidor</td>
+<td>Impede aparelho desatualizado de reabrir vistoria já emitida</td>
+</tr>
+<tr>
+<td>Vistoria em &quot;Laudo em revisão&quot; ou depois</td>
+<td>Somente leitura no app</td>
+<td>O laudo é o documento; mudar exige nova versão pelo painel</td>
+</tr>
+</tbody></table></div>
+<p>Se duas pessoas atuarem na mesma vistoria (arquiteta e engenheira), a unidade de posse passa a ser o <strong>ambiente ou o apontamento</strong>, com um responsável por unidade. Fora da primeira entrega.</p>
+<h3 id="26-autenticação-e-autorização">2.6 Autenticação e autorização<a class="anchor" href="#26-autenticação-e-autorização" aria-label="link para esta seção">#</a></h3>
+<ul>
+<li><strong>Equipe:</strong> Supabase Auth com e-mail e senha; <code>role</code> em <code>profiles</code>. Convite só por sócia.</li>
+<li><strong>Cliente:</strong> o protótipo entra por e-mail ou telefone com <strong>qualquer senha</strong> (só demonstração). No sistema real: link mágico ou código por e-mail, ligado a <code>clients</code>, sem senha para lembrar. Forma de entrada a definir.</li>
+<li><strong>Autorização:</strong> RLS no Postgres por <code>role</code> e por <code>client_id</code>; funções auxiliares como <code>is_socia()</code> mantêm as políticas legíveis.</li>
+<li><strong>Arquivos privados:</strong> laudos, contratos e fotos ficam em bucket privado e são entregues por URL assinada de curta duração.</li>
+<li><strong>Auditoria:</strong> quem emitiu cada versão do laudo e quando (<code>reports.issued_at</code>, <code>issued_by</code>) e quem assinou cada contrato.</li>
+</ul>
+<h3 id="27-geração-do-laudo">2.7 Geração do laudo<a class="anchor" href="#27-geração-do-laudo" aria-label="link para esta seção">#</a></h3>
+<p>O painel já mostra o laudo na tela: escolhe-se a vistoria e o modelo, edita-se a conclusão e o documento atualiza ao lado. Estrutura do documento no protótipo:</p>
+<div class="tw"><table>
+<thead>
+<tr>
+<th>Seção</th>
+<th>Origem</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Cabeçalho (logo, contato)</td>
+<td>Configuração da empresa</td>
+</tr>
+<tr>
+<td>Cliente, endereço, data da vistoria, responsável</td>
+<td><code>inspections</code> e <code>clients</code></td>
+</tr>
+<tr>
+<td>1. Objetivo</td>
+<td>Texto do <strong>modelo</strong> (<code>patologia</code> ou <code>cautelar</code>)</td>
+</tr>
+<tr>
+<td>2. Metodologia</td>
+<td>Texto do modelo (inspeção visual, fotos, medição com fissurômetro, GPS)</td>
+</tr>
+<tr>
+<td>3. Constatações</td>
+<td>Tabela de <code>findings</code>: patologia e observação, local, medida em mm, gravidade</td>
+</tr>
+<tr>
+<td>4. Conclusão técnica</td>
+<td>Sugerida pela maior gravidade encontrada (grave, moderada ou leve); <strong>editável</strong> e guardada por laudo</td>
+</tr>
+<tr>
+<td>5. Recomendações</td>
+<td>Uma por tipo de patologia, de um dicionário (infiltração, trinca, fissura, rachadura, umidade ascendente, eflorescência, corrosão de armadura)</td>
+</tr>
+<tr>
+<td>Assinatura</td>
+<td>Nome e registro (CREA/CAU) da profissional</td>
+</tr>
+</tbody></table></div>
+<p>Como será no sistema real:</p>
+<ol>
+<li>Painel pede a emissão → cria um job.</li>
+<li>O serviço monta o HTML com o mesmo template e as fotos, e envia ao Gotenberg.</li>
+<li>Salva o PDF no Storage, calcula <code>sha256</code>, grava em <code>reports</code> e passa a vistoria para &quot;Laudo entregue&quot; (o que gera a cobrança do saldo).</li>
+<li>O portal passa a oferecer o download.</li>
+</ol>
+<p>Hoje a conclusão padrão e as recomendações são regras fixas no código. Devem virar <strong>conteúdo editável</strong> (modelos de laudo), porque a empresa ainda não tem modelo próprio, nem norma definida (ABNT, IBAPE).</p>
+<hr>
+<h2 id="parte-3-boas-práticas">Parte 3 — Boas práticas<a class="anchor" href="#parte-3-boas-práticas" aria-label="link para esta seção">#</a></h2>
+<h3 id="31-padrões-de-código">3.1 Padrões de código<a class="anchor" href="#31-padrões-de-código" aria-label="link para esta seção">#</a></h3>
+<div class="tw"><table>
+<thead>
+<tr>
+<th>Stack</th>
+<th>Formatação e lint</th>
+<th>Convenções</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Flutter</td>
+<td><code>dart format</code>, <code>flutter_lints</code></td>
+<td>Arquivos <code>snake_case</code>, uma tela por arquivo, widgets pequenos</td>
+</tr>
+<tr>
+<td>Next.js e serviço (TypeScript)</td>
+<td>ESLint + Prettier, <code>strict</code>, zod nas bordas</td>
+<td>Server Components por padrão; <code>&quot;use client&quot;</code> só onde há interação; estado de servidor com TanStack Query; sem regra de negócio no handler</td>
+</tr>
+<tr>
+<td>SQL</td>
+<td>Migrations numeradas, revisadas</td>
+<td>Toda tabela nova nasce com RLS ativa</td>
+</tr>
+</tbody></table></div>
+<p>Commits: Conventional Commits (<code>feat:</code>, <code>fix:</code>, <code>chore:</code>...).</p>
+<h3 id="32-segurança-e-lgpd">3.2 Segurança e LGPD<a class="anchor" href="#32-segurança-e-lgpd" aria-label="link para esta seção">#</a></h3>
+<ul>
+<li>RLS ligada em <strong>todas</strong> as tabelas, com teste automatizado por perfil (cliente não vê dado de outro cliente).</li>
+<li>Validação nas duas pontas (zod no web; constraints e checks no banco).</li>
+<li>Fotos de imóveis e dados de clientes são dados pessoais: política de privacidade, retenção, exclusão sob pedido e bucket privado.</li>
+<li>Rate limit no formulário de pedido do site e no login do portal; campo anti-spam no formulário.</li>
+<li>Segredos (provedor de Pix, assinatura) só no serviço, nunca no front.</li>
+</ul>
+<h3 id="33-performance">3.3 Performance<a class="anchor" href="#33-performance" aria-label="link para esta seção">#</a></h3>
+<ul>
+<li><strong>App:</strong> fotos comprimidas no aparelho (lado maior 2048 px, JPEG ~80%) antes do upload.</li>
+<li><strong>Pull:</strong> paginado na primeira sincronização de um aparelho novo.</li>
+<li><strong>Postgres:</strong> índices em <code>(status)</code>, <code>(client_id)</code> e <code>(updated_at)</code> nas tabelas que o app baixa.</li>
+</ul>
+<h3 id="34-testes">3.4 Testes<a class="anchor" href="#34-testes" aria-label="link para esta seção">#</a></h3>
+<div class="tw"><table>
+<thead>
+<tr>
+<th>Camada</th>
+<th>O quê</th>
+<th>Ferramenta</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Banco</td>
+<td>Políticas RLS por perfil; máquinas de estado</td>
+<td>pgTAP ou testes SQL</td>
+</tr>
+<tr>
+<td>Regras de negócio</td>
+<td>Os eventos de <a href="#24-regras-de-negócio-validadas-no-protótipo">2.4</a>: cobrança de entrada e saldo, vistoria nascendo na assinatura</td>
+<td>Testes de integração sobre o banco local</td>
+</tr>
+<tr>
+<td>Flutter sync</td>
+<td>Outbox, push/pull com API falsa, perda de conexão no meio</td>
+<td><code>flutter_test</code> + Drift em memória</td>
+</tr>
+<tr>
+<td>Web e serviço</td>
+<td>Unidade (Vitest) e o fluxo pedido → proposta → contrato → laudo → pagamento</td>
+<td>Vitest + Playwright</td>
+</tr>
+</tbody></table></div>
+<h3 id="35-devops">3.5 DevOps<a class="anchor" href="#35-devops" aria-label="link para esta seção">#</a></h3>
+<ul>
+<li><code>docker-compose.yml</code> local: Supabase (CLI), Gotenberg.</li>
+<li>GitHub Actions: lint e testes; migrations aplicadas em staging antes de produção.</li>
+<li>Ambientes: <code>local</code>, <code>staging</code> e <code>producao</code>.</li>
+</ul>
+<hr>
+<h2 id="parte-4-roteiro-por-fases">Parte 4 — Roteiro por fases<a class="anchor" href="#parte-4-roteiro-por-fases" aria-label="link para esta seção">#</a></h2>
+<p>As fases seguem o <a href="index.html#8-roteiro">escopo</a>. Como o desenvolvimento será feito junto com o Claude (ver o <a href="#guia-de-desenvolvimento-com-o-claude">guia</a>), os sprints abaixo têm tamanho <strong>a ajustar</strong> conforme o ritmo real. Os sprints 3 a 5 (offline) são a prova de conceito e devem ser feitos primeiro.</p>
+<div class="tw"><table>
+<thead>
+<tr>
+<th>Fase</th>
+<th>Sprint</th>
+<th>Entregas</th>
+<th>Critério de aceite</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><strong>1. Base (MVP)</strong></td>
+<td>0</td>
+<td>Monorepo, Supabase local, migrations base, CI, tokens de design da identidade</td>
+<td>Tudo sobe com um comando e o CI passa</td>
+</tr>
+<tr>
+<td></td>
+<td>1</td>
+<td>Auth, <code>profiles</code> e papéis, RLS base, seed com os dados do protótipo</td>
+<td>Cada papel entra e vê só o que deve</td>
+</tr>
+<tr>
+<td></td>
+<td>2</td>
+<td>Clientes e vistorias no painel (cadastro, agenda, atribuição)</td>
+<td>Vistoria atribuída aparece para a pessoa certa</td>
+</tr>
+<tr>
+<td></td>
+<td>3</td>
+<td>App de campo: login, agenda offline, pull</td>
+<td>Vistorias do dia aparecem em modo avião</td>
+</tr>
+<tr>
+<td></td>
+<td>4</td>
+<td>App de campo: apontamentos, outbox e push</td>
+<td>Vistoria feita offline sobe ao reconectar, sem perda</td>
+</tr>
+<tr>
+<td></td>
+<td>5</td>
+<td>Fotos: câmera, compressão, fila de upload, galeria no painel</td>
+<td>100 fotos tiradas offline sobem sozinhas</td>
+</tr>
+<tr>
+<td></td>
+<td>6</td>
+<td>Modelos de laudo e laudo em PDF (serviço + Gotenberg)</td>
+<td>PDF com fotos e identidade gerado em menos de 1 min</td>
+</tr>
+<tr>
+<td><strong>2. Operação</strong></td>
+<td>7</td>
+<td>Pedidos, propostas e contratos de serviço com assinatura digital</td>
+<td>Proposta aprovada gera contrato assinado</td>
+</tr>
+<tr>
+<td></td>
+<td>8</td>
+<td>Portal do cliente: linha do tempo, documentos, aprovação e assinatura</td>
+<td>Cliente acompanha e assina sem falar com a equipe</td>
+</tr>
+<tr>
+<td></td>
+<td>9</td>
+<td>Financeiro: cobranças de entrada e saldo, Pix, baixa automática</td>
+<td>Pagamento no portal baixa no painel</td>
+</tr>
+<tr>
+<td><strong>3. Crescimento</strong></td>
+<td>10</td>
+<td>Site institucional com captação ligada aos pedidos</td>
+<td>Pedido do site vira cliente no painel</td>
+</tr>
+<tr>
+<td></td>
+<td>11</td>
+<td>Equipe e contratos de pessoas com alerta de vencimento; relatórios gerenciais</td>
+<td>Alerta de contrato vencendo aparece no painel</td>
+</tr>
+<tr>
+<td></td>
+<td>12</td>
+<td>Testes ponta a ponta, LGPD, produção, builds de loja</td>
+<td>Ambiente de produção no ar</td>
+</tr>
+</tbody></table></div>
+<p>O protótipo já fixou as telas e as regras das sprints 7 a 11; o que falta lá é o app de campo (sprints 3 a 5) e o PDF real (sprint 6).</p>
+<hr>
+<h2 id="guia-de-desenvolvimento-com-o-claude">Guia de desenvolvimento com o Claude<a class="anchor" href="#guia-de-desenvolvimento-com-o-claude" aria-label="link para esta seção">#</a></h2>
+<p>Este documento é o contrato de trabalho. A cada sessão, o Claude deve ler este arquivo, o <a href="index.html">escopo</a> e o <code>prototipo/dados.js</code> antes de escrever código.</p>
+<p><strong>Ordem de trabalho</strong></p>
+<ol>
+<li><strong>Prova de conceito do offline primeiro</strong> (sprints 3 a 5): vistoria offline, foto, reconexão e sync sem perda. É o maior risco e o protótipo não o cobre; se falhar, a arquitetura muda.</li>
+<li><strong>Banco antes de tela:</strong> migration, RLS e teste da política vêm antes de qualquer componente.</li>
+<li><strong>Uma fatia vertical por vez</strong> (banco → função → tela → teste), na ordem dos sprints. Nada de construir todas as tabelas e depois todas as telas.</li>
+</ol>
+<p><strong>Regras para o Claude</strong></p>
+<ul>
+<li>Toda tabela nova nasce com RLS ligada e um teste por perfil (<code>socia</code>, <code>engenheira</code>, <code>arquiteta</code>, <code>cliente</code>).</li>
+<li>Regra de negócio fica no banco ou em função, nunca só no front. As regras de <a href="#24-regras-de-negócio-validadas-no-protótipo">2.4</a> têm um teste cada.</li>
+<li>Depois de mexer no esquema, regenerar os tipos (<code>supabase gen types</code>) antes de mexer no código.</li>
+<li>Segredos (Pix, assinatura, <code>service_role</code>) só no serviço ou nas funções, nunca no front nem no app.</li>
+<li>Textos da interface em português do Brasil, copiados do protótipo quando existirem.</li>
+<li>Não alterar contrato, política de privacidade nem texto jurídico sem sinalizar para revisão de advogado.</li>
+<li>Escopo fechado: o que não está no <a href="index.html">escopo</a> ou nas <a href="#pendências-de-produto">pendências</a> é perguntado, não inventado.</li>
+</ul>
+<p><strong>Critério de pronto (por fatia):</strong> migration aplicada, política RLS testada, tipos gerados, tela funcionando com dados reais do seed, teste do fluxo passando e <code>lint</code> limpo.</p>
+<h2 id="do-protótipo-ao-sistema-real">Do protótipo ao sistema real<a class="anchor" href="#do-protótipo-ao-sistema-real" aria-label="link para esta seção">#</a></h2>
+<p>O protótipo é HTML, CSS e JavaScript puros, com <code>localStorage</code> como banco. Serve para validar fluxo e texto com a cliente; <strong>não é para evoluir em cima</strong>. O que aproveitar e o que trocar:</p>
+<div class="tw"><table>
+<thead>
+<tr>
+<th>No protótipo</th>
+<th>No sistema real</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><code>dados.js</code> (semente, ações, status)</td>
+<td>Migrations, seed e funções do banco; os textos e as regras migram para os testes</td>
+</tr>
+<tr>
+<td><code>localStorage</code> + evento <code>storage</code> entre abas</td>
+<td>Supabase com Realtime</td>
+</tr>
+<tr>
+<td>Login com qualquer senha, atalhos de demonstração</td>
+<td>Supabase Auth; portal com link mágico ou código</td>
+</tr>
+<tr>
+<td>Barra &quot;Ver como&quot; e botão &quot;Reiniciar dados&quot;</td>
+<td>Removidos; viram o ambiente de staging com dados de exemplo</td>
+</tr>
+<tr>
+<td>Pix simulado (&quot;Já paguei&quot;)</td>
+<td>Provedor de cobrança com webhook de pagamento</td>
+</tr>
+<tr>
+<td>Download de <code>.txt</code> de exemplo</td>
+<td>PDF real do laudo, da proposta e do contrato</td>
+</tr>
+<tr>
+<td>Contrato como texto fixo no diálogo</td>
+<td>Modelo editável revisado por advogado, assinatura por provedor</td>
+</tr>
+<tr>
+<td>Conclusão e recomendações fixas no código</td>
+<td>Conteúdo editável dentro dos modelos de laudo</td>
+</tr>
+<tr>
+<td>Dados de exemplo: &quot;Nome da sócia&quot;, CNPJ <code>00.000.000/0001-00</code>, <code>exemplo.com.br</code>, fotos do Unsplash</td>
+<td>Dados reais da empresa e fotos das vistorias (a lista de fotos está em <code>shared/img/fotos/FONTES.txt</code>)</td>
+</tr>
+<tr>
+<td>Atualização da tela por redesenho total</td>
+<td>Componentes React (Next.js) com estado de servidor</td>
+</tr>
+</tbody></table></div>
+<p><strong>Identidade visual</strong> (de <code>prototipo/shared/tokens.css</code>): azul-marinho <code>#0C2543</code> (fundo da logo) e dourado <code>#E3B714</code>; Montserrat nos rótulos, Inter no corpo e Source Serif 4 nos títulos grandes; gravidade com cores semânticas (leve verde, moderada âmbar, grave vermelha). Os mesmos tokens devem alimentar o tema do app Flutter.</p>
+<hr>
+<h2 id="pendências-de-produto">Pendências de produto<a class="anchor" href="#pendências-de-produto" aria-label="link para esta seção">#</a></h2>
+<p>Decisões que mudam este documento:</p>
+<ul>
+<li><input checked="" disabled="" type="checkbox"> <strong>Natureza do produto:</strong> uso interno da Fidelix &amp; Cavalcante, sem multi-tenant nem revenda (30/10/2026)</li>
+<li><input checked="" disabled="" type="checkbox"> <strong>Site:</strong> institucional da empresa, com formulário de pedido ligado ao cadastro de clientes (30/10/2026)</li>
+<li><input checked="" disabled="" type="checkbox"> <strong>Quem desenvolve:</strong> desenvolvimento junto com o Claude</li>
+<li><input disabled="" type="checkbox"> <strong>Nome definitivo</strong> do sistema e domínio. &quot;Vistoria&quot; é nome de trabalho; o protótipo usa o nome da empresa</li>
+<li><input disabled="" type="checkbox"> <strong>Modelo de laudo:</strong> a empresa não tem; definir seções, normas (ABNT, IBAPE) e se <code>cautelar</code> e <code>patologia</code> bastam como modelos iniciais</li>
+<li><input disabled="" type="checkbox"> <strong>Prazos e orçamento</strong> do desenvolvimento</li>
+<li><input disabled="" type="checkbox"> <strong>Cobrança:</strong> Pix, boleto ou cartão, e qual provedor; confirmar a regra de 50% na aprovação e 50% na entrega do laudo</li>
+<li><input disabled="" type="checkbox"> <strong>Assinatura:</strong> Autentique, ClickSign ou D4Sign; revisão do contrato por advogado</li>
+<li><input checked="" disabled="" type="checkbox"> <strong>Stack:</strong> Flutter + Next.js + Supabase + serviço Node/TypeScript (30/10/2026)</li>
+<li><input disabled="" type="checkbox"> <strong>Entrada do cliente no portal:</strong> link mágico, código ou senha</li>
+<li><input disabled="" type="checkbox"> <strong>Prazos prometidos</strong> (2, 10 e 7 dias úteis) e faixas de classificação da fissura: validar com a engenheira</li>
+<li><input disabled="" type="checkbox"> <strong>Volume esperado</strong> de vistorias e laudos por mês nos primeiros 12 meses</li>
+<li><input disabled="" type="checkbox"> <strong>Nota fiscal:</strong> integração com a contabilidade, em fase posterior</li>
+</ul>
+<footer class="src">Origem: <code>projects-docs/vistoria/ARQUITETURA.md</code></footer></article>
+<aside class="toc"><b>Nesta página</b><a class="d2" href="#índice">Índice</a><a class="d2" href="#visão-do-produto">Visão do produto</a><a class="d3" href="#as-quatro-frentes">As quatro frentes</a><a class="d3" href="#papéis">Papéis</a><a class="d3" href="#o-que-o-protótipo-já-mostra">O que o protótipo já mostra</a><a class="d2" href="#parte-1-decisões-tecnológicas">Parte 1 — Decisões tecnológicas</a><a class="d3" href="#hospedagem-proposta">Hospedagem (proposta)</a><a class="d2" href="#parte-2-arquitetura-do-sistema">Parte 2 — Arquitetura do sistema</a><a class="d3" href="#21-diagrama">2.1 Diagrama</a><a class="d3" href="#22-estrutura-de-pastas">2.2 Estrutura de pastas</a><a class="d3" href="#23-modelagem-do-banco">2.3 Modelagem do banco</a><a class="d3" href="#24-regras-de-negócio-validadas-no-protótipo">2.4 Regras de negócio validadas no protótipo</a><a class="d3" href="#25-sincronização-offline-do-app-de-campo">2.5 Sincronização offline do app de campo</a><a class="d3" href="#26-autenticação-e-autorização">2.6 Autenticação e autorização</a><a class="d3" href="#27-geração-do-laudo">2.7 Geração do laudo</a><a class="d2" href="#parte-3-boas-práticas">Parte 3 — Boas práticas</a><a class="d3" href="#31-padrões-de-código">3.1 Padrões de código</a><a class="d3" href="#32-segurança-e-lgpd">3.2 Segurança e LGPD</a><a class="d3" href="#33-performance">3.3 Performance</a><a class="d3" href="#34-testes">3.4 Testes</a><a class="d3" href="#35-devops">3.5 DevOps</a><a class="d2" href="#parte-4-roteiro-por-fases">Parte 4 — Roteiro por fases</a><a class="d2" href="#guia-de-desenvolvimento-com-o-claude">Guia de desenvolvimento com o Claude</a><a class="d2" href="#do-protótipo-ao-sistema-real">Do protótipo ao sistema real</a><a class="d2" href="#pendências-de-produto">Pendências de produto</a></aside></div></main>
+<script type="module">window.PD_MERMAID="https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.esm.min.mjs"</script><script>window.PD_ROOT="../"</script><script src="../_static/app.js"></script></body></html>

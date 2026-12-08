@@ -1,0 +1,1750 @@
+<!doctype html><html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>📱 Instagram Clone — Documentação Técnica Completa · Instagram Clone (Blue Edition)</title><link rel="stylesheet" href="../_static/app.css">
+<style>:root{--accent:#413fd6}html[data-theme=dark]{--accent:#413fd6}</style>
+<script>(function(){var t=localStorage.getItem('pd-theme')||(matchMedia('(prefers-color-scheme:dark)').matches?'dark':'light');document.documentElement.dataset.theme=t})()</script></head><body class="proj"><header class="top"><a class="brand" href="../index.html"><span class="dot"></span>Projetos</a>
+<div class="search"><input id="q" type="search" placeholder="Buscar em todos os projetos…" autocomplete="off"><div id="res" hidden></div></div>
+<button id="theme" type="button" title="Alternar claro/escuro">◐</button></header>
+<main class="wrap"><section class="phead"><img class="plogo" src="assets/logo.svg" alt=""><div><h1>Instagram Clone (Blue Edition)</h1><p>rede social em Flutter e Go</p><div class="chips"><span class="chip estado e-especificado">especificado</span><span class="chip">Android</span></div></div></section>
+<nav class="tabs"><a href="index.html" class="on">Documentação</a><a href="_prototipos.html" class="">Protótipos</a><a href="_assets.html" class="">Assets <small>3</small></a><a href="_design.html" class="">Design</a></nav>
+<div class="cols"><aside class="docs"><b>Documentos</b><a href="index.html" class="">Documentação<small>DOCUMENTACAO.md</small></a><a href="ARQUITETURA.html" class="on">Arquitetura<small>ARQUITETURA.md</small></a><a href="STITCH-PROMPTS.html" class="">Prompts do Stitch<small>STITCH-PROMPTS.md</small></a></aside>
+<article class="md"><h1 id="instagram-clone-documentação-técnica-completa">📱 Instagram Clone — Documentação Técnica Completa<a class="anchor" href="#instagram-clone-documentação-técnica-completa" aria-label="link para esta seção">#</a></h1>
+<blockquote>
+<p>Mapa da mina para o desenvolvimento full-stack de um clone do Instagram com <strong>Flutter</strong> (front-end) e <strong>Golang</strong> (back-end).
+Este documento é uma referência arquitetural. Ele <strong>não contém o código-fonte da aplicação</strong> — apenas decisões, estruturas, contratos de API e roteiro de execução.</p>
+</blockquote>
+<h2 id="índice">📚 Índice<a class="anchor" href="#índice" aria-label="link para esta seção">#</a></h2>
+<ol>
+<li><a href="#parte-1---decisões-tecnológicas-justificadas">Decisões Tecnológicas</a></li>
+<li><a href="#parte-2---arquitetura-do-sistema">Arquitetura do Sistema</a><ul>
+<li>2.1 <a href="#21-diagrama-de-arquitetura-em-textoascii">Diagrama de Arquitetura</a></li>
+<li>2.2 <a href="#22-estrutura-de-pastas-completa">Estrutura de Pastas</a></li>
+<li>2.3 <a href="#23-modelagem-do-banco-de-dados">Modelagem do Banco de Dados</a></li>
+<li>2.4 <a href="#24-endpoints-da-api-rest--websocket">Endpoints da API</a></li>
+<li>2.5 <a href="#25-fluxos-de-autenticação-e-autorização">Fluxos de Autenticação</a></li>
+</ul>
+</li>
+<li><a href="#parte-3---boas-práticas-e-diretrizes">Boas Práticas e Diretrizes</a></li>
+<li><a href="#parte-4---roteiro-de-desenvolvimento-passo-a-passo">Roteiro de Desenvolvimento</a></li>
+<li><a href="#parte-5---prompt-para-google-stitch-uiux">Prompt para Google Stitch (UI/UX)</a></li>
+</ol>
+<hr>
+<h2 id="parte-1---decisões-tecnológicas-justificadas">PARTE 1 - DECISÕES TECNOLÓGICAS (Justificadas)<a class="anchor" href="#parte-1---decisões-tecnológicas-justificadas" aria-label="link para esta seção">#</a></h2>
+<blockquote>
+<p>⚠️ Cada decisão abaixo é otimizada para o contexto de <strong>uma rede social de alta performance</strong>: muitas leituras, escrita em rajadas (bursts), necessidade de tempo real e consistência de relacionamento entre entidades (usuários, posts, curtidas, seguidores).</p>
+</blockquote>
+<h3 id="11-front-end-flutter-vs-react-native-vs-ionic">1.1 Front-end: Flutter vs. React Native vs. Ionic<a class="anchor" href="#11-front-end-flutter-vs-react-native-vs-ionic" aria-label="link para esta seção">#</a></h3>
+<div class="tw"><table>
+<thead>
+<tr>
+<th>Critério</th>
+<th>Flutter ✅</th>
+<th>React Native</th>
+<th>Ionic</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Performance de renderização</td>
+<td>Compila para código nativo (ARM), motor gráfico próprio (Skia/Impeller) — 60-120fps consistente</td>
+<td>Ponte JS ↔ Nativo (bridge) pode gerar gargalos em listas complexas</td>
+<td>WebView — pior performance, especialmente em animações</td>
+</tr>
+<tr>
+<td>Um único código para Mobile + Web</td>
+<td>Sim, com adaptação de layout (mesma base)</td>
+<td>Web requer React Native Web (fork/adaptação, menos maduro)</td>
+<td>Sim, mas sempre como WebView, nunca nativo real</td>
+</tr>
+<tr>
+<td>Consistência visual entre plataformas</td>
+<td>Widgets próprios, pixel-perfect idêntico em iOS/Android</td>
+<td>Depende de componentes nativos, pode variar</td>
+<td>Depende do WebView do SO</td>
+</tr>
+<tr>
+<td>Curva de aprendizado</td>
+<td>Dart é simples, mas novo para a maioria</td>
+<td>JS/TS, curva menor se já se conhece React</td>
+<td>HTML/CSS/JS, curva menor ainda</td>
+</tr>
+<tr>
+<td>Ecossistema de pacotes para redes sociais (câmera, cache de imagem, animações)</td>
+<td>Maduro (<code>image_picker</code>, <code>cached_network_image</code>, <code>flutter_animate</code>)</td>
+<td>Maduro também, grande comunidade</td>
+<td>Mais limitado, geralmente wrappers de plugins nativos</td>
+</tr>
+</tbody></table></div>
+<p><strong>✅ Escolha final: Flutter.</strong>
+<strong>Por quê:</strong> um clone do Instagram é extremamente visual (feed com scroll infinito, stories com animações, transições de tela, upload de mídia). O Flutter garante <strong>60fps nativo estável</strong> e permite compartilhar +95% do código entre iOS, Android e Web (PWA), sem depender de uma ponte JS que pode se tornar gargalo em listas grandes (feed). O React Native seria uma escolha válida, mas exigiria mais trabalho para atingir a mesma consistência visual entre plataformas.</p>
+<h3 id="12-back-end-golang-vs-nodejs-vs-python-vs-java">1.2 Back-end: Golang vs. Node.js vs. Python vs. Java<a class="anchor" href="#12-back-end-golang-vs-nodejs-vs-python-vs-java" aria-label="link para esta seção">#</a></h3>
+<div class="tw"><table>
+<thead>
+<tr>
+<th>Critério</th>
+<th>Golang ✅</th>
+<th>Node.js</th>
+<th>Python (Django/FastAPI)</th>
+<th>Java (Spring Boot)</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Concorrência</td>
+<td>Goroutines nativas (leves, ~2KB cada) — milhares de conexões simultâneas com baixo custo</td>
+<td>Event loop single-thread, bom para I/O mas limitado em CPU-bound</td>
+<td>GIL limita paralelismo real de CPU</td>
+<td>Threads pesadas (~1MB cada), mas robustas</td>
+</tr>
+<tr>
+<td>Performance bruta</td>
+<td>Compilado, próximo de C/C++</td>
+<td>Interpretado/JIT (V8), bom mas inferior ao Go</td>
+<td>Interpretado, mais lento</td>
+<td>Compilado (JVM), rápido mas com overhead de startup/GC</td>
+</tr>
+<tr>
+<td>Ideal para WebSocket em massa (chat, notificações)</td>
+<td>Excelente — cada conexão é uma goroutine barata</td>
+<td>Bom, mas single-thread pode virar gargalo com milhares de sockets</td>
+<td>Requer async (asyncio), mais complexo</td>
+<td>Bom, mas overhead de threads é maior</td>
+</tr>
+<tr>
+<td>Deploy e binário final</td>
+<td>Binário único estático, sem runtime — deploy trivial em containers</td>
+<td>Precisa do runtime Node + node_modules</td>
+<td>Precisa do runtime Python + dependências</td>
+<td>Precisa da JVM, imagens Docker maiores</td>
+</tr>
+<tr>
+<td>Tratamento de erros</td>
+<td>Explícito (<code>if err != nil</code>) — mais verboso, porém previsível</td>
+<td>Try/catch ou promises rejeitadas, pode mascarar erros</td>
+<td>Try/except, similar ao Node</td>
+<td>Checked exceptions, verboso também</td>
+</tr>
+</tbody></table></div>
+<p><strong>✅ Escolha final: Golang.</strong>
+<strong>Por quê:</strong> uma rede social precisa lidar com <strong>alta concorrência real</strong> — milhares de usuários conectados via WebSocket (Direct, notificações), processamento de feed e uploads simultâneos. As <strong>goroutines</strong> do Go permitem lidar com essa carga usando uma fração da memória que threads tradicionais (Java) ou um único event loop (Node.js) usariam. Além disso, o binário compilado facilita deploy em containers leves (imagens Docker de poucos MB), reduzindo custo de infraestrutura — crítico em fases iniciais de um produto.</p>
+<h3 id="13-banco-de-dados-postgresql-vs-mongodb-vs-mysql">1.3 Banco de Dados: PostgreSQL vs. MongoDB vs. MySQL<a class="anchor" href="#13-banco-de-dados-postgresql-vs-mongodb-vs-mysql" aria-label="link para esta seção">#</a></h3>
+<div class="tw"><table>
+<thead>
+<tr>
+<th>Critério</th>
+<th>PostgreSQL ✅</th>
+<th>MongoDB</th>
+<th>MySQL</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Consistência relacional</td>
+<td>Nativa (ACID completo, FKs, transações complexas)</td>
+<td>Eventual/documento — relacionamentos exigem <code>$lookup</code> (custoso)</td>
+<td>ACID, mas recursos avançados (JSONB, window functions) mais limitados</td>
+</tr>
+<tr>
+<td>Modelagem de redes sociais (users → posts → comments → likes → follows)</td>
+<td>Relacionamentos N:N nativos (tabelas de junção), integridade referencial garantida</td>
+<td>Requer desnormalização ou referências manuais — risco de inconsistência</td>
+<td>Similar ao Postgres, mas motor menos rico em tipos e extensões</td>
+</tr>
+<tr>
+<td>Tipos avançados</td>
+<td>JSONB (flexibilidade híbrida), Full Text Search nativo, Arrays, <code>pg_trgm</code></td>
+<td>JSON nativo, mas sem JOINs eficientes</td>
+<td>JSON existe mas com suporte mais fraco a indexação</td>
+</tr>
+<tr>
+<td>Escalabilidade de leitura</td>
+<td>Read replicas, particionamento, índices parciais</td>
+<td>Escala horizontalmente &quot;de fábrica&quot; (sharding)</td>
+<td>Read replicas também disponíveis</td>
+</tr>
+</tbody></table></div>
+<p><strong>✅ Escolha final: PostgreSQL.</strong>
+<strong>Por quê:</strong> uma rede social é fundamentalmente <strong>relacional</strong>: um usuário segue outros usuários, curte posts, comenta, salva — tudo isso é uma teia de relacionamentos N:N que o modelo relacional resolve nativamente com integridade referencial (uma curtida não pode existir sem o post e o usuário existirem). O MongoDB brilharia em cenários de dados não estruturados, mas aqui geraria duplicação de lógica de consistência na aplicação. O PostgreSQL ainda oferece <strong>JSONB</strong> para campos híbridos (ex: metadados de post) quando necessário, e função de busca full-text para o Explorar/pesquisa.</p>
+<h3 id="14-biblioteca-de-banco-no-go-gorm-vs-sqlc-vs-pgx">1.4 Biblioteca de Banco no Go: GORM vs. sqlc vs. pgx<a class="anchor" href="#14-biblioteca-de-banco-no-go-gorm-vs-sqlc-vs-pgx" aria-label="link para esta seção">#</a></h3>
+<div class="tw"><table>
+<thead>
+<tr>
+<th>Critério</th>
+<th>pgx (puro)</th>
+<th>sqlc</th>
+<th>GORM ✅</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Produtividade (CRUD rápido)</td>
+<td>Baixa — SQL manual para tudo</td>
+<td>Média — SQL manual, mas gera código type-safe</td>
+<td>Alta — Structs Go viram tabelas automaticamente</td>
+</tr>
+<tr>
+<td>Segurança contra SQL Injection</td>
+<td>Alta (queries parametrizadas manuais)</td>
+<td>Alta (SQL escrito e validado em compile-time)</td>
+<td>Alta (todas as queries são parametrizadas internamente)</td>
+</tr>
+<tr>
+<td>Curva de aprendizado</td>
+<td>Alta (SQL puro)</td>
+<td>Média (SQL + geração de código)</td>
+<td>Baixa (API em Go, similar a outros ORMs)</td>
+</tr>
+<tr>
+<td>Migrations e relacionamentos automáticos</td>
+<td>Manual</td>
+<td>Manual (usar <code>golang-migrate</code> separado)</td>
+<td><code>AutoMigrate</code>, Preload de relacionamentos nativo</td>
+</tr>
+<tr>
+<td>Performance em queries complexas</td>
+<td>Máxima (controle total)</td>
+<td>Muito boa (SQL explícito)</td>
+<td>Boa, mas Preload mal usado gera N+1</td>
+</tr>
+</tbody></table></div>
+<p><strong>✅ Escolha final: GORM.</strong>
+<strong>Por quê:</strong> para o ritmo de desenvolvimento de um MVP com múltiplas entidades relacionadas (posts, comments, likes, follows), o GORM acelera drasticamente o CRUD e o gerenciamento de migrations via <code>AutoMigrate</code>, mantendo segurança contra SQL Injection (todas as queries usam prepared statements internamente). A desvantagem (risco de N+1 em Preloads mal feitos) é mitigada com boas práticas descritas na seção <a href="#33-performance">3.3 Performance</a>. Para relatórios/analytics futuros que exijam SQL cru otimizado, é possível usar <code>db.Raw()</code> do próprio GORM sem abandonar a lib.</p>
+<h3 id="15-framework-web-no-go-gin-vs-fiber-vs-echo">1.5 Framework Web no Go: Gin vs. Fiber vs. Echo<a class="anchor" href="#15-framework-web-no-go-gin-vs-fiber-vs-echo" aria-label="link para esta seção">#</a></h3>
+<div class="tw"><table>
+<thead>
+<tr>
+<th>Critério</th>
+<th>Gin ✅</th>
+<th>Fiber</th>
+<th>Echo</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Performance</td>
+<td>Muito alta (baseado em <code>net/http</code> + httprouter)</td>
+<td>Altíssima (baseado em <code>fasthttp</code>, não é <code>net/http</code> padrão)</td>
+<td>Muito alta, similar ao Gin</td>
+</tr>
+<tr>
+<td>Compatibilidade com middlewares padrão do ecossistema Go</td>
+<td>Total (usa <code>net/http</code> como base)</td>
+<td>Parcial — <code>fasthttp</code> não é 100% compatível com libs que esperam <code>net/http</code> (ex: alguns SDKs de observabilidade)</td>
+<td>Total</td>
+</tr>
+<tr>
+<td>Maturidade e comunidade</td>
+<td>Maior comunidade Go web, mais exemplos e middlewares prontos</td>
+<td>Comunidade menor, inspirado em Express.js</td>
+<td>Comunidade sólida, um pouco menor que Gin</td>
+</tr>
+<tr>
+<td>Facilidade de middleware (auth, CORS, rate limit)</td>
+<td>Excelente — middleware chain simples e bem documentada</td>
+<td>Boa, mas com API própria (não <code>net/http</code>)</td>
+<td>Excelente, muito similar ao Gin</td>
+</tr>
+</tbody></table></div>
+<p><strong>✅ Escolha final: Gin.</strong>
+<strong>Por quê:</strong> Gin oferece o melhor equilíbrio entre performance e <strong>compatibilidade com o ecossistema padrão do Go</strong> (<code>net/http</code>), o que facilita integrar bibliotecas de terceiros (ex: <code>gorilla/websocket</code>, SDKs de observabilidade, middlewares de terceiros) sem adaptadores extras — problema comum com o Fiber por usar <code>fasthttp</code>. Além disso, tem a maior comunidade entre os frameworks web em Go, o que significa mais exemplos prontos para autenticação JWT, CORS e rate limiting.</p>
+<h3 id="16-gerenciamento-de-estado-no-flutter-riverpod-vs-bloc-vs-provider">1.6 Gerenciamento de Estado no Flutter: Riverpod vs. BLoC vs. Provider<a class="anchor" href="#16-gerenciamento-de-estado-no-flutter-riverpod-vs-bloc-vs-provider" aria-label="link para esta seção">#</a></h3>
+<div class="tw"><table>
+<thead>
+<tr>
+<th>Critério</th>
+<th>Riverpod ✅</th>
+<th>BLoC</th>
+<th>Provider</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Escalabilidade em apps grandes (múltiplos módulos)</td>
+<td>Excelente — providers compostos, sem dependência de <code>BuildContext</code></td>
+<td>Excelente, mas verboso (Events → States boilerplate)</td>
+<td>Boa até certo ponto, mas cresce difícil de rastrear</td>
+</tr>
+<tr>
+<td>Testabilidade</td>
+<td>Alta (providers são puros, fáceis de mockar)</td>
+<td>Alta (Bloc/Cubit isolados)</td>
+<td>Média</td>
+</tr>
+<tr>
+<td>Boilerplate</td>
+<td>Baixo/médio (com <code>riverpod_generator</code>)</td>
+<td>Alto (Events, States, Bloc classes para cada feature)</td>
+<td>Baixo</td>
+</tr>
+<tr>
+<td>Segurança em tempo de compilação</td>
+<td>Alta (sem <code>context.watch</code> propenso a erro, providers tipados)</td>
+<td>Alta</td>
+<td>Depende do uso correto do <code>Consumer</code></td>
+</tr>
+<tr>
+<td>Recomendado pela comunidade Flutter (2025+)</td>
+<td>Sim, sucessor espiritual do Provider, mantido pelo mesmo autor</td>
+<td>Sim, para apps enterprise complexos</td>
+<td>Legado, ainda usado mas sendo substituído</td>
+</tr>
+</tbody></table></div>
+<p><strong>✅ Escolha final: Riverpod.</strong>
+<strong>Por quê:</strong> o app terá múltiplos módulos independentes (auth, feed, stories, direct, notifications) que precisam compartilhar estado (ex: usuário logado) sem acoplamento via <code>BuildContext</code>. O Riverpod resolve isso nativamente, com <strong>compile-time safety</strong> (erros de provider não encontrado aparecem em tempo de compilação, não em runtime como no Provider tradicional) e menos boilerplate que o BLoC, mantendo alta testabilidade — essencial para features críticas como feed e autenticação.</p>
+<h3 id="17-websocket-no-go-gorillawebsocket-vs-nethttp-nativo">1.7 WebSocket no Go: gorilla/websocket vs. net/http nativo<a class="anchor" href="#17-websocket-no-go-gorillawebsocket-vs-nethttp-nativo" aria-label="link para esta seção">#</a></h3>
+<div class="tw"><table>
+<thead>
+<tr>
+<th>Critério</th>
+<th>gorilla/websocket ✅</th>
+<th>net/http nativo</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Suporte a WebSocket</td>
+<td>Implementação completa do protocolo RFC 6455</td>
+<td><code>net/http</code> <strong>não implementa WebSocket nativamente</strong> — seria necessário implementar o handshake e framing manualmente</td>
+</tr>
+<tr>
+<td>Maturidade</td>
+<td>Biblioteca padrão de fato da comunidade Go, usada em produção há anos</td>
+<td>N/A</td>
+</tr>
+<tr>
+<td>Facilidade de uso (Hub pattern, broadcast)</td>
+<td>Padrões prontos (Hub + Client) amplamente documentados</td>
+<td>Exigiria reimplementar tudo do zero</td>
+</tr>
+</tbody></table></div>
+<p><strong>✅ Escolha final: gorilla/websocket.</strong>
+<strong>Por quê:</strong> o pacote <code>net/http</code> da standard library do Go <strong>não implementa o protocolo WebSocket</strong> — apenas HTTP puro. <code>gorilla/websocket</code> é a implementação de referência da comunidade, estável, com suporte a ping/pong, controle de deadlines e o padrão <strong>Hub</strong> (um gerenciador central de conexões) que é ideal para broadcast de mensagens de Direct e notificações em tempo real.</p>
+<h3 id="18-autenticação-fluxo-jwt-refresh-token">1.8 Autenticação: Fluxo JWT + Refresh Token<a class="anchor" href="#18-autenticação-fluxo-jwt-refresh-token" aria-label="link para esta seção">#</a></h3>
+<div class="tw"><table>
+<thead>
+<tr>
+<th>Componente</th>
+<th>Duração</th>
+<th>Armazenamento</th>
+<th>Propósito</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><strong>Access Token</strong></td>
+<td>Curta (15 min)</td>
+<td>Memória do app (Flutter) — nunca em disco</td>
+<td>Autoriza requisições à API</td>
+</tr>
+<tr>
+<td><strong>Refresh Token</strong></td>
+<td>Longa (30 dias)</td>
+<td><strong>Mobile</strong>: <code>flutter_secure_storage</code> (Keychain/Keystore) · <strong>Web</strong>: Cookie <code>HttpOnly</code> + <code>Secure</code> + <code>SameSite=Strict</code></td>
+<td>Gera novos Access Tokens sem novo login</td>
+</tr>
+</tbody></table></div>
+<p><strong>Por quê esse desenho:</strong></p>
+<ul>
+<li>✅ Access Token curto reduz a janela de exposição caso seja vazado (XSS, log, etc).</li>
+<li>✅ Refresh Token em <code>HttpOnly Cookie</code> na Web é <strong>imune a XSS</strong> (JavaScript não consegue lê-lo), mitigando o maior risco de JWT em SPA/PWA.</li>
+<li>✅ No mobile, <code>flutter_secure_storage</code> usa o <strong>Keychain (iOS)</strong> e <strong>Keystore (Android)</strong> — armazenamento criptografado a nível de SO, não acessível por outros apps.</li>
+<li>❌ <strong>Nunca</strong> armazenar Refresh Token em <code>localStorage</code> ou <code>SharedPreferences</code> sem criptografia — vulnerável a XSS e acesso direto ao dispositivo.</li>
+</ul>
+<h3 id="19-hospedagem-e-deploy">1.9 Hospedagem e Deploy<a class="anchor" href="#19-hospedagem-e-deploy" aria-label="link para esta seção">#</a></h3>
+<div class="tw"><table>
+<thead>
+<tr>
+<th>Camada</th>
+<th>Opção Recomendada</th>
+<th>Justificativa</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><strong>Back-end Go</strong></td>
+<td>Railway ou Fly.io</td>
+<td>Deploy direto de binário/Docker, escala automática, Postgres/Redis gerenciados no mesmo painel (Railway) ou proximidade de edge (Fly.io)</td>
+</tr>
+<tr>
+<td><strong>Front-end Flutter Web (PWA)</strong></td>
+<td>Vercel ou Netlify</td>
+<td>CDN global, deploy automático via Git, suporte nativo a builds estáticos (<code>flutter build web</code>)</td>
+</tr>
+<tr>
+<td><strong>APK/iOS (build mobile)</strong></td>
+<td>Firebase App Distribution (beta interna) → TestFlight (iOS) / Play Console (Android) para produção</td>
+<td>Firebase App Distribution é gratuito e rápido para testes com QA/stakeholders antes de publicar nas lojas oficiais</td>
+</tr>
+</tbody></table></div>
+<hr>
+<h2 id="parte-2---arquitetura-do-sistema">PARTE 2 - ARQUITETURA DO SISTEMA<a class="anchor" href="#parte-2---arquitetura-do-sistema" aria-label="link para esta seção">#</a></h2>
+<h3 id="21-diagrama-de-arquitetura-em-textoascii">2.1 Diagrama de Arquitetura (em texto/ASCII)<a class="anchor" href="#21-diagrama-de-arquitetura-em-textoascii" aria-label="link para esta seção">#</a></h3>
+<pre><code>┌──────────────────────────────────────────────────────────────────────┐
+│                         CLIENTES (Flutter)                            │
+│   ┌───────────────┐   ┌───────────────┐   ┌───────────────┐          │
+│   │  App Mobile   │   │  App Mobile   │   │  Flutter Web  │          │
+│   │    (iOS)      │   │  (Android)    │   │    (PWA)      │          │
+│   └───────┬───────┘   └───────┬───────┘   └───────┬───────┘          │
+│           │                   │                   │                   │
+│           └───────────────────┴───────────────────┘                   │
+│                               │                                        │
+│                    api_client.dart (Dio)      socket_service.dart      │
+│                    HTTPS + JWT Bearer          WSS (WebSocket)         │
+└───────────────────────────────┼────────────────────┼──────────────────┘
+                                 │                    │
+                                 ▼                    ▼
+                  ┌──────────────────────────────────────────┐
+                  │         API GATEWAY (Gin Router)          │
+                  │  Middlewares: CORS, Auth(JWT), RateLimit  │
+                  └───────────────────┬────────────────────────┘
+                                       │
+              ┌────────────────────────┼─────────────────────────┐
+              ▼                        ▼                         ▼
+   ┌─────────────────────┐  ┌─────────────────────┐  ┌─────────────────────┐
+   │  REST Handlers       │  │  WebSocket Handler   │  │  Background Workers │
+   │  (auth, posts,       │  │  (Hub + Client)      │  │  (goroutines:        │
+   │   comments, follows) │  │  Direct + Notif.      │  │   notificações,      │
+   │                      │  │  em tempo real        │  │   processamento de   │
+   └──────────┬───────────┘  └───────────┬───────────┘  │   mídia assíncrono)  │
+              │                          │               └──────────┬──────────┘
+              └──────────────┬───────────┴──────────────────────────┘
+                              ▼
+              ┌───────────────────────────────────────┐
+              │         CAMADA DE SERVIÇOS (Go)         │
+              │  auth_service · feed_service ·          │
+              │  notification_service · post_service     │
+              └──────────────────┬───────────────────────┘
+                                  ▼
+              ┌───────────────────────────────────────┐
+              │       CAMADA DE REPOSITÓRIOS (Go)       │
+              │     user_repo · post_repo · ...          │
+              └───────┬───────────────────┬───────────────┘
+                       ▼                   ▼
+         ┌───────────────────────┐  ┌───────────────────────┐
+         │   PostgreSQL           │  │   Redis                │
+         │   (dados relacionais,  │  │   (cache de feed,      │
+         │   fonte da verdade)    │  │   sessões, pub/sub de  │
+         │                        │  │   notificações)        │
+         └───────────────────────┘  └───────────────────────┘
+
+                       ┌───────────────────────┐
+                       │   Cloudinary            │
+                       │   (upload/transformação │
+                       │   de imagens e vídeos)   │
+                       └───────────────────────┘
+                                  ▲
+                                  │  Upload direto (signed URL) ou via API
+                                  │
+                        App Flutter / API Go</code></pre>
+<p><strong>Papel do WebSocket:</strong> o <code>websocket_handler.go</code> mantém conexões persistentes por usuário autenticado no <strong>Hub</strong> (<code>internal/websocket/hub.go</code>). Quando uma nova mensagem de Direct chega ou uma notificação é gerada (curtida, comentário, novo seguidor), o <code>notification_service</code> publica o evento no <strong>Redis Pub/Sub</strong>, que é consumido pelo Hub e retransmitido (broadcast) apenas para as conexões WebSocket dos usuários destinatários conectados naquele momento — o Redis Pub/Sub garante que isso funcione mesmo com <strong>múltiplas instâncias da API</strong> rodando (escalabilidade horizontal).</p>
+<h3 id="22-estrutura-de-pastas-completa">2.2 Estrutura de Pastas COMPLETA<a class="anchor" href="#22-estrutura-de-pastas-completa" aria-label="link para esta seção">#</a></h3>
+<h4 id="front-end-flutter">Front-end (Flutter)<a class="anchor" href="#front-end-flutter" aria-label="link para esta seção">#</a></h4>
+<pre><code>instagram_clone/
+├── lib/
+│   ├── main.dart                  # Ponto de entrada, inicialização do ProviderScope
+│   ├── app/                       # Configuração global do app
+│   │   ├── app.dart                # MaterialApp/CupertinoApp, tema, rotas
+│   │   ├── router.dart             # GoRouter — definição de todas as rotas
+│   │   └── theme/                  # Cores, tipografia, dark/light mode
+│   ├── core/                       # Utilitários e infraestrutura transversal
+│   │   ├── constants/               # URLs de API, chaves de storage, tamanhos fixos
+│   │   ├── utils/                   # Formatadores de data, validadores, extensions
+│   │   └── widgets/                 # Widgets reutilizáveis (botões, inputs, loaders)
+│   ├── features/                   # Módulos por funcionalidade (feature-first)
+│   │   ├── auth/                    # Login, Cadastro, Recuperação de senha
+│   │   │   ├── data/                 # Models (DTOs), implementação de repositório
+│   │   │   ├── domain/               # Interfaces de repositório, entidades puras
+│   │   │   └── presentation/         # Telas + Providers (Riverpod)
+│   │   ├── feed/                    # Timeline, listagem de Posts
+│   │   ├── profile/                 # Perfil do usuário, edição, grade de posts
+│   │   ├── stories/                 # Criação e visualização de Stories (24h)
+│   │   ├── direct/                  # Lista de conversas + Chat (WebSocket)
+│   │   └── notifications/           # Central de notificações
+│   ├── services/                   # Integrações externas (não são &quot;features&quot;)
+│   │   ├── api_client.dart          # Instância do Dio + Interceptors (anexa JWT, refresh automático)
+│   │   └── socket_service.dart      # Gerencia conexão WebSocket única do app
+│   └── shared/                     # Models/entidades usados por 2+ features (ex: User)
+├── assets/                         # Imagens estáticas, ícones, fontes
+├── pubspec.yaml
+└── README.md</code></pre>
+<div class="tw"><table>
+<thead>
+<tr>
+<th>Pasta</th>
+<th>Responsabilidade</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><code>app/</code></td>
+<td>Configuração de nível de aplicativo: tema, rotas, providers globais. Não contém lógica de negócio.</td>
+</tr>
+<tr>
+<td><code>core/</code></td>
+<td>Código transversal reutilizado por <strong>todas</strong> as features — não deve importar nada de <code>features/</code>.</td>
+</tr>
+<tr>
+<td><code>features/&lt;nome&gt;/data</code></td>
+<td>Implementação concreta: chamadas HTTP, parsing de JSON (<code>fromJson</code>/<code>toJson</code>), cache local.</td>
+</tr>
+<tr>
+<td><code>features/&lt;nome&gt;/domain</code></td>
+<td>Contratos abstratos (interfaces de repositório) e entidades de negócio puras — não depende de <code>data</code>.</td>
+</tr>
+<tr>
+<td><code>features/&lt;nome&gt;/presentation</code></td>
+<td>Telas (Widgets) e Providers/ViewModels — a única camada que conhece <code>BuildContext</code>.</td>
+</tr>
+<tr>
+<td><code>services/</code></td>
+<td>Clientes de infraestrutura compartilhados por todas as features (HTTP, WebSocket, Storage).</td>
+</tr>
+<tr>
+<td><code>shared/</code></td>
+<td>Entidades usadas por múltiplas features (ex: <code>UserModel</code> é usado por <code>auth</code>, <code>feed</code> e <code>profile</code>).</td>
+</tr>
+</tbody></table></div>
+<h4 id="back-end-golang">Back-end (Golang)<a class="anchor" href="#back-end-golang" aria-label="link para esta seção">#</a></h4>
+<pre><code>instagram-clone-api/
+├── cmd/
+│   └── api/                       # Ponto de entrada da aplicação
+│       └── main.go                 # Inicializa config, DB, router e sobe o servidor HTTP
+├── internal/                      # Código privado — não importável por outros módulos Go
+│   ├── handlers/                   # Camada HTTP: recebe request, valida input, chama service, devolve JSON
+│   │   ├── auth_handler.go
+│   │   ├── post_handler.go
+│   │   └── websocket_handler.go
+│   ├── services/                   # Regras de negócio puras (não conhecem HTTP nem SQL diretamente)
+│   │   ├── auth_service.go
+│   │   ├── feed_service.go
+│   │   └── notification_service.go
+│   ├── repositories/                # Única camada que fala com o banco (PostgreSQL/Redis)
+│   │   ├── user_repo.go
+│   │   └── post_repo.go
+│   ├── models/                     # Structs que representam tabelas (tags GORM)
+│   │   └── models.go
+│   ├── middlewares/                 # Interceptadores de requisição (Auth, CORS, Rate Limit)
+│   │   ├── auth.go
+│   │   └── cors.go
+│   └── websocket/                   # Gerenciamento de conexões em tempo real
+│       ├── hub.go                    # Registro central de clientes conectados + broadcast
+│       └── client.go                 # Representa uma conexão individual (read/write pumps)
+├── pkg/                            # Código reutilizável, potencialmente extraível como lib própria
+│   ├── database/                    # Conexão e inicialização do PostgreSQL/Redis
+│   ├── jwt/                         # Geração/validação de Access e Refresh Tokens
+│   └── cloudinary/                  # Cliente de upload/transformação de mídia
+├── migrations/                     # Scripts SQL versionados (golang-migrate)
+├── .env.example
+├── go.mod
+├── go.sum
+└── Dockerfile</code></pre>
+<div class="tw"><table>
+<thead>
+<tr>
+<th>Pasta</th>
+<th>Responsabilidade</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><code>cmd/api/</code></td>
+<td>Único ponto de &quot;montagem&quot;: lê config, injeta dependências, inicia o servidor. Sem lógica de negócio.</td>
+</tr>
+<tr>
+<td><code>internal/handlers/</code></td>
+<td>Tradução HTTP ↔ Go: parse do JSON de entrada, chamada ao service, serialização da resposta. <strong>Nunca</strong> acessa o banco diretamente.</td>
+</tr>
+<tr>
+<td><code>internal/services/</code></td>
+<td>O &quot;cérebro&quot; da aplicação — validações de regra de negócio (ex: &quot;usuário não pode seguir a si mesmo&quot;). Não sabe se foi chamado via REST ou WebSocket.</td>
+</tr>
+<tr>
+<td><code>internal/repositories/</code></td>
+<td>Isola todo o SQL/GORM. Se trocar de ORM no futuro, só esta camada muda.</td>
+</tr>
+<tr>
+<td><code>internal/models/</code></td>
+<td>Definição das entidades e suas tags de banco (<code>gorm:&quot;...&quot;</code>) e serialização (<code>json:&quot;...&quot;</code>).</td>
+</tr>
+<tr>
+<td><code>internal/middlewares/</code></td>
+<td>Funções que interceptam a requisição antes do handler (autenticação, CORS, limitação de taxa).</td>
+</tr>
+<tr>
+<td><code>internal/websocket/</code></td>
+<td>Padrão <strong>Hub</strong>: um goroutine central gerencia o mapa de conexões ativas e distribui mensagens.</td>
+</tr>
+<tr>
+<td><code>pkg/</code></td>
+<td>Utilitários que <strong>poderiam</strong> virar um módulo Go independente — sem dependência de <code>internal/</code>.</td>
+</tr>
+<tr>
+<td><code>migrations/</code></td>
+<td>Histórico versionado do schema do banco, aplicado via <code>golang-migrate</code> no CI/CD.</td>
+</tr>
+</tbody></table></div>
+<h3 id="23-modelagem-do-banco-de-dados">2.3 Modelagem do Banco de Dados<a class="anchor" href="#23-modelagem-do-banco-de-dados" aria-label="link para esta seção">#</a></h3>
+<h4 id="diagrama-entidade-relacionamento-descritivo">Diagrama Entidade-Relacionamento (descritivo)<a class="anchor" href="#diagrama-entidade-relacionamento-descritivo" aria-label="link para esta seção">#</a></h4>
+<pre><code>users ──┬──&lt; posts &gt;──┬──&lt; comments
+        │              ├──&lt; likes (post_id, user_id)
+        │              └──&lt; saves (post_id, user_id)
+        │
+        ├──&lt; stories
+        │
+        ├──&lt; follows (follower_id, following_id) &gt;── users (auto-relacionamento)
+        │
+        ├──&lt; messages (sender_id, receiver_id) &gt;── users (auto-relacionamento)
+        │
+        └──&lt; notifications (recipient_id, actor_id, ...) </code></pre>
+<ul>
+<li><code>users</code> é a entidade central; quase tudo referencia <code>users.id</code>.</li>
+<li><code>follows</code>, <code>likes</code>, <code>saves</code> são <strong>tabelas de junção</strong> (N:N) com chave composta ou <code>UNIQUE(user_id, target_id)</code>.</li>
+<li><code>messages</code> e <code>follows</code> são <strong>auto-relacionamentos</strong> (referenciam <code>users</code> duas vezes: origem e destino).</li>
+<li><code>notifications</code> guarda um <code>actor_id</code> (quem gerou a ação) e <code>recipient_id</code> (quem recebe).</li>
+</ul>
+<h4 id="tabelas-campos-e-índices">Tabelas, campos e índices<a class="anchor" href="#tabelas-campos-e-índices" aria-label="link para esta seção">#</a></h4>
+<p><strong><code>users</code></strong></p>
+<div class="tw"><table>
+<thead>
+<tr>
+<th>Campo</th>
+<th>Tipo</th>
+<th>Constraints</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>id</td>
+<td>UUID</td>
+<td>PK, default <code>gen_random_uuid()</code></td>
+</tr>
+<tr>
+<td>username</td>
+<td>VARCHAR(30)</td>
+<td>UNIQUE, NOT NULL</td>
+</tr>
+<tr>
+<td>email</td>
+<td>VARCHAR(255)</td>
+<td>UNIQUE, NOT NULL</td>
+</tr>
+<tr>
+<td>password_hash</td>
+<td>VARCHAR(255)</td>
+<td>NOT NULL (bcrypt/argon2)</td>
+</tr>
+<tr>
+<td>full_name</td>
+<td>VARCHAR(100)</td>
+<td>NULL</td>
+</tr>
+<tr>
+<td>bio</td>
+<td>VARCHAR(150)</td>
+<td>NULL</td>
+</tr>
+<tr>
+<td>avatar_url</td>
+<td>TEXT</td>
+<td>NULL</td>
+</tr>
+<tr>
+<td>is_private</td>
+<td>BOOLEAN</td>
+<td>DEFAULT false</td>
+</tr>
+<tr>
+<td>created_at</td>
+<td>TIMESTAMPTZ</td>
+<td>DEFAULT now()</td>
+</tr>
+<tr>
+<td>updated_at</td>
+<td>TIMESTAMPTZ</td>
+<td>DEFAULT now()</td>
+</tr>
+</tbody></table></div>
+<p>Índices: <code>UNIQUE(username)</code>, <code>UNIQUE(email)</code>, <code>INDEX</code> em <code>username</code> com <code>pg_trgm</code> (busca parcial no Explorar).</p>
+<p><strong><code>posts</code></strong></p>
+<div class="tw"><table>
+<thead>
+<tr>
+<th>Campo</th>
+<th>Tipo</th>
+<th>Constraints</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>id</td>
+<td>UUID</td>
+<td>PK</td>
+</tr>
+<tr>
+<td>user_id</td>
+<td>UUID</td>
+<td>FK → users.id, NOT NULL</td>
+</tr>
+<tr>
+<td>caption</td>
+<td>TEXT</td>
+<td>NULL</td>
+</tr>
+<tr>
+<td>media_urls</td>
+<td>JSONB</td>
+<td>NOT NULL (array de URLs Cloudinary, suporta carrossel)</td>
+</tr>
+<tr>
+<td>location</td>
+<td>VARCHAR(255)</td>
+<td>NULL</td>
+</tr>
+<tr>
+<td>created_at</td>
+<td>TIMESTAMPTZ</td>
+<td>DEFAULT now()</td>
+</tr>
+</tbody></table></div>
+<p>Índices: <code>INDEX(user_id, created_at DESC)</code> (feed do perfil), <code>INDEX(created_at DESC)</code> (feed global paginado).</p>
+<p><strong><code>comments</code></strong></p>
+<div class="tw"><table>
+<thead>
+<tr>
+<th>Campo</th>
+<th>Tipo</th>
+<th>Constraints</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>id</td>
+<td>UUID</td>
+<td>PK</td>
+</tr>
+<tr>
+<td>post_id</td>
+<td>UUID</td>
+<td>FK → posts.id, NOT NULL</td>
+</tr>
+<tr>
+<td>user_id</td>
+<td>UUID</td>
+<td>FK → users.id, NOT NULL</td>
+</tr>
+<tr>
+<td>content</td>
+<td>VARCHAR(500)</td>
+<td>NOT NULL</td>
+</tr>
+<tr>
+<td>created_at</td>
+<td>TIMESTAMPTZ</td>
+<td>DEFAULT now()</td>
+</tr>
+</tbody></table></div>
+<p>Índices: <code>INDEX(post_id, created_at)</code>.</p>
+<p><strong><code>likes</code></strong></p>
+<div class="tw"><table>
+<thead>
+<tr>
+<th>Campo</th>
+<th>Tipo</th>
+<th>Constraints</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>id</td>
+<td>UUID</td>
+<td>PK</td>
+</tr>
+<tr>
+<td>post_id</td>
+<td>UUID</td>
+<td>FK → posts.id, NOT NULL</td>
+</tr>
+<tr>
+<td>user_id</td>
+<td>UUID</td>
+<td>FK → users.id, NOT NULL</td>
+</tr>
+<tr>
+<td>created_at</td>
+<td>TIMESTAMPTZ</td>
+<td>DEFAULT now()</td>
+</tr>
+</tbody></table></div>
+<p>Índices: <code>UNIQUE(post_id, user_id)</code> (impede curtida duplicada), <code>INDEX(post_id)</code> (contagem rápida).</p>
+<p><strong><code>follows</code></strong></p>
+<div class="tw"><table>
+<thead>
+<tr>
+<th>Campo</th>
+<th>Tipo</th>
+<th>Constraints</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>id</td>
+<td>UUID</td>
+<td>PK</td>
+</tr>
+<tr>
+<td>follower_id</td>
+<td>UUID</td>
+<td>FK → users.id, NOT NULL</td>
+</tr>
+<tr>
+<td>following_id</td>
+<td>UUID</td>
+<td>FK → users.id, NOT NULL</td>
+</tr>
+<tr>
+<td>status</td>
+<td>VARCHAR(10)</td>
+<td>DEFAULT &#39;accepted&#39; (ou &#39;pending&#39; se conta privada)</td>
+</tr>
+<tr>
+<td>created_at</td>
+<td>TIMESTAMPTZ</td>
+<td>DEFAULT now()</td>
+</tr>
+</tbody></table></div>
+<p>Índices: <code>UNIQUE(follower_id, following_id)</code>, <code>INDEX(following_id)</code> (contar seguidores), <code>INDEX(follower_id)</code> (contar seguindo). Constraint <code>CHECK(follower_id &lt;&gt; following_id)</code>.</p>
+<p><strong><code>saves</code></strong></p>
+<div class="tw"><table>
+<thead>
+<tr>
+<th>Campo</th>
+<th>Tipo</th>
+<th>Constraints</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>id</td>
+<td>UUID</td>
+<td>PK</td>
+</tr>
+<tr>
+<td>user_id</td>
+<td>UUID</td>
+<td>FK → users.id, NOT NULL</td>
+</tr>
+<tr>
+<td>post_id</td>
+<td>UUID</td>
+<td>FK → posts.id, NOT NULL</td>
+</tr>
+<tr>
+<td>created_at</td>
+<td>TIMESTAMPTZ</td>
+<td>DEFAULT now()</td>
+</tr>
+</tbody></table></div>
+<p>Índices: <code>UNIQUE(user_id, post_id)</code>.</p>
+<p><strong><code>stories</code></strong></p>
+<div class="tw"><table>
+<thead>
+<tr>
+<th>Campo</th>
+<th>Tipo</th>
+<th>Constraints</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>id</td>
+<td>UUID</td>
+<td>PK</td>
+</tr>
+<tr>
+<td>user_id</td>
+<td>UUID</td>
+<td>FK → users.id, NOT NULL</td>
+</tr>
+<tr>
+<td>media_url</td>
+<td>TEXT</td>
+<td>NOT NULL</td>
+</tr>
+<tr>
+<td>created_at</td>
+<td>TIMESTAMPTZ</td>
+<td>DEFAULT now()</td>
+</tr>
+<tr>
+<td>expires_at</td>
+<td>TIMESTAMPTZ</td>
+<td>NOT NULL (created_at + 24h)</td>
+</tr>
+</tbody></table></div>
+<p>Índices: <code>INDEX(user_id, expires_at)</code>. Job periódico (ou filtro em query) remove/ignora expirados.</p>
+<p><strong><code>messages</code></strong></p>
+<div class="tw"><table>
+<thead>
+<tr>
+<th>Campo</th>
+<th>Tipo</th>
+<th>Constraints</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>id</td>
+<td>UUID</td>
+<td>PK</td>
+</tr>
+<tr>
+<td>sender_id</td>
+<td>UUID</td>
+<td>FK → users.id, NOT NULL</td>
+</tr>
+<tr>
+<td>receiver_id</td>
+<td>UUID</td>
+<td>FK → users.id, NOT NULL</td>
+</tr>
+<tr>
+<td>content</td>
+<td>TEXT</td>
+<td>NULL (texto)</td>
+</tr>
+<tr>
+<td>media_url</td>
+<td>TEXT</td>
+<td>NULL (imagem/áudio opcional)</td>
+</tr>
+<tr>
+<td>read_at</td>
+<td>TIMESTAMPTZ</td>
+<td>NULL</td>
+</tr>
+<tr>
+<td>created_at</td>
+<td>TIMESTAMPTZ</td>
+<td>DEFAULT now()</td>
+</tr>
+</tbody></table></div>
+<p>Índices: <code>INDEX(sender_id, receiver_id, created_at)</code>, <code>INDEX(receiver_id, read_at)</code> (contagem de não lidas).</p>
+<p><strong><code>notifications</code></strong></p>
+<div class="tw"><table>
+<thead>
+<tr>
+<th>Campo</th>
+<th>Tipo</th>
+<th>Constraints</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>id</td>
+<td>UUID</td>
+<td>PK</td>
+</tr>
+<tr>
+<td>recipient_id</td>
+<td>UUID</td>
+<td>FK → users.id, NOT NULL</td>
+</tr>
+<tr>
+<td>actor_id</td>
+<td>UUID</td>
+<td>FK → users.id, NOT NULL</td>
+</tr>
+<tr>
+<td>type</td>
+<td>VARCHAR(20)</td>
+<td>NOT NULL (<code>like</code>, <code>comment</code>, <code>follow</code>, <code>mention</code>)</td>
+</tr>
+<tr>
+<td>entity_id</td>
+<td>UUID</td>
+<td>NULL (id do post/comment relacionado)</td>
+</tr>
+<tr>
+<td>read_at</td>
+<td>TIMESTAMPTZ</td>
+<td>NULL</td>
+</tr>
+<tr>
+<td>created_at</td>
+<td>TIMESTAMPTZ</td>
+<td>DEFAULT now()</td>
+</tr>
+</tbody></table></div>
+<p>Índices: <code>INDEX(recipient_id, created_at DESC)</code>, <code>INDEX(recipient_id, read_at)</code>.</p>
+<h4 id="exemplo-de-schema-sql">Exemplo de Schema SQL<a class="anchor" href="#exemplo-de-schema-sql" aria-label="link para esta seção">#</a></h4>
+<pre><code class="language-sql">CREATE EXTENSION IF NOT EXISTS &quot;pgcrypto&quot;;
+CREATE EXTENSION IF NOT EXISTS &quot;pg_trgm&quot;;
+
+CREATE TABLE users (
+    id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+    username VARCHAR(30) UNIQUE NOT NULL,
+    email VARCHAR(255) UNIQUE NOT NULL,
+    password_hash VARCHAR(255) NOT NULL,
+    full_name VARCHAR(100),
+    bio VARCHAR(150),
+    avatar_url TEXT,
+    is_private BOOLEAN NOT NULL DEFAULT false,
+    created_at TIMESTAMPTZ NOT NULL DEFAULT now(),
+    updated_at TIMESTAMPTZ NOT NULL DEFAULT now()
+);
+CREATE INDEX idx_users_username_trgm ON users USING gin (username gin_trgm_ops);
+
+CREATE TABLE posts (
+    id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+    user_id UUID NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+    caption TEXT,
+    media_urls JSONB NOT NULL,
+    location VARCHAR(255),
+    created_at TIMESTAMPTZ NOT NULL DEFAULT now()
+);
+CREATE INDEX idx_posts_user_created ON posts(user_id, created_at DESC);
+CREATE INDEX idx_posts_created ON posts(created_at DESC);
+
+CREATE TABLE comments (
+    id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+    post_id UUID NOT NULL REFERENCES posts(id) ON DELETE CASCADE,
+    user_id UUID NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+    content VARCHAR(500) NOT NULL,
+    created_at TIMESTAMPTZ NOT NULL DEFAULT now()
+);
+CREATE INDEX idx_comments_post_created ON comments(post_id, created_at);
+
+CREATE TABLE likes (
+    id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+    post_id UUID NOT NULL REFERENCES posts(id) ON DELETE CASCADE,
+    user_id UUID NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+    created_at TIMESTAMPTZ NOT NULL DEFAULT now(),
+    UNIQUE(post_id, user_id)
+);
+CREATE INDEX idx_likes_post ON likes(post_id);
+
+CREATE TABLE follows (
+    id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+    follower_id UUID NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+    following_id UUID NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+    status VARCHAR(10) NOT NULL DEFAULT 'accepted',
+    created_at TIMESTAMPTZ NOT NULL DEFAULT now(),
+    UNIQUE(follower_id, following_id),
+    CHECK (follower_id &lt;&gt; following_id)
+);
+CREATE INDEX idx_follows_following ON follows(following_id);
+CREATE INDEX idx_follows_follower ON follows(follower_id);
+
+CREATE TABLE saves (
+    id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+    user_id UUID NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+    post_id UUID NOT NULL REFERENCES posts(id) ON DELETE CASCADE,
+    created_at TIMESTAMPTZ NOT NULL DEFAULT now(),
+    UNIQUE(user_id, post_id)
+);
+
+CREATE TABLE stories (
+    id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+    user_id UUID NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+    media_url TEXT NOT NULL,
+    created_at TIMESTAMPTZ NOT NULL DEFAULT now(),
+    expires_at TIMESTAMPTZ NOT NULL
+);
+CREATE INDEX idx_stories_user_expires ON stories(user_id, expires_at);
+
+CREATE TABLE messages (
+    id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+    sender_id UUID NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+    receiver_id UUID NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+    content TEXT,
+    media_url TEXT,
+    read_at TIMESTAMPTZ,
+    created_at TIMESTAMPTZ NOT NULL DEFAULT now()
+);
+CREATE INDEX idx_messages_conversation ON messages(sender_id, receiver_id, created_at);
+CREATE INDEX idx_messages_unread ON messages(receiver_id, read_at);
+
+CREATE TABLE notifications (
+    id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+    recipient_id UUID NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+    actor_id UUID NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+    type VARCHAR(20) NOT NULL,
+    entity_id UUID,
+    read_at TIMESTAMPTZ,
+    created_at TIMESTAMPTZ NOT NULL DEFAULT now()
+);
+CREATE INDEX idx_notifications_recipient_created ON notifications(recipient_id, created_at DESC);
+CREATE INDEX idx_notifications_unread ON notifications(recipient_id, read_at);</code></pre>
+<h3 id="24-endpoints-da-api-rest-websocket">2.4 Endpoints da API (REST + WebSocket)<a class="anchor" href="#24-endpoints-da-api-rest-websocket" aria-label="link para esta seção">#</a></h3>
+<blockquote>
+<p>Convenção: todas as rotas protegidas exigem <code>Authorization: Bearer &lt;access_token&gt;</code>. Respostas de erro seguem o formato:</p>
+<pre><code class="language-json">{ &quot;error&quot;: { &quot;code&quot;: &quot;VALIDATION_ERROR&quot;, &quot;message&quot;: &quot;descrição legível&quot; } }</code></pre>
+</blockquote>
+<h4 id="auth">Auth<a class="anchor" href="#auth" aria-label="link para esta seção">#</a></h4>
+<div class="tw"><table>
+<thead>
+<tr>
+<th>Método</th>
+<th>Rota</th>
+<th>Headers</th>
+<th>Body</th>
+<th>Sucesso</th>
+<th>Erros</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>POST</td>
+<td><code>/api/v1/auth/register</code></td>
+<td>-</td>
+<td><code>{ &quot;username&quot;, &quot;email&quot;, &quot;password&quot; }</code></td>
+<td><code>201</code> <code>{ &quot;user&quot;: {...} }</code></td>
+<td><code>400</code> (validação), <code>409</code> (email/username já existe)</td>
+</tr>
+<tr>
+<td>POST</td>
+<td><code>/api/v1/auth/login</code></td>
+<td>-</td>
+<td><code>{ &quot;email&quot;, &quot;password&quot; }</code></td>
+<td><code>200</code> <code>{ &quot;access_token&quot;, &quot;user&quot; }</code> + Set-Cookie refresh_token</td>
+<td><code>401</code> (credenciais inválidas)</td>
+</tr>
+<tr>
+<td>POST</td>
+<td><code>/api/v1/auth/refresh</code></td>
+<td>Cookie <code>refresh_token</code></td>
+<td>-</td>
+<td><code>200</code> <code>{ &quot;access_token&quot; }</code></td>
+<td><code>401</code> (token inválido/expirado)</td>
+</tr>
+<tr>
+<td>POST</td>
+<td><code>/api/v1/auth/logout</code></td>
+<td>Bearer</td>
+<td>-</td>
+<td><code>204</code></td>
+<td><code>401</code></td>
+</tr>
+</tbody></table></div>
+<h4 id="users">Users<a class="anchor" href="#users" aria-label="link para esta seção">#</a></h4>
+<div class="tw"><table>
+<thead>
+<tr>
+<th>Método</th>
+<th>Rota</th>
+<th>Headers</th>
+<th>Body</th>
+<th>Sucesso</th>
+<th>Erros</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>GET</td>
+<td><code>/api/v1/users/:username</code></td>
+<td>Bearer</td>
+<td>-</td>
+<td><code>200</code> <code>{ &quot;id&quot;, &quot;username&quot;, &quot;bio&quot;, &quot;followers_count&quot;, ... }</code></td>
+<td><code>404</code></td>
+</tr>
+<tr>
+<td>PATCH</td>
+<td><code>/api/v1/users/me</code></td>
+<td>Bearer</td>
+<td><code>{ &quot;bio&quot;, &quot;avatar_url&quot;, ... }</code></td>
+<td><code>200</code> <code>{ &quot;user&quot;: {...} }</code></td>
+<td><code>400</code>, <code>401</code></td>
+</tr>
+<tr>
+<td>GET</td>
+<td><code>/api/v1/users/search?q=</code></td>
+<td>Bearer</td>
+<td>-</td>
+<td><code>200</code> <code>{ &quot;users&quot;: [...] }</code></td>
+<td><code>401</code></td>
+</tr>
+</tbody></table></div>
+<h4 id="posts">Posts<a class="anchor" href="#posts" aria-label="link para esta seção">#</a></h4>
+<div class="tw"><table>
+<thead>
+<tr>
+<th>Método</th>
+<th>Rota</th>
+<th>Headers</th>
+<th>Body</th>
+<th>Sucesso</th>
+<th>Erros</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>POST</td>
+<td><code>/api/v1/posts</code></td>
+<td>Bearer</td>
+<td><code>{ &quot;caption&quot;, &quot;media_urls&quot;: [], &quot;location&quot; }</code></td>
+<td><code>201</code> <code>{ &quot;post&quot;: {...} }</code></td>
+<td><code>400</code>, <code>401</code></td>
+</tr>
+<tr>
+<td>GET</td>
+<td><code>/api/v1/posts/feed?cursor=</code></td>
+<td>Bearer</td>
+<td>-</td>
+<td><code>200</code> <code>{ &quot;posts&quot;: [...], &quot;next_cursor&quot; }</code></td>
+<td><code>401</code></td>
+</tr>
+<tr>
+<td>GET</td>
+<td><code>/api/v1/posts/:id</code></td>
+<td>Bearer</td>
+<td>-</td>
+<td><code>200</code> <code>{ &quot;post&quot;: {...} }</code></td>
+<td><code>404</code></td>
+</tr>
+<tr>
+<td>DELETE</td>
+<td><code>/api/v1/posts/:id</code></td>
+<td>Bearer</td>
+<td>-</td>
+<td><code>204</code></td>
+<td><code>403</code> (não é o dono), <code>404</code></td>
+</tr>
+</tbody></table></div>
+<h4 id="comments">Comments<a class="anchor" href="#comments" aria-label="link para esta seção">#</a></h4>
+<div class="tw"><table>
+<thead>
+<tr>
+<th>Método</th>
+<th>Rota</th>
+<th>Headers</th>
+<th>Body</th>
+<th>Sucesso</th>
+<th>Erros</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>POST</td>
+<td><code>/api/v1/posts/:id/comments</code></td>
+<td>Bearer</td>
+<td><code>{ &quot;content&quot; }</code></td>
+<td><code>201</code> <code>{ &quot;comment&quot;: {...} }</code></td>
+<td><code>400</code>, <code>404</code></td>
+</tr>
+<tr>
+<td>GET</td>
+<td><code>/api/v1/posts/:id/comments</code></td>
+<td>Bearer</td>
+<td>-</td>
+<td><code>200</code> <code>{ &quot;comments&quot;: [...] }</code></td>
+<td><code>404</code></td>
+</tr>
+<tr>
+<td>DELETE</td>
+<td><code>/api/v1/comments/:id</code></td>
+<td>Bearer</td>
+<td>-</td>
+<td><code>204</code></td>
+<td><code>403</code>, <code>404</code></td>
+</tr>
+</tbody></table></div>
+<h4 id="likes">Likes<a class="anchor" href="#likes" aria-label="link para esta seção">#</a></h4>
+<div class="tw"><table>
+<thead>
+<tr>
+<th>Método</th>
+<th>Rota</th>
+<th>Headers</th>
+<th>Body</th>
+<th>Sucesso</th>
+<th>Erros</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>POST</td>
+<td><code>/api/v1/posts/:id/like</code></td>
+<td>Bearer</td>
+<td>-</td>
+<td><code>200</code> <code>{ &quot;liked&quot;: true, &quot;likes_count&quot; }</code></td>
+<td><code>404</code></td>
+</tr>
+<tr>
+<td>DELETE</td>
+<td><code>/api/v1/posts/:id/like</code></td>
+<td>Bearer</td>
+<td>-</td>
+<td><code>200</code> <code>{ &quot;liked&quot;: false, &quot;likes_count&quot; }</code></td>
+<td><code>404</code></td>
+</tr>
+</tbody></table></div>
+<h4 id="follows">Follows<a class="anchor" href="#follows" aria-label="link para esta seção">#</a></h4>
+<div class="tw"><table>
+<thead>
+<tr>
+<th>Método</th>
+<th>Rota</th>
+<th>Headers</th>
+<th>Body</th>
+<th>Sucesso</th>
+<th>Erros</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>POST</td>
+<td><code>/api/v1/users/:id/follow</code></td>
+<td>Bearer</td>
+<td>-</td>
+<td><code>200</code> <code>{ &quot;status&quot;: &quot;accepted&quot; | &quot;pending&quot; }</code></td>
+<td><code>400</code> (auto-seguir), <code>404</code></td>
+</tr>
+<tr>
+<td>DELETE</td>
+<td><code>/api/v1/users/:id/follow</code></td>
+<td>Bearer</td>
+<td>-</td>
+<td><code>204</code></td>
+<td><code>404</code></td>
+</tr>
+<tr>
+<td>GET</td>
+<td><code>/api/v1/users/:id/followers</code></td>
+<td>Bearer</td>
+<td>-</td>
+<td><code>200</code> <code>{ &quot;users&quot;: [...] }</code></td>
+<td><code>404</code></td>
+</tr>
+<tr>
+<td>GET</td>
+<td><code>/api/v1/users/:id/following</code></td>
+<td>Bearer</td>
+<td>-</td>
+<td><code>200</code> <code>{ &quot;users&quot;: [...] }</code></td>
+<td><code>404</code></td>
+</tr>
+</tbody></table></div>
+<h4 id="saves">Saves<a class="anchor" href="#saves" aria-label="link para esta seção">#</a></h4>
+<div class="tw"><table>
+<thead>
+<tr>
+<th>Método</th>
+<th>Rota</th>
+<th>Headers</th>
+<th>Body</th>
+<th>Sucesso</th>
+<th>Erros</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>POST</td>
+<td><code>/api/v1/posts/:id/save</code></td>
+<td>Bearer</td>
+<td>-</td>
+<td><code>200</code> <code>{ &quot;saved&quot;: true }</code></td>
+<td><code>404</code></td>
+</tr>
+<tr>
+<td>DELETE</td>
+<td><code>/api/v1/posts/:id/save</code></td>
+<td>Bearer</td>
+<td>-</td>
+<td><code>200</code> <code>{ &quot;saved&quot;: false }</code></td>
+<td><code>404</code></td>
+</tr>
+<tr>
+<td>GET</td>
+<td><code>/api/v1/users/me/saved</code></td>
+<td>Bearer</td>
+<td>-</td>
+<td><code>200</code> <code>{ &quot;posts&quot;: [...] }</code></td>
+<td><code>401</code></td>
+</tr>
+</tbody></table></div>
+<h4 id="stories">Stories<a class="anchor" href="#stories" aria-label="link para esta seção">#</a></h4>
+<div class="tw"><table>
+<thead>
+<tr>
+<th>Método</th>
+<th>Rota</th>
+<th>Headers</th>
+<th>Body</th>
+<th>Sucesso</th>
+<th>Erros</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>POST</td>
+<td><code>/api/v1/stories</code></td>
+<td>Bearer</td>
+<td><code>{ &quot;media_url&quot; }</code></td>
+<td><code>201</code> <code>{ &quot;story&quot;: {...} }</code></td>
+<td><code>400</code>, <code>401</code></td>
+</tr>
+<tr>
+<td>GET</td>
+<td><code>/api/v1/stories/feed</code></td>
+<td>Bearer</td>
+<td>-</td>
+<td><code>200</code> <code>{ &quot;stories_by_user&quot;: [...] }</code></td>
+<td><code>401</code></td>
+</tr>
+</tbody></table></div>
+<h4 id="direct-messages">Direct (Messages)<a class="anchor" href="#direct-messages" aria-label="link para esta seção">#</a></h4>
+<div class="tw"><table>
+<thead>
+<tr>
+<th>Método</th>
+<th>Rota</th>
+<th>Headers</th>
+<th>Body</th>
+<th>Sucesso</th>
+<th>Erros</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>GET</td>
+<td><code>/api/v1/messages/conversations</code></td>
+<td>Bearer</td>
+<td>-</td>
+<td><code>200</code> <code>{ &quot;conversations&quot;: [...] }</code></td>
+<td><code>401</code></td>
+</tr>
+<tr>
+<td>GET</td>
+<td><code>/api/v1/messages/:userId</code></td>
+<td>Bearer</td>
+<td>-</td>
+<td><code>200</code> <code>{ &quot;messages&quot;: [...] }</code></td>
+<td><code>404</code></td>
+</tr>
+<tr>
+<td>POST</td>
+<td><code>/api/v1/messages/:userId</code></td>
+<td>Bearer</td>
+<td><code>{ &quot;content&quot;, &quot;media_url&quot; }</code></td>
+<td><code>201</code> <code>{ &quot;message&quot;: {...} }</code> (também emitido via WS)</td>
+<td><code>400</code>, <code>404</code></td>
+</tr>
+</tbody></table></div>
+<h4 id="notifications">Notifications<a class="anchor" href="#notifications" aria-label="link para esta seção">#</a></h4>
+<div class="tw"><table>
+<thead>
+<tr>
+<th>Método</th>
+<th>Rota</th>
+<th>Headers</th>
+<th>Body</th>
+<th>Sucesso</th>
+<th>Erros</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>GET</td>
+<td><code>/api/v1/notifications</code></td>
+<td>Bearer</td>
+<td>-</td>
+<td><code>200</code> <code>{ &quot;notifications&quot;: [...] }</code></td>
+<td><code>401</code></td>
+</tr>
+<tr>
+<td>PATCH</td>
+<td><code>/api/v1/notifications/read</code></td>
+<td>Bearer</td>
+<td><code>{ &quot;ids&quot;: [] }</code></td>
+<td><code>204</code></td>
+<td><code>401</code></td>
+</tr>
+</tbody></table></div>
+<h4 id="websocket-wssapiexemplocomwstokenaccess_token">WebSocket — <code>wss://api.exemplo.com/ws?token=&lt;access_token&gt;</code><a class="anchor" href="#websocket-wssapiexemplocomwstokenaccess_token" aria-label="link para esta seção">#</a></h4>
+<div class="tw"><table>
+<thead>
+<tr>
+<th>Evento</th>
+<th>Direção</th>
+<th>Payload</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><code>new_message</code></td>
+<td>Server → Client</td>
+<td><code>{ &quot;type&quot;: &quot;new_message&quot;, &quot;data&quot;: { &quot;id&quot;, &quot;sender_id&quot;, &quot;content&quot;, &quot;created_at&quot; } }</code></td>
+</tr>
+<tr>
+<td><code>typing</code></td>
+<td>Client ↔ Server</td>
+<td><code>{ &quot;type&quot;: &quot;typing&quot;, &quot;data&quot;: { &quot;to_user_id&quot; } }</code></td>
+</tr>
+<tr>
+<td><code>notification</code></td>
+<td>Server → Client</td>
+<td><code>{ &quot;type&quot;: &quot;notification&quot;, &quot;data&quot;: { &quot;id&quot;, &quot;actor&quot;, &quot;type&quot;, &quot;entity_id&quot; } }</code></td>
+</tr>
+<tr>
+<td><code>story_update</code></td>
+<td>Server → Client</td>
+<td><code>{ &quot;type&quot;: &quot;story_update&quot;, &quot;data&quot;: { &quot;user_id&quot;, &quot;story_id&quot; } }</code></td>
+</tr>
+</tbody></table></div>
+<h3 id="25-fluxos-de-autenticação-e-autorização">2.5 Fluxos de Autenticação e Autorização<a class="anchor" href="#25-fluxos-de-autenticação-e-autorização" aria-label="link para esta seção">#</a></h3>
+<p><strong>Cadastro:</strong></p>
+<ol>
+<li>Cliente envia <code>POST /auth/register</code> com username/email/senha.</li>
+<li>Servidor valida unicidade (username/email), aplica hash da senha (<code>bcrypt</code>, cost 12).</li>
+<li>Cria o usuário; opcionalmente dispara e-mail de verificação (fora do MVP inicial, pode ser feature flag).</li>
+<li>Retorna <code>201</code> — usuário deve fazer login em seguida (ou já recebe tokens, dependendo da decisão de produto).</li>
+</ol>
+<p><strong>Login:</strong></p>
+<ol>
+<li>Cliente envia <code>POST /auth/login</code> com email/senha.</li>
+<li>Servidor valida a senha com <code>bcrypt.CompareHashAndPassword</code>.</li>
+<li>Gera <strong>Access Token</strong> (JWT, exp 15 min, claims: <code>user_id</code>, <code>exp</code>) e <strong>Refresh Token</strong> (JWT opaco ou aleatório, exp 30 dias, persistido em tabela <code>refresh_tokens</code> ou Redis para permitir revogação).</li>
+<li>Access Token retorna no corpo da resposta; Refresh Token é setado como Cookie <code>HttpOnly; Secure; SameSite=Strict</code> (Web) — no mobile, o cliente Flutter recebe o refresh token no corpo e o persiste manualmente em <code>flutter_secure_storage</code>.</li>
+</ol>
+<p><strong>Renovação (Refresh):</strong></p>
+<ol>
+<li>Quando o Access Token expira (interceptor do Dio detecta <code>401</code>), o app chama <code>POST /auth/refresh</code> enviando o Refresh Token (via cookie na Web, ou header customizado no mobile).</li>
+<li>Servidor valida o Refresh Token (assinatura + verifica se não foi revogado), emite novo Access Token.</li>
+<li>Se o Refresh Token também estiver expirado/inválido, força novo login.</li>
+</ol>
+<p><strong>Middleware de autenticação (Go):</strong></p>
+<pre><code class="language-go">// internal/middlewares/auth.go — ilustrativo, não é implementação completa
+func AuthMiddleware() gin.HandlerFunc {
+    return func(c *gin.Context) {
+        token := extractBearerToken(c.GetHeader(&quot;Authorization&quot;))
+        claims, err := jwt.ValidateAccessToken(token)
+        if err != nil {
+            c.AbortWithStatusJSON(401, gin.H{&quot;error&quot;: &quot;invalid or expired token&quot;})
+            return
+        }
+        c.Set(&quot;user_id&quot;, claims.UserID)
+        c.Next()
+    }
+}</code></pre>
+<p>Esse middleware é aplicado a todas as rotas do grupo <code>/api/v1</code> exceto <code>auth/register</code>, <code>auth/login</code> e <code>auth/refresh</code>.</p>
+<hr>
+<h2 id="parte-3---boas-práticas-e-diretrizes">PARTE 3 - BOAS PRÁTICAS E DIRETRIZES<a class="anchor" href="#parte-3---boas-práticas-e-diretrizes" aria-label="link para esta seção">#</a></h2>
+<h3 id="31-padrões-de-código">3.1 Padrões de Código<a class="anchor" href="#31-padrões-de-código" aria-label="link para esta seção">#</a></h3>
+<ul>
+<li><strong>Golang</strong>: seguir <code>gofmt</code> e <code>go vet</code> obrigatoriamente (idealmente via hook de pre-commit). Exportados em <code>CamelCase</code> (ex: <code>func GetUserByID</code>), internos em <code>camelCase</code> (ex: <code>func hashPassword</code>). Erros sempre tratados explicitamente: <code>if err != nil { return err }</code> — nunca ignorar com <code>_</code>.</li>
+<li><strong>Flutter</strong>: arquivos em <code>snake_case.dart</code>. Preferir <code>StatelessWidget</code> sempre que possível; usar <code>StatefulWidget</code> apenas quando há estado local real (não gerenciado por Riverpod). Usar construtores <code>const</code> sempre que o widget não depender de estado dinâmico (reduz rebuilds).</li>
+<li><strong>Commits</strong>: <a href="https://www.conventionalcommits.org/" target="_blank" rel="noopener">Conventional Commits</a> — <code>feat:</code>, <code>fix:</code>, <code>chore:</code>, <code>refactor:</code>, <code>test:</code>, <code>docs:</code>.</li>
+<li><strong>Linters</strong>: <code>golangci-lint</code> (Go) configurado no CI; <code>flutter analyze</code> (Flutter) como gate obrigatório antes de merge.</li>
+</ul>
+<h3 id="32-segurança">3.2 Segurança<a class="anchor" href="#32-segurança" aria-label="link para esta seção">#</a></h3>
+<ul>
+<li>✅ Validação de input: <code>go-playground/validator</code> via tags em structs Go (<code>binding:&quot;required,email&quot;</code>); no Flutter, validação de formulário com <code>Form</code> + <code>TextFormField.validator</code>.</li>
+<li>✅ Proteção contra SQL Injection: uso exclusivo de GORM (queries parametrizadas) — <strong>nunca</strong> concatenar strings SQL manualmente.</li>
+<li>✅ Rate Limiting: ex. 100 req/min por IP (middleware <code>gin-contrib/limiter</code> ou implementação com Redis + sliding window) para mitigar brute-force em <code>/auth/login</code>.</li>
+<li>✅ CORS: configurado apenas para as origens do front-end hospedado (nunca <code>AllowAllOrigins: true</code> em produção).</li>
+<li>✅ Upload seguro: validar <code>Content-Type</code> real do arquivo (não confiar só na extensão), limitar tamanho máximo (10MB), delegar transformação/sanitização de mídia ao Cloudinary.</li>
+<li>❌ Nunca logar senhas, tokens ou dados sensíveis, mesmo em ambiente de desenvolvimento.</li>
+</ul>
+<h3 id="33-performance">3.3 Performance<a class="anchor" href="#33-performance" aria-label="link para esta seção">#</a></h3>
+<ul>
+<li><strong>Cache com Redis</strong>: feed do usuário (invalidado ao criar novo post de quem ele segue), contagem de curtidas/comentários (contador incremental, sincronizado periodicamente com Postgres), sessões e refresh tokens revogáveis.</li>
+<li><strong>Otimização de queries</strong>: usar índices compostos (ver seção 2.3), evitar N+1 usando <code>Preload()</code> do GORM de forma deliberada (ex: carregar <code>User</code> junto do <code>Post</code> em uma única query) — <strong>nunca</strong> fazer loop chamando o banco por item.</li>
+<li><strong>Flutter</strong>: usar <code>.select()</code> do Riverpod para rebuildar apenas o widget que depende do dado específico (não a árvore inteira); <code>cached_network_image</code> para todas as imagens de rede, evitando redownload.</li>
+<li><strong>Go</strong>: usar goroutines para processamento assíncrono não bloqueante (ex: <code>go notificationService.Notify(...)</code> ao criar uma curtida), sempre com <code>context.Context</code> para cancelamento e <code>sync.WaitGroup</code>/canais quando for necessário aguardar conclusão.</li>
+</ul>
+<h3 id="34-testes">3.4 Testes<a class="anchor" href="#34-testes" aria-label="link para esta seção">#</a></h3>
+<ul>
+<li><strong>Go</strong>: testes unitários com o pacote <code>testing</code> padrão + <code>testify/assert</code> para legibilidade; testes de integração contra um banco de teste (container Postgres efêmero via <code>testcontainers-go</code> ou banco de teste dedicado).</li>
+<li><strong>Flutter</strong>: testes unitários (<code>test</code>) para lógica de providers/repositórios; testes de widget (<code>WidgetTester</code>) para telas isoladas; testes de integração (<code>integration_test</code>) para fluxos críticos (login, criar post).</li>
+<li><strong>Mocks</strong>: <code>gomock</code> (ou <code>mockery</code>) no Go; <code>mocktail</code> no Flutter.</li>
+</ul>
+<h3 id="35-devops-e-deploy">3.5 DevOps e Deploy<a class="anchor" href="#35-devops-e-deploy" aria-label="link para esta seção">#</a></h3>
+<p><strong>Dockerfile multi-stage (Go) — ilustrativo:</strong></p>
+<pre><code class="language-dockerfile">FROM golang:1.23-alpine AS builder
+WORKDIR /app
+COPY go.mod go.sum ./
+RUN go mod download
+COPY . .
+RUN CGO_ENABLED=0 GOOS=linux go build -o server ./cmd/api
+
+FROM alpine:latest
+WORKDIR /app
+COPY --from=builder /app/server .
+EXPOSE 8080
+CMD [&quot;./server&quot;]</code></pre>
+<p><strong>docker-compose.yml (ambiente local) — ilustrativo:</strong></p>
+<pre><code class="language-yaml">services:
+  api:
+    build: .
+    ports: [&quot;8080:8080&quot;]
+    env_file: .env
+    depends_on: [postgres, redis]
+  postgres:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_DB: instagram_clone
+      POSTGRES_PASSWORD: postgres
+    ports: [&quot;5432:5432&quot;]
+  redis:
+    image: redis:7-alpine
+    ports: [&quot;6379:6379&quot;]</code></pre>
+<p><strong>CI/CD (GitHub Actions) — ilustrativo:</strong></p>
+<pre><code class="language-yaml">name: CI
+on: [push, pull_request]
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-go@v5
+        with: { go-version: '1.23' }
+      - run: go test ./...
+      - run: golangci-lint run
+  deploy:
+    needs: test
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    steps:
+      - run: echo &quot;Deploy para Railway/Render via CLI ou webhook&quot;</code></pre>
+<p><strong>Variáveis de ambiente necessárias:</strong></p>
+<div class="tw"><table>
+<thead>
+<tr>
+<th>Variável</th>
+<th>Descrição</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><code>DATABASE_URL</code></td>
+<td>String de conexão PostgreSQL</td>
+</tr>
+<tr>
+<td><code>REDIS_URL</code></td>
+<td>String de conexão Redis</td>
+</tr>
+<tr>
+<td><code>JWT_ACCESS_SECRET</code></td>
+<td>Chave de assinatura do Access Token</td>
+</tr>
+<tr>
+<td><code>JWT_REFRESH_SECRET</code></td>
+<td>Chave de assinatura do Refresh Token</td>
+</tr>
+<tr>
+<td><code>CLOUDINARY_URL</code></td>
+<td>Credenciais da conta Cloudinary</td>
+</tr>
+<tr>
+<td><code>ALLOWED_ORIGINS</code></td>
+<td>Lista de origens permitidas para CORS</td>
+</tr>
+<tr>
+<td><code>PORT</code></td>
+<td>Porta do servidor HTTP</td>
+</tr>
+</tbody></table></div>
+<hr>
+<h2 id="parte-4---roteiro-de-desenvolvimento-passo-a-passo">PARTE 4 - ROTEIRO DE DESENVOLVIMENTO (PASSO A PASSO)<a class="anchor" href="#parte-4---roteiro-de-desenvolvimento-passo-a-passo" aria-label="link para esta seção">#</a></h2>
+<blockquote>
+<p>Cada Sprint dura 7 dias. ✅ = critério de aceite obrigatório para considerar o sprint concluído.</p>
+</blockquote>
+<h3 id="sprint-0-configuração-do-ambiente">Sprint 0 — Configuração do Ambiente<a class="anchor" href="#sprint-0-configuração-do-ambiente" aria-label="link para esta seção">#</a></h3>
+<ul>
+<li><strong>Arquivos criados</strong>: <code>go.mod</code>, <code>Dockerfile</code>, <code>docker-compose.yml</code>, <code>.env.example</code>, projeto Flutter inicial (<code>flutter create</code>), <code>.github/workflows/ci.yml</code>.</li>
+<li><strong>Dependências</strong>: Go (<code>gin</code>, <code>gorm</code>, <code>godotenv</code>), Flutter (<code>riverpod</code>, <code>dio</code>, <code>go_router</code>).</li>
+<li><strong>Critérios de aceite</strong>: ✅ <code>docker-compose up</code> sobe Postgres+Redis+API; ✅ <code>flutter run</code> exibe tela padrão; ✅ CI roda <code>go test</code> e <code>flutter analyze</code> sem erros.</li>
+</ul>
+<h3 id="sprint-1-modelagem-do-bd-crud-de-usuários-back-end">Sprint 1 — Modelagem do BD + CRUD de Usuários (Back-end)<a class="anchor" href="#sprint-1-modelagem-do-bd-crud-de-usuários-back-end" aria-label="link para esta seção">#</a></h3>
+<ul>
+<li><strong>Arquivos</strong>: <code>internal/models/models.go</code>, <code>migrations/0001_create_users.sql</code>, <code>internal/repositories/user_repo.go</code>, <code>internal/handlers/user_handler.go</code>.</li>
+<li><strong>Dependências</strong>: <code>golang-migrate/migrate</code>.</li>
+<li><strong>Critérios de aceite</strong>: ✅ Migration cria tabela <code>users</code>; ✅ endpoints de criar/buscar usuário funcionam via Postman/curl.</li>
+</ul>
+<h3 id="sprint-2-autenticação-jwt-middlewares">Sprint 2 — Autenticação JWT + Middlewares<a class="anchor" href="#sprint-2-autenticação-jwt-middlewares" aria-label="link para esta seção">#</a></h3>
+<ul>
+<li><strong>Arquivos</strong>: <code>pkg/jwt/jwt.go</code>, <code>internal/services/auth_service.go</code>, <code>internal/middlewares/auth.go</code>, <code>internal/handlers/auth_handler.go</code>.</li>
+<li><strong>Dependências</strong>: <code>golang-jwt/jwt</code>, <code>golang.org/x/crypto/bcrypt</code>.</li>
+<li><strong>Critérios de aceite</strong>: ✅ Registro e login funcionais; ✅ rotas protegidas retornam <code>401</code> sem token válido; ✅ refresh token funcional.</li>
+</ul>
+<h3 id="sprint-3-telas-de-logincadastro-no-flutter-integração">Sprint 3 — Telas de Login/Cadastro no Flutter + Integração<a class="anchor" href="#sprint-3-telas-de-logincadastro-no-flutter-integração" aria-label="link para esta seção">#</a></h3>
+<ul>
+<li><strong>Arquivos</strong>: <code>features/auth/presentation/*</code>, <code>services/api_client.dart</code>.</li>
+<li><strong>Dependências</strong>: <code>flutter_secure_storage</code>, <code>dio</code>.</li>
+<li><strong>Critérios de aceite</strong>: ✅ Usuário consegue se cadastrar e logar pelo app; ✅ token persistido e reenviado automaticamente em requisições.</li>
+</ul>
+<h3 id="sprint-4-crud-de-posts-feed-back-end-e-front-end">Sprint 4 — CRUD de Posts + Feed (Back-end e Front-end)<a class="anchor" href="#sprint-4-crud-de-posts-feed-back-end-e-front-end" aria-label="link para esta seção">#</a></h3>
+<ul>
+<li><strong>Arquivos</strong>: <code>internal/handlers/post_handler.go</code>, <code>internal/services/feed_service.go</code>, <code>features/feed/presentation/*</code>.</li>
+<li><strong>Dependências</strong>: integração Cloudinary (<code>pkg/cloudinary</code>), <code>cached_network_image</code> (Flutter).</li>
+<li><strong>Critérios de aceite</strong>: ✅ Criar post com upload de imagem; ✅ feed paginado (cursor) renderizado no app.</li>
+</ul>
+<h3 id="sprint-5-interações-curtidas-comentários-e-salvos">Sprint 5 — Interações (Curtidas, Comentários) e Salvos<a class="anchor" href="#sprint-5-interações-curtidas-comentários-e-salvos" aria-label="link para esta seção">#</a></h3>
+<ul>
+<li><strong>Arquivos</strong>: <code>internal/handlers/{like,comment,save}_handler.go</code>, widgets de interação no <code>feed</code>.</li>
+<li><strong>Critérios de aceite</strong>: ✅ Curtir/descurtir atualiza contador em tempo real na UI; ✅ comentar e salvar funcionam ponta a ponta.</li>
+</ul>
+<h3 id="sprint-6-seguirdeixar-de-seguir-explorarsugestões">Sprint 6 — Seguir/Deixar de Seguir + Explorar/Sugestões<a class="anchor" href="#sprint-6-seguirdeixar-de-seguir-explorarsugestões" aria-label="link para esta seção">#</a></h3>
+<ul>
+<li><strong>Arquivos</strong>: <code>internal/handlers/follow_handler.go</code>, <code>features/profile/*</code>, tela de Explorar.</li>
+<li><strong>Critérios de aceite</strong>: ✅ Seguir/deixar de seguir reflete em contadores; ✅ tela de Explorar lista sugestões (posts de não-seguidos).</li>
+</ul>
+<h3 id="sprint-7-stories-24h-websocket-para-direct">Sprint 7 — Stories (24h) + WebSocket para Direct<a class="anchor" href="#sprint-7-stories-24h-websocket-para-direct" aria-label="link para esta seção">#</a></h3>
+<ul>
+<li><strong>Arquivos</strong>: <code>internal/websocket/{hub,client}.go</code>, <code>features/stories/*</code>, <code>features/direct/*</code>, <code>socket_service.dart</code>.</li>
+<li><strong>Dependências</strong>: <code>gorilla/websocket</code>, <code>web_socket_channel</code> (Flutter).</li>
+<li><strong>Critérios de aceite</strong>: ✅ Stories expiram após 24h (não aparecem mais no feed de stories); ✅ mensagens de Direct trafegam em tempo real via WebSocket.</li>
+</ul>
+<h3 id="sprint-8-notificações-em-tempo-real-central">Sprint 8 — Notificações em Tempo Real + Central<a class="anchor" href="#sprint-8-notificações-em-tempo-real-central" aria-label="link para esta seção">#</a></h3>
+<ul>
+<li><strong>Arquivos</strong>: <code>internal/services/notification_service.go</code>, integração Redis Pub/Sub, <code>features/notifications/*</code>.</li>
+<li><strong>Critérios de aceite</strong>: ✅ Curtida/comentário/novo seguidor geram notificação em tempo real; ✅ central de notificações lista histórico com paginação.</li>
+</ul>
+<h3 id="sprint-9-testes-e2e-polimento-deploy-e-documentação-final">Sprint 9 — Testes E2E, Polimento, Deploy e Documentação Final<a class="anchor" href="#sprint-9-testes-e2e-polimento-deploy-e-documentação-final" aria-label="link para esta seção">#</a></h3>
+<ul>
+<li><strong>Arquivos</strong>: suíte de testes de integração, ajustes de Dark Mode, PWA manifest.</li>
+<li><strong>Critérios de aceite</strong>: ✅ Deploy do back-end em produção (Railway/Fly.io); ✅ deploy do Flutter Web (Vercel/Netlify); ✅ testes E2E cobrindo os fluxos críticos passam no CI.</li>
+</ul>
+<hr>
+<h2 id="parte-5---prompt-para-google-stitch-uiux">PARTE 5 - PROMPT PARA GOOGLE STITCH (UI/UX)<a class="anchor" href="#parte-5---prompt-para-google-stitch-uiux" aria-label="link para esta seção">#</a></h2>
+<blockquote>
+<p>Copie o bloco abaixo integralmente para o Google Stitch (ou Figma AI) para gerar as telas do Instagram Clone.</p>
+<p><strong>Nota</strong>: a paleta e a tipografia abaixo refletem o design system &quot;Vibrant Social System&quot; já gerado no Google Stitch (26 telas produzidas — ver <a href="STITCH-PROMPTS.html">STITCH.md</a>), e não mais um ponto de partida hipotético. Use este prompt como referência para replicar/estender o design existente com consistência.</p>
+</blockquote>
+<pre><code>Crie o design completo de um aplicativo mobile-first (com adaptação responsiva para tablet e web) chamado &quot;Instagram Clone&quot;, inspirado visualmente no Instagram mas com identidade própria.
+
+IDENTIDADE VISUAL (design system &quot;Vibrant Social System&quot;, já gerado no Google Stitch)
+- Paleta de cores:
+  - Primária (ações, botões, links): #413FD6 · container/variante de destaque: #5B5BF0
+  - Secundária: #575897
+  - Terciária (acentos, badges, elementos de marca): #8F4000
+  - Fundo claro: #FCF8FF
+  - Erro/Sucesso: sem token confirmado no Stitch — se necessário, usar valores convencionais (ex.: erro #ED4956, sucesso #2ECC71) apenas como fallback provisório, sujeitos a ajuste no próprio Stitch.
+- Tipografia: Google Fonts &quot;Poppins&quot; (pesos 600/700) para títulos e branding; &quot;Inter&quot; para textos de UI/corpo.
+- Espaçamento base: grid de 8px (paddings/margins múltiplos de 8: 8, 16, 24, 32).
+- Cantos arredondados: 16px para cards, 8px para botões, circular para avatares e stories.
+
+TELAS OBRIGATÓRIAS
+
+1. LOGIN
+   - Logo centralizado no topo, campos de Email/Usuário e Senha (inputs com bordas 1px, foco em cor primária), botão &quot;Entrar&quot; full-width, link &quot;Esqueci minha senha&quot;, divisor &quot;ou&quot;, link para Cadastro.
+
+2. CADASTRO
+   - Campos: Nome completo, Usuário, Email, Senha (com indicador de força), checkbox de termos, botão &quot;Cadastrar&quot; full-width.
+
+3. FEED
+   - AppBar superior fixa com logo à esquerda e ícones de Direct (envelope) e notificações (coração) à direita.
+   - Barra horizontal de Stories logo abaixo do AppBar: círculos de 64px com borda em gradiente (não visualizado = gradiente colorido, visualizado = cinza), avatar do próprio usuário com &quot;+&quot; primeiro na lista.
+   - Lista vertical de PostCards (scroll infinito): cada card com header (avatar 32px + username + localização + menu &quot;...&quot;), mídia (proporção 1:1 ou 4:5, suporte a carrossel com dots indicadores), barra de ações (like/comment/share/save com ícones outline que preenchem ao ativar), contagem de curtidas em negrito, legenda (username em negrito + texto), &quot;ver todos os N comentários&quot;, timestamp relativo (&quot;há 2h&quot;).
+
+4. PERFIL
+   - Header com avatar grande (86px), username, contadores (Posts/Seguidores/Seguindo) em linha, bio, botão &quot;Editar perfil&quot; (próprio) ou &quot;Seguir/Seguindo&quot; + &quot;Mensagem&quot; (outro usuário).
+   - Destaques de Stories em círculos horizontais abaixo do header.
+   - Grade de posts 3 colunas, gap de 2px, thumbnails quadrados.
+
+5. CRIAÇÃO DE POST
+   - Etapa 1: seleção de mídia da galeria (grid) ou câmera.
+   - Etapa 2: preview da mídia + campo de legenda (multiline) + campo de localização + botão &quot;Compartilhar&quot; fixo no rodapé.
+
+6. EXPLORAR
+   - Grid de 3 colunas com posts de tamanhos variados (um item ocasional ocupa 2x2), sem gap, carregamento infinito.
+
+7. DIRECT — Lista de Conversas
+   - Lista vertical: avatar (48px) + username + preview da última mensagem + timestamp, indicador de não lida (ponto colorido).
+
+8. DIRECT — Chat
+   - Bolhas de mensagem (enviadas à direita em cor primária, recebidas à esquerda em cinza claro/escuro), indicador de &quot;digitando...&quot;, campo de input fixo no rodapé com botão de anexo e enviar.
+
+9. NOTIFICAÇÕES
+   - Lista agrupada por período (&quot;Hoje&quot;, &quot;Esta semana&quot;, &quot;Mais antigas&quot;): avatar do ator + texto (&quot;username curtiu sua foto&quot;) + thumbnail do post relacionado (se aplicável) + timestamp.
+
+10. MODAIS
+    - Comentários: modal bottom-sheet com lista de comentários + input fixo no rodapé.
+    - Configurações: modal/tela com lista de opções (Editar perfil, Privacidade, Notificações, Tema, Sair) em formato de lista com ícones à esquerda.
+
+COMPONENTES REUTILIZÁVEIS
+- PostCard, StoryCircle (com borda em gradiente animada), BottomNavigation (5 ícones: Home, Buscar, Criar [+ central destacado], Reels/Explorar, Perfil), Sidebar (versão desktop/web substituindo a BottomNavigation, fixa à esquerda).
+
+MICROINTERAÇÕES
+- Animação de &quot;like&quot;: coração aumenta de escala (1 → 1.3 → 1) com leve rotação ao tocar, duplo toque na imagem também curte com animação de coração grande no centro (fade + scale).
+- Loading skeletons: blocos cinza pulsantes (shimmer) no formato exato dos elementos (avatar circular, linhas de texto, retângulo de imagem) enquanto o conteúdo carrega.
+- Transição de tela: slide horizontal padrão em mobile, fade em modais/bottom-sheets.
+
+RESPONSIVIDADE
+- 375px (mobile): BottomNavigation visível, feed em coluna única, largura total.
+- 768px (tablet): feed centralizado com largura máxima de 600px, BottomNavigation ainda visível ou migrando para Sidebar compacta (apenas ícones).
+- 1024px+ (web/desktop): Sidebar fixa à esquerda (ícones + labels), feed central com largura máxima de 470px, coluna direita opcional com sugestões de &quot;Seguir&quot; (estilo Instagram Web).</code></pre>
+<hr>
+<blockquote>
+<p>⚠️ <strong>Lembrete final</strong>: este documento é uma referência arquitetural. O código-fonte completo do projeto deve ser desenvolvido incrementalmente seguindo o roteiro da Parte 4 — os trechos de código aqui são <strong>ilustrativos</strong>, não a implementação final.</p>
+</blockquote>
+<footer class="src">Origem: <code>projects-docs/instagram-clone-docs/ARQUITETURA.md</code></footer></article>
+<aside class="toc"><b>Nesta página</b><a class="d2" href="#índice">📚 Índice</a><a class="d2" href="#parte-1---decisões-tecnológicas-justificadas">PARTE 1 - DECISÕES TECNOLÓGICAS (Justificadas)</a><a class="d3" href="#11-front-end-flutter-vs-react-native-vs-ionic">1.1 Front-end: Flutter vs. React Native vs. Ionic</a><a class="d3" href="#12-back-end-golang-vs-nodejs-vs-python-vs-java">1.2 Back-end: Golang vs. Node.js vs. Python vs. Java</a><a class="d3" href="#13-banco-de-dados-postgresql-vs-mongodb-vs-mysql">1.3 Banco de Dados: PostgreSQL vs. MongoDB vs. MySQL</a><a class="d3" href="#14-biblioteca-de-banco-no-go-gorm-vs-sqlc-vs-pgx">1.4 Biblioteca de Banco no Go: GORM vs. sqlc vs. pgx</a><a class="d3" href="#15-framework-web-no-go-gin-vs-fiber-vs-echo">1.5 Framework Web no Go: Gin vs. Fiber vs. Echo</a><a class="d3" href="#16-gerenciamento-de-estado-no-flutter-riverpod-vs-bloc-vs-provider">1.6 Gerenciamento de Estado no Flutter: Riverpod vs. BLoC vs. Provider</a><a class="d3" href="#17-websocket-no-go-gorillawebsocket-vs-nethttp-nativo">1.7 WebSocket no Go: gorilla/websocket vs. net/http nativo</a><a class="d3" href="#18-autenticação-fluxo-jwt-refresh-token">1.8 Autenticação: Fluxo JWT + Refresh Token</a><a class="d3" href="#19-hospedagem-e-deploy">1.9 Hospedagem e Deploy</a><a class="d2" href="#parte-2---arquitetura-do-sistema">PARTE 2 - ARQUITETURA DO SISTEMA</a><a class="d3" href="#21-diagrama-de-arquitetura-em-textoascii">2.1 Diagrama de Arquitetura (em texto/ASCII)</a><a class="d3" href="#22-estrutura-de-pastas-completa">2.2 Estrutura de Pastas COMPLETA</a><a class="d3" href="#23-modelagem-do-banco-de-dados">2.3 Modelagem do Banco de Dados</a><a class="d3" href="#24-endpoints-da-api-rest-websocket">2.4 Endpoints da API (REST + WebSocket)</a><a class="d3" href="#25-fluxos-de-autenticação-e-autorização">2.5 Fluxos de Autenticação e Autorização</a><a class="d2" href="#parte-3---boas-práticas-e-diretrizes">PARTE 3 - BOAS PRÁTICAS E DIRETRIZES</a><a class="d3" href="#31-padrões-de-código">3.1 Padrões de Código</a><a class="d3" href="#32-segurança">3.2 Segurança</a><a class="d3" href="#33-performance">3.3 Performance</a><a class="d3" href="#34-testes">3.4 Testes</a><a class="d3" href="#35-devops-e-deploy">3.5 DevOps e Deploy</a><a class="d2" href="#parte-4---roteiro-de-desenvolvimento-passo-a-passo">PARTE 4 - ROTEIRO DE DESENVOLVIMENTO (PASSO A PASSO)</a><a class="d3" href="#sprint-0-configuração-do-ambiente">Sprint 0 — Configuração do Ambiente</a><a class="d3" href="#sprint-1-modelagem-do-bd-crud-de-usuários-back-end">Sprint 1 — Modelagem do BD + CRUD de Usuários (Back-end)</a><a class="d3" href="#sprint-2-autenticação-jwt-middlewares">Sprint 2 — Autenticação JWT + Middlewares</a><a class="d3" href="#sprint-3-telas-de-logincadastro-no-flutter-integração">Sprint 3 — Telas de Login/Cadastro no Flutter + Integração</a><a class="d3" href="#sprint-4-crud-de-posts-feed-back-end-e-front-end">Sprint 4 — CRUD de Posts + Feed (Back-end e Front-end)</a><a class="d3" href="#sprint-5-interações-curtidas-comentários-e-salvos">Sprint 5 — Interações (Curtidas, Comentários) e Salvos</a><a class="d3" href="#sprint-6-seguirdeixar-de-seguir-explorarsugestões">Sprint 6 — Seguir/Deixar de Seguir + Explorar/Sugestões</a><a class="d3" href="#sprint-7-stories-24h-websocket-para-direct">Sprint 7 — Stories (24h) + WebSocket para Direct</a><a class="d3" href="#sprint-8-notificações-em-tempo-real-central">Sprint 8 — Notificações em Tempo Real + Central</a><a class="d3" href="#sprint-9-testes-e2e-polimento-deploy-e-documentação-final">Sprint 9 — Testes E2E, Polimento, Deploy e Documentação Final</a><a class="d2" href="#parte-5---prompt-para-google-stitch-uiux">PARTE 5 - PROMPT PARA GOOGLE STITCH (UI/UX)</a></aside></div></main>
+<script type="module">window.PD_MERMAID="https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.esm.min.mjs"</script><script>window.PD_ROOT="../"</script><script src="../_static/app.js"></script></body></html>

@@ -1,0 +1,174 @@
+<!doctype html><html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Tagfit — Arquitetura · Tagfit</title><link rel="stylesheet" href="../_static/app.css">
+<style>:root{--accent:#4559E8}html[data-theme=dark]{--accent:#4559E8}</style>
+<script>(function(){var t=localStorage.getItem('pd-theme')||(matchMedia('(prefers-color-scheme:dark)').matches?'dark':'light');document.documentElement.dataset.theme=t})()</script></head><body class="proj"><header class="top"><a class="brand" href="../index.html"><span class="dot"></span>Projetos</a>
+<div class="search"><input id="q" type="search" placeholder="Buscar em todos os projetos…" autocomplete="off"><div id="res" hidden></div></div>
+<button id="theme" type="button" title="Alternar claro/escuro">◐</button></header>
+<main class="wrap"><section class="phead"><img class="plogo" src="assets/logo.svg" alt=""><div><h1>Tagfit</h1><p>treino de academia por toque na máquina</p><div class="chips"><span class="chip estado e-prototipo">prototipo</span><span class="chip">Android</span></div></div></section>
+<nav class="tabs"><a href="index.html" class="on">Documentação</a><a href="_prototipos.html" class="">Protótipos <small>1</small></a><a href="_assets.html" class="">Assets <small>2</small></a><a href="_design.html" class="">Design</a></nav>
+<div class="cols"><aside class="docs"><b>Documentos</b><a href="index.html" class="">Documentação<small>DOCUMENTACAO.md</small></a><a href="ARQUITETURA.html" class="on">Arquitetura<small>ARQUITETURA.md</small></a><a href="STITCH-PROMPTS.html" class="">Prompts do Stitch<small>STITCH-PROMPTS.md</small></a><a href="FITCALC-FORMULAS.html" class="">FitCalc - Documentação do protótipo fit_calculator (hoje den<small>FITCALC-FORMULAS.md</small></a></aside>
+<article class="md"><h1 id="tagfit-arquitetura">Tagfit — Arquitetura<a class="anchor" href="#tagfit-arquitetura" aria-label="link para esta seção">#</a></h1>
+<blockquote>
+<p>Atualizado em 2026-12-07. Base: <strong>proposta, ainda sem código.</strong> Vem do conceito original (antigo <code>gymtag.md</code>) e do protótipo; os services de NFC, BLE e impressora virão do NFC Lab (<code>C:/Projetos/mine/DeviceHub</code>). Visão de produto na <a href="index.html">DOCUMENTACAO.md</a>.</p>
+</blockquote>
+<h2 id="1-visão-em-camadas">1. Visão em camadas<a class="anchor" href="#1-visão-em-camadas" aria-label="link para esta seção">#</a></h2>
+<p>Flutter, Hive e <code>go_router</code>, por feature. O domínio (séries, recorde, volume, sugestão de carga) fica em Dart puro e vem do núcleo do Evolift <strong>(proposta)</strong>.</p>
+<pre class="mermaid" data-src="flowchart LR
+    T[&quot;🏷️ Tag NFC&lt;br/&gt;{type, id}&quot;] --&gt; N[&quot;NfcService&quot;]
+    N --&gt; E[&quot;Equipment&lt;br/&gt;(catálogo)&quot;]
+    E --&gt; W[&quot;Registro de séries&lt;br/&gt;(domínio, Dart puro)&quot;]
+    W --&gt; H[(&quot;Hive&lt;br/&gt;no aparelho&quot;)]
+    B[&quot;💓 BLE&lt;br/&gt;monitor cardíaco&quot;] --&gt; W
+    W --&gt; P[&quot;🧾 Impressora BT 58 mm&quot;]
+    E -. consulta .-&gt; S[&quot;Backend&lt;br/&gt;(a decidir)&quot;]">flowchart LR
+    T[&quot;🏷️ Tag NFC&lt;br/&gt;{type, id}&quot;] --&gt; N[&quot;NfcService&quot;]
+    N --&gt; E[&quot;Equipment&lt;br/&gt;(catálogo)&quot;]
+    E --&gt; W[&quot;Registro de séries&lt;br/&gt;(domínio, Dart puro)&quot;]
+    W --&gt; H[(&quot;Hive&lt;br/&gt;no aparelho&quot;)]
+    B[&quot;💓 BLE&lt;br/&gt;monitor cardíaco&quot;] --&gt; W
+    W --&gt; P[&quot;🧾 Impressora BT 58 mm&quot;]
+    E -. consulta .-&gt; S[&quot;Backend&lt;br/&gt;(a decidir)&quot;]</pre>
+<p>A tag <strong>não guarda dados da máquina</strong>, só um identificador. Com o <code>id</code> o app busca nome, músculo, última carga e recorde; assim qualquer informação muda sem regravar tag física.</p>
+<pre><code class="language-json">{ &quot;type&quot;: &quot;equipment&quot;, &quot;id&quot;: &quot;leg_press_01&quot; }</code></pre>
+<h2 id="2-decisões">2. Decisões<a class="anchor" href="#2-decisões" aria-label="link para esta seção">#</a></h2>
+<div class="tw"><table>
+<thead>
+<tr>
+<th>Tema</th>
+<th>Escolha</th>
+<th>Descartado</th>
+<th>Por quê</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Identificação</td>
+<td>Tag com só o <code>id</code></td>
+<td>Dados completos na tag</td>
+<td>Atualizar sem regravar tags</td>
+</tr>
+<tr>
+<td>Persistência</td>
+<td>Hive, offline</td>
+<td>Só backend</td>
+<td>Academia tem sinal ruim</td>
+</tr>
+<tr>
+<td>Domínio</td>
+<td>Dart puro, herdado do Evolift</td>
+<td>Reescrever as regras</td>
+<td>Uma regra de recorde e de sugestão para os dois apps</td>
+</tr>
+<tr>
+<td>Backend</td>
+<td><code>supabase_flutter</code> ou Firebase <strong>(em aberto)</strong></td>
+<td></td>
+<td>Só o catálogo de máquinas e as fichas precisam dele</td>
+</tr>
+<tr>
+<td>Navegação</td>
+<td><code>go_router</code></td>
+<td><code>Navigator</code> manual</td>
+<td>Mesmo padrão do Evolift</td>
+</tr>
+<tr>
+<td>Hardware</td>
+<td>Celular Android físico</td>
+<td>Emulador</td>
+<td>O emulador não tem NFC nem BLE</td>
+</tr>
+</tbody></table></div>
+<h2 id="3-estrutura-de-pastas">3. Estrutura de pastas<a class="anchor" href="#3-estrutura-de-pastas" aria-label="link para esta seção">#</a></h2>
+<pre><code>lib/
+├── core/
+│   ├── permissions/      ← Bluetooth, localização, armazenamento
+│   ├── routes/           ← go_router
+│   └── storage/          ← inicialização do Hive
+└── features/
+    ├── nfc/              ← NfcService, NfcPayload, tela de scan
+    ├── equipment/        ← Equipment, repositório, cartão da máquina
+    ├── workout/          ← Set, Exercise, Session, regra de recorde, registro
+    ├── history/          ← HistoryService (Hive), filtros
+    ├── bluetooth/        ← BleService, HeartRateDevice, gráfico de BPM
+    └── printer/          ← PrinterService, ReceiptBuilder, pré-visualização</code></pre>
+<p>Cada feature segue <code>data</code> (NFC, BLE, backend, Hive), <code>domain</code> (modelos e regras) e <code>presentation</code> (telas e estado).</p>
+<h2 id="4-modelo-de-dados">4. Modelo de dados<a class="anchor" href="#4-modelo-de-dados" aria-label="link para esta seção">#</a></h2>
+<div class="tw"><table>
+<thead>
+<tr>
+<th>Entidade</th>
+<th>Campos principais</th>
+<th>Relações</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Equipment</td>
+<td><code>id</code>, <code>name</code>, <code>muscle</code>, <code>category</code>, <code>lastWeight</code>, <code>personalRecord</code>, <code>totalSessions</code></td>
+<td>Vem do backend; a tag aponta para ela</td>
+</tr>
+<tr>
+<td>WorkoutSet</td>
+<td><code>weight</code>, <code>reps</code>, <code>isPersonalRecord</code>, <code>createdAt</code></td>
+<td>Pertence a uma Session</td>
+</tr>
+<tr>
+<td>Session</td>
+<td><code>id</code>, <code>equipmentId</code>, <code>equipmentName</code>, <code>sets</code>, <code>heartRateBpm</code>, <code>totalVolume</code>, <code>date</code></td>
+<td>Salva no Hive</td>
+</tr>
+</tbody></table></div>
+<p>O protótipo vai além: tem <strong>fichas</strong> (Treino A/B/C em rotação), <strong>esforço percebido</strong> por exercício e <strong>anotação</strong> por máquina. Esses campos entram no modelo se a triagem da <a href="index.html">DOCUMENTACAO.md</a> os mantiver <strong>(a decidir)</strong>.</p>
+<h2 id="5-fluxos-de-ponta-a-ponta">5. Fluxos de ponta a ponta<a class="anchor" href="#5-fluxos-de-ponta-a-ponta" aria-label="link para esta seção">#</a></h2>
+<pre class="mermaid" data-src="flowchart TD
+    A[&quot;Aproxima o celular da máquina&quot;] --&gt; B[&quot;Lê a tag → {type, id}&quot;]
+    B --&gt; C[&quot;Busca Equipment pelo id&quot;]
+    C --&gt; D[&quot;Mostra nome, última carga, recorde, sugestão&quot;]
+    D --&gt; E[&quot;Registra séries (peso × reps)&quot;]
+    E --&gt; F[&quot;Salva no Hive&quot;]
+    F --&gt; G{&quot;Imprimir?&quot;}
+    G -- sim --&gt; H[&quot;Comprovante na impressora BT&quot;]">flowchart TD
+    A[&quot;Aproxima o celular da máquina&quot;] --&gt; B[&quot;Lê a tag → {type, id}&quot;]
+    B --&gt; C[&quot;Busca Equipment pelo id&quot;]
+    C --&gt; D[&quot;Mostra nome, última carga, recorde, sugestão&quot;]
+    D --&gt; E[&quot;Registra séries (peso × reps)&quot;]
+    E --&gt; F[&quot;Salva no Hive&quot;]
+    F --&gt; G{&quot;Imprimir?&quot;}
+    G -- sim --&gt; H[&quot;Comprovante na impressora BT&quot;]</pre>
+<p><strong>Quando falha:</strong> tag ilegível ou com <code>type</code> desconhecido mostra erro e permite escolher a máquina na lista; sem rede, usa o último catálogo guardado; sem impressora pareada, o comprovante fica só na tela <strong>(proposta)</strong>.</p>
+<h2 id="6-integrações-externas">6. Integrações externas<a class="anchor" href="#6-integrações-externas" aria-label="link para esta seção">#</a></h2>
+<div class="tw"><table>
+<thead>
+<tr>
+<th>Serviço</th>
+<th>Para quê</th>
+<th>Configuração necessária</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Tags NFC NTAG215</td>
+<td>Uma por máquina</td>
+<td>Gravar o payload JSON acima</td>
+</tr>
+<tr>
+<td>Monitor cardíaco BLE (Polar H10 ou similar)</td>
+<td>BPM em tempo real e FC na sessão</td>
+<td>Permissões de Bluetooth e localização</td>
+</tr>
+<tr>
+<td>Impressora térmica BT 58 mm</td>
+<td>Comprovante do treino</td>
+<td>SDK do fabricante (ESC/POS)</td>
+</tr>
+<tr>
+<td>Backend (Supabase ou Firebase)</td>
+<td>Catálogo de máquinas e fichas</td>
+<td>A decidir</td>
+</tr>
+</tbody></table></div>
+<p>Pacotes <strong>(do conceito original, versões não conferidas)</strong>: <code>nfc_manager ^3.5.0</code>, <code>flutter_blue_plus ^1.32.12</code>, <code>hive ^2.2.3</code> + <code>hive_flutter ^1.1.0</code>, <code>go_router ^14.2.0</code>, <code>permission_handler ^11.3.1</code>.</p>
+<h2 id="7-segurança">7. Segurança<a class="anchor" href="#7-segurança" aria-label="link para esta seção">#</a></h2>
+<p>Tag só guarda um identificador, sem dado pessoal. Falta decidir quem pode gravar tags e se o <code>id</code> precisa de assinatura para impedir tag falsa <strong>(em aberto)</strong>. Dados de treino ficam no aparelho.</p>
+<h2 id="8-testes-e-entrega">8. Testes e entrega<a class="anchor" href="#8-testes-e-entrega" aria-label="link para esta seção">#</a></h2>
+<p>NFC, BLE e impressora só se testam em aparelho Android físico. O domínio (recorde, volume, sugestão de carga) é Dart puro e leva testes unitários. Ainda não há código nem pipeline.</p>
+<footer class="src">Origem: <code>projects-docs/tagfit/ARQUITETURA.md</code></footer></article>
+<aside class="toc"><b>Nesta página</b><a class="d2" href="#1-visão-em-camadas">1. Visão em camadas</a><a class="d2" href="#2-decisões">2. Decisões</a><a class="d2" href="#3-estrutura-de-pastas">3. Estrutura de pastas</a><a class="d2" href="#4-modelo-de-dados">4. Modelo de dados</a><a class="d2" href="#5-fluxos-de-ponta-a-ponta">5. Fluxos de ponta a ponta</a><a class="d2" href="#6-integrações-externas">6. Integrações externas</a><a class="d2" href="#7-segurança">7. Segurança</a><a class="d2" href="#8-testes-e-entrega">8. Testes e entrega</a></aside></div></main>
+<script type="module">window.PD_MERMAID="https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.esm.min.mjs"</script><script>window.PD_ROOT="../"</script><script src="../_static/app.js"></script></body></html>

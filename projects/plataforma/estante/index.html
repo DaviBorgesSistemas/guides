@@ -1,0 +1,619 @@
+<!doctype html><html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Estante — rastreador de leitura com comunidade · Estante</title><link rel="stylesheet" href="../_static/app.css">
+<style>:root{--accent:#143A7A}html[data-theme=dark]{--accent:#8EB1F3}</style>
+<script>(function(){var t=localStorage.getItem('pd-theme')||(matchMedia('(prefers-color-scheme:dark)').matches?'dark':'light');document.documentElement.dataset.theme=t})()</script></head><body class="proj"><header class="top"><a class="brand" href="../index.html"><span class="dot"></span>Projetos</a>
+<div class="search"><input id="q" type="search" placeholder="Buscar em todos os projetos…" autocomplete="off"><div id="res" hidden></div></div>
+<button id="theme" type="button" title="Alternar claro/escuro">◐</button></header>
+<main class="wrap"><section class="phead"><img class="plogo" src="assets/logo.svg" alt=""><div><h1>Estante</h1><p>rastreador de leitura com comunidade</p><div class="chips"><span class="chip estado e-prototipo">prototipo</span><span class="chip">Android</span></div></div></section>
+<nav class="tabs"><a href="index.html" class="on">Documentação</a><a href="_prototipos.html" class="">Protótipos <small>2</small></a><a href="_assets.html" class="">Assets <small>4</small></a><a href="_design.html" class="">Design</a></nav>
+<div class="cols"><aside class="docs"><b>Documentos</b><a href="index.html" class="on">Documentação<small>DOCUMENTACAO.md</small></a><a href="STITCH-PROMPTS.html" class="">Prompts do Stitch<small>STITCH-PROMPTS.md</small></a><a href="PESQUISA-MERCADO.html" class="">Pesquisa de mercado — apps e sites de leitura social<small>PESQUISA-MERCADO.md</small></a></aside>
+<article class="md"><h1 id="estante-rastreador-de-leitura-com-comunidade">Estante — rastreador de leitura com comunidade<a class="anchor" href="#estante-rastreador-de-leitura-com-comunidade" aria-label="link para esta seção">#</a></h1>
+<p><img src="assets/banner.svg" alt="Estante: rastreador de leitura com comunidade" loading="lazy"></p>
+<div class="tw"><table>
+<thead>
+<tr>
+<th>Ficha</th>
+<th></th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Estado</td>
+<td>prototipo</td>
+</tr>
+<tr>
+<td>Atualizado em</td>
+<td>2026-12-08</td>
+</tr>
+<tr>
+<td>Plataforma</td>
+<td>Android, iOS e web (Flutter), só pt-BR no início</td>
+</tr>
+<tr>
+<td>Stack</td>
+<td>Proposta: Flutter, Riverpod, Drift (SQLite) e Supabase. O protótipo é HTML puro com <code>localStorage</code></td>
+</tr>
+<tr>
+<td>Código</td>
+<td>ainda não há (só protótipos HTML e prompts de design)</td>
+</tr>
+</tbody></table></div>
+<blockquote>
+<p><strong>Fonte:</strong> o <a href="prototipo-estante.html" target="_blank" rel="noopener">prototipo-estante.html</a>, a <a href="PESQUISA-MERCADO.html">PESQUISA-MERCADO.md</a> e o <a href="STITCH-PROMPTS.html">STITCH-PROMPTS.md</a>. App que une a <strong>comunidade e a estante completa do Skoob</strong> com a <strong>interface limpa e o foco em progresso do Oku</strong>. O estado <code>prototipo</code> vale porque as seções 3 a 5 já têm tela navegável, mas a arquitetura (seções 6 a 8) é só proposta, sem <code>ARQUITETURA.md</code> próprio. O nome &quot;Estante&quot; é provisório. Origem da ideia: backlog da <span class="ext" title="Este arquivo fica fora da plataforma">trilha Flutter</span> e <span class="ext" title="Este arquivo fica fora da plataforma">sistemas-para-recriar.md</span>.</p>
+</blockquote>
+<p><strong>Fluxo principal</strong></p>
+<pre class="mermaid" data-src="flowchart LR
+    A[&quot;Buscar&quot;] --&gt; B[&quot;Adicionar em Quero ler&quot;] --&gt; C[&quot;Lendo&quot;] --&gt; D[&quot;+ páginas ou cronômetro&quot;] --&gt; E[&quot;Lido: nota e resenha&quot;] --&gt; F[&quot;Atualiza meta e ranking&quot;]">flowchart LR
+    A[&quot;Buscar&quot;] --&gt; B[&quot;Adicionar em Quero ler&quot;] --&gt; C[&quot;Lendo&quot;] --&gt; D[&quot;+ páginas ou cronômetro&quot;] --&gt; E[&quot;Lido: nota e resenha&quot;] --&gt; F[&quot;Atualiza meta e ranking&quot;]</pre>
+<h2 id="1-visão-e-diferencial">1. Visão e diferencial<a class="anchor" href="#1-visão-e-diferencial" aria-label="link para esta seção">#</a></h2>
+<div class="tw"><table>
+<thead>
+<tr>
+<th></th>
+<th>Skoob</th>
+<th>Oku</th>
+<th><strong>Estante (proposta)</strong></th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Ponto forte</td>
+<td>Comunidade grande, resenhas, grupos, troca de livros</td>
+<td>Interface limpa, rápido, progresso</td>
+<td>Os dois: registro rápido + social leve</td>
+</tr>
+<tr>
+<td>Ponto fraco</td>
+<td>Interface datada, lento, muito ruído</td>
+<td>Pouco social</td>
+<td>Começar sem comunidade (resolvido com perfil público e listas compartilháveis)</td>
+</tr>
+<tr>
+<td>Idioma/catálogo</td>
+<td>PT-BR forte</td>
+<td>Global</td>
+<td>PT-BR primeiro, catálogo via APIs abertas</td>
+</tr>
+</tbody></table></div>
+<p><strong>Diferencial em uma frase:</strong> registrar uma leitura em 2 toques e ter uma estante bonita que dá vontade de compartilhar.</p>
+<p><strong>Princípios</strong></p>
+<ol>
+<li><strong>Registro rápido</strong>: atualizar o progresso não pode levar mais de 2 toques (botão &quot;+ páginas&quot; direto na home).</li>
+<li><strong>Offline-first</strong>: tudo funciona sem internet; sincroniza depois.</li>
+<li><strong>Social opcional</strong>: o app é útil sozinho; seguir/feed/listas são camadas por cima.</li>
+<li><strong>Sem ruído</strong>: sem anúncios, sem gamificação agressiva.</li>
+</ol>
+<h2 id="2-público-e-personas">2. Público e personas<a class="anchor" href="#2-público-e-personas" aria-label="link para esta seção">#</a></h2>
+<ul>
+<li><strong>Leitor casual</strong>: quer só saber o que está lendo e o que quer ler.</li>
+<li><strong>Leitor de meta</strong>: acompanha livros por ano/mês, sequência de dias e páginas.</li>
+<li><strong>Leitor social</strong>: resenha, segue amigos, monta listas (&quot;melhores de 2026&quot;).</li>
+</ul>
+<h2 id="3-escopo">3. Escopo<a class="anchor" href="#3-escopo" aria-label="link para esta seção">#</a></h2>
+<h3 id="31-mvp-v1">3.1 MVP (v1)<a class="anchor" href="#31-mvp-v1" aria-label="link para esta seção">#</a></h3>
+<div class="tw"><table>
+<thead>
+<tr>
+<th>#</th>
+<th>Funcionalidade</th>
+<th>Detalhe</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>1</td>
+<td>Estante com 5 estados</td>
+<td>Lendo, Relendo, Quero ler, Lido, Abandonado</td>
+</tr>
+<tr>
+<td>2</td>
+<td>Busca de livros</td>
+<td>Open Library + Google Books, cache local, leitura de código de barras (ISBN). No protótipo: busca por título, autor ou ISBN (sem diferenciar acentos), filtro por gênero e scanner por câmera (<code>BarcodeDetector</code>, EAN-13) com digitação manual de ISBN como alternativa</td>
+</tr>
+<tr>
+<td>3</td>
+<td>Progresso</td>
+<td>Página atual ou %, histórico de sessões, cronômetro de leitura, botão rápido &quot;+ páginas&quot;</td>
+</tr>
+<tr>
+<td>4</td>
+<td>Nota e resenha</td>
+<td>Estrelas (meia estrela), resenha, trechos/anotações com página</td>
+</tr>
+<tr>
+<td>5</td>
+<td>Metas</td>
+<td>Meta anual de livros, páginas por mês, sequência de dias</td>
+</tr>
+<tr>
+<td>6</td>
+<td>Conta e sync</td>
+<td>Login, sincronização entre app e web, exportar/importar CSV (import do Skoob/Goodreads)</td>
+</tr>
+<tr>
+<td>7</td>
+<td>Offline-first</td>
+<td>Banco local, fila de sincronização</td>
+</tr>
+</tbody></table></div>
+<h3 id="32-camada-social-inspirada-no-skoob-já-no-protótipo">3.2 Camada social (inspirada no Skoob), já no protótipo<a class="anchor" href="#32-camada-social-inspirada-no-skoob-já-no-protótipo" aria-label="link para esta seção">#</a></h3>
+<div class="tw"><table>
+<thead>
+<tr>
+<th>Funcionalidade</th>
+<th>Detalhe no protótipo</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Feed de atividade</td>
+<td>Abas Geral (toda a comunidade), Amigos (quem você segue e segue você de volta), Minhas (seus registros e avaliações) e Seguindo. Posts de progresso com barra, % lido, &quot;páginas X de Y&quot; e tempo estimado (lido e total); reação em emoji; texto com spoiler fica escondido atrás de &quot;Alerta de spoiler&quot; até o toque; curtir</td>
+</tr>
+<tr>
+<td>Pessoas</td>
+<td>Seguir/Seguindo, livros em comum e &quot;segue você&quot;; no Perfil, Seguidores, Seguindo e Amigos (mútuos) abrem listas com &quot;Seguir de volta&quot;</td>
+</tr>
+<tr>
+<td>Grupos / clubes</td>
+<td>Criar grupo (ícone, nome, descrição, livro, datas, público/privado), lista (&quot;Meus grupos&quot; e &quot;Descobrir&quot;), entrar/sair, detalhe com leitura do mês, cronograma e discussão com publicação de mensagens</td>
+</tr>
+<tr>
+<td><strong>Criar grupo</strong></td>
+<td>Formulário com ícone, nome, descrição, livro do mês, início/término e visibilidade (público ou só por convite). O administrador troca o livro do mês, convida amigos que segue (ou copia o link) e pode excluir o grupo. O cronograma divide as páginas do livro pelas semanas do período</td>
+</tr>
+<tr>
+<td>Desafios</td>
+<td>Lista com participantes e progresso; cada desafio abre detalhe e regras (ⓘ). <strong>Dias seguidos</strong>: sequência atual, recorde, dias lidos no ano, calendário mensal navegável e dias lidos por mês; conta dia com registro no histórico ou no cronômetro. <strong>Leia mais!</strong>: etapas de 3, 6, 12, 24 e 50 livros; só conta livro concluído no ano com nota e resenha (mínimo de 20 caracteres). Outros: clássicos BR, ficção científica, mil páginas, leitor curioso</td>
+</tr>
+<tr>
+<td>Página do livro</td>
+<td>Sinopse, nota média da comunidade, quantos estão lendo/leram/querem, resenhas da comunidade com curtir; abre também para livros fora da estante</td>
+</tr>
+<tr>
+<td>Prateleiras personalizadas</td>
+<td>Tags Favoritos, Tenho, Desejados, Troco, Emprestado (filtro na estante; atalhos no Perfil)</td>
+</tr>
+<tr>
+<td>Anotações e trechos</td>
+<td>Trecho ou comentário com página, por livro</td>
+</tr>
+<tr>
+<td>Estante</td>
+<td>Opção &quot;Todos&quot; com contagem por estado, busca dentro da estante (título, autor ou ISBN), ordenação (título, autor, nota) e visualização em grade ou lista</td>
+</tr>
+<tr>
+<td>Metas</td>
+<td>Gêneros lidos e desafios ativos</td>
+</tr>
+<tr>
+<td><strong>Relendo</strong></td>
+<td>Quinto estado: reinicia o progresso em 0, mantém a leitura anterior contada e acumula &quot;lido N vezes&quot;</td>
+</tr>
+<tr>
+<td><strong>Cronômetro de leitura</strong></td>
+<td>Barra fixa no topo com o tempo correndo; ao parar, registra minutos e páginas da sessão; histórico por livro; alimenta &quot;min por dia&quot; e as horas das estatísticas</td>
+</tr>
+<tr>
+<td><strong>Empréstimos com prazo</strong></td>
+<td>&quot;Emprestei a&quot; ou &quot;Peguei emprestado de&quot;, com data de devolução; aviso na Início quando faltam 3 dias ou menos, ou está atrasado</td>
+</tr>
+<tr>
+<td><strong>Privacidade em três níveis</strong></td>
+<td>Público, Seguidores ou Privado, por livro e como padrão dos novos; o perfil só entra no ranking Geral se for público</td>
+</tr>
+<tr>
+<td><strong>Exportar dados</strong></td>
+<td>Perfil &gt; Seus dados: CSV da estante e JSON completo</td>
+</tr>
+<tr>
+<td><strong>Ranking de leitura</strong></td>
+<td>Em Metas &gt; Ranking e em Social &gt; Ranking: por páginas lidas; período ano/mês; escopo Amigos/Geral. Participa quem definiu meta de leitura (Geral: perfis públicos, inclusive contas criadas no protótipo). Sua posição, níveis por percentil (bronze 25%, prata 20%, ouro 15%, jade 10%, quartzo 5%, safira 1% do topo), quanto falta para o próximo nível, se subiu ou caiu desde a última visita, pódio e regras (ⓘ)</td>
+</tr>
+<tr>
+<td><strong>Estatísticas do ano</strong></td>
+<td>Aba Metas &gt; Estatísticas do ano: livros, páginas, horas estimadas, média/mês, melhor mês, nota média, gênero e autor favoritos, maior/menor livro, páginas por mês, distribuição de notas, melhores do ano, posição no ranking</td>
+</tr>
+<tr>
+<td><strong>Fila TBR</strong></td>
+<td>&quot;Quero ler&quot; vira fila priorizada: ordem manual (subir/descer/topo), tempo estimado, &quot;Começar a ler&quot;, sorteio do próximo livro, compartilhar fila; aparece também na Início e no Perfil</td>
+</tr>
+<tr>
+<td><strong>Login, cadastro e recuperação de senha</strong></td>
+<td>Tela de entrada antes do app: login por e-mail ou usuário; cadastro (nome, usuário, e-mail, senha com confirmação, mínimo de 8 caracteres; e-mail e usuário únicos); &quot;Esqueci minha senha&quot; com código de 6 dígitos válido por 15 min (o protótipo mostra o código na tela, sem e-mail); &quot;Sair da conta&quot; no Perfil. Conta de demonstração: <code>demo@estante.app</code> / <code>estante123</code>, com os dados de exemplo. Contas novas começam com estante vazia e perfil público</td>
+</tr>
+<tr>
+<td><strong>Histórico de leitura</strong></td>
+<td>No livro, &quot;Registrar leitura&quot;: página ou porcentagem, impressões, &quot;Contém spoiler&quot; e reação (😍 😂 🥹 😱 😴 🤯). Lista dos registros com % e tempo estimado e resumo das suas reações; o registro vai para o feed e conta para Dias seguidos. A resenha também tem &quot;Contém spoiler&quot;</td>
+</tr>
+<tr>
+<td><strong>Perfil</strong></td>
+<td>Frase de apresentação e nome editáveis; painel com páginas, Lido, Lendo, Quero ler, Relendo, Abandonei, Resenhas e Meta (cada número abre a estante filtrada); &quot;Complete seu perfil&quot; com % e o que falta; card da meta com livros em andamento e ritmo de páginas por dia para fechar a meta</td>
+</tr>
+</tbody></table></div>
+<p>No protótipo os dados sociais são fictícios e fixos; contas, estante, seguir, curtidas, grupos e desafios ficam salvos no <code>localStorage</code> deste navegador, separados por conta. A senha é guardada como hash simples, só para não ficar em texto puro; no produto real, hash forte (argon2/bcrypt) no servidor e código de recuperação enviado por e-mail.</p>
+<h3 id="33-pós-mvp">3.3 Pós-MVP<a class="anchor" href="#33-pós-mvp" aria-label="link para esta seção">#</a></h3>
+<ul>
+<li>Comentários nos posts e nas resenhas, mensagens diretas</li>
+<li>Listas públicas e compartilháveis (link + imagem para stories)</li>
+<li>Clubes de leitura com cronograma e votação do livro do mês</li>
+<li>Recomendações, resumo do ano (&quot;Retrospectiva&quot;)</li>
+<li>Troca/empréstimo com solicitação entre usuários (hoje só marcação nas prateleiras)</li>
+<li>Widget de tela inicial e notificações de lembrete de leitura</li>
+</ul>
+<h3 id="34-fora-de-escopo">3.4 Fora de escopo<a class="anchor" href="#34-fora-de-escopo" aria-label="link para esta seção">#</a></h3>
+<ul>
+<li>Venda de livros, leitor de e-book embutido, DRM.</li>
+</ul>
+<h2 id="4-telas-e-fluxos">4. Telas e fluxos<a class="anchor" href="#4-telas-e-fluxos" aria-label="link para esta seção">#</a></h2>
+<div class="tw"><table>
+<thead>
+<tr>
+<th>Tela</th>
+<th>Conteúdo</th>
+<th>Observações</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Social</td>
+<td>Abas Feed, Ranking, Grupos, Desafios e Pessoas; detalhe do grupo em sheet/modal</td>
+<td>Camada social opcional</td>
+</tr>
+<tr>
+<td>Início</td>
+<td>Saudação, &quot;Lendo agora&quot; com progresso e &quot;+ páginas&quot;, anel da meta anual, posição no ranking de amigos, fila TBR, atividade de amigos</td>
+<td>Prioriza ação rápida</td>
+</tr>
+<tr>
+<td>Estante</td>
+<td>Abas por estado, grade de capas com barra de progresso, ordenar/filtrar; a aba &quot;Quero ler&quot; mostra a fila TBR</td>
+<td>Visualização grade/lista</td>
+</tr>
+<tr>
+<td>Buscar</td>
+<td>Campo de busca com modos Tudo/Título/Autor/ISBN, botão Escanear (câmera), resultados com botão &quot;Adicionar&quot; que escolhe o estado</td>
+<td>Resultado vem do cache, depois da API</td>
+</tr>
+<tr>
+<td>Detalhe do livro</td>
+<td>Capa, nota da comunidade, sinopse, estado, progresso, nota, resenha, prateleiras, anotações, resenhas da comunidade</td>
+<td>Bottom sheet no app; modal central na web</td>
+</tr>
+<tr>
+<td>Metas</td>
+<td>Anel da meta, barras por mês, sequência, páginas lidas, gêneros lidos, desafios ativos; aba Estatísticas do ano</td>
+<td>Define meta no primeiro uso</td>
+</tr>
+<tr>
+<td>Perfil</td>
+<td>Estatísticas, listas, fila TBR, privacidade, exportação de dados, aparência</td>
+<td>Perfil público opcional</td>
+</tr>
+<tr>
+<td>Onboarding</td>
+<td>Escolher meta anual, importar estante (CSV), permissões</td>
+<td>3 passos</td>
+</tr>
+</tbody></table></div>
+<p><strong>Fluxo principal:</strong> Buscar → Adicionar em &quot;Quero ler&quot; → Iniciar leitura (vai para &quot;Lendo&quot;) → Atualizar progresso → Concluir (pede nota/resenha) → Atualiza meta.</p>
+<h2 id="5-regras-de-negócio">5. Regras de negócio<a class="anchor" href="#5-regras-de-negócio" aria-label="link para esta seção">#</a></h2>
+<ul>
+<li>Um livro tem <strong>um único estado</strong> por usuário. Mudar de &quot;Lendo&quot; para &quot;Lido&quot; define a data de término e progresso = 100 %.</li>
+<li>Primeira atualização de progresso em &quot;Quero ler&quot; move o livro para &quot;Lendo&quot; e define a data de início.</li>
+<li><strong>Meta anual</strong> conta apenas livros &quot;Lido&quot; com data de término no ano.</li>
+<li><strong>Sequência (streak)</strong>: dias consecutivos com pelo menos uma sessão de leitura registrada.</li>
+<li>Nota de 0,5 a 5,0 em passos de 0,5. Resenha pode ser privada (padrão) ou pública.</li>
+<li>Relê: o mesmo livro pode ter mais de uma leitura (tabela <code>reads</code>). O estado &quot;Relendo&quot; zera o progresso, mas a leitura anterior continua contando como livro lido e suas páginas continuam no total; ao concluir de novo, &quot;vezes lido&quot; sobe e as páginas somam outra vez. Releitura não conta como livro novo na meta nem no ranking de livros.</li>
+<li>Importação não duplica livros: casa por ISBN, depois por título + autor.</li>
+</ul>
+<h3 id="51-ranking-estatísticas-e-tbr">5.1 Ranking, estatísticas e TBR<a class="anchor" href="#51-ranking-estatísticas-e-tbr" aria-label="link para esta seção">#</a></h3>
+<ul>
+<li><strong>Clubes</strong>: quem cria vira administrador e entra automaticamente. Nome com no mínimo 3 letras; término depois do início. Cronograma = páginas do livro ÷ semanas do período (máximo 26), arredondado para cima; a semana atual fica destacada. Só o administrador troca o livro, convida e exclui; excluir apaga também as mensagens. Clube privado só aparece para membros e convidados.</li>
+<li><strong>Ranking</strong>: ordena por livros concluídos, páginas ou sequência. Período <em>Ano</em> soma o ano corrente; <em>Mês</em> soma o mês corrente. Escopo <em>Amigos</em> = quem o usuário segue + ele mesmo; <em>Geral</em> = todos os perfis públicos. Empate: o usuário aparece à frente. Só entra no ranking quem tem perfil público ou segue/é seguido (privacidade: quem mantém a estante privada não aparece no Geral).</li>
+<li><strong>Páginas por mês</strong>: cada atualização de progresso grava a diferença de páginas em <code>reading_sessions</code>; o gráfico mensal e o ranking de páginas somam essas sessões (diminuir a página subtrai, sem passar de zero no mês).</li>
+<li><strong>Horas de leitura</strong>: soma dos minutos medidos nas sessões mais uma estimativa de 1,9 min por página para as páginas lidas fora de sessão. &quot;Min por dia&quot; = minutos medidos ÷ dias com sessão.</li>
+<li><strong>Sessão (cronômetro)</strong>: só um cronômetro por vez; sobrevive a recarregar a página. Ao parar, mínimo de 1 minuto; as páginas informadas atualizam o progresso e podem concluir o livro. Descartar não grava nada.</li>
+<li><strong>Empréstimo</strong>: exige nome (pessoa ou biblioteca) e devolução hoje ou no futuro. &quot;Emprestei a&quot; marca a prateleira &quot;Emprestado&quot;; marcar como devolvido remove o empréstimo e a marca. Aviso na Início com 3 dias ou menos; atrasado fica em vermelho.</li>
+<li><strong>Visibilidade</strong>: cada livro tem a sua (herda o padrão do usuário ao ser adicionado) e vale para nota e resenha. Perfil &quot;Seguidores&quot; ou &quot;Privado&quot; some do ranking Geral e vê o aviso com o atalho &quot;Tornar público&quot;; no ranking de Amigos o usuário sempre aparece.</li>
+<li><strong>TBR</strong>: a fila é a lista de livros em &quot;Quero ler&quot; com ordem manual (<code>tbr_position</code> em <code>shelf_entries</code>). Livro novo entra no fim; ao começar a ler sai da fila e as posições se reajustam. O tempo estimado usa um ritmo padrão de 30 págs/dia (depois, a média real do usuário). O sorteio escolhe um livro aleatório da fila e permite começar ou mover para o topo.</li>
+</ul>
+<h2 id="6-arquitetura-proposta">6. Arquitetura proposta<a class="anchor" href="#6-arquitetura-proposta" aria-label="link para esta seção">#</a></h2>
+<div class="tw"><table>
+<thead>
+<tr>
+<th>Camada</th>
+<th>Escolha</th>
+<th>Motivo</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>App</td>
+<td>Flutter (Dart), mobile + web</td>
+<td>Mesmo código, encaixa na trilha de estudo</td>
+</tr>
+<tr>
+<td>Estado</td>
+<td>Riverpod</td>
+<td>Testável, bom com streams do banco local</td>
+</tr>
+<tr>
+<td>Banco local</td>
+<td>Drift (SQLite)</td>
+<td>Offline-first com queries tipadas</td>
+</tr>
+<tr>
+<td>Backend</td>
+<td>Supabase (Postgres + Auth + Storage + RLS)</td>
+<td>Modelo relacional serve ao social; menos código de servidor</td>
+</tr>
+<tr>
+<td>Catálogo</td>
+<td>Open Library (principal), Google Books (complemento)</td>
+<td>Gratuitas; cache evita limite de cota</td>
+</tr>
+<tr>
+<td>Scanner</td>
+<td><code>mobile_scanner</code> (ISBN)</td>
+<td>Código de barras</td>
+</tr>
+<tr>
+<td>Sync</td>
+<td>Fila de mutações local + <code>updated_at</code> por linha (last-write-wins)</td>
+<td>Simples e suficiente para dados de uma pessoa</td>
+</tr>
+</tbody></table></div>
+<pre><code>App Flutter ──► Repositório ──► Drift (SQLite)  ◄── fonte da verdade da UI
+                    │
+                    ├── Sync (fila de mutações) ──► Supabase (Postgres/Auth/RLS)
+                    └── CatalogService ──► Open Library / Google Books (+ cache)</code></pre>
+<p>Estrutura de pastas sugerida (por feature):</p>
+<pre><code>lib/
+  core/        # tema, rotas, db, sync, erros
+  features/
+    library/   # estante, estados
+    search/    # busca, ISBN, catálogo
+    reading/   # progresso, sessões
+    review/    # nota, resenha, anotações
+    goals/     # metas, streak
+    profile/   # perfil, import/export
+    social/    # seguir, feed, grupos, desafios</code></pre>
+<h2 id="7-modelo-de-dados">7. Modelo de dados<a class="anchor" href="#7-modelo-de-dados" aria-label="link para esta seção">#</a></h2>
+<div class="tw"><table>
+<thead>
+<tr>
+<th>Tabela</th>
+<th>Campos principais</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><code>users</code></td>
+<td>id, nome, handle, avatar_url, perfil_publico, criado_em</td>
+</tr>
+<tr>
+<td><code>books</code></td>
+<td>id, isbn13, titulo, autores, capa_url, paginas, sinopse, fonte, fonte_id</td>
+</tr>
+<tr>
+<td><code>shelf_entries</code></td>
+<td>id, user_id, book_id, estado, nota, visibilidade (publico, seguidores, privado), tbr_position, atualizado_em</td>
+</tr>
+<tr>
+<td><code>reads</code></td>
+<td>id, entry_id, inicio, fim, pagina_atual, percentual</td>
+</tr>
+<tr>
+<td><code>reading_sessions</code></td>
+<td>id, read_id, data, paginas_lidas, minutos</td>
+</tr>
+<tr>
+<td><code>reviews</code></td>
+<td>id, entry_id, texto, publica, criado_em</td>
+</tr>
+<tr>
+<td><code>notes</code></td>
+<td>id, entry_id, pagina, trecho, comentario</td>
+</tr>
+<tr>
+<td><code>loans</code></td>
+<td>id, entry_id, direcao (emprestei, peguei), pessoa, devolver_ate, devolvido_em</td>
+</tr>
+<tr>
+<td><code>shelf_tags</code></td>
+<td>entry_id, tag (favoritos, tenho, troco, emprestado)</td>
+</tr>
+<tr>
+<td><code>groups</code> / <code>group_members</code> / <code>group_posts</code></td>
+<td>id, owner_id, nome, emoji, descricao, book_id, inicio, fim, visibilidade / group_id, user_id, papel (admin, membro), status (convidado, ativo) / id, group_id, user_id, texto, criado_em</td>
+</tr>
+<tr>
+<td><code>challenges</code> / <code>challenge_members</code></td>
+<td>id, nome, regra, meta / challenge_id, user_id</td>
+</tr>
+<tr>
+<td><code>ranking_snapshots</code> (opcional)</td>
+<td>user_id, periodo (ano/mês), livros, paginas, sequencia, calculado_em — materializa o ranking para não recalcular a cada abertura</td>
+</tr>
+<tr>
+<td><code>activity</code> / <code>likes</code></td>
+<td>id, user_id, tipo, book_id, texto / user_id, alvo_tipo, alvo_id</td>
+</tr>
+<tr>
+<td><code>goals</code></td>
+<td>id, user_id, ano, meta_livros, meta_paginas</td>
+</tr>
+<tr>
+<td><code>lists</code> / <code>list_items</code></td>
+<td>id, user_id, titulo, publica / list_id, book_id, posicao</td>
+</tr>
+<tr>
+<td><code>follows</code></td>
+<td>seguidor_id, seguido_id</td>
+</tr>
+</tbody></table></div>
+<p>Todas as tabelas do usuário têm <code>atualizado_em</code> e <code>excluido_em</code> (soft delete) para o sync.</p>
+<h2 id="8-segurança-e-privacidade">8. Segurança e privacidade<a class="anchor" href="#8-segurança-e-privacidade" aria-label="link para esta seção">#</a></h2>
+<ul>
+<li>RLS no Supabase: cada usuário só lê/escreve as próprias linhas; resenhas/listas públicas têm política de leitura separada.</li>
+<li>Estante privada por padrão; perfil público é opt-in. Três níveis (público, seguidores, privado) por livro e como padrão; o ranking Geral só inclui perfis públicos.</li>
+<li>Exportação completa dos dados (CSV/JSON) e exclusão de conta (LGPD).</li>
+</ul>
+<h2 id="9-roteiro-sugerido">9. Roteiro sugerido<a class="anchor" href="#9-roteiro-sugerido" aria-label="link para esta seção">#</a></h2>
+<div class="tw"><table>
+<thead>
+<tr>
+<th>Sprint</th>
+<th>Entrega</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>0</td>
+<td>Projeto Flutter, tema (tokens de cor/tipografia), rotas, Drift</td>
+</tr>
+<tr>
+<td>1</td>
+<td>Busca (Open Library) + cache + adicionar à estante</td>
+</tr>
+<tr>
+<td>2</td>
+<td>Estante com 4 estados + detalhe do livro</td>
+</tr>
+<tr>
+<td>3</td>
+<td>Progresso, sessões e &quot;+ páginas&quot;</td>
+</tr>
+<tr>
+<td>4</td>
+<td>Nota, resenha, anotações</td>
+</tr>
+<tr>
+<td>5</td>
+<td>Metas, streak e telas de estatística</td>
+</tr>
+<tr>
+<td>6</td>
+<td>Auth + sync com Supabase</td>
+</tr>
+<tr>
+<td>7</td>
+<td>Importar/exportar CSV, scanner ISBN</td>
+</tr>
+<tr>
+<td>8</td>
+<td>Polimento, acessibilidade, build web e distribuição</td>
+</tr>
+<tr>
+<td>9+</td>
+<td>Social (seguir, feed, listas públicas)</td>
+</tr>
+</tbody></table></div>
+<h2 id="10-identidade-visual">10. Identidade visual<a class="anchor" href="#10-identidade-visual" aria-label="link para esta seção">#</a></h2>
+<p><img src="assets/logo.svg" alt="O logo do Estante" loading="lazy"></p>
+<p><strong>Logo:</strong> quatro lombadas de livros numa prateleira, uma delas inclinada e outra em âmbar, sobre o marinho da paleta. O âmbar é o <code>--accent</code> do app (sequência e estrelas) e a lombada inclinada lembra um livro que acabou de ser tirado da estante. Arquivos: <a href="assets/logo.svg">logo.svg</a> (ícone do app), <a href="assets/mark.svg">mark.svg</a> (só o símbolo) e <a href="assets/banner.svg">banner.svg</a>.</p>
+<p>Estilo <strong>azul-marinho</strong> (referência enviada em nov/2026): fundo branco, cartões em azul bem claro com sombra leve, títulos em marinho, <strong>um cartão principal preenchido de marinho</strong> em cada tela (&quot;Lendo agora&quot;, bloco do perfil, sua posição no ranking), ícones de traço fino, ícones de lista em bolhas redondas e barra inferior colada na borda com o botão + encaixado no centro. Tipografia <strong>Plus Jakarta Sans</strong>; <strong>Lora</strong> (serifa) só nos títulos e capas de livro. Emojis ficam para conteúdo (reações, desafios, prateleiras), não para navegação.</p>
+<p>Telas no formato da referência:</p>
+<ul>
+<li><strong>Início:</strong> barra de topo (grade, título, tema), &quot;Olá, Nome!&quot;, busca em pílula, cartão de boas-vindas com contorno e ilustração (&quot;Registrar leitura&quot;), &quot;Lendo agora&quot; em grade de cartões de progresso (o primeiro em marinho, com &quot;+10&quot; no canto).</li>
+<li><strong>Perfil:</strong> bloco marinho com foto, nome, @usuário, frase e Seguidores / Seguindo / Amigos; abaixo, o painel de números e a meta.</li>
+<li>Na web, a barra de topo some (a barra lateral já cumpre o papel) e os cartões de progresso viram grade de várias colunas.</li>
+</ul>
+<h3 id="101-paletas">10.1 Paletas<a class="anchor" href="#101-paletas" aria-label="link para esta seção">#</a></h3>
+<p>Em Perfil &gt; Aparência dá para trocar a cor do app; a escolha é salva por conta. <strong>Marinho</strong> é o padrão.</p>
+<div class="tw"><table>
+<thead>
+<tr>
+<th>Paleta</th>
+<th><code>--primary</code> claro</th>
+<th><code>--bg</code> / <code>--card</code> claro</th>
+<th><code>--primary</code> escuro</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><strong>Marinho</strong> (padrão)</td>
+<td><code>#143A7A</code></td>
+<td><code>#FFFFFF</code> / <code>#EEF3FC</code></td>
+<td><code>#8EB1F3</code></td>
+</tr>
+<tr>
+<td>Esmeralda</td>
+<td><code>#0F6E5F</code></td>
+<td><code>#F3F6F5</code> / <code>#FFFFFF</code></td>
+<td><code>#4CC2A8</code></td>
+</tr>
+<tr>
+<td>Oliva</td>
+<td><code>#4B6B3C</code></td>
+<td><code>#F5F4EE</code> / <code>#FFFFFF</code></td>
+<td><code>#9CC27F</code></td>
+</tr>
+<tr>
+<td>Azul</td>
+<td><code>#2F6BDB</code></td>
+<td><code>#EEF3FA</code> / <code>#FFFFFF</code></td>
+<td><code>#7EA8F5</code></td>
+</tr>
+<tr>
+<td>Roxo</td>
+<td><code>#6C47E6</code></td>
+<td><code>#F5F3FB</code> / <code>#FFFFFF</code></td>
+<td><code>#A992FF</code></td>
+</tr>
+</tbody></table></div>
+<p>Tokens comuns: <code>--title</code> (marinho no Marinho claro; igual ao texto nas demais), <code>--primary-soft</code> para fundos de destaque, <code>--accent</code> âmbar para sequência e estrelas, <code>--danger</code> <code>#C2412D</code>.</p>
+<h3 id="102-tema-claro-e-escuro">10.2 Tema claro e escuro<a class="anchor" href="#102-tema-claro-e-escuro" aria-label="link para esta seção">#</a></h3>
+<p>Três opções: <strong>Claro</strong>, <strong>Escuro</strong> e <strong>Automático</strong> (segue o sistema, que é o padrão). O botão de sol/lua fica na Início (celular) e na barra lateral (web); a escolha completa fica em Perfil &gt; Aparência. Cada paleta tem sua versão escura, com a cor principal mais clara e texto escuro sobre ela. Tema e paleta são aplicados antes de a página pintar, sem piscar.</p>
+<h2 id="11-conteúdo-da-pasta">11. Conteúdo da pasta<a class="anchor" href="#11-conteúdo-da-pasta" aria-label="link para esta seção">#</a></h2>
+<div class="tw"><table>
+<thead>
+<tr>
+<th>Arquivo</th>
+<th>Para que serve</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><code>DOCUMENTACAO.md</code></td>
+<td>Este documento</td>
+</tr>
+<tr>
+<td><code>PESQUISA-MERCADO.md</code></td>
+<td>Comparativo com Skoob, Goodreads, StoryGraph, Hardcover, Literal, Oku, Fable, Bookly, Bookmory: funcionalidades, lacunas do Estante e roadmap sugerido</td>
+</tr>
+<tr>
+<td><code>STITCH-PROMPTS.md</code></td>
+<td>Prompts em inglês para o Google Stitch (projeto inteiro + telas individuais)</td>
+</tr>
+<tr>
+<td><code>assets/</code></td>
+<td>Logo, símbolo e banner</td>
+</tr>
+<tr>
+<td><a href="design/design-system.html" target="_blank" rel="noopener">design/design-system.html</a> e <a href="design/storybook.html" target="_blank" rel="noopener">design/storybook.html</a></td>
+<td>Design system e catálogo de componentes, gerados de <a href="design/design.json">design/design.json</a> com <code>node scripts/gtw proto projeto &lt;pasta&gt;</code></td>
+</tr>
+<tr>
+<td><code>TBR/</code></td>
+<td>Protótipo à parte, &quot;Frasco de Leitura&quot; (<code>index.html</code>, <code>style.css</code>, <code>script.js</code>, <code>jar.svg</code>): visualiza os livros lidos como um frasco que enche. Não é citado nas outras seções; o vínculo com o app está em aberto</td>
+</tr>
+<tr>
+<td><code>prototipo-estante.html</code></td>
+<td>Protótipo HTML de arquivo único, interativo e responsivo (celular até 599px, tablet de 600 a 899px com barra inferior centralizada, web a partir de 900px com barra lateral; testado em 320, 360, 700, 1000 e 1280px): estante, busca, progresso, metas e camada social; dados em <code>localStorage</code></td>
+</tr>
+</tbody></table></div>
+<h2 id="12-pontos-em-aberto">12. Pontos em aberto<a class="anchor" href="#12-pontos-em-aberto" aria-label="link para esta seção">#</a></h2>
+<ul>
+<li><p>As lacunas de prioridade 1 da <a href="PESQUISA-MERCADO.html">pesquisa de mercado</a> (privacidade em três níveis, Relendo, cronômetro, exportação e empréstimo com prazo) já estão no protótipo. Falta decidir as de prioridade 2: buddy read nos clubes, várias metas por período e importação real de CSV.</p>
+</li>
+<li><p>Importar de CSV, ainda só simulado no protótipo, e a privacidade &quot;Seguidores&quot; precisam de aprovação de seguidores quando houver backend.</p>
+</li>
+<li><p>Nome definitivo do app (&quot;Estante&quot; é provisório) e disponibilidade da marca <strong>(não verificado)</strong>.</p>
+</li>
+<li><p>Revisar a triagem de escopo: a camada social é cara; a <span class="ext" title="Este arquivo fica fora da plataforma">ORDEM-PROJETOS.md</span> recomenda MVP offline e social como evolução.</p>
+</li>
+<li><p>Decidir o que fazer com o protótipo <code>TBR/</code> (Frasco de Leitura): integrar à Início ou descartar.</p>
+</li>
+<li><p><strong>Duas cópias:</strong> a original fica em <code>fila/estante/</code> (ver <span class="ext" title="Este arquivo fica fora da plataforma">PADRAO.md</span>) e <code>projects-docs/estante/</code> é uma cópia para o índice de documentação dos projetos. Atualizar as duas juntas.</p>
+</li>
+<li><p>Web é espelho completo ou só leitura/estatísticas? (o protótipo assume espelho completo)</p>
+</li>
+<li><p>Catálogo: Open Library tem boa cobertura de ISBN brasileiro? Testar com 30 livros reais antes de fechar.</p>
+</li>
+<li><p>Importação do Skoob: não há API oficial; depende de exportação do usuário ou de colar a lista.</p>
+</li>
+</ul>
+<footer class="src">Origem: <code>projects-docs/estante/DOCUMENTACAO.md</code></footer></article>
+<aside class="toc"><b>Nesta página</b><a class="d2" href="#1-visão-e-diferencial">1. Visão e diferencial</a><a class="d2" href="#2-público-e-personas">2. Público e personas</a><a class="d2" href="#3-escopo">3. Escopo</a><a class="d3" href="#31-mvp-v1">3.1 MVP (v1)</a><a class="d3" href="#32-camada-social-inspirada-no-skoob-já-no-protótipo">3.2 Camada social (inspirada no Skoob), já no protótipo</a><a class="d3" href="#33-pós-mvp">3.3 Pós-MVP</a><a class="d3" href="#34-fora-de-escopo">3.4 Fora de escopo</a><a class="d2" href="#4-telas-e-fluxos">4. Telas e fluxos</a><a class="d2" href="#5-regras-de-negócio">5. Regras de negócio</a><a class="d3" href="#51-ranking-estatísticas-e-tbr">5.1 Ranking, estatísticas e TBR</a><a class="d2" href="#6-arquitetura-proposta">6. Arquitetura proposta</a><a class="d2" href="#7-modelo-de-dados">7. Modelo de dados</a><a class="d2" href="#8-segurança-e-privacidade">8. Segurança e privacidade</a><a class="d2" href="#9-roteiro-sugerido">9. Roteiro sugerido</a><a class="d2" href="#10-identidade-visual">10. Identidade visual</a><a class="d3" href="#101-paletas">10.1 Paletas</a><a class="d3" href="#102-tema-claro-e-escuro">10.2 Tema claro e escuro</a><a class="d2" href="#11-conteúdo-da-pasta">11. Conteúdo da pasta</a><a class="d2" href="#12-pontos-em-aberto">12. Pontos em aberto</a></aside></div></main>
+<script type="module">window.PD_MERMAID="https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.esm.min.mjs"</script><script>window.PD_ROOT="../"</script><script src="../_static/app.js"></script></body></html>

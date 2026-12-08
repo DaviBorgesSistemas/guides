@@ -1,0 +1,524 @@
+<!doctype html><html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Evolift — registro de treino sem academia específica · Evolift</title><link rel="stylesheet" href="../_static/app.css">
+<style>:root{--accent:#E8430C}html[data-theme=dark]{--accent:#E8430C}</style>
+<script>(function(){var t=localStorage.getItem('pd-theme')||(matchMedia('(prefers-color-scheme:dark)').matches?'dark':'light');document.documentElement.dataset.theme=t})()</script></head><body class="proj"><header class="top"><a class="brand" href="../index.html"><span class="dot"></span>Projetos</a>
+<div class="search"><input id="q" type="search" placeholder="Buscar em todos os projetos…" autocomplete="off"><div id="res" hidden></div></div>
+<button id="theme" type="button" title="Alternar claro/escuro">◐</button></header>
+<main class="wrap"><section class="phead"><img class="plogo" src="assets/logo.svg" alt=""><div><h1>Evolift</h1><p>registro de treino sem academia específica</p><div class="chips"><span class="chip estado e-prototipo">prototipo</span><span class="chip">Android</span></div></div></section>
+<nav class="tabs"><a href="index.html" class="on">Documentação</a><a href="_prototipos.html" class="">Protótipos <small>1</small></a><a href="_assets.html" class="">Assets <small>2</small></a><a href="_design.html" class="">Design</a></nav>
+<div class="cols"><aside class="docs"><b>Documentos</b><a href="index.html" class="on">Documentação<small>DOCUMENTACAO.md</small></a><a href="ARQUITETURA.html" class="">Arquitetura<small>ARQUITETURA.md</small></a><a href="STITCH-PROMPTS.html" class="">Prompts do Stitch<small>STITCH-PROMPTS.md</small></a></aside>
+<article class="md"><h1 id="evolift-registro-de-treino-sem-academia-específica">Evolift — registro de treino sem academia específica<a class="anchor" href="#evolift-registro-de-treino-sem-academia-específica" aria-label="link para esta seção">#</a></h1>
+<p><img src="assets/banner.svg" alt="Evolift: um toque por série, evolução à vista" loading="lazy"></p>
+<div class="tw"><table>
+<thead>
+<tr>
+<th>Ficha</th>
+<th></th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Estado</td>
+<td>prototipo</td>
+</tr>
+<tr>
+<td>Atualizado em</td>
+<td>2026-12-07</td>
+</tr>
+<tr>
+<td>Plataforma</td>
+<td>Android (planejado), só pt-BR</td>
+</tr>
+<tr>
+<td>Stack</td>
+<td>Flutter, Hive e <code>go_router</code> (planejado); o protótipo é HTML</td>
+</tr>
+<tr>
+<td>Código</td>
+<td>ainda não há (só o <a href="prototipo/prototipo-treino-livre.html" target="_blank" rel="noopener">protótipo HTML</a>)</td>
+</tr>
+</tbody></table></div>
+<blockquote>
+<p><strong>Fonte:</strong> o documento anterior (<code>fila/evolift/DOCUMENTACAO.md</code>, de antes de 2026-12-07) e os arquivos desta pasta. O protótipo não foi reaberto nesta revisão <strong>(não verificado)</strong>. Não existe código para conferir.</p>
+</blockquote>
+<h2 id="1-visão">1. Visão<a class="anchor" href="#1-visão" aria-label="link para esta seção">#</a></h2>
+<p><strong>Em uma frase:</strong> abrir, iniciar o treino e marcar cada série com um toque, vendo o que foi feito da última vez.</p>
+<p><strong>Nome:</strong> Evolift (evolução + <em>lift</em>, levantar), antes &quot;Treino Livre&quot;. Falta conferir se está livre nas lojas, em domínios e no INPI <strong>(não verificado)</strong>.</p>
+<pre class="mermaid" data-src="flowchart LR
+    A[&quot;📱 Abrir&quot;] --&gt; B[&quot;▶️ Iniciar treino&quot;]
+    B --&gt; C[&quot;✅ Marcar série&lt;br/&gt;(1 toque)&quot;]
+    C --&gt; D[&quot;⏱️ Descanso&quot;]
+    D --&gt; C
+    C --&gt; E[&quot;🏁 Finalizar&quot;]
+    E --&gt; F[&quot;📈 Ver evolução&quot;]">flowchart LR
+    A[&quot;📱 Abrir&quot;] --&gt; B[&quot;▶️ Iniciar treino&quot;]
+    B --&gt; C[&quot;✅ Marcar série&lt;br/&gt;(1 toque)&quot;]
+    C --&gt; D[&quot;⏱️ Descanso&quot;]
+    D --&gt; C
+    C --&gt; E[&quot;🏁 Finalizar&quot;]
+    E --&gt; F[&quot;📈 Ver evolução&quot;]</pre>
+<p><strong>Problema e público:</strong> quem treina numa academia sem aplicativo (ou com um ruim) e quem treina em casa ou na rua.</p>
+<p><strong>Princípios</strong></p>
+<ol>
+<li><strong>Funciona sem rotina e sem conta.</strong> Dá para começar um treino vazio e montar na hora.</li>
+<li><strong>Um toque por série.</strong> Carga e repetições já vêm preenchidas.</li>
+<li><strong>Offline.</strong> Tudo fica no aparelho.</li>
+<li><strong>Usável no meio do treino.</strong> Uma mão, alvos grandes, números legíveis.</li>
+</ol>
+<h3 id="relação-com-o-tagfit">Relação com o Tagfit<a class="anchor" href="#relação-com-o-tagfit" aria-label="link para esta seção">#</a></h3>
+<div class="tw"><table>
+<thead>
+<tr>
+<th></th>
+<th>Evolift</th>
+<th><span class="ext" title="Este arquivo fica fora da plataforma">Tagfit</span></th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Público</td>
+<td>Qualquer pessoa que treina</td>
+<td>Alunos de uma academia com tags NFC</td>
+</tr>
+<tr>
+<td>Identificar o exercício</td>
+<td>Escolhe na lista</td>
+<td>Aproxima o celular da máquina</td>
+</tr>
+<tr>
+<td>Hardware</td>
+<td>Nenhum</td>
+<td>NFC, monitor cardíaco BLE, impressora</td>
+</tr>
+<tr>
+<td>Visual</td>
+<td>Identidade própria &quot;Brasa&quot; (laranja)</td>
+<td>Azul-índigo</td>
+</tr>
+</tbody></table></div>
+<p>O Tagfit reaproveita o <strong>núcleo</strong> daqui: registro de séries, recorde, sugestão de carga, histórico e evolução. Por isso o núcleo deve ficar em Dart puro, sem depender de telas.</p>
+<h2 id="2-escopo">2. Escopo<a class="anchor" href="#2-escopo" aria-label="link para esta seção">#</a></h2>
+<p>Triagem <strong>proposta</strong>, a revisar antes de implementar.</p>
+<div class="tw"><table>
+<thead>
+<tr>
+<th>Funcionalidade</th>
+<th>Triagem</th>
+<th>Observação</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Rotinas: criar, renomear, excluir, reordenar</td>
+<td>essencial</td>
+<td>Base do app</td>
+</tr>
+<tr>
+<td>Assistente de rotina (objetivo, dias, local)</td>
+<td>essencial</td>
+<td>Evita a tela vazia no primeiro uso</td>
+</tr>
+<tr>
+<td>Treino livre (sem rotina)</td>
+<td>essencial</td>
+<td>Permite começar sem montar nada</td>
+</tr>
+<tr>
+<td>Treino em andamento: séries, descanso, retomar</td>
+<td>essencial</td>
+<td>Uso principal</td>
+</tr>
+<tr>
+<td>Recorde e sugestão de progressão</td>
+<td>essencial</td>
+<td>Motivo para voltar; o Tagfit herda</td>
+</tr>
+<tr>
+<td>Resumo ao finalizar</td>
+<td>essencial</td>
+<td>Fecha o ciclo</td>
+</tr>
+<tr>
+<td>Biblioteca (43 exercícios) e exercício próprio</td>
+<td>essencial</td>
+<td></td>
+</tr>
+<tr>
+<td>Histórico, detalhe do treino e evolução por exercício</td>
+<td>essencial</td>
+<td></td>
+</tr>
+<tr>
+<td>Recordes pessoais</td>
+<td>essencial</td>
+<td>Sai quase de graça do histórico</td>
+</tr>
+<tr>
+<td>Exportar CSV</td>
+<td>essencial</td>
+<td>Sem conta, é o único backup</td>
+</tr>
+<tr>
+<td>Adaptar a rotina ao local (Academia, Casa, Sem equipamento)</td>
+<td>depois</td>
+<td>Bom diferencial, mas tem regras próprias</td>
+</tr>
+<tr>
+<td>Cobertura muscular e metas semanais</td>
+<td>depois</td>
+<td>Exige o desenho do corpo</td>
+</tr>
+<tr>
+<td>Medidas corporais</td>
+<td>depois</td>
+<td>Módulo independente</td>
+</tr>
+<tr>
+<td>Calculadora de anilhas</td>
+<td>depois</td>
+<td>Utilitário</td>
+</tr>
+<tr>
+<td>Foto do exercício</td>
+<td>depois</td>
+<td>Câmera, permissões e armazenamento</td>
+</tr>
+<tr>
+<td>Calendário de dois meses</td>
+<td>depois</td>
+<td>A lista e o gráfico semanal bastam</td>
+</tr>
+<tr>
+<td>Libras e polegadas</td>
+<td>depois</td>
+<td>Guardar sempre em kg e cm desde o início</td>
+</tr>
+<tr>
+<td>Copiar rotina como texto</td>
+<td>depois</td>
+<td></td>
+</tr>
+<tr>
+<td>Login Google/Apple e sincronização</td>
+<td>cortar</td>
+<td>Exige backend; no protótipo é simulado</td>
+</tr>
+<tr>
+<td>Seletor Masc./Fem. na cobertura</td>
+<td>cortar</td>
+<td>Não altera nada no protótipo</td>
+</tr>
+<tr>
+<td>Aviso &quot;Todos os recursos estão liberados&quot;</td>
+<td>cortar</td>
+<td>Sobra de um plano pago que não existe</td>
+</tr>
+</tbody></table></div>
+<p><strong>MVP:</strong> registrar um treino completo, com rotinas, descanso, histórico, evolução, recordes e exportação CSV, tudo offline e sem conta. <strong>Pronto quando</strong> um treino completo puder ser registrado em modo avião, o app puder ser fechado no meio sem perder nada, e o histórico aparecer correto depois.</p>
+<h2 id="3-telas-e-fluxos">3. Telas e fluxos<a class="anchor" href="#3-telas-e-fluxos" aria-label="link para esta seção">#</a></h2>
+<p>Barra inferior: <strong>Meu treino · Exercícios · Estatísticas · Perfil</strong>.</p>
+<div class="tw"><table>
+<thead>
+<tr>
+<th>Tela</th>
+<th>O que se faz nela</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Splash</td>
+<td><a href="assets/logo.svg">Logo</a>, nome e &quot;Seu treino, em qualquer lugar&quot;; some sozinho em cerca de 2 s</td>
+</tr>
+<tr>
+<td>Boas-vindas</td>
+<td>Informar o nome, &quot;Começar&quot; ou &quot;Explorar com dados de exemplo&quot;</td>
+</tr>
+<tr>
+<td>Meu treino</td>
+<td>Trocar de rotina, ver o cartão do dia, retomar o treino em andamento, adicionar exercício, iniciar</td>
+</tr>
+<tr>
+<td>Treino em andamento</td>
+<td>Cronômetro, marcar séries, ajustar carga e repetições, descanso, ver última vez e recorde</td>
+</tr>
+<tr>
+<td>Editor de exercício</td>
+<td>Séries, descanso, anotações, atalho para o histórico</td>
+</tr>
+<tr>
+<td>Finalizar (folha)</td>
+<td>Resumo e &quot;Salvar cargas na rotina&quot;</td>
+</tr>
+<tr>
+<td>Exercícios</td>
+<td>Mais usados, busca, filtros por músculo e equipamento, novo exercício</td>
+</tr>
+<tr>
+<td>Detalhe do exercício</td>
+<td>Abas Histórico e Evolução</td>
+</tr>
+<tr>
+<td>Estatísticas</td>
+<td>Atalhos para Treinos, Exercícios e Recordes</td>
+</tr>
+<tr>
+<td>Treinos</td>
+<td>Últimos 7 dias, média por semana, duração média, 12 semanas, linha do tempo</td>
+</tr>
+<tr>
+<td>Detalhe do treino</td>
+<td>Resumo, séries por exercício, excluir</td>
+</tr>
+<tr>
+<td>Recordes</td>
+<td>Melhor série por exercício e 1RM estimado</td>
+</tr>
+<tr>
+<td>Perfil e Ajustes</td>
+<td>Nome, tela ligada, vibração, som, tema, exportar CSV, apagar dados</td>
+</tr>
+</tbody></table></div>
+<p><strong>Fluxo principal</strong></p>
+<pre class="mermaid" data-src="flowchart TD
+    S([&quot;Splash&quot;]) --&gt; Q{&quot;Primeiro acesso?&quot;}
+    Q -- sim --&gt; W[&quot;Boas-vindas&quot;] --&gt; R[&quot;Gerar rotina&quot;] --&gt; H
+    Q -- não --&gt; H[&quot;Meu treino&quot;]
+    H -- &quot;Iniciar&quot; --&gt; P[&quot;Treino em andamento&quot;]
+    P -- &quot;marcar série&quot; --&gt; D[&quot;Descanso&quot;] --&gt; P
+    P -- &quot;última série&quot; --&gt; F[&quot;Finalizar&quot;] --&gt; H
+    H --&gt; EX[&quot;Exercícios&quot;] --&gt; DE[&quot;Detalhe do exercício&quot;]
+    H --&gt; ST[&quot;Estatísticas&quot;] --&gt; TR[&quot;Treinos / Recordes&quot;]
+    H --&gt; PF[&quot;Perfil&quot;]">flowchart TD
+    S([&quot;Splash&quot;]) --&gt; Q{&quot;Primeiro acesso?&quot;}
+    Q -- sim --&gt; W[&quot;Boas-vindas&quot;] --&gt; R[&quot;Gerar rotina&quot;] --&gt; H
+    Q -- não --&gt; H[&quot;Meu treino&quot;]
+    H -- &quot;Iniciar&quot; --&gt; P[&quot;Treino em andamento&quot;]
+    P -- &quot;marcar série&quot; --&gt; D[&quot;Descanso&quot;] --&gt; P
+    P -- &quot;última série&quot; --&gt; F[&quot;Finalizar&quot;] --&gt; H
+    H --&gt; EX[&quot;Exercícios&quot;] --&gt; DE[&quot;Detalhe do exercício&quot;]
+    H --&gt; ST[&quot;Estatísticas&quot;] --&gt; TR[&quot;Treinos / Recordes&quot;]
+    H --&gt; PF[&quot;Perfil&quot;]</pre>
+<h2 id="4-regras-de-negócio">4. Regras de negócio<a class="anchor" href="#4-regras-de-negócio" aria-label="link para esta seção">#</a></h2>
+<h3 id="rotina">Rotina<a class="anchor" href="#rotina" aria-label="link para esta seção">#</a></h3>
+<div class="tw"><table>
+<thead>
+<tr>
+<th>Objetivo</th>
+<th>Séries × repetições</th>
+<th>Descanso</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Hipertrofia</td>
+<td>4 × 10</td>
+<td>75 s</td>
+</tr>
+<tr>
+<td>Força</td>
+<td>5 × 5</td>
+<td>120 s</td>
+</tr>
+<tr>
+<td>Emagrecer</td>
+<td>3 × 15</td>
+<td>30 s</td>
+</tr>
+</tbody></table></div>
+<div class="tw"><table>
+<thead>
+<tr>
+<th>Dias</th>
+<th>Divisão</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>2</td>
+<td>Superiores, Inferiores</td>
+</tr>
+<tr>
+<td>3</td>
+<td>Empurrar, Puxar, Pernas</td>
+</tr>
+<tr>
+<td>4, 5, 6</td>
+<td>Peito e tríceps, Costas e bíceps, Pernas, Ombros e core (com 5 ou 6 dias, o ciclo se repete)</td>
+</tr>
+</tbody></table></div>
+<ol>
+<li>Exercícios por tempo começam com 30 s. Carga inicial: máquina 30 kg, barra 20 kg, halteres 10 kg, peso corporal 0.</li>
+<li><strong>Sugestão do dia:</strong> a rotina seguinte à do último treino.</li>
+</ol>
+<h3 id="treino-em-andamento">Treino em andamento<a class="anchor" href="#treino-em-andamento" aria-label="link para esta seção">#</a></h3>
+<ol start="3">
+<li>Só existe um. Iniciar outro pede para descartar o atual.</li>
+<li>Marcar uma série inicia o descanso. Na última série do exercício, avança para o próximo pendente; sem pendentes, abre o resumo.</li>
+<li>Ajustar uma série vale também para as seguintes ainda pendentes.</li>
+<li>Todo exercício mantém ao menos uma série.</li>
+<li>Só séries concluídas vão para o histórico. Sem nenhuma, o app oferece descartar.</li>
+<li><strong>Salvar cargas na rotina</strong> (ligado por padrão) atualiza só os exercícios com todas as séries concluídas.</li>
+</ol>
+<h3 id="cálculos">Cálculos<a class="anchor" href="#cálculos" aria-label="link para esta seção">#</a></h3>
+<ol start="9">
+<li><strong>Volume:</strong> soma de carga × repetições. Exercícios por tempo não contam.</li>
+<li><strong>Recorde:</strong> carga maior que todas as anteriores do mesmo exercício. A primeira vez não é recorde.</li>
+<li><strong>Sugestão de progressão:</strong> se a última sessão cumpriu repetições e carga previstas, +2,5 kg; sem carga, +1 repetição.</li>
+<li><strong>1RM estimado (Epley):</strong> carga × (1 + repetições ÷ 30).</li>
+<li><strong>Sequência:</strong> semanas seguidas (segunda a domingo) com pelo menos um treino; a semana atual ainda vazia não quebra a sequência.</li>
+<li><strong>Duração estimada:</strong> séries × (40 s + descanso).</li>
+</ol>
+<h3 id="problemas-do-protótipo-a-não-repetir">Problemas do protótipo a não repetir<a class="anchor" href="#problemas-do-protótipo-a-não-repetir" aria-label="link para esta seção">#</a></h3>
+<div class="tw"><table>
+<thead>
+<tr>
+<th>Problema</th>
+<th>No app</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>A sugestão olha só as séries concluídas: fazer 1 de 4 séries já libera aumento de carga</td>
+<td>Exigir o número de séries previsto</td>
+</tr>
+<tr>
+<td>Em libras, a sugestão soma 2,5 kg e mostra &quot;+5,5 lbs&quot;</td>
+<td>Incremento próprio por unidade</td>
+</tr>
+<tr>
+<td>A calculadora de anilhas ignora a unidade e assume barra de 20 kg</td>
+<td>Respeitar a unidade e permitir escolher a barra</td>
+</tr>
+<tr>
+<td>Recordes calcula o 1RM pela série mais pesada; a Evolução usa o maior 1RM</td>
+<td>Usar o maior 1RM nos dois</td>
+</tr>
+<tr>
+<td>Histórico ligado ao exercício pelo nome</td>
+<td>Usar identificador fixo</td>
+</tr>
+<tr>
+<td>Fontes carregadas da internet</td>
+<td>Incluir Poppins e DM Mono no app</td>
+</tr>
+</tbody></table></div>
+<h2 id="5-dados-e-arquitetura">5. Dados e arquitetura<a class="anchor" href="#5-dados-e-arquitetura" aria-label="link para esta seção">#</a></h2>
+<p>Tudo fica no aparelho (Hive). As entidades são <code>Exercise</code>, <code>Routine</code>, <code>PlannedExercise</code>, <code>SetEntry</code> e <code>Workout</code>; recordes e estatísticas saem do histórico. O desenho está em <a href="ARQUITETURA.html">ARQUITETURA.md</a>.</p>
+<h2 id="6-identidade-visual">6. Identidade visual<a class="anchor" href="#6-identidade-visual" aria-label="link para esta seção">#</a></h2>
+<p>Tema <strong>claro</strong> padrão, macio e acolhedor, com o degradê &quot;Brasa&quot; (laranja). Fontes: <strong>Poppins</strong> e <strong>DM Mono</strong> (cronômetros e tags de músculo). Os tokens completos estão no design system de <a href="STITCH-PROMPTS.html">STITCH-PROMPTS.md</a>.</p>
+<div class="tw"><table>
+<thead>
+<tr>
+<th>Token</th>
+<th>Hex</th>
+<th>Uso</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Superfície</td>
+<td><code>#FAF7F5</code></td>
+<td>fundo</td>
+</tr>
+<tr>
+<td>Cartão</td>
+<td><code>#FFFFFF</code></td>
+<td>cartões</td>
+</tr>
+<tr>
+<td>Acento</td>
+<td><code>#E8430C</code> → <code>#FF8A1F</code></td>
+<td>botões, cartão do dia, chips ativos</td>
+</tr>
+<tr>
+<td>Tinta do acento</td>
+<td><code>#FDEADF</code></td>
+<td>ícones, tags, aba ativa</td>
+</tr>
+<tr>
+<td>Texto / apagado</td>
+<td><code>#221712</code> / <code>#8F827B</code></td>
+<td>texto</td>
+</tr>
+<tr>
+<td>Sucesso / perigo</td>
+<td><code>#1FB57A</code> / <code>#E5487D</code></td>
+<td>série feita, excluir</td>
+</tr>
+<tr>
+<td>Recorde</td>
+<td><code>#A8780A</code></td>
+<td>selo de recorde</td>
+</tr>
+</tbody></table></div>
+<p><strong>Marca:</strong> três faixas inclinadas formando um <strong>E</strong>, em branco sobre o degradê (<a href="assets/logo.svg">logo.svg</a>): movimento para a frente, que é a evolução da carga.</p>
+<h2 id="7-como-rodar-ou-visualizar">7. Como rodar ou visualizar<a class="anchor" href="#7-como-rodar-ou-visualizar" aria-label="link para esta seção">#</a></h2>
+<p>Abra <a href="prototipo/prototipo-treino-livre.html" target="_blank" rel="noopener">prototipo/prototipo-treino-livre.html</a> no navegador. As fontes vêm da internet; sem rede, o protótipo usa fontes do sistema <strong>(inferido)</strong>.</p>
+<h2 id="8-roteiro">8. Roteiro<a class="anchor" href="#8-roteiro" aria-label="link para esta seção">#</a></h2>
+<div class="tw"><table>
+<thead>
+<tr>
+<th>Sprint</th>
+<th>Entrega</th>
+<th>Pronto quando</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>1</td>
+<td>Domínio com testes, Hive, tema e navegação</td>
+<td>As regras da seção 4 passam em testes de Dart puro</td>
+</tr>
+<tr>
+<td>2</td>
+<td>Rotinas, assistente e biblioteca</td>
+<td>Uma rotina é criada e sobrevive ao fechar o app</td>
+</tr>
+<tr>
+<td>3</td>
+<td>Treino em andamento, descanso e resumo</td>
+<td>Um treino completo é registrado em modo avião</td>
+</tr>
+<tr>
+<td>4</td>
+<td>Histórico, evolução, recordes, ajustes e CSV</td>
+<td>O histórico e os recordes batem com os treinos feitos</td>
+</tr>
+</tbody></table></div>
+<p>O <code>ROADMAP.md</code> só passa a ser obrigatório quando o app for lançado.</p>
+<h2 id="9-pontos-em-aberto">9. Pontos em aberto<a class="anchor" href="#9-pontos-em-aberto" aria-label="link para esta seção">#</a></h2>
+<ul>
+<li><input disabled="" type="checkbox"> Revisar a triagem da seção 2 (hoje é só proposta).</li>
+<li><input disabled="" type="checkbox"> O tema escuro entra no MVP? O visual padrão é claro.</li>
+<li><input disabled="" type="checkbox"> O Progride (pausado) vira uma evolução deste app?</li>
+<li><input disabled="" type="checkbox"> Conferir o nome nas lojas, em domínios e no INPI.</li>
+<li><input disabled="" type="checkbox"> Gerar as telas no Stitch.</li>
+<li><input disabled="" type="checkbox"> <strong>Duas cópias:</strong> a original fica em <code>fila/evolift/</code> (o padrão mantém em <code>fila/</code> enquanto não há repositório de código, ver <span class="ext" title="Este arquivo fica fora da plataforma">PADRAO.md</span>) e <code>projects-docs/evolift/</code> é uma cópia para o índice de documentação dos projetos. Atualizar as duas juntas.</li>
+</ul>
+<h2 id="10-arquivos-e-fontes">10. Arquivos e fontes<a class="anchor" href="#10-arquivos-e-fontes" aria-label="link para esta seção">#</a></h2>
+<div class="tw"><table>
+<thead>
+<tr>
+<th>Arquivo</th>
+<th>Conteúdo</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><a href="ARQUITETURA.html">ARQUITETURA.md</a></td>
+<td>Proposta de camadas, pastas e modelo de dados</td>
+</tr>
+<tr>
+<td><a href="STITCH-PROMPTS.html">STITCH-PROMPTS.md</a></td>
+<td>Design system e prompts de tela</td>
+</tr>
+<tr>
+<td><a href="prototipo/prototipo-treino-livre.html" target="_blank" rel="noopener">prototipo/prototipo-treino-livre.html</a></td>
+<td>Protótipo navegável</td>
+</tr>
+<tr>
+<td><a href="assets/logo.svg">assets/logo.svg</a></td>
+<td>Logo</td>
+</tr>
+<tr>
+<td><a href="assets/banner.svg">assets/banner.svg</a></td>
+<td>Banner</td>
+</tr>
+<tr>
+<td><a href="design/design-system.html" target="_blank" rel="noopener">design/design-system.html</a> e <a href="design/storybook.html" target="_blank" rel="noopener">design/storybook.html</a></td>
+<td>Design system (cores, fontes, formas) e catálogo de componentes, gerados de <a href="design/design.json">design/design.json</a> com <code>node scripts/gtw proto projeto &lt;pasta&gt;</code></td>
+</tr>
+</tbody></table></div>
+<footer class="src">Origem: <code>projects-docs/evolift/DOCUMENTACAO.md</code></footer></article>
+<aside class="toc"><b>Nesta página</b><a class="d2" href="#1-visão">1. Visão</a><a class="d3" href="#relação-com-o-tagfit">Relação com o Tagfit</a><a class="d2" href="#2-escopo">2. Escopo</a><a class="d2" href="#3-telas-e-fluxos">3. Telas e fluxos</a><a class="d2" href="#4-regras-de-negócio">4. Regras de negócio</a><a class="d3" href="#rotina">Rotina</a><a class="d3" href="#treino-em-andamento">Treino em andamento</a><a class="d3" href="#cálculos">Cálculos</a><a class="d3" href="#problemas-do-protótipo-a-não-repetir">Problemas do protótipo a não repetir</a><a class="d2" href="#5-dados-e-arquitetura">5. Dados e arquitetura</a><a class="d2" href="#6-identidade-visual">6. Identidade visual</a><a class="d2" href="#7-como-rodar-ou-visualizar">7. Como rodar ou visualizar</a><a class="d2" href="#8-roteiro">8. Roteiro</a><a class="d2" href="#9-pontos-em-aberto">9. Pontos em aberto</a><a class="d2" href="#10-arquivos-e-fontes">10. Arquivos e fontes</a></aside></div></main>
+<script type="module">window.PD_MERMAID="https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.esm.min.mjs"</script><script>window.PD_ROOT="../"</script><script src="../_static/app.js"></script></body></html>

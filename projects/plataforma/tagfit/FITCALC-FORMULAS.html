@@ -1,0 +1,772 @@
+<!doctype html><html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>FitCalc - Documentação do protótipo fit_calculator (hoje dentro do Tagfit) · Tagfit</title><link rel="stylesheet" href="../_static/app.css">
+<style>:root{--accent:#4559E8}html[data-theme=dark]{--accent:#4559E8}</style>
+<script>(function(){var t=localStorage.getItem('pd-theme')||(matchMedia('(prefers-color-scheme:dark)').matches?'dark':'light');document.documentElement.dataset.theme=t})()</script></head><body class="proj"><header class="top"><a class="brand" href="../index.html"><span class="dot"></span>Projetos</a>
+<div class="search"><input id="q" type="search" placeholder="Buscar em todos os projetos…" autocomplete="off"><div id="res" hidden></div></div>
+<button id="theme" type="button" title="Alternar claro/escuro">◐</button></header>
+<main class="wrap"><section class="phead"><img class="plogo" src="assets/logo.svg" alt=""><div><h1>Tagfit</h1><p>treino de academia por toque na máquina</p><div class="chips"><span class="chip estado e-prototipo">prototipo</span><span class="chip">Android</span></div></div></section>
+<nav class="tabs"><a href="index.html" class="on">Documentação</a><a href="_prototipos.html" class="">Protótipos <small>1</small></a><a href="_assets.html" class="">Assets <small>2</small></a><a href="_design.html" class="">Design</a></nav>
+<div class="cols"><aside class="docs"><b>Documentos</b><a href="index.html" class="">Documentação<small>DOCUMENTACAO.md</small></a><a href="ARQUITETURA.html" class="">Arquitetura<small>ARQUITETURA.md</small></a><a href="STITCH-PROMPTS.html" class="">Prompts do Stitch<small>STITCH-PROMPTS.md</small></a><a href="FITCALC-FORMULAS.html" class="on">FitCalc - Documentação do protótipo fit_calculator (hoje den<small>FITCALC-FORMULAS.md</small></a></aside>
+<article class="md"><h1 id="fitcalc---documentação-do-protótipo-fit_calculator-hoje-dentro-do-tagfit">FitCalc - Documentação do protótipo <code>fit_calculator</code> (hoje dentro do Tagfit)<a class="anchor" href="#fitcalc---documentação-do-protótipo-fit_calculator-hoje-dentro-do-tagfit" aria-label="link para esta seção">#</a></h1>
+<p>FitCalc é um protótipo estático (HTML, CSS e JavaScript puros, sem build) de um conjunto de calculadoras de saúde e fitness: avaliação física, avaliação geral, gasto calórico, consumo calórico, conversor de unidades, gravidez, idade com frequência cardíaca e velocidade/pace.
+O rodapé de todas as páginas o descreve como &quot;Protótipo de redesign&quot;. Este documento descreve cada calculadora (entradas, fórmulas, saídas e validações), a arquitetura, o design e as inconsistências encontradas.</p>
+<blockquote>
+<p><strong>Arquivos removidos:</strong> os HTMLs, o CSS e o JS do FitCalc foram apagados; esta pasta guarda só a documentação das fórmulas. Referências abaixo a <code>index.html</code>, <code>js/</code> e similares descrevem o protótipo original.</p>
+<p><strong>Integrado ao Tagfit (nov/2026):</strong> as calculadoras viraram o menu &quot;Calculadoras&quot; do <a href="prototipo/tagfit.html" target="_blank" rel="noopener">protótipo</a> (Perfil › Calculadoras), com os dados do aluno já preenchidos. Ficaram de fora a calculadora de gravidez (sem relação com academia) e a duplicação entre Avaliação Física e Avaliação Geral, que lá viraram uma tela só. Esta pasta permanece como referência das fórmulas originais.</p>
+</blockquote>
+<blockquote>
+<p>Convenção: afirmações sem marca vêm diretamente dos arquivos. Deduções do autor desta documentação estão marcadas com &quot;(inferido)&quot;.</p>
+</blockquote>
+<hr>
+<h2 id="1-visão-geral-e-objetivo">1. Visão geral e objetivo<a class="anchor" href="#1-visão-geral-e-objetivo" aria-label="link para esta seção">#</a></h2>
+<ul>
+<li>Reunir em uma interface única e responsiva calculadoras comuns de saúde, treino e nutrição, cada uma em uma página própria, com menu lateral compartilhado.</li>
+<li>O rodapé de cada página e da barra lateral diz &quot;Protótipo de redesign&quot;; o arquivo <code>exercises_ideias.md</code> lista 8 URLs de <code>saudeemmovimento.com.br</code> com sufixo <code>_i.htm</code>, uma por calculadora (inferido: são as páginas originais que estão sendo redesenhadas).</li>
+<li>Todo o cálculo ocorre no navegador, sem servidor, sem armazenamento e sem dependências externas.</li>
+</ul>
+<p>Observação sobre o escopo: o pedido original menciona &quot;9 calculadoras&quot;, mas existem <strong>8</strong> (avaliacao-fisica, avaliacao, consumo-calorico, conversor, gasto-calorico, gravidez, idade, velocidade). Com <code>index.html</code> há 9 arquivos <code>.html</code>, e <code>index.html</code> não é uma calculadora.</p>
+<hr>
+<h2 id="2-conteúdo-da-pasta">2. Conteúdo da pasta<a class="anchor" href="#2-conteúdo-da-pasta" aria-label="link para esta seção">#</a></h2>
+<p>Raiz: <code>projects/fila/tagfit/fit_calculator/</code></p>
+<div class="tw"><table>
+<thead>
+<tr>
+<th>Arquivo</th>
+<th>Tipo</th>
+<th>Para que serve</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><code>index.html</code></td>
+<td>HTML</td>
+<td>Página de entrada. Apenas redireciona (meta refresh, 0 s) para <code>velocidade.html</code>, com link de fallback.</td>
+</tr>
+<tr>
+<td><code>style.css</code></td>
+<td>CSS</td>
+<td>Folha de estilo única e compartilhada por todas as páginas (reset, tokens, sidebar, cards, formulários, resultados, tabelas, componentes específicos, responsividade).</td>
+</tr>
+<tr>
+<td><code>exercises_ideias.md</code></td>
+<td>Markdown</td>
+<td>Não contém ideias de exercícios: é uma lista de 8 URLs de referência (ver seção 6).</td>
+</tr>
+<tr>
+<td><code>js/app.js</code></td>
+<td>JS</td>
+<td>Comportamento compartilhado: sidebar, abas, botões de rádio e funções utilitárias globais.</td>
+</tr>
+<tr>
+<td><code>avaliacao-fisica.html</code> / <code>js/avaliacao-fisica.js</code></td>
+<td>HTML / JS</td>
+<td>IMC, % gordura (Deurenberg), VO2 máx estimado, risco pela cintura.</td>
+</tr>
+<tr>
+<td><code>avaliacao.html</code> / <code>js/avaliacao.js</code></td>
+<td>HTML / JS</td>
+<td>&quot;Avaliação Geral&quot;: IMC, peso ideal (Brocca), faixa saudável, RCQ, RCA.</td>
+</tr>
+<tr>
+<td><code>consumo-calorico.html</code> / <code>js/consumo-calorico.js</code></td>
+<td>HTML / JS</td>
+<td>TMB (Mifflin-St Jeor), TDEE, meta calórica e macros.</td>
+</tr>
+<tr>
+<td><code>conversor.html</code> / <code>js/conversor.js</code></td>
+<td>HTML / JS</td>
+<td>Conversão em tempo real de peso, distância, velocidade e temperatura.</td>
+</tr>
+<tr>
+<td><code>gasto-calorico.html</code> / <code>js/gasto-calorico.js</code></td>
+<td>HTML / JS</td>
+<td>Gasto calórico por atividade via MET.</td>
+</tr>
+<tr>
+<td><code>gravidez.html</code> / <code>js/gravidez.js</code></td>
+<td>HTML / JS</td>
+<td>DPP, idade gestacional, trimestre, progresso.</td>
+</tr>
+<tr>
+<td><code>idade.html</code> / <code>js/idade.js</code></td>
+<td>HTML / JS</td>
+<td>Idade exata, FC máxima (Tanaka), zonas de treino (Karvonen ou % FCmáx).</td>
+</tr>
+<tr>
+<td><code>velocidade.html</code> / <code>js/velocidade.js</code></td>
+<td>HTML / JS</td>
+<td>Quatro abas: velocidade, pace, tempo, distância.</td>
+</tr>
+</tbody></table></div>
+<hr>
+<h2 id="3-calculadoras">3. Calculadoras<a class="anchor" href="#3-calculadoras" aria-label="link para esta seção">#</a></h2>
+<h3 id="30-padrões-comuns">3.0 Padrões comuns<a class="anchor" href="#30-padrões-comuns" aria-label="link para esta seção">#</a></h3>
+<ul>
+<li>Cada página tem: hero colorido (título e descrição), um card com formulário, botão &quot;Calcular&quot;, um contêiner <code>&lt;div id=&quot;r-...&quot; hidden&gt;</code> para o resultado e um <code>ref-card</code> com referência (tabela ou fórmula).</li>
+<li>O botão chama a função global por <code>onclick</code>; as páginas com cálculo por botão também reagem à tecla Enter (ver 3.x). Exceção: <code>gasto-calorico</code> e <code>conversor</code> não têm handler de Enter.</li>
+<li>Erros de validação usam <code>showErro()</code> (caixa vermelha); resultados usam <code>showResultado()</code>.</li>
+<li>Os atributos <code>min</code>/<code>max</code> dos inputs HTML não são verificados pelo JavaScript: só aparecem as validações descritas em cada seção (inferido: <code>min</code>/<code>max</code> apenas orientam o navegador/spinner).</li>
+<li>Números são formatados por <code>fmt()</code> em <code>pt-BR</code>.</li>
+</ul>
+<h3 id="31-avaliação-física-avaliacao-fisicahtml-jsavaliacao-fisicajs">3.1 Avaliação Física (<code>avaliacao-fisica.html</code> + <code>js/avaliacao-fisica.js</code>)<a class="anchor" href="#31-avaliação-física-avaliacao-fisicahtml-jsavaliacao-fisicajs" aria-label="link para esta seção">#</a></h3>
+<p>Hero azul. Função: <code>calcAvaliacaoFisica()</code>.</p>
+<p><strong>Entradas</strong></p>
+<div class="tw"><table>
+<thead>
+<tr>
+<th>Campo</th>
+<th>id</th>
+<th>Observação</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Sexo biológico</td>
+<td><code>sexo-m</code> / <code>sexo-f</code></td>
+<td>Rádio, padrão Masculino</td>
+</tr>
+<tr>
+<td>Idade (anos)</td>
+<td><code>af-idade</code></td>
+<td>HTML: 10 a 100</td>
+</tr>
+<tr>
+<td>Peso (kg)</td>
+<td><code>af-peso</code></td>
+<td>HTML: 20 a 300, passo 0,1</td>
+</tr>
+<tr>
+<td>Altura (cm)</td>
+<td><code>af-altura</code></td>
+<td>HTML: 100 a 250</td>
+</tr>
+<tr>
+<td>Circunferência abdominal (cm)</td>
+<td><code>af-cintura</code></td>
+<td>Opcional no JS</td>
+</tr>
+<tr>
+<td>FC Repouso (bpm)</td>
+<td><code>af-fc-rep</code></td>
+<td>Opcional; HTML: 30 a 120</td>
+</tr>
+</tbody></table></div>
+<p><strong>Fórmulas</strong></p>
+<pre><code>IMC       = peso / (altura_m)^2                     altura_m = altura_cm / 100
+% Gordura = 1,2 * IMC + 0,23 * idade - 10,8 * S - 5,4   (S = 1 homem, 0 mulher)   [Deurenberg]
+FCmax     = round(208 - 0,7 * idade)
+VO2 max   = 15 * (FCmax / FCrep)                    [Uth-Sorensen, só com FC repouso &gt; 0]</code></pre>
+<p>O comentário do código nomeia &quot;Deurenberg&quot; e &quot;Uth-Sørensen&quot;; não há citação bibliográfica completa.</p>
+<p><strong>Classificações (no código)</strong></p>
+<ul>
+<li>IMC: <code>&lt; 18,5</code> Abaixo do peso; <code>&lt; 25</code> Peso normal; <code>&lt; 30</code> Sobrepeso; <code>&lt; 35</code> Obesidade Grau I; <code>&lt; 40</code> Obesidade Grau II; <code>&gt;= 40</code> Obesidade Grau III. A tabela da página repete essas faixas.</li>
+<li>% Gordura (limites superiores exclusivos):</li>
+</ul>
+<div class="tw"><table>
+<thead>
+<tr>
+<th>Faixa</th>
+<th>Homens</th>
+<th>Mulheres</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Essencial / Atleta</td>
+<td><code>&lt; 6</code></td>
+<td><code>&lt; 14</code></td>
+</tr>
+<tr>
+<td>Atleta / Forma</td>
+<td><code>&lt; 14</code></td>
+<td><code>&lt; 21</code></td>
+</tr>
+<tr>
+<td>Boa forma</td>
+<td><code>&lt; 18</code></td>
+<td><code>&lt; 25</code></td>
+</tr>
+<tr>
+<td>Aceitável</td>
+<td><code>&lt; 25</code></td>
+<td><code>&lt; 32</code></td>
+</tr>
+<tr>
+<td>Acima do ideal</td>
+<td><code>&gt;= 25</code></td>
+<td><code>&gt;= 32</code></td>
+</tr>
+</tbody></table></div>
+<ul>
+<li>Cintura: homens <code>&lt; 94</code> risco baixo, <code>&lt; 102</code> moderado, senão elevado; mulheres <code>&lt; 80</code>, <code>&lt; 88</code>, senão elevado. A página não exibe tabela de cintura nem de gordura.</li>
+</ul>
+<p><strong>Saídas</strong>: IMC (kg/m²), % gordura, VO2 máx est. (ml/kg/min, ou o texto &quot;Informe FC repouso&quot;), e faixas coloridas de classificação de IMC, gordura e (se informada) cintura.</p>
+<p><strong>Validações</strong>: obrigatório idade, peso e altura (<code>&quot;Informe idade, peso e altura.&quot;</code>). FC repouso só é usada se numérica e <code>&gt; 0</code>. Cintura só se numérica (um valor 0 seria classificado como risco baixo; inferido).</p>
+<p><strong>Exemplo (calculado a partir das fórmulas)</strong>: homem, 30 anos, 70 kg, 170 cm, FC repouso 65, cintura 80.
+IMC = 70 / 2,89 = 24,22 (Peso normal); % gordura = 1,2*24,22 + 6,9 - 10,8 - 5,4 = 19,77 (Aceitável); FCmax = 187; VO2 = 15 * 187 / 65 = 43,15; cintura 80 = risco baixo.</p>
+<h3 id="32-avaliação-geral-avaliacaohtml-jsavaliacaojs">3.2 Avaliação Geral (<code>avaliacao.html</code> + <code>js/avaliacao.js</code>)<a class="anchor" href="#32-avaliação-geral-avaliacaohtml-jsavaliacaojs" aria-label="link para esta seção">#</a></h3>
+<p>Hero roxo. Função: <code>calcAvaliacaoGeral()</code>. Título da página: &quot;Avaliação Geral de Saúde&quot;; no menu: &quot;Avaliação Geral&quot;.</p>
+<p><strong>Entradas</strong>: sexo (<code>ag-sexo-m</code>/<code>ag-sexo-f</code>), idade (<code>ag-idade</code>, HTML 10 a 120), peso (<code>ag-peso</code>), altura (<code>ag-altura</code>), cintura (<code>ag-cintura</code>), quadril (<code>ag-quadril</code>). Cintura e quadril são opcionais.</p>
+<p><strong>Fórmulas</strong></p>
+<pre><code>IMC          = peso / (altura_m)^2
+Peso ideal (Brocca modificado):
+  homem      = (altura_cm - 100) - ((altura_cm - 150) / 4)
+  mulher     = (altura_cm - 100) - ((altura_cm - 150) / 2)
+Faixa saudável = [18,5 * altura_m^2 ; 24,9 * altura_m^2]
+RCQ          = cintura / quadril          (se ambos &gt; 0)
+RCA          = cintura / altura_cm        (se cintura &gt; 0)</code></pre>
+<p><strong>Classificações</strong></p>
+<ul>
+<li>IMC: mesma função e faixas de 3.1.</li>
+<li>RCQ: homens <code>&lt; 0,90</code> baixo, <code>&lt; 0,95</code> moderado, senão alto; mulheres <code>&lt; 0,80</code>, <code>&lt; 0,85</code>, senão alto.</li>
+<li>RCA (comentário no código: &quot;RCA &lt; 0.5 = saudável para adultos&quot;): <code>&lt; 0,5</code> adequado; <code>&lt; 0,6</code> elevado (0,50 a 0,59); <code>&gt;= 0,6</code> muito elevado.</li>
+</ul>
+<p><strong>Saídas</strong>: IMC, peso ideal (kg, Brocca), faixa saudável (kg), RCQ e RCA quando calculáveis, mais faixas coloridas de IMC, RCQ e RCA.</p>
+<p><strong>Validações</strong>: obrigatório apenas peso e altura (<code>&quot;Informe peso e altura.&quot;</code>). Idade é lida, mas não validada nem usada de fato (<code>classRCA(rca, idade)</code> ignora o parâmetro).</p>
+<p><strong>Exemplo</strong>: homem, 170 cm, 70 kg, cintura 80, quadril 100: Brocca = 70 - 5 = 65 kg; faixa = 53,5 a 72,0 kg; RCQ = 0,80 (risco baixo); RCA = 0,47 (adequado); IMC 24,22.</p>
+<h3 id="33-gasto-calórico-por-atividade-gasto-caloricohtml-jsgasto-caloricojs">3.3 Gasto Calórico por Atividade (<code>gasto-calorico.html</code> + <code>js/gasto-calorico.js</code>)<a class="anchor" href="#33-gasto-calórico-por-atividade-gasto-caloricohtml-jsgasto-caloricojs" aria-label="link para esta seção">#</a></h3>
+<p>Hero laranja. Função: <code>calcGasto()</code>.</p>
+<p><strong>Entradas</strong>: atividade (grade de 12 botões com MET embutido em <code>data-met</code>), peso (<code>gc-peso</code>, HTML 20 a 300) e duração em minutos (<code>gc-duracao</code>, HTML 1 a 600). Atividade padrão: Corrida (10 km/h), MET 9,8.</p>
+<div class="tw"><table>
+<thead>
+<tr>
+<th>Atividade</th>
+<th>MET</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Corrida 10 km/h</td>
+<td>9,8</td>
+</tr>
+<tr>
+<td>Corrida 8 km/h</td>
+<td>6,0</td>
+</tr>
+<tr>
+<td>Corrida 14 km/h</td>
+<td>14,0</td>
+</tr>
+<tr>
+<td>Caminhada 5 km/h</td>
+<td>3,5</td>
+</tr>
+<tr>
+<td>Ciclismo (moderado)</td>
+<td>8,0</td>
+</tr>
+<tr>
+<td>Natação</td>
+<td>7,0</td>
+</tr>
+<tr>
+<td>Musculação</td>
+<td>5,0</td>
+</tr>
+<tr>
+<td>Futebol</td>
+<td>7,5</td>
+</tr>
+<tr>
+<td>Yoga / Alongamento</td>
+<td>4,0</td>
+</tr>
+<tr>
+<td>Pular corda</td>
+<td>8,0</td>
+</tr>
+<tr>
+<td>Dança</td>
+<td>6,0</td>
+</tr>
+<tr>
+<td>Pilates</td>
+<td>3,0</td>
+</tr>
+</tbody></table></div>
+<p><strong>Fórmulas</strong></p>
+<pre><code>kcal            = MET * peso_kg * (duracao_min / 60)
+kJ              = kcal * 4,184
+min de caminhada = kcal / (3,5 * peso / 60)      (equivalente em caminhada leve, MET 3,5)
+fatias de pão    = kcal / 265                    (comentário do código: ~265 kcal por fatia)</code></pre>
+<p>A página explica: &quot;kcal = MET x peso (kg) x tempo (h). MET 1.0 = energia em repouso.&quot; Os valores de MET não têm fonte citada no código.</p>
+<p><strong>Saídas</strong>: kcal gastas, energia em kJ, MET utilizado com o nome da atividade e uma frase de equivalência (minutos de caminhada e fatias de pão de forma).</p>
+<p><strong>Validações</strong>: peso e duração obrigatórios e <code>&gt; 0</code>, com mensagens separadas.</p>
+<p><strong>Exemplo</strong>: 70 kg, 30 min, MET 9,8: 9,8 * 70 * 0,5 = 343 kcal; 1.435 kJ; ~84 min de caminhada; ~1,3 fatias.</p>
+<h3 id="34-consumo-calórico-diário-consumo-caloricohtml-jsconsumo-caloricojs">3.4 Consumo Calórico Diário (<code>consumo-calorico.html</code> + <code>js/consumo-calorico.js</code>)<a class="anchor" href="#34-consumo-calórico-diário-consumo-caloricohtml-jsconsumo-caloricojs" aria-label="link para esta seção">#</a></h3>
+<p>Hero verde-azulado. Função: <code>calcConsumo()</code>.</p>
+<p><strong>Entradas</strong>: sexo (<code>cc-sexo-m</code>/<code>cc-sexo-f</code>), idade, peso, altura, nível de atividade (select <code>cc-atividade</code>) e objetivo (select <code>cc-objetivo</code>).</p>
+<div class="tw"><table>
+<thead>
+<tr>
+<th>Nível de atividade</th>
+<th>Fator</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Sedentário</td>
+<td>1,2</td>
+</tr>
+<tr>
+<td>Levemente ativo (1 a 3 dias/sem)</td>
+<td>1,375</td>
+</tr>
+<tr>
+<td>Moderadamente ativo (3 a 5 dias/sem) - padrão</td>
+<td>1,55</td>
+</tr>
+<tr>
+<td>Muito ativo (6 a 7 dias/sem)</td>
+<td>1,725</td>
+</tr>
+<tr>
+<td>Extremamente ativo</td>
+<td>1,9</td>
+</tr>
+</tbody></table></div>
+<div class="tw"><table>
+<thead>
+<tr>
+<th>Objetivo</th>
+<th>Ajuste (kcal)</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Perder peso</td>
+<td>-500</td>
+</tr>
+<tr>
+<td>Perder peso lentamente</td>
+<td>-250</td>
+</tr>
+<tr>
+<td>Manter peso (padrão)</td>
+<td>0</td>
+</tr>
+<tr>
+<td>Ganhar massa</td>
+<td>+250</td>
+</tr>
+<tr>
+<td>Ganhar massa</td>
+<td>+500</td>
+</tr>
+</tbody></table></div>
+<p><strong>Fórmulas</strong> (Mifflin-St Jeor, citada na página como &quot;considerada a mais precisa para a maioria das pessoas&quot;)</p>
+<pre><code>TMB homem  = 10*P + 6,25*A - 5*I + 5
+TMB mulher = 10*P + 6,25*A - 5*I - 161      P = kg, A = cm, I = anos
+TDEE       = TMB * fator_atividade
+Meta       = TDEE + ajuste
+Proteína   = Meta * 0,30 / 4   (g)
+Carboidrato= Meta * 0,45 / 4   (g)
+Gordura    = Meta * 0,25 / 9   (g)</code></pre>
+<p><strong>Saídas</strong>: TMB, TDEE, meta (com rótulo &quot;Perda de peso&quot;, &quot;Ganho de massa&quot; ou &quot;Manutenção&quot;) e três cartões de macros (gramas, kcal e percentual).</p>
+<p><strong>Validações</strong>: <code>peso</code>, <code>altura</code> e <code>idade</code> obrigatórios (<code>&quot;Preencha todos os campos.&quot;</code>).</p>
+<p><strong>Exemplo</strong>: homem, 30 anos, 70 kg, 170 cm, fator 1,55, manutenção: TMB = 1.617,5; TDEE = 2.507; macros: ~282 g carboidrato, ~188 g proteína, ~70 g gordura.</p>
+<h3 id="35-conversor-de-unidades-conversorhtml-jsconversorjs">3.5 Conversor de Unidades (<code>conversor.html</code> + <code>js/conversor.js</code>)<a class="anchor" href="#35-conversor-de-unidades-conversorhtml-jsconversorjs" aria-label="link para esta seção">#</a></h3>
+<p>Hero índigo. Função: <code>conv(origem, valor)</code>, chamada em <code>oninput</code> de cada campo (conversão em tempo real, sem botão).</p>
+<p><strong>Grupos e unidades</strong> (cada campo converte para todos os outros do mesmo grupo)</p>
+<div class="tw"><table>
+<thead>
+<tr>
+<th>Grupo</th>
+<th>Unidades (ids)</th>
+<th>Base</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Peso</td>
+<td>kg, lbs, g, oz</td>
+<td>kg</td>
+</tr>
+<tr>
+<td>Distância</td>
+<td>km, mi, m, ft</td>
+<td>km</td>
+</tr>
+<tr>
+<td>Velocidade</td>
+<td>kmh, mph, ms2 (m/s), kn (nós)</td>
+<td>km/h</td>
+</tr>
+<tr>
+<td>Temperatura</td>
+<td>c, f, k</td>
+<td>Celsius</td>
+</tr>
+</tbody></table></div>
+<p><strong>Fatores</strong></p>
+<pre><code>lbs: kg * 2,20462        g: kg * 1000          oz: kg * 35,274
+mi : km / 1,60934        m: km * 1000          ft: km * 3280,84
+mph: km/h / 1,60934      m/s: km/h / 3,6       kn: km/h / 1,852
+F  = C * 9/5 + 32        K = C + 273,15        C = (F - 32) * 5/9</code></pre>
+<p>Implementação: tabela <code>rules</code> com funções <code>to</code> (para a base) e <code>from</code> (da base). O valor digitado é convertido à base e depois para cada outro campo do grupo.</p>
+<p><strong>Saídas</strong>: os demais campos do grupo são preenchidos, arredondados a 6 casas (<code>+converted.toFixed(6)</code>). Campo vazio ou inválido limpa os demais; resultado não finito vira vazio. Há um segundo campo desabilitado ao lado de Kelvin, apenas para alinhamento do grid.</p>
+<p><strong>Validações</strong>: não há mensagens de erro. A flag <code>converting</code> impede reentrância (inferido: é redundante, pois atribuir <code>.value</code> por script não dispara <code>oninput</code>).</p>
+<p><strong>Exemplo</strong>: 100 em Celsius resulta em 212 °F e 373,15 K; 1 kg resulta em 2,20462 lbs.</p>
+<h3 id="36-calculadora-de-gravidez-gravidezhtml-jsgravidezjs">3.6 Calculadora de Gravidez (<code>gravidez.html</code> + <code>js/gravidez.js</code>)<a class="anchor" href="#36-calculadora-de-gravidez-gravidezhtml-jsgravidezjs" aria-label="link para esta seção">#</a></h3>
+<p>Hero rosa. Função: <code>calcGravidez()</code>.</p>
+<p><strong>Entradas</strong>: DUM (<code>g-dum</code>, tipo date) e duração do ciclo (<code>g-ciclo</code>, padrão 28, HTML 21 a 45; no JS, <code>|| 28</code> se vazio).</p>
+<p><strong>Fórmulas</strong> (o resultado rotula como &quot;Regra de Naegele (ciclo N dias)&quot;)</p>
+<pre><code>ajuste      = ciclo - 28
+DPP         = DUM + 280 dias + ajuste
+dias_gest   = floor((hoje - DUM) / 86400000)
+semanas     = floor(dias_gest / 7);   dias = dias_gest % 7
+trimestre   = 1 se semanas &lt; 14; 2 se &lt; 28; senão 3
+progresso   = min(semanas / 40 * 100, 100) %
+dias p/ parto = ceil((DPP - hoje) / 86400000)
+concepção   = DUM + 14 + ajuste</code></pre>
+<p><strong>Saídas</strong>: idade gestacional (semanas + dias), trimestre, dias para o parto (ou &quot;DPP (passou há)&quot; se negativo), DPP e concepção estimada em formato longo pt-BR, barra de progresso 0 a 40 semanas e badges de trimestre (1º: 0 a 13 sem; 2º: 14 a 27; 3º: 28 a 40) com o atual destacado. A página também traz uma tabela estática &quot;Marcos da gestação&quot; (4 a 5 sem até 37 a 42 sem).</p>
+<p><strong>Validações</strong>: DUM obrigatória; DUM não pode ser futura (<code>&quot;A DUM deve ser anterior ou igual a hoje.&quot;</code>). Não há limite superior de semanas (gestação além de 40 semanas só trava a barra em 100%).</p>
+<p><strong>Exemplo</strong>: DUM = 2026-01-01, ciclo 28: DPP = 2026-10-08; concepção estimada = 2026-01-15 (ver a ressalva de fuso em 9.3).</p>
+<h3 id="37-idade-e-frequência-cardíaca-idadehtml-jsidadejs">3.7 Idade e Frequência Cardíaca (<code>idade.html</code> + <code>js/idade.js</code>)<a class="anchor" href="#37-idade-e-frequência-cardíaca-idadehtml-jsidadejs" aria-label="link para esta seção">#</a></h3>
+<p>Hero vermelho. Função: <code>calcIdade()</code>.</p>
+<p><strong>Entradas</strong>: data de nascimento (<code>i-nasc</code>) e FC em repouso opcional (<code>i-fc</code>, HTML 30 a 120).</p>
+<p><strong>Fórmulas</strong></p>
+<pre><code>Idade: anos/meses/dias por diferença de calendário; se dias &lt; 0, empresta os dias do mês anterior;
+       se meses &lt; 0, subtrai 1 ano e soma 12 meses.
+FCmax   = round(208 - 0,7 * anos)                       [Tanaka, nomeado na interface]
+FC reserva = FCmax - round(FCrep)
+Zona com FC repouso (Karvonen): FC = FCrep + p * (FCmax - FCrep)
+Zona sem FC repouso:            FC = p * FCmax</code></pre>
+<p>FC de repouso só é considerada se numérica e entre 30 e 120.</p>
+<div class="tw"><table>
+<thead>
+<tr>
+<th>Zona</th>
+<th>p min</th>
+<th>p max</th>
+<th>Objetivo (tabela da página)</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Z1 Recuperação</td>
+<td>0,50</td>
+<td>0,60</td>
+<td>Recuperação ativa, aquecimento leve</td>
+</tr>
+<tr>
+<td>Z2 Base Aeróbica</td>
+<td>0,60</td>
+<td>0,70</td>
+<td>Resistência de base, queima de gordura</td>
+</tr>
+<tr>
+<td>Z3 Aeróbico</td>
+<td>0,70</td>
+<td>0,80</td>
+<td>Melhora do condicionamento cardiovascular</td>
+</tr>
+<tr>
+<td>Z4 Limiar</td>
+<td>0,80</td>
+<td>0,90</td>
+<td>Velocidade, aumento do limiar anaeróbico</td>
+</tr>
+<tr>
+<td>Z5 Máximo</td>
+<td>0,90</td>
+<td>1,00</td>
+<td>Potência máxima, VO2 máx</td>
+</tr>
+</tbody></table></div>
+<p><strong>Saídas</strong>: idade (anos, meses e dias correntes), FC máxima, e se houver FC de repouso: FC repouso e FC reserva. Em um segundo contêiner (<code>r-zonas</code>), cinco linhas de zona com barra e faixa em bpm, indicando o método (&quot;Karvonen (FC Reserva)&quot; ou &quot;% FC Máxima&quot;).</p>
+<p><strong>Validações</strong>: data obrigatória e deve ser anterior a hoje (<code>nasc &gt;= hoje</code> gera erro).</p>
+<p><strong>Exemplo</strong>: nascimento 1990-05-15, hoje 2026-10-06: 36 anos, 4 meses, 21 dias; FCmax = 183. Com FC repouso 60: Z2 = 134 a 146 bpm.</p>
+<h3 id="38-velocidade-e-pace-velocidadehtml-jsvelocidadejs">3.8 Velocidade e Pace (<code>velocidade.html</code> + <code>js/velocidade.js</code>)<a class="anchor" href="#38-velocidade-e-pace-velocidadehtml-jsvelocidadejs" aria-label="link para esta seção">#</a></h3>
+<p>Hero verde. Quatro abas (<code>.tabs</code> / <code>.panel</code>), alternadas pelo handler genérico do <code>app.js</code>. É também o destino do redirecionamento de <code>index.html</code>.</p>
+<div class="tw"><table>
+<thead>
+<tr>
+<th>Aba</th>
+<th>Função</th>
+<th>Entradas</th>
+<th>Fórmulas</th>
+<th>Saídas</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Velocidade</td>
+<td><code>calcVelocidade()</code></td>
+<td>distância + unidade (km, m, mi) e tempo h/min/seg</td>
+<td><code>km/h = km / horas</code>; <code>m/s = km/h / 3,6</code>; <code>pace = 60 / km/h</code></td>
+<td>km/h, m/s, pace min/km, classificação</td>
+</tr>
+<tr>
+<td>Pace</td>
+<td><code>calcPace()</code></td>
+<td>velocidade km/h</td>
+<td><code>pace_km = 60 / v</code>; <code>pace_mi = pace_km * 1,60934</code></td>
+<td>pace por km e por milha, m/s, classificação</td>
+</tr>
+<tr>
+<td>Tempo</td>
+<td><code>calcTempo()</code></td>
+<td>distância + unidade, velocidade km/h</td>
+<td><code>horas = km / v</code></td>
+<td>tempo hh:mm:ss, minutos, segundos</td>
+</tr>
+<tr>
+<td>Distância</td>
+<td><code>calcDistancia()</code></td>
+<td>velocidade km/h, tempo h/min/seg</td>
+<td><code>km = v * horas</code></td>
+<td>km, m, milhas</td>
+</tr>
+</tbody></table></div>
+<p>Conversão de distância (<code>toKm</code> em <code>app.js</code>): km = valor; m / 1000; mi * 1,60934.</p>
+<p><strong>Classificação por velocidade</strong> (<code>classVel</code>): <code>&lt; 6</code> Caminhada; <code>&lt; 9</code> Corrida Leve - Iniciante; <code>&lt; 11</code> Corrida Moderada - Intermediário; <code>&lt; 14</code> Corrida Intensa - Avançado; <code>&gt;= 14</code> Corrida de Elite.</p>
+<p><strong>Referência de paces</strong> (tabela estática na página)</p>
+<div class="tw"><table>
+<thead>
+<tr>
+<th>Nível</th>
+<th>km/h</th>
+<th>Pace</th>
+<th>5 km</th>
+<th>10 km</th>
+<th>21 km</th>
+<th>42 km</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Caminhada</td>
+<td>5</td>
+<td>12&#39;00&quot;</td>
+<td>1h 00min</td>
+<td>2h 00min</td>
+<td>4h 12min</td>
+<td>8h 24min</td>
+</tr>
+<tr>
+<td>Iniciante</td>
+<td>8</td>
+<td>7&#39;30&quot;</td>
+<td>37min</td>
+<td>1h 15min</td>
+<td>2h 37min</td>
+<td>5h 15min</td>
+</tr>
+<tr>
+<td>Intermediário</td>
+<td>10</td>
+<td>6&#39;00&quot;</td>
+<td>30min</td>
+<td>1h 00min</td>
+<td>2h 06min</td>
+<td>4h 12min</td>
+</tr>
+<tr>
+<td>Avançado</td>
+<td>12</td>
+<td>5&#39;00&quot;</td>
+<td>25min</td>
+<td>50min</td>
+<td>1h 45min</td>
+<td>3h 30min</td>
+</tr>
+<tr>
+<td>Elite</td>
+<td>16</td>
+<td>3&#39;45&quot;</td>
+<td>18min</td>
+<td>37min</td>
+<td>1h 18min</td>
+<td>2h 37min</td>
+</tr>
+</tbody></table></div>
+<p><strong>Validações</strong>: distância e velocidade <code>&gt; 0</code>; tempo total (<code>h + min/60 + seg/3600</code>) <code>&gt; 0</code>. Campos de tempo vazios valem 0. Os máximos de 59 para min/seg são só do HTML.</p>
+<p><strong>Exemplo</strong>: 10 km em 50 min: 12 km/h, 3,33 m/s, pace 5&#39;00&quot;, classificado como &quot;Corrida Intensa - Avançado&quot;.</p>
+<hr>
+<h2 id="4-navegação-index-e-arquitetura">4. Navegação (index) e arquitetura<a class="anchor" href="#4-navegação-index-e-arquitetura" aria-label="link para esta seção">#</a></h2>
+<h3 id="41-navegação">4.1 Navegação<a class="anchor" href="#41-navegação" aria-label="link para esta seção">#</a></h3>
+<ul>
+<li><code>index.html</code> não tem conteúdo: <code>&lt;meta http-equiv=&quot;refresh&quot; content=&quot;0;url=velocidade.html&quot;&gt;</code> e um link manual &quot;clique aqui&quot;.</li>
+<li>Cada página replica o mesmo bloco de sidebar, com três seções: <strong>Avaliação</strong> (Avaliação Física, Avaliação Geral), <strong>Calorias</strong> (Gasto Calórico, Consumo Calórico) e <strong>Calculadoras</strong> (Conversor de Unidades, Calculadora de Gravidez, Idade e Freq. Cardíaca, Velocidade e Pace). O logo &quot;FitCalc&quot; aponta para <code>velocidade.html</code>.</li>
+<li>Item ativo: <code>app.js</code> lê o nome do arquivo atual (<code>location.pathname</code>, sem <code>.html</code>; se vazio, <code>velocidade</code>) e adiciona <code>.active</code> ao <code>.nav-item[data-page=...]</code> correspondente.</li>
+<li>Mobile: o botão hambúrguer (<code>#hamburger</code>) abre/fecha a sidebar e o overlay; clicar no overlay ou pressionar Esc fecha.</li>
+</ul>
+<h3 id="42-jsappjs-carregado-antes-do-script-de-cada-página">4.2 <code>js/app.js</code> (carregado antes do script de cada página)<a class="anchor" href="#42-jsappjs-carregado-antes-do-script-de-cada-página" aria-label="link para esta seção">#</a></h3>
+<div class="tw"><table>
+<thead>
+<tr>
+<th>Bloco</th>
+<th>Função</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Sidebar</td>
+<td>Marca item ativo; hambúrguer, overlay e tecla Esc.</td>
+</tr>
+<tr>
+<td>Abas</td>
+<td>Para cada <code>.tabs</code>, alterna <code>.tab.active</code> e mostra o <code>.panel</code> com id <code>tab-&lt;data-tab&gt;</code>.</td>
+</tr>
+<tr>
+<td>Rádios</td>
+<td>Para cada <code>.radio-group</code>, mantém um <code>.radio-btn.active</code>.</td>
+</tr>
+<tr>
+<td><code>fmt(n, dec=2)</code></td>
+<td>Arredonda e formata em pt-BR; devolve &quot;-&quot; (travessão) para NaN/infinito.</td>
+</tr>
+<tr>
+<td><code>fmtSeg(seg)</code></td>
+<td>Segundos para <code>hh:mm:ss</code>.</td>
+</tr>
+<tr>
+<td><code>paceStr(min)</code></td>
+<td>Pace decimal para <code>m&#39;ss&quot;</code>.</td>
+</tr>
+<tr>
+<td><code>toKm(v, unidade)</code></td>
+<td>km, m ou mi para km.</td>
+</tr>
+<tr>
+<td><code>showErro(id, msg)</code></td>
+<td>Mostra o contêiner com classe <code>erro-box</code>.</td>
+</tr>
+<tr>
+<td><code>showResultado(id, html)</code></td>
+<td>Mostra o contêiner com classe <code>resultado</code>.</td>
+</tr>
+</tbody></table></div>
+<h3 id="43-arquitetura-e-tecnologias">4.3 Arquitetura e tecnologias<a class="anchor" href="#43-arquitetura-e-tecnologias" aria-label="link para esta seção">#</a></h3>
+<ul>
+<li>Site multipágina estático; uma página HTML por calculadora e um <code>.js</code> por página, mais <code>style.css</code> e <code>app.js</code> comuns.</li>
+<li>JavaScript puro (ES6+: <code>const</code>, template literals, <code>?.</code>), sem frameworks, bibliotecas, bundler ou gerenciador de pacotes. Nenhuma requisição de rede nem fontes externas.</li>
+<li>Convenções: ids prefixados por calculadora (<code>af-</code>, <code>ag-</code>, <code>cc-</code>, <code>gc-</code>, <code>g-</code>, <code>i-</code>, <code>v-</code>/<code>p-</code>/<code>t-</code>/<code>d-</code>, <code>c-</code>); contêineres de resultado <code>r-&lt;nome&gt;</code>; funções globais <code>calc&lt;Nome&gt;()</code> ligadas por <code>onclick</code> inline; <code>showErro</code>/<code>showResultado</code> para saída; HTML do resultado montado por template string e injetado via <code>innerHTML</code>.</li>
+<li>Estado e persistência: nenhum armazenamento (sem localStorage, cookies ou backend). O estado fica no DOM e em variáveis de módulo (<code>metAtivo</code>/<code>nomeAtivo</code> em gasto-calorico; <code>converting</code> em conversor). Recarregar a página zera tudo.</li>
+</ul>
+<hr>
+<h2 id="5-design">5. Design<a class="anchor" href="#5-design" aria-label="link para esta seção">#</a></h2>
+<p><strong>Paleta</strong> (variáveis CSS em <code>:root</code>)</p>
+<div class="tw"><table>
+<thead>
+<tr>
+<th>Token</th>
+<th>Valor</th>
+<th>Uso</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><code>--primary</code> / <code>--primary-dark</code> / <code>--primary-light</code></td>
+<td><code>#00b86e</code> / <code>#009959</code> / <code>#e6f9f1</code></td>
+<td>Cor de marca, botões, foco, resultados</td>
+</tr>
+<tr>
+<td><code>--bg</code> / <code>--surface</code> / <code>--surface-2</code></td>
+<td><code>#f4f6f8</code> / <code>#ffffff</code> / <code>#f0f4f2</code></td>
+<td>Fundo, cards, caixas de fórmula</td>
+</tr>
+<tr>
+<td><code>--text</code> / <code>--text-muted</code> / <code>--border</code></td>
+<td><code>#1a2230</code> / <code>#6b7a8d</code> / <code>#dde3ea</code></td>
+<td>Texto e bordas</td>
+</tr>
+<tr>
+<td><code>--sb-bg</code> / <code>--sb-text</code> / <code>--sb-active</code></td>
+<td><code>#0f172a</code> / <code>#cbd5e1</code> / <code>rgba(0,184,110,.15)</code></td>
+<td>Sidebar escura</td>
+</tr>
+</tbody></table></div>
+<p>Heróis em gradiente 135 graus por página: verde (velocidade), vermelho (idade), azul (avaliação física), roxo (avaliação geral), laranja (gasto), verde-azulado (consumo), índigo (conversor), rosa (gravidez). Classificações usam pares fundo/texto fixos (azul, verde, amarelo, laranja, vermelho).</p>
+<p><strong>Tipografia</strong>: pilha de sistema <code>&#39;Segoe UI&#39;, system-ui, -apple-system, sans-serif</code>; fórmulas em <code>&#39;Courier New&#39;, monospace</code>. Rótulos de campo em caixa alta pequena (0,78 rem); valores de resultado 1,75 rem (<code>.big</code> 2,25 rem).</p>
+<p><strong>Componentes</strong>: sidebar fixa (248 px) com seções e ícones SVG inline; topbar sticky (56 px); hero; card/panel (raio 12 px); abas; grade de formulário 2 colunas; inputs/selects com foco verde; grupo de rádio; botão <code>.btn-calcular</code> (largura total); <code>.resultado</code> com grade <code>r-grid</code> de 2, 3 ou 4 colunas; <code>.classificacao</code>; <code>.erro-box</code>; <code>.ref-card</code> com <code>.ref-table</code> e <code>.badge</code>; <code>.formula-box</code>; zonas de FC com barras; barra de progresso e badges de trimestre; grade de atividades; cartões de macros; linhas do conversor; scrollbar fina. Ícones de atividade e títulos do conversor usam emojis.</p>
+<p><strong>Responsividade</strong>: conteúdo centrado com largura máxima de 840 px. Em até 768 px a sidebar vira gaveta (<code>translateX(-100%)</code>) com hambúrguer e a grade de atividades passa a 2 colunas. Em até 520 px: formulários em 1 coluna, resultados em 2 colunas (macros e <code>r-grid-2</code> em 1), barra das zonas oculta, setas do conversor ocultas, paddings reduzidos. Tabelas rolam horizontalmente (<code>.ref-table-wrap</code>).</p>
+<hr>
+<h2 id="6-ideias-de-exercícios">6. Ideias de exercícios<a class="anchor" href="#6-ideias-de-exercícios" aria-label="link para esta seção">#</a></h2>
+<p>O arquivo <code>exercises_ideias.md</code> (8 linhas) <strong>não contém ideias de exercícios</strong>. Ele guarda apenas uma lista de URLs do site <code>saudeemmovimento.com.br</code>, na ordem:</p>
+<ol>
+<li><code>.../saude/avaliation_fisica_i.htm</code></li>
+<li><code>.../saude/avaliation_i.htm</code></li>
+<li><code>.../saude/calorias/gasto_kcal_i.htm</code></li>
+<li><code>.../saude/calorias/consumo_kcal_i.htm</code></li>
+<li><code>.../saude/calculadoras/conversor_i.htm</code></li>
+<li><code>.../saude/calculadoras/gravidez_i.htm</code></li>
+<li><code>.../saude/calculadoras/idade_i.htm</code></li>
+<li><code>.../saude/calculadoras/velocidade_i.htm</code></li>
+</ol>
+<p>A ordem e os nomes correspondem 1 a 1 às 8 calculadoras (inferido: referências das páginas originais usadas como base do redesign). O nome do arquivo sugere conteúdo diferente do que ele tem (ver seção 9).</p>
+<hr>
+<h2 id="7-como-executar">7. Como executar<a class="anchor" href="#7-como-executar" aria-label="link para esta seção">#</a></h2>
+<p>Não há build nem instalação. Opções:</p>
+<ol>
+<li>Abrir <code>projects/fila/tagfit/fit_calculator/index.html</code> diretamente no navegador (<code>file://</code>); o redirecionamento leva a <code>velocidade.html</code>. Os caminhos são relativos (<code>style.css</code>, <code>js/*.js</code>), então funciona sem servidor.</li>
+<li>Ou servir a pasta com qualquer servidor estático (o repositório não define nenhum; exemplo, inferido: <code>python -m http.server</code> dentro da pasta) e acessar <code>http://localhost:8000/</code>.</li>
+</ol>
+<p>Não há testes automatizados nem scripts de projeto na pasta.</p>
+<hr>
+<h2 id="8-pendências-e-próximos-passos">8. Pendências e próximos passos<a class="anchor" href="#8-pendências-e-próximos-passos" aria-label="link para esta seção">#</a></h2>
+<p>Os arquivos não contêm TODO/FIXME nem lista de pendências. O que segue é inferido a partir das lacunas da seção 9:</p>
+<ul>
+<li>Decidir o destino de <code>exercises_ideias.md</code> (renomear, ou realmente listar ideias de exercícios).</li>
+<li>Resolver a sobreposição entre Avaliação Física e Avaliação Geral (unificar, ou diferenciar nomes e conteúdo).</li>
+<li>Extrair a sidebar repetida em 8 páginas e as funções duplicadas (<code>classIMC</code>, handler de sexo) para um módulo compartilhado.</li>
+<li>Aplicar no JS as validações de faixa (min/max) hoje só presentes no HTML.</li>
+<li>Corrigir os pontos de fuso horário, arredondamento de pace e zonas obsoletas (9.3).</li>
+<li>Documentar/citar fontes científicas (MET, limiares de cintura, RCA, Brocca, Deurenberg, Uth-Sørensen).</li>
+<li>Adicionar aviso de que os resultados são estimativas e não substituem orientação profissional (inferido: não há tal aviso nas páginas).</li>
+</ul>
+<hr>
+<h2 id="9-lacunas-e-inconsistências">9. Lacunas e inconsistências<a class="anchor" href="#9-lacunas-e-inconsistências" aria-label="link para esta seção">#</a></h2>
+<h3 id="91-duplicações-e-sobreposições">9.1 Duplicações e sobreposições<a class="anchor" href="#91-duplicações-e-sobreposições" aria-label="link para esta seção">#</a></h3>
+<div class="tw"><table>
+<thead>
+<tr>
+<th>Item</th>
+<th>Observação</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><code>avaliacao</code> vs <code>avaliacao-fisica</code></td>
+<td>Ambas calculam IMC com <code>classIMC</code> idêntica e copiada em dois arquivos. A &quot;Física&quot; acrescenta % gordura (Deurenberg), VO2 máx e risco por cintura (94/102 cm e 80/88 cm); a &quot;Geral&quot; acrescenta peso ideal (Brocca), faixa saudável, RCQ e RCA. Os nomes e a descrição (&quot;Avaliação Física&quot; vs &quot;Avaliação Geral de Saúde&quot;) não deixam claro o que as distingue. A idade, campo da Geral, é ignorada; a Física exige idade. Faixas de idade do HTML divergem (máx. 100 vs 120).</td>
+</tr>
+<tr>
+<td><code>gasto-calorico</code> vs <code>consumo-calorico</code></td>
+<td>Não são o mesmo cálculo, mas os nomes são quase sinônimos. Gasto = energia de uma atividade (MET x peso x tempo, sem sexo/idade/altura). Consumo = necessidade diária (TMB Mifflin-St Jeor x fator de atividade + objetivo, com macros). A URL de origem de &quot;consumo&quot; é <code>consumo_kcal_i.htm</code>, mas a página calcula necessidade/meta calórica, não consumo ingerido (inferido do conteúdo). Os dois usam fatores de atividade independentes (MET vs fator 1,2 a 1,9).</td>
+</tr>
+<tr>
+<td>Seletor de sexo</td>
+<td>Cada JS de calculadora registra seu próprio handler de clique para os botões de sexo, ao mesmo tempo em que <code>app.js</code> já tem um handler genérico para <code>.radio-group</code> (redundante).</td>
+</tr>
+<tr>
+<td>Sidebar</td>
+<td>Bloco idêntico copiado em todas as páginas HTML (também nos ícones SVG).</td>
+</tr>
+<tr>
+<td>FCmax</td>
+<td>Calculada com a mesma fórmula (208 - 0,7 x idade) em <code>idade.js</code> (rotulada &quot;Tanaka&quot;) e <code>avaliacao-fisica.js</code> (sem rótulo).</td>
+</tr>
+</tbody></table></div>
+<h3 id="92-inconsistências-de-conteúdo">9.2 Inconsistências de conteúdo<a class="anchor" href="#92-inconsistências-de-conteúdo" aria-label="link para esta seção">#</a></h3>
+<ul>
+<li><code>exercises_ideias.md</code>: nome sugere ideias de exercícios, conteúdo é lista de URLs.</li>
+<li>Pedido citava 9 calculadoras; há 8.</li>
+<li>Classificação de velocidade (<code>classVel</code>): <code>&gt;= 14</code> km/h é &quot;Corrida de Elite&quot;, mas a tabela de referência define Elite como 16 km/h e Avançado 12 km/h; nenhum nível da tabela corresponde exatamente aos limites do código (6, 9, 11, 14).</li>
+<li>RCQ: a tabela da página diz &quot;0,90 a 0,95&quot; moderado e &quot;&gt; 0,95&quot; alto; o código usa <code>&lt; 0,95</code> para moderado, então exatamente 0,95 (homens) ou 0,85 (mulheres) já é &quot;alto&quot;.</li>
+<li>Avaliação Física: a classificação de % gordura e a de cintura existem apenas no código; a página só mostra a tabela de IMC.</li>
+<li>Tabela de zonas de FC mostra &quot;% FC Máx&quot;; com FC de repouso o cálculo é Karvonen (percentual da reserva), e a própria página explica os dois métodos.</li>
+<li>Gasto calórico: &quot;fatias de pão = kcal / 265&quot; usa 265 kcal por fatia, valor questionável (inferido: uma fatia de pão de forma costuma ter bem menos), sem fonte; o rótulo diz &quot;pão de forma&quot;. Duas atividades usam o mesmo emoji (Pular corda e Pilates).</li>
+<li>Fórmula de Naegele no código é &quot;280 dias + ajuste de ciclo&quot;; a regra de Naegele clássica não é descrita no código (apenas rotulada). Os marcos da gestação e valores de MET não têm fonte citada.</li>
+</ul>
+<h3 id="93-possíveis-erros-de-lógica-inferidos-da-leitura-do-código">9.3 Possíveis erros de lógica (inferidos da leitura do código)<a class="anchor" href="#93-possíveis-erros-de-lógica-inferidos-da-leitura-do-código" aria-label="link para esta seção">#</a></h3>
+<ul>
+<li><code>paceStr</code>: se a parte fracionária arredonda para 60 s (ex.: pace 5,9999), o resultado pode ser <code>5&#39;60&quot;</code> em vez de <code>6&#39;00&quot;</code>.</li>
+<li><code>gravidez.js</code> e <code>idade.js</code>: <code>new Date(&#39;AAAA-MM-DD&#39;)</code> é interpretado como UTC enquanto <code>hoje</code> é local; em fusos negativos (ex.: Brasil) as datas exibidas (DPP, concepção) podem aparecer um dia antes e a comparação &quot;data futura&quot; pode divergir em um dia.</li>
+<li><code>idade.js</code>: em erro de validação, <code>#r-zonas</code> não é escondido, então zonas de um cálculo anterior permanecem visíveis. A barra de cada zona usa largura calculada por <code>(pMax - pMin)/0.5</code>, que dá 20% para todas, ou seja, não codifica informação.</li>
+<li>Validações HTML (<code>min</code>/<code>max</code>) não são aplicadas pelo JS: valores como idade 0 em campos com <code>!idade</code> falham, mas valores negativos, minutos acima de 59 ou ciclo fora de 21 a 45 passam.</li>
+<li><code>avaliacao-fisica.js</code>: com FC repouso maior que FCmax o VO2 e as zonas ficam sem sentido (nenhum aviso). A fórmula Uth-Sørensen usa FCmax medida; aqui entra a estimada por 208 - 0,7 x idade (inferido: aproximação do autor).</li>
+<li><code>showErro</code> injeta a mensagem por <code>innerHTML</code>; hoje só recebe strings fixas.</li>
+<li>Estilos não usados por nenhuma página lida: <code>.imc-gauge*</code>, <code>.imc-seg*</code>, <code>.form-grid-3</code>, <code>.r-grid-4</code> (inferido: sobras de versões anteriores).</li>
+<li>Enter: <code>gasto-calorico</code> e <code>conversor</code> não têm atalho; nas demais, o listener global de Enter dispara o cálculo em qualquer foco.</li>
+<li>Nenhum aviso de uso clínico nas páginas de saúde (avaliação, gravidez).</li>
+</ul>
+<hr>
+<h2 id="10-fontes">10. Fontes<a class="anchor" href="#10-fontes" aria-label="link para esta seção">#</a></h2>
+<p>Fontes explícitas nos arquivos:</p>
+<ul>
+<li><code>exercises_ideias.md</code>: URLs <code>http://www.saudeemmovimento.com.br/saude/...</code> (8 páginas, listadas na seção 6).</li>
+<li>Nomes de métodos citados nas páginas ou no código: Mifflin-St Jeor (<code>consumo-calorico.html</code>), Tanaka (<code>idade.html</code>/<code>idade.js</code>), Karvonen (<code>idade.html</code>/<code>idade.js</code>), Deurenberg, Uth-Sørensen, Brocca modificado, Regra de Naegele, conceito de MET (<code>gasto-calorico.html</code>), faixas de IMC (tabela da página). Nenhuma referência bibliográfica completa (autor, ano, periódico) é fornecida nos arquivos.</li>
+<li>Os fatores de conversão (1,60934; 2,20462; 35,274; 3280,84; 1,852; 4,184) estão apenas como constantes no código.</li>
+</ul>
+<p>Arquivos lidos: todos os de <code>projects/fila/tagfit/fit_calculator/</code> (<code>index.html</code>, <code>style.css</code>, <code>exercises_ideias.md</code>, 8 HTML de calculadoras, 9 arquivos JS).</p>
+<footer class="src">Origem: <code>projects-docs/tagfit/FITCALC-FORMULAS.md</code></footer></article>
+<aside class="toc"><b>Nesta página</b><a class="d2" href="#1-visão-geral-e-objetivo">1. Visão geral e objetivo</a><a class="d2" href="#2-conteúdo-da-pasta">2. Conteúdo da pasta</a><a class="d2" href="#3-calculadoras">3. Calculadoras</a><a class="d3" href="#30-padrões-comuns">3.0 Padrões comuns</a><a class="d3" href="#31-avaliação-física-avaliacao-fisicahtml-jsavaliacao-fisicajs">3.1 Avaliação Física (avaliacao-fisica.html + js/avaliacao-fisica.js)</a><a class="d3" href="#32-avaliação-geral-avaliacaohtml-jsavaliacaojs">3.2 Avaliação Geral (avaliacao.html + js/avaliacao.js)</a><a class="d3" href="#33-gasto-calórico-por-atividade-gasto-caloricohtml-jsgasto-caloricojs">3.3 Gasto Calórico por Atividade (gasto-calorico.html + js/gasto-calorico.js)</a><a class="d3" href="#34-consumo-calórico-diário-consumo-caloricohtml-jsconsumo-caloricojs">3.4 Consumo Calórico Diário (consumo-calorico.html + js/consumo-calorico.js)</a><a class="d3" href="#35-conversor-de-unidades-conversorhtml-jsconversorjs">3.5 Conversor de Unidades (conversor.html + js/conversor.js)</a><a class="d3" href="#36-calculadora-de-gravidez-gravidezhtml-jsgravidezjs">3.6 Calculadora de Gravidez (gravidez.html + js/gravidez.js)</a><a class="d3" href="#37-idade-e-frequência-cardíaca-idadehtml-jsidadejs">3.7 Idade e Frequência Cardíaca (idade.html + js/idade.js)</a><a class="d3" href="#38-velocidade-e-pace-velocidadehtml-jsvelocidadejs">3.8 Velocidade e Pace (velocidade.html + js/velocidade.js)</a><a class="d2" href="#4-navegação-index-e-arquitetura">4. Navegação (index) e arquitetura</a><a class="d3" href="#41-navegação">4.1 Navegação</a><a class="d3" href="#42-jsappjs-carregado-antes-do-script-de-cada-página">4.2 js/app.js (carregado antes do script de cada página)</a><a class="d3" href="#43-arquitetura-e-tecnologias">4.3 Arquitetura e tecnologias</a><a class="d2" href="#5-design">5. Design</a><a class="d2" href="#6-ideias-de-exercícios">6. Ideias de exercícios</a><a class="d2" href="#7-como-executar">7. Como executar</a><a class="d2" href="#8-pendências-e-próximos-passos">8. Pendências e próximos passos</a><a class="d2" href="#9-lacunas-e-inconsistências">9. Lacunas e inconsistências</a><a class="d3" href="#91-duplicações-e-sobreposições">9.1 Duplicações e sobreposições</a><a class="d3" href="#92-inconsistências-de-conteúdo">9.2 Inconsistências de conteúdo</a><a class="d3" href="#93-possíveis-erros-de-lógica-inferidos-da-leitura-do-código">9.3 Possíveis erros de lógica (inferidos da leitura do código)</a><a class="d2" href="#10-fontes">10. Fontes</a></aside></div></main>
+<script type="module">window.PD_MERMAID="https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.esm.min.mjs"</script><script>window.PD_ROOT="../"</script><script src="../_static/app.js"></script></body></html>

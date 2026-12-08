@@ -1,0 +1,356 @@
+<!doctype html><html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Music School Admin — painel de gestão da escola de música · Music School Admin</title><link rel="stylesheet" href="../_static/app.css">
+<style>:root{--accent:#170338}html[data-theme=dark]{--accent:#170338}</style>
+<script>(function(){var t=localStorage.getItem('pd-theme')||(matchMedia('(prefers-color-scheme:dark)').matches?'dark':'light');document.documentElement.dataset.theme=t})()</script></head><body class="proj"><header class="top"><a class="brand" href="../index.html"><span class="dot"></span>Projetos</a>
+<div class="search"><input id="q" type="search" placeholder="Buscar em todos os projetos…" autocomplete="off"><div id="res" hidden></div></div>
+<button id="theme" type="button" title="Alternar claro/escuro">◐</button></header>
+<main class="wrap"><section class="phead"><img class="plogo" src="assets/logo.svg" alt=""><div><h1>Music School Admin</h1><p>painel de gestão da escola de música</p><div class="chips"><span class="chip estado e-especificado">especificado</span><span class="chip">Web desktop-first</span></div></div></section>
+<nav class="tabs"><a href="index.html" class="on">Documentação</a><a href="_prototipos.html" class="">Protótipos</a><a href="_assets.html" class="">Assets <small>3</small></a><a href="_design.html" class="">Design</a></nav>
+<div class="cols"><aside class="docs"><b>Documentos</b><a href="index.html" class="on">Documentação<small>DOCUMENTACAO.md</small></a><a href="ARQUITETURA.html" class="">Arquitetura<small>ARQUITETURA.md</small></a><a href="STITCH-PROMPTS.html" class="">Prompts do Stitch<small>STITCH-PROMPTS.md</small></a></aside>
+<article class="md"><h1 id="music-school-admin-painel-de-gestão-da-escola-de-música">Music School Admin — painel de gestão da escola de música<a class="anchor" href="#music-school-admin-painel-de-gestão-da-escola-de-música" aria-label="link para esta seção">#</a></h1>
+<p><img src="assets/banner.svg" alt="Music School Admin: painel da escola de música" loading="lazy"></p>
+<div class="tw"><table>
+<thead>
+<tr>
+<th>Ficha</th>
+<th></th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Estado</td>
+<td>especificado</td>
+</tr>
+<tr>
+<td>Atualizado em</td>
+<td>2026-12-08</td>
+</tr>
+<tr>
+<td>Plataforma</td>
+<td>Web desktop-first, com PWA responsivo para instrutor, aluno e responsável</td>
+</tr>
+<tr>
+<td>Stack</td>
+<td>Next.js 14+ (React, TypeScript), NestJS com Fastify, PostgreSQL, Prisma, Redis e Socket.IO</td>
+</tr>
+<tr>
+<td>Código</td>
+<td>ainda não há (só documentação e ~30 telas geradas no Google Stitch)</td>
+</tr>
+</tbody></table></div>
+<blockquote>
+<p><strong>Fonte:</strong> a <a href="ARQUITETURA.html">ARQUITETURA.md</a> (1.185 linhas, 5 partes: decisões, arquitetura, boas práticas, roteiro, prompt de UI) e o <a href="STITCH-PROMPTS.html">STITCH-PROMPTS.md</a>. Este arquivo é a porta de entrada; o detalhe técnico (schema SQL completo, rotas, Dockerfile, CI) mora na ARQUITETURA. É o lado administrativo do mesmo produto do app do aluno, o <span class="ext" title="Este arquivo fica fora da plataforma">Geração Sonora</span>. A triagem da seção 2 é <strong>proposta</strong>.</p>
+</blockquote>
+<h2 id="1-visão">1. Visão<a class="anchor" href="#1-visão" aria-label="link para esta seção">#</a></h2>
+<p><strong>Em uma frase:</strong> a secretaria e a coordenação gerem alunos, turmas, matrículas, agenda, presença e mensalidades de uma escola de música num só painel.</p>
+<p><strong>Problema e público:</strong> a escola gere alunos (inclusive menores, com responsáveis), instrutores, turmas individuais e em grupo, cobranças e inadimplência, materiais, avaliações e recitais. O uso é majoritariamente em navegador de trabalho (até 8 h por dia pela secretaria), com carga moderada (dezenas a poucas centenas de usuários simultâneos) e dados sensíveis de menores (LGPD).</p>
+<p><strong>Perfis de acesso:</strong> <code>admin</code> (tudo), <code>instructor</code> (suas turmas, alunos e avaliações), <code>student</code> e <code>guardian</code> (dados próprios ou do dependente, quase só leitura).</p>
+<p><strong>Princípios</strong></p>
+<ol>
+<li><strong>TypeScript de ponta a ponta</strong>, com DTOs e validação compartilháveis.</li>
+<li><strong>Consistência transacional</strong> em matrícula, turma e pagamento: PostgreSQL com ACID.</li>
+<li><strong>Cada perfil vê só o seu</strong>, verificado na camada de serviço, não só na tela.</li>
+<li><strong>Tarefa pesada vai para fila</strong>, nunca síncrona na requisição.</li>
+</ol>
+<h2 id="2-escopo">2. Escopo<a class="anchor" href="#2-escopo" aria-label="link para esta seção">#</a></h2>
+<p>Triagem <strong>proposta</strong>: a ARQUITETURA define 14 telas e 11 sprints, sem separar MVP.</p>
+<div class="tw"><table>
+<thead>
+<tr>
+<th>Funcionalidade</th>
+<th>Triagem</th>
+<th>Observação</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Login, RBAC e recuperação de senha</td>
+<td>essencial</td>
+<td>Cadastro só por admin; sem auto-cadastro</td>
+</tr>
+<tr>
+<td>Alunos, responsáveis e instrutores</td>
+<td>essencial</td>
+<td>Exclusão de aluno é lógica</td>
+</tr>
+<tr>
+<td>Turmas (individual ou grupo) e matrículas</td>
+<td>essencial</td>
+<td>Núcleo do domínio</td>
+</tr>
+<tr>
+<td>Agenda recorrente e presença</td>
+<td>essencial</td>
+<td>Falta definir a geração de sessões (seção 9)</td>
+</tr>
+<tr>
+<td>Financeiro: cobrança mensal, marcar pago, inadimplência</td>
+<td>essencial</td>
+<td>Sem gateway de pagamento</td>
+</tr>
+<tr>
+<td>Dashboard com KPIs</td>
+<td>essencial</td>
+<td>Alunos ativos, receita, inadimplência, turmas</td>
+</tr>
+<tr>
+<td>Materiais didáticos e avaliações de progresso</td>
+<td>depois</td>
+<td>Upload por URL assinada (R2 ou S3)</td>
+</tr>
+<tr>
+<td>Eventos e recitais</td>
+<td>depois</td>
+<td>Inscrição com capacidade</td>
+</tr>
+<tr>
+<td>Notificações em tempo real</td>
+<td>depois</td>
+<td>Socket.IO com Redis</td>
+</tr>
+<tr>
+<td>Portal do aluno e do responsável (PWA)</td>
+<td>depois</td>
+<td>&quot;Versão reduzida&quot;, sem escopo claro</td>
+</tr>
+<tr>
+<td>Repasse a instrutores (<code>hourly_rate</code>)</td>
+<td>cortar do MVP</td>
+<td>O campo existe, sem fluxo</td>
+</tr>
+</tbody></table></div>
+<p><strong>MVP:</strong> do Sprint 0 ao 6: ambiente, auth, alunos, instrutores, turmas, matrículas, agenda e financeiro com jobs. <strong>Pronto quando</strong> a secretaria matricula um aluno numa turma, a primeira cobrança nasce junto e o relatório de inadimplência funciona.</p>
+<h2 id="3-telas-e-fluxos">3. Telas e fluxos<a class="anchor" href="#3-telas-e-fluxos" aria-label="link para esta seção">#</a></h2>
+<p>14 telas previstas (Parte 5 da ARQUITETURA); o Stitch já gerou cerca de 30, sem mapeamento entre as duas contagens.</p>
+<div class="tw"><table>
+<thead>
+<tr>
+<th>Tela</th>
+<th>O que se faz nela</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Login</td>
+<td>Entrar (painel dividido: ilustração musical e formulário)</td>
+</tr>
+<tr>
+<td>Dashboard</td>
+<td>Ver 4 KPIs, receita de 12 meses, próximas aulas de hoje e pagamentos pendentes</td>
+</tr>
+<tr>
+<td>Alunos</td>
+<td>Filtrar, paginar e abrir o perfil; &quot;+ Novo Aluno&quot;</td>
+</tr>
+<tr>
+<td>Nova matrícula (wizard)</td>
+<td>Aluno, responsável (se menor), turma e confirmação de pagamento, em 4 etapas</td>
+</tr>
+<tr>
+<td>Perfil do aluno</td>
+<td>Abas: visão geral, matrículas, frequência, pagamentos e avaliações</td>
+</tr>
+<tr>
+<td>Turmas</td>
+<td>Alternar grade e lista; ver a ocupação (8/10)</td>
+</tr>
+<tr>
+<td>Agenda</td>
+<td>Calendário semanal; no drawer, registrar presença, reagendar ou cancelar</td>
+</tr>
+<tr>
+<td>Financeiro</td>
+<td>Cobranças, &quot;Marcar como Pago&quot;, receita por instrumento e inadimplência</td>
+</tr>
+<tr>
+<td>Materiais, Avaliações, Eventos</td>
+<td>Subir arquivos por turma, lançar notas técnica e teórica (0 a 10) e inscrever alunos</td>
+</tr>
+<tr>
+<td>Configurações</td>
+<td>Perfil, escola, usuários e permissões, notificações</td>
+</tr>
+<tr>
+<td>Portal do instrutor e do aluno</td>
+<td>Versões mobile com navegação inferior</td>
+</tr>
+</tbody></table></div>
+<p><strong>Fluxo principal</strong></p>
+<pre class="mermaid" data-src="flowchart LR
+    A[&quot;Cadastrar aluno e responsável&quot;] --&gt; B[&quot;Escolher turma com vaga&quot;] --&gt; C[&quot;Matrícula + 1ª cobrança + vaga, numa transação&quot;] --&gt; D[&quot;Sessões e presença&quot;] --&gt; E[&quot;Cobrança mensal&quot;] --&gt; F[&quot;Pago ou inadimplente&quot;]">flowchart LR
+    A[&quot;Cadastrar aluno e responsável&quot;] --&gt; B[&quot;Escolher turma com vaga&quot;] --&gt; C[&quot;Matrícula + 1ª cobrança + vaga, numa transação&quot;] --&gt; D[&quot;Sessões e presença&quot;] --&gt; E[&quot;Cobrança mensal&quot;] --&gt; F[&quot;Pago ou inadimplente&quot;]</pre>
+<h2 id="4-regras-de-negócio">4. Regras de negócio<a class="anchor" href="#4-regras-de-negócio" aria-label="link para esta seção">#</a></h2>
+<ol>
+<li>Matrícula só existe com aluno e turma; matrícula ativa duplicada é impedida (índice único parcial) e turma lotada retorna <code>409</code>.</li>
+<li>Criar turma valida o <strong>conflito de agenda do instrutor</strong> (<code>400</code>). Excluir turma com matrículas ativas retorna <code>409</code>; turma com histórico é arquivada.</li>
+<li>&quot;Criar matrícula + primeira cobrança + decrementar vaga&quot; é <strong>atômica</strong> (<code>prisma.$transaction</code>); a vaga sob concorrência usa <code>SELECT ... FOR UPDATE</code>.</li>
+<li>Um job mensal gera as cobranças; um lembrete avisa 24 h antes da aula; após N dias de atraso a cobrança vira inadimplente.</li>
+<li>Excluir aluno é lógico (<code>enrollment_status = inactive</code>).</li>
+<li>Instrutor só vê as próprias turmas e alunos; responsável só vê alunos vinculados em <code>guardians_students</code>.</li>
+<li>Só o admin cria usuários; o novo usuário recebe um e-mail para definir a senha.</li>
+<li>Tokens: acesso JWT de 15 min em memória e refresh de 7 dias em cookie <code>HttpOnly; Secure; SameSite=Strict</code>, nunca em <code>localStorage</code>.</li>
+<li>Limites: 100 requisições por minuto no geral e 5 por minuto no login.</li>
+</ol>
+<h2 id="5-dados-e-arquitetura">5. Dados e arquitetura<a class="anchor" href="#5-dados-e-arquitetura" aria-label="link para esta seção">#</a></h2>
+<pre class="mermaid" data-src="flowchart TB
+    W[&quot;Next.js: painel admin, instrutor, portal PWA&quot;] --&gt;|&quot;HTTPS + JWT&quot;| A[&quot;NestJS + Fastify: guards, serviços, jobs&quot;]
+    W --&gt;|&quot;WSS Socket.IO&quot;| A
+    A --&gt; P[(&quot;PostgreSQL via Prisma&quot;)]
+    A --&gt; R[(&quot;Redis: cache, BullMQ, pub/sub&quot;)]
+    A --&gt; S[&quot;Cloudflare R2 ou S3: URLs assinadas&quot;]">flowchart TB
+    W[&quot;Next.js: painel admin, instrutor, portal PWA&quot;] --&gt;|&quot;HTTPS + JWT&quot;| A[&quot;NestJS + Fastify: guards, serviços, jobs&quot;]
+    W --&gt;|&quot;WSS Socket.IO&quot;| A
+    A --&gt; P[(&quot;PostgreSQL via Prisma&quot;)]
+    A --&gt; R[(&quot;Redis: cache, BullMQ, pub/sub&quot;)]
+    A --&gt; S[&quot;Cloudflare R2 ou S3: URLs assinadas&quot;]</pre>
+<p>Relações centrais: <code>users</code> 1:1 com <code>students</code> e <code>instructors</code> (aluno menor pode não ter <code>user</code>); <code>guardians_students</code> N:N; <code>classes</code> ← <code>enrollments</code> → <code>payments</code>; <code>classes</code> → <code>class_sessions</code> → <code>attendance</code>; <code>students</code> → <code>assessments</code>; <code>events</code> ← <code>event_registrations</code>. São cerca de 14 tabelas. O schema SQL, as rotas <code>/api/v1</code>, a estrutura de pastas, a segurança, os testes e o DevOps estão na <a href="ARQUITETURA.html">ARQUITETURA.md</a>.</p>
+<h2 id="6-identidade-visual">6. Identidade visual<a class="anchor" href="#6-identidade-visual" aria-label="link para esta seção">#</a></h2>
+<p><strong>Estilo &quot;Melodic Enterprise&quot;:</strong> estrutura funcional do Material Design 3 com estética clássica-moderna, a elegância de um conservatório.</p>
+<p><img src="assets/logo.svg" alt="O logo do Music School Admin" loading="lazy"></p>
+<p><strong>Logo:</strong> três notas douradas subindo numa pauta de cinco linhas, sobre o indigo profundo. A pauta lembra a música e as notas em escada lembram um gráfico de crescimento, o que o painel mostra. Arquivos: <a href="assets/logo.svg">logo.svg</a> (ícone), <a href="assets/mark.svg">mark.svg</a> (só o símbolo) e <a href="assets/banner.svg">banner.svg</a> (os números dos cartões são ilustrativos).</p>
+<div class="tw"><table>
+<thead>
+<tr>
+<th>Token</th>
+<th>Valor</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Primária (Deep Indigo)</td>
+<td><code>#170338</code>; container e hover <code>#2d1b4e</code></td>
+</tr>
+<tr>
+<td>Secundária (Gold)</td>
+<td><code>#735c00</code>; container <code>#fed65b</code> (CTAs e destaques premium)</td>
+</tr>
+<tr>
+<td>Fundo / cards</td>
+<td><code>#f8f9fa</code> / <code>#ffffff</code></td>
+</tr>
+<tr>
+<td>Texto principal / secundário</td>
+<td><code>#1a1a1a</code> / <code>#6b6b6b</code></td>
+</tr>
+<tr>
+<td>Sucesso / alerta / erro</td>
+<td><code>#2e7d32</code> / <code>#b45309</code> / <code>#c62828</code></td>
+</tr>
+<tr>
+<td>Títulos / corpo</td>
+<td>EB Garamond (500 e 600) / Inter (400 a 600)</td>
+</tr>
+<tr>
+<td>Layout</td>
+<td>Sidebar fixa de 280 px em indigo com borda esquerda dourada no item ativo, container de até 1440 px, cards com raio 16 px e botões e campos com 8 px, grid de 8 px</td>
+</tr>
+</tbody></table></div>
+<p>Responsividade: desktop a partir de 1440 px; tablet de 768 a 1439 px com sidebar compacta de 72 px; mobile até 767 px com navegação inferior. O projeto de UI no Stitch (dispositivo desktop, última atualização 2026-08-14) está registrado no <a href="STITCH-PROMPTS.html">STITCH-PROMPTS.md</a>, e o prompt único de UI é a Parte 5 da ARQUITETURA.</p>
+<h2 id="7-como-rodar-ou-visualizar">7. Como rodar ou visualizar<a class="anchor" href="#7-como-rodar-ou-visualizar" aria-label="link para esta seção">#</a></h2>
+<p>Não há código. Ler a <a href="ARQUITETURA.html">ARQUITETURA.md</a> e abrir o projeto no Stitch (link no <a href="STITCH-PROMPTS.html">STITCH-PROMPTS.md</a>, exige acesso). Para a implementação, a ARQUITETURA cita <code>docker-compose up</code> (Postgres, Redis e API), <code>npx prisma generate</code>, <code>npm run dev</code>, <code>npm run lint</code>, <code>npm run test</code> e <code>npm run test:e2e</code>.</p>
+<h2 id="8-roteiro">8. Roteiro<a class="anchor" href="#8-roteiro" aria-label="link para esta seção">#</a></h2>
+<p>Sprints de 7 dias, 11 no total (0 a 10), cerca de 77 dias (inferido).</p>
+<div class="tw"><table>
+<thead>
+<tr>
+<th>Sprint</th>
+<th>Entrega</th>
+<th>Pronto quando</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>0</td>
+<td>Ambiente, Docker, schema Prisma inicial, Next.js e CI</td>
+<td><code>docker-compose up</code> sobe e o CI fica verde</td>
+</tr>
+<tr>
+<td>1</td>
+<td>Modelagem, usuários e auth</td>
+<td>Login com tokens; <code>401</code> sem token</td>
+</tr>
+<tr>
+<td>2</td>
+<td>Design system, layout base e login (front)</td>
+<td>Login integrado com refresh automático</td>
+</tr>
+<tr>
+<td>3</td>
+<td>Alunos</td>
+<td>Listagem paginada, wizard e perfil</td>
+</tr>
+<tr>
+<td>4</td>
+<td>Instrutores e turmas</td>
+<td>Conflito de horário validado; ocupação X/Y</td>
+</tr>
+<tr>
+<td>5</td>
+<td>Matrículas e agenda</td>
+<td>Capacidade respeitada; calendário a partir da recorrência</td>
+</tr>
+<tr>
+<td>6</td>
+<td>Financeiro e jobs</td>
+<td>Job mensal; marcar pago; relatório de inadimplência</td>
+</tr>
+<tr>
+<td>7</td>
+<td>Presença, materiais e avaliações</td>
+<td>Presença por sessão, upload e notas</td>
+</tr>
+<tr>
+<td>8</td>
+<td>Notificações em tempo real e eventos</td>
+<td>Aviso de pagamento e reagendamento</td>
+</tr>
+<tr>
+<td>9</td>
+<td>Portal do aluno e KPIs</td>
+<td>Dashboard com dados reais; escopo de <code>guardian</code> com <code>403</code> testado</td>
+</tr>
+<tr>
+<td>10</td>
+<td>E2E, polimento e deploy</td>
+<td>Produção no ar, Playwright no CI, checklist LGPD</td>
+</tr>
+</tbody></table></div>
+<h2 id="9-pontos-em-aberto">9. Pontos em aberto<a class="anchor" href="#9-pontos-em-aberto" aria-label="link para esta seção">#</a></h2>
+<ul>
+<li><input disabled="" type="checkbox"> Revisar a triagem da seção 2 e definir o MVP.</li>
+<li><input disabled="" type="checkbox"> <strong>Unificar com o app do aluno:</strong> decidir se o app do <span class="ext" title="Este arquivo fica fora da plataforma">Geração Sonora</span> é o PWA deste painel ou um app Flutter consumindo a API NestJS; os dois design systems (Sonora Aurora e Melodic Enterprise) são diferentes.</li>
+<li><input disabled="" type="checkbox"> A tabela <code>refresh_tokens</code> é citada no login, mas falta no schema SQL.</li>
+<li><input disabled="" type="checkbox"> O índice de matrícula ativa é parcial; o Prisma exige SQL manual na migration (inferido).</li>
+<li><input disabled="" type="checkbox"> Geração de <code>class_sessions</code>: não há job nem endpoint, nem regra de horizonte, feriados ou férias.</li>
+<li><input disabled="" type="checkbox"> Endpoints ausentes: instrumentos, vínculo de responsáveis fora do <code>POST /students</code>, configurações da escola, exportação e exclusão LGPD, edição de avaliações, desconto e cobrança manual, busca global.</li>
+<li><input disabled="" type="checkbox"> Criação do <code>user</code> do aluno ou responsável a partir de <code>POST /students</code> não é detalhada.</li>
+<li><input disabled="" type="checkbox"> Pagamento: <code>pix</code>, <code>boleto</code> e <code>card</code> sem gateway; &quot;dia da cobrança&quot; e &quot;N dias&quot; de inadimplência sem onde configurar.</li>
+<li><input disabled="" type="checkbox"> <code>notifications.type</code> não cobre lembretes de aula; preferências de notificação não são modeladas.</li>
+<li><input disabled="" type="checkbox"> Compatibilidade do adapter Fastify com o gateway Socket.IO não foi discutida; hospedagem do back (Railway ou Render) em aberto.</li>
+<li><input disabled="" type="checkbox"> Mapear as ~30 telas do Stitch para as 14 do prompt.</li>
+<li><input disabled="" type="checkbox"> Repasse a instrutores (<code>hourly_rate</code>) sem fluxo.</li>
+<li><input disabled="" type="checkbox"> <strong>Duas cópias:</strong> a original fica em <code>fila/music-school-admin/</code> (ver <span class="ext" title="Este arquivo fica fora da plataforma">PADRAO.md</span>) e <code>projects-docs/music-school-admin/</code> é uma cópia para o índice de documentação dos projetos. Atualizar as duas juntas.</li>
+</ul>
+<h2 id="10-arquivos-e-fontes">10. Arquivos e fontes<a class="anchor" href="#10-arquivos-e-fontes" aria-label="link para esta seção">#</a></h2>
+<div class="tw"><table>
+<thead>
+<tr>
+<th>Arquivo</th>
+<th>Conteúdo</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><a href="ARQUITETURA.html">ARQUITETURA.md</a></td>
+<td>Decisões tecnológicas, arquitetura, schema SQL, API, boas práticas, 11 sprints e o prompt de UI</td>
+</tr>
+<tr>
+<td><a href="STITCH-PROMPTS.html">STITCH-PROMPTS.md</a></td>
+<td>Registro do projeto de UI no Google Stitch e o design system &quot;Melodic Enterprise&quot;</td>
+</tr>
+<tr>
+<td><a href="assets/">assets/</a></td>
+<td>Logo, símbolo e banner</td>
+</tr>
+<tr>
+<td><a href="design/design-system.html" target="_blank" rel="noopener">design/design-system.html</a> e <a href="design/storybook.html" target="_blank" rel="noopener">design/storybook.html</a></td>
+<td>Design system (cores, fontes, formas) e catálogo de componentes, gerados de <a href="design/design.json">design/design.json</a> com <code>node scripts/gtw proto projeto &lt;pasta&gt;</code></td>
+</tr>
+</tbody></table></div>
+<footer class="src">Origem: <code>projects-docs/music-school-admin/DOCUMENTACAO.md</code></footer></article>
+<aside class="toc"><b>Nesta página</b><a class="d2" href="#1-visão">1. Visão</a><a class="d2" href="#2-escopo">2. Escopo</a><a class="d2" href="#3-telas-e-fluxos">3. Telas e fluxos</a><a class="d2" href="#4-regras-de-negócio">4. Regras de negócio</a><a class="d2" href="#5-dados-e-arquitetura">5. Dados e arquitetura</a><a class="d2" href="#6-identidade-visual">6. Identidade visual</a><a class="d2" href="#7-como-rodar-ou-visualizar">7. Como rodar ou visualizar</a><a class="d2" href="#8-roteiro">8. Roteiro</a><a class="d2" href="#9-pontos-em-aberto">9. Pontos em aberto</a><a class="d2" href="#10-arquivos-e-fontes">10. Arquivos e fontes</a></aside></div></main>
+<script type="module">window.PD_MERMAID="https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.esm.min.mjs"</script><script>window.PD_ROOT="../"</script><script src="../_static/app.js"></script></body></html>

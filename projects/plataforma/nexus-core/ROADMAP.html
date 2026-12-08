@@ -1,0 +1,49 @@
+<!doctype html><html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Nexus Core — Proposta de Roadmap · Nexus Core</title><link rel="stylesheet" href="../_static/app.css">
+<style>:root{--accent:#1e3a8a}html[data-theme=dark]{--accent:#1e3a8a}</style>
+<script>(function(){var t=localStorage.getItem('pd-theme')||(matchMedia('(prefers-color-scheme:dark)').matches?'dark':'light');document.documentElement.dataset.theme=t})()</script></head><body class="proj"><header class="top"><a class="brand" href="../index.html"><span class="dot"></span>Projetos</a>
+<div class="search"><input id="q" type="search" placeholder="Buscar em todos os projetos…" autocomplete="off"><div id="res" hidden></div></div>
+<button id="theme" type="button" title="Alternar claro/escuro">◐</button></header>
+<main class="wrap"><section class="phead"><img class="plogo" src="assets/logo.svg" alt=""><div><h1>Nexus Core</h1><p>portfólio com painel para editar o próprio conteúdo</p><div class="chips"><span class="chip estado e-prototipo">prototipo</span><span class="chip">Web primeiro</span></div></div></section>
+<nav class="tabs"><a href="index.html" class="on">Documentação</a><a href="_prototipos.html" class="">Protótipos <small>1</small></a><a href="_assets.html" class="">Assets <small>4</small></a><a href="_design.html" class="">Design</a></nav>
+<div class="cols"><aside class="docs"><b>Documentos</b><a href="index.html" class="">Documentação<small>DOCUMENTACAO.md</small></a><a href="ROADMAP.html" class="on">Roadmap<small>ROADMAP.md</small></a><a href="STITCH-PROMPTS.html" class="">Prompts do Stitch<small>STITCH-PROMPTS.md</small></a><a href="ESTADO-ATUAL.html" class="">Nexus Core — Estado Atual<small>ESTADO-ATUAL.md</small></a></aside>
+<article class="md"><h1 id="nexus-core-proposta-de-roadmap">Nexus Core — Proposta de Roadmap<a class="anchor" href="#nexus-core-proposta-de-roadmap" aria-label="link para esta seção">#</a></h1>
+<blockquote>
+<p>Baseado no gap real entre o design já pronto e validado (<a href="ESTADO-ATUAL.html">ESTADO-ATUAL.md</a>) e um app Flutter publicável. O design não precisa ser reinventado — <code>DESIGN_GUIDELINES.md</code> já tem paleta, tipografia, espaçamento e até nomes de classe Flutter sugeridos. O trabalho é construir a partir dele.</p>
+<p>Protótipo de UI: <a href="nexus-core.html" target="_blank" rel="noopener">nexus-core.html</a> — Home pública, login e dashboard admin (Perfil, Projetos, Experiências, Habilidades) num único arquivo navegável, fiel ao design system existente. O ícone de engrenagem no header da Home leva ao login; &quot;Entrar&quot; leva ao dashboard; &quot;Voltar ao portfólio&quot;/&quot;Sair&quot; retornam à Home.</p>
+</blockquote>
+<h2 id="prioridade-0-conteúdo-real-antes-de-código">Prioridade 0 — Conteúdo real antes de código<a class="anchor" href="#prioridade-0-conteúdo-real-antes-de-código" aria-label="link para esta seção">#</a></h2>
+<p>Não vale a pena implementar telas em cima de dados fictícios (<code>seuusuario</code>, <code>TechCorp Solutions</code>, <code>projeto1.com</code>). Antes de programar:</p>
+<ol>
+<li>Preencher <code>hero</code> (nome, título, subtítulo, stats reais, links reais).</li>
+<li>Escolher os projetos reais a exibir — de preferência os que também estão no backlog do <code>guides/projects</code> (Tagfit, Imaji, Instagram Clone, Beatspan) assim que tiverem algo publicável.</li>
+<li>Escrever as experiências profissionais reais.</li>
+<li>Decidir as categorias de skill reais (Frontend/Backend/DevOps/Soft Skills é só o placeholder do protótipo).</li>
+</ol>
+<h2 id="prioridade-1-site-público-em-flutter-web">Prioridade 1 — Site público em Flutter Web<a class="anchor" href="#prioridade-1-site-público-em-flutter-web" aria-label="link para esta seção">#</a></h2>
+<p>O uso principal de um portfólio é ser visto na web, então o primeiro alvo de build é <code>flutter build web</code>, não mobile.</p>
+<ul>
+<li>Portar o <code>DESIGN_GUIDELINES.md</code> para um <code>AppTheme</code>/<code>AppColors</code>/<code>AppTypography</code> Dart (a seção &quot;Implementação Flutter&quot; do próprio guia já dá o ponto de partida).</li>
+<li>Implementar as 5 seções na ordem do protótipo: Header (nav + social links) → Hero → Skills → Experience → Projects → Contact → Footer.</li>
+<li>Modelo de dados: portar <code>PortfolioData</code>/<code>Project</code>/<code>Experience</code>/<code>SkillCategory</code> de <code>portfolioData.ts</code> para classes Dart equivalentes.</li>
+<li>Persistência inicial: <code>shared_preferences</code> local é suficiente para replicar o comportamento do protótipo (dado estático, editado raramente).</li>
+<li>Sem rotas de admin nesta fase — publicar o site com dados fixos no código já entrega valor (é o portfólio, a peça mais visível do trabalho).</li>
+</ul>
+<h2 id="prioridade-2-responsividade-mobiletablet">Prioridade 2 — Responsividade mobile/tablet<a class="anchor" href="#prioridade-2-responsividade-mobiletablet" aria-label="link para esta seção">#</a></h2>
+<p>O protótipo React é desktop-first com um breakpoint <code>md:</code> para mobile (menu hambúrguer). Definir os 3 breakpoints do <code>DESIGN_GUIDELINES.md</code> (&lt; 768 / 768–1024 / 1024+) como <code>LayoutBuilder</code>/<code>MediaQuery</code> no Flutter, já que o mesmo código também vai rodar como app mobile nativo, não só web.</p>
+<h2 id="prioridade-3-painel-admin-opcional-decisão-a-tomar">Prioridade 3 — Painel admin (opcional, decisão a tomar)<a class="anchor" href="#prioridade-3-painel-admin-opcional-decisão-a-tomar" aria-label="link para esta seção">#</a></h2>
+<p>O protótipo tem login + dashboard CRUD completo, mas com autenticação hardcoded no client — inaceitável fora de um protótipo. Antes de portar essa parte, decidir:</p>
+<ul>
+<li>Vale a pena ter um painel admin dentro do próprio app, ou é mais simples editar o conteúdo direto no código Dart e fazer redeploy quando mudar? (Para um portfólio pessoal atualizado raramente, a segunda opção é mais barata e mais segura.)</li>
+<li>Se o painel for mesmo necessário: precisa de autenticação real (não usuário/senha no client) e de um lugar para persistir os dados editados que não seja <code>localStorage</code> do navegador — provavelmente um backend mínimo (ex: Firebase, já presente no ecossistema de outros projetos do backlog) ou um CMS headless.</li>
+</ul>
+<h2 id="prioridade-4-deploy">Prioridade 4 — Deploy<a class="anchor" href="#prioridade-4-deploy" aria-label="link para esta seção">#</a></h2>
+<ul>
+<li>Web: <code>flutter build web</code> → Vercel/Netlify/Firebase Hosting (mesmas opções já usadas em outros docs do backlog, ex: Instagram Clone).</li>
+<li>Domínio próprio apontando para o portfólio publicado.</li>
+</ul>
+<h2 id="observação-sobre-o-beatspan-e-demais-projetos">Observação sobre o Beatspan e demais projetos<a class="anchor" href="#observação-sobre-o-beatspan-e-demais-projetos" aria-label="link para esta seção">#</a></h2>
+<p>Assim que Tagfit, Imaji, Instagram Clone ou Beatspan tiverem algo publicável (link ao vivo, repositório público, screenshot real), eles são candidatos naturais a entrar em <code>ProjectsSection</code> do Nexus Core — os dois backlogs se conectam por aí.</p>
+<footer class="src">Origem: <code>projects-docs/nexus-core/ROADMAP.md</code></footer></article>
+<aside class="toc"><b>Nesta página</b><a class="d2" href="#prioridade-0-conteúdo-real-antes-de-código">Prioridade 0 — Conteúdo real antes de código</a><a class="d2" href="#prioridade-1-site-público-em-flutter-web">Prioridade 1 — Site público em Flutter Web</a><a class="d2" href="#prioridade-2-responsividade-mobiletablet">Prioridade 2 — Responsividade mobile/tablet</a><a class="d2" href="#prioridade-3-painel-admin-opcional-decisão-a-tomar">Prioridade 3 — Painel admin (opcional, decisão a tomar)</a><a class="d2" href="#prioridade-4-deploy">Prioridade 4 — Deploy</a><a class="d2" href="#observação-sobre-o-beatspan-e-demais-projetos">Observação sobre o Beatspan e demais projetos</a></aside></div></main>
+<script type="module">window.PD_MERMAID="https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.esm.min.mjs"</script><script>window.PD_ROOT="../"</script><script src="../_static/app.js"></script></body></html>

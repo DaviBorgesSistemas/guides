@@ -1,0 +1,326 @@
+<!doctype html><html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Beatspan — Débitos e riscos · Beatspan</title><link rel="stylesheet" href="../_static/app.css">
+<style>:root{--accent:#FF1B8D}html[data-theme=dark]{--accent:#FF1B8D}</style>
+<script>(function(){var t=localStorage.getItem('pd-theme')||(matchMedia('(prefers-color-scheme:dark)').matches?'dark':'light');document.documentElement.dataset.theme=t})()</script></head><body class="proj"><header class="top"><a class="brand" href="../index.html"><span class="dot"></span>Projetos</a>
+<div class="search"><input id="q" type="search" placeholder="Buscar em todos os projetos…" autocomplete="off"><div id="res" hidden></div></div>
+<button id="theme" type="button" title="Alternar claro/escuro">◐</button></header>
+<main class="wrap"><section class="phead"><img class="plogo" src="assets/icon.png" alt=""><div><h1>Beatspan</h1><p>jogo de cartas de música com QR code</p><div class="chips"><span class="chip estado e-pausado">pausado</span><span class="chip">Android</span></div></div></section>
+<nav class="tabs"><a href="index.html" class="on">Documentação</a><a href="_prototipos.html" class="">Protótipos <small>2</small></a><a href="_assets.html" class="">Assets <small>3</small></a><a href="_design.html" class="">Design</a></nav>
+<div class="cols"><aside class="docs"><b>Documentos</b><a href="index.html" class="">Documentação<small>DOCUMENTACAO.md</small></a><a href="ARQUITETURA.html" class="">Arquitetura<small>ARQUITETURA.md</small></a><a href="ROADMAP.html" class="">Roadmap<small>ROADMAP.md</small></a><a href="DEBITOS-E-RISCOS.html" class="on">Débitos e riscos<small>DEBITOS-E-RISCOS.md</small></a><a href="STITCH-PROMPTS.html" class="">Prompts do Stitch<small>STITCH-PROMPTS.md</small></a><a href="GERAR-SHA1.html" class="">Como gerar o SHA-1 / SHA-256 do keystore de debug<small>GERAR-SHA1.md</small></a><a href="PIPELINE-CARTAS.html" class="">Beatspan — Do catálogo à carta impressa<small>PIPELINE-CARTAS.md</small></a></aside>
+<article class="md"><h1 id="beatspan-débitos-e-riscos">Beatspan — Débitos e riscos<a class="anchor" href="#beatspan-débitos-e-riscos" aria-label="link para esta seção">#</a></h1>
+<blockquote>
+<p>Achados confirmados lendo o código e o histórico git de <code>C:\Projetos\mine\Beatspan</code> (branch <code>master</code>, igual a <code>origin/master</code> em <code>a7ea1ed</code>, que só acrescenta <code>assets/Beatspan.fig</code>). Cada item traz a evidência e a correção sugerida. <strong>Nenhum valor secreto é reproduzido aqui.</strong></p>
+<p>Atualizado em 2026-12-07. Severidade: <strong>Crítico</strong> (agir antes de qualquer outra coisa) · <strong>Alto</strong> (bloqueia publicar) · <strong>Médio</strong> · <strong>Baixo</strong>.
+Os documentos <code>docs/1-ARCHITECTURAL_REVIEW.md</code> a <code>5-IMPROVEMENT_ROADMAP.md</code>, citados no README, foram removidos do repositório (commit <code>991e1a9</code>); estes IDs <code>R-xx</code> são novos e <strong>não</strong> correspondem aos antigos <code>ARQ-</code>/<code>SEC-</code>/<code>DEBT-</code>.</p>
+</blockquote>
+<pre class="mermaid" data-src="%%{init: {&quot;theme&quot;: &quot;base&quot;, &quot;themeVariables&quot;: {&quot;pie1&quot;: &quot;#C62828&quot;, &quot;pie2&quot;: &quot;#EF6C00&quot;, &quot;pie3&quot;: &quot;#F9A825&quot;, &quot;pie4&quot;: &quot;#5E8BD6&quot;}}}%%
+pie showData
+    title Itens abertos por severidade
+    &quot;Crítico&quot; : 1
+    &quot;Alto&quot; : 2
+    &quot;Médio&quot; : 7
+    &quot;Baixo&quot; : 8">%%{init: {&quot;theme&quot;: &quot;base&quot;, &quot;themeVariables&quot;: {&quot;pie1&quot;: &quot;#C62828&quot;, &quot;pie2&quot;: &quot;#EF6C00&quot;, &quot;pie3&quot;: &quot;#F9A825&quot;, &quot;pie4&quot;: &quot;#5E8BD6&quot;}}}%%
+pie showData
+    title Itens abertos por severidade
+    &quot;Crítico&quot; : 1
+    &quot;Alto&quot; : 2
+    &quot;Médio&quot; : 7
+    &quot;Baixo&quot; : 8</pre>
+<div class="tw"><table>
+<thead>
+<tr>
+<th>ID</th>
+<th>Severidade</th>
+<th>Problema</th>
+<th>Onde</th>
+<th>Correção sugerida</th>
+<th>Estado</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>R-01</td>
+<td>crítico</td>
+<td>Credenciais versionadas e já enviadas ao GitHub</td>
+<td><code>.env</code>, <code>.cache</code>, <code>env.json</code>, <code>scripts/*adminsdk*.json</code></td>
+<td>Revogar chaves e tirar do git</td>
+<td>aberto</td>
+</tr>
+<tr>
+<td>R-02</td>
+<td>alto</td>
+<td>Release assinado com a chave de debug; CD não usa a keystore</td>
+<td><code>android/app/build.gradle.kts</code>, <code>cd.yml</code></td>
+<td>Assinar o release com <code>key.properties</code></td>
+<td>aberto</td>
+</tr>
+<tr>
+<td>R-03</td>
+<td>alto</td>
+<td>Formulário de contato bloqueado pelas regras do Firestore</td>
+<td><code>firestore.rules</code></td>
+<td>Liberar só <code>create</code> com validação</td>
+<td>aberto</td>
+</tr>
+<tr>
+<td>R-04</td>
+<td>médio</td>
+<td>Prévia Free depende do <code>preview_url</code> do Spotify</td>
+<td><code>MusicaPlaybackRepositoryImpl</code></td>
+<td>Conferir a faixa do iTunes e medir o fallback</td>
+<td>aberto</td>
+</tr>
+<tr>
+<td>R-05</td>
+<td>médio</td>
+<td>Número da carta depende da ordem da playlist, sem proteção</td>
+<td><code>scripts/firestore_musicas_import.py</code></td>
+<td>Versionar o mapa código → faixa</td>
+<td>aberto</td>
+</tr>
+<tr>
+<td>R-06</td>
+<td>médio</td>
+<td>Catálogo inteiro legível por qualquer pessoa, sem App Check</td>
+<td><code>firestore.rules</code></td>
+<td>Bloquear <code>list</code> e usar App Check</td>
+<td>aberto</td>
+</tr>
+<tr>
+<td>R-07</td>
+<td>médio</td>
+<td>Gerador de QR de teste não funciona com o app</td>
+<td><code>gerador-qr-teste.html</code></td>
+<td>Gerar a URL do domínio Beatspan</td>
+<td>resolvido aqui; o <code>docs/</code> do app ainda tem a versão antiga</td>
+</tr>
+<tr>
+<td>R-08</td>
+<td>médio</td>
+<td>FAQ e nomes herdados do Hitster</td>
+<td><code>faq.json</code>, <code>rules_view.dart</code>, imagens</td>
+<td>Conteúdo e nomes próprios</td>
+<td>aberto</td>
+</tr>
+<tr>
+<td>R-09</td>
+<td>baixo</td>
+<td>Escopos do Spotify maiores que o uso</td>
+<td><code>SpotifyService.scopes</code></td>
+<td>Reduzir escopos e ajustar o texto</td>
+<td>aberto</td>
+</tr>
+<tr>
+<td>R-10</td>
+<td>baixo</td>
+<td>Referências a documentos removidos (resta <code>firestore.rules</code>)</td>
+<td>README e template de PR</td>
+<td>Commitar a limpeza já feita</td>
+<td>aberto</td>
+</tr>
+<tr>
+<td>R-11</td>
+<td>baixo</td>
+<td>Estado &quot;plano nulo&quot; no jogo termina em silêncio</td>
+<td><code>GameViewModel._handleSpotifyTrack</code></td>
+<td>Mostrar erro ou levar à escolha de plano</td>
+<td>aberto</td>
+</tr>
+<tr>
+<td>R-12</td>
+<td>baixo</td>
+<td>Estado de lançamento inconsistente entre documentos</td>
+<td><code>ORDEM-PROJETOS.md</code>, README, landing</td>
+<td>Definir o estado real e alinhar</td>
+<td>aberto</td>
+</tr>
+<tr>
+<td>R-13</td>
+<td>baixo</td>
+<td>Metadados do catálogo inconsistentes</td>
+<td>lista, CSV e Firestore</td>
+<td>Registrar a contagem oficial</td>
+<td>aberto</td>
+</tr>
+<tr>
+<td>R-14</td>
+<td>baixo</td>
+<td>Pastas de exceção duplicadas</td>
+<td><code>lib/domain/exception(s)/</code></td>
+<td>Unificar as pastas</td>
+<td>aberto</td>
+</tr>
+<tr>
+<td>R-15</td>
+<td>médio</td>
+<td>Abrir Configurações sobrescreve &quot;Vire o telefone&quot;</td>
+<td><code>GameMode.initState</code></td>
+<td>Chamar <code>onTap</code> só no toque</td>
+<td>aberto</td>
+</tr>
+<tr>
+<td>R-16</td>
+<td>baixo</td>
+<td>Textos errados em &quot;Vire o telefone&quot;</td>
+<td><code>TurnPhoneReadyView</code>, Configurações</td>
+<td>Corrigir os textos</td>
+<td>aberto</td>
+</tr>
+<tr>
+<td>R-17</td>
+<td>médio</td>
+<td>Contato quase inacessível e com campo do Hitster</td>
+<td>FAQ e <code>ContactView</code></td>
+<td>Entrada em Configurações e remover o campo</td>
+<td>aberto</td>
+</tr>
+<tr>
+<td>R-18</td>
+<td>médio</td>
+<td>Player de prévia revela a resposta</td>
+<td><code>PlayerMusicFreeView</code></td>
+<td>Ocultar e revelar por botão</td>
+<td>aberto</td>
+</tr>
+<tr>
+<td>R-19</td>
+<td>baixo</td>
+<td>Tela sem internet em pt-PT e checagem só na Home</td>
+<td><code>NoInternetView</code></td>
+<td>Texto em pt-BR e checagem no jogo</td>
+<td>aberto</td>
+</tr>
+</tbody></table></div>
+<hr>
+<h2 id="r-01-credenciais-versionadas-e-já-no-github-crítico">R-01 — Credenciais versionadas e já no GitHub (Crítico)<a class="anchor" href="#r-01-credenciais-versionadas-e-já-no-github-crítico" aria-label="link para esta seção">#</a></h2>
+<p><strong>Evidência.</strong> O commit <code>2496539</code> (2026-09-20, mensagem &quot;apk&quot;) adicionou ao git, mesmo com o <code>.gitignore</code> listando-os:</p>
+<div class="tw"><table>
+<thead>
+<tr>
+<th>Arquivo</th>
+<th>O que contém</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><code>scripts/beatspan-firebase-adminsdk-fbsvc-*.json</code></td>
+<td>chave de <strong>service account</strong> do Firebase Admin SDK (acesso de escrita ao Firestore, ignorando as regras)</td>
+</tr>
+<tr>
+<td><code>.env</code></td>
+<td>credenciais do Spotify, incluindo, em linhas comentadas, o <strong>client secret</strong></td>
+</tr>
+<tr>
+<td><code>.cache</code></td>
+<td>token OAuth do <code>spotipy</code> (access/refresh)</td>
+</tr>
+<tr>
+<td><code>env.json</code></td>
+<td>Client ID e Redirect URI do Spotify (menos sensível, mas não deveria ir)</td>
+</tr>
+</tbody></table></div>
+<p><code>git ls-files</code> os lista e <code>master</code> está igual a <code>origin/master</code>: já foram enviados. O <code>.gitignore</code> não remove arquivos que já estão rastreados. O CI roda <code>gitleaks</code>, mas só olha commits do PR/push <strong>(não verificado se alertou)</strong>.</p>
+<p><strong>Correção, nesta ordem:</strong></p>
+<ol>
+<li><strong>Revogar:</strong> no console do Google Cloud/Firebase, excluir a chave da service account e gerar outra; no Spotify Dashboard, <strong>regenerar o client secret</strong>; revogar o token em &quot;apps com acesso&quot; na conta Spotify.</li>
+<li><code>git rm --cached .env .cache env.json scripts/beatspan-firebase-adminsdk-*.json</code> e commit.</li>
+<li>Reescrever o histórico (<code>git filter-repo --path ... --invert-paths</code>) e <code>force push</code>, avisando quem tem clone — <strong>ou</strong> considerar o histórico comprometido (a revogação do passo 1 é o que realmente protege).</li>
+<li>Guardar a chave de Admin fora da árvore do projeto e passá-la por <code>--service-account &lt;caminho&gt;</code>.</li>
+<li>Remover o secret em texto claro dos comentários do <code>.env</code>.</li>
+</ol>
+<p><strong>O repositório <code>DaviBorgesSistemas/Beatspan</code> é público</strong> (conferido com <code>gh repo view</code> em 2026-12-07). Qualquer pessoa pode ter copiado esses arquivos: o passo 1 é urgente.</p>
+<h2 id="r-02-release-assinado-com-a-chave-de-debug-alto">R-02 — Release assinado com a chave de debug (Alto)<a class="anchor" href="#r-02-release-assinado-com-a-chave-de-debug-alto" aria-label="link para esta seção">#</a></h2>
+<p><strong>Evidência.</strong> <code>android/app/build.gradle.kts</code>, bloco <code>release</code>: <code>signingConfig = signingConfigs.getByName(&quot;debug&quot;)</code> com <code>TODO: Add your own signing config</code>. O arquivo não referencia <code>key.properties</code> nem <code>storeFile</code>. O <code>cd.yml</code> restaura <code>upload-keystore.jks</code> e <code>key.properties</code>, mas nada os consome; o APK publicado no App Distribution sai assinado com a chave de debug.</p>
+<p>Agravantes:</p>
+<ul>
+<li>O <code>cd.yml</code> roda <code>flutter build apk --release</code> <strong>sem</strong> <code>--obfuscate --split-debug-info</code>, ao contrário de <code>rps build:apk</code>; stack traces do Crashlytics diferem entre build local e CI.</li>
+<li>Chave de debug muda por máquina: não serve para Play Store nem para registrar SHA-1 de release (ver <code>GERAR-SHA1.md</code>, que só trata do debug).</li>
+</ul>
+<p><strong>Correção.</strong> Ler <code>key.properties</code> no <code>build.gradle.kts</code> (bloco <code>signingConfigs.release</code>), usar essa config no <code>release</code> e confirmar com <code>apksigner verify --print-certs</code> no APK do CD. Alinhar flags de ofuscação e guardar <code>build/symbols</code>.</p>
+<h2 id="r-03-contato-bloqueado-pelas-regras-alto">R-03 — Contato bloqueado pelas regras (Alto)<a class="anchor" href="#r-03-contato-bloqueado-pelas-regras-alto" aria-label="link para esta seção">#</a></h2>
+<p><strong>Evidência.</strong> <code>ContactFirestoreDataSource</code> faz <code>collection(&#39;contact_messages&#39;).add(...)</code>. <code>firestore.rules</code> só libera <code>musicas</code> (leitura) e termina com <code>match /{document=**} { allow read, write: if false; }</code>. Resultado esperado: <code>permission-denied</code>, que o app traduz em <code>ContactEnvioException</code> (mensagem de falha ao usuário).</p>
+<p><strong>Ressalva.</strong> As regras <strong>publicadas</strong> no console podem diferir das versionadas <strong>(não verificado)</strong>; confirme com um envio real.</p>
+<p><strong>Correção.</strong> Adicionar regra restrita, por exemplo <code>allow create</code> em <code>contact_messages</code> com validação de campos, tamanho máximo e <code>created_at == request.time</code>, sem <code>read</code>/<code>update</code>/<code>delete</code>. Considerar App Check (R-06).</p>
+<h2 id="r-04-prévia-free-depende-do-preview_url-do-spotify-médio">R-04 — Prévia Free depende do <code>preview_url</code> do Spotify (Médio)<a class="anchor" href="#r-04-prévia-free-depende-do-preview_url-do-spotify-médio" aria-label="link para esta seção">#</a></h2>
+<p>O plano Free e o modo &quot;Pré-escuta&quot; usam <code>preview_url</code> de <code>GET /v1/tracks/{id}</code>; sem ele, o fallback é o iTunes.</p>
+<ul>
+<li><strong>Conhecimento externo, validar:</strong> o Spotify anunciou em novembro de 2024 restrições a vários endpoints/campos da Web API para apps novos, incluindo <code>preview_url</code>. Se isso vale para este app, <strong>todo</strong> acesso Free passa pelo fallback iTunes. O evento <code>itunes_fallback_used</code> permite medir a proporção real; ele depende do opt-in de analytics.</li>
+<li>O fallback busca <code>nome + artista</code> com <code>limit=1</code> e <code>country=BR</code>, <strong>sem verificar</strong> que o resultado é a mesma faixa. Em catálogo gospel brasileiro, com muitos regravadores, pode tocar outro intérprete ou outra versão sem aviso.</li>
+<li>Não há teste automatizado que valide as 409 faixas contra a prévia.</li>
+</ul>
+<p><strong>Correção.</strong> Medir a taxa de fallback; comparar <code>trackName</code>/<code>artistName</code> do iTunes com os do Spotify antes de aceitar; rodar um script de checagem sobre <code>prensa_bulk.txt</code> que informe quais cartas ficam sem prévia.</p>
+<h2 id="r-05-número-da-carta-depende-da-ordem-da-playlist-médio">R-05 — Número da carta depende da ordem da playlist (Médio)<a class="anchor" href="#r-05-número-da-carta-depende-da-ordem-da-playlist-médio" aria-label="link para esta seção">#</a></h2>
+<p>Ver <a href="PIPELINE-CARTAS.html#1-a-invariante-que-tudo-sustenta">PIPELINE-CARTAS.md</a>. Reordenar ou remover faixa da playlist, ou rodar o import com <code>--start</code> diferente de 1, desloca códigos e invalida cartas impressas sem nenhum erro visível. A Prensa também não consulta o Firestore, então imprime códigos inexistentes sem aviso.</p>
+<p><strong>Correção.</strong> Guardar no Firestore (campo extra, p.ex. <code>ano</code>, <code>titulo</code>, <code>artista</code>) e/ou exportar um snapshot versionado <code>codigo → spotify_id</code>; o import deve falhar se um código existente passar a apontar para outro <code>spotify_id</code>. A Prensa pode validar o lote contra esse snapshot.</p>
+<h2 id="r-06-catálogo-legível-por-qualquer-pessoa-médio">R-06 — Catálogo legível por qualquer pessoa (Médio)<a class="anchor" href="#r-06-catálogo-legível-por-qualquer-pessoa-médio" aria-label="link para esta seção">#</a></h2>
+<p><code>allow read: if true</code> em <code>musicas/{codigo}</code> inclui <code>list</code>: qualquer cliente pode listar os 409 documentos e obter o mapa completo código → faixa. Não há <strong>App Check</strong> (<code>pubspec.yaml</code> não o inclui), então também não há barreira contra uso abusivo da cota de leitura.</p>
+<p><strong>Correção.</strong> Separar <code>get</code> de <code>list</code> (<code>allow get: if true; allow list: if false;</code>) e adotar App Check.</p>
+<h2 id="r-07-gerador-de-qr-de-teste-não-funciona-médio">R-07 — Gerador de QR de teste não funciona (Médio)<a class="anchor" href="#r-07-gerador-de-qr-de-teste-não-funciona-médio" aria-label="link para esta seção">#</a></h2>
+<p><strong>Resolvido em 2026-12-07</strong> em <code>ferramentas/gerador-qr-teste.html</code>, que agora gera <code>https://&lt;domínio&gt;/&lt;código&gt;</code>. O texto abaixo descreve a versão antiga.</p>
+<p><code>gerador-qr-teste.html</code> gera QR de um link <code>open.spotify.com/track/...</code>. <code>GameViewModel.extractCodigo</code> só aceita hosts Beatspan e consulta o Firestore pelo código; um QR do Spotify cai em &quot;inválido&quot;. A ferramenta induz a testar o app com algo que o app rejeita.</p>
+<p><strong>Correção.</strong> Reescrever para receber um código (ou escolher o domínio) e gerar <code>https://&lt;domínio&gt;/&lt;código&gt;</code>; opcionalmente validar o código no Firestore.</p>
+<h2 id="r-08-faq-e-nomes-herdados-do-hitster-médio">R-08 — FAQ e nomes herdados do Hitster (Médio)<a class="anchor" href="#r-08-faq-e-nomes-herdados-do-hitster-médio" aria-label="link para esta seção">#</a></h2>
+<ul>
+<li><code>assets/json/faq.json</code> (25 perguntas) é texto do jogo Hitster: &quot;app gratuito HITSTER&quot;, &quot;mais de 300 músicas… entre 1908 e 2021&quot;, &quot;QUAL É A DIFERENÇA…&quot;. O catálogo do Beatspan é gospel brasileiro e as respostas não o descrevem.</li>
+<li><code>assets/images/How-to-Play.png</code>, no topo da tela de regras, é uma <strong>foto do produto Hitster</strong> (cartas e fichas, com artistas internacionais).</li>
+<li>O FAQ aponta para a playlist &quot;Hitster Original&quot; no Spotify.</li>
+<li><code>rules_view.dart</code> manda gritar &quot;HITSTER&quot; e diz que o catálogo tem &quot;diversas décadas e gêneros&quot;, sem mencionar que é gospel.</li>
+<li>Identificadores como <code>ScaffoldHitster</code> (<code>presentation/share/widgets/scaffold_hitster.dart</code>) e referências em <code>rules_view.dart</code> e no README.</li>
+<li>Risco de marca e de direitos autorais ao publicar nas lojas; <strong>decisão e avaliação jurídica ficam com o autor</strong>.</li>
+</ul>
+<p><strong>Correção.</strong> Reescrever o FAQ com conteúdo próprio; renomear o widget; revisar textos de regras e README.</p>
+<h2 id="r-09-escopos-do-spotify-maiores-que-o-uso-baixo">R-09 — Escopos do Spotify maiores que o uso (Baixo)<a class="anchor" href="#r-09-escopos-do-spotify-maiores-que-o-uso-baixo" aria-label="link para esta seção">#</a></h2>
+<p><code>SpotifyService.scopes</code> inclui <code>playlist-read-private</code>, mas nenhum código do app lê playlists <strong>(conferido em <code>spotify_webapi.dart</code>)</strong>. O diálogo de consentimento diz que o app lê playlists &quot;para localizar as faixas&quot;, o que não é o que acontece (a localização é por Firestore). Revisar escopos e texto; escopos a mais aumentam o que o usuário autoriza e o risco em revisão de privacidade.</p>
+<h2 id="r-10-referências-a-documentos-removidos-baixo">R-10 — Referências a documentos removidos (Baixo)<a class="anchor" href="#r-10-referências-a-documentos-removidos-baixo" aria-label="link para esta seção">#</a></h2>
+<p><code>docs/1-ARCHITECTURAL_REVIEW.md</code> a <code>5-IMPROVEMENT_ROADMAP.md</code> foram removidos em <code>991e1a9</code>. Em 2026-12-07 as referências saíram de <code>README.md</code>, <code>README.en.md</code>, <code>.gitignore</code> e do template de PR (alterações locais, sem commit). <code>firestore.rules</code> não os cita.</p>
+<hr>
+<h2 id="r-11-plano-nulo-termina-em-silêncio-baixo">R-11 — Plano nulo termina em silêncio (Baixo)<a class="anchor" href="#r-11-plano-nulo-termina-em-silêncio-baixo" aria-label="link para esta seção">#</a></h2>
+<p><code>GameViewModel._handleSpotifyTrack</code> retorna sem evento quando <code>getAppPlanType()</code> é <code>null</code>; a tela fica no scanner sem feedback. O fluxo normal evita o caso (Splash exige plano), mas dados locais limpos parcialmente ou rota direta podem causá-lo. Emitir <code>NavigateToError</code> ou levar à escolha de plano.</p>
+<h2 id="r-12-estado-de-lançamento-inconsistente-baixo">R-12 — Estado de lançamento inconsistente (Baixo)<a class="anchor" href="#r-12-estado-de-lançamento-inconsistente-baixo" aria-label="link para esta seção">#</a></h2>
+<p><code>projects/ORDEM-PROJETOS.md</code> diz que &quot;Beatspan já teve sua v1 lançada&quot;; README e <code>hosting/index.html</code> (botões de loja <code>disabled</code>) indicam pré-lançamento; o <code>CHANGELOG.md</code> tem tudo em &quot;[Não lançado]&quot;. Definir o estado real e alinhar os três.</p>
+<h2 id="r-13-metadados-do-catálogo-inconsistentes-baixo">R-13 — Metadados do catálogo inconsistentes (Baixo)<a class="anchor" href="#r-13-metadados-do-catálogo-inconsistentes-baixo" aria-label="link para esta seção">#</a></h2>
+<p>Lista de origem intitulada &quot;300 Músicas&quot; com 455 linhas; relatório com 450 linhas; playlist/Firestore com 409 faixas. As diferenças parecem vir de duplicatas e linhas não casadas <strong>(inferido)</strong>, mas nenhuma contagem está documentada no repositório. Registrar a contagem oficial e a regra de deduplicação.</p>
+<h2 id="r-14-pastas-de-exceção-duplicadas-baixo">R-14 — Pastas de exceção duplicadas (Baixo)<a class="anchor" href="#r-14-pastas-de-exceção-duplicadas-baixo" aria-label="link para esta seção">#</a></h2>
+<p><code>lib/domain/exception/</code> e <code>lib/domain/exceptions/</code> coexistem (o README já admite). Consolidar em uma.</p>
+<hr>
+<h2 id="r-15-abrir-configurações-sobrescreve-vire-o-telefone-médio">R-15 — Abrir Configurações sobrescreve &quot;Vire o telefone&quot; (Médio)<a class="anchor" href="#r-15-abrir-configurações-sobrescreve-vire-o-telefone-médio" aria-label="link para esta seção">#</a></h2>
+<p><strong>Evidência.</strong> <code>GameMode.initState</code> chama <code>onTap</code> depois do primeiro quadro, e <code>SettingsView</code> traduz isso em <code>_isTurnPhoneEnabled.value = value == 1</code>. Só de abrir a tela, o interruptor vira <strong>ligado</strong> no modo prévia (o padrão) e <strong>desligado</strong> no modo faixa completa. Ao religar, o modo volta para giroscópio. Reproduzido em 2026-12-07 com um teste de widget temporário (fora do repositório): a preferência <code>false</code> virou <code>true</code>.</p>
+<p><strong>Correção.</strong> Chamar <code>onTap</code> apenas em toque do usuário; remover o <code>addPostFrameCallback</code>. Cobrir com um teste de <code>SettingsView</code>.</p>
+<h2 id="r-16-textos-errados-em-vire-o-telefone-baixo">R-16 — Textos errados em &quot;Vire o telefone&quot; (Baixo)<a class="anchor" href="#r-16-textos-errados-em-vire-o-telefone-baixo" aria-label="link para esta seção">#</a></h2>
+<ul>
+<li><code>TurnPhoneReadyView._modeBadge</code> mostra sempre &quot;Pre-escuta&quot; (sem acento), mesmo no modo faixa completa.</li>
+<li>Em Configurações, &quot;Usar Contagem Regressiva&quot; repete a descrição do giroscópio (&quot;quando você vira o telefone&quot;).</li>
+</ul>
+<h2 id="r-17-contato-quase-inacessível-e-com-campo-do-hitster-médio">R-17 — Contato quase inacessível e com campo do Hitster (Médio)<a class="anchor" href="#r-17-contato-quase-inacessível-e-com-campo-do-hitster-médio" aria-label="link para esta seção">#</a></h2>
+<ul>
+<li>A rota <code>/contact</code> só é alcançada por links <code>@contact</code> dentro do FAQ. Não há entrada em Configurações.</li>
+<li>O campo obrigatório &quot;Num. do item&quot; pede os dígitos &quot;próximos ao código de barras&quot; de uma caixa que o Beatspan não tem.</li>
+<li>Mesmo preenchido, o envio tende a falhar (R-03).</li>
+</ul>
+<h2 id="r-18-player-de-prévia-revela-a-resposta-médio">R-18 — Player de prévia revela a resposta (Médio)<a class="anchor" href="#r-18-player-de-prévia-revela-a-resposta-médio" aria-label="link para esta seção">#</a></h2>
+<p><code>PlayerMusicFreeView</code> mostra capa, título e artista assim que a música toca; o player Premium não mostra nada. Quem opera o aparelho vê a resposta. &quot;Vire o telefone&quot; só adia a revelação até o aparelho ser levantado. Se a revelação for intencional, vale um botão &quot;Revelar&quot; (há proposta em <a href="STITCH-PROMPTS.html">STITCH-PROMPTS.md</a>, tela 12).</p>
+<h2 id="r-19-tela-sem-internet-em-pt-pt-e-checagem-só-na-home-baixo">R-19 — Tela sem internet em pt-PT e checagem só na Home (Baixo)<a class="anchor" href="#r-19-tela-sem-internet-em-pt-pt-e-checagem-só-na-home-baixo" aria-label="link para esta seção">#</a></h2>
+<p><code>NoInternetView</code> usa &quot;teu dispositivo&quot; e &quot;Certifica-te&quot;, num app só pt-BR. <code>requireInternetConnection</code> só é chamado em &quot;JOGAR AGORA&quot;; quedas depois disso caem nas telas de erro do jogo.</p>
+<hr>
+<h2 id="pontos-fortes-confirmados">Pontos fortes confirmados<a class="anchor" href="#pontos-fortes-confirmados" aria-label="link para esta seção">#</a></h2>
+<ul>
+<li>Falhas tipadas (<code>sealed</code>) com <code>switch</code> exaustivo; sem códigos numéricos.</li>
+<li>Retry/timeout/rate limit explícitos e testados (<code>retry_test</code>, <code>spotify_webapi_test</code>).</li>
+<li>Consentimentos de privacidade e do Spotify antes de qualquer coleta/chamada; analytics opt-in; Crashlytics fora do debug.</li>
+<li>Cache só de sucesso no catálogo; analytics e relatório de erro que nunca derrubam o fluxo.</li>
+<li>CI com gitleaks, osv-scanner, formatação, análise estrita, cobertura mínima de 60 % e Conventional Commits.</li>
+<li>DI idempotente, que facilita testes.</li>
+</ul>
+<h2 id="ordem-sugerida">Ordem sugerida<a class="anchor" href="#ordem-sugerida" aria-label="link para esta seção">#</a></h2>
+<pre class="mermaid" data-src="flowchart LR
+    A[&quot;🔴 R-01&lt;br/&gt;credenciais&quot;] --&gt; B[&quot;🟠 R-02, R-03&lt;br/&gt;publicável&quot;] --&gt; C[&quot;🟡 R-05, R-04&lt;br/&gt;cartas impressas&quot;] --&gt; D[&quot;🟡 R-08, R-15, R-17, R-18&lt;br/&gt;produto&quot;] --&gt; E[&quot;🟡 R-06&quot;] --&gt; F[&quot;🔵 baixos&quot;]">flowchart LR
+    A[&quot;🔴 R-01&lt;br/&gt;credenciais&quot;] --&gt; B[&quot;🟠 R-02, R-03&lt;br/&gt;publicável&quot;] --&gt; C[&quot;🟡 R-05, R-04&lt;br/&gt;cartas impressas&quot;] --&gt; D[&quot;🟡 R-08, R-15, R-17, R-18&lt;br/&gt;produto&quot;] --&gt; E[&quot;🟡 R-06&quot;] --&gt; F[&quot;🔵 baixos&quot;]</pre>
+<ol>
+<li>R-01 (revogar e limpar) — antes de qualquer coisa.</li>
+<li>R-02 e R-03 — bloqueiam um lançamento real.</li>
+<li>R-05 e R-04 — protegem as cartas já impressas.</li>
+<li>R-08 (inclui trocar a foto das regras), R-15, R-17, R-18.</li>
+<li>R-06 (R-07 já resolvido aqui).</li>
+<li>Baixos, junto de outras mudanças.</li>
+</ol>
+<footer class="src">Origem: <code>projects-docs/beatspan/DEBITOS-E-RISCOS.md</code></footer></article>
+<aside class="toc"><b>Nesta página</b><a class="d2" href="#r-01-credenciais-versionadas-e-já-no-github-crítico">R-01 — Credenciais versionadas e já no GitHub (Crítico)</a><a class="d2" href="#r-02-release-assinado-com-a-chave-de-debug-alto">R-02 — Release assinado com a chave de debug (Alto)</a><a class="d2" href="#r-03-contato-bloqueado-pelas-regras-alto">R-03 — Contato bloqueado pelas regras (Alto)</a><a class="d2" href="#r-04-prévia-free-depende-do-preview_url-do-spotify-médio">R-04 — Prévia Free depende do preview_url do Spotify (Médio)</a><a class="d2" href="#r-05-número-da-carta-depende-da-ordem-da-playlist-médio">R-05 — Número da carta depende da ordem da playlist (Médio)</a><a class="d2" href="#r-06-catálogo-legível-por-qualquer-pessoa-médio">R-06 — Catálogo legível por qualquer pessoa (Médio)</a><a class="d2" href="#r-07-gerador-de-qr-de-teste-não-funciona-médio">R-07 — Gerador de QR de teste não funciona (Médio)</a><a class="d2" href="#r-08-faq-e-nomes-herdados-do-hitster-médio">R-08 — FAQ e nomes herdados do Hitster (Médio)</a><a class="d2" href="#r-09-escopos-do-spotify-maiores-que-o-uso-baixo">R-09 — Escopos do Spotify maiores que o uso (Baixo)</a><a class="d2" href="#r-10-referências-a-documentos-removidos-baixo">R-10 — Referências a documentos removidos (Baixo)</a><a class="d2" href="#r-11-plano-nulo-termina-em-silêncio-baixo">R-11 — Plano nulo termina em silêncio (Baixo)</a><a class="d2" href="#r-12-estado-de-lançamento-inconsistente-baixo">R-12 — Estado de lançamento inconsistente (Baixo)</a><a class="d2" href="#r-13-metadados-do-catálogo-inconsistentes-baixo">R-13 — Metadados do catálogo inconsistentes (Baixo)</a><a class="d2" href="#r-14-pastas-de-exceção-duplicadas-baixo">R-14 — Pastas de exceção duplicadas (Baixo)</a><a class="d2" href="#r-15-abrir-configurações-sobrescreve-vire-o-telefone-médio">R-15 — Abrir Configurações sobrescreve &quot;Vire o telefone&quot; (Médio)</a><a class="d2" href="#r-16-textos-errados-em-vire-o-telefone-baixo">R-16 — Textos errados em &quot;Vire o telefone&quot; (Baixo)</a><a class="d2" href="#r-17-contato-quase-inacessível-e-com-campo-do-hitster-médio">R-17 — Contato quase inacessível e com campo do Hitster (Médio)</a><a class="d2" href="#r-18-player-de-prévia-revela-a-resposta-médio">R-18 — Player de prévia revela a resposta (Médio)</a><a class="d2" href="#r-19-tela-sem-internet-em-pt-pt-e-checagem-só-na-home-baixo">R-19 — Tela sem internet em pt-PT e checagem só na Home (Baixo)</a><a class="d2" href="#pontos-fortes-confirmados">Pontos fortes confirmados</a><a class="d2" href="#ordem-sugerida">Ordem sugerida</a></aside></div></main>
+<script type="module">window.PD_MERMAID="https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.esm.min.mjs"</script><script>window.PD_ROOT="../"</script><script src="../_static/app.js"></script></body></html>

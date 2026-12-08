@@ -1,0 +1,205 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<title>Gerador de QR — Teste Beatspan</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;600&family=Work+Sans:wght@400;500;600;700&display=swap">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+<style>
+  /* Mesmos tokens da Prensa Beatspan (prensa-beatspan.html) */
+  :root{
+    --bg:#EEECF4; --paper:#FFFFFF; --panel:#F7F6FB; --line:#DAD6E6;
+    --text:#1C1A22; --text-muted:#6B6675; --accent:#6C2BFF; --accent-2:#FF469E;
+    --danger:#C4304B;
+    --shadow: 0 1px 2px rgba(28,26,34,.06), 0 8px 24px -12px rgba(28,26,34,.18);
+  }
+  @media (prefers-color-scheme: dark){
+    :root{
+      --bg:#131019; --paper:#1B1725; --panel:#1F1A2C; --line:#332C46;
+      --text:#F1EEF8; --text-muted:#A9A1BE; --accent:#9B6BFF; --accent-2:#FF6FB0;
+      --danger:#FF6B7F;
+      --shadow: 0 1px 2px rgba(0,0,0,.4), 0 12px 28px -14px rgba(0,0,0,.6);
+    }
+  }
+  *{ box-sizing:border-box; }
+  body{ margin:0; background:var(--bg); color:var(--text); font-family:"Work Sans", ui-sans-serif, system-ui, sans-serif; }
+
+  .app{ display:grid; grid-template-columns:336px 1fr; min-height:100vh; }
+  .sidebar{ background:var(--panel); border-right:1px solid var(--line); padding:22px 20px 40px; display:flex; flex-direction:column; gap:22px; }
+  .eyebrow{ font-size:11px; font-weight:600; letter-spacing:.12em; text-transform:uppercase; color:var(--accent); }
+  h1{ margin:4px 0 0; font-size:21px; font-weight:700; }
+  .brand p{ margin:6px 0 0; font-size:12.5px; color:var(--text-muted); line-height:1.5; }
+
+  fieldset{ border:1px solid var(--line); border-radius:12px; padding:14px 14px 16px; margin:0; background:var(--paper); display:flex; flex-direction:column; gap:10px; }
+  legend{ font-size:11.5px; font-weight:600; letter-spacing:.06em; text-transform:uppercase; color:var(--text-muted); padding:0 6px; }
+  label{ font-size:12.5px; font-weight:500; color:var(--text-muted); display:block; margin-bottom:4px; }
+
+  input[type="text"], select{ width:100%; font-family:inherit; font-size:13.5px; color:var(--text); background:var(--bg); border:1px solid var(--line); border-radius:8px; padding:8px 10px; }
+  input:focus-visible, select:focus-visible, button:focus-visible{ outline:2px solid var(--accent); outline-offset:1px; }
+  button{ font-family:inherit; font-size:13px; font-weight:600; cursor:pointer; border-radius:8px; border:1px solid var(--line); background:var(--paper); color:var(--text); padding:8px 12px; }
+  button:hover{ border-color:var(--accent); }
+  button.primary{ background:linear-gradient(135deg, var(--accent), var(--accent-2)); color:#fff; border:none; padding:13px 16px; font-size:14.5px; }
+  button.primary:hover{ filter:brightness(1.06); }
+
+  .stepper{ display:flex; gap:8px; }
+  .stepper input[type="text"]{ text-align:center; font-size:20px; font-weight:700; font-variant-numeric:tabular-nums; }
+  .stepper button{ width:42px; flex-shrink:0; font-size:18px; }
+  .check{ display:flex; align-items:center; gap:8px; margin:0; cursor:pointer; }
+  .check input{ accent-color:var(--accent); }
+  .hint{ margin:0; font-size:11.5px; color:var(--text-muted); line-height:1.5; }
+  .warn{ color:var(--danger); }
+
+  .main{ display:flex; flex-direction:column; align-items:center; justify-content:center; gap:18px; padding:40px 20px; }
+  .card{ width:min(360px, 86vw); aspect-ratio:1; border-radius:6%; position:relative; overflow:hidden; background:#0B0910; display:flex; align-items:center; justify-content:center; box-shadow:var(--shadow); }
+  .card svg{ position:absolute; inset:0; width:100%; height:100%; }
+  .qr{ position:relative; width:50%; line-height:0; }
+  .qr canvas, .qr img{ width:100%; height:auto; }
+
+  .card.plain{ background:#fff; }
+  .card.plain svg{ display:none; }
+  .card.plain .qr{ width:74%; }
+
+  .url{ font-family:ui-monospace, monospace; font-size:13px; background:var(--paper); border:1px solid var(--line); border-radius:999px; padding:8px 16px; max-width:100%; overflow-wrap:anywhere; text-align:center; }
+
+  @media (max-width:760px){
+    .app{ grid-template-columns:1fr; }
+    .sidebar{ border-right:none; border-bottom:1px solid var(--line); }
+  }
+</style>
+</head>
+<body>
+<div class="app">
+  <aside class="sidebar">
+    <div class="brand">
+      <span class="eyebrow">Beatspan · teste</span>
+      <h1>Gerador de QR</h1>
+      <p>Gera o verso de uma carta para escanear direto da tela, sem imprimir.</p>
+    </div>
+
+    <fieldset>
+      <legend>Carta</legend>
+      <div>
+        <label for="f-codigo">Código</label>
+        <div class="stepper">
+          <button type="button" id="btn-prev" aria-label="Código anterior">‹</button>
+          <input type="text" id="f-codigo" value="0001" maxlength="100" autocomplete="off">
+          <button type="button" id="btn-next" aria-label="Próximo código">›</button>
+        </div>
+      </div>
+      <p class="hint" id="msg" aria-live="polite"></p>
+      <div>
+        <label for="f-domain">Domínio</label>
+        <select id="f-domain">
+          <option value="https://beatspan.web.app/">beatspan.web.app</option>
+          <option value="https://beatspangame.com/">beatspangame.com</option>
+          <option value="https://beatspan.firebaseapp.com/">beatspan.firebaseapp.com</option>
+        </select>
+      </div>
+      <label class="check"><input type="checkbox" id="f-plain"> Preto no branco</label>
+      <p class="hint">Se o app não ler a versão escura (a mesma da carta impressa), marque para comparar.</p>
+    </fieldset>
+
+    <button type="button" class="primary" id="btn-copy">Copiar link</button>
+  </aside>
+
+  <main class="main">
+    <div class="card" id="card">
+      <svg id="rings" viewBox="0 0 200 200" fill="none" aria-hidden="true">
+        <defs><linearGradient id="rg" x1="0" y1="0" x2="1" y2="1">
+          <stop offset="0" stop-color="#6C2BFF"/><stop offset="1" stop-color="#FF469E"/>
+        </linearGradient></defs>
+      </svg>
+      <div class="qr" id="qr" role="img" aria-label="QR code da carta"></div>
+    </div>
+    <div class="url" id="url"></div>
+  </main>
+</div>
+
+<script>
+(function(){
+  "use strict";
+  var TOTAL = 409; // cartas no catálogo atual (0001–0409)
+  var $ = function(id){ return document.getElementById(id); };
+  var elCodigo = $("f-codigo"), elDomain = $("f-domain"), elPlain = $("f-plain");
+  var elCard = $("card"), elQr = $("qr"), elUrl = $("url"), elMsg = $("msg"), elCopy = $("btn-copy");
+
+  // anéis do verso, iguais aos da Prensa
+  [[92,4],[78,5],[64,6]].forEach(function(ring){
+    var r = ring[0], count = ring[1], span = 360 / count;
+    for(var i = 0; i < count; i++){
+      var path = document.createElementNS("http://www.w3.org/2000/svg", "path");
+      var p = function(deg){ var a = (deg - 90) * Math.PI / 180; return (100 + r*Math.cos(a)).toFixed(2) + " " + (100 + r*Math.sin(a)).toFixed(2); };
+      path.setAttribute("d", "M " + p(i*span + span*0.65) + " A " + r + " " + r + " 0 0 0 " + p(i*span));
+      path.setAttribute("stroke", "url(#rg)");
+      path.setAttribute("stroke-width", "4");
+      path.setAttribute("stroke-linecap", "round");
+      $("rings").appendChild(path);
+    }
+  });
+
+  function whiteOnTransparent(canvas){
+    var ctx = canvas.getContext("2d");
+    var img = ctx.getImageData(0, 0, canvas.width, canvas.height), d = img.data;
+    for(var i = 0; i < d.length; i += 4){
+      if(d[i] < 128){ d[i] = d[i+1] = d[i+2] = 255; d[i+3] = 255; }
+      else d[i+3] = 0;
+    }
+    ctx.putImageData(img, 0, 0);
+  }
+
+  function render(){
+    var codigo = elCodigo.value.trim();
+    var valid = /^[a-zA-Z0-9]{1,100}$/.test(codigo); // mesma regra do app (extractCodigo)
+    var url = valid ? elDomain.value + codigo : "";
+    var outside = /^\d+$/.test(codigo) && (+codigo < 1 || +codigo > TOTAL);
+
+    elCard.classList.toggle("plain", elPlain.checked);
+    elCopy.disabled = !valid;
+    elCopy.textContent = "Copiar link";
+    elUrl.textContent = url || "—";
+    elMsg.className = "hint" + (!valid || outside ? " warn" : "");
+    elMsg.textContent = !valid ? "Use só letras e números."
+      : outside ? "Fora do catálogo (0001–0409): o app deve mostrar “música não encontrada”."
+      : "Catálogo atual: 0001 a 0409.";
+
+    elQr.innerHTML = "";
+    if(!valid) return;
+    if(typeof QRCode === "undefined"){
+      elMsg.className = "hint warn";
+      elMsg.textContent = "Sem internet: a biblioteca de QR não carregou.";
+      return;
+    }
+    new QRCode(elQr, { text: url, width: 600, height: 600, correctLevel: QRCode.CorrectLevel.H });
+    var canvas = elQr.querySelector("canvas");
+    if(canvas && !elPlain.checked) whiteOnTransparent(canvas);
+  }
+
+  function step(delta){
+    var n = parseInt(elCodigo.value, 10) || 0;
+    elCodigo.value = String(Math.max(1, n + delta)).padStart(4, "0");
+    render();
+  }
+
+  elCodigo.addEventListener("input", render);
+  elCodigo.addEventListener("change", function(){
+    if(/^\d{1,3}$/.test(elCodigo.value.trim())){ elCodigo.value = elCodigo.value.trim().padStart(4, "0"); render(); }
+  });
+  elDomain.addEventListener("change", render);
+  elPlain.addEventListener("change", render);
+  $("btn-prev").addEventListener("click", function(){ step(-1); });
+  $("btn-next").addEventListener("click", function(){ step(1); });
+  elCopy.addEventListener("click", function(){
+    navigator.clipboard.writeText(elUrl.textContent).then(
+      function(){ elCopy.textContent = "Copiado ✓"; },
+      function(){ elCopy.textContent = "Não foi possível copiar"; }
+    );
+  });
+
+  render();
+})();
+</script>
+</body>
+</html>
