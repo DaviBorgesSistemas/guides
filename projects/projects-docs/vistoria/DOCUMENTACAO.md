@@ -135,6 +135,7 @@ As decisões de produto ficam em [ARQUITETURA.md](ARQUITETURA.md#pendências-de-
 |---|---|
 | [ARQUITETURA.md](ARQUITETURA.md) | Decisões de stack, diagrama, banco, regras, sincronização offline, roteiro por sprint e pendências |
 | [PESQUISA.md](PESQUISA.md) | 11 concorrentes; hoje serve de referência para o app de campo |
+| [STITCH-PROMPTS.md](STITCH-PROMPTS.md) | Design system e 7 prompts de tela do app de campo |
 | [REFERENCIAS-WEB.md](REFERENCIAS-WEB.md) | 16 sites de referência para o site institucional |
 | [prototipo/](prototipo/) | Site, portal e painel navegáveis, com a identidade da cliente |
 | [assets/](assets/) | Banner desta documentação e ícone do app de campo |
