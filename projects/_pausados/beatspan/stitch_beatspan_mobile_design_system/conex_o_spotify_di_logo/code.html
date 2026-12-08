@@ -1,0 +1,233 @@
+<!DOCTYPE html><html lang="pt-BR" class="dark"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Beatspan — Conexão Spotify (Diálogo)</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'background': '#08050D',
+        'on-background': '#F8F7FC',
+        'surface': '#110B1A',
+        'on-surface': '#F8F7FC',
+        'surface-variant': '#1F1928',
+        'on-surface-variant': '#A9A2B5',
+        'camera-black': '#000000',
+        'primary': '#6C2BFF',
+        'on-primary': '#FFFFFF',
+        'primary-gradient-end': '#FF469E',
+        'play-gradient-end': '#FF7A1A',
+        'brand-mid': '#E84BC7',
+        'brand-end': '#FF8A3D',
+        'accent-pink': '#FF1B8D',
+        'soft-pink': '#FFB0CB',
+        'lavender': '#CDBDFF',
+        'cyan': '#2CCBF5',
+        'preview-badge': '#06B6D4',
+        'on-preview-badge': '#08050D',
+        'link-gold': '#FFC850',
+        'spotify-green': '#1DB954',
+        'on-spotify-green': '#08050D',
+        'error': '#E32636',
+        'on-error': '#FFFFFF',
+        'error-gradient-end': '#FF5A1B',
+        'offline-gradient-end': '#FF8A00',
+        'outline': '#342D3E',
+        'outline-muted': '#4B4355',
+      },
+      borderRadius: {
+        'sm': '8px',
+        'DEFAULT': '12px',
+        'md': '12px',
+        'lg': '16px',
+        'xl': '28px',
+        '2xl': '32px',
+        'full': '9999px',
+      },
+      spacing: {
+        'gutter-xs': '4px',
+        'gutter-sm': '8px',
+        'gutter-md': '16px',
+        'gutter-lg': '24px',
+        'gutter-xl': '32px',
+        'section': '40px',
+        'page-margin': '24px',
+        'page-margin-compact': '16px',
+      },
+      fontFamily: {
+        'display': ['"Montserrat"', 'sans-serif'],
+        'headline': ['"Montserrat"', 'sans-serif'],
+        'title': ['"Montserrat"', 'sans-serif'],
+        'body': ['"Montserrat"', 'sans-serif'],
+        'label': ['"Montserrat"', 'sans-serif'],
+      },
+      fontSize: {
+        'display-lg': ['32px', { lineHeight: '38px', letterSpacing: '1.5px', fontWeight: '900' }],
+        'headline-lg': ['28px', { lineHeight: '34px', letterSpacing: '0.75px', fontWeight: '800' }],
+        'headline-md': ['22px', { lineHeight: '28px', letterSpacing: '0.5px', fontWeight: '800' }],
+        'title-lg': ['24px', { lineHeight: '30px', letterSpacing: '0px', fontWeight: '700' }],
+        'title-md': ['20px', { lineHeight: '26px', letterSpacing: '0px', fontWeight: '700' }],
+        'body-lg': ['18px', { lineHeight: '27px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-md': ['16px', { lineHeight: '24px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-sm': ['14px', { lineHeight: '21px', letterSpacing: '0px', fontWeight: '400' }],
+        'label-lg': ['14px', { lineHeight: '18px', letterSpacing: '1.4px', fontWeight: '900' }],
+        'label-md': ['12px', { lineHeight: '16px', letterSpacing: '1.5px', fontWeight: '700' }],
+        'label-sm': ['11px', { lineHeight: '14px', letterSpacing: '1.8px', fontWeight: '600' }],
+      },
+      transitionDuration: {
+        'state-change': '120ms',
+        'surface-enter': '250ms',
+        'surface-exit': '150ms',
+        'spinner-loop': '900ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'surface-enter': '0ms',
+        'surface-exit': '0ms',
+        'spinner-loop': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'surface-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+        'surface-exit': 'cubic-bezier(0.3, 0, 1, 1)',
+        'spinner-loop': 'linear',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;600;700;800;900&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Rounded:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>
+    .material-symbols-rounded {
+      display: inline-block;
+      width: 1em;
+      height: 1em;
+      line-height: 1 !important;
+      box-sizing: content-box;
+      overflow: hidden;
+      white-space: nowrap;
+      direction: ltr;
+      vertical-align: middle;
+    }
+    .body-70 {
+      color: rgba(248, 247, 252, 0.7);
+      font-size: 15px;
+      line-height: 1.5;
+    }
+    .dialog-body-70 {
+      color: rgba(248, 247, 252, 0.7);
+      font-size: 14px;
+      line-height: 1.5;
+    }
+    .glow-primary {
+      box-shadow: 0 8px 24px rgba(108, 43, 255, 0.4);
+    }
+    .disc-glow {
+      box-shadow: 0 0 56px rgba(104, 36, 252, 0.45), inset 0 0 24px rgba(205, 189, 255, 0.18);
+    }
+    .badge-glow {
+      box-shadow: 0 6px 18px rgba(0, 0, 0, 0.65);
+      border: 1px solid rgba(255, 255, 255, 0.15);
+    }
+    .outline-violet-btn {
+      border: 2px solid #6824FC;
+    }
+    .scrim-overlay {
+      background-color: rgba(0, 0, 0, 0.78);
+    }
+    .dialog-surface {
+      border-radius: 20px;
+      border: 1px solid rgba(255, 255, 255, 0.10);
+      box-shadow: 0 24px 56px rgba(0, 0, 0, 0.9);
+    }
+  </style>
+</head>
+<body class="bg-background text-on-background font-body antialiased relative">
+
+  <!-- Background Screen (Dimmed) -->
+  <main class="min-h-[884px] w-full max-w-[375px] mx-auto px-page-margin py-gutter-lg flex flex-col justify-between gap-gutter-lg" aria-hidden="true" data-stitch-vh="min-h-[884px]===min-h-screen">
+
+    <header class="w-full flex items-center justify-start">
+      <div class="w-[44px] h-[44px] rounded-full border border-lavender text-lavender inline-flex items-center justify-center">
+        <span class="material-symbols-rounded" style="font-size: 22px;">arrow_back</span>
+      </div>
+    </header>
+
+    <section class="flex flex-col gap-gutter-sm text-left">
+      <h2 class="font-headline text-headline-lg uppercase text-on-background text-left">
+        CONEXÃO SPOTIFY PREMIUM
+      </h2>
+      <p class="font-body body-70 text-left">
+        Se você tem uma conta Spotify Premium, conecte o app ao Beatspan. Certifique-se de que o app está instalado no dispositivo.
+      </p>
+    </section>
+
+    <section class="flex-1 flex items-center justify-center py-gutter-md">
+      <div class="relative w-[240px] h-[220px] flex items-center justify-center">
+        <div class="w-[168px] h-[168px] rounded-full disc-glow flex items-center justify-center" style="background: radial-gradient(circle at 35% 35%, #8155FF 0%, #6824FC 55%, #20005F 100%);">
+          <div class="w-[128px] h-[128px] rounded-full border border-lavender/25 flex items-center justify-center">
+            <div class="w-[84px] h-[84px] rounded-full bg-background/80 border border-lavender/30 flex items-center justify-center">
+              <span class="material-symbols-rounded text-on-background" style="font-size: 32px;">sync_alt</span>
+            </div>
+          </div>
+        </div>
+        <div class="absolute left-0 top-1/2 -translate-y-1/2 w-[56px] h-[56px] rounded-lg bg-surface badge-glow flex items-center justify-center">
+          <span class="material-symbols-rounded text-primary-gradient-end" style="font-size: 26px;">equalizer</span>
+        </div>
+        <div class="absolute right-0 top-1/2 -translate-y-1/2 w-[56px] h-[56px] rounded-lg bg-surface badge-glow flex items-center justify-center">
+          <span class="material-symbols-rounded text-spotify-green" style="font-size: 30px;">play_circle</span>
+        </div>
+      </div>
+    </section>
+
+    <footer class="w-full flex flex-col gap-gutter-sm pb-gutter-xs">
+      <div class="w-full h-[56px] px-6 rounded-full bg-gradient-to-r from-primary to-primary-gradient-end text-on-primary font-label uppercase inline-flex items-center justify-center gap-3">
+        <span class="material-symbols-rounded" style="font-size: 22px;">graphic_eq</span>
+        <span class="text-label-lg">LIGAR COM SPOTIFY</span>
+      </div>
+      <div class="w-full h-[56px] px-4 rounded-full bg-transparent outline-violet-btn text-lavender font-label uppercase inline-flex items-center justify-center">
+        <span class="text-label-lg">NÃO TENHO SPOTIFY PREMIUM</span>
+      </div>
+    </footer>
+
+  </main>
+
+  <!-- Scrim & Modal Dialog -->
+  <div class="fixed inset-0 z-20 scrim-overlay flex items-center justify-center px-page-margin">
+    <section role="dialog" aria-modal="true" aria-labelledby="spotify-dialog-title" class="w-full max-w-[335px] bg-background dialog-surface p-gutter-lg flex flex-col gap-gutter-md">
+      <h1 id="spotify-dialog-title" class="font-title text-title-md text-on-background">
+        Conectar com o Spotify
+      </h1>
+
+      <p class="font-body dialog-body-70 text-pretty">
+        Para tocar as músicas das cartas, o BEATSPAN pede acesso à sua conta Spotify para controlar a reprodução e verificar o estado do player. O BEATSPAN não acessa seu login ou senha do Spotify: a autorização é feita inteiramente pelo próprio Spotify.
+      </p>
+
+      <div>
+        <a href="#politica-de-privacidade" class="font-body text-body-sm font-semibold text-link-gold underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-link-gold rounded-sm">
+          Leia a Política de Privacidade completa
+        </a>
+      </div>
+
+      <!-- Two actions side by side -->
+      <div class="flex items-center justify-between gap-gutter-sm pt-gutter-sm">
+        <button data-component-id="button-tertiary" data-component-type="button" data-component-variant="tertiary" type="button" class="h-[48px] px-4 rounded-full text-on-surface-variant font-label text-body-sm font-bold inline-flex items-center justify-center transition-transform duration-state-change ease-state-change active:scale-95 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-lavender">
+          Cancelar
+        </button>
+
+        <button data-component-id="button-dialog-accept" data-component-type="button" data-component-variant="primary" type="button" class="h-[48px] px-5 rounded-full bg-gradient-to-r from-primary to-primary-gradient-end text-on-primary font-label text-body-sm font-bold inline-flex items-center justify-center glow-primary transition-transform duration-state-change ease-state-change active:scale-95 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-soft-pink min-w-0 text-center">
+          Aceitar e conectar
+        </button>
+      </div>
+    </section>
+  </div>
+
+
+
+</body></html>

@@ -122,7 +122,7 @@ const loadProject = (dirName) => {
       .map((h) => posix.join(posix.dirname(f), h)).filter((h) => fileSet.has(h)).map((h) => readFileSync(join(root, h), 'utf8'));
     return [html, ...css].some((t) => [...t.matchAll(/@media[^{]*?\(\s*(min|max)-width\s*:\s*(\d+)px/gi)].some(([, k, v]) => (k.toLowerCase() === 'min' ? +v >= 600 : +v >= 700)));
   };
-  const protos = htmls.map((f) => ({ file: f, title: titleOf(f), responsive: isResponsive(f) }));
+  const protos = htmls.filter((f) => !/(^|\/)telas\//.test(f) || !fileSet.has(f.replace(/telas\/[^/]+$/, 'index.html'))).map((f) => ({ file: f, title: titleOf(f), responsive: isResponsive(f) }));
   const imgs = files.filter((f) => IMG.has(extname(f).toLowerCase()) && !f.startsWith('design/'));
   const assetHtml = files.filter((f) => f.startsWith('assets/') && /\.html?$/i.test(f));
   const logoFile = pick(files, ['assets/logo.svg', 'assets/icon.svg', 'assets/mark.svg', 'assets/icon.png', 'assets/logo-completo.png', 'assets/logo-simbolo.png']);
@@ -148,7 +148,7 @@ const chips = (p) => [p.estado && `<span class="chip estado e-${esc(p.estado)}">
 const projectHeader = (p, up, active) => {
   const tabs = [['index.html', 'Documentação', null, 'doc'], ['_prototipos.html', 'Protótipos', p.protos.length, 'proto'], ['_assets.html', 'Assets', p.imgs.length + p.assetHtml.length, 'assets'], p.hasDesign && ['_design.html', 'Design', null, 'design']].filter(Boolean);
   const logo = p.logoFile ? `<img class="plogo" src="${up}${p.logoFile}" alt="">` : '';
-  return `<section class="phead">${logo}<div><h1>${esc(p.name)}</h1><p>${esc(p.tagline)}</p><div class="chips">${chips(p)}</div></div></section>
+  return `<section class="phead">${logo}<div><h1>${esc(p.name)}</h1><p>${esc(p.tagline)}</p><div class="chips">${chips(p)}${repoLink(p)}</div></div></section>
 <nav class="tabs">${tabs.map(([href, label, n, key]) => `<a href="${up}${href}" class="${active === key || (active === 'docs' && key === 'doc') ? 'on' : ''}">${label}${n ? ` <small>${n}</small>` : ''}</a>`).join('')}</nav>`;
 };
 
@@ -196,6 +196,8 @@ const designPage = (p) => {
 <div class="vstage tall"><iframe id="dframe" src="design/design-system.html" title="Design"></iframe></div></main>${tail(root)}`;
 };
 
+const repoLink = (p) => { const m = /github\.com\/[\w.-]+\/[\w.-]+/.exec(p.ficha['Código'] ?? ''); return m ? `<a class="chip repo" href="https://${m[0]}" target="_blank" rel="noopener">GitHub ↗</a>` : ''; };
+
 const homePage = (ps) => {
   const root = '';
   const card = (p) => `<a class="card" href="${p.slug}/index.html" data-q="${esc((p.name + ' ' + p.tagline + ' ' + p.estado + ' ' + (p.ficha.Stack ?? '')).toLowerCase())}" data-e="${esc(p.estado)}" style="${p.accent ? `--accent:${p.accent}` : ''}">
@@ -213,6 +215,9 @@ const CSS = `
 :root{--bg:#f6f7f9;--surface:#fff;--text:#16202a;--muted:#5d6b7a;--line:#e1e6ec;--accent:#3b5bdb;--code:#f0f2f5;--shadow:0 1px 2px rgba(0,0,0,.05),0 6px 20px rgba(16,24,40,.06)}
 html[data-theme=dark]{--bg:#0f141a;--surface:#171e26;--text:#e7edf3;--muted:#9aa8b6;--line:#26303b;--code:#1d2630;--shadow:0 1px 2px rgba(0,0,0,.4)}
 *{box-sizing:border-box}html{scroll-behavior:smooth;scroll-padding-top:76px}
+html{color-scheme:light}html[data-theme=dark]{color-scheme:dark}
+*{scrollbar-width:thin;scrollbar-color:color-mix(in srgb,var(--muted) 35%,transparent) transparent}
+::-webkit-scrollbar{width:8px;height:8px}::-webkit-scrollbar-track{background:transparent}::-webkit-scrollbar-thumb{background:color-mix(in srgb,var(--muted) 35%,transparent);border-radius:999px}::-webkit-scrollbar-thumb:hover{background:color-mix(in srgb,var(--muted) 60%,transparent)}::-webkit-scrollbar-corner{background:transparent}
 body{margin:0;background:var(--bg);color:var(--text);font:16px/1.65 system-ui,-apple-system,'Segoe UI',Roboto,sans-serif}
 a{color:var(--accent)}img{max-width:100%}
 .top{position:sticky;top:0;z-index:20;display:flex;align-items:center;gap:16px;padding:10px 24px;background:color-mix(in srgb,var(--surface) 90%,transparent);backdrop-filter:blur(8px);border-bottom:1px solid var(--line)}
@@ -231,7 +236,7 @@ a{color:var(--accent)}img{max-width:100%}
 .cban img{width:100%;height:100%;object-fit:cover}.cbody{padding:14px 16px 16px}.cbody h3{margin:0 0 2px;font-size:19px}.cbody p{margin:0 0 10px;color:var(--muted);font-size:14px;line-height:1.45;min-height:40px}
 .meta{margin-top:10px;font-size:12.5px;color:var(--muted)}
 .chips{display:flex;gap:6px;flex-wrap:wrap}.chip{font-size:12px;font-weight:600;padding:2px 10px;border-radius:999px;background:var(--code);color:var(--muted)}
-.chip.estado{background:color-mix(in srgb,var(--accent) 16%,transparent);color:var(--accent)}
+.chip.repo{text-decoration:none;background:var(--text);color:var(--bg)}.chip.estado{background:color-mix(in srgb,var(--accent) 16%,transparent);color:var(--accent)}
 .phead{display:flex;gap:18px;align-items:center;padding:8px 0 16px}.phead h1{margin:0;font-size:30px;letter-spacing:-.02em}.phead p{margin:2px 0 8px;color:var(--muted)}
 .plogo{width:72px;height:72px;border-radius:18px;object-fit:cover;box-shadow:var(--shadow)}
 .tabs{display:flex;gap:4px;border-bottom:1px solid var(--line);margin-bottom:24px;overflow:auto}.tabs a{padding:10px 16px;text-decoration:none;color:var(--muted);font-weight:600;border-bottom:3px solid transparent;white-space:nowrap}
@@ -287,7 +292,7 @@ d.addEventListener('click',function(e){if(!e.target.closest('.search'))res.hidde
 var mm=null;
 window.mermaidRender=function(){var n=d.querySelectorAll('pre.mermaid');if(!n.length)return;
  import(window.PD_MERMAID||'https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.esm.min.mjs').then(function(m){mm=m.default;
-  mm.initialize({startOnLoad:false,theme:rt.dataset.theme==='dark'?'dark':'default',securityLevel:'loose'});
+  var dk=rt.dataset.theme==='dark';mm.initialize({startOnLoad:false,theme:dk?'dark':'default',securityLevel:'loose',themeVariables:dk?{pieTitleTextColor:'#e7edf3',pieLegendTextColor:'#e7edf3',pieSectionTextColor:'#ffffff',pieStrokeColor:'#171e26',pieOuterStrokeColor:'#171e26',textColor:'#e7edf3'}:{}});
   n.forEach(function(p){p.removeAttribute('data-processed');p.textContent=p.dataset.src});mm.run({nodes:n})}).catch(function(){})};
 mermaidRender();
 /* toc ativo */

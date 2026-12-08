@@ -1,0 +1,190 @@
+<!DOCTYPE html><html lang="pt-BR" class="dark"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Beatspan — Leitor de QR Code (Buscando)</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'background': '#08050D',
+        'on-background': '#F8F7FC',
+        'surface': '#110B1A',
+        'on-surface': '#F8F7FC',
+        'surface-variant': '#1F1928',
+        'on-surface-variant': '#A9A2B5',
+        'camera-black': '#000000',
+        'primary': '#6C2BFF',
+        'on-primary': '#FFFFFF',
+        'primary-gradient-end': '#FF469E',
+        'play-gradient-end': '#FF7A1A',
+        'brand-mid': '#E84BC7',
+        'brand-end': '#FF8A3D',
+        'accent-pink': '#FF1B8D',
+        'soft-pink': '#FFB0CB',
+        'lavender': '#CDBDFF',
+        'cyan': '#2CCBF5',
+        'preview-badge': '#06B6D4',
+        'on-preview-badge': '#08050D',
+        'link-gold': '#FFC850',
+        'spotify-green': '#1DB954',
+        'on-spotify-green': '#08050D',
+        'error': '#E32636',
+        'on-error': '#FFFFFF',
+        'error-gradient-end': '#FF5A1B',
+        'offline-gradient-end': '#FF8A00',
+        'outline': '#342D3E',
+        'outline-muted': '#4B4355',
+      },
+      borderRadius: {
+        'sm': '8px',
+        'DEFAULT': '12px',
+        'md': '12px',
+        'lg': '16px',
+        'xl': '28px',
+        '2xl': '32px',
+        'full': '9999px',
+      },
+      spacing: {
+        'gutter-xs': '4px',
+        'gutter-sm': '8px',
+        'gutter-md': '16px',
+        'gutter-lg': '24px',
+        'gutter-xl': '32px',
+        'section': '40px',
+        'page-margin': '24px',
+        'page-margin-compact': '16px',
+      },
+      fontFamily: {
+        'display': ['"Montserrat"', 'sans-serif'],
+        'headline': ['"Montserrat"', 'sans-serif'],
+        'title': ['"Montserrat"', 'sans-serif'],
+        'body': ['"Montserrat"', 'sans-serif'],
+        'label': ['"Montserrat"', 'sans-serif'],
+      },
+      fontSize: {
+        'display-lg': ['32px', { lineHeight: '38px', letterSpacing: '1.5px', fontWeight: '900' }],
+        'headline-lg': ['28px', { lineHeight: '34px', letterSpacing: '0.75px', fontWeight: '800' }],
+        'headline-md': ['22px', { lineHeight: '28px', letterSpacing: '0.5px', fontWeight: '800' }],
+        'title-lg': ['24px', { lineHeight: '30px', letterSpacing: '0px', fontWeight: '700' }],
+        'title-md': ['20px', { lineHeight: '26px', letterSpacing: '0px', fontWeight: '700' }],
+        'body-lg': ['18px', { lineHeight: '27px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-md': ['16px', { lineHeight: '24px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-sm': ['14px', { lineHeight: '21px', letterSpacing: '0px', fontWeight: '400' }],
+        'label-lg': ['14px', { lineHeight: '18px', letterSpacing: '1.4px', fontWeight: '900' }],
+        'label-md': ['12px', { lineHeight: '16px', letterSpacing: '1.5px', fontWeight: '700' }],
+        'label-sm': ['11px', { lineHeight: '14px', letterSpacing: '1.8px', fontWeight: '600' }],
+      },
+      transitionDuration: {
+        'state-change': '120ms',
+        'surface-enter': '250ms',
+        'surface-exit': '150ms',
+        'spinner-loop': '900ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'surface-enter': '0ms',
+        'surface-exit': '0ms',
+        'spinner-loop': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'surface-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+        'surface-exit': 'cubic-bezier(0.3, 0, 1, 1)',
+        'spinner-loop': 'linear',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;600;700;800;900&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Rounded:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>
+    .material-symbols-rounded {
+      display: inline-block;
+      width: 1em;
+      height: 1em;
+      line-height: 1 !important;
+      box-sizing: content-box;
+      overflow: hidden;
+      white-space: nowrap;
+      direction: ltr;
+      vertical-align: middle;
+    }
+    .camera-vignette {
+      background: radial-gradient(circle at center, rgba(0, 0, 0, 0.05) 28%, rgba(0, 0, 0, 0.80) 85%);
+    }
+    .corner-bracket {
+      position: absolute;
+      width: 44px;
+      height: 44px;
+      border-color: #FF1B8D;
+    }
+    .corner-tl { top: 0; left: 0; border-top-width: 5px; border-left-width: 5px; border-top-left-radius: 14px; }
+    .corner-tr { top: 0; right: 0; border-top-width: 5px; border-right-width: 5px; border-top-right-radius: 14px; }
+    .corner-bl { bottom: 0; left: 0; border-bottom-width: 5px; border-left-width: 5px; border-bottom-left-radius: 14px; }
+    .corner-br { bottom: 0; right: 0; border-bottom-width: 5px; border-right-width: 5px; border-bottom-right-radius: 14px; }
+
+    .searching-overlay {
+      background-color: rgba(0, 0, 0, 0.75);
+    }
+    @keyframes beatspanSpin {
+      to { transform: rotate(360deg); }
+    }
+    .beatspan-spinner-ring {
+      width: 72px;
+      height: 72px;
+      border-radius: 9999px;
+      background: conic-gradient(from 0deg, #6C2BFF 0%, #E84BC7 45%, #FF8A3D 82%, transparent 82%);
+      -webkit-mask: radial-gradient(farthest-side, transparent calc(100% - 6px), #000 calc(100% - 5px));
+      mask: radial-gradient(farthest-side, transparent calc(100% - 6px), #000 calc(100% - 5px));
+      animation: beatspanSpin 900ms linear infinite;
+    }
+    @media (prefers-reduced-motion: reduce) {
+      .beatspan-spinner-ring { animation: none; }
+    }
+    .searching-label {
+      font-family: "Montserrat", sans-serif;
+      font-weight: 900;
+      font-size: 14px;
+      line-height: 20px;
+      letter-spacing: 2px;
+    }
+  </style>
+</head>
+<body class="bg-camera-black text-on-background font-body antialiased">
+  <main class="relative min-h-[884px] w-full max-w-[375px] mx-auto overflow-hidden flex flex-col justify-between" data-stitch-vh="min-h-[884px]===min-h-screen">
+
+    <!-- Full-Screen Camera View Underneath -->
+    <img src="https://lh3.googleusercontent.com/aida/ALJJyrDcxmZG1jzU8BUJ0mVl6gp5xu7D5f30O0AZvxLP7GVcW-GHLWDpwn7ayLZjPIJvFUo0X6Ow0-i7A3nbOoPdJgVMCoidk1QiMy50024qf5a28IjLGASdRJnk8THaBkQ4A_bWG2N49FaelKqapbsw6pHhzVqgY6LLAVmihX5vbDiXHfzwlHW1FhY8o5BoESXW5vl_E-aLzLMjyC3EX7ZOHScd8vdpl6CWrmlTIYuV5G7WtwI3H31sSPEsc6kC" alt class="absolute inset-0 w-full h-full object-cover" aria-hidden="true">
+    <div class="absolute inset-0 camera-vignette pointer-events-none" aria-hidden="true"></div>
+
+    <!-- Underlying Viewfinder Frame -->
+    <div class="relative z-10 flex-1 flex flex-col items-center justify-center px-page-margin gap-gutter-xl" aria-hidden="true">
+      <div class="relative w-[260px] h-[260px] flex items-center justify-center">
+        <span class="corner-bracket corner-tl"></span>
+        <span class="corner-bracket corner-tr"></span>
+        <span class="corner-bracket corner-bl"></span>
+        <span class="corner-bracket corner-br"></span>
+      </div>
+      <p class="font-body text-body-lg text-on-background text-center max-w-[280px] opacity-50">
+        Escaneie o verso da próxima carta Beatspan
+      </p>
+    </div>
+
+    <!-- 75% Black Overlay with 72px Spinning Ring & "BUSCANDO MÚSICA..." -->
+    <section role="progressbar" aria-label="Buscando música" aria-live="polite" class="fixed inset-0 z-20 max-w-[375px] mx-auto searching-overlay flex flex-col items-center justify-center gap-gutter-lg px-page-margin">
+      <div class="beatspan-spinner-ring" aria-hidden="true"></div>
+      <span data-design-text-token="label-lg" class="searching-label uppercase text-on-background text-center">
+        BUSCANDO MÚSICA...
+      </span>
+    </section>
+
+  </main>
+
+
+</body></html>

@@ -1,0 +1,227 @@
+<!DOCTYPE html><html lang="pt-BR" class="dark"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Beatspan — Vire o Telefone (Contagem)</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'background': '#08050D',
+        'on-background': '#F8F7FC',
+        'surface': '#110B1A',
+        'on-surface': '#F8F7FC',
+        'surface-variant': '#1F1928',
+        'on-surface-variant': '#A9A2B5',
+        'camera-black': '#000000',
+        'primary': '#6C2BFF',
+        'on-primary': '#FFFFFF',
+        'primary-gradient-end': '#FF469E',
+        'play-gradient-end': '#FF7A1A',
+        'brand-mid': '#E84BC7',
+        'brand-end': '#FF8A3D',
+        'accent-pink': '#FF1B8D',
+        'soft-pink': '#FFB0CB',
+        'lavender': '#CDBDFF',
+        'cyan': '#2CCBF5',
+        'preview-badge': '#06B6D4',
+        'on-preview-badge': '#08050D',
+        'link-gold': '#FFC850',
+        'spotify-green': '#1DB954',
+        'on-spotify-green': '#08050D',
+        'error': '#E32636',
+        'on-error': '#FFFFFF',
+        'error-gradient-end': '#FF5A1B',
+        'offline-gradient-end': '#FF8A00',
+        'outline': '#342D3E',
+        'outline-muted': '#4B4355',
+      },
+      borderRadius: {
+        'sm': '8px',
+        'DEFAULT': '12px',
+        'md': '12px',
+        'lg': '16px',
+        'xl': '28px',
+        '2xl': '32px',
+        'full': '9999px',
+      },
+      spacing: {
+        'gutter-xs': '4px',
+        'gutter-sm': '8px',
+        'gutter-md': '16px',
+        'gutter-lg': '24px',
+        'gutter-xl': '32px',
+        'section': '40px',
+        'page-margin': '24px',
+        'page-margin-compact': '16px',
+      },
+      fontFamily: {
+        'display': ['"Montserrat"', 'sans-serif'],
+        'headline': ['"Montserrat"', 'sans-serif'],
+        'title': ['"Montserrat"', 'sans-serif'],
+        'body': ['"Montserrat"', 'sans-serif'],
+        'label': ['"Montserrat"', 'sans-serif'],
+      },
+      fontSize: {
+        'display-lg': ['32px', { lineHeight: '38px', letterSpacing: '1.5px', fontWeight: '900' }],
+        'headline-lg': ['28px', { lineHeight: '34px', letterSpacing: '0.75px', fontWeight: '800' }],
+        'headline-md': ['22px', { lineHeight: '28px', letterSpacing: '0.5px', fontWeight: '800' }],
+        'title-lg': ['24px', { lineHeight: '30px', letterSpacing: '0px', fontWeight: '700' }],
+        'title-md': ['20px', { lineHeight: '26px', letterSpacing: '0px', fontWeight: '700' }],
+        'body-lg': ['18px', { lineHeight: '27px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-md': ['16px', { lineHeight: '24px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-sm': ['14px', { lineHeight: '21px', letterSpacing: '0px', fontWeight: '400' }],
+        'label-lg': ['14px', { lineHeight: '18px', letterSpacing: '1.4px', fontWeight: '900' }],
+        'label-md': ['12px', { lineHeight: '16px', letterSpacing: '1.5px', fontWeight: '700' }],
+        'label-sm': ['11px', { lineHeight: '14px', letterSpacing: '1.8px', fontWeight: '600' }],
+      },
+      transitionDuration: {
+        'state-change': '120ms',
+        'surface-enter': '250ms',
+        'surface-exit': '150ms',
+        'spinner-loop': '900ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'surface-enter': '0ms',
+        'surface-exit': '0ms',
+        'spinner-loop': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'surface-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+        'surface-exit': 'cubic-bezier(0.3, 0, 1, 1)',
+        'spinner-loop': 'linear',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;600;700;800;900&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Rounded:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>
+    .material-symbols-rounded {
+      display: inline-block;
+      width: 1em;
+      height: 1em;
+      line-height: 1 !important;
+      box-sizing: content-box;
+      overflow: hidden;
+      white-space: nowrap;
+      direction: ltr;
+      vertical-align: middle;
+    }
+    .mode-pill {
+      background-color: rgba(255, 255, 255, 0.08);
+      border: 1px solid rgba(255, 255, 255, 0.12);
+    }
+    .countdown-number {
+      font-family: "Montserrat", sans-serif;
+      font-weight: 900;
+      font-size: 56px;
+      line-height: 1;
+      font-variant-numeric: tabular-nums;
+      text-shadow: 0 0 28px rgba(255, 70, 158, 0.45);
+    }
+  </style>
+</head>
+<body class="bg-background text-on-background font-body antialiased">
+  <main class="min-h-[884px] w-full max-w-[375px] mx-auto px-page-margin py-gutter-xl flex flex-col items-center justify-between gap-gutter-lg" data-stitch-vh="min-h-[884px]===min-h-screen">
+
+    <!-- Top: Mode Pill ("Faixa completa") -->
+    <header class="w-full flex justify-center pt-gutter-xs">
+      <div class="mode-pill rounded-full px-6 py-2.5 flex flex-col items-center text-center gap-0.5">
+        <span data-design-text-token="label-sm" class="font-label text-label-sm uppercase text-on-surface-variant">
+          Modo Jogo
+        </span>
+        <span data-design-text-token="body-sm" class="font-body text-body-sm font-bold text-on-background">
+          Faixa completa
+        </span>
+      </div>
+    </header>
+
+    <!-- Center: Cyan Neon Phone-Back Illustration + Gradient Title + Countdown -->
+    <section class="flex-1 flex flex-col items-center justify-center text-center gap-gutter-lg">
+      <div class="flex items-center justify-center">
+        <svg width="240" height="210" viewBox="0 0 240 210" fill="none" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Ilustração em neon do verso de um telefone ciano com notas musicais magenta">
+          <defs>
+            <filter id="cyanGlow2" x="-30%" y="-30%" width="160%" height="160%">
+              <feDropShadow dx="0" dy="0" stdDeviation="4" flood-color="#2CCBF5" flood-opacity="0.75"></feDropShadow>
+            </filter>
+            <filter id="magentaGlow2" x="-30%" y="-30%" width="160%" height="160%">
+              <feDropShadow dx="0" dy="0" stdDeviation="3.5" flood-color="#FF1B8D" flood-opacity="0.8"></feDropShadow>
+            </filter>
+          </defs>
+
+          <!-- Magenta Music Notes -->
+          <g filter="url(#magentaGlow2)" fill="#FF1B8D">
+            <ellipse cx="42" cy="58" rx="6" ry="4.5" transform="rotate(-18 42 58)"></ellipse>
+            <path d="M47 57V31L63 36V42L47 37" stroke="#FF1B8D" stroke-width="2.2" stroke-linejoin="round" fill="none"></path>
+
+            <ellipse cx="192" cy="64" rx="5.5" ry="4" transform="rotate(-18 192 64)"></ellipse>
+            <ellipse cx="210" cy="59" rx="5.5" ry="4" transform="rotate(-18 210 59)"></ellipse>
+            <path d="M197 63V41L215 36V58" stroke="#FF469E" stroke-width="2.2" stroke-linejoin="round" fill="none"></path>
+            <path d="M197 46L215 41" stroke="#FF469E" stroke-width="2.2"></path>
+
+            <ellipse cx="38" cy="158" rx="5" ry="3.8" transform="rotate(-18 38 158)"></ellipse>
+            <path d="M42.5 157V136L54 140" stroke="#FF469E" stroke-width="2" stroke-linecap="round" fill="none"></path>
+
+            <ellipse cx="198" cy="156" rx="5.5" ry="4.2" transform="rotate(-18 198 156)"></ellipse>
+            <path d="M203 155V132L216 136" stroke="#FF1B8D" stroke-width="2.2" stroke-linecap="round" fill="none"></path>
+          </g>
+
+          <!-- Cyan Neon Phone Back -->
+          <g filter="url(#cyanGlow2)">
+            <rect x="76" y="18" width="88" height="174" rx="16" stroke="#2CCBF5" stroke-width="2.5" fill="#08050D"></rect>
+            <rect x="85" y="27" width="32" height="36" rx="8" stroke="#2CCBF5" stroke-width="2" fill="none"></rect>
+            <circle cx="95" cy="37" r="4" stroke="#2CCBF5" stroke-width="1.8"></circle>
+            <circle cx="95" cy="52" r="4" stroke="#2CCBF5" stroke-width="1.8"></circle>
+            <circle cx="108" cy="44.5" r="2.8" fill="#2CCBF5"></circle>
+            <circle cx="120" cy="112" r="20" stroke="#2CCBF5" stroke-width="1.8" stroke-dasharray="4 3"></circle>
+            <path d="M112 112L120 120L128 112" stroke="#2CCBF5" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"></path>
+            <path d="M120 102V119" stroke="#2CCBF5" stroke-width="2.2" stroke-linecap="round"></path>
+          </g>
+        </svg>
+      </div>
+
+      <!-- Large Title "VIRE O TELEFONE" 32px ExtraBold Gradient #FF469E -> #6C2BFF -->
+      <div class="flex flex-col items-center gap-gutter-md">
+        <svg width="327" height="42" viewBox="0 0 327 42" fill="none" xmlns="http://www.w3.org/2000/svg" role="heading" aria-level="1" aria-label="VIRE O TELEFONE">
+          <defs>
+            <linearGradient id="flipTitleGrad2" x1="0" y1="21" x2="327" y2="21" gradientUnits="userSpaceOnUse">
+              <stop offset="0%" stop-color="#FF469E"></stop>
+              <stop offset="100%" stop-color="#6C2BFF"></stop>
+            </linearGradient>
+          </defs>
+          <text x="163.5" y="32" text-anchor="middle" fill="url(#flipTitleGrad2)" font-family="Montserrat, sans-serif" font-weight="800" font-size="30" letter-spacing="1">VIRE O TELEFONE</text>
+        </svg>
+
+        <!-- Frame 2 Countdown -->
+        <p data-component-id="typography-body" data-component-type="typography" data-component-variant="body" data-design-text-token="body-md" class="font-body text-body-md text-on-surface-variant text-center">
+          A música começará em...
+        </p>
+
+        <div class="countdown-number text-on-background pt-gutter-xs" aria-live="polite">
+          3
+        </div>
+      </div>
+    </section>
+
+    <div class="h-6" aria-hidden="true"></div>
+  </main>
+
+
+<style>html,body{scrollbar-width:none;-ms-overflow-style:none}::-webkit-scrollbar{display:none;width:0;height:0}</style><script>(function(){
+var R=[],A=[3000,"player_premium_carregando"];
+function n(s){return (s||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/\s+/g,' ').trim().toLowerCase()}
+function go(t){if(parent!==window)parent.postMessage({beatspan:'go',to:t},'*');else if(t!=='back')location.href=t+'.html';else history.back()}
+document.addEventListener('click',function(e){var el=e.target.closest('button,a');if(!el)return;
+ var t=n(el.textContent)+' '+n(el.getAttribute('href')||'');
+ for(var i=0;i<R.length;i++){if(t.indexOf(n(R[i][0]))>=0){e.preventDefault();go(R[i][1]);return}}
+ if(el.tagName==='A')e.preventDefault()});
+if(A)setTimeout(function(){go(A[1])},A[0]);
+})()</script></body></html>

@@ -18,7 +18,7 @@ d.addEventListener('click',function(e){if(!e.target.closest('.search'))res.hidde
 var mm=null;
 window.mermaidRender=function(){var n=d.querySelectorAll('pre.mermaid');if(!n.length)return;
  import(window.PD_MERMAID||'https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.esm.min.mjs').then(function(m){mm=m.default;
-  mm.initialize({startOnLoad:false,theme:rt.dataset.theme==='dark'?'dark':'default',securityLevel:'loose'});
+  var dk=rt.dataset.theme==='dark';mm.initialize({startOnLoad:false,theme:dk?'dark':'default',securityLevel:'loose',themeVariables:dk?{pieTitleTextColor:'#e7edf3',pieLegendTextColor:'#e7edf3',pieSectionTextColor:'#ffffff',pieStrokeColor:'#171e26',pieOuterStrokeColor:'#171e26',textColor:'#e7edf3'}:{}});
   n.forEach(function(p){p.removeAttribute('data-processed');p.textContent=p.dataset.src});mm.run({nodes:n})}).catch(function(){})};
 mermaidRender();
 /* toc ativo */
