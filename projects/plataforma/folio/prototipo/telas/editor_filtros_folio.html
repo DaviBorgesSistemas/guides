@@ -1,0 +1,268 @@
+<!DOCTYPE html><html lang="pt-BR" class="dark"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Editor (Filtros) — Folio</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'photo-stage': '#0A0A0B',
+        'editor-border': '#26272E',
+        'progress-track': '#27272D',
+        'idle-dot': '#2C2C32',
+        'toast-surface': '#E3E1E9',
+        'on-toast-surface': '#1B1B21',
+        'toast-action': '#3B3E8F',
+        'light-background': '#E6E5F2',
+        'light-surface': '#FFFFFF',
+        'light-surface-raised': '#EDEDF6',
+        'light-outline': '#C6C5D0',
+        'light-on-surface': '#1B1B21',
+        'light-on-surface-muted': '#5B5C69',
+        'light-primary': '#4F55C7',
+        'light-on-primary': '#FFFFFF',
+        'light-primary-button': '#4F55C7',
+        'light-on-primary-button': '#FFFFFF',
+        'light-secondary-container': '#E1E0FF',
+        'light-on-secondary-container': '#1A1C5C',
+        'light-danger': '#BA1A1A',
+        'light-on-danger': '#FFFFFF',
+        'dark-background': '#121318',
+        'dark-surface': '#1E1F25',
+        'dark-surface-raised': '#292A31',
+        'dark-outline': '#44454F',
+        'dark-on-surface': '#E3E1E9',
+        'dark-on-surface-muted': '#C5C5D0',
+        'dark-primary': '#BFC2FF',
+        'dark-on-primary': '#272A78',
+        'dark-primary-button': '#4A4E83',
+        'dark-on-primary-button': '#FFFFFF',
+        'dark-secondary-container': '#3F4165',
+        'dark-on-secondary-container': '#DFE0FF',
+        'dark-danger': '#FFB4AB',
+        'dark-on-danger': '#690005',
+      },
+      borderRadius: {
+        'mosaic-inner': '2px',
+        'tile': '12px',
+        'mosaic-outer': '20px',
+        'menu': '24px',
+        'card': '28px',
+        'full': '9999px',
+      },
+      spacing: {
+        'mosaic-gap': '2px',
+        'grid-gap': '4px',
+        'gutter-sm': '8px',
+        'bar-inset': '14px',
+        'gutter-md': '16px',
+        'page-margin': '24px',
+        'sheet-top': '28px',
+        'section': '32px',
+      },
+      fontFamily: {
+        'display': ['"Plus Jakarta Sans"', 'sans-serif'],
+        'headline': ['"Plus Jakarta Sans"', 'sans-serif'],
+        'title': ['"Plus Jakarta Sans"', 'sans-serif'],
+        'body': ['"Plus Jakarta Sans"', 'sans-serif'],
+        'label': ['"Plus Jakarta Sans"', 'sans-serif'],
+      },
+      fontSize: {
+        'display-xl': ['64px', { lineHeight: '72px', letterSpacing: '-1.5px', fontWeight: '800' }],
+        'display-xl-mobile': ['32px', { lineHeight: '38px', letterSpacing: '-0.5px', fontWeight: '800' }],
+        'display-md': ['34px', { lineHeight: '40px', letterSpacing: '-0.5px', fontWeight: '800' }],
+        'display-md-mobile': ['32px', { lineHeight: '38px', letterSpacing: '-0.5px', fontWeight: '800' }],
+        'headline-lg': ['32px', { lineHeight: '38px', letterSpacing: '-0.5px', fontWeight: '800' }],
+        'headline-sm': ['22px', { lineHeight: '28px', letterSpacing: '-0.2px', fontWeight: '800' }],
+        'title-lg': ['20px', { lineHeight: '26px', letterSpacing: '0px', fontWeight: '700' }],
+        'title-md': ['16px', { lineHeight: '22px', letterSpacing: '0px', fontWeight: '600' }],
+        'body-lg': ['16px', { lineHeight: '24px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-md': ['15px', { lineHeight: '22px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-sm': ['13px', { lineHeight: '18px', letterSpacing: '0px', fontWeight: '500' }],
+        'label-lg': ['17px', { lineHeight: '22px', letterSpacing: '0px', fontWeight: '700' }],
+        'label-md': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '600' }],
+        'label-sm': ['11px', { lineHeight: '14px', letterSpacing: '0.2px', fontWeight: '600' }],
+      },
+      transitionDuration: {
+        'state-change': '120ms',
+        'surface-enter': '240ms',
+        'surface-exit': '160ms',
+        'loading-pulse': '900ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'surface-enter': '0ms',
+        'surface-exit': '0ms',
+        'loading-pulse': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'surface-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+        'surface-exit': 'cubic-bezier(0.3, 0, 1, 1)',
+        'loading-pulse': 'ease-in-out',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>
+    .material-symbols-outlined { display: inline-block; width: 1em; height: 1em; line-height: 1 !important; box-sizing: content-box; overflow: hidden; white-space: nowrap; direction: ltr; vertical-align: middle; }
+    .no-scrollbar::-webkit-scrollbar { display: none; }
+    .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+  </style>
+</head>
+<body class="m-0 p-0 bg-dark-background text-dark-on-surface font-body antialiased">
+  <div class="w-full h-[884px] min-h-[844px] bg-dark-background flex flex-col overflow-hidden" data-stitch-vh="h-[884px]===h-screen">
+    <!-- Top bar 64px -->
+    <header class="h-16 bg-dark-background px-4 flex items-center justify-between shrink-0">
+      <div class="flex items-center gap-2">
+        <button type="button" aria-label="Fechar" class="w-10 h-10 -ml-2 rounded-full flex items-center justify-center text-dark-on-surface hover:bg-white/10 transition-colors">
+          <span class="material-symbols-outlined text-[24px]">close</span>
+        </button>
+        <h1 class="font-headline font-bold text-[22px] leading-tight text-dark-on-surface m-0">Editar</h1>
+      </div>
+
+      <div class="flex items-center gap-2">
+        <button type="button" class="h-11 px-3.5 rounded-2xl border border-dark-outline font-label text-label-md text-dark-on-surface hover:bg-white/5 transition-colors" data-design-text-token="label-md">
+          Restaurar
+        </button>
+        <button type="button" class="h-11 px-5 rounded-full bg-dark-primary text-dark-on-primary font-title font-bold text-[18px] leading-none">
+          Salvar
+        </button>
+      </div>
+    </header>
+
+    <!-- Image stage (#0A0A0B, 12px padding, 24px rounded corners showing Vívido filter) -->
+    <main class="flex-1 bg-photo-stage p-3 flex items-center justify-center overflow-hidden min-h-0">
+      <div class="relative w-full aspect-[4/3] rounded-menu overflow-hidden">
+        <svg viewBox="0 0 360 270" class="w-full h-full block" style="filter: saturate(1.45) contrast(1.12);" preserveAspectRatio="xMidYMid slice">
+          <defs>
+            <linearGradient id="duskSkyFilter" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0%" stop-color="#1A1B3A"></stop>
+              <stop offset="48%" stop-color="#382B59"></stop>
+              <stop offset="82%" stop-color="#6A3D5E"></stop>
+              <stop offset="100%" stop-color="#A85858"></stop>
+            </linearGradient>
+          </defs>
+          <rect width="360" height="270" fill="url(#duskSkyFilter)"></rect>
+          <circle cx="292" cy="48" r="24" fill="#F4F1DE" opacity="0.14"></circle>
+          <circle cx="292" cy="48" r="15" fill="#F4F1DE" opacity="0.92"></circle>
+          <path d="M0 186 L24 186 L24 148 L52 148 L52 172 L76 172 L76 126 L108 126 L108 164 L138 164 L138 118 L168 118 L168 158 L204 158 L204 134 L234 134 L234 166 L266 166 L266 124 L298 124 L298 156 L332 156 L332 140 L360 140 L360 270 L0 270 Z" fill="#181A2C"></path>
+          <path d="M0 210 L18 210 L18 166 L46 166 L46 196 L72 196 L72 142 L106 142 L106 184 L132 184 L132 130 L166 130 L166 178 L194 178 L194 150 L228 150 L228 188 L258 188 L258 144 L292 144 L292 176 L326 176 L326 160 L360 160 L360 270 L0 270 Z" fill="#0F111D"></path>
+          <g fill="#FFD166">
+            <rect x="26" y="176" width="5" height="6"></rect>
+            <rect x="35" y="176" width="5" height="6"></rect>
+            <rect x="26" y="188" width="5" height="6"></rect>
+            <rect x="80" y="152" width="5" height="7"></rect>
+            <rect x="92" y="152" width="5" height="7"></rect>
+            <rect x="80" y="166" width="5" height="7"></rect>
+            <rect x="92" y="178" width="5" height="7"></rect>
+            <rect x="140" y="140" width="6" height="7"></rect>
+            <rect x="152" y="140" width="6" height="7"></rect>
+            <rect x="140" y="156" width="6" height="7"></rect>
+            <rect x="152" y="170" width="6" height="7"></rect>
+            <rect x="202" y="160" width="5" height="6"></rect>
+            <rect x="214" y="160" width="5" height="6"></rect>
+            <rect x="202" y="174" width="5" height="6"></rect>
+            <rect x="266" y="154" width="5" height="7"></rect>
+            <rect x="278" y="154" width="5" height="7"></rect>
+            <rect x="266" y="170" width="5" height="7"></rect>
+            <rect x="334" y="170" width="5" height="6"></rect>
+            <rect x="345" y="170" width="5" height="6"></rect>
+          </g>
+          <g fill="#8ECAE6" opacity="0.85">
+            <rect x="35" y="188" width="5" height="6"></rect>
+            <rect x="92" y="166" width="5" height="7"></rect>
+            <rect x="152" y="156" width="6" height="7"></rect>
+            <rect x="214" y="174" width="5" height="6"></rect>
+            <rect x="278" y="170" width="5" height="7"></rect>
+          </g>
+          <rect x="0" y="232" width="360" height="38" fill="#090A12"></rect>
+          <rect x="28" y="242" width="22" height="2" rx="1" fill="#FFD166" opacity="0.45"></rect>
+          <rect x="138" y="248" width="32" height="2" rx="1" fill="#FFD166" opacity="0.35"></rect>
+          <rect x="262" y="244" width="28" height="2" rx="1" fill="#8ECAE6" opacity="0.4"></rect>
+        </svg>
+      </div>
+    </main>
+
+    <!-- Tool panel (196px) -->
+    <section class="h-[196px] bg-dark-background border-t border-editor-border px-4 pt-5 pb-3 flex items-center shrink-0">
+      <div class="flex items-start gap-3 overflow-x-auto no-scrollbar w-full">
+        <!-- Original -->
+        <button type="button" class="flex flex-col items-center gap-2 shrink-0">
+          <div class="overflow-hidden border border-white/10" style="width: 76px; height: 76px; border-radius: 26px; background: linear-gradient(180deg, #1A1B3A 0%, #6A3D5E 75%, #0F111D 100%);"></div>
+          <span class="font-label text-label-sm text-dark-on-surface-muted" data-design-text-token="label-sm">Original</span>
+        </button>
+
+        <!-- Vívido (selected) -->
+        <button type="button" class="flex flex-col items-center gap-2 shrink-0">
+          <div class="overflow-hidden border-2 border-dark-primary" style="width: 76px; height: 76px; border-radius: 26px; background: linear-gradient(180deg, #1E2058 0%, #9E4770 72%, #0F111D 100%);"></div>
+          <span class="font-label text-label-sm text-dark-primary" data-design-text-token="label-sm">Vívido</span>
+        </button>
+
+        <!-- Quente -->
+        <button type="button" class="flex flex-col items-center gap-2 shrink-0">
+          <div class="overflow-hidden border border-white/10" style="width: 76px; height: 76px; border-radius: 26px; background: linear-gradient(180deg, #3D243B 0%, #C96A4B 72%, #1D1214 100%);"></div>
+          <span class="font-label text-label-sm text-dark-on-surface-muted" data-design-text-token="label-sm">Quente</span>
+        </button>
+
+        <!-- Frio -->
+        <button type="button" class="flex flex-col items-center gap-2 shrink-0">
+          <div class="overflow-hidden border border-white/10" style="width: 76px; height: 76px; border-radius: 26px; background: linear-gradient(180deg, #132544 0%, #3E608C 72%, #0A1322 100%);"></div>
+          <span class="font-label text-label-sm text-dark-on-surface-muted" data-design-text-token="label-sm">Frio</span>
+        </button>
+
+        <!-- P&B -->
+        <button type="button" class="flex flex-col items-center gap-2 shrink-0">
+          <div class="overflow-hidden border border-white/10" style="width: 76px; height: 76px; border-radius: 26px; background: linear-gradient(180deg, #2D2D2D 0%, #6A6A6A 72%, #121212 100%);"></div>
+          <span class="font-label text-label-sm text-dark-on-surface-muted" data-design-text-token="label-sm">P&amp;B</span>
+        </button>
+
+        <!-- Sépia -->
+        <button type="button" class="flex flex-col items-center gap-2 shrink-0">
+          <div class="overflow-hidden border border-white/10" style="width: 76px; height: 76px; border-radius: 26px; background: linear-gradient(180deg, #3A2E21 0%, #8A6B4C 72%, #1A140E 100%);"></div>
+          <span class="font-label text-label-sm text-dark-on-surface-muted" data-design-text-token="label-sm">Sépia</span>
+        </button>
+
+        <!-- Dramático -->
+        <button type="button" class="flex flex-col items-center gap-2 shrink-0">
+          <div class="overflow-hidden border border-white/10" style="width: 76px; height: 76px; border-radius: 26px; background: linear-gradient(180deg, #0D0E1A 0%, #4E263D 72%, #06070C 100%);"></div>
+          <span class="font-label text-label-sm text-dark-on-surface-muted" data-design-text-token="label-sm">Dramático</span>
+        </button>
+      </div>
+    </section>
+
+    <!-- Tab bar 72px -->
+    <nav aria-label="Ferramentas de edição" class="h-[72px] bg-dark-background border-t border-editor-border grid grid-cols-5 items-center shrink-0">
+      <button type="button" class="flex flex-col items-center justify-center gap-1 text-dark-on-surface-muted">
+        <span class="material-symbols-outlined" style="font-size: 26px;">crop</span>
+        <span class="font-label text-label-md" data-design-text-token="label-md">Cortar</span>
+      </button>
+      <button type="button" class="flex flex-col items-center justify-center gap-1 text-dark-primary">
+        <span class="material-symbols-outlined" style="font-size: 26px;">auto_awesome</span>
+        <span class="font-label text-label-md" data-design-text-token="label-md">Filtros</span>
+      </button>
+      <button type="button" class="flex flex-col items-center justify-center gap-1 text-dark-on-surface-muted">
+        <span class="material-symbols-outlined" style="font-size: 26px;">tune</span>
+        <span class="font-label text-label-md" data-design-text-token="label-md">Ajustes</span>
+      </button>
+      <button type="button" class="flex flex-col items-center justify-center gap-1 text-dark-on-surface-muted">
+        <span class="material-symbols-outlined" style="font-size: 26px;">brush</span>
+        <span class="font-label text-label-md" data-design-text-token="label-md">Desenhar</span>
+      </button>
+      <button type="button" class="flex flex-col items-center justify-center gap-1 text-dark-on-surface-muted">
+        <span class="material-symbols-outlined" style="font-size: 26px;">title</span>
+        <span class="font-label text-label-md" data-design-text-token="label-md">Texto</span>
+      </button>
+    </nav>
+  </div>
+
+
+</body></html>

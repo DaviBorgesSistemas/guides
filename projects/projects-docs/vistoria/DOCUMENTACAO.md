@@ -84,7 +84,7 @@ Supabase (Postgres com JSONB, login, permissões e arquivos), com um serviço No
 
 ## 6. Identidade visual
 
-A identidade é a **da cliente**, Fidelix & Cavalcante: azul-marinho e dourado da logo original. A logo é o arquivo da empresa e **não deve ser redesenhada**; o protótipo a usa em PNG ([logo](prototipo/shared/img/logo.png), [horizontal](prototipo/shared/img/logo-horizontal.png), [original](prototipo/shared/img/logo-original.png)).
+A identidade é a **da cliente**, Fidelix & Cavalcante: azul-marinho e dourado da logo original. A logo é o arquivo da empresa e **não deve ser redesenhada**; os arquivos da empresa ficam em [assets/logo.png](assets/logo.png) (fundo azul-marinho) e [assets/logo_transparent_bg.png](assets/logo_transparent_bg.png) (fundo transparente). O protótipo usa variantes geradas da versão transparente, sem redesenhar: [logo](prototipo/shared/img/logo.png), [horizontal](prototipo/shared/img/logo-horizontal.png), [símbolo](prototipo/shared/img/simbolo.png) e [original](prototipo/shared/img/logo-original.png).
 
 | Papel | Cor | Conferência |
 |---|---|---|
@@ -94,11 +94,11 @@ A identidade é a **da cliente**, Fidelix & Cavalcante: azul-marinho e dourado d
 | Fundo / superfície / texto | `#F5F6F8` / `#FFFFFF` / `#0C2543` | |
 | Gravidade leve / moderada / grave | `#1F8A55` / `#B26B00` / `#C2382B` | Semânticas, fora da marca |
 
-**Ícone do app de campo:** [icon.svg](assets/icon.svg), uma lupa dourada com um prédio dentro, sobre o azul-marinho. É um ícone próprio do app, separado da logo da empresa, que continua sendo a marca nos documentos e no site.
+**Ícone do app de campo:** [icon.svg](assets/icon.svg), o símbolo do losango dourado da logo da empresa, sobre o azul-marinho. O banner usa a logo completa.
 
 **Fontes:** Montserrat nos rótulos, Inter no corpo e Source Serif 4 nos títulos grandes, que ecoam o "Engenharia Diagnóstica" da logo. Os tokens ficam em [tokens.css](prototipo/shared/tokens.css) e devem alimentar também o tema do app Flutter.
 
-**Revisão de 2026-12-07:** as cores do protótipo estão coerentes com a logo. As poucas cores soltas no CSS (texto claro sobre azul, contorno dourado, silhuetas) viraram tokens. A `logo-horizontal.png` (1120 × 204) é de baixa resolução e fica borrada em telas grandes; pedir à empresa o arquivo vetorial (SVG ou PDF) da logo.
+**Revisão de 2026-12-07:** as cores do protótipo estão coerentes com a logo. As poucas cores soltas no CSS (texto claro sobre azul, contorno dourado, silhuetas) viraram tokens. **Revisão de 2026-12-09:** a empresa enviou a logo com fundo transparente. As variantes do protótipo foram refeitas a partir dela, com recorte limpo, sem o halo da versão anterior. Os originais têm só 400 × 400 px, então ainda ficam borrados em telas grandes; pedir o arquivo vetorial (SVG ou PDF).
 
 ## 7. Como rodar ou visualizar
 

@@ -1,0 +1,462 @@
+<!DOCTYPE html><html lang="pt-BR"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Tagfit — Evolução (Resumo)</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'paper': '#DCDACF',
+        'surface': '#F6F4EE',
+        'on-surface': '#151B30',
+        'on-surface-muted': '#6F7590',
+        'card': '#FFFFFF',
+        'on-card': '#151B30',
+        'subtle': '#ECEBE3',
+        'on-subtle': '#151B30',
+        'divider': '#CFCCBF',
+        'ink': '#151B30',
+        'primary': '#4559E8',
+        'on-primary': '#FFFFFF',
+        'signal-mid': '#3A8EE6',
+        'secondary': '#2BB3E0',
+        'on-secondary': '#151B30',
+        'volt': '#D6FF3A',
+        'on-volt': '#151B30',
+        'tint': '#E4E7FD',
+        'on-tint': '#151B30',
+        'success': '#1FB57A',
+        'on-success': '#151B30',
+        'success-bg': '#E3F6EE',
+        'on-success-bg': '#151B30',
+        'danger': '#E5487D',
+        'on-danger': '#151B30',
+        'danger-bg': '#FDE8EF',
+        'on-danger-bg': '#151B30',
+        'warning': '#A36015',
+        'warning-bg': '#FDF0E0',
+        'on-warning-bg': '#A15E15',
+        'info': '#0C7C7D',
+        'info-bg': '#E0F4F4',
+        'on-info-bg': '#151B30',
+        'muscle-chest-bg': '#E8ECFD',
+        'muscle-chest-stroke': '#4559E8',
+        'muscle-back-bg': '#E0F4F4',
+        'muscle-back-stroke': '#0F9FA0',
+        'muscle-legs-bg': '#E3F6EE',
+        'muscle-legs-stroke': '#1A9E6B',
+        'muscle-shoulders-bg': '#FDE8EF',
+        'muscle-shoulders-stroke': '#E5487D',
+        'muscle-arms-bg': '#FDF0E0',
+        'muscle-arms-stroke': '#D97B12',
+        'muscle-core-bg': '#EEF0F4',
+        'muscle-core-stroke': '#6B7280',
+        'hr-z1': '#9AA3B8',
+        'hr-z2': '#0F9FA0',
+        'hr-z3': '#1FB57A',
+        'hr-z4': '#F29A2E',
+        'hr-z5': '#E5487D',
+      },
+      borderRadius: {
+        'badge': '6px',
+        'tile': '10px',
+        'input': '12px',
+        'button': '14px',
+        'card': '16px',
+        'nav': '18px',
+        'full': '9999px',
+      },
+      spacing: {
+        'gutter-xs': '4px',
+        'gutter-sm': '8px',
+        'card-gap': '12px',
+        'gutter-md': '16px',
+        'page-margin': '20px',
+        'gutter-lg': '24px',
+        'section': '28px',
+      },
+      fontFamily: {
+        'display': ['"Space Grotesk"', 'sans-serif'],
+        'headline': ['"Space Grotesk"', 'sans-serif'],
+        'title': ['"Space Grotesk"', 'sans-serif'],
+        'body': ['"Space Grotesk"', 'sans-serif'],
+        'label': ['"Space Grotesk"', 'sans-serif'],
+        'meta': ['"Space Grotesk"', 'sans-serif'],
+        'mono': ['"DM Mono"', 'monospace'],
+      },
+      fontSize: {
+        'display-lg': ['30px', { lineHeight: '34px', letterSpacing: '-1px', fontWeight: '700' }],
+        'display-lg-mobile': ['30px', { lineHeight: '34px', letterSpacing: '-1px', fontWeight: '700' }],
+        'headline-md': ['20px', { lineHeight: '26px', letterSpacing: '-0.4px', fontWeight: '700' }],
+        'title-sm': ['16px', { lineHeight: '22px', letterSpacing: '-0.2px', fontWeight: '700' }],
+        'body-md': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '500' }],
+        'label-lg': ['14px', { lineHeight: '18px', letterSpacing: '0px', fontWeight: '700' }],
+        'meta-sm': ['12px', { lineHeight: '16px', letterSpacing: '0px', fontWeight: '400' }],
+        'mono-section': ['11.5px', { lineHeight: '16px', letterSpacing: '1.15px', fontWeight: '500' }],
+        'mono-stat': ['22px', { lineHeight: '26px', letterSpacing: '-0.5px', fontWeight: '500' }],
+        'mono-chip': ['12px', { lineHeight: '16px', letterSpacing: '0px', fontWeight: '500' }],
+        'mono-badge': ['10px', { lineHeight: '14px', letterSpacing: '0.4px', fontWeight: '500' }],
+      },
+      transitionDuration: {
+        'press-down': '80ms',
+        'state-change': '120ms',
+        'surface-enter': '220ms',
+        'signal-pulse': '1400ms',
+      },
+      transitionDelay: {
+        'press-down': '0ms',
+        'state-change': '0ms',
+        'surface-enter': '0ms',
+        'signal-pulse': '0ms',
+      },
+      transitionTimingFunction: {
+        'press-down': 'ease-out',
+        'state-change': 'ease-out',
+        'surface-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+        'signal-pulse': 'ease-in-out',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&amp;family=Space+Grotesk:wght@400;500;700&amp;display=swap" rel="stylesheet">
+  <style>
+    .bg-paper-dots {
+      background-color: #DCDACF;
+      background-image: radial-gradient(rgba(21, 27, 48, 0.16) 1.25px, transparent 1.25px);
+      background-size: 18px 18px;
+    }
+    .bg-signal-gradient {
+      background: linear-gradient(135deg, #4559E8 0%, #3A8EE6 50%, #2BB3E0 100%);
+    }
+    .tactile-shadow {
+      box-shadow: 3px 3px 0 #151B30;
+    }
+    .tactile-shadow-sm {
+      box-shadow: 2px 2px 0 #151B30;
+    }
+    .tactile-press {
+      transition: transform 80ms ease-out, box-shadow 80ms ease-out;
+    }
+    .tactile-press:active {
+      transform: translate(3px, 3px);
+      box-shadow: none;
+    }
+    .hm-0 { background-color: #E8ECFD; }
+    .hm-1 { background-color: #C5CFFA; }
+    .hm-2 { background-color: #96A8F4; }
+    .hm-3 { background-color: #6B80EE; }
+    .hm-4 { background-color: #4559E8; }
+  </style>
+</head>
+<body class="m-0 p-0 bg-paper-dots text-ink font-body">
+
+  <div class="min-h-[884px] w-full flex flex-col relative pb-28" data-stitch-vh="min-h-[884px]===min-h-screen">
+    <!-- Barra de status estilo iOS -->
+    <div class="px-page-margin pt-3 pb-1 flex items-center justify-between" aria-label="Barra de status">
+      <span class="font-mono text-meta-sm font-medium text-ink tabular-nums">09:41</span>
+      <div class="flex items-center gap-1.5 text-ink" aria-hidden="true">
+        <svg class="w-4 h-4" viewBox="0 0 24 24" fill="currentColor">
+          <rect x="2" y="14" width="3" height="6" rx="1"></rect>
+          <rect x="7" y="11" width="3" height="9" rx="1"></rect>
+          <rect x="12" y="7" width="3" height="13" rx="1"></rect>
+          <rect x="17" y="3" width="3" height="17" rx="1"></rect>
+        </svg>
+        <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
+          <path d="M5 12.55a11 11 0 0 1 14.08 0"></path>
+          <path d="M8.53 16.11a6 6 0 0 1 6.95 0"></path>
+          <circle cx="12" cy="19.5" r="1" fill="currentColor"></circle>
+        </svg>
+        <svg class="w-6 h-4" viewBox="0 0 26 14" fill="none">
+          <rect x="1" y="1" width="21" height="12" rx="3" stroke="#151B30" stroke-width="1.8"></rect>
+          <rect x="3.5" y="3.5" width="16" height="7" rx="1.5" fill="#151B30"></rect>
+          <path d="M24 5v4" stroke="#151B30" stroke-width="2" stroke-linecap="round"></path>
+        </svg>
+      </div>
+    </div>
+
+    <main class="px-page-margin pt-3 flex flex-col gap-card-gap">
+
+      <!-- HEADER -->
+      <header class="py-1">
+        <h1 data-design-text-token="display-lg-mobile" class="font-display text-display-lg-mobile text-ink">
+          Evolução
+        </h1>
+      </header>
+
+      <!-- SEGMENTED CONTROL -->
+      <div role="tablist" aria-label="Abas de evolução" class="bg-card border-2 border-ink rounded-full p-1 tactile-shadow-sm grid grid-cols-2 gap-1">
+        <button role="tab" aria-selected="true" type="button" class="bg-signal-gradient text-on-primary rounded-full py-2 px-3 min-h-10 cursor-pointer">
+          <span data-design-text-token="label-lg" class="font-label text-label-lg">Resumo</span>
+        </button>
+        <button role="tab" aria-selected="false" type="button" class="bg-transparent text-ink rounded-full py-2 px-3 min-h-10 cursor-pointer">
+          <span data-design-text-token="label-lg" class="font-label text-label-lg">Histórico</span>
+        </button>
+      </div>
+
+      <!-- FILTER CHIPS -->
+      <div class="flex items-center gap-2">
+        <button type="button" aria-pressed="false" class="bg-card text-ink border-2 border-ink rounded-tile px-3.5 py-1.5 font-label text-meta-sm tactile-shadow-sm cursor-pointer">
+          4 semanas
+        </button>
+        <button type="button" aria-pressed="true" class="bg-ink text-volt border-2 border-ink rounded-tile px-3.5 py-1.5 font-label text-meta-sm tactile-shadow-sm cursor-pointer">
+          12 semanas
+        </button>
+      </div>
+
+      <!-- 2x2 KPI CARDS -->
+      <section class="grid grid-cols-2 gap-card-gap" aria-label="Indicadores principais">
+        <div class="bg-card border-2 border-ink rounded-card p-3.5 tactile-shadow flex flex-col gap-1">
+          <div class="flex items-center gap-1.5 text-on-surface-muted">
+            <svg class="w-4 h-4 text-primary" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M6 7v10M18 7v10M6 12h12"></path></svg>
+            <span data-design-text-token="meta-sm" class="font-meta text-meta-sm">Treinos</span>
+          </div>
+          <span data-design-text-token="mono-stat" class="font-mono text-mono-stat text-ink tabular-nums">34</span>
+          <span data-design-text-token="meta-sm" class="font-meta text-meta-sm text-on-surface-muted">2,8 por semana</span>
+        </div>
+
+        <div class="bg-card border-2 border-ink rounded-card p-3.5 tactile-shadow flex flex-col gap-1">
+          <div class="flex items-center gap-1.5 text-on-surface-muted">
+            <svg class="w-4 h-4 text-primary" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M3 3v18h18M7 14l4-4 4 3 5-6"></path></svg>
+            <span data-design-text-token="meta-sm" class="font-meta text-meta-sm">Volume</span>
+          </div>
+          <span data-design-text-token="headline-md" class="font-mono text-headline-md text-ink tabular-nums">186.400 kg</span>
+          <span data-design-text-token="meta-sm" class="font-meta text-meta-sm text-on-surface-muted">5.482 kg por treino</span>
+        </div>
+
+        <div class="bg-card border-2 border-ink rounded-card p-3.5 tactile-shadow flex flex-col gap-1">
+          <div class="flex items-center gap-1.5 text-on-surface-muted">
+            <svg class="w-4 h-4 text-warning" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M6 9H4.5a2.5 2.5 0 0 1 0-5H6M18 9h1.5a2.5 2.5 0 0 0 0-5H18M4 22h16M18 2H6v7a6 6 0 0 0 12 0V2Z"></path></svg>
+            <span data-design-text-token="meta-sm" class="font-meta text-meta-sm">Recordes</span>
+          </div>
+          <span data-design-text-token="mono-stat" class="font-mono text-mono-stat text-ink tabular-nums">9</span>
+          <span data-design-text-token="meta-sm" class="font-meta text-meta-sm text-on-surface-muted">no período</span>
+        </div>
+
+        <div class="bg-card border-2 border-ink rounded-card p-3.5 tactile-shadow flex flex-col gap-1">
+          <div class="flex items-center gap-1.5 text-on-surface-muted">
+            <svg class="w-4 h-4 text-primary" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="9"></circle><path d="M12 7v5l3 3"></path></svg>
+            <span data-design-text-token="meta-sm" class="font-meta text-meta-sm">Duração média</span>
+          </div>
+          <span data-design-text-token="mono-stat" class="font-mono text-mono-stat text-ink tabular-nums">51 min</span>
+          <span data-design-text-token="meta-sm" class="font-meta text-meta-sm text-on-surface-muted">FC média 127 bpm</span>
+        </div>
+      </section>
+
+      <!-- VOLUME POR SEMANA (12 BARRAS) -->
+      <section class="bg-card border-2 border-ink rounded-card p-4 tactile-shadow flex flex-col gap-3">
+        <h2 data-design-text-token="title-sm" class="font-title text-title-sm text-ink">Volume por semana — kg levantados</h2>
+        <div class="relative pt-2">
+          <!-- Gridlines -->
+          <div class="absolute inset-x-0 top-2 bottom-5 flex flex-col justify-between pointer-events-none" aria-hidden="true">
+            <div class="border-t border-dashed border-divider"></div>
+            <div class="border-t border-dashed border-divider"></div>
+            <div class="border-t border-dashed border-divider"></div>
+          </div>
+          <div class="relative z-10 grid grid-cols-12 gap-1 items-end h-28 pt-2">
+            <div class="flex flex-col items-center gap-1 h-full justify-end"><div class="w-full bg-primary rounded-t-badge h-[42%]"></div><span class="font-mono text-[9px] text-on-surface-muted">S1</span></div>
+            <div class="flex flex-col items-center gap-1 h-full justify-end"><div class="w-full bg-primary rounded-t-badge h-[55%]"></div><span class="font-mono text-[9px] text-on-surface-muted">S2</span></div>
+            <div class="flex flex-col items-center gap-1 h-full justify-end"><div class="w-full bg-primary rounded-t-badge h-[48%]"></div><span class="font-mono text-[9px] text-on-surface-muted">S3</span></div>
+            <div class="flex flex-col items-center gap-1 h-full justify-end"><div class="w-full bg-primary rounded-t-badge h-[64%]"></div><span class="font-mono text-[9px] text-on-surface-muted">S4</span></div>
+            <div class="flex flex-col items-center gap-1 h-full justify-end"><div class="w-full bg-primary rounded-t-badge h-[60%]"></div><span class="font-mono text-[9px] text-on-surface-muted">S5</span></div>
+            <div class="flex flex-col items-center gap-1 h-full justify-end"><div class="w-full bg-primary rounded-t-badge h-[72%]"></div><span class="font-mono text-[9px] text-on-surface-muted">S6</span></div>
+            <div class="flex flex-col items-center gap-1 h-full justify-end"><div class="w-full bg-primary rounded-t-badge h-[66%]"></div><span class="font-mono text-[9px] text-on-surface-muted">S7</span></div>
+            <div class="flex flex-col items-center gap-1 h-full justify-end"><div class="w-full bg-primary rounded-t-badge h-[78%]"></div><span class="font-mono text-[9px] text-on-surface-muted">S8</span></div>
+            <div class="flex flex-col items-center gap-1 h-full justify-end"><div class="w-full bg-primary rounded-t-badge h-[74%]"></div><span class="font-mono text-[9px] text-on-surface-muted">S9</span></div>
+            <div class="flex flex-col items-center gap-1 h-full justify-end"><div class="w-full bg-primary rounded-t-badge h-[85%]"></div><span class="font-mono text-[9px] text-on-surface-muted">10</span></div>
+            <div class="flex flex-col items-center gap-1 h-full justify-end"><div class="w-full bg-primary rounded-t-badge h-[82%]"></div><span class="font-mono text-[9px] text-on-surface-muted">11</span></div>
+            <div class="flex flex-col items-center gap-1 h-full justify-end"><div class="w-full bg-signal-gradient border border-ink rounded-t-badge h-[94%]"></div><span class="font-mono text-[9px] text-ink font-bold">12</span></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- FREQUÊNCIA HEATMAP -->
+      <section class="bg-card border-2 border-ink rounded-card p-4 tactile-shadow flex flex-col gap-3">
+        <h2 data-design-text-token="title-sm" class="font-title text-title-sm text-ink">Frequência — 34 dias treinados</h2>
+        <div class="grid grid-cols-12 gap-1" aria-label="Mapa de calor de frequência">
+          <!-- 4 semanas x 12 cols = 48 células compactas -->
+          <span class="h-4 rounded-sm hm-0"></span><span class="h-4 rounded-sm hm-3"></span><span class="h-4 rounded-sm hm-0"></span><span class="h-4 rounded-sm hm-4"></span><span class="h-4 rounded-sm hm-2"></span><span class="h-4 rounded-sm hm-0"></span><span class="h-4 rounded-sm hm-3"></span><span class="h-4 rounded-sm hm-1"></span><span class="h-4 rounded-sm hm-4"></span><span class="h-4 rounded-sm hm-0"></span><span class="h-4 rounded-sm hm-2"></span><span class="h-4 rounded-sm hm-4"></span>
+          <span class="h-4 rounded-sm hm-2"></span><span class="h-4 rounded-sm hm-0"></span><span class="h-4 rounded-sm hm-4"></span><span class="h-4 rounded-sm hm-1"></span><span class="h-4 rounded-sm hm-0"></span><span class="h-4 rounded-sm hm-3"></span><span class="h-4 rounded-sm hm-2"></span><span class="h-4 rounded-sm hm-4"></span><span class="h-4 rounded-sm hm-0"></span><span class="h-4 rounded-sm hm-3"></span><span class="h-4 rounded-sm hm-1"></span><span class="h-4 rounded-sm hm-3"></span>
+          <span class="h-4 rounded-sm hm-4"></span><span class="h-4 rounded-sm hm-2"></span><span class="h-4 rounded-sm hm-0"></span><span class="h-4 rounded-sm hm-3"></span><span class="h-4 rounded-sm hm-4"></span><span class="h-4 rounded-sm hm-1"></span><span class="h-4 rounded-sm hm-0"></span><span class="h-4 rounded-sm hm-3"></span><span class="h-4 rounded-sm hm-2"></span><span class="h-4 rounded-sm hm-4"></span><span class="h-4 rounded-sm hm-3"></span><span class="h-4 rounded-sm hm-0"></span>
+          <span class="h-4 rounded-sm hm-1"></span><span class="h-4 rounded-sm hm-4"></span><span class="h-4 rounded-sm hm-3"></span><span class="h-4 rounded-sm hm-0"></span><span class="h-4 rounded-sm hm-2"></span><span class="h-4 rounded-sm hm-4"></span><span class="h-4 rounded-sm hm-1"></span><span class="h-4 rounded-sm hm-0"></span><span class="h-4 rounded-sm hm-4"></span><span class="h-4 rounded-sm hm-2"></span><span class="h-4 rounded-sm hm-4"></span><span class="h-4 rounded-sm hm-4"></span>
+        </div>
+        <div class="flex items-center justify-end gap-1.5 text-on-surface-muted font-mono text-[10px]">
+          <span>Menos</span>
+          <span class="w-3 h-3 rounded-sm hm-0 border border-divider"></span>
+          <span class="w-3 h-3 rounded-sm hm-1"></span>
+          <span class="w-3 h-3 rounded-sm hm-2"></span>
+          <span class="w-3 h-3 rounded-sm hm-3"></span>
+          <span class="w-3 h-3 rounded-sm hm-4"></span>
+          <span>Mais</span>
+        </div>
+      </section>
+
+      <!-- COMPOSIÇÃO CORPORAL -->
+      <div class="flex items-center gap-2 pt-1">
+        <span class="w-2.5 h-2.5 bg-volt border-2 border-ink inline-block" aria-hidden="true"></span>
+        <h2 data-design-text-token="mono-section" class="font-mono text-mono-section uppercase text-ink">
+          Composição corporal — há 3 meses
+        </h2>
+      </div>
+
+      <section class="bg-card border-2 border-ink rounded-card p-4 tactile-shadow flex flex-col gap-3">
+        <div class="grid grid-cols-3 divide-x-[1.5px] divide-dashed divide-divider text-center">
+          <div class="px-1">
+            <span class="block font-mono text-title-sm text-ink tabular-nums">78,4 kg</span>
+            <span class="block font-meta text-meta-sm text-on-surface-muted">Peso</span>
+            <span class="inline-block mt-1 bg-success-bg text-on-success-bg rounded-badge px-1.5 py-0.5 font-mono text-mono-badge">−1,2 kg</span>
+          </div>
+          <div class="px-1">
+            <span class="block font-mono text-title-sm text-ink tabular-nums">18,2%</span>
+            <span class="block font-meta text-meta-sm text-on-surface-muted">Gordura</span>
+            <span class="inline-block mt-1 bg-success-bg text-on-success-bg rounded-badge px-1.5 py-0.5 font-mono text-mono-badge">−1,1 pp</span>
+          </div>
+          <div class="px-1">
+            <span class="block font-mono text-title-sm text-ink tabular-nums">84 cm</span>
+            <span class="block font-meta text-meta-sm text-on-surface-muted">Cintura</span>
+            <span class="inline-block mt-1 bg-success-bg text-on-success-bg rounded-badge px-1.5 py-0.5 font-mono text-mono-badge">−2 cm</span>
+          </div>
+        </div>
+        <p data-design-text-token="meta-sm" class="font-meta text-meta-sm text-on-surface-muted text-center">
+          3 avaliações desde 12 ago
+        </p>
+        <button type="button" class="w-full bg-card text-ink border-2 border-ink rounded-button py-2.5 min-h-11 font-label text-label-lg tactile-shadow-sm tactile-press cursor-pointer">
+          Nova avaliação
+        </button>
+      </section>
+
+      <!-- CARGA POR MÁQUINA -->
+      <div class="flex items-center gap-2 pt-1">
+        <span class="w-2.5 h-2.5 bg-volt border-2 border-ink inline-block" aria-hidden="true"></span>
+        <h2 data-design-text-token="mono-section" class="font-mono text-mono-section uppercase text-ink">
+          Carga por máquina
+        </h2>
+      </div>
+
+      <div class="flex items-center gap-2 overflow-x-auto pb-1">
+        <button type="button" aria-pressed="true" class="bg-ink text-volt border-2 border-ink rounded-full px-3 py-1.5 tactile-shadow-sm inline-flex items-center gap-2 shrink-0 cursor-pointer">
+          <span class="w-4 h-4 rounded-badge bg-muscle-chest-bg border border-muscle-chest-stroke inline-block" aria-hidden="true"></span>
+          <span class="font-label text-meta-sm">Supino Reto</span>
+        </button>
+        <button type="button" aria-pressed="false" class="bg-card text-ink border-2 border-ink rounded-full px-3 py-1.5 tactile-shadow-sm inline-flex items-center gap-2 shrink-0 cursor-pointer">
+          <span class="w-4 h-4 rounded-badge bg-muscle-legs-bg border border-muscle-legs-stroke inline-block" aria-hidden="true"></span>
+          <span class="font-label text-meta-sm">Leg Press</span>
+        </button>
+        <button type="button" aria-pressed="false" class="bg-card text-ink border-2 border-ink rounded-full px-3 py-1.5 tactile-shadow-sm inline-flex items-center gap-2 shrink-0 cursor-pointer">
+          <span class="w-4 h-4 rounded-badge bg-muscle-back-bg border border-muscle-back-stroke inline-block" aria-hidden="true"></span>
+          <span class="font-label text-meta-sm">Puxada Alta</span>
+        </button>
+      </div>
+
+      <section class="bg-card border-2 border-ink rounded-card p-4 tactile-shadow flex flex-col gap-3">
+        <h3 data-design-text-token="title-sm" class="font-title text-title-sm text-ink">Supino Reto — maior carga por sessão</h3>
+        <svg class="w-full h-24" viewBox="0 0 300 80" fill="none" aria-label="Linha de evolução Supino Reto">
+          <line x1="0" y1="20" x2="300" y2="20" stroke="#CFCCBF" stroke-dasharray="4 4"></line>
+          <line x1="0" y1="50" x2="300" y2="50" stroke="#CFCCBF" stroke-dasharray="4 4"></line>
+          <path d="M12 64 C50 60, 70 52, 100 50 C130 48, 155 38, 190 34 C225 30, 250 20, 286 14" stroke="#4559E8" stroke-width="2.5" stroke-linecap="round"></path>
+          <circle cx="12" cy="64" r="3.5" fill="#4559E8"></circle>
+          <circle cx="58" cy="56" r="3.5" fill="#4559E8"></circle>
+          <circle cx="100" cy="50" r="3.5" fill="#4559E8"></circle>
+          <circle cx="146" cy="40" r="3.5" fill="#4559E8"></circle>
+          <circle cx="190" cy="34" r="3.5" fill="#4559E8"></circle>
+          <circle cx="238" cy="24" r="3.5" fill="#4559E8"></circle>
+          <circle cx="286" cy="14" r="5" fill="#2BB3E0" stroke="#151B30" stroke-width="2"></circle>
+        </svg>
+        <div class="grid grid-cols-3 border-t-[1.5px] border-dashed border-divider pt-2.5 text-center">
+          <div>
+            <span class="block font-meta text-meta-sm text-on-surface-muted">Início</span>
+            <span class="font-mono text-title-sm text-ink">50 kg</span>
+          </div>
+          <div>
+            <span class="block font-meta text-meta-sm text-on-surface-muted">Atual</span>
+            <span class="font-mono text-title-sm text-ink">70 kg</span>
+          </div>
+          <div>
+            <span class="block font-meta text-meta-sm text-on-surface-muted">Ganho</span>
+            <span class="inline-block bg-success-bg text-on-success-bg rounded-badge px-1.5 py-0.5 font-mono text-mono-badge">+20 kg +40%</span>
+          </div>
+        </div>
+      </section>
+
+      <!-- RECORDES RECENTES -->
+      <div class="flex items-center gap-2 pt-1">
+        <span class="w-2.5 h-2.5 bg-volt border-2 border-ink inline-block" aria-hidden="true"></span>
+        <h2 data-design-text-token="mono-section" class="font-mono text-mono-section uppercase text-ink">
+          Recordes recentes
+        </h2>
+      </div>
+
+      <section class="bg-card border-2 border-ink rounded-card tactile-shadow overflow-hidden">
+        <div class="px-4 py-3 border-b-[1.5px] border-dashed border-divider flex items-center gap-3">
+          <div class="w-10 h-10 rounded-tile bg-muscle-chest-bg border-2 border-muscle-chest-stroke flex items-center justify-center shrink-0">
+            <svg class="w-5 h-5 text-muscle-chest-stroke" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M6 7v10M18 7v10M6 12h12"></path></svg>
+          </div>
+          <div class="flex-1 min-w-0">
+            <p data-design-text-token="title-sm" class="font-title text-title-sm text-ink">Supino Reto</p>
+            <p data-design-text-token="meta-sm" class="font-meta text-meta-sm text-on-surface-muted">28 out · há 7 dias</p>
+          </div>
+          <span class="bg-warning-bg text-on-warning-bg border border-ink rounded-badge px-2.5 py-1 font-mono text-mono-chip shrink-0">🏆 70 × 5</span>
+        </div>
+
+        <div class="px-4 py-3 flex items-center gap-3">
+          <div class="w-10 h-10 rounded-tile bg-muscle-legs-bg border-2 border-muscle-legs-stroke flex items-center justify-center shrink-0">
+            <svg class="w-5 h-5 text-muscle-legs-stroke" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M12 3v18M8 8l4-5 4 5M8 16l4 5 4-5"></path></svg>
+          </div>
+          <div class="flex-1 min-w-0">
+            <p data-design-text-token="title-sm" class="font-title text-title-sm text-ink">Leg Press 45°</p>
+            <p data-design-text-token="meta-sm" class="font-meta text-meta-sm text-on-surface-muted">25 out · há 10 dias</p>
+          </div>
+          <span class="bg-warning-bg text-on-warning-bg border border-ink rounded-badge px-2.5 py-1 font-mono text-mono-chip shrink-0">🏆 180 × 8</span>
+        </div>
+      </section>
+
+    </main>
+
+    <!-- FLOATING BOTTOM NAV (Evolução ativo) -->
+    <div class="fixed bottom-4 left-0 right-0 px-page-margin z-30">
+      <nav data-component-id="tabs-with-icon" data-component-type="tabs" data-component-variant="with-icon" aria-label="Navegação principal" class="bg-card border-2 border-ink rounded-nav px-2 py-2 tactile-shadow grid grid-cols-5 items-center">
+        <a href="#inicio" class="flex flex-col items-center gap-1 py-0.5 text-on-surface-muted no-underline">
+          <span class="w-9 h-7 flex items-center justify-center" aria-hidden="true">
+            <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 10.5L12 3l9 7.5V20a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"></path></svg>
+          </span>
+          <span data-design-text-token="meta-sm" class="font-meta text-meta-sm">Início</span>
+        </a>
+
+        <a href="#treinos" class="flex flex-col items-center gap-1 py-0.5 text-on-surface-muted no-underline">
+          <span class="w-9 h-7 flex items-center justify-center" aria-hidden="true">
+            <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="8" y="2" width="8" height="4" rx="1"></rect><path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2"></path></svg>
+          </span>
+          <span data-design-text-token="meta-sm" class="font-meta text-meta-sm">Treinos</span>
+        </a>
+
+        <div class="flex justify-center -mt-8">
+          <button type="button" aria-label="Ler tag NFC" class="w-14 h-14 rounded-full bg-signal-gradient border-2 border-ink ring-[5px] ring-surface tactile-shadow tactile-press flex items-center justify-center text-on-primary cursor-pointer">
+            <svg class="w-7 h-7" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8.5 16.5a5 5 0 0 1 0-9M12 19a9 9 0 0 1 0-14M15.5 21.5a13 13 0 0 1 0-19"></path></svg>
+          </button>
+        </div>
+
+        <a href="#evolucao" aria-current="page" class="flex flex-col items-center gap-1 py-0.5 no-underline">
+          <span class="w-9 h-7 rounded-tile bg-volt border-2 border-ink flex items-center justify-center" aria-hidden="true">
+            <svg class="w-4 h-4 text-ink" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 3v18h18M7 14l4-4 4 3 5-6"></path></svg>
+          </span>
+          <span data-design-text-token="meta-sm" class="font-label text-meta-sm text-ink">Evolução</span>
+        </a>
+
+        <a href="#perfil" class="flex flex-col items-center gap-1 py-0.5 text-on-surface-muted no-underline">
+          <span class="w-9 h-7 flex items-center justify-center" aria-hidden="true">
+            <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="4"></circle><path d="M4 20c0-4 3.6-6 8-6s8 2 8 6"></path></svg>
+          </span>
+          <span data-design-text-token="meta-sm" class="font-meta text-meta-sm">Perfil</span>
+        </a>
+      </nav>
+    </div>
+  </div>
+
+
+
+</body></html>

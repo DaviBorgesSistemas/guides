@@ -1,0 +1,130 @@
+<!doctype html><html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Vistoria — Prompts Stitch (app de campo) · Vistoria</title><link rel="stylesheet" href="../_static/app.css">
+<style>:root{--accent:#0C2543}html[data-theme=dark]{--accent:#0C2543}</style>
+<script>(function(){var t=localStorage.getItem('pd-theme')||(matchMedia('(prefers-color-scheme:dark)').matches?'dark':'light');document.documentElement.dataset.theme=t})()</script></head><body class="proj"><header class="top"><a class="brand" href="../index.html"><span class="dot"></span>Projetos</a>
+<div class="search"><input id="q" type="search" placeholder="Buscar em todos os projetos…" autocomplete="off"><div id="res" hidden></div></div>
+<button id="theme" type="button" title="Alternar claro/escuro">◐</button></header>
+<main class="wrap"><section class="phead"><img class="plogo" src="assets/icon.svg" alt=""><div><h1>Vistoria</h1><p>plataforma de engenharia diagnóstica</p><div class="chips"><span class="chip estado e-prototipo">prototipo</span><span class="chip">App de campo Android e iOS</span></div></div></section>
+<nav class="tabs"><a href="index.html" class="on">Documentação</a><a href="_prototipos.html" class="">Protótipos <small>4</small></a><a href="_assets.html" class="">Assets <small>16</small></a><a href="_design.html" class="">Design</a></nav>
+<div class="cols"><aside class="docs"><b>Documentos</b><a href="index.html" class="">Documentação<small>DOCUMENTACAO.md</small></a><a href="ARQUITETURA.html" class="">Arquitetura<small>ARQUITETURA.md</small></a><a href="STITCH-PROMPTS.html" class="on">Prompts do Stitch<small>STITCH-PROMPTS.md</small></a><a href="PESQUISA.html" class="">Vistoria de Imóveis — Pesquisa de Concorrentes<small>PESQUISA.md</small></a><a href="REFERENCIAS-WEB.html" class="">Vistoria — Referências para a parte web<small>REFERENCIAS-WEB.md</small></a></aside>
+<article class="md"><h1 id="vistoria-prompts-stitch-app-de-campo">Vistoria — Prompts Stitch (app de campo)<a class="anchor" href="#vistoria-prompts-stitch-app-de-campo" aria-label="link para esta seção">#</a></h1>
+<p>Prompts em inglês para o Google Stitch, para o <strong>app de campo</strong> (Flutter) da Fidelix &amp; Cavalcante, Engenharia Diagnóstica. Conteúdo, campos e dados vêm de <a href="ARQUITETURA.html">ARQUITETURA.md</a> (2.3 modelagem, 2.4 regras, 2.5 sincronização offline) e de <a href="prototipo/dados.js">prototipo/dados.js</a>. Cores e fontes vêm do <a href="prototipo/shared/tokens.css">tokens.css</a> (identidade da cliente: azul-marinho e dourado). O estilo de componentes (cartões arredondados, sombra suave, barra inferior flutuante com botão central, pílulas) segue as referências visuais da pasta <code>.claude/estilo-referencia/</code>.</p>
+<p><strong>Como usar:</strong> cole primeiro o <strong>Design System</strong> em um projeto novo do Stitch; depois gere uma tela por vez. Cada prompt de tela repete o essencial do estilo para funcionar isolado.</p>
+<p><strong>Atenção à logo:</strong> a logo da cliente não deve ser redesenhada. A logo real está em <a href="assets/logo.png">assets/logo.png</a> (fundo azul-marinho) e <a href="assets/logo_transparent_bg.png">assets/logo_transparent_bg.png</a> (fundo transparente). Anexe a imagem ao Stitch junto do prompt, ou gere a tela com o marcador abaixo e troque pela logo depois.</p>
+<hr>
+<h2 id="design-system-colar-primeiro">Design System (colar primeiro)<a class="anchor" href="#design-system-colar-primeiro" aria-label="link para esta seção">#</a></h2>
+<pre><code>Create a mobile design system for &quot;Vistoria&quot;, the field app used by engineers and an architect of a building-pathology consultancy (Fidelix &amp; Cavalcante, Engenharia Diagnóstica). On site they walk through a property, record &quot;findings&quot; (cracks, leaks, corrosion...) with photos, location, severity and measurements, often with NO internet and one hand holding a phone, sometimes in bright sun. Big tap targets, strong contrast, no tiny text. Portrait 375x812, iOS-style status bar. All UI text in Brazilian Portuguese.
+
+LOOK &amp; FEEL: clean, calm, professional technical-engineering app with a soft, modern touch: light cool-gray page, white rounded cards with soft shadows, generous spacing, pill buttons. Navy and gold identity, serious but friendly. Never neon, never dark mode, no heavy borders.
+
+COLORS
+- Brand navy #0C2543 (primary buttons, header bands, active nav, titles). Brand gold #E3B714 (accent: raised center button icon, highlights, active indicators, small badges). Gold readable on white (text/icons on light): #8A6A00.
+- Page background #F5F6F8; cards/surfaces #FFFFFF; divider/line #DCE1E8; ink/text #0C2543; muted text #5A6B80.
+- Severity (semantic, outside the brand): Leve (light) green #1F8A55, Moderada (moderate) amber #B26B00, Grave (severe) red #C2382B. Each with a 12% tint background for chips (e.g. #E3F2EA, #F8EBD6, #F9E3E0).
+- Sync states: synced green #1F8A55, pending amber #B26B00, offline muted gray #5A6B80, error red #C2382B.
+
+TYPOGRAPHY: Source Serif 4 for large screen titles (26-28px semibold) and key numbers; Inter for body (14-15px medium), buttons and inputs; Montserrat for small uppercase labels and chips (10-11px, semibold, letter-spacing +0.06em). Minimum 14px for anything the user must read in the field.
+
+SHAPE &amp; ELEVATION: cards 16px radius, white, soft navy-tinted shadow (0 4px 14px -6px rgba(12,37,67,.18)); inputs 10px radius, white, 1.5px #DCE1E8 border, navy 2px border on focus; buttons and chips fully rounded pills (min height 52px for primary buttons); icon tiles 12px radius on #EEF1F6. 20px side margins, 12px between cards.
+
+COMPONENTS
+- Floating bottom nav: white rounded bar (24px radius, soft shadow), 4 items plus a raised center button: Agenda (calendar), Vistorias (clipboard), center &quot;Novo apontamento&quot; (raised 58px navy circle with a white 5px ring and a gold &quot;+&quot; icon), Sincronizar (cloud with arrows), Perfil (user). Active item: navy label with a soft tint pill behind the icon.
+- Primary button: navy fill, white semibold text, pill, 52px. Secondary: white pill with soft shadow and navy text. Destructive: white pill with red text. Gold button only for the single most important camera/capture action.
+- Severity chips: pill with a small dot, Montserrat 10px uppercase: LEVE green, MODERADA amber, GRAVE red. Severity selector: three large segmented tiles, selected one filled with its color and white text.
+- Status chips for inspection state: A agendar (gray), Agendada (navy tint), Realizada (green tint), Laudo em revisão (amber tint), Laudo entregue (green).
+- Sync badge: small pill with icon, &quot;Offline&quot;, &quot;3 pendentes&quot;, &quot;Sincronizado&quot; in the semantic sync colors; also a thin top banner when offline.
+- List card: white card with rows (icon tile or photo thumbnail, bold title, muted meta line, trailing chip or chevron) separated by hairline dividers.
+- Photo thumbnails: 12px radius, 64px square, gold dot when annotated.
+- Icons: outline, 1.8px stroke, round caps, consistent; construction/inspection feel (crack, droplet, ruler, camera, map pin).
+- Logo: use the attached company logo image exactly as provided (gold diamond mark with &quot;FIDELIX&amp;CAVALCANTE / Engenharia Diagnóstica&quot; on navy #0C2543); never redraw or restyle it. If no image is attached, use a rounded-square navy mark with a gold monogram as a placeholder.
+
+Tone: technical, trustworthy, efficient. Feels like a precise field instrument, not a consumer app.</code></pre>
+<hr>
+<h2 id="1-entrar">1. Entrar<a class="anchor" href="#1-entrar" aria-label="link para esta seção">#</a></h2>
+<pre><code>Design the LOGIN screen of &quot;Vistoria&quot; (mobile 375x812, Brazilian Portuguese UI), field app of an engineering diagnostics consultancy. Style: light #F5F6F8 background, white 16px cards with soft shadow, brand navy #0C2543 and gold #E3B714, Inter body, Source Serif 4 titles, Montserrat small labels, pill buttons.
+
+Top to bottom:
+1. Upper third: navy gradient band (#0C2543 to a slightly lighter #17365F) with a soft curved bottom edge, the attached company logo (gold on navy, unaltered) centered, wordmark &quot;Vistoria&quot; in Source Serif 4 white, subtitle &quot;Fidelix &amp; Cavalcante · Engenharia Diagnóstica&quot; in light gray.
+2. White card overlapping the band: heading &quot;Entrar&quot; (26px serif), muted line &quot;Use o login da equipe.&quot;, field &quot;E-mail&quot; with a mail icon, field &quot;Senha&quot; with a lock icon and show/hide eye, text link &quot;Esqueci a senha&quot;. Primary navy pill button &quot;Entrar&quot; (52px).
+3. Below the card: a small outlined pill &quot;Usar biometria&quot; with a fingerprint icon.
+4. Footer: tiny muted note with an offline icon: &quot;Depois do primeiro acesso o app funciona sem internet.&quot;
+Also show an error state variant (red inline message &quot;E-mail ou senha incorretos&quot; under the password field, red border).</code></pre>
+<hr>
+<h2 id="2-agenda-do-dia">2. Agenda do dia<a class="anchor" href="#2-agenda-do-dia" aria-label="link para esta seção">#</a></h2>
+<pre><code>Design the AGENDA (today's inspections) screen of &quot;Vistoria&quot; (mobile 375x812, Brazilian Portuguese). Same design system: #F5F6F8 background, white 16px cards, soft shadow, navy #0C2543 and gold #E3B714, Source Serif 4 titles, Inter body, Montserrat labels, floating rounded bottom nav with a raised navy center button with a gold &quot;+&quot; (&quot;Agenda&quot; active).
+
+1. Header: muted date &quot;Sexta, 30 de outubro&quot;, big serif title &quot;Agenda&quot; and a small greeting &quot;Bom dia, engenheira&quot;; on the right a sync badge pill &quot;Sincronizado&quot; (green dot) and a 40px navy circular avatar with initials.
+2. Week strip: 7 small white day cards (S T Q Q S S D) with date numbers; today's card filled navy with white text and a small gold dot; days with inspections have a navy dot.
+3. Section label &quot;Hoje&quot; with a muted &quot;2 vistorias&quot;.
+4. Inspection card (large, 16px): top row has code &quot;VST-021&quot; in Montserrat and a status chip &quot;Agendada&quot;; below a bold address &quot;Rua das Acácias, 120, bloco B&quot;, muted &quot;Florianópolis · Edifício residencial&quot;; a row with a clock icon &quot;09:00&quot; and a user icon &quot;Engenheira (sócia)&quot;; a small chip &quot;Laudo de patologia&quot;. Bottom row: a ghost pill &quot;Rota&quot; (map pin) and a navy pill &quot;Iniciar vistoria&quot;.
+5. Second card, same style: &quot;VST-019&quot;, &quot;Rua dos Ipês, 45&quot;, &quot;Palhoça · 14:00&quot;, status &quot;Agendada&quot;, chip &quot;Laudo de patologia&quot;.
+6. Section label &quot;Próximos dias&quot; with one compact card: &quot;Av. Beira Mar, 540, ap. 302&quot; &quot;Florianópolis · Seg, 2 nov · 10:00&quot;, chip &quot;Cautelar&quot; in gold tint with #8A6A00 text.
+7. Floating bottom nav, Agenda active.
+Also show an empty state variant: calendar illustration (outline, navy and gold), &quot;Nenhuma vistoria para hoje&quot;, muted &quot;Quando a equipe agendar, ela aparece aqui.&quot;.</code></pre>
+<hr>
+<h2 id="3-vistoria-em-andamento-lista-de-apontamentos">3. Vistoria em andamento (lista de apontamentos)<a class="anchor" href="#3-vistoria-em-andamento-lista-de-apontamentos" aria-label="link para esta seção">#</a></h2>
+<pre><code>Design the INSPECTION IN PROGRESS screen of &quot;Vistoria&quot; (mobile 375x812, Brazilian Portuguese). Same design system: #F5F6F8 page, white 16px cards, navy #0C2543, gold #E3B714, severity colors (Leve #1F8A55, Moderada #B26B00, Grave #C2382B), Source Serif 4 titles, Inter body, Montserrat labels, floating bottom nav with raised navy center button.
+
+1. Navy header band with back arrow, code &quot;VST-021&quot; (Montserrat, gold), serif white title &quot;Rua das Acácias, 120, bloco B&quot;, white-translucent chips &quot;Em campo&quot; and &quot;Patologia&quot;, and on the right a sync pill &quot;2 pendentes&quot; (amber). Under it, a thin &quot;Offline&quot; banner in muted gray with a cloud-off icon: &quot;Sem internet. Tudo é salvo no aparelho.&quot;
+2. Three summary tiles in a row (white, 16px): &quot;5&quot; Apontamentos, &quot;11&quot; Fotos, &quot;1&quot; Graves (in red).
+3. GPS strip: small card with a map pin and &quot;Localização registrada · ±6 m&quot; with a green check.
+4. Section label &quot;Apontamentos&quot; with a filter chip row: Todos (active navy), Grave, Moderada, Leve.
+5. List card with finding rows, each with a 64px photo thumbnail (gold dot if annotated), bold name, muted meta &quot;Local · medida&quot;, severity chip, and a small sync icon (cloud with check = synced, clock = pending): 
+   - &quot;Fissura na fachada&quot; · &quot;Bloco B · 0,8 mm&quot; · GRAVE · pending
+   - &quot;Infiltração no teto&quot; · &quot;Sala · —&quot; · MODERADA · pending
+   - &quot;Eflorescência&quot; · &quot;Garagem · —&quot; · LEVE · synced
+   - &quot;Corrosão de armadura&quot; · &quot;Varanda 302 · 12 mm&quot; · GRAVE · synced
+   - &quot;Trinca em parede&quot; · &quot;Hall · 0,3 mm&quot; · LEVE · synced
+6. Bottom row: secondary pill &quot;Pausar&quot; and navy pill &quot;Encerrar vistoria&quot;.
+7. Floating bottom nav with Vistorias active; the center &quot;+&quot; adds a finding.</code></pre>
+<hr>
+<h2 id="4-novo-apontamento">4. Novo apontamento<a class="anchor" href="#4-novo-apontamento" aria-label="link para esta seção">#</a></h2>
+<pre><code>Design the NEW FINDING form screen of &quot;Vistoria&quot; (mobile 375x812, Brazilian Portuguese), the main screen of the field app. Style: #F5F6F8 page, white 16px cards, navy #0C2543, gold #E3B714, severity colors Leve #1F8A55 / Moderada #B26B00 / Grave #C2382B, Inter body, Montserrat labels, Source Serif 4 title, 52px pill buttons, minimum 14px text, one-handed use.
+
+1. Top bar: back arrow, title &quot;Novo apontamento&quot;, muted &quot;VST-021 · Rua das Acácias, 120&quot; and a green pill &quot;Salvo no aparelho&quot;.
+2. Photo area: a wide white card with a dashed navy border, a camera icon, &quot;Adicionar fotos&quot; and a gold pill button &quot;Tirar foto&quot; (the single gold CTA). Below it a horizontal row of 3 captured thumbnails (12px radius) with an &quot;x&quot; remove and a gold dot on the annotated one.
+3. Field &quot;Patologia&quot; as a dropdown/chip picker: chips for Infiltração, Trinca, Fissura, Rachadura, Umidade ascendente, Eflorescência, Corrosão de armadura (selected: Fissura, navy fill).
+4. Field &quot;Local&quot; text input with a map-pin icon, value &quot;Bloco B, fachada norte&quot;, and small suggestion chips: Sala, Cozinha, Garagem, Fachada.
+5. &quot;Gravidade&quot;: three large segmented tiles Leve / Moderada / Grave; Grave selected filled red #C2382B with white text and a check.
+6. &quot;Medida (mm)&quot; numeric input with a ruler icon and unit &quot;mm&quot;, value &quot;0,8&quot;; a small stepper.
+7. &quot;Observações&quot; multiline input with a mic icon for dictation, placeholder &quot;Descreva o que você viu&quot;.
+8. GPS row: &quot;Localização: -27.5954, -48.5480 · ±6 m&quot; with a pin icon and a refresh button.
+9. Sticky bottom: secondary pill &quot;Salvar e novo&quot; and navy primary pill &quot;Salvar apontamento&quot;.
+Show a validation state variant: &quot;Gravidade&quot; and &quot;Local&quot; required, with red helper text &quot;Escolha a gravidade&quot;.</code></pre>
+<hr>
+<h2 id="5-anotar-foto">5. Anotar foto<a class="anchor" href="#5-anotar-foto" aria-label="link para esta seção">#</a></h2>
+<pre><code>Design the PHOTO ANNOTATION screen of &quot;Vistoria&quot; (mobile 375x812, Brazilian Portuguese): the engineer draws arrows, circles and text on a photo of a building pathology before saving. Style: navy #0C2543 and gold #E3B714 identity, Inter, rounded 16px controls, soft shadows.
+
+1. Full-bleed dark-neutral screen (the only dark screen, because it frames a photo): a realistic photo of a cracked exterior wall with a diagonal crack, fills most of the screen. Over it: a gold arrow pointing to the crack, a red circle around it, and a text label &quot;0,8 mm&quot; in a rounded navy label with white text.
+2. Top bar (translucent navy): close &quot;x&quot;, title &quot;Anotar foto&quot;, and a navy &quot;Concluir&quot; pill with a check.
+3. Right edge: a small vertical toolbar with 5 round tools (pointer, arrow, circle, text, ruler), the selected tool with a gold ring.
+4. Color picker row above the bottom: 4 round swatches (gold #E3B714, red #C2382B, white, navy #0C2543); selected has a thick ring.
+5. Bottom floating white card: caption input &quot;Legenda da foto&quot; with value &quot;Fissura na fachada norte&quot;, and buttons &quot;Desfazer&quot; (undo icon) and &quot;Limpar&quot;.</code></pre>
+<hr>
+<h2 id="6-sincronização">6. Sincronização<a class="anchor" href="#6-sincronização" aria-label="link para esta seção">#</a></h2>
+<pre><code>Design the SYNC screen of &quot;Vistoria&quot; (mobile 375x812, Brazilian Portuguese): shows what is saved on the device and what already reached the server, because the field app works offline. Style: #F5F6F8 page, white 16px cards, navy #0C2543, gold #E3B714, Source Serif 4 titles, Inter body, Montserrat labels, floating bottom nav with a raised navy center button (&quot;Sincronizar&quot; active).
+
+1. Title &quot;Sincronização&quot; (serif 26px) and muted &quot;Última sincronização: hoje, 09:31&quot;.
+2. Status hero card (navy fill, 16px radius, translucent white circle decoration): a cloud icon with an amber badge, big &quot;3 pendentes&quot;, muted white &quot;2 apontamentos e 1 foto aguardando conexão&quot;, and a white pill button &quot;Sincronizar agora&quot; (disabled gray state when offline, with &quot;Sem internet&quot;).
+3. A card &quot;Conexão&quot; with a toggle row: &quot;Enviar fotos com dados móveis&quot; (off by default) and helper text &quot;Por padrão, fotos só sobem no Wi-Fi.&quot;
+4. Section label &quot;Fila de envio&quot; and a list card of items with an icon tile, title, meta, and a status trailing: 
+   - &quot;Fissura na fachada · VST-021&quot; · &quot;Apontamento&quot; · Pendente (amber)
+   - &quot;Infiltração no teto · VST-021&quot; · &quot;Apontamento&quot; · Pendente (amber)
+   - &quot;IMG_0412.jpg · VST-021&quot; · &quot;Foto · 2,4 MB&quot; · Enviando 60% with a navy progress bar
+   - &quot;Eflorescência · VST-021&quot; · &quot;Apontamento&quot; · Enviado (green)
+   - One error row in red tint: &quot;IMG_0398.jpg&quot; · &quot;Falha no envio&quot; with a small &quot;Tentar de novo&quot; text button.
+5. Footer: muted note &quot;Nada é apagado do aparelho até a confirmação do servidor.&quot;</code></pre>
+<hr>
+<h2 id="7-encerrar-vistoria">7. Encerrar vistoria<a class="anchor" href="#7-encerrar-vistoria" aria-label="link para esta seção">#</a></h2>
+<pre><code>Design the FINISH INSPECTION summary screen of &quot;Vistoria&quot; (mobile 375x812, Brazilian Portuguese). The engineer reviews the visit before sending it for the report. Style: #F5F6F8 page, white 16px cards, navy #0C2543, gold #E3B714, severity colors Leve #1F8A55 / Moderada #B26B00 / Grave #C2382B, Source Serif 4 titles, Inter body, Montserrat labels, 52px pill buttons.
+
+1. Top bar: back arrow and title &quot;Encerrar vistoria&quot;, muted &quot;VST-021 · Rua das Acácias, 120, bloco B&quot;.
+2. Summary card: serif &quot;Resumo da visita&quot;; three stat tiles &quot;5 apontamentos&quot;, &quot;11 fotos&quot;, &quot;00:48 duração&quot;; below, a severity bar split in three segments (1 Grave red, 1 Moderada amber, 3 Leve green) with a legend.
+3. Highest-severity callout: a red-tint card with an alert icon, &quot;Maior gravidade: Grave&quot;, muted &quot;A conclusão sugerida do laudo segue a maior gravidade encontrada.&quot;.
+4. Checklist card with green check / amber warning rows: &quot;Todos os apontamentos têm foto&quot; (check), &quot;Todos têm local e gravidade&quot; (check), &quot;Localização GPS registrada&quot; (check), &quot;1 apontamento com envio pendente&quot; (amber warning, &quot;Sincroniza quando houver internet&quot;).
+5. Field &quot;Observações gerais&quot; multiline.
+6. Sticky bottom: secondary pill &quot;Voltar e revisar&quot; and navy pill &quot;Encerrar e enviar&quot;. Below, a muted line: &quot;Depois de encerrada, a vistoria vai para revisão no painel da equipe.&quot;
+Also show a success state: large green circle with a check, &quot;Vistoria encerrada&quot;, muted &quot;A equipe já pode revisar o laudo.&quot;, and a navy pill &quot;Voltar para a agenda&quot;.</code></pre>
+<footer class="src">Origem: <code>projects-docs/vistoria/STITCH-PROMPTS.md</code></footer></article>
+<aside class="toc"><b>Nesta página</b><a class="d2" href="#design-system-colar-primeiro">Design System (colar primeiro)</a><a class="d2" href="#1-entrar">1. Entrar</a><a class="d2" href="#2-agenda-do-dia">2. Agenda do dia</a><a class="d2" href="#3-vistoria-em-andamento-lista-de-apontamentos">3. Vistoria em andamento (lista de apontamentos)</a><a class="d2" href="#4-novo-apontamento">4. Novo apontamento</a><a class="d2" href="#5-anotar-foto">5. Anotar foto</a><a class="d2" href="#6-sincronização">6. Sincronização</a><a class="d2" href="#7-encerrar-vistoria">7. Encerrar vistoria</a></aside></div></main>
+<script type="module">window.PD_MERMAID="https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.esm.min.mjs"</script><script>window.PD_ROOT="../"</script><script src="../_static/app.js"></script></body></html>

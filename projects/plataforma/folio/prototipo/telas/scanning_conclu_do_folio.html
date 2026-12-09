@@ -1,0 +1,240 @@
+<!DOCTYPE html><html lang="pt-BR" class="dark"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Scanning (Concluído) — Folio</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'photo-stage': '#0A0A0B',
+        'editor-border': '#26272E',
+        'progress-track': '#27272D',
+        'idle-dot': '#2C2C32',
+        'toast-surface': '#E3E1E9',
+        'on-toast-surface': '#1B1B21',
+        'toast-action': '#3B3E8F',
+        'light-background': '#E6E5F2',
+        'light-surface': '#FFFFFF',
+        'light-surface-raised': '#EDEDF6',
+        'light-outline': '#C6C5D0',
+        'light-on-surface': '#1B1B21',
+        'light-on-surface-muted': '#5B5C69',
+        'light-primary': '#4F55C7',
+        'light-on-primary': '#FFFFFF',
+        'light-primary-button': '#4F55C7',
+        'light-on-primary-button': '#FFFFFF',
+        'light-secondary-container': '#E1E0FF',
+        'light-on-secondary-container': '#1A1C5C',
+        'light-danger': '#BA1A1A',
+        'light-on-danger': '#FFFFFF',
+        'dark-background': '#121318',
+        'dark-surface': '#1E1F25',
+        'dark-surface-raised': '#292A31',
+        'dark-outline': '#44454F',
+        'dark-on-surface': '#E3E1E9',
+        'dark-on-surface-muted': '#C5C5D0',
+        'dark-primary': '#BFC2FF',
+        'dark-on-primary': '#272A78',
+        'dark-primary-button': '#4A4E83',
+        'dark-on-primary-button': '#FFFFFF',
+        'dark-secondary-container': '#3F4165',
+        'dark-on-secondary-container': '#DFE0FF',
+        'dark-danger': '#FFB4AB',
+        'dark-on-danger': '#690005',
+      },
+      borderRadius: {
+        'mosaic-inner': '2px',
+        'tile': '12px',
+        'mosaic-outer': '20px',
+        'menu': '24px',
+        'card': '28px',
+        'full': '9999px',
+      },
+      spacing: {
+        'mosaic-gap': '2px',
+        'grid-gap': '4px',
+        'gutter-sm': '8px',
+        'bar-inset': '14px',
+        'gutter-md': '16px',
+        'page-margin': '24px',
+        'sheet-top': '28px',
+        'section': '32px',
+      },
+      fontFamily: {
+        'display': ['"Plus Jakarta Sans"', 'sans-serif'],
+        'headline': ['"Plus Jakarta Sans"', 'sans-serif'],
+        'title': ['"Plus Jakarta Sans"', 'sans-serif'],
+        'body': ['"Plus Jakarta Sans"', 'sans-serif'],
+        'label': ['"Plus Jakarta Sans"', 'sans-serif'],
+      },
+      fontSize: {
+        'display-xl': ['64px', { lineHeight: '72px', letterSpacing: '-1.5px', fontWeight: '800' }],
+        'display-xl-mobile': ['32px', { lineHeight: '38px', letterSpacing: '-0.5px', fontWeight: '800' }],
+        'display-md': ['34px', { lineHeight: '40px', letterSpacing: '-0.5px', fontWeight: '800' }],
+        'display-md-mobile': ['32px', { lineHeight: '38px', letterSpacing: '-0.5px', fontWeight: '800' }],
+        'headline-lg': ['32px', { lineHeight: '38px', letterSpacing: '-0.5px', fontWeight: '800' }],
+        'headline-sm': ['22px', { lineHeight: '28px', letterSpacing: '-0.2px', fontWeight: '800' }],
+        'title-lg': ['20px', { lineHeight: '26px', letterSpacing: '0px', fontWeight: '700' }],
+        'title-md': ['16px', { lineHeight: '22px', letterSpacing: '0px', fontWeight: '600' }],
+        'body-lg': ['16px', { lineHeight: '24px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-md': ['15px', { lineHeight: '22px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-sm': ['13px', { lineHeight: '18px', letterSpacing: '0px', fontWeight: '500' }],
+        'label-lg': ['17px', { lineHeight: '22px', letterSpacing: '0px', fontWeight: '700' }],
+        'label-md': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '600' }],
+        'label-sm': ['11px', { lineHeight: '14px', letterSpacing: '0.2px', fontWeight: '600' }],
+      },
+      transitionDuration: {
+        'state-change': '120ms',
+        'surface-enter': '240ms',
+        'surface-exit': '160ms',
+        'loading-pulse': '900ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'surface-enter': '0ms',
+        'surface-exit': '0ms',
+        'loading-pulse': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'surface-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+        'surface-exit': 'cubic-bezier(0.3, 0, 1, 1)',
+        'loading-pulse': 'ease-in-out',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>.material-symbols-outlined { display: inline-block; width: 1em; height: 1em; line-height: 1 !important; box-sizing: content-box; overflow: hidden; white-space: nowrap; direction: ltr; vertical-align: middle; }</style>
+  <style>
+    .folio-ambient-canvas {
+      background-color: #121318;
+      background-image:
+        radial-gradient(circle at 10% 8%, rgba(122, 128, 255, 0.34) 0%, transparent 46%),
+        radial-gradient(circle at 94% 28%, rgba(255, 128, 190, 0.20) 0%, transparent 42%),
+        radial-gradient(circle at 12% 90%, rgba(60, 200, 210, 0.20) 0%, transparent 44%);
+    }
+    .folio-glass {
+      background: rgba(255, 255, 255, 0.07);
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      backdrop-filter: blur(22px);
+      -webkit-backdrop-filter: blur(22px);
+    }
+  </style>
+</head>
+<body class="m-0 p-0 bg-dark-background text-dark-on-surface font-body antialiased">
+  <div class="folio-ambient-canvas relative w-full min-h-[884px] flex flex-col gap-5 p-page-margin pt-14 pb-8 overflow-x-hidden" data-stitch-vh="min-h-[884px]===min-h-screen">
+    <!-- Top metric & 100% progress -->
+    <header class="flex flex-col gap-1 shrink-0">
+      <span class="font-label text-label-md text-dark-primary" style="font-weight: 700;" data-design-text-token="label-md">Lendo seu celular</span>
+      <div class="font-display text-display-xl text-dark-on-surface tabular-nums" data-design-text-token="display-xl">10.917</div>
+      <p class="font-body text-body-lg text-dark-on-surface-muted m-0" data-design-text-token="body-lg">imagens encontradas em 8 pastas</p>
+
+      <div class="flex flex-col gap-2 mt-3">
+        <div class="w-full h-2 rounded-full bg-progress-track overflow-hidden">
+          <div class="h-full rounded-full bg-dark-primary" style="width: 100%;"></div>
+        </div>
+        <span class="font-body text-body-sm text-dark-on-surface-muted tabular-nums" data-design-text-token="body-sm">100% concluído</span>
+      </div>
+    </header>
+
+    <!-- All 8 checked rows -->
+    <section data-component-id="card-scan-done" data-component-type="card" data-component-variant="elevated" class="flex-1 folio-glass rounded-card px-5 py-1.5 flex flex-col divide-y divide-white/10">
+      <div class="h-12 flex items-center justify-between gap-3">
+        <div class="flex items-center gap-3">
+          <span class="rounded-full bg-dark-primary text-dark-on-primary flex items-center justify-center shrink-0" style="width: 22px; height: 22px;">
+            <span class="material-symbols-outlined text-[15px]">check</span>
+          </span>
+          <span class="font-title text-title-md text-dark-on-surface" data-design-text-token="title-md">WhatsApp</span>
+        </div>
+        <span class="font-body text-body-md text-dark-on-surface-muted tabular-nums" data-design-text-token="body-md">1.335</span>
+      </div>
+
+      <div class="h-12 flex items-center justify-between gap-3">
+        <div class="flex items-center gap-3">
+          <span class="rounded-full bg-dark-primary text-dark-on-primary flex items-center justify-center shrink-0" style="width: 22px; height: 22px;">
+            <span class="material-symbols-outlined text-[15px]">check</span>
+          </span>
+          <span class="font-title text-title-md text-dark-on-surface" data-design-text-token="title-md">Screenshots</span>
+        </div>
+        <span class="font-body text-body-md text-dark-on-surface-muted tabular-nums" data-design-text-token="body-md">187</span>
+      </div>
+
+      <div class="h-12 flex items-center justify-between gap-3">
+        <div class="flex items-center gap-3">
+          <span class="rounded-full bg-dark-primary text-dark-on-primary flex items-center justify-center shrink-0" style="width: 22px; height: 22px;">
+            <span class="material-symbols-outlined text-[15px]">check</span>
+          </span>
+          <span class="font-title text-title-md text-dark-on-surface" data-design-text-token="title-md">Ux</span>
+        </div>
+        <span class="font-body text-body-md text-dark-on-surface-muted tabular-nums" data-design-text-token="body-md">91</span>
+      </div>
+
+      <div class="h-12 flex items-center justify-between gap-3">
+        <div class="flex items-center gap-3">
+          <span class="rounded-full bg-dark-primary text-dark-on-primary flex items-center justify-center shrink-0" style="width: 22px; height: 22px;">
+            <span class="material-symbols-outlined text-[15px]">check</span>
+          </span>
+          <span class="font-title text-title-md text-dark-on-surface" data-design-text-token="title-md">Pins</span>
+        </div>
+        <span class="font-body text-body-md text-dark-on-surface-muted tabular-nums" data-design-text-token="body-md">64</span>
+      </div>
+
+      <div class="h-12 flex items-center justify-between gap-3">
+        <div class="flex items-center gap-3">
+          <span class="rounded-full bg-dark-primary text-dark-on-primary flex items-center justify-center shrink-0" style="width: 22px; height: 22px;">
+            <span class="material-symbols-outlined text-[15px]">check</span>
+          </span>
+          <span class="font-title text-title-md text-dark-on-surface" data-design-text-token="title-md">Downloads</span>
+        </div>
+        <span class="font-body text-body-md text-dark-on-surface-muted tabular-nums" data-design-text-token="body-md">38</span>
+      </div>
+
+      <div class="h-12 flex items-center justify-between gap-3">
+        <div class="flex items-center gap-3">
+          <span class="rounded-full bg-dark-primary text-dark-on-primary flex items-center justify-center shrink-0" style="width: 22px; height: 22px;">
+            <span class="material-symbols-outlined text-[15px]">check</span>
+          </span>
+          <span class="font-title text-title-md text-dark-on-surface" data-design-text-token="title-md">Thing</span>
+        </div>
+        <span class="font-body text-body-md text-dark-on-surface-muted tabular-nums" data-design-text-token="body-md">12</span>
+      </div>
+
+      <div class="h-12 flex items-center justify-between gap-3">
+        <div class="flex items-center gap-3">
+          <span class="rounded-full bg-dark-primary text-dark-on-primary flex items-center justify-center shrink-0" style="width: 22px; height: 22px;">
+            <span class="material-symbols-outlined text-[15px]">check</span>
+          </span>
+          <span class="font-title text-title-md text-dark-on-surface" data-design-text-token="title-md">WhatsApp Documents</span>
+        </div>
+        <span class="font-body text-body-md text-dark-on-surface-muted tabular-nums" data-design-text-token="body-md">2</span>
+      </div>
+
+      <div class="h-12 flex items-center justify-between gap-3">
+        <div class="flex items-center gap-3">
+          <span class="rounded-full bg-dark-primary text-dark-on-primary flex items-center justify-center shrink-0" style="width: 22px; height: 22px;">
+            <span class="material-symbols-outlined text-[15px]">check</span>
+          </span>
+          <span class="font-title text-title-md text-dark-on-surface" data-design-text-token="title-md">Camera</span>
+        </div>
+        <span class="font-body text-body-md text-dark-on-surface-muted tabular-nums" data-design-text-token="body-md">9.188</span>
+      </div>
+    </section>
+
+    <!-- Primary button enabled -->
+    <footer class="shrink-0">
+      <button data-component-id="button-primary" data-component-type="button" data-component-variant="primary" type="button" class="w-full h-14 px-6 rounded-card bg-dark-primary-button text-dark-on-primary-button font-label text-label-lg flex items-center justify-center transition-opacity duration-state-change ease-state-change hover:opacity-90 active:scale-[0.98]">
+        <span data-design-text-token="label-lg">Ver pastas encontradas</span>
+      </button>
+    </footer>
+  </div>
+
+
+</body></html>

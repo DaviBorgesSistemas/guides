@@ -4,7 +4,7 @@ Prompts em inglês para o Google Stitch, para o **app de campo** (Flutter) da Fi
 
 **Como usar:** cole primeiro o **Design System** em um projeto novo do Stitch; depois gere uma tela por vez. Cada prompt de tela repete o essencial do estilo para funcionar isolado.
 
-**Atenção à logo:** a logo da cliente não deve ser redesenhada. O Stitch só recebe um marcador (quadrado azul-marinho com monograma dourado); troque pela logo real depois.
+**Atenção à logo:** a logo da cliente não deve ser redesenhada. A logo real está em [assets/logo.png](assets/logo.png) (fundo azul-marinho) e [assets/logo_transparent_bg.png](assets/logo_transparent_bg.png) (fundo transparente). Anexe a imagem ao Stitch junto do prompt, ou gere a tela com o marcador abaixo e troque pela logo depois.
 
 ---
 
@@ -34,7 +34,7 @@ COMPONENTS
 - List card: white card with rows (icon tile or photo thumbnail, bold title, muted meta line, trailing chip or chevron) separated by hairline dividers.
 - Photo thumbnails: 12px radius, 64px square, gold dot when annotated.
 - Icons: outline, 1.8px stroke, round caps, consistent; construction/inspection feel (crack, droplet, ruler, camera, map pin).
-- Logo placeholder: rounded-square navy mark with a gold monogram (the real logo will replace it; do not invent a new logo).
+- Logo: use the attached company logo image exactly as provided (gold diamond mark with "FIDELIX&CAVALCANTE / Engenharia Diagnóstica" on navy #0C2543); never redraw or restyle it. If no image is attached, use a rounded-square navy mark with a gold monogram as a placeholder.
 
 Tone: technical, trustworthy, efficient. Feels like a precise field instrument, not a consumer app.
 ```
@@ -47,7 +47,7 @@ Tone: technical, trustworthy, efficient. Feels like a precise field instrument, 
 Design the LOGIN screen of "Vistoria" (mobile 375x812, Brazilian Portuguese UI), field app of an engineering diagnostics consultancy. Style: light #F5F6F8 background, white 16px cards with soft shadow, brand navy #0C2543 and gold #E3B714, Inter body, Source Serif 4 titles, Montserrat small labels, pill buttons.
 
 Top to bottom:
-1. Upper third: navy gradient band (#0C2543 to a slightly lighter #17365F) with a soft curved bottom edge, the logo placeholder (rounded navy-and-gold monogram mark on white) centered, wordmark "Vistoria" in Source Serif 4 white, subtitle "Fidelix & Cavalcante · Engenharia Diagnóstica" in light gray.
+1. Upper third: navy gradient band (#0C2543 to a slightly lighter #17365F) with a soft curved bottom edge, the attached company logo (gold on navy, unaltered) centered, wordmark "Vistoria" in Source Serif 4 white, subtitle "Fidelix & Cavalcante · Engenharia Diagnóstica" in light gray.
 2. White card overlapping the band: heading "Entrar" (26px serif), muted line "Use o login da equipe.", field "E-mail" with a mail icon, field "Senha" with a lock icon and show/hide eye, text link "Esqueci a senha". Primary navy pill button "Entrar" (52px).
 3. Below the card: a small outlined pill "Usar biometria" with a fingerprint icon.
 4. Footer: tiny muted note with an offline icon: "Depois do primeiro acesso o app funciona sem internet."
