@@ -1,0 +1,541 @@
+<!DOCTYPE html><html lang="pt-BR"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Tagfit — Prancha Visual do Design System</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'paper': '#DCDACF',
+        'surface': '#F6F4EE',
+        'on-surface': '#151B30',
+        'on-surface-muted': '#6F7590',
+        'card': '#FFFFFF',
+        'on-card': '#151B30',
+        'subtle': '#ECEBE3',
+        'on-subtle': '#151B30',
+        'divider': '#CFCCBF',
+        'ink': '#151B30',
+        'primary': '#4559E8',
+        'on-primary': '#FFFFFF',
+        'signal-mid': '#3A8EE6',
+        'secondary': '#2BB3E0',
+        'on-secondary': '#151B30',
+        'volt': '#D6FF3A',
+        'on-volt': '#151B30',
+        'tint': '#E4E7FD',
+        'on-tint': '#151B30',
+        'success': '#1FB57A',
+        'on-success': '#151B30',
+        'success-bg': '#E3F6EE',
+        'on-success-bg': '#151B30',
+        'danger': '#E5487D',
+        'on-danger': '#151B30',
+        'danger-bg': '#FDE8EF',
+        'on-danger-bg': '#151B30',
+        'warning': '#A36015',
+        'warning-bg': '#FDF0E0',
+        'on-warning-bg': '#A15E15',
+        'info': '#0C7C7D',
+        'info-bg': '#E0F4F4',
+        'on-info-bg': '#151B30',
+        'muscle-chest-bg': '#E8ECFD',
+        'muscle-chest-stroke': '#4559E8',
+        'muscle-back-bg': '#E0F4F4',
+        'muscle-back-stroke': '#0F9FA0',
+        'muscle-legs-bg': '#E3F6EE',
+        'muscle-legs-stroke': '#1A9E6B',
+        'muscle-shoulders-bg': '#FDE8EF',
+        'muscle-shoulders-stroke': '#E5487D',
+        'muscle-arms-bg': '#FDF0E0',
+        'muscle-arms-stroke': '#D97B12',
+        'muscle-core-bg': '#EEF0F4',
+        'muscle-core-stroke': '#6B7280',
+        'hr-z1': '#9AA3B8',
+        'hr-z2': '#0F9FA0',
+        'hr-z3': '#1FB57A',
+        'hr-z4': '#F29A2E',
+        'hr-z5': '#E5487D',
+      },
+      borderRadius: {
+        'badge': '6px',
+        'tile': '10px',
+        'input': '12px',
+        'button': '14px',
+        'card': '16px',
+        'nav': '18px',
+        'full': '9999px',
+      },
+      spacing: {
+        'gutter-xs': '4px',
+        'gutter-sm': '8px',
+        'card-gap': '12px',
+        'gutter-md': '16px',
+        'page-margin': '20px',
+        'gutter-lg': '24px',
+        'section': '28px',
+      },
+      fontFamily: {
+        'display': ['"Space Grotesk"', 'sans-serif'],
+        'headline': ['"Space Grotesk"', 'sans-serif'],
+        'title': ['"Space Grotesk"', 'sans-serif'],
+        'body': ['"Space Grotesk"', 'sans-serif'],
+        'label': ['"Space Grotesk"', 'sans-serif'],
+        'meta': ['"Space Grotesk"', 'sans-serif'],
+        'mono': ['"DM Mono"', 'monospace'],
+      },
+      fontSize: {
+        'display-lg': ['30px', { lineHeight: '34px', letterSpacing: '-1px', fontWeight: '700' }],
+        'display-lg-mobile': ['30px', { lineHeight: '34px', letterSpacing: '-1px', fontWeight: '700' }],
+        'headline-md': ['20px', { lineHeight: '26px', letterSpacing: '-0.4px', fontWeight: '700' }],
+        'title-sm': ['16px', { lineHeight: '22px', letterSpacing: '-0.2px', fontWeight: '700' }],
+        'body-md': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '500' }],
+        'label-lg': ['14px', { lineHeight: '18px', letterSpacing: '0px', fontWeight: '700' }],
+        'meta-sm': ['12px', { lineHeight: '16px', letterSpacing: '0px', fontWeight: '400' }],
+        'mono-section': ['11.5px', { lineHeight: '16px', letterSpacing: '1.15px', fontWeight: '500' }],
+        'mono-stat': ['22px', { lineHeight: '26px', letterSpacing: '-0.5px', fontWeight: '500' }],
+        'mono-chip': ['12px', { lineHeight: '16px', letterSpacing: '0px', fontWeight: '500' }],
+        'mono-badge': ['10px', { lineHeight: '14px', letterSpacing: '0.4px', fontWeight: '500' }],
+      },
+      transitionDuration: {
+        'press-down': '80ms',
+        'state-change': '120ms',
+        'surface-enter': '220ms',
+        'signal-pulse': '1400ms',
+      },
+      transitionDelay: {
+        'press-down': '0ms',
+        'state-change': '0ms',
+        'surface-enter': '0ms',
+        'signal-pulse': '0ms',
+      },
+      transitionTimingFunction: {
+        'press-down': 'ease-out',
+        'state-change': 'ease-out',
+        'surface-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+        'signal-pulse': 'ease-in-out',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&amp;family=Space+Grotesk:wght@400;500;700&amp;display=swap" rel="stylesheet">
+  <style>
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      background-color: #DCDACF;
+      background-image: radial-gradient(rgba(21, 27, 48, 0.16) 1.25px, transparent 1.25px);
+      background-size: 18px 18px;
+      color: #151B30;
+      font-family: 'Space Grotesk', sans-serif;
+    }
+    .bg-signal-gradient {
+      background: linear-gradient(135deg, #4559E8 0%, #3A8EE6 50%, #2BB3E0 100%);
+    }
+    .shadow-hard {
+      box-shadow: 3px 3px 0 #151B30;
+    }
+    .shadow-hard-sm {
+      box-shadow: 2px 2px 0 #151B30;
+    }
+    .shadow-focus-indigo {
+      box-shadow: 2px 2px 0 #4559E8;
+    }
+    .pressable {
+      transition: transform 80ms ease-out, box-shadow 80ms ease-out;
+    }
+    .pressable:active {
+      transform: translate(3px, 3px);
+      box-shadow: none;
+    }
+  </style>
+</head>
+<body class="p-7 w-[1200px]">
+
+  <!-- HEADER DA PRANCHA -->
+  <header class="bg-surface border-2 border-ink rounded-card p-5 mb-6 shadow-hard flex items-center justify-between gap-6">
+    <div class="flex items-center gap-4">
+      <!-- App Icon 56px (24% radius) -->
+      <svg class="w-14 h-14 shrink-0 shadow-hard-sm rounded-[13.5px]" viewBox="0 0 56 56" fill="none" aria-label="Ícone Tagfit">
+        <defs>
+          <linearGradient id="board-grad" x1="0" y1="0" x2="56" y2="56" gradientUnits="userSpaceOnUse">
+            <stop offset="0%" stop-color="#4559E8"></stop>
+            <stop offset="50%" stop-color="#3A8EE6"></stop>
+            <stop offset="100%" stop-color="#2BB3E0"></stop>
+          </linearGradient>
+        </defs>
+        <rect x="1" y="1" width="54" height="54" rx="13" fill="url(#board-grad)" stroke="#151B30" stroke-width="2"></rect>
+        <path d="M13 19H37" stroke="#FFFFFF" stroke-width="6.8" stroke-linecap="round"></path>
+        <path d="M25 19V40" stroke="#FFFFFF" stroke-width="6.8" stroke-linecap="round"></path>
+        <path d="M34.5 27.5a9 9 0 0 1 0 11" stroke="#FFFFFF" stroke-width="3" stroke-linecap="round"></path>
+        <path d="M40.5 24a15 15 0 0 1 0 18" stroke="#FFFFFF" stroke-opacity="0.6" stroke-width="3" stroke-linecap="round"></path>
+      </svg>
+      <div>
+        <div class="flex items-baseline gap-2.5">
+          <span class="font-display text-[32px] tracking-[-0.04em] leading-none">
+            <span class="font-normal text-ink">tag</span><span class="font-bold text-primary">fit</span>
+          </span>
+          <span class="bg-volt text-on-volt border-[1.5px] border-ink rounded-badge px-2 py-0.5 font-mono text-mono-badge uppercase">PRANCHA VISUAL v1.0</span>
+        </div>
+        <p class="font-body text-body-md text-on-surface-muted mt-1">
+          Sistema de design tátil inspirado em etiquetas NFC e tags de bagagem · Uso com uma mão durante o treino
+        </p>
+      </div>
+    </div>
+
+    <div class="flex items-center gap-2 shrink-0">
+      <span class="bg-card border-2 border-ink rounded-badge px-2.5 py-1 font-mono text-mono-badge shadow-hard-sm">375×812</span>
+      <span class="bg-card border-2 border-ink rounded-badge px-2.5 py-1 font-mono text-mono-badge shadow-hard-sm">LIGHT ONLY</span>
+      <span class="bg-card border-2 border-ink rounded-badge px-2.5 py-1 font-mono text-mono-badge shadow-hard-sm">PT-BR</span>
+      <span class="bg-tint text-primary border-[1.5px] border-dashed border-primary rounded-badge px-2.5 py-1 font-mono text-mono-badge">NFC:SYS:01</span>
+    </div>
+  </header>
+
+  <!-- GRID PRINCIPAL 3 COLUNAS -->
+  <main class="grid grid-cols-3 gap-6 items-start">
+
+    <!-- COLUNA 1: CORES & IDENTIDADE -->
+    <section class="flex flex-col gap-5">
+      <!-- Paleta Base & Sinal -->
+      <div class="bg-surface border-2 border-ink rounded-card p-5 shadow-hard">
+        <div class="flex items-center gap-2 mb-4">
+          <span class="w-2.5 h-2.5 bg-volt border-2 border-ink inline-block"></span>
+          <h2 class="font-mono text-mono-section uppercase text-ink">01 / PALETA &amp; SINAL</h2>
+        </div>
+
+        <!-- Gradiente de Sinal -->
+        <div class="bg-signal-gradient border-2 border-ink rounded-input p-3.5 mb-4 shadow-hard-sm flex items-center justify-between text-on-primary">
+          <div>
+            <span class="block font-label text-label-lg">Gradiente de Sinal (135°)</span>
+            <span class="block font-mono text-mono-badge opacity-95">#4559E8 → #3A8EE6 → #2BB3E0</span>
+          </div>
+          <span class="bg-volt text-on-volt border-[1.5px] border-ink rounded-badge px-2 py-0.5 font-mono text-mono-badge">NFC ATIVO</span>
+        </div>
+
+        <!-- Swatches Principais -->
+        <div class="grid grid-cols-3 gap-2.5 mb-4">
+          <div class="bg-card border-2 border-ink rounded-tile p-2 shadow-hard-sm">
+            <div class="h-8 rounded-badge bg-paper border border-ink mb-1.5"></div>
+            <span class="block font-label text-meta-sm font-bold">Papel</span>
+            <span class="block font-mono text-mono-badge text-on-surface-muted">#DCDACF</span>
+          </div>
+          <div class="bg-card border-2 border-ink rounded-tile p-2 shadow-hard-sm">
+            <div class="h-8 rounded-badge bg-surface border border-ink mb-1.5"></div>
+            <span class="block font-label text-meta-sm font-bold">Superfície</span>
+            <span class="block font-mono text-mono-badge text-on-surface-muted">#F6F4EE</span>
+          </div>
+          <div class="bg-card border-2 border-ink rounded-tile p-2 shadow-hard-sm">
+            <div class="h-8 rounded-badge bg-ink border border-ink mb-1.5"></div>
+            <span class="block font-label text-meta-sm font-bold">Tinta</span>
+            <span class="block font-mono text-mono-badge text-on-surface-muted">#151B30</span>
+          </div>
+          <div class="bg-card border-2 border-ink rounded-tile p-2 shadow-hard-sm">
+            <div class="h-8 rounded-badge bg-volt border border-ink mb-1.5"></div>
+            <span class="block font-label text-meta-sm font-bold">Volt</span>
+            <span class="block font-mono text-mono-badge text-on-surface-muted">#D6FF3A</span>
+          </div>
+          <div class="bg-card border-2 border-ink rounded-tile p-2 shadow-hard-sm">
+            <div class="h-8 rounded-badge bg-primary border border-ink mb-1.5"></div>
+            <span class="block font-label text-meta-sm font-bold">Índigo</span>
+            <span class="block font-mono text-mono-badge text-on-surface-muted">#4559E8</span>
+          </div>
+          <div class="bg-card border-2 border-ink rounded-tile p-2 shadow-hard-sm">
+            <div class="h-8 rounded-badge bg-tint border border-ink mb-1.5"></div>
+            <span class="block font-label text-meta-sm font-bold">Tint</span>
+            <span class="block font-mono text-mono-badge text-on-surface-muted">#E4E7FD</span>
+          </div>
+        </div>
+
+        <!-- Semânticas -->
+        <div class="grid grid-cols-2 gap-2">
+          <div class="bg-success-bg border-[1.5px] border-ink rounded-badge px-2.5 py-1.5 flex items-center justify-between">
+            <span class="font-label text-meta-sm font-bold">Sucesso</span>
+            <span class="w-3 h-3 rounded-full bg-success border border-ink"></span>
+          </div>
+          <div class="bg-danger-bg border-[1.5px] border-ink rounded-badge px-2.5 py-1.5 flex items-center justify-between">
+            <span class="font-label text-meta-sm font-bold">Alerta</span>
+            <span class="w-3 h-3 rounded-full bg-danger border border-ink"></span>
+          </div>
+          <div class="bg-warning-bg border-[1.5px] border-ink rounded-badge px-2.5 py-1.5 flex items-center justify-between">
+            <span class="font-label text-meta-sm font-bold text-on-warning-bg">PR Ouro</span>
+            <span class="w-3 h-3 rounded-full bg-warning border border-ink"></span>
+          </div>
+          <div class="bg-info-bg border-[1.5px] border-ink rounded-badge px-2.5 py-1.5 flex items-center justify-between">
+            <span class="font-label text-meta-sm font-bold">Info</span>
+            <span class="w-3 h-3 rounded-full bg-info border border-ink"></span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Grupos Musculares & Zonas FC -->
+      <div class="bg-surface border-2 border-ink rounded-card p-5 shadow-hard">
+        <div class="flex items-center gap-2 mb-3">
+          <span class="w-2.5 h-2.5 bg-volt border-2 border-ink inline-block"></span>
+          <h2 class="font-mono text-mono-section uppercase text-ink">02 / GRUPOS &amp; ZONAS FC</h2>
+        </div>
+
+        <div class="grid grid-cols-3 gap-2 mb-4">
+          <div class="bg-card border-[1.5px] border-ink rounded-tile p-2 flex items-center gap-2">
+            <span class="w-6 h-6 rounded-badge bg-muscle-chest-bg border-2 border-muscle-chest-stroke shrink-0"></span>
+            <span class="font-label text-meta-sm font-bold">Peito</span>
+          </div>
+          <div class="bg-card border-[1.5px] border-ink rounded-tile p-2 flex items-center gap-2">
+            <span class="w-6 h-6 rounded-badge bg-muscle-back-bg border-2 border-muscle-back-stroke shrink-0"></span>
+            <span class="font-label text-meta-sm font-bold">Costas</span>
+          </div>
+          <div class="bg-card border-[1.5px] border-ink rounded-tile p-2 flex items-center gap-2">
+            <span class="w-6 h-6 rounded-badge bg-muscle-legs-bg border-2 border-muscle-legs-stroke shrink-0"></span>
+            <span class="font-label text-meta-sm font-bold">Pernas</span>
+          </div>
+          <div class="bg-card border-[1.5px] border-ink rounded-tile p-2 flex items-center gap-2">
+            <span class="w-6 h-6 rounded-badge bg-muscle-shoulders-bg border-2 border-muscle-shoulders-stroke shrink-0"></span>
+            <span class="font-label text-meta-sm font-bold">Ombros</span>
+          </div>
+          <div class="bg-card border-[1.5px] border-ink rounded-tile p-2 flex items-center gap-2">
+            <span class="w-6 h-6 rounded-badge bg-muscle-arms-bg border-2 border-muscle-arms-stroke shrink-0"></span>
+            <span class="font-label text-meta-sm font-bold">Braços</span>
+          </div>
+          <div class="bg-card border-[1.5px] border-ink rounded-tile p-2 flex items-center gap-2">
+            <span class="w-6 h-6 rounded-badge bg-muscle-core-bg border-2 border-muscle-core-stroke shrink-0"></span>
+            <span class="font-label text-meta-sm font-bold">Core</span>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-5 gap-1.5">
+          <div class="text-center">
+            <div class="h-3 rounded-badge bg-hr-z1 border border-ink mb-1"></div>
+            <span class="font-mono text-mono-badge">Z1</span>
+          </div>
+          <div class="text-center">
+            <div class="h-3 rounded-badge bg-hr-z2 border border-ink mb-1"></div>
+            <span class="font-mono text-mono-badge">Z2</span>
+          </div>
+          <div class="text-center">
+            <div class="h-3 rounded-badge bg-hr-z3 border border-ink mb-1"></div>
+            <span class="font-mono text-mono-badge">Z3</span>
+          </div>
+          <div class="text-center">
+            <div class="h-3 rounded-badge bg-hr-z4 border border-ink mb-1"></div>
+            <span class="font-mono text-mono-badge">Z4</span>
+          </div>
+          <div class="text-center">
+            <div class="h-3 rounded-badge bg-hr-z5 border border-ink mb-1"></div>
+            <span class="font-mono text-mono-badge">Z5</span>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- COLUNA 2: TIPOGRAFIA, TAG MOTIF & RECIBO TÉRMICO -->
+    <section class="flex flex-col gap-5">
+      <!-- Tipografia -->
+      <div class="bg-surface border-2 border-ink rounded-card p-5 shadow-hard">
+        <div class="flex items-center gap-2 mb-3">
+          <span class="w-2.5 h-2.5 bg-volt border-2 border-ink inline-block"></span>
+          <h2 class="font-mono text-mono-section uppercase text-ink">03 / TIPOGRAFIA</h2>
+        </div>
+
+        <div class="bg-card border-2 border-ink rounded-input p-4 mb-3">
+          <span class="font-mono text-mono-badge text-on-surface-muted uppercase block mb-1">Space Grotesk · 30px Bold · -0.035em</span>
+          <div class="font-display text-display-lg text-ink mb-2">Treino de hoje</div>
+          <p class="font-body text-body-md text-ink mb-1">Encoste o celular na máquina para carregar a carga sugerida.</p>
+          <p class="font-meta text-meta-sm text-on-surface-muted">Última sessão há 4 dias · 3 séries válidas</p>
+        </div>
+
+        <div class="bg-card border-2 border-ink rounded-input p-3.5 flex items-center justify-between">
+          <div>
+            <span class="font-mono text-mono-badge text-on-surface-muted block">DM Mono · Números &amp; IDs</span>
+            <span class="font-mono text-mono-stat text-ink">82.5 kg</span>
+          </div>
+          <span class="bg-tint text-primary border-[1.5px] border-dashed border-primary rounded-badge px-2.5 py-1 font-mono text-mono-badge">NFC:EQ:001</span>
+        </div>
+      </div>
+
+      <!-- Hanging Tag Hero Card -->
+      <div class="bg-surface border-2 border-ink rounded-card p-5 shadow-hard">
+        <div class="flex items-center gap-2 mb-3">
+          <span class="w-2.5 h-2.5 bg-volt border-2 border-ink inline-block"></span>
+          <h2 class="font-mono text-mono-section uppercase text-ink">04 / MOTIVO ETIQUETA (TAG)</h2>
+        </div>
+
+        <article class="bg-signal-gradient border-2 border-ink rounded-card pt-3 pb-4 shadow-hard">
+          <!-- Fenda superior 46x11px -->
+          <div class="flex justify-center mb-3">
+            <span class="w-[46px] h-[11px] rounded-full bg-surface border-2 border-ink block"></span>
+          </div>
+          <div class="px-4 pb-3">
+            <span class="inline-block bg-volt text-on-volt border-[1.5px] border-ink rounded-badge px-2 py-0.5 font-mono text-mono-badge uppercase mb-1.5">EM ANDAMENTO</span>
+            <h3 class="font-headline text-headline-md text-on-primary">Treino A — Peito &amp; Tríceps</h3>
+            <p class="font-meta text-meta-sm text-on-primary">4 aparelhos · Foco em progressão</p>
+          </div>
+          <!-- Linha de perfuração 2px tracejada -->
+          <div class="border-t-2 border-dashed border-ink/40 my-1"></div>
+          <div class="px-4 pt-3 flex items-center justify-between gap-2">
+            <div class="flex gap-4 text-on-primary">
+              <div>
+                <span class="block font-mono text-mono-badge uppercase">TEMPO</span>
+                <span class="font-mono text-title-sm">34:12</span>
+              </div>
+              <div>
+                <span class="block font-mono text-mono-badge uppercase">SÉRIES</span>
+                <span class="font-mono text-title-sm">08/14</span>
+              </div>
+            </div>
+            <button type="button" class="bg-volt text-on-volt border-2 border-ink rounded-button px-3.5 py-2 font-label text-label-lg shadow-hard-sm pressable cursor-pointer">
+              Continuar
+            </button>
+          </div>
+        </article>
+      </div>
+
+      <!-- Recibo Térmico -->
+      <div class="bg-card border-2 border-ink rounded-card p-4 shadow-hard font-mono text-mono-badge">
+        <div class="flex items-center justify-between pb-2 border-b-[1.5px] border-dashed border-divider">
+          <span class="font-bold text-ink">TAGFIT // RECIBO DE TREINO</span>
+          <span class="text-on-surface-muted">08/12 11:52</span>
+        </div>
+        <div class="py-2 space-y-1 border-b-[1.5px] border-dashed border-divider">
+          <div class="flex justify-between"><span>SUPINO RETO (NFC:001)</span><span>80kg · 3×12</span></div>
+          <div class="flex justify-between"><span>CRUCIFIXO MÁQ (NFC:014)</span><span>45kg · 3×15</span></div>
+          <div class="flex justify-between text-primary font-bold"><span>PULLEY TRÍCEPS (PR!)</span><span>35kg · 4×12</span></div>
+        </div>
+        <div class="pt-2 flex justify-between font-bold text-ink">
+          <span>VOLUME TOTAL</span>
+          <span>4.860 KG</span>
+        </div>
+      </div>
+    </section>
+
+    <!-- COLUNA 3: COMPONENTES & NAVEGAÇÃO -->
+    <section class="flex flex-col gap-5">
+      <!-- Botões & Controles -->
+      <div class="bg-surface border-2 border-ink rounded-card p-5 shadow-hard">
+        <div class="flex items-center gap-2 mb-3">
+          <span class="w-2.5 h-2.5 bg-volt border-2 border-ink inline-block"></span>
+          <h2 class="font-mono text-mono-section uppercase text-ink">05 / BOTÕES &amp; CHIPS</h2>
+        </div>
+
+        <div class="flex flex-wrap items-center gap-2.5 mb-4">
+          <button type="button" class="bg-signal-gradient text-on-primary border-2 border-ink rounded-button px-4 py-2.5 font-label text-label-lg shadow-hard pressable cursor-pointer">
+            Registrar série
+          </button>
+          <button type="button" class="bg-card text-ink border-2 border-ink rounded-button px-4 py-2.5 font-label text-label-lg shadow-hard pressable cursor-pointer">
+            Histórico
+          </button>
+          <button type="button" class="bg-signal-gradient text-on-primary border-2 border-ink rounded-button px-3.5 py-2.5 font-label text-label-lg translate-x-[3px] translate-y-[3px] cursor-pointer">
+            Pressionado
+          </button>
+        </div>
+
+        <!-- Segmented Control -->
+        <div class="bg-card border-2 border-ink rounded-input p-1 shadow-hard-sm grid grid-cols-3 gap-1 mb-4">
+          <div class="bg-ink text-volt rounded-tile py-1.5 text-center font-label text-meta-sm font-bold">Séries</div>
+          <div class="py-1.5 text-center font-label text-meta-sm font-bold text-ink">Histórico</div>
+          <div class="py-1.5 text-center font-label text-meta-sm font-bold text-ink">Ajustes</div>
+        </div>
+
+        <!-- Set Chips & Filter Chips -->
+        <div class="flex flex-wrap items-center gap-2">
+          <span class="bg-subtle text-ink rounded-tile px-3 py-1 font-mono text-mono-chip border border-divider">80×12</span>
+          <span class="bg-signal-gradient text-on-primary border-2 border-ink rounded-tile px-3 py-1 font-mono text-mono-chip shadow-hard-sm inline-flex items-center gap-1">
+            <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9H4.5a2.5 2.5 0 0 1 0-5H6M18 9h1.5a2.5 2.5 0 0 0 0-5H18M4 22h16M18 2H6v7a6 6 0 0 0 12 0V2Z"></path></svg>
+            90×10 PR
+          </span>
+          <span class="bg-ink text-volt border-2 border-ink rounded-tile px-3 py-1 font-label text-meta-sm font-bold shadow-hard-sm">Peito</span>
+          <span class="bg-card text-ink border-2 border-ink rounded-tile px-3 py-1 font-label text-meta-sm font-bold shadow-hard-sm">Costas</span>
+        </div>
+      </div>
+
+      <!-- Week Strip & Input -->
+      <div class="bg-surface border-2 border-ink rounded-card p-5 shadow-hard">
+        <div class="flex items-center gap-2 mb-3">
+          <span class="w-2.5 h-2.5 bg-volt border-2 border-ink inline-block"></span>
+          <h2 class="font-mono text-mono-section uppercase text-ink">06 / SEMANA &amp; INPUT</h2>
+        </div>
+
+        <div class="grid grid-cols-7 gap-1 mb-4">
+          <div class="bg-card border-2 border-ink rounded-tile py-1.5 text-center shadow-hard-sm">
+            <span class="block font-mono text-[9px] text-on-surface-muted">SEG</span>
+            <span class="block font-mono text-mono-badge">04</span>
+          </div>
+          <div class="bg-card border-2 border-ink rounded-tile py-1.5 text-center shadow-hard-sm">
+            <span class="block font-mono text-[9px] text-on-surface-muted">TER</span>
+            <span class="block font-mono text-mono-badge">05</span>
+          </div>
+          <div class="bg-card border-2 border-ink rounded-tile py-1.5 text-center shadow-hard-sm">
+            <span class="block font-mono text-[9px] text-on-surface-muted">QUA</span>
+            <span class="block font-mono text-mono-badge">06</span>
+          </div>
+          <div class="bg-card border-2 border-ink rounded-tile py-1.5 text-center shadow-hard-sm">
+            <span class="block font-mono text-[9px] text-on-surface-muted">QUI</span>
+            <span class="block font-mono text-mono-badge">07</span>
+          </div>
+          <div class="bg-volt border-2 border-ink rounded-tile py-1.5 text-center shadow-hard-sm">
+            <span class="block font-mono text-[9px] text-ink font-bold">SEX</span>
+            <span class="block font-mono text-mono-badge font-bold">08</span>
+          </div>
+          <div class="bg-surface border-2 border-dashed border-divider rounded-tile py-1.5 text-center">
+            <span class="block font-mono text-[9px] text-on-surface-muted">SÁB</span>
+            <span class="block font-mono text-mono-badge text-on-surface-muted">09</span>
+          </div>
+          <div class="bg-surface border-2 border-dashed border-divider rounded-tile py-1.5 text-center">
+            <span class="block font-mono text-[9px] text-on-surface-muted">DOM</span>
+            <span class="block font-mono text-mono-badge text-on-surface-muted">10</span>
+          </div>
+        </div>
+
+        <input type="text" value="Carga sugerida: 80 kg" readonly class="w-full bg-card text-ink border-2 border-ink rounded-input px-3.5 py-2.5 font-mono text-mono-chip shadow-focus-indigo">
+      </div>
+
+      <!-- Floating Bottom Nav -->
+      <div class="bg-surface border-2 border-ink rounded-card p-5 shadow-hard">
+        <div class="flex items-center gap-2 mb-6">
+          <span class="w-2.5 h-2.5 bg-volt border-2 border-ink inline-block"></span>
+          <h2 class="font-mono text-mono-section uppercase text-ink">07 / NAVEGAÇÃO FLUTUANTE</h2>
+        </div>
+
+        <nav class="bg-card border-2 border-ink rounded-nav px-2 py-2 shadow-hard grid grid-cols-5 items-center">
+          <div class="flex flex-col items-center gap-1">
+            <span class="w-9 h-7 rounded-tile bg-volt border-2 border-ink flex items-center justify-center">
+              <svg class="w-4 h-4 text-ink" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 10.5L12 3l9 7.5V20a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"></path></svg>
+            </span>
+            <span class="font-label text-[11px] font-bold text-ink">Home</span>
+          </div>
+
+          <div class="flex flex-col items-center gap-1 text-on-surface-muted">
+            <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="8" y="2" width="8" height="4" rx="1"></rect><path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2"></path></svg>
+            <span class="font-meta text-[11px]">Treinos</span>
+          </div>
+
+          <div class="flex justify-center -mt-7">
+            <div class="w-[58px] h-[58px] rounded-full bg-signal-gradient border-2 border-ink ring-[5px] ring-surface shadow-hard flex items-center justify-center text-on-primary">
+              <svg class="w-7 h-7" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M8.5 16.5a5 5 0 0 1 0-9M12 19a9 9 0 0 1 0-14M15.5 21.5a13 13 0 0 1 0-19"></path>
+              </svg>
+            </div>
+          </div>
+
+          <div class="flex flex-col items-center gap-1 text-on-surface-muted">
+            <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 3v18h18M7 14l4-4 4 3 5-6"></path></svg>
+            <span class="font-meta text-[11px]">Evolução</span>
+          </div>
+
+          <div class="flex flex-col items-center gap-1 text-on-surface-muted">
+            <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="4"></circle><path d="M4 20c0-4 3.6-6 8-6s8 2 8 6"></path></svg>
+            <span class="font-meta text-[11px]">Perfil</span>
+          </div>
+        </nav>
+      </div>
+    </section>
+
+  </main>
+
+
+
+</body></html>
