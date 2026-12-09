@@ -84,7 +84,7 @@ Supabase (Postgres com JSONB, login, permissões e arquivos), com um serviço No
 
 ## 6. Identidade visual
 
-A identidade é a **da cliente**, Fidelix & Cavalcante: azul-marinho e dourado da logo original. A logo é o arquivo da empresa e **não deve ser redesenhada**; os arquivos da empresa ficam em [assets/logo.png](assets/logo.png) (fundo azul-marinho) e [assets/logo_transparent_bg.png](assets/logo_transparent_bg.png) (fundo transparente). O protótipo usa variantes geradas da versão transparente, sem redesenhar: [logo](prototipo/shared/img/logo.png), [horizontal](prototipo/shared/img/logo-horizontal.png), [símbolo](prototipo/shared/img/simbolo.png) e [original](prototipo/shared/img/logo-original.png).
+A identidade é a **da cliente**, Fidelix & Cavalcante: azul-marinho e dourado da logo original. A logo é o arquivo da empresa e **não deve ser redesenhada**; as imagens da empresa ficam em [assets/](assets/), com fundo transparente: [logo completa](assets/logo-completa.png), [símbolo](assets/simbolo.png) e [nome](assets/nome.png), mais a [horizontal](assets/logo-horizontal.png), montada com o símbolo e o nome. O protótipo usa cópias reduzidas em [shared/img](prototipo/shared/img/), sem retoque.
 
 | Papel | Cor | Conferência |
 |---|---|---|
@@ -98,7 +98,7 @@ A identidade é a **da cliente**, Fidelix & Cavalcante: azul-marinho e dourado d
 
 **Fontes:** Montserrat nos rótulos, Inter no corpo e Source Serif 4 nos títulos grandes, que ecoam o "Engenharia Diagnóstica" da logo. Os tokens ficam em [tokens.css](prototipo/shared/tokens.css) e devem alimentar também o tema do app Flutter.
 
-**Revisão de 2026-12-07:** as cores do protótipo estão coerentes com a logo. As poucas cores soltas no CSS (texto claro sobre azul, contorno dourado, silhuetas) viraram tokens. **Revisão de 2026-12-09:** a empresa enviou a logo com fundo transparente. As variantes do protótipo foram refeitas a partir dela, com recorte limpo, sem o halo da versão anterior. Os originais têm só 400 × 400 px, então ainda ficam borrados em telas grandes; pedir o arquivo vetorial (SVG ou PDF).
+**Revisão de 2026-12-07:** as cores do protótipo estão coerentes com a logo. As poucas cores soltas no CSS (texto claro sobre azul, contorno dourado, silhuetas) viraram tokens. **Revisão de 2026-12-09:** as logos passaram a vir de imagens em alta resolução com fundo transparente (símbolo de 1024 × 1024). Pedir à empresa o arquivo vetorial (SVG ou PDF) continua valendo para uso grande ou impressão.
 
 ## 7. Como rodar ou visualizar
 
@@ -135,7 +135,7 @@ As decisões de produto ficam em [ARQUITETURA.md](ARQUITETURA.md#pendências-de-
 |---|---|
 | [ARQUITETURA.md](ARQUITETURA.md) | Decisões de stack, diagrama, banco, regras, sincronização offline, roteiro por sprint e pendências |
 | [PESQUISA.md](PESQUISA.md) | 11 concorrentes; hoje serve de referência para o app de campo |
-| [STITCH-PROMPTS.md](STITCH-PROMPTS.md) | Design system e 7 prompts de tela do app de campo |
+| [STITCH-PROMPTS.md](STITCH-PROMPTS.md) | Design system e 7 prompts do app de campo, mais design system e 10 prompts da web (site, login, portal e as 7 telas do painel) |
 | [REFERENCIAS-WEB.md](REFERENCIAS-WEB.md) | 16 sites de referência para o site institucional |
 | [prototipo/](prototipo/) | Site, portal e painel navegáveis, com a identidade da cliente |
 | [assets/](assets/) | Banner desta documentação e ícone do app de campo |
