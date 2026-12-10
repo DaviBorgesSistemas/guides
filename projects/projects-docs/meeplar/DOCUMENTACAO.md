@@ -165,7 +165,6 @@ Sete sprints de 7 dias (0 a 6), só front-end. O resumo está abaixo; o detalhe,
 - [ ] Definir como o código de sala de 4 caracteres vira o anúncio do `nearby_connections`.
 - [ ] Decidir se as preferências vão em `shared_preferences` ou num box do Hive.
 - [ ] Versão mínima de Android e iOS e política de privacidade.
-- [ ] **Duas cópias:** a original fica em `fila/meeplar/` (o padrão mantém em `fila/` enquanto não há repositório de código, ver [PADRAO.md](../../PADRAO.md)) e `projects-docs/meeplar/` é uma cópia para o índice de documentação dos projetos. Atualizar as duas juntas.
 
 ## 10. Arquivos e fontes
 

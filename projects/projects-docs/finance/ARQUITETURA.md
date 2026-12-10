@@ -12,11 +12,11 @@ flowchart LR
     A --> E["lib.ts: regras puras de dinheiro"]
 ```
 
-- **Interface** ([src/App.tsx](../../fila/finance/src/App.tsx), [src/pages.tsx](../../fila/finance/src/pages.tsx), [src/ui.tsx](../../fila/finance/src/ui.tsx)): seis páginas, seletor de mês e de espaço, login. Toda gravação passa por `run`, que recusa uma segunda gravação enquanto a primeira não termina e recarrega os dados no fim.
-- **Regras** ([src/lib.ts](../../fila/finance/src/lib.ts)): funções puras sobre os tipos `Tx`, `Card`, `Goal` e `Debt`. Não conhecem rede nem tela, por isso são testadas direto.
-- **Acesso a dados** ([src/store.ts](../../fila/finance/src/store.ts)): uma interface `Store` (`spaces`, `createSpace`, `invite`, `load`, `insert`, `update`, `remove`) com duas implementações. Sem variáveis do Supabase, usa a demonstração, que guarda tudo no `localStorage`; com elas, usa o Supabase.
-- **Banco** ([supabase/schema.sql](../../fila/finance/supabase/schema.sql)): tabelas, funções e políticas de RLS.
-- **PWA** ([public/](../../fila/finance/public/)): manifesto e service worker.
+- **Interface** ([src/App.tsx](src/App.tsx), [src/pages.tsx](src/pages.tsx), [src/ui.tsx](src/ui.tsx)): seis páginas, seletor de mês e de espaço, login. Toda gravação passa por `run`, que recusa uma segunda gravação enquanto a primeira não termina e recarrega os dados no fim.
+- **Regras** ([src/lib.ts](src/lib.ts)): funções puras sobre os tipos `Tx`, `Card`, `Goal` e `Debt`. Não conhecem rede nem tela, por isso são testadas direto.
+- **Acesso a dados** ([src/store.ts](src/store.ts)): uma interface `Store` (`spaces`, `createSpace`, `invite`, `load`, `insert`, `update`, `remove`) com duas implementações. Sem variáveis do Supabase, usa a demonstração, que guarda tudo no `localStorage`; com elas, usa o Supabase.
+- **Banco** ([supabase/schema.sql](supabase/schema.sql)): tabelas, funções e políticas de RLS.
+- **PWA** ([public/](public/)): manifesto e service worker.
 
 ## 2. Decisões
 
@@ -75,7 +75,7 @@ Todos os valores são `bigint` em centavos, com `check (> 0)`.
 
 | Serviço | Para quê | Configuração necessária |
 |---|---|---|
-| Supabase | Auth, Postgres e RLS | `VITE_SUPABASE_URL` e `VITE_SUPABASE_ANON_KEY` em `.env` (ver [.env.example](../../fila/finance/.env.example)); URL do app em Authentication |
+| Supabase | Auth, Postgres e RLS | `VITE_SUPABASE_URL` e `VITE_SUPABASE_ANON_KEY` em `.env` (ver [.env.example](.env.example)); URL do app em Authentication |
 | Hospedagem estática | Publicar o `dist` | Comando `npm run build` e as duas variáveis; Vercel, Netlify ou Cloudflare Pages |
 
 ## 7. Segurança
@@ -88,6 +88,6 @@ Todos os valores são `bigint` em centavos, com `check (> 0)`.
 
 ## 8. Testes e entrega
 
-- `npm test` roda o Vitest: [src/lib.test.ts](../../fila/finance/src/lib.test.ts) cobre as regras de dinheiro e [tests/rls.test.ts](../../fila/finance/tests/rls.test.ts) executa o `schema.sql` num Postgres embutido (PGlite) com uma imitação mínima do auth, provando que cada pessoa só enxerga os espaços de que participa.
+- `npm test` roda o Vitest: [src/lib.test.ts](src/lib.test.ts) cobre as regras de dinheiro e [tests/rls.test.ts](tests/rls.test.ts) executa o `schema.sql` num Postgres embutido (PGlite) com uma imitação mínima do auth, provando que cada pessoa só enxerga os espaços de que participa.
 - `npm run build` roda `tsc --noEmit` e o build do Vite; a saída vai para `dist/`.
 - O modo Supabase **não foi testado contra um projeto real**; as permissões foram testadas só no Postgres local. Não há CI nem deploy configurados.

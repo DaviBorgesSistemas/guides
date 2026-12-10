@@ -153,7 +153,6 @@ Abrir cada arquivo no navegador; precisa de internet para as fontes e, no painel
 - [ ] Pontos, selos e nível do perfil são estáticos.
 - [ ] Nome: a pasta se chama `cafe`, mas o produto é Imaji; decidir se a pasta é renomeada. Conferir disponibilidade da marca **(não verificado)**.
 - [ ] Fotos do Unsplash em `img/`: manter os créditos em [img/CREDITOS.md](img/CREDITOS.md).
-- [ ] **Duas cópias:** a original fica em `fila/cafe/` (o padrão mantém em `fila/` enquanto não há repositório de código, ver [PADRAO.md](../../PADRAO.md)) e `projects-docs/cafe/` é uma cópia para o índice de documentação dos projetos. Atualizar as duas juntas.
 
 ## 10. Arquivos e fontes
 

@@ -4,12 +4,7 @@ Vale para os projetos novos e para os já feitos. Os modelos ficam em [`_modelos
 
 ## 1. Uma documentação, um lugar
 
-| Situação do projeto | Onde a documentação mora |
-|---|---|
-| Ainda sem repositório de código | `projects/fila/<nome>/` (ou `projects/_pausados/<nome>/`) |
-| Com repositório de código | `projects/projects-docs/<nome>/` |
-
-Quando o repositório de código nascer, **mova** a pasta para `projects-docs/` e ponha o link do repositório na ficha. Não mantenha cópia em `fila/`, `_pausados/` ou no `docs/` do app: duas cópias divergem.
+Todo projeto mora em `projects/projects-docs/<nome>/`, com documentação, protótipo, design e código. O status (fila, em andamento, pausado, concluído) fica na tabela de [ORDEM-PROJETOS.md](ORDEM-PROJETOS.md), não em pastas. Quando o repositório de código nascer, ponha o link na ficha e **mova** a pasta; não mantenha cópia no `docs/` do app: duas cópias divergem.
 
 ## 2. Estados
 
@@ -38,7 +33,7 @@ Nomes fixos. Só crie o arquivo quando houver o que escrever nele.
 | `prototipo/` | HTML navegável | opcional | não |
 | `ferramentas/` | Páginas e scripts de apoio ao projeto | opcional | não |
 | `assets/` | Logo e imagens | opcional | não |
-| `design/` | `design.json` (tokens), `design-system.html` e `storybook.html`, gerados por `node scripts/gtw proto projeto <pasta>`. **Só em `projects-docs/`**: não existe na cópia de `fila/` | opcional | não |
+| `design/` | `design.json` (tokens), `design-system.html` e `storybook.html`, gerados por `node scripts/gtw proto projeto <pasta>`. | opcional | não |
 
 Documento específico do projeto (ex.: `PIPELINE-CARTAS.md`) pode existir, em `MAIUSCULAS-COM-HIFEN.md`, desde que apareça na seção "Arquivos e fontes" da `DOCUMENTACAO.md`.
 
@@ -58,6 +53,6 @@ No repositório de código ficam apenas `README.md` (como rodar) e `CHANGELOG.md
 
 - **Projeto novo:** `/novo-projeto-doc`, ou copie os modelos e preencha os campos `{{...}}`.
 - **Projeto antigo:** não reescreva tudo de uma vez. Quando for mexer nele, acrescente a ficha, renomeie os arquivos e reorganize as seções.
-- **Conferir:** `node scripts/gtw projetos` (fila, pausados e com código) ou `node scripts/gtw projetos <pasta>` (uma pasta).
+- **Conferir:** `node scripts/gtw projetos` (todos os projetos em `projects-docs/`) ou `node scripts/gtw projetos <pasta>` (uma pasta).
 
 Para sistemas com backend em que vale comparar alternativas em detalhe, o [TEMPLATE.md](TEMPLATE.md) continua disponível como prompt para gerar uma `ARQUITETURA.md` extensa.

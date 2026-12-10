@@ -153,7 +153,6 @@ Sprints de 7 dias, 11 no total (0 a 10), cerca de 77 dias (inferido).
 - [ ] Compatibilidade do adapter Fastify com o gateway Socket.IO não foi discutida; hospedagem do back (Railway ou Render) em aberto.
 - [ ] Mapear as ~30 telas do Stitch para as 14 do prompt.
 - [ ] Repasse a instrutores (`hourly_rate`) sem fluxo.
-- [ ] **Duas cópias:** a original fica em `fila/music-school-admin/` (ver [PADRAO.md](../../PADRAO.md)) e `projects-docs/music-school-admin/` é uma cópia para o índice de documentação dos projetos. Atualizar as duas juntas.
 
 ## 10. Arquivos e fontes
 

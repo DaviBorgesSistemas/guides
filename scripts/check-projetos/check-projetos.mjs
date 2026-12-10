@@ -1,5 +1,5 @@
 // Confere as pastas de projeto contra projects/PADRAO.md.
-// Uso: node check-projetos.mjs [pasta ...] [--strict]   (sem pasta: fila, _pausados e projects-docs)
+// Uso: node check-projetos.mjs [pasta ...] [--strict]   (sem pasta: projects-docs)
 import { readdirSync, readFileSync, existsSync } from 'node:fs';
 import { resolve, dirname, join, relative } from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -18,7 +18,7 @@ const subdirs = (d) => existsSync(d)
   ? readdirSync(d, { withFileTypes: true }).filter((e) => e.isDirectory()).map((e) => join(d, e.name))
   : [];
 let dirs = args.filter((a) => !a.startsWith('--')).map((a) => resolve(a));
-if (!dirs.length) dirs = ['fila', '_pausados', 'projects-docs'].flatMap((d) => subdirs(join(REPO, 'projects', d)));
+if (!dirs.length) dirs = ['projects-docs'].flatMap((d) => subdirs(join(REPO, 'projects', d)));
 
 const conferir = (dir) => {
   if (!existsSync(dir)) return ['pasta não existe'];

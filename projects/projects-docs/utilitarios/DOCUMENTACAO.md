@@ -10,7 +10,7 @@
 | Stack | HTML, CSS e JavaScript puros, sem build e sem backend; `node calc.test.js` nos cálculos |
 | Código | nesta pasta; ainda não tem repositório próprio nem está publicado |
 
-> **Fonte:** o código desta pasta e as duas documentações das ferramentas que já existiam, o [AutoFin](../../fila/utilitarios/autofin/carro_financiamento-DOCUMENTACAO.md) e o [Santo, novela, literatura](../../fila/utilitarios/santo-novela/DOCUMENTACAO.md). Foi lido o `index.html`, o `calc.js`, o `calc.test.js`, o `tema.js` e o `base.css`; das três ferramentas novas, li o código de cálculo, não a página inteira. "Utilitários" é um nome de trabalho. A triagem da seção 2 é **proposta**.
+> **Fonte:** o código desta pasta e as duas documentações das ferramentas que já existiam, o [AutoFin](autofin/carro_financiamento-DOCUMENTACAO.md) e o [Santo, novela, literatura](santo-novela/DOCUMENTACAO.md). Foi lido o `index.html`, o `calc.js`, o `calc.test.js`, o `tema.js` e o `base.css`; das três ferramentas novas, li o código de cálculo, não a página inteira. "Utilitários" é um nome de trabalho. A triagem da seção 2 é **proposta**.
 
 ## 1. Visão
 
@@ -60,7 +60,7 @@ Cada ferramenta nova tem um link "← Utilitários" no topo e o botão de tema.
 
 ## 4. Regras de negócio
 
-As regras estão em [calc.js](../../fila/utilitarios/calc.js) e testadas em [calc.test.js](../../fila/utilitarios/calc.test.js).
+As regras estão em [calc.js](calc.js) e testadas em [calc.test.js](calc.test.js).
 
 1. **Números** aceitam o formato brasileiro: `1.234,56` vale 1234,56; sem vírgula, o ponto é milhar só quando faz sentido (`1.200` vale 1200).
 2. **Combustível:** o etanol compensa quando a razão preço do etanol ÷ preço da gasolina fica abaixo do limite. O limite é a razão entre os consumos (km/l etanol ÷ km/l gasolina) ou **0,7** (regra dos 70%) quando o consumo não é informado.
@@ -102,7 +102,7 @@ Tipografia do sistema; ícones em emoji (🚗 ⛽ 💳 🍕 👶) nos cartões.
 
 ## 7. Como rodar ou visualizar
 
-Abrir [index.html](../../fila/utilitarios/index.html) no navegador, sem servidor. Os cálculos se conferem com `node calc.test.js`, que imprime `ok`.
+Abrir [index.html](index.html) no navegador, sem servidor. Os cálculos se conferem com `node calc.test.js`, que imprime `ok`.
 
 ## 8. Roteiro
 
@@ -120,22 +120,21 @@ A [ORDEM-PROJETOS.md](../../ORDEM-PROJETOS.md) recomenda publicar o AutoFin prim
 - [ ] Revisar a triagem da seção 2.
 - [ ] Testar no celular e publicar.
 - [ ] Unificar o visual do AutoFin e do Santo/Novela com as outras três.
-- [ ] Corrigir as inconsistências listadas nas documentações do [AutoFin](../../fila/utilitarios/autofin/carro_financiamento-DOCUMENTACAO.md) e do [Santo, novela, literatura](../../fila/utilitarios/santo-novela/DOCUMENTACAO.md); não as reli aqui.
+- [ ] Corrigir as inconsistências listadas nas documentações do [AutoFin](autofin/carro_financiamento-DOCUMENTACAO.md) e do [Santo, novela, literatura](santo-novela/DOCUMENTACAO.md); não as reli aqui.
 - [ ] Nome do site e domínio; "Utilitários" é provisório.
 - [ ] Aprovar o logo proposto.
 - [ ] A pasta mistura a página inicial com as ferramentas; ao publicar, decidir se o `calc.js` vira pasta `lib/`.
 - [ ] Páginas sem `CHANGELOG` nem versão: decidir como marcar a revisão dos cálculos.
-- [ ] **Duas cópias:** a original fica em `fila/utilitarios/` (ao lado do código) e `projects-docs/utilitarios/` é uma cópia só da documentação para o índice dos projetos. Atualizar as duas juntas.
 
 ## 10. Arquivos e fontes
 
 | Arquivo | Conteúdo |
 |---|---|
-| [index.html](../../fila/utilitarios/index.html) | Página inicial com os cinco cartões |
-| [calc.js](../../fila/utilitarios/calc.js) e [calc.test.js](../../fila/utilitarios/calc.test.js) | Cálculos puros e os testes (`node calc.test.js`) |
-| [base.css](../../fila/utilitarios/base.css) e [tema.js](../../fila/utilitarios/tema.js) | Visual e tema compartilhados |
-| [combustivel/](../../fila/utilitarios/combustivel/), [parcelar/](../../fila/utilitarios/parcelar/), [rachar/](../../fila/utilitarios/rachar/) | As três ferramentas novas |
-| [autofin/](../../fila/utilitarios/autofin/) | Simulador de financiamento e a [documentação dele](../../fila/utilitarios/autofin/carro_financiamento-DOCUMENTACAO.md) |
-| [santo-novela/](../../fila/utilitarios/santo-novela/) | Sugestor de nomes e a [documentação dele](../../fila/utilitarios/santo-novela/DOCUMENTACAO.md) |
+| [index.html](index.html) | Página inicial com os cinco cartões |
+| [calc.js](calc.js) e [calc.test.js](calc.test.js) | Cálculos puros e os testes (`node calc.test.js`) |
+| [base.css](base.css) e [tema.js](tema.js) | Visual e tema compartilhados |
+| [combustivel/](combustivel/), [parcelar/](parcelar/), [rachar/](rachar/) | As três ferramentas novas |
+| [autofin/](autofin/) | Simulador de financiamento e a [documentação dele](autofin/carro_financiamento-DOCUMENTACAO.md) |
+| [santo-novela/](santo-novela/) | Sugestor de nomes e a [documentação dele](santo-novela/DOCUMENTACAO.md) |
 | [assets/](assets/) | Logo, símbolo e banner |
 | [design/design-system.html](design/design-system.html) e [design/storybook.html](design/storybook.html) | Design system (cores, fontes, formas) e catálogo de componentes, gerados de [design/design.json](design/design.json) com `node scripts/gtw proto projeto <pasta>` |

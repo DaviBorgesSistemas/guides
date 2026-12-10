@@ -8,9 +8,9 @@
 | Atualizado em | 2026-12-08 |
 | Plataforma | Web e celular (PWA instalável), pt-BR |
 | Stack | React 19, TypeScript e Vite; Supabase (Postgres, auth e RLS); Vitest e PGlite nos testes |
-| Código | nesta pasta ([src/](../../fila/finance/src/), [supabase/](../../fila/finance/supabase/), [tests/](../../fila/finance/tests/)); ainda não tem repositório próprio |
+| Código | nesta pasta ([src/](src/), [supabase/](supabase/), [tests/](tests/)); ainda não tem repositório próprio |
 
-> **Fonte:** o código desta pasta, o [README.md](../../fila/finance/README.md) (como rodar e regras de cálculo) e o [CLAUDE.md](../../fila/finance/CLAUDE.md) (decisões do dono e pontos em aberto). Pela regra "código manda", este documento descreve o que o código faz. É a **primeira versão, feita para amadurecer a ideia**. O nome "Finanças" é provisório (o PWA usa esse nome). Conforme o [PADRAO.md](../../PADRAO.md), um projeto com código deve ter repositório próprio; aqui o código ainda mora em `fila/`.
+> **Fonte:** o código desta pasta, o [README.md](README.md) (como rodar e regras de cálculo) e o [CLAUDE.md](CLAUDE.md) (decisões do dono e pontos em aberto). Pela regra "código manda", este documento descreve o que o código faz. É a **primeira versão, feita para amadurecer a ideia**. O nome "Finanças" é provisório (o PWA usa esse nome). Conforme o [PADRAO.md](../../PADRAO.md), um projeto com código deve ter repositório próprio; aqui o código mora junto da documentação, em `projects-docs/finance/`.
 
 ## 1. Visão
 
@@ -69,7 +69,7 @@ flowchart LR
 
 ## 4. Regras de negócio
 
-As regras estão em [src/lib.ts](../../fila/finance/src/lib.ts) e testadas em [src/lib.test.ts](../../fila/finance/src/lib.test.ts).
+As regras estão em [src/lib.ts](src/lib.ts) e testadas em [src/lib.test.ts](src/lib.test.ts).
 
 1. **Compra no cartão** entra no orçamento na data da compra, mas só sai do saldo quando a fatura é marcada como paga.
 2. **Fechamento:** compra depois do dia de fechamento vai para a fatura do mês seguinte.
@@ -92,13 +92,13 @@ flowchart TB
     UI --> L["lib.ts: regras de dinheiro, faturas e saldo"]
 ```
 
-O detalhe (decisões, pastas, fluxos e segurança) está na [ARQUITETURA.md](ARQUITETURA.md). Tabelas ([supabase/schema.sql](../../fila/finance/supabase/schema.sql)): `spaces`, `space_members`, `space_invites`, `cards`, `transactions`, `budgets`, `invoice_payments`, `goals` e `debts`. Quase todas pertencem a um `space_id`, e uma política única permite ler e escrever só a quem é membro do espaço; o convite é restrito ao dono. Categorias de despesa: Moradia, Mercado, Transporte, Saúde, Educação, Lazer, Dívidas e Outros; de receita: Salário, Renda extra, Saldo inicial e Outros.
+O detalhe (decisões, pastas, fluxos e segurança) está na [ARQUITETURA.md](ARQUITETURA.md). Tabelas ([supabase/schema.sql](supabase/schema.sql)): `spaces`, `space_members`, `space_invites`, `cards`, `transactions`, `budgets`, `invoice_payments`, `goals` e `debts`. Quase todas pertencem a um `space_id`, e uma política única permite ler e escrever só a quem é membro do espaço; o convite é restrito ao dono. Categorias de despesa: Moradia, Mercado, Transporte, Saúde, Educação, Lazer, Dívidas e Outros; de receita: Salário, Renda extra, Saldo inicial e Outros.
 
-Testes: [src/lib.test.ts](../../fila/finance/src/lib.test.ts) (regras de dinheiro) e [tests/rls.test.ts](../../fila/finance/tests/rls.test.ts) (permissões, num Postgres local via PGlite). Segundo o CLAUDE.md, `npm test` e `npm run build` passavam na entrega.
+Testes: [src/lib.test.ts](src/lib.test.ts) (regras de dinheiro) e [tests/rls.test.ts](tests/rls.test.ts) (permissões, num Postgres local via PGlite). Segundo o CLAUDE.md, `npm test` e `npm run build` passavam na entrega.
 
 ## 6. Identidade visual
 
-**Estilo "vidro e verde-água":** um grande painel de vidro (fundo translúcido com blur) sobre um degradê verde-água e azul-claro, com cartões de vidro e destaque teal. As cores estão em [src/styles.css](../../fila/finance/src/styles.css).
+**Estilo "vidro e verde-água":** um grande painel de vidro (fundo translúcido com blur) sobre um degradê verde-água e azul-claro, com cartões de vidro e destaque teal. As cores estão em [src/styles.css](src/styles.css).
 
 ![O logo do Finanças](assets/logo.svg)
 
@@ -126,7 +126,7 @@ npm test
 npm run build
 ```
 
-Sem configuração, roda em modo demonstração. Para ligar o Supabase: criar o projeto, executar `supabase/schema.sql`, manter a confirmação de e-mail ligada, copiar `.env.example` para `.env` com a URL e a chave pública (anon), nunca a `service_role`, e informar o endereço publicado em Authentication. Detalhes e a publicação (Vercel, Netlify ou Cloudflare Pages) estão no [README.md](../../fila/finance/README.md).
+Sem configuração, roda em modo demonstração. Para ligar o Supabase: criar o projeto, executar `supabase/schema.sql`, manter a confirmação de e-mail ligada, copiar `.env.example` para `.env` com a URL e a chave pública (anon), nunca a `service_role`, e informar o endereço publicado em Authentication. Detalhes e a publicação (Vercel, Netlify ou Cloudflare Pages) estão no [README.md](README.md).
 
 ## 8. Roteiro
 
@@ -148,18 +148,17 @@ Sem configuração, roda em modo demonstração. Para ligar o Supabase: criar o 
 - [ ] Nome definitivo e disponibilidade da marca **(não verificado)**.
 - [ ] Mover o código para um repositório próprio, como pede o PADRAO.md, e deixar aqui só a documentação.
 - [ ] O CLAUDE.md cita a imagem de referência em `scripts/image-downloader/download/finance_web_ux_ui`, que não conferi.
-- [ ] **Duas cópias:** a original fica em `fila/finance/` (ao lado do código) e `projects-docs/finance/` é uma cópia só da documentação para o índice dos projetos. Atualizar as duas juntas.
 
 ## 10. Arquivos e fontes
 
 | Arquivo | Conteúdo |
 |---|---|
 | [ARQUITETURA.md](ARQUITETURA.md) | Camadas, decisões, modelo de dados, fluxos e segurança |
-| [README.md](../../fila/finance/README.md) | Como rodar, ligar o banco, publicar, regras de cálculo e limites |
-| [CLAUDE.md](../../fila/finance/CLAUDE.md) | Decisões do dono, referências, estado e pontos em aberto |
-| [src/](../../fila/finance/src/) | App React: páginas, regras de dinheiro (`lib.ts`), acesso a dados (`store.ts`) e estilos |
-| [supabase/schema.sql](../../fila/finance/supabase/schema.sql) | Tabelas, funções e políticas de RLS |
-| [tests/](../../fila/finance/tests/) | Teste das permissões no Postgres local |
-| [public/](../../fila/finance/public/) | Ícones, manifesto PWA e service worker |
+| [README.md](README.md) | Como rodar, ligar o banco, publicar, regras de cálculo e limites |
+| [CLAUDE.md](CLAUDE.md) | Decisões do dono, referências, estado e pontos em aberto |
+| [src/](src/) | App React: páginas, regras de dinheiro (`lib.ts`), acesso a dados (`store.ts`) e estilos |
+| [supabase/schema.sql](supabase/schema.sql) | Tabelas, funções e políticas de RLS |
+| [tests/](tests/) | Teste das permissões no Postgres local |
+| [public/](public/) | Ícones, manifesto PWA e service worker |
 | [assets/](assets/) | Logo, símbolo e banner |
 | [design/design-system.html](design/design-system.html) e [design/storybook.html](design/storybook.html) | Design system (cores, fontes, formas) e catálogo de componentes, gerados de [design/design.json](design/design.json) com `node scripts/gtw proto projeto <pasta>` |

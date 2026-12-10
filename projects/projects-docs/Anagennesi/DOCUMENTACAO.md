@@ -122,7 +122,6 @@ Sem roteiro no material. Proposta mínima:
 - [ ] Emojis ou ícones nas reações e na sequência do devocional: decidir.
 - [ ] Framework, backend, autenticação, provedor de pagamento e idiomas (os prompts estão em inglês, mas citam PIX, o que sugere público brasileiro, inferido).
 - [ ] Sem wireframes, fluxos ponta a ponta nem critérios de aceitação.
-- [ ] **Duas cópias:** a original fica em `fila/Anagennesi/` (ver [PADRAO.md](../../PADRAO.md)) e `projects-docs/Anagennesi/` é uma cópia para o índice de documentação dos projetos. Atualizar as duas juntas.
 
 ## 10. Arquivos e fontes
 

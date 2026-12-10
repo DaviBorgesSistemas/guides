@@ -143,7 +143,6 @@ Sprints de 7 dias, 10 no total (0 a 9), cerca de 70 dias (inferido).
 - [ ] Faltam requisitos não funcionais, moderação, LGPD, push (FCM e APNs) e observabilidade.
 - [ ] Hospedagem do back: Railway ou Fly.io (Parte 1) contra Railway ou Render (CI).
 - [ ] Mapear as 26 telas do Stitch para os 10 grupos do prompt.
-- [ ] **Duas cópias:** a original fica em `fila/instagram-clone-docs/` (ver [PADRAO.md](../../PADRAO.md)) e `projects-docs/instagram-clone-docs/` é uma cópia para o índice de documentação dos projetos. Atualizar as duas juntas.
 
 ## 10. Arquivos e fontes
 

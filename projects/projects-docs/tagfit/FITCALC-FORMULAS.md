@@ -23,7 +23,7 @@ Observação sobre o escopo: o pedido original menciona "9 calculadoras", mas ex
 
 ## 2. Conteúdo da pasta
 
-Raiz: `projects/fila/tagfit/fit_calculator/`
+Raiz: `projects/projects-docs/tagfit/fit_calculator/`
 
 | Arquivo | Tipo | Para que serve |
 |---|---|---|
@@ -401,7 +401,7 @@ A ordem e os nomes correspondem 1 a 1 às 8 calculadoras (inferido: referências
 
 Não há build nem instalação. Opções:
 
-1. Abrir `projects/fila/tagfit/fit_calculator/index.html` diretamente no navegador (`file://`); o redirecionamento leva a `velocidade.html`. Os caminhos são relativos (`style.css`, `js/*.js`), então funciona sem servidor.
+1. Abrir `projects/projects-docs/tagfit/fit_calculator/index.html` diretamente no navegador (`file://`); o redirecionamento leva a `velocidade.html`. Os caminhos são relativos (`style.css`, `js/*.js`), então funciona sem servidor.
 2. Ou servir a pasta com qualquer servidor estático (o repositório não define nenhum; exemplo, inferido: `python -m http.server` dentro da pasta) e acessar `http://localhost:8000/`.
 
 Não há testes automatizados nem scripts de projeto na pasta.
@@ -467,4 +467,4 @@ Fontes explícitas nos arquivos:
 - Nomes de métodos citados nas páginas ou no código: Mifflin-St Jeor (`consumo-calorico.html`), Tanaka (`idade.html`/`idade.js`), Karvonen (`idade.html`/`idade.js`), Deurenberg, Uth-Sørensen, Brocca modificado, Regra de Naegele, conceito de MET (`gasto-calorico.html`), faixas de IMC (tabela da página). Nenhuma referência bibliográfica completa (autor, ano, periódico) é fornecida nos arquivos.
 - Os fatores de conversão (1,60934; 2,20462; 35,274; 3280,84; 1,852; 4,184) estão apenas como constantes no código.
 
-Arquivos lidos: todos os de `projects/fila/tagfit/fit_calculator/` (`index.html`, `style.css`, `exercises_ideias.md`, 8 HTML de calculadoras, 9 arquivos JS).
+Arquivos lidos: todos os de `projects/projects-docs/tagfit/fit_calculator/` (`index.html`, `style.css`, `exercises_ideias.md`, 8 HTML de calculadoras, 9 arquivos JS).

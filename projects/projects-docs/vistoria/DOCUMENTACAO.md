@@ -127,7 +127,6 @@ As decisões de produto ficam em [ARQUITETURA.md](ARQUITETURA.md#pendências-de-
 - [ ] Provedor de assinatura e revisão do contrato por advogado.
 - [ ] Volume esperado de vistorias e laudos por mês.
 - [ ] Arquivo vetorial da logo, fornecido pela empresa.
-- [ ] **Duas cópias:** a original fica em `fila/vistoria/` (o padrão mantém em `fila/` enquanto não há repositório de código, ver [PADRAO.md](../../PADRAO.md)) e `projects-docs/vistoria/` é uma cópia para o índice de documentação dos projetos. Atualizar as duas juntas.
 
 ## 10. Arquivos e fontes
 

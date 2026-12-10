@@ -262,7 +262,6 @@ Três opções: **Claro**, **Escuro** e **Automático** (segue o sistema, que é
 - Nome definitivo do app ("Estante" é provisório) e disponibilidade da marca **(não verificado)**.
 - Revisar a triagem de escopo: a camada social é cara; a [ORDEM-PROJETOS.md](../../ORDEM-PROJETOS.md) recomenda MVP offline e social como evolução.
 - Decidir o que fazer com o protótipo `TBR/` (Frasco de Leitura): integrar à Início ou descartar.
-- **Duas cópias:** a original fica em `fila/estante/` (ver [PADRAO.md](../../PADRAO.md)) e `projects-docs/estante/` é uma cópia para o índice de documentação dos projetos. Atualizar as duas juntas.
 - Web é espelho completo ou só leitura/estatísticas? (o protótipo assume espelho completo)
 - Catálogo: Open Library tem boa cobertura de ISBN brasileiro? Testar com 30 livros reais antes de fechar.
 - Importação do Skoob: não há API oficial; depende de exportação do usuário ou de colar a lista.

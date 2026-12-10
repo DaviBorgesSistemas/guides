@@ -62,7 +62,7 @@ Depois de colocar ou alterar arquivos, **gere de novo** (`node scripts/gtw plata
 | Arquivo ou imagem do projeto | Continua igual, pois o arquivo é copiado |
 | Arquivo `.html` | Abre em nova aba |
 | Endereço `http(s)` | Abre em nova aba |
-| Arquivo **fora** da pasta do projeto (`../../fila/...`) | Vira texto com tooltip: a plataforma não enxerga o que não está em `projects-docs/` |
+| Arquivo **fora** da pasta do projeto (`../...`) | Vira texto com tooltip: a plataforma não enxerga o que não está em `projects-docs/` |
 | Arquivo que não existe | Aparece riscado, e o comando lista no fim: `N link(s) para arquivo inexistente` |
 
 ## Limites

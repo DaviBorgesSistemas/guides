@@ -147,7 +147,6 @@ Resumo do [ROADMAP.md](ROADMAP.md), que é referência histórica e não plano v
 - [ ] Sem decisão sobre i18n, dark mode, SEO, analytics e envio real do formulário de contato.
 - [ ] Localizar ou recriar os repositórios `nexus_core` e `Visual-Reskin-Proposal-layout`, e o `DESIGN_GUIDELINES.md`.
 - [ ] Nome: conferir disponibilidade de domínio e de marca **(não verificado)**.
-- [ ] **Duas cópias:** a original fica em `fila/nexus-core/` (o padrão mantém em `fila/` enquanto não há repositório de código, ver [PADRAO.md](../../PADRAO.md)) e `projects-docs/nexus-core/` é uma cópia para o índice de documentação dos projetos. Atualizar as duas juntas.
 
 ## 10. Arquivos e fontes
 

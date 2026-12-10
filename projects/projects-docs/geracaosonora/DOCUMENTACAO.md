@@ -143,7 +143,6 @@ Sem roteiro no material. Proposta mínima:
 - [ ] A lista de vídeos mostra 8 modalidades, mas o hub diz 17.
 - [ ] Plataforma-alvo, stack e integração com o Gerson App™.
 - [ ] Os logotipos PNG pesam 200 a 450 KB cada; otimizar antes de usar em app.
-- [ ] **Duas cópias:** a original fica em `fila/geracaosonora/` (ver [PADRAO.md](../../PADRAO.md)) e `projects-docs/geracaosonora/` é uma cópia para o índice de documentação dos projetos. Atualizar as duas juntas.
 
 ## 10. Arquivos e fontes
 

@@ -10,7 +10,7 @@
 | Stack | Flutter, Hive e `go_router` (planejado); o protótipo é HTML |
 | Código | ainda não há (só o [protótipo HTML](prototipo/prototipo-treino-livre.html)) |
 
-> **Fonte:** o documento anterior (`fila/evolift/DOCUMENTACAO.md`, de antes de 2026-12-07) e os arquivos desta pasta. O protótipo não foi reaberto nesta revisão **(não verificado)**. Não existe código para conferir.
+> **Fonte:** o documento anterior (`projects-docs/evolift/DOCUMENTACAO.md`, de antes de 2026-12-07) e os arquivos desta pasta. O protótipo não foi reaberto nesta revisão **(não verificado)**. Não existe código para conferir.
 
 ## 1. Visão
 
@@ -39,7 +39,7 @@ flowchart LR
 
 ### Relação com o Tagfit
 
-| | Evolift | [Tagfit](../../fila/tagfit/DOCUMENTACAO.md) |
+| | Evolift | [Tagfit](../tagfit/DOCUMENTACAO.md) |
 |---|---|---|
 | Público | Qualquer pessoa que treina | Alunos de uma academia com tags NFC |
 | Identificar o exercício | Escolhe na lista | Aproxima o celular da máquina |
@@ -203,7 +203,6 @@ O `ROADMAP.md` só passa a ser obrigatório quando o app for lançado.
 - [ ] O Progride (pausado) vira uma evolução deste app?
 - [ ] Conferir o nome nas lojas, em domínios e no INPI.
 - [ ] Gerar as telas no Stitch.
-- [ ] **Duas cópias:** a original fica em `fila/evolift/` (o padrão mantém em `fila/` enquanto não há repositório de código, ver [PADRAO.md](../../PADRAO.md)) e `projects-docs/evolift/` é uma cópia para o índice de documentação dos projetos. Atualizar as duas juntas.
 
 ## 10. Arquivos e fontes
 

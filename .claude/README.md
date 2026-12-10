@@ -194,7 +194,7 @@ Só roda quando você chama.
 
 **Para que serve:** documentar um app novo a partir de `projects/TEMPLATE.md` (que tem dezenas de variáveis `{{...}}`).
 
-**O que ela faz:** faz poucas perguntas por vez (stack, banco, autenticação, alternativas descartadas) → cria `projects/fila/<nome>/` com o documento sem nenhum `{{...}}` → propõe a posição em `ORDEM-PROJETOS.md` e **pede confirmação antes de gravar**, porque isso reordena a sua fila.
+**O que ela faz:** faz poucas perguntas por vez (stack, banco, autenticação, alternativas descartadas) → cria `projects/projects-docs/<nome>/` com o documento sem nenhum `{{...}}` → propõe a posição em `ORDEM-PROJETOS.md` e **pede confirmação antes de gravar**, porque isso reordena a sua fila.
 
 ```
 /novo-projeto-doc app de controle de estoque de bar
@@ -206,7 +206,7 @@ O que você não decidir fica como "a definir"; ela não inventa decisão técni
 
 **Para que serve:** gerar prompts em **inglês** para o Google Stitch (um *Design System* para colar primeiro e um prompt por tela), com o estilo visual vindo das imagens em `.claude/estilo-referencia/`.
 
-**Regra central:** as imagens são referência de **estilo** (paleta, tipografia, ícones, densidade, cantos, tom), nunca de **conteúdo**. Nomes, textos e layouts delas não vazam para o prompt. Ela lê até 6 imagens variadas e segue o formato de `projects/fila/tagfit/STITCH-PROMPTS.md`.
+**Regra central:** as imagens são referência de **estilo** (paleta, tipografia, ícones, densidade, cantos, tom), nunca de **conteúdo**. Nomes, textos e layouts delas não vazam para o prompt. Ela lê até 6 imagens variadas e segue o formato de `projects/projects-docs/tagfit/STITCH-PROMPTS.md`.
 
 ```
 /gerar-prompt-stitch tela de login e home de um app de finanças pessoais

@@ -137,22 +137,9 @@ guides/
     │   ├── 02-saas/                                   # Catálogo de 26 ideias, playbook, detalhes e produtos offline-first
     │   ├── 03-arquitetura/                            # Diretrizes para ERP/CRM em Node.js
     │   └── 04-versoes/                                # Sistemas existentes que quero recriar (Skoob, Oku, sistemashugo)
-    ├── _pausados/                                     # Projetos parados aguardando próxima versão
-    │   └── beatspan/                                  # Beatspan — v1 lançada; v2 depois dos demais (arquitetura, cartas, roadmap)
-    └── fila/                                          # Projetos na fila de ORDEM-PROJETOS.md
-        ├── nfc/                                       # NFC Lab: guia ESP32+NFC, arquitetura Flutter e backend
-        ├── tagfit/                                    # Tagfit — app de academia com NFC (protótipo + calculadoras FitCalc)
-        ├── nexus-core/                                # Nexus Core — documentação, estado atual e roadmap
-        ├── carro_financiamento/                       # Simulador de financiamento de veículo
-        ├── santo_novela/                              # Sugestor de nomes: santo, novela, literatura
-        ├── progride/                                  # Desafios de treino em casa (site + app)
-        ├── cafe/                                      # Imaji — protótipos do app de café
-        ├── meeplar/                                   # Meeplar — contador de pontos para jogos de tabuleiro
-        ├── instagram-clone-docs/                      # Documentação arquitetural de um clone do Instagram
-        ├── geracaosonora/                             # Geração Sonora — protótipo e prompts
-        ├── music-school-admin/                        # Administração de escola de música
-        ├── vistoria/                                  # Vistoria de imóveis — app offline, painel, portal, landing
-        └── Anagennesi/                                # Documentação e prompts Stitch
+    └── projects-docs/                                 # Um projeto por pasta: docs, protótipo, design e código (status em ORDEM-PROJETOS.md)
+        ├── evolift/  tagfit/  vistoria/  folio/  meeplar/  finance/  utilitarios/  nexus-core/
+        └── estante/  cafe/  instagram-clone-docs/  geracaosonora/  music-school-admin/  Anagennesi/  beatspan/  progride/
 ```
 
 ## Conteúdo Detalhado

@@ -158,7 +158,6 @@ Abra [prototipo/tagfit.html](prototipo/tagfit.html) no navegador. É um arquivo 
 - [ ] As calculadoras viram um app à parte?
 - [ ] Conferir disponibilidade do nome Tagfit.
 - [ ] Conferir as versões dos pacotes listados em [ARQUITETURA.md](ARQUITETURA.md).
-- [ ] **Duas cópias:** a original fica em `fila/tagfit/` (o padrão mantém em `fila/` enquanto não há repositório de código, ver [PADRAO.md](../../PADRAO.md)) e `projects-docs/tagfit/` é uma cópia para o índice de documentação dos projetos. Atualizar as duas juntas.
 
 ## 10. Arquivos e fontes
 
