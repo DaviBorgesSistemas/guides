@@ -198,6 +198,7 @@
     btn.addEventListener("click", function () {
       var show = panel.hidden;
       panel.hidden = !show;
+      panel.classList.toggle("enter", show);
       btn.setAttribute("aria-expanded", show ? "true" : "false");
       btn.textContent = show ? closeText : openText;
       if (show) {

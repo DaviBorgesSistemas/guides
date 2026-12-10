@@ -5,7 +5,7 @@
 | Ficha | |
 |---|---|
 | Estado | desenvolvimento |
-| Atualizado em | 2026-12-08 |
+| Atualizado em | 2026-12-10 |
 | Plataforma | Web e celular (PWA instalável), pt-BR |
 | Stack | React 19, TypeScript e Vite; Supabase (Postgres, auth e RLS); Vitest e PGlite nos testes |
 | Código | nesta pasta ([src/](src/), [supabase/](supabase/), [tests/](tests/)); ainda não tem repositório próprio |
@@ -113,7 +113,7 @@ Testes: [src/lib.test.ts](src/lib.test.ts) (regras de dinheiro) e [tests/rls.tes
 | `--ok` / `--alert` | `#0F8F5B` / `#C4382F` | Receita e alerta |
 | `--violet` / `--blue` / `--amber` | `#7A5AF8` / `#3E7BEA` / `#E49B2F` | Indicadores e gráficos |
 
-Tipografia Manrope; cantos de 20 a 28 px.
+Tipografia Manrope; cantos de 20 a 28 px. Acabamento (dez/2026): sombras em camadas, rótulos dos indicadores em caixa-alta, números tabulares e animações (cartões em cascata, valores que sobem de zero, barras, rosca e gráfico que crescem; desligadas com movimento reduzido). No celular, o menu inferior agora fica fixo na tela.
 
 ## 7. Como rodar ou visualizar
 

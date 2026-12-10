@@ -5,7 +5,7 @@
 | Ficha | |
 |---|---|
 | Estado | prototipo |
-| Atualizado em | 2026-12-08 |
+| Atualizado em | 2026-12-10 |
 | Plataforma | Android, iOS e web (Flutter), só pt-BR no início |
 | Stack | Proposta: Flutter, Riverpod, Drift (SQLite) e Supabase. O protótipo é HTML puro com `localStorage` |
 | Código | ainda não há (só protótipos HTML e prompts de design) |
@@ -217,7 +217,7 @@ Todas as tabelas do usuário têm `atualizado_em` e `excluido_em` (soft delete) 
 
 **Logo:** quatro lombadas de livros numa prateleira, uma delas inclinada e outra em âmbar, sobre o marinho da paleta. O âmbar é o `--accent` do app (sequência e estrelas) e a lombada inclinada lembra um livro que acabou de ser tirado da estante. Arquivos: [logo.svg](assets/logo.svg) (ícone do app), [mark.svg](assets/mark.svg) (só o símbolo) e [banner.svg](assets/banner.svg).
 
-Estilo **azul-marinho** (referência enviada em nov/2026): fundo branco, cartões em azul bem claro com sombra leve, títulos em marinho, **um cartão principal preenchido de marinho** em cada tela ("Lendo agora", bloco do perfil, sua posição no ranking), ícones de traço fino, ícones de lista em bolhas redondas e barra inferior colada na borda com o botão + encaixado no centro. Tipografia **Plus Jakarta Sans**; **Lora** (serifa) só nos títulos e capas de livro. Emojis ficam para conteúdo (reações, desafios, prateleiras), não para navegação.
+Estilo **azul-marinho** (referência enviada em nov/2026): fundo branco, cartões em azul bem claro com sombra leve, títulos em marinho, **um cartão principal preenchido de marinho** em cada tela ("Lendo agora", bloco do perfil, sua posição no ranking), ícones de traço fino, ícones de lista em bolhas redondas e barra inferior colada na borda com o botão + encaixado no centro. Acabamento (dez/2026): cartões com fio de 1px e sombra em camadas, raios de 16 px, rótulos pequenos em caixa-alta, números tabulares e movimento suave (entrada em cascata ao trocar de tela, barras e contadores que crescem, sheets com mola e fundo desfocado; desligado com movimento reduzido). O Frasco de Leitura (TBR) segue o mesmo acabamento. Tipografia **Plus Jakarta Sans**; **Lora** (serifa) só nos títulos e capas de livro. Emojis ficam para conteúdo (reações, desafios, prateleiras), não para navegação.
 
 Telas no formato da referência:
 - **Início:** barra de topo (grade, título, tema), "Olá, Nome!", busca em pílula, cartão de boas-vindas com contorno e ilustração ("Registrar leitura"), "Lendo agora" em grade de cartões de progresso (o primeiro em marinho, com "+10" no canto).

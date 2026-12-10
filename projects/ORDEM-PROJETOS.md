@@ -20,7 +20,7 @@ Revisão de 23/11/2026, **tratando cada item como se nada estivesse feito**. Os 
 | 6 | Nexus Core | fila | `projects-docs/nexus-core/` | A vitrine entra agora, com 5 ou mais itens para listar. Será refeito do zero | Médio |
 | 7 | Estante | fila | `projects-docs/estante/` | Boa especificação, mas a parte social é cara. Fazer o MVP offline e deixar a camada social como evolução | Médio-grande |
 | 8 | Imaji (café) | fila | `projects-docs/cafe/` | Domínio simples e tempo real (pedido na mesa → painel) é um bom demo, mas precisa de backend | Médio |
-| 9 | Instagram Clone | fila | `projects-docs/instagram-clone-docs/` | Grande escopo e pouca diferenciação ("mais um clone"). Só vale pelo tempo real e pelo storage de mídia | Muito grande |
+| 9 | Anil (antes Instagram Clone) | fila | `projects-docs/anil/` | Grande escopo e pouca diferenciação ("mais um clone"). Só vale pelo tempo real e pelo storage de mídia | Muito grande |
 | 10 | Escola de Música | fila | `projects-docs/geracaosonora/` + `projects-docs/music-school-admin/` | Dois produtos e uma stack nova (Next.js + NestJS). Antes, decidir o escopo: só o painel, ou o painel com PWA | Muito grande |
 | 11 | Anagennisi | fila | `projects-docs/Anagennesi/` | Só prompts de design, sem arquitetura nem backend definidos | Grande |
 | 12 | Um Micro-SaaS | fila | [ideias/02-saas/catalogo.md](ideias/02-saas/catalogo.md) | Só depois de tudo acima | Pequeno |
@@ -121,11 +121,11 @@ App de pedidos de café na mesa + dashboard da gerência.
 - Falta: documento de arquitetura (usar [TEMPLATE.md](TEMPLATE.md)); hoje os dois HTMLs não se comunicam. Precisa de um backend com tempo real (pedido na mesa aparece no painel).
 - Por que aqui: domínio simples, mas é um produto de dois lados com backend; só compensa depois dos apps offline.
 
-## 9. Instagram Clone
+## 9. Anil (antes Instagram Clone)
 
 Rede social completa: Flutter + Go, feed, stories, direct (WebSocket), notificações.
 
-- Já existe: [ARQUITETURA.md](projects-docs/instagram-clone-docs/ARQUITETURA.md) (9 sprints), [DOCUMENTACAO.md](projects-docs/instagram-clone-docs/DOCUMENTACAO.md) + UI "Vibrant Social System" no [Stitch](projects-docs/instagram-clone-docs/STITCH-PROMPTS.md) (26 telas).
+- Já existe: [ARQUITETURA.md](projects-docs/anil/ARQUITETURA.md) (9 sprints), [DOCUMENTACAO.md](projects-docs/anil/DOCUMENTACAO.md) + UI "Vibrant Social System" no [Stitch](projects-docs/anil/STITCH-PROMPTS.md) (26 telas).
 - Por que aqui: o que mais demonstra sistema real (auth, tempo real, storage de mídia), mas é o de maior escopo entre os Flutter e o de menor diferenciação. Se for feito, cortar para feed, perfil e direct.
 
 ## 10. Escola de Música — Geração Sonora (app do aluno) + Music School Admin (painel)

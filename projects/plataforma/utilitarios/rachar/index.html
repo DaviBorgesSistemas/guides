@@ -1,0 +1,102 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Rachar a conta</title>
+<script src="../shared/tema.js"></script>
+<link rel="stylesheet" href="../shared/motion.css">
+<link rel="stylesheet" href="../shared/ui.css">
+<style>:root, :root[data-theme="dark"] { --accent: #c2415b; }</style>
+</head>
+<body>
+<div class="wrap">
+<header><a href="../index.html">Utilitários</a><button class="ghost" type="button" onclick="trocarTema()">Tema</button></header>
+<div class="hero"><p class="kick">Contas em grupo</p><h1>🍕 Rachar a conta</h1><p>Cada um paga só o que consumiu, sem perder nem sobrar centavo.</p></div>
+<form class="card" id="fp">
+  <h2>1. Quem estava na mesa</h2>
+  <label>Nome<input id="nome" autocomplete="off" maxlength="30"></label>
+  <p style="margin-top:10px"><button class="btn">Adicionar pessoa</button></p>
+  <div class="chips" id="pessoas"></div>
+</form>
+<form class="card" id="fi">
+  <h2>2. O que foi pedido</h2>
+  <div class="grid">
+    <label>Item<input id="item" autocomplete="off" maxlength="40" placeholder="Pizza"></label>
+    <label>Valor (R$)<input id="valor" inputmode="decimal" placeholder="68,00"></label>
+  </div>
+  <p class="muted" style="margin-top:10px">Quem dividiu este item:</p>
+  <div class="chips" id="quem"></div>
+  <p style="margin-top:10px"><button class="btn">Adicionar item</button></p>
+  <p class="muted" id="erro" role="alert"></p>
+  <div id="itens"></div>
+</form>
+<div class="card">
+  <h2>3. Quanto cada um paga</h2>
+  <div class="chips"><label><input type="checkbox" id="servico" checked> Incluir 10% de serviço</label></div>
+  <div id="r" aria-live="polite"></div>
+</div>
+<script src="../calc.js"></script>
+<script>
+const nomes = [], pedidos = [];
+const $ = id => document.getElementById(id);
+const el = (tag, texto, classe) => Object.assign(document.createElement(tag), { textContent: texto, className: classe || "" });
+const linha = (a, b, parte) => {
+  const d = el("div", "", "row");
+  d.append(el("span", a), b);
+  if (parte !== undefined) {
+    const barra = el("div", "", "bar"), i = el("i", "");
+    i.style.width = (parte * 100).toFixed(1) + "%";
+    barra.append(i);
+    d.append(barra);
+  }
+  return d;
+};
+
+function desenhar() {
+  $("pessoas").replaceChildren(...nomes.map(n => el("span", n, "ghost")));
+  $("itens").replaceChildren(...pedidos.map((p, i) => {
+    const x = el("button", "Remover", "ghost");
+    x.type = "button";
+    x.onclick = () => { pedidos.splice(i, 1); desenhar(); };
+    return linha(`${p.nome} · ${Calc.reais(p.centavos / 100)} · ${p.quem.map(q => nomes[q]).join(", ")}`, x);
+  }));
+  const partes = Calc.conta(nomes.length, pedidos, $("servico").checked ? 10 : 0);
+  const total = partes.reduce((a, b) => a + b, 0);
+  $("r").replaceChildren(...(pedidos.length
+    ? [...nomes.map((n, i) => linha(n, el("b", Calc.reais(partes[i] / 100)), partes[i] / (Math.max(...partes) || 1))), linha("Total", el("b", Calc.reais(total / 100)))]
+    : [el("p", "Adicione pessoas e itens.", "muted")]));
+}
+
+$("fp").addEventListener("submit", ev => {
+  ev.preventDefault();
+  const n = $("nome").value.trim();
+  if (!n) return;
+  const marca = el("label", ""), box = Object.assign(document.createElement("input"), { type: "checkbox", checked: true, value: nomes.length });
+  marca.append(box, n);
+  $("quem").append(marca);
+  nomes.push(n);
+  $("nome").value = "";
+  desenhar();
+});
+$("fi").addEventListener("submit", ev => {
+  ev.preventDefault();
+  const centavos = Math.round(Calc.numero($("valor").value) * 100);
+  const quem = [...$("quem").querySelectorAll("input:checked")].map(b => Number(b.value));
+  $("erro").textContent = !centavos ? "Informe o valor." : !quem.length ? "Adicione e marque pelo menos uma pessoa." : "";
+  if ($("erro").textContent) return;
+  pedidos.push({ nome: $("item").value.trim() || "Item", centavos, quem });
+  $("item").value = $("valor").value = "";
+  desenhar();
+});
+$("servico").addEventListener("change", desenhar);
+desenhar();
+</script>
+</div>
+<script src="../shared/motion.js"></script>
+<script>
+Motion.cascata(".wrap");
+Motion.watch("#r", { num: "#r .row b", w: "#r .bar > i" });
+</script>
+</body>
+</html>

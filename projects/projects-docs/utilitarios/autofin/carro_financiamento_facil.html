@@ -13,6 +13,7 @@
   document.documentElement.setAttribute("data-theme", t);
 })();
 </script>
+<link rel="stylesheet" href="../shared/motion.css">
 <style>
 *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
 html { -webkit-text-size-adjust: 100%; scroll-behavior: smooth; }
@@ -324,11 +325,70 @@ input[type=checkbox]:checked::after { transform: rotate(45deg) scale(1); }
   select.inp { width: 100%; }
 }
 @media (max-width: 380px) { .pzs { grid-template-columns: repeat(2, minmax(0, 1fr)); } .c-pm { font-size: 28px; } }
+
+/* ═════════ ACABAMENTO (v2) — fios de 1px, sombras em camadas, tinta nos controles ativos, números mono, movimento ═════════ */
+:root {
+  --sh: 0 1px 2px rgba(20,50,40,.05), 0 12px 24px -16px rgba(20,50,40,.26);
+  --f-num: ui-monospace, "SF Mono", "Cascadia Mono", Consolas, monospace;
+  --ring: var(--green);
+}
+:root[data-theme="dark"] { --sh: 0 16px 28px -16px rgba(0,0,0,.6); }
+body { -webkit-font-smoothing: antialiased; }
+:focus-visible, button:focus-visible, a:focus-visible, summary:focus-visible, input:focus-visible, select:focus-visible { outline: 2px solid var(--ring); outline-offset: 2px; }
+a.back { display: inline-flex; align-items: center; gap: 6px; min-height: 40px; padding: 8px 20px; font-size: 13px; font-weight: 600; color: var(--t2); text-decoration: none; transition: color .25s var(--ease); }
+a.back::before { content: "←"; transition: transform .3s var(--ease); }
+a.back:hover { color: var(--t1); } a.back:hover::before { transform: translateX(-3px); }
+.top { background: color-mix(in srgb, var(--card) 88%, transparent); -webkit-backdrop-filter: blur(12px); backdrop-filter: blur(12px); }
+.step, .box, .card, .live, .acc, .al, .mbox { border: 1px solid var(--bd); }
+.tnav a { transition: background-color .2s var(--ease), color .2s var(--ease); }
+.icon-btn, .btn, .chip, .pz, .btn-ghost, .del-btn { transition: transform .25s var(--ease), background-color .2s var(--ease), border-color .2s var(--ease), color .2s var(--ease), filter .25s var(--ease), box-shadow .25s var(--ease); }
+.icon-btn:active, .chip:active, .pz:active, .btn-ghost:active, .del-btn:active { transform: scale(.96); }
+.btn { box-shadow: 0 1px 0 rgba(255,255,255,.22) inset, 0 10px 18px -10px var(--green); }
+.btn:hover { transform: translateY(-1px); } .btn:active { transform: scale(.97); }
+.btn.sec { box-shadow: none; }
+
+.hero { position: relative; overflow: hidden; border-radius: 20px; }
+.hero::before { content: ""; position: absolute; width: 380px; height: 380px; right: -100px; top: -170px; border-radius: 50%; background: radial-gradient(circle, rgba(255,255,255,.22), transparent 68%); animation: drift 16s ease-in-out infinite alternate; pointer-events: none; }
+.hero > * { position: relative; }
+.hero li { border: 1px solid rgba(255,255,255,.22); }
+
+.st-n { font-family: var(--f-num); }
+.live h3, .st-h h2 + .st-d { letter-spacing: .09em; }
+.live .big, .c-pm { letter-spacing: -.03em; }
+.live .row b, .livebar b, .rw b, .stack-l b, .cmp b, td { font-family: var(--f-num); font-size: .92em; }
+.cmp b, .livebar b { font-size: 17px; }
+.live .row b { font-size: 13.5px; }
+
+.inp:hover, .money:hover { border-color: var(--t2); }
+.money:focus-within, .inp:focus { border-color: var(--green); box-shadow: 0 0 0 3px color-mix(in srgb, var(--green) 24%, transparent); }
+.money, .inp { transition: border-color .2s var(--ease), box-shadow .2s var(--ease); }
+
+/* controles ativos em tinta escura; o verde fica para ação, progresso e identidade */
+.chip.on, .pz.on { background: var(--t1); border-color: var(--t1); color: var(--page); }
+.chip.on { font-weight: 600; }
+.pz.on small, .pz.on small.s1 { color: var(--page); }
+.pz.on small { opacity: .8; }
+.pz:hover:not(.on), .chip:hover:not(.on) { border-color: var(--t2); }
+
+.card { transition: transform .35s var(--ease), box-shadow .35s var(--ease); }
+.card:hover { transform: translateY(-2px); }
+.card.best { border-color: var(--green); }
+.stack { height: 14px; border-radius: 99px; } .stack span + span { box-shadow: -2px 0 0 var(--card); }
+.ch-b { transition: filter .2s; } .ch-g:hover .ch-b { filter: brightness(1.12); }
+.ch-g { transition: background-color .2s; }
+.acc { transition: border-color .25s var(--ease); } .acc:hover, .acc[open] { border-color: var(--bd2); }
+details > summary::before { transition: transform .3s var(--ease); }
+details[open] > div, details[open] > .rw { animation: rise .4s var(--ease) backwards; }
+.modal:not([hidden]) { animation: fade .25s var(--ease) backwards; }
+.modal:not([hidden]) .mbox { animation: rise .4s var(--ease) backwards; }
+@keyframes fade { from { opacity: 0; } }
+.livebar { border-top: 1px solid var(--bd); }
+.ql label { transition: background-color .2s var(--ease); }
 </style>
 </head>
 <body>
 
-<a href="../index.html" style="display:block;padding:8px 20px;font-size:13px;color:var(--t2);text-decoration:none">← Utilitários</a>
+<a class="back" href="../index.html">Utilitários</a>
 <header class="top">
   <div class="wrap top-in">
     <div class="brand"><span class="bm" id="brandIc"></span><span>AutoFin</span></div>
@@ -1082,6 +1142,16 @@ $("tarifas").value = S.tarifas || ""; $("seguro").value = S.seguro || ""; $("ren
 $("mkt").value = (S.mkt / 100).toFixed(2);
 $("stParc").value = S.stParc || ""; $("stN").value = S.stN || ""; $("stBase").value = S.stBase || "";
 buildCarRows(); buildChecklist(); render();
+</script>
+<script src="../shared/motion.js"></script>
+<script>
+Motion.cascata(".hero ul"); Motion.cascata(".steps");
+Motion.revelar("section.blk, .foot");
+Motion.watch("#live", { num: ".big, .row b" });
+Motion.watch("#livebar", { num: "b" });
+Motion.watch("#cardsGrid", { num: ".c-pm, .stack-l b, .c-sum b, .rw b", w: ".stack span" });
+Motion.watch("#stOut", { num: ".cmp b" });
+Motion.watch("#chart2", { h: ".ch-b" });
 </script>
 </body>
 </html>

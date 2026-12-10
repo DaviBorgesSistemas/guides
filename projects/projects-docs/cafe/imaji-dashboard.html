@@ -490,6 +490,71 @@ body{background:var(--bg);}
 .lg-form h1{font-size:40px;}
 .role button.active{background:var(--acc);color:var(--on-acc);}
 @media(max-width:900px){.lg-quote .display{font-size:30px;}}
+
+/* ══ POLISH — motion, cartões com fio, hierarquia ═════════════ */
+:root {
+  --ease: cubic-bezier(.22,1,.36,1); --spring: cubic-bezier(.34,1.45,.64,1);
+  --shadow: 0 0 0 1px var(--line), 0 1px 2px rgba(15,63,69,.05), 0 10px 22px -12px rgba(15,63,69,.2), 0 26px 44px -30px rgba(15,63,69,.24);
+}
+:root[data-theme="dark"] { --shadow: 0 0 0 1px var(--line), 0 1px 2px rgba(0,0,0,.3), 0 14px 30px -14px rgba(0,0,0,.6); }
+#main { max-width: 1560px; }
+.row > *, .pos > *, .settings > * { min-width: 0; }
+.card { border-radius: 18px; }
+#sidebar { border-radius: 22px; box-shadow: 0 0 0 1px rgba(255,255,255,.06), 0 24px 44px -24px rgba(15,63,69,.6); transition: transform .45s var(--ease); }
+.lg-art { border-radius: 26px; }
+.pos-item { border-radius: 16px; }
+.stat-val, .streak-val, .ring-txt b, .donut-c b, .q-time, td, .t-line-tot, .m-price, .prod-rev, .legend b, .cust-spend b, .side-goal-val b, .t-sum div, .mini b, .nav-count, .qty-badge, .pos-item span { font-variant-numeric: tabular-nums; }
+.stat-val { font-size: 28px; letter-spacing: -.02em; }
+th, .label { font-feature-settings: "tnum"; }
+:focus-visible { outline: 2px solid var(--acc2); outline-offset: 2px; }
+input:focus-visible, select:focus-visible { outline: none; }
+.f-field:focus-within { box-shadow: var(--shadow), 0 0 0 4px var(--acc-soft); }
+button, .card, .toggle, .pos-item, .chip, .nav-btn { transition: transform .25s var(--ease), box-shadow .25s var(--ease), background-color .2s, border-color .2s, color .2s, opacity .2s; }
+.seg button.active { background: var(--acc); color: var(--on-acc); box-shadow: 0 4px 10px -4px var(--acc-glow); }
+.toggle::after { transition: left .3s var(--spring); }
+.nav-btn { position: relative; }
+.nav-btn.active::before { content: ''; position: absolute; left: -14px; top: 12px; bottom: 12px; width: 3px; border-radius: 0 3px 3px 0; background: #F8DFD6; animation: pickIn .4s var(--spring); }
+.tbl-wrap { scrollbar-width: thin; }
+tr td { transition: background-color .15s; }
+.badge { letter-spacing: .02em; }
+.prod .bar i, .bar i { transform-origin: left; animation: growX 1s var(--ease) .15s backwards; }
+.done-ic .ic path { stroke-dasharray: 30; animation: draw .5s var(--ease) .25s backwards; }
+.done-ic { animation: pickIn .6s var(--spring) backwards; }
+#done-modal { backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px); animation: scrimIn .3s ease backwards; }
+#done-modal .card { animation: sheetIn .55s var(--spring) backwards; }
+#scrim { backdrop-filter: blur(6px); -webkit-backdrop-filter: blur(6px); transition: opacity .4s var(--ease); }
+.lg-form > * { animation: rise .7s var(--ease) backwards; }
+.lg-form > :nth-child(2) { animation-delay: .06s; } .lg-form > :nth-child(3) { animation-delay: .1s; }
+.lg-form > :nth-child(4) { animation-delay: .14s; } .lg-form > :nth-child(5) { animation-delay: .18s; }
+.lg-form > :nth-child(6) { animation-delay: .22s; } .lg-form > :nth-child(n+7) { animation-delay: .26s; }
+.lg-quote { animation: rise .9s var(--ease) .15s backwards; }
+.lg-ring { animation: breathe 7s ease-in-out infinite; }
+@media (hover: hover) {
+  .m-card:hover, .cust:hover, .stat:hover, .pos-item:hover { transform: translateY(-2px); box-shadow: 0 0 0 1px var(--line2), 0 16px 30px -14px rgba(15,63,69,.3); }
+  .btn-fill:hover { transform: translateY(-1px); box-shadow: 0 16px 30px -10px var(--acc-glow); }
+  .btn-out:hover { background: var(--acc-soft); }
+  .icon-btn:hover { transform: translateY(-1px); }
+  .act:hover { background: var(--acc); color: var(--on-acc); }
+  .seg button:not(.active):hover, .role button:not(.active):hover { color: var(--acc); }
+  .chip:not(.active):hover { background: var(--acc-soft); }
+}
+.pos-item:active, .btn-pill:active, .m-card:active { transition-duration: .1s; }
+
+/* transição entre páginas com direção + cascata */
+.page.active { animation: none; }
+.page.active[data-dir="f"] { animation: pgF .5s var(--ease) backwards; }
+.page.active[data-dir="b"] { animation: pgB .5s var(--ease) backwards; }
+.rv { animation: rise .6s var(--ease) backwards; animation-delay: calc(var(--i, 0) * 50ms); }
+@keyframes pgF { from { opacity: 0; transform: translateX(16px); } }
+@keyframes pgB { from { opacity: 0; transform: translateX(-16px); } }
+@keyframes rise { from { opacity: 0; transform: translateY(14px); } }
+@keyframes pickIn { from { transform: scale(.88); opacity: 0; } }
+@keyframes draw { from { stroke-dashoffset: 30; } to { stroke-dashoffset: 0; } }
+@keyframes growX { from { transform: scaleX(0); } }
+@keyframes scrimIn { from { opacity: 0; } }
+@keyframes sheetIn { from { opacity: 0; transform: translateY(24px) scale(.94); } }
+@keyframes breathe { 50% { transform: translate(-50%,-50%) scale(1.04); } }
+@media (prefers-reduced-motion: reduce) { .rv, .page, .lg-form > * { animation: none !important; } }
 </style>
 </head>
 <body>
@@ -886,6 +951,8 @@ const legend = rows => rows.map(([l,v],i)=>`<div><i style="background:${SHADES[i
 /* ═══════════════════ CHART.JS THEME ════════════════ */
 Chart.defaults.font.family = "'Inter',sans-serif";
 Chart.defaults.color = "#8C91AA";
+Chart.defaults.animation.duration = matchMedia('(prefers-reduced-motion: reduce)').matches ? 0 : 900;
+Chart.defaults.animation.easing = 'easeOutQuart';
 const TOOLTIP = {backgroundColor:'#1C1F33',titleColor:'#C98A73',bodyColor:'#FFFFFF',padding:10,cornerRadius:10,displayColors:false,callbacks:{}};
 const SCALES = money => ({
   x:{grid:{display:false},border:{display:false},ticks:{font:{size:10.5}}},
@@ -905,8 +972,31 @@ function barChart(id,labels,data,money=false){
 }
 
 /* ═══════════════════ NAVIGATION ════════════════════ */
-let analyticsBuilt=false;
+let analyticsBuilt=false, curPage=0, rvT;
+const PAGE_ORDER=[0,6,1,2,3,4,5];
+const RV_SEL=':scope > .page-head, :scope > .row > .card, :scope > .card, :scope > .pos-tools, .pos > *, .pos-item, .m-card, .cust-grid > .cust, .settings > .card';
+const prefersReduced=()=>matchMedia('(prefers-reduced-motion: reduce)').matches;
+function countUp(el){
+  const t=el.dataset.t||(el.dataset.t=el.textContent), m=t.match(/^(\D*?)([\d.]*\d(?:,\d+)?)(\D*)$/);
+  if(!m || prefersReduced()){ el.textContent=t; return; }
+  const dec=(m[2].split(',')[1]||'').length, n=parseFloat(m[2].replace(/\./g,'').replace(',','.')), t0=performance.now();
+  (function f(now){
+    const p=Math.min(1,(now-t0)/1000), e=p>=1?1:1-Math.pow(2,-10*p);
+    el.textContent=m[1]+(n*e).toLocaleString('pt-BR',{minimumFractionDigits:dec,maximumFractionDigits:dec})+m[3];
+    if(p<1) requestAnimationFrame(f); else el.textContent=t;
+  })(t0);
+}
+function enter(idx){
+  const root=$('page-'+idx); let i=0;
+  root.querySelectorAll('.rv').forEach(e=>e.classList.remove('rv'));
+  root.querySelectorAll(RV_SEL).forEach(e=>{ e.style.setProperty('--i',Math.min(i++,12)); e.classList.add('rv'); });
+  clearTimeout(rvT); rvT=setTimeout(()=>root.querySelectorAll('.rv').forEach(e=>e.classList.remove('rv')),1600);
+  root.querySelectorAll('.stat-val, .streak-val, .ring-txt b').forEach(countUp);
+  if(window.Chart) Object.values(Chart.instances).forEach(c=>{ if(root.contains(c.canvas)){ c.reset(); c.update(); } });
+}
 function navTo(idx){
+  const pg=$('page-'+idx);
+  if(idx!==curPage) pg.dataset.dir = PAGE_ORDER.indexOf(idx)>PAGE_ORDER.indexOf(curPage)?'f':'b';
   document.querySelectorAll('.page').forEach(p=>p.classList.toggle('active',p.id==='page-'+idx));
   document.querySelectorAll('#sidebar .nav-btn').forEach(b=>b.classList.toggle('active',+b.dataset.idx===idx));
   document.querySelectorAll('#bottom-nav [data-idx]').forEach(b=>b.classList.toggle('active',+b.dataset.idx===idx));
@@ -914,6 +1004,7 @@ function navTo(idx){
   toggleSidebar(false);
   window.scrollTo(0,0);
   if(idx===4 && !analyticsBuilt){ buildAnalytics(); analyticsBuilt=true; onTheme(); }
+  curPage=idx; enter(idx);
 }
 function toggleSidebar(open){ $('sidebar').classList.toggle('open',open); $('scrim').classList.toggle('on',open); }
 

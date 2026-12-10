@@ -5,7 +5,7 @@
 | Ficha | |
 |---|---|
 | Estado | desenvolvimento |
-| Atualizado em | 2026-12-07 |
+| Atualizado em | 2026-12-10 |
 | Plataforma | Android (`br.com.dcbsys.folio`, versão `1.0.0+1`), só pt-BR, só retrato |
 | Stack | Flutter `3.35.7` (Dart `^3.9.2`), `get_it`, `ValueNotifier`, `shared_preferences`; sem backend |
 | Código | [github.com/DaviBorgesSistemas/folio](https://github.com/DaviBorgesSistemas/folio) (público, ver [R-01](DEBITOS-E-RISCOS.md)); cópia local em `C:\Projetos\mine\folio` |
@@ -111,7 +111,7 @@ Não há servidor nem banco. As mídias são os próprios arquivos do aparelho; 
 
 ## 6. Identidade visual
 
-Material 3 escuro com camadas de **vidro fosco** sobre três brilhos suaves (violeta, rosa e verde-água): calmo, para a foto ser o destaque. Existe tema claro. Fonte única: **Plus Jakarta Sans**. Fonte da verdade das cores: `lib/core/theme/app_colors.dart`.
+Material 3 escuro com camadas de **vidro fosco** sobre três brilhos suaves (violeta, rosa e verde-água): calmo, para a foto ser o destaque. No protótipo: cartões com fio de 1 px e sombras em camadas, raios menores, controles ativos em tinta (texto invertido) em vez de cor, rótulos em caixa-alta e números em fonte mono, com animações de entrada, sheets em mola e painel lateral de atalhos em telas largas. Existe tema claro. Fonte única: **Plus Jakarta Sans**. Fonte da verdade das cores: `lib/core/theme/app_colors.dart`.
 
 | Token | Escuro | Claro | Uso |
 |---|---|---|---|

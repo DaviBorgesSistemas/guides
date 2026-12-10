@@ -4,14 +4,15 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Rachar a conta</title>
-<script src="../tema.js"></script>
-<link rel="stylesheet" href="../base.css">
+<script src="../shared/tema.js"></script>
+<link rel="stylesheet" href="../shared/motion.css">
+<link rel="stylesheet" href="../shared/ui.css">
 <style>:root, :root[data-theme="dark"] { --accent: #c2415b; }</style>
 </head>
 <body>
 <div class="wrap">
-<header><a href="../index.html">← Utilitários</a><button class="ghost" type="button" onclick="trocarTema()">Tema</button></header>
-<div class="hero"><h1>🍕 Rachar a conta</h1></div>
+<header><a href="../index.html">Utilitários</a><button class="ghost" type="button" onclick="trocarTema()">Tema</button></header>
+<div class="hero"><p class="kick">Contas em grupo</p><h1>🍕 Rachar a conta</h1><p>Cada um paga só o que consumiu, sem perder nem sobrar centavo.</p></div>
 <form class="card" id="fp">
   <h2>1. Quem estava na mesa</h2>
   <label>Nome<input id="nome" autocomplete="off" maxlength="30"></label>
@@ -40,7 +41,17 @@
 const nomes = [], pedidos = [];
 const $ = id => document.getElementById(id);
 const el = (tag, texto, classe) => Object.assign(document.createElement(tag), { textContent: texto, className: classe || "" });
-const linha = (a, b) => { const d = el("div", "", "row"); d.append(el("span", a), b); return d; };
+const linha = (a, b, parte) => {
+  const d = el("div", "", "row");
+  d.append(el("span", a), b);
+  if (parte !== undefined) {
+    const barra = el("div", "", "bar"), i = el("i", "");
+    i.style.width = (parte * 100).toFixed(1) + "%";
+    barra.append(i);
+    d.append(barra);
+  }
+  return d;
+};
 
 function desenhar() {
   $("pessoas").replaceChildren(...nomes.map(n => el("span", n, "ghost")));
@@ -53,7 +64,7 @@ function desenhar() {
   const partes = Calc.conta(nomes.length, pedidos, $("servico").checked ? 10 : 0);
   const total = partes.reduce((a, b) => a + b, 0);
   $("r").replaceChildren(...(pedidos.length
-    ? [...nomes.map((n, i) => linha(n, el("b", Calc.reais(partes[i] / 100)))), linha("Total", el("b", Calc.reais(total / 100)))]
+    ? [...nomes.map((n, i) => linha(n, el("b", Calc.reais(partes[i] / 100)), partes[i] / (Math.max(...partes) || 1))), linha("Total", el("b", Calc.reais(total / 100)))]
     : [el("p", "Adicione pessoas e itens.", "muted")]));
 }
 
@@ -82,5 +93,10 @@ $("servico").addEventListener("change", desenhar);
 desenhar();
 </script>
 </div>
+<script src="../shared/motion.js"></script>
+<script>
+Motion.cascata(".wrap");
+Motion.watch("#r", { num: "#r .row b", w: "#r .bar > i" });
+</script>
 </body>
 </html>

@@ -4,12 +4,13 @@
 .demo-barra {
   position: fixed; left: 50%; bottom: 1rem; transform: translateX(-50%); z-index: 50;
   display: flex; align-items: center; gap: .25rem; padding: .3rem; border-radius: 999px;
-  background: rgba(6, 22, 41, .94); backdrop-filter: blur(8px); box-shadow: var(--sombra-l); border: 1px solid rgba(255, 255, 255, .1);
+  background: rgba(6, 22, 41, .88); backdrop-filter: saturate(1.4) blur(14px); animation: toast .7s var(--spring) .6s backwards; box-shadow: var(--sombra-l); border: 1px solid rgba(255, 255, 255, .1);
   font-size: .8rem; max-width: calc(100% - 1.5rem); overflow-x: auto;
 }
 .demo-rotulo { color: var(--claro-2); padding: 0 .6rem 0 .8rem; white-space: nowrap; }
-.demo-barra a, .demo-barra button { color: #fff; text-decoration: none; padding: .45rem .85rem; border-radius: 999px; white-space: nowrap; font-weight: 600; background: none; border: 0; cursor: pointer; font-size: .8rem; }
+.demo-barra a, .demo-barra button { transition: background .2s, color .2s, transform .2s var(--ease); color: #fff; text-decoration: none; padding: .45rem .85rem; border-radius: 999px; white-space: nowrap; font-weight: 600; background: none; border: 0; cursor: pointer; font-size: .8rem; }
 .demo-barra a:hover, .demo-barra button:hover { background: rgba(255, 255, 255, .08); }
+.demo-barra a:active, .demo-barra button:active { transform: scale(.95); }
 .demo-barra a[aria-current="page"] { background: var(--grad-ouro); color: var(--navy-950); }
 .demo-barra button { color: var(--claro-2); font-weight: 500; }
 body { padding-bottom: 4.5rem; }
@@ -31,6 +32,8 @@ body { padding-bottom: 4.5rem; }
 /* portal */
 .historico { list-style: none; padding: 0; margin: 0; display: grid; gap: 1rem; }
 .historico li { display: grid; grid-template-columns: 10px 1fr; gap: .9rem; font-size: .9rem; }
+.historico li { animation: subir .55s var(--ease) calc(var(--i, 0) * 60ms + .45s) backwards; }
+.historico li:nth-child(2) { --i: 1; } .historico li:nth-child(3) { --i: 2; } .historico li:nth-child(4) { --i: 3; } .historico li:nth-child(n+5) { --i: 4; }
 .historico li::before { content: ''; width: 10px; height: 10px; border-radius: 50%; background: var(--ouro); margin-top: .45rem; box-shadow: 0 0 0 4px var(--ouro-suave); }
 .historico small { display: block; color: var(--texto-3); font-size: .78rem; }
 .miolo .cartao.largo { margin-top: 1.4rem; }
@@ -39,14 +42,14 @@ body { padding-bottom: 4.5rem; }
 
 /* painel */
 .lateral nav a .contador { margin-left: auto; min-width: 22px; height: 22px; padding: 0 .4rem; border-radius: 11px; background: var(--ouro); color: var(--navy-950); font-size: .72rem; font-weight: 700; display: grid; place-items: center; }
-.sair-link { color: var(--claro-2); margin-left: auto; display: grid; place-items: center; width: 34px; height: 34px; border-radius: 4px; }
+.sair-link { color: var(--claro-2); margin-left: auto; display: grid; place-items: center; width: 34px; height: 34px; border-radius: var(--raio); }
 .sair-link:hover { background: rgba(255, 255, 255, .08); color: #fff; }
 .acoes-linha { display: flex; gap: .4rem; justify-content: flex-end; flex-wrap: wrap; }
 .atividade { list-style: none; margin: 0; padding: .4rem 1.3rem 1rem; }
 .atividade li { display: grid; grid-template-columns: 8.5rem 1fr auto; gap: 1rem; align-items: baseline; padding: .7rem 0; border-bottom: 1px solid var(--linha); font-size: .9rem; }
 .atividade li:last-child { border-bottom: 0; }
 .atividade time { color: var(--texto-3); font-size: .8rem; font-variant-numeric: tabular-nums; }
-.origem { font-size: .72rem; font-weight: 700; letter-spacing: .06em; text-transform: uppercase; padding: .15rem .5rem; border-radius: 3px; background: var(--navy-50); color: var(--navy-700); }
+.origem { font-size: .72rem; font-weight: 700; letter-spacing: .06em; text-transform: uppercase; padding: .15rem .5rem; border-radius: var(--raio-s); background: var(--navy-50); color: var(--navy-700); }
 .origem.Site { background: var(--ouro-suave); color: var(--ouro-texto); }
 .origem.Portal { background: var(--leve-bg); color: var(--leve); }
 .mensagem-pedido { color: var(--texto-2); font-size: .85rem; font-style: italic; max-width: 46ch; }

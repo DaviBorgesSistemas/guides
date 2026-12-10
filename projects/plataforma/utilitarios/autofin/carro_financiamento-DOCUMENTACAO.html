@@ -1,0 +1,290 @@
+<!doctype html><html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Financiamento de carro sem susto (carro_financiamento_facil.html) · Utilitários</title><link rel="stylesheet" href="../../_static/app.css">
+<style>:root{--accent:#0f7a5a}html[data-theme=dark]{--accent:#35d585}</style>
+<script>(function(){var t=localStorage.getItem('pd-theme')||(matchMedia('(prefers-color-scheme:dark)').matches?'dark':'light');document.documentElement.dataset.theme=t})()</script></head><body class="proj"><header class="top"><a class="brand" href="../../index.html"><span class="dot"></span>Projetos</a>
+<div class="search"><input id="q" type="search" placeholder="Buscar em todos os projetos…" autocomplete="off"><div id="res" hidden></div></div>
+<button id="theme" type="button" title="Alternar claro/escuro">◐</button></header>
+<main class="wrap"><section class="phead"><img class="plogo" src="../assets/logo.svg" alt=""><div><h1>Utilitários</h1><p>contas e decisões rápidas, num site só</p><div class="chips"><span class="chip estado e-prototipo">prototipo</span><span class="chip">Web</span></div></div></section>
+<nav class="tabs"><a href="../index.html" class="on">Documentação</a><a href="../_prototipos.html" class="">Protótipos <small>6</small></a><a href="../_assets.html" class="">Assets <small>3</small></a><a href="../_design.html" class="">Design</a></nav>
+<div class="cols"><aside class="docs"><b>Documentos</b><a href="../index.html" class="">Documentação<small>DOCUMENTACAO.md</small></a><a href="../autofin/carro_financiamento-DOCUMENTACAO.html" class="on">Financiamento de carro sem susto (carro_financiamento_facil.<small>autofin/carro_financiamento-DOCUMENTACAO.md</small></a><a href="../santo-novela/DOCUMENTACAO.html" class="">Santo, Novela, Literatura - sugestor de nomes por data de na<small>santo-novela/DOCUMENTACAO.md</small></a></aside>
+<article class="md"><h1 id="financiamento-de-carro-sem-susto-carro_financiamento_facilhtml">Financiamento de carro sem susto (carro_financiamento_facil.html)<a class="anchor" href="#financiamento-de-carro-sem-susto-carro_financiamento_facilhtml" aria-label="link para esta seção">#</a></h1>
+<p>Simulador de página única, com a marca &quot;AutoFin&quot;, que mostra quanto um carro financiado vai custar de verdade e se a proposta do vendedor é justa. Compara vários carros, calcula IOF e CET, suporta Price e SAC e explica tudo em português simples. Funciona 100% offline, sem dependências externas, e salva o estado no navegador.</p>
+<h2 id="1-visão-geral-e-objetivo">1. Visão geral e objetivo<a class="anchor" href="#1-visão-geral-e-objetivo" aria-label="link para esta seção">#</a></h2>
+<p>O arquivo <code>carro_financiamento_facil.html</code> é voltado a quem vai financiar um carro e não domina os termos financeiros. O herói da página resume a proposta: &quot;Vai financiar um carro? Descubra quanto ele realmente vai custar.&quot;</p>
+<p>O usuário responde quatro perguntas (carro, entrada, prazo, taxa) e a página mostra, para cada carro: parcela, total pago, quanto paga a mais que o preço e o CET. Em seguida, dá um veredito geral (verde/amarelo/vermelho), lista pontos de atenção e permite conferir a parcela informada pelo vendedor. Complementam a página uma lista de perguntas para levar à loja, pegadinhas comuns, direitos do consumidor e um glossário.</p>
+<p>Este arquivo substituiu a versão anterior, <code>carro_financiamento.html</code> (removida em out/2026). O motor de cálculo é o mesmo; a versão atual acrescenta a camada de orientação ao consumidor.</p>
+<h2 id="2-conteúdo">2. Conteúdo<a class="anchor" href="#2-conteúdo" aria-label="link para esta seção">#</a></h2>
+<p>Arquivo único, com HTML, CSS e JavaScript embutidos (1.086 linhas).</p>
+<div class="tw"><table>
+<thead>
+<tr>
+<th>Parte</th>
+<th>Linhas</th>
+<th>Para que serve</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><code>&lt;script&gt;</code> no <code>&lt;head&gt;</code></td>
+<td>8-15</td>
+<td>Aplica o tema salvo (ou o do sistema) antes de pintar a página, evitando piscar</td>
+</tr>
+<tr>
+<td><code>&lt;style&gt;</code></td>
+<td>16-327</td>
+<td>Tokens de cor claro/escuro, layout, passos, cards, alertas, tabelas, gráfico, modal, responsivo</td>
+</tr>
+<tr>
+<td>Corpo HTML</td>
+<td>329-522</td>
+<td>Topo, herói, 4 passos + extra, resumo ao vivo, seções de conteúdo, rodapé, barra inferior, modal de ajuda</td>
+</tr>
+<tr>
+<td><code>&lt;script&gt;</code> principal</td>
+<td>524-1084</td>
+<td>Estado, textos de ajuda, matemática, controles, gráfico, teste do vendedor, alertas, renderização</td>
+</tr>
+</tbody></table></div>
+<h2 id="3-funcionalidades-e-fluxos">3. Funcionalidades e fluxos<a class="anchor" href="#3-funcionalidades-e-fluxos" aria-label="link para esta seção">#</a></h2>
+<h3 id="31-topo">3.1 Topo<a class="anchor" href="#31-topo" aria-label="link para esta seção">#</a></h3>
+<p>Barra fixa com a marca, uma navegação por âncoras (Simular, Resultado, Conferir vendedor, Perguntas, Seus direitos, Glossário) e um botão de tema claro/escuro.</p>
+<h3 id="32-passos-de-simulação">3.2 Passos de simulação<a class="anchor" href="#32-passos-de-simulação" aria-label="link para esta seção">#</a></h3>
+<ol>
+<li><strong>Carro</strong>: uma linha por carro, com cor (usada em gráficos e tabelas), nome e preço. O botão &quot;+ Comparar com outro carro&quot; adiciona um novo e o &quot;×&quot; remove (aparece só quando há mais de um).</li>
+<li><strong>Entrada</strong>: slider de 0 a 80% do carro mais barato, sincronizado com campo em reais (arredondado a R$ 100). Atalhos: Sem entrada, 10%, 20%, 30% e 40%. Um texto explicativo comenta entradas pequenas (&lt; 10%) ou grandes (≥ 30%).</li>
+<li><strong>Prazo</strong>: botões de 12x a 72x. Cada botão mostra a menor parcela e o menor total entre os carros naquele prazo. A partir de 60x aparece um aviso amarelo.</li>
+<li><strong>Taxa de juros</strong>: slider de 0,50% a 4,00% a.m., sincronizado com campo (até 20%). Atalhos: 0,99% (promoção), 1,30%, 1,69%, 1,97% (média), 2,20% e 2,50%. Abaixo, mostra o equivalente anual e uma etiqueta comparando com a taxa média do mercado: até 5% acima é &quot;na média&quot;, até 25% acima é &quot;acima&quot;, além disso é &quot;bem acima&quot;.</li>
+<li><strong>Extra (opcional)</strong>: renda mensal, usada para o alerta de comprometimento. Em &quot;Opções avançadas&quot; ficam: incluir IOF, financiar IOF/tarifas/seguro, tarifas (R$), seguro prestamista (% do financiado), taxa média de mercado usada nas comparações (padrão 1,97%) e tipo de parcela (Price ou SAC).</li>
+</ol>
+<h3 id="33-resumo-ao-vivo">3.3 Resumo ao vivo<a class="anchor" href="#33-resumo-ao-vivo" aria-label="link para esta seção">#</a></h3>
+<p>Painel lateral fixo (telas ≥ 1000px) com o carro mais barato no total: parcela, total pago, preço e quanto paga a mais. Em telas menores vira uma barra fixa no rodapé.</p>
+<h3 id="34-resultado">3.4 Resultado<a class="anchor" href="#34-resultado" aria-label="link para esta seção">#</a></h3>
+<ul>
+<li><strong>Veredito</strong>: caixa verde, amarela ou vermelha conforme o pior alerta. Informa o carro mais barato no total e quanto se paga a mais que o preço.</li>
+<li><strong>Cards por carro</strong>: parcela em destaque (no SAC, 1ª e última), barra empilhada (entrada / financiado / juros e encargos), frase-resumo (&quot;A cada R$ 100 financiados, você devolve R$ X&quot;) e um bloco expansível com o detalhamento (preço, entrada, financiado, IOF, tarifas, seguro, contratado, juros, CET, total e peso na renda). Com mais de um carro, o mais barato recebe o selo &quot;Mais barato no total&quot;.</li>
+<li>Termos sublinhados com &quot;?&quot; abrem um modal com a explicação do glossário. O modal fecha com Esc, com o botão × ou clicando fora, e devolve o foco ao elemento de origem.</li>
+</ul>
+<h3 id="35-conferir-a-proposta-do-vendedor">3.5 Conferir a proposta do vendedor<a class="anchor" href="#35-conferir-a-proposta-do-vendedor" aria-label="link para esta seção">#</a></h3>
+<p>O usuário escolhe o carro e digita a parcela que o vendedor falou. Opcionalmente, informa o número de parcelas (vazio = prazo escolhido) e o valor financiado (vazio = preço − entrada). A página então:</p>
+<ul>
+<li>calcula a taxa implícita por bisseção (<code>solveRate</code>);</li>
+<li>compara com a parcela esperada na taxa média do mercado com IOF;</li>
+<li>classifica a diferença: até ±2% &quot;Parece justa&quot;; abaixo de −2% &quot;Abaixo da média — bom sinal&quot;; de 2% a 8% acima &quot;Um pouco acima&quot;; mais de 8% acima &quot;Atenção&quot;;</li>
+<li>mostra a taxa embutida, a taxa esperada, as duas parcelas e a diferença no total;</li>
+<li>se a parcela vezes o prazo for menor que o financiado, mostra &quot;Os números não fecham&quot;.</li>
+</ul>
+<p>O resultado também entra na lista de alertas.</p>
+<h3 id="36-pontos-de-atenção">3.6 Pontos de atenção<a class="anchor" href="#36-pontos-de-atenção" aria-label="link para esta seção">#</a></h3>
+<p>Lista ordenada (vermelho, amarelo, informativo, verde) gerada por <code>buildAlerts</code>, cobrindo:</p>
+<div class="tw"><table>
+<thead>
+<tr>
+<th>Alerta</th>
+<th>Regra</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Taxa vs. mercado</td>
+<td>≤ 1,00% a.m. avisa para conferir o preço; até 5% acima da média é ok; até 25% acima é amarelo; acima disso é vermelho</td>
+</tr>
+<tr>
+<td>Juros e encargos</td>
+<td>Custo do crédito sobre o financiado: &lt; 50% ok, 50-80% amarelo, ≥ 80% vermelho</td>
+</tr>
+<tr>
+<td>CET vs. taxa</td>
+<td>Amarelo se o CET anual passar a taxa anual em mais de 3 p.p.</td>
+</tr>
+<tr>
+<td>Renda</td>
+<td>Parcela ≤ 30% da renda ok, 30-35% amarelo, &gt; 35% vermelho</td>
+</tr>
+<tr>
+<td>Prazo</td>
+<td>60x amarelo, 72x vermelho</td>
+</tr>
+<tr>
+<td>Entrada</td>
+<td>&lt; 10% vermelho, 10-20% amarelo, ≥ 20% ok</td>
+</tr>
+<tr>
+<td>Seguro/tarifas</td>
+<td>Informativo, quando algum dos dois é informado</td>
+</tr>
+<tr>
+<td>Vendedor</td>
+<td>Resultado do teste da seção 3.5</td>
+</tr>
+</tbody></table></div>
+<h3 id="37-conteúdo-de-apoio">3.7 Conteúdo de apoio<a class="anchor" href="#37-conteúdo-de-apoio" aria-label="link para esta seção">#</a></h3>
+<ul>
+<li><strong>Pergunte isto ao vendedor</strong>: 9 perguntas com explicação, marcáveis (o estado é salvo) e com botão para copiar a lista em texto para o WhatsApp. Usa a Clipboard API e cai para <code>execCommand(&quot;copy&quot;)</code> se ela não estiver disponível.</li>
+<li><strong>Pegadinhas mais comuns</strong>: 8 itens expansíveis (prazo longo, juros zero, seguro obrigatório, comissão embutida, valor financiado inflado, assinar sem ler, pagamento por fora, avaliação do usado).</li>
+<li><strong>Seus direitos</strong>: custo total antes de assinar, redução de juros na quitação antecipada (CDC art. 52 § 2º), seguro não obrigatório (CDC art. 39, I), tarifas, cópia do contrato, Procon e consumidor.gov.br.</li>
+<li><strong>Quer ver todos os números?</strong>: três blocos expansíveis: comparativo entre carros, parcela e total por prazo (gráfico de barras + tabela) e tabela de amortização mês a mês por carro.</li>
+<li><strong>Glossário</strong>: 17 termos, a mesma fonte de texto do modal de ajuda.</li>
+</ul>
+<h3 id="38-rodapé">3.8 Rodapé<a class="anchor" href="#38-rodapé" aria-label="link para esta seção">#</a></h3>
+<p>Nota dinâmica com a taxa, o sistema e a situação do IOF, mais as fontes e o aviso de ferramenta educativa.</p>
+<h2 id="4-arquitetura-e-tecnologias">4. Arquitetura e tecnologias<a class="anchor" href="#4-arquitetura-e-tecnologias" aria-label="link para esta seção">#</a></h2>
+<ul>
+<li><strong>Stack</strong>: HTML, CSS e JavaScript puros (<code>&quot;use strict&quot;</code>, ES5), sem bibliotecas, CDN ou fontes externas. O gráfico é feito com <code>div</code>s e CSS, os ícones são SVG inline e a fonte é a do sistema.</li>
+<li><strong>Renderização</strong>: <code>render()</code> recalcula tudo e redesenha via <code>innerHTML</code> (cards, resumo, veredito, alertas, tabelas, gráfico, teste do vendedor) a cada mudança. Os botões de ajuda usam delegação de evento no <code>document</code>.</li>
+<li><strong>Persistência</strong>: <code>localStorage</code>, com a chave <code>carro_fin_v3</code> para estado, carros e próximo id, e a chave <code>carro_theme</code> para o tema. Todo acesso fica protegido por <code>try/catch</code>.</li>
+</ul>
+<h3 id="estado-s">Estado (<code>S</code>)<a class="anchor" href="#estado-s" aria-label="link para esta seção">#</a></h3>
+<div class="tw"><table>
+<thead>
+<tr>
+<th>Campo</th>
+<th>Significado</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><code>entrada</code></td>
+<td>Entrada em reais (padrão 26.000)</td>
+</tr>
+<tr>
+<td><code>rate</code></td>
+<td>Taxa em centésimos de % (197 = 1,97% a.m.)</td>
+</tr>
+<tr>
+<td><code>prazo</code></td>
+<td>Meses (padrão 48)</td>
+</tr>
+<tr>
+<td><code>sac</code></td>
+<td><code>true</code> = SAC, <code>false</code> = Price</td>
+</tr>
+<tr>
+<td><code>iof</code>, <code>finEnc</code></td>
+<td>Incluir IOF; financiar IOF, tarifas e seguro</td>
+</tr>
+<tr>
+<td><code>tarifas</code>, <code>seguro</code>, <code>renda</code></td>
+<td>R$, % do financiado, R$</td>
+</tr>
+<tr>
+<td><code>mkt</code></td>
+<td>Taxa média de mercado em centésimos de % (padrão 197)</td>
+</tr>
+<tr>
+<td><code>stCar</code>, <code>stParc</code>, <code>stN</code>, <code>stBase</code></td>
+<td>Entradas do teste do vendedor</td>
+</tr>
+<tr>
+<td><code>sched</code></td>
+<td>Carro exibido na tabela de amortização</td>
+</tr>
+<tr>
+<td><code>chk</code></td>
+<td>Perguntas marcadas na lista</td>
+</tr>
+</tbody></table></div>
+<p><code>cars</code> guarda a lista de <code>{id, name, brand, price, color}</code>. Os valores iniciais são Onix Plus Premier 1.0 Turbo (R$ 111.007), City LX (R$ 111.015) e Versa Advance (R$ 110.269), pela FIPE set/2026.</p>
+<h3 id="funções-principais">Funções principais<a class="anchor" href="#funções-principais" aria-label="link para esta seção">#</a></h3>
+<div class="tw"><table>
+<thead>
+<tr>
+<th>Função</th>
+<th>Papel</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><code>pmt(pv, i, n)</code></td>
+<td>Parcela Price; se <code>i = 0</code>, retorna <code>pv/n</code></td>
+</tr>
+<tr>
+<td><code>schedule(P, i, n, sac)</code></td>
+<td>Tabela de amortização (Price ou SAC)</td>
+</tr>
+<tr>
+<td><code>iofFactor(i, n, sac)</code></td>
+<td>Fator de IOF por unidade de principal: 0,38% + 0,0082% × Σ(amortização × min(30k, 365))</td>
+</tr>
+<tr>
+<td><code>irr(net, parcs)</code></td>
+<td>CET mensal por bisseção (TIR do fluxo líquido)</td>
+</tr>
+<tr>
+<td><code>solveRate(pv, pmtv, n)</code></td>
+<td>Taxa implícita de uma parcela Price por bisseção; <code>null</code> se parcela &lt; pv/n</td>
+</tr>
+<tr>
+<td><code>calc(car, n)</code></td>
+<td>Resultado completo de um carro em um prazo</td>
+</tr>
+<tr>
+<td><code>sellerTest()</code></td>
+<td>Teste da proposta do vendedor</td>
+</tr>
+<tr>
+<td><code>buildAlerts(valid, best)</code></td>
+<td>Gera os alertas e devolve o pior nível</td>
+</tr>
+<tr>
+<td><code>render()</code>, <code>syncControls()</code></td>
+<td>Recalculam e redesenham a página</td>
+</tr>
+<tr>
+<td><code>barChart(el, groups)</code></td>
+<td>Gráfico de barras agrupadas</td>
+</tr>
+<tr>
+<td><code>buildCarRows()</code>, <code>buildChecklist()</code>, <code>buildSchedSel()</code>, <code>renderSched()</code></td>
+<td>Partes da interface</td>
+</tr>
+<tr>
+<td><code>openHelp(k)</code>, <code>closeHelp()</code>, <code>setTheme(t)</code></td>
+<td>Modal de ajuda e tema</td>
+</tr>
+</tbody></table></div>
+<h3 id="fórmulas">Fórmulas<a class="anchor" href="#fórmulas" aria-label="link para esta seção">#</a></h3>
+<ul>
+<li>Parcela Price: <code>PMT = PV · i · (1+i)^n / ((1+i)^n − 1)</code>; SAC: amortização constante <code>PV/n</code> + juros sobre o saldo.</li>
+<li>Valor contratado: se encargos são financiados, <code>(financiado + tarifas + seguro) / (1 − fator IOF)</code>; caso contrário, <code>financiado + seguro</code> (IOF e tarifas são pagos à vista).</li>
+<li>Seguro: <code>% × (financiado + tarifas financiadas)</code>.</li>
+<li>Custo do crédito: <code>Σ parcelas + pago à vista − financiado</code>; total pago: <code>entrada + Σ parcelas + pago à vista</code>.</li>
+<li>CET: taxa <code>r</code> tal que <code>financiado − pago à vista = Σ parcela_k / (1+r)^k</code>.</li>
+<li>Taxa anual: <code>(1 + i)^12 − 1</code>.</li>
+</ul>
+<h2 id="5-design-e-identidade-visual">5. Design e identidade visual<a class="anchor" href="#5-design-e-identidade-visual" aria-label="link para esta seção">#</a></h2>
+<ul>
+<li><strong>Tema</strong>: claro e escuro, com o atributo <code>data-theme</code> no <code>&lt;html&gt;</code>. Segue o sistema na primeira visita e a escolha do botão depois. <code>color-scheme</code> acompanha o tema escolhido, não o do sistema.</li>
+<li><strong>Paleta</strong>: verde como cor principal (<code>--green</code>, positivo e ações), amarelo (<code>--yellow</code>, atenção), vermelho (<code>--red</code>, juros e alertas) e azul (<code>--blue</code>, entrada e informativos). O herói usa um gradiente verde.</li>
+<li><strong>Formas</strong>: raio de 18px nos cards e 12px nos controles; chips em pílula; sombras suaves.</li>
+<li><strong>Checkbox próprio</strong>, legível nos dois temas.</li>
+<li><strong>Cores dos carros</strong>: <code>#EF9F27, #378ADD, #1D9E75, #E24B4A, #7F77DD, #D4537E, #63a832, #0a8fa0, #c46b1a, #888780, #b44ac0, #e07b39</code>.</li>
+<li><strong>Responsivo</strong>:<ul>
+<li>≤ 999px: uma coluna e barra de resumo no rodapé.</li>
+<li>≤ 720px: linhas de carro em duas linhas, prazos em 3 colunas, grades em uma coluna.</li>
+<li>≤ 380px: prazos em 2 colunas.</li>
+<li>As tabelas rolam na horizontal com a primeira coluna fixa.</li>
+</ul>
+</li>
+<li><strong>Acessibilidade</strong>: foco visível, <code>aria-label</code> nos campos, <code>aria-live</code> no resumo, modal com <code>role=&quot;dialog&quot;</code> e campos numéricos com <code>inputmode</code> adequado.</li>
+</ul>
+<h2 id="6-como-visualizar-ou-executar">6. Como visualizar ou executar<a class="anchor" href="#6-como-visualizar-ou-executar" aria-label="link para esta seção">#</a></h2>
+<p>Abrir <code>projects/projects-docs/utilitarios/autofin/carro_financiamento_facil.html</code> diretamente em qualquer navegador moderno. Não requer servidor, build nem internet.</p>
+<h2 id="7-pendências-e-próximos-passos-visíveis">7. Pendências e próximos passos visíveis<a class="anchor" href="#7-pendências-e-próximos-passos-visíveis" aria-label="link para esta seção">#</a></h2>
+<p>Nenhum TODO explícito no arquivo. O próprio rodapé lembra que tarifas e seguro variam por banco e estado, e que o CET real da proposta pode diferir.</p>
+<h2 id="8-lacunas-e-inconsistências">8. Lacunas e inconsistências<a class="anchor" href="#8-lacunas-e-inconsistências" aria-label="link para esta seção">#</a></h2>
+<ul>
+<li><strong>Conflito de classe <code>.mx</code></strong>: a tabela &quot;Parcela e total em cada prazo&quot; (<code>#mxTable</code>) usa a classe <code>mx</code>, que também é a do botão de fechar do modal (<code>position: absolute; width: 36px; height: 36px; border-radius: 50%</code>). A tabela herda esse estilo e tende a aparecer deformada.</li>
+<li><strong>Campo <code>brand</code> sem uso</strong>: os carros têm <code>brand</code> (marca · ano), mas não há campo para editá-lo e ele não aparece na interface. Carros novos são criados com <code>brand</code> vazio.</li>
+<li><strong>Comparação parcial no teste do vendedor</strong>: a parcela &quot;esperada&quot; inclui só o IOF, não tarifas nem seguro. Propostas com esses encargos tendem a sair como &quot;acima do esperado&quot;, o que o próprio texto do resultado sugere investigar.</li>
+<li><strong>Teste do vendedor só em Price</strong>: o teste supõe parcela fixa mesmo quando a simulação está em SAC (está indicado no texto do resultado).</li>
+<li><strong>Sem &quot;aplicar a todos&quot;</strong>: a taxa implícita encontrada no teste não pode ser aplicada ao simulador com um clique, como existia na versão anterior.</li>
+<li><strong>Entrada relativa ao carro mais barato</strong>: o percentual do slider e dos atalhos é sobre o carro mais barato; o percentual real de cada carro aparece no detalhamento do card.</li>
+<li><strong>Slider de taxa limitado</strong>: o slider vai de 0,50% a 4,00%, mas o campo aceita até 20%; acima de 4%, o slider fica no limite.</li>
+<li><strong>Alertas fora da navegação</strong>: a seção &quot;Pontos de atenção&quot; não tem link no topo; o acesso é pelo link do veredito.</li>
+<li><strong>Código morto</strong>: o parâmetro <code>mult</code> de <code>bindNum</code> nunca é usado.</li>
+<li><strong>Estado da versão anterior não migra</strong>: a chave mudou de <code>carro_fin_v2</code> para <code>carro_fin_v3</code>, então simulações salvas na versão anterior não são carregadas.</li>
+</ul>
+<h2 id="9-fontes">9. Fontes<a class="anchor" href="#9-fontes" aria-label="link para esta seção">#</a></h2>
+<ul>
+<li><code>projects/projects-docs/utilitarios/autofin/carro_financiamento_facil.html</code> (leitura integral).</li>
+<li>Referências citadas na página: Decreto 6.306/2007 (IOF PF: 0,38% + 0,0082% ao dia, base de até 365 dias); Banco Central (crédito para aquisição de veículos PF, 26,4% a.a. em jun/2026 ≈ 1,97% a.m.); Tabela FIPE set/2026 (preços de exemplo); Código de Defesa do Consumidor, arts. 39, I, e 52, § 2º.</li>
+</ul>
+<footer class="src">Origem: <code>projects-docs/utilitarios/autofin/carro_financiamento-DOCUMENTACAO.md</code></footer></article>
+<aside class="toc"><b>Nesta página</b><a class="d2" href="#1-visão-geral-e-objetivo">1. Visão geral e objetivo</a><a class="d2" href="#2-conteúdo">2. Conteúdo</a><a class="d2" href="#3-funcionalidades-e-fluxos">3. Funcionalidades e fluxos</a><a class="d3" href="#31-topo">3.1 Topo</a><a class="d3" href="#32-passos-de-simulação">3.2 Passos de simulação</a><a class="d3" href="#33-resumo-ao-vivo">3.3 Resumo ao vivo</a><a class="d3" href="#34-resultado">3.4 Resultado</a><a class="d3" href="#35-conferir-a-proposta-do-vendedor">3.5 Conferir a proposta do vendedor</a><a class="d3" href="#36-pontos-de-atenção">3.6 Pontos de atenção</a><a class="d3" href="#37-conteúdo-de-apoio">3.7 Conteúdo de apoio</a><a class="d3" href="#38-rodapé">3.8 Rodapé</a><a class="d2" href="#4-arquitetura-e-tecnologias">4. Arquitetura e tecnologias</a><a class="d3" href="#estado-s">Estado (S)</a><a class="d3" href="#funções-principais">Funções principais</a><a class="d3" href="#fórmulas">Fórmulas</a><a class="d2" href="#5-design-e-identidade-visual">5. Design e identidade visual</a><a class="d2" href="#6-como-visualizar-ou-executar">6. Como visualizar ou executar</a><a class="d2" href="#7-pendências-e-próximos-passos-visíveis">7. Pendências e próximos passos visíveis</a><a class="d2" href="#8-lacunas-e-inconsistências">8. Lacunas e inconsistências</a><a class="d2" href="#9-fontes">9. Fontes</a></aside></div></main>
+<script type="module">window.PD_MERMAID="https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.esm.min.mjs"</script><script>window.PD_ROOT="../../"</script><script src="../../_static/app.js"></script></body></html>

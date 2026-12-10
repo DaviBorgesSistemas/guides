@@ -5,7 +5,7 @@
 | Ficha | |
 |---|---|
 | Estado | prototipo |
-| Atualizado em | 2026-12-07 |
+| Atualizado em | 2026-12-10 |
 | Plataforma | App de campo Android e iOS; site, portal e painel na web |
 | Stack | Flutter (campo) e Next.js (web), Supabase/Postgres, serviço Node/TypeScript para PDF (planejado); o protótipo é HTML, CSS e JS puros |
 | Código | ainda não há (só o [protótipo](prototipo/index.html)) |
@@ -93,6 +93,8 @@ A identidade é a **da cliente**, Fidelix & Cavalcante: azul-marinho e dourado d
 | Dourado legível sobre branco | `#8A6A00` | Contraste para texto |
 | Fundo / superfície / texto | `#F5F6F8` / `#FFFFFF` / `#0C2543` | |
 | Gravidade leve / moderada / grave | `#1F8A55` / `#B26B00` / `#C2382B` | Semânticas, fora da marca |
+
+**Forma e movimento:** cartões de 16px com fio de 1px e sombras em camadas, controles de 10px, botão primário dourado em degradê, rótulos pequenos em caixa-alta e números tabulares. Animações de entrada em cascata, revelação ao rolar, contadores nos indicadores, modais com mola e scrim com blur; tudo desligado com `prefers-reduced-motion` (ver [motion.js](prototipo/shared/motion.js)).
 
 **Ícone do app de campo:** [icon.svg](assets/icon.svg), o símbolo do losango dourado da logo da empresa, sobre o azul-marinho. O banner usa a logo completa.
 

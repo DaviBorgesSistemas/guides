@@ -139,7 +139,7 @@ guides/
     │   └── 04-versoes/                                # Sistemas existentes que quero recriar (Skoob, Oku, sistemashugo)
     └── projects-docs/                                 # Um projeto por pasta: docs, protótipo, design e código (status em ORDEM-PROJETOS.md)
         ├── evolift/  tagfit/  vistoria/  folio/  meeplar/  finance/  utilitarios/  nexus-core/
-        └── estante/  cafe/  instagram-clone-docs/  geracaosonora/  music-school-admin/  Anagennesi/  beatspan/  progride/
+        └── estante/  cafe/  anil/  geracaosonora/  music-school-admin/  Anagennesi/  beatspan/  progride/
 ```
 
 ## Conteúdo Detalhado
@@ -265,7 +265,7 @@ Livro completo: [guides/impressao-3d/README.md](guides/impressao-3d/README.md). 
 | **TEMPLATE** | Prompt para gerar uma documentação técnica extensa de um sistema com backend. |
 | **Ideias** | Banco de ideias: trilha Flutter, catálogo de 26 SaaS, produtos offline-first, arquitetura ERP/CRM e sistemas para recriar. Índice em `ideias/README.md`. |
 | **Vistoria** | Vistoria de imóveis: pesquisa, arquitetura offline e protótipos (web e app). |
-| **Instagram Clone Docs** | Documentação arquitetural completa de um clone do Instagram (Flutter + Golang). |
+| **Anil (antes Instagram Clone)** | Documentação arquitetural completa de um clone do Instagram (Flutter + Golang). |
 | **Tagfit** | App de academia com NFC: usuário aproxima o celular da máquina e registra a série. |
 | **NFC Lab** | Arquitetura Flutter NFC Lab, guia ESP32 + Flutter + NFC + BLE + Supabase e backend (nível 4). |
 | **Nexus Core** | Documentação, estado atual e proposta de roadmap. |

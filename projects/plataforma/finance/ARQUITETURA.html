@@ -5,8 +5,8 @@
 <div class="search"><input id="q" type="search" placeholder="Buscar em todos os projetos…" autocomplete="off"><div id="res" hidden></div></div>
 <button id="theme" type="button" title="Alternar claro/escuro">◐</button></header>
 <main class="wrap"><section class="phead"><img class="plogo" src="assets/logo.svg" alt=""><div><h1>Finanças</h1><p>finanças pessoais, de casal e de família</p><div class="chips"><span class="chip estado e-desenvolvimento">desenvolvimento</span><span class="chip">Web e celular</span></div></div></section>
-<nav class="tabs"><a href="index.html" class="on">Documentação</a><a href="_prototipos.html" class="">Protótipos</a><a href="_assets.html" class="">Assets <small>3</small></a><a href="_design.html" class="">Design</a></nav>
-<div class="cols"><aside class="docs"><b>Documentos</b><a href="index.html" class="">Documentação<small>DOCUMENTACAO.md</small></a><a href="ARQUITETURA.html" class="on">Arquitetura<small>ARQUITETURA.md</small></a></aside>
+<nav class="tabs"><a href="index.html" class="on">Documentação</a><a href="_prototipos.html" class="">Protótipos <small>2</small></a><a href="_assets.html" class="">Assets <small>7</small></a><a href="_design.html" class="">Design</a></nav>
+<div class="cols"><aside class="docs"><b>Documentos</b><a href="index.html" class="">Documentação<small>DOCUMENTACAO.md</small></a><a href="ARQUITETURA.html" class="on">Arquitetura<small>ARQUITETURA.md</small></a><a href="CLAUDE.html" class="">Contexto do projeto<small>CLAUDE.md</small></a><a href="README.html" class="">Finanças (web e celular)<small>README.md</small></a></aside>
 <article class="md"><h1 id="finanças-arquitetura">Finanças — Arquitetura<a class="anchor" href="#finanças-arquitetura" aria-label="link para esta seção">#</a></h1>
 <blockquote>
 <p>Atualizado em 2026-12-08. Base: o código desta pasta (não há commit próprio; o projeto ainda não tem repositório separado).</p>
@@ -22,11 +22,11 @@
     B --&gt; D[(&quot;Supabase: Postgres + RLS&quot;)]
     A --&gt; E[&quot;lib.ts: regras puras de dinheiro&quot;]</pre>
 <ul>
-<li><strong>Interface</strong> (<span class="ext" title="Este arquivo fica fora da plataforma">src/App.tsx</span>, <span class="ext" title="Este arquivo fica fora da plataforma">src/pages.tsx</span>, <span class="ext" title="Este arquivo fica fora da plataforma">src/ui.tsx</span>): seis páginas, seletor de mês e de espaço, login. Toda gravação passa por <code>run</code>, que recusa uma segunda gravação enquanto a primeira não termina e recarrega os dados no fim.</li>
-<li><strong>Regras</strong> (<span class="ext" title="Este arquivo fica fora da plataforma">src/lib.ts</span>): funções puras sobre os tipos <code>Tx</code>, <code>Card</code>, <code>Goal</code> e <code>Debt</code>. Não conhecem rede nem tela, por isso são testadas direto.</li>
-<li><strong>Acesso a dados</strong> (<span class="ext" title="Este arquivo fica fora da plataforma">src/store.ts</span>): uma interface <code>Store</code> (<code>spaces</code>, <code>createSpace</code>, <code>invite</code>, <code>load</code>, <code>insert</code>, <code>update</code>, <code>remove</code>) com duas implementações. Sem variáveis do Supabase, usa a demonstração, que guarda tudo no <code>localStorage</code>; com elas, usa o Supabase.</li>
-<li><strong>Banco</strong> (<span class="ext" title="Este arquivo fica fora da plataforma">supabase/schema.sql</span>): tabelas, funções e políticas de RLS.</li>
-<li><strong>PWA</strong> (<span class="ext" title="Este arquivo fica fora da plataforma">public/</span>): manifesto e service worker.</li>
+<li><strong>Interface</strong> (<a href="src/App.tsx">src/App.tsx</a>, <a href="src/pages.tsx">src/pages.tsx</a>, <a href="src/ui.tsx">src/ui.tsx</a>): seis páginas, seletor de mês e de espaço, login. Toda gravação passa por <code>run</code>, que recusa uma segunda gravação enquanto a primeira não termina e recarrega os dados no fim.</li>
+<li><strong>Regras</strong> (<a href="src/lib.ts">src/lib.ts</a>): funções puras sobre os tipos <code>Tx</code>, <code>Card</code>, <code>Goal</code> e <code>Debt</code>. Não conhecem rede nem tela, por isso são testadas direto.</li>
+<li><strong>Acesso a dados</strong> (<a href="src/store.ts">src/store.ts</a>): uma interface <code>Store</code> (<code>spaces</code>, <code>createSpace</code>, <code>invite</code>, <code>load</code>, <code>insert</code>, <code>update</code>, <code>remove</code>) com duas implementações. Sem variáveis do Supabase, usa a demonstração, que guarda tudo no <code>localStorage</code>; com elas, usa o Supabase.</li>
+<li><strong>Banco</strong> (<a href="supabase/schema.sql">supabase/schema.sql</a>): tabelas, funções e políticas de RLS.</li>
+<li><strong>PWA</strong> (<a href="public/">public/</a>): manifesto e service worker.</li>
 </ul>
 <h2 id="2-decisões">2. Decisões<a class="anchor" href="#2-decisões" aria-label="link para esta seção">#</a></h2>
 <div class="tw"><table>
@@ -166,7 +166,7 @@
 <tbody><tr>
 <td>Supabase</td>
 <td>Auth, Postgres e RLS</td>
-<td><code>VITE_SUPABASE_URL</code> e <code>VITE_SUPABASE_ANON_KEY</code> em <code>.env</code> (ver <span class="ext" title="Este arquivo fica fora da plataforma">.env.example</span>); URL do app em Authentication</td>
+<td><code>VITE_SUPABASE_URL</code> e <code>VITE_SUPABASE_ANON_KEY</code> em <code>.env</code> (ver <a href=".env.example">.env.example</a>); URL do app em Authentication</td>
 </tr>
 <tr>
 <td>Hospedagem estática</td>
@@ -184,7 +184,7 @@
 </ul>
 <h2 id="8-testes-e-entrega">8. Testes e entrega<a class="anchor" href="#8-testes-e-entrega" aria-label="link para esta seção">#</a></h2>
 <ul>
-<li><code>npm test</code> roda o Vitest: <span class="ext" title="Este arquivo fica fora da plataforma">src/lib.test.ts</span> cobre as regras de dinheiro e <span class="ext" title="Este arquivo fica fora da plataforma">tests/rls.test.ts</span> executa o <code>schema.sql</code> num Postgres embutido (PGlite) com uma imitação mínima do auth, provando que cada pessoa só enxerga os espaços de que participa.</li>
+<li><code>npm test</code> roda o Vitest: <a href="src/lib.test.ts">src/lib.test.ts</a> cobre as regras de dinheiro e <a href="tests/rls.test.ts">tests/rls.test.ts</a> executa o <code>schema.sql</code> num Postgres embutido (PGlite) com uma imitação mínima do auth, provando que cada pessoa só enxerga os espaços de que participa.</li>
 <li><code>npm run build</code> roda <code>tsc --noEmit</code> e o build do Vite; a saída vai para <code>dist/</code>.</li>
 <li>O modo Supabase <strong>não foi testado contra um projeto real</strong>; as permissões foram testadas só no Postgres local. Não há CI nem deploy configurados.</li>
 </ul>

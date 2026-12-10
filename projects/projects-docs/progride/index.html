@@ -497,10 +497,141 @@
         .tip.open .th .ic { transform: rotate(180deg) }
 
         .note { margin: 0 20px 12px; background: #fdf0e0; color: #8a5414; border-radius: 18px; padding: 12px 14px; font-size: 11px; line-height: 1.55 }
+
+        /* ═══ v2: refinamento visual + motion (mesma identidade roxo/magenta) ═══ */
+        :root {
+            --ease: cubic-bezier(.22, 1, .36, 1); --spring: cubic-bezier(.34, 1.56, .64, 1);
+            --line: 0 0 0 1px rgba(76, 46, 160, .06);
+            --sh-sm: 0 0 0 1px rgba(76, 46, 160, .06), 0 1px 2px rgba(76, 46, 160, .05), 0 12px 22px -14px rgba(76, 46, 160, .26);
+            --sh: 0 0 0 1px rgba(76, 46, 160, .06), 0 2px 4px rgba(76, 46, 160, .05), 0 22px 36px -18px rgba(76, 46, 160, .34);
+        }
+        html { -webkit-text-size-adjust: 100% }
+        body { padding: 20px; -webkit-font-smoothing: antialiased }
+        body::before, body::after { content: ""; position: fixed; width: 60vmax; height: 60vmax; border-radius: 50%; filter: blur(90px); opacity: .45; pointer-events: none }
+        body::before { left: -22vmax; top: -28vmax; background: radial-gradient(circle, rgba(193, 60, 180, .4), transparent 65%); animation: drift 24s ease-in-out infinite alternate }
+        body::after { right: -24vmax; bottom: -30vmax; background: radial-gradient(circle, rgba(108, 60, 224, .4), transparent 65%); animation: drift 30s ease-in-out infinite alternate-reverse }
+        button { -webkit-tap-highlight-color: transparent }
+        button:focus-visible, input:focus-visible, .pcard:focus-visible, .brand a:focus-visible { outline: 2px solid var(--acc); outline-offset: 2px }
+
+        /* palco: painel da marca (só em telas largas) + aparelho */
+        .stage { position: relative; z-index: 1; display: flex; align-items: center; justify-content: center; gap: 88px; width: 100% }
+        .brand { display: none; flex: 1; max-width: 420px }
+        .brand .mk { display: flex; align-items: center; gap: 14px }
+        .brand .lg { width: 52px; height: 52px; border-radius: 15px; background: var(--grad); display: grid; place-items: center; box-shadow: 0 14px 26px -12px rgba(108, 60, 224, .8) }
+        .brand .lg svg { width: 30px; height: 30px; fill: none; stroke: #fff; stroke-width: 2.2; stroke-linecap: round; stroke-linejoin: round }
+        .brand .wm { font-size: 26px; font-weight: 700; letter-spacing: -.03em }
+        .brand h2 { font-size: 40px; line-height: 1.08; letter-spacing: -.035em; font-weight: 700; margin: 34px 0 14px; text-wrap: balance }
+        .brand h2 em { font-style: normal; background: var(--grad); -webkit-background-clip: text; background-clip: text; color: transparent }
+        .brand p { color: var(--mu); font-size: 15px; line-height: 1.65; margin: 0 0 26px; max-width: 380px }
+        .brand ul { list-style: none; display: grid; gap: 12px; margin-bottom: 30px }
+        .brand li { display: flex; align-items: center; gap: 12px; font-size: 14px; font-weight: 500 }
+        .brand li i { width: 32px; height: 32px; border-radius: 10px; background: var(--tint); color: var(--acc); display: grid; place-items: center; flex: none }
+        .brand li .ic { width: 17px; height: 17px }
+        .brand .lbl2 { font-size: 11px; font-weight: 600; letter-spacing: .1em; text-transform: uppercase; color: var(--mu); margin-bottom: 10px }
+        .brand nav { display: flex; flex-wrap: wrap; gap: 8px }
+        .brand nav button { padding: 8px 14px; border-radius: 99px; background: var(--s2); border: 0; box-shadow: var(--sh-sm); font-size: 12px; font-weight: 500; color: var(--mu); cursor: pointer; transition: all .25s var(--ease) }
+        .brand nav button:hover { background: var(--ink); color: #fff; transform: translateY(-2px) }
+        .brand > * { animation: rise .8s var(--ease) backwards }
+        .brand > :nth-child(2) { animation-delay: .1s } .brand > :nth-child(3) { animation-delay: .18s } .brand > :nth-child(4) { animation-delay: .26s } .brand > :nth-child(5) { animation-delay: .34s } .brand > :nth-child(6) { animation-delay: .42s }
+        @media (min-width: 980px) { .brand { display: block } }
+
+        .phone { flex: none; height: min(812px, calc(100dvh - 40px)); min-height: 600px; border: 9px solid #fff; box-shadow: 0 0 0 1px rgba(108, 60, 224, .1), 0 50px 90px -34px rgba(60, 30, 140, .5); animation: phone-in .9s var(--ease) backwards }
+        @media (max-width: 600px) {
+            body { padding: 0 } .stage { display: block }
+            .phone { width: 100vw; height: 100dvh; min-height: 0; border: 0; animation: none }
+        }
+
+        /* cabeçalhos, rótulos, números */
+        .slabel { font-size: 12px; font-weight: 600; letter-spacing: .09em; text-transform: uppercase; color: var(--mu); margin: 22px 0 10px }
+        .slabel small { font-size: 11px; letter-spacing: 0; text-transform: none }
+        .phdr h1 { font-size: 28px; letter-spacing: -.035em }
+        .badge, .chip { font-variant-numeric: tabular-nums }
+        .card, .list, .week { border-radius: 18px }
+        .pcard { border-radius: 18px }
+        .hero { border-radius: 24px; box-shadow: 0 1px 0 rgba(255, 255, 255, .3) inset, 0 22px 36px -18px rgba(108, 60, 224, .8) }
+        .hero .k, .stat span, .lmeta, .week-h span { letter-spacing: .02em }
+        .stat { border-radius: 16px; box-shadow: var(--sh-sm) }
+        .stat b, .step, .lend, .day small { font-variant-numeric: tabular-nums }
+
+        /* controles */
+        .back, .icon-btn { box-shadow: var(--sh-sm); transition: transform .2s var(--ease) }
+        .back:active, .icon-btn:active, .adj button:active, .num-in button:active { transform: scale(.9) }
+        .btn { transition: transform .25s var(--ease), box-shadow .25s var(--ease), opacity .15s }
+        .btn:active { transform: scale(.97); opacity: .9 }
+        .bp:hover { box-shadow: 0 1px 0 rgba(255, 255, 255, .3) inset, 0 14px 26px -10px rgba(108, 60, 224, .9) }
+        .bp { box-shadow: 0 1px 0 rgba(255, 255, 255, .3) inset, 0 10px 22px -10px rgba(108, 60, 224, .75) }
+        .fc { transition: background .3s var(--ease), color .25s, transform .2s var(--ease) }
+        .fc:active { transform: scale(.95) }
+        .pcard { transition: transform .3s var(--ease), box-shadow .3s var(--ease) }
+        .pcard:hover { transform: translateY(-3px); box-shadow: var(--sh) }
+        .pcard:active { transform: scale(.97) }
+        .lrow { transition: opacity .15s }
+        .opt { transition: border-color .25s, background .25s, color .25s, transform .2s var(--ease) }
+        .opt:active { transform: scale(.98) }
+        .day { transition: transform .2s var(--ease) } .day:active { transform: scale(.94) }
+        .adj button, .num-in button { transition: transform .2s var(--ease), background .2s }
+        .nb .nb-i { transition: background .3s var(--ease) }
+        .nb.on .ic { animation: tabpop .5s var(--spring) }
+        .nb.fab .nb-i { transition: transform .25s var(--spring) } .nb.fab:active .nb-i { transform: scale(.9) }
+        .tip .tb { display: grid; grid-template-rows: 0fr; margin-top: 0; opacity: 0; transition: grid-template-rows .4s var(--ease), opacity .3s, margin .3s }
+        .tip .tb > div { overflow: hidden }
+        .tip.open .tb { display: grid; grid-template-rows: 1fr; opacity: 1; margin-top: 10px }
+        .tip .th .ic { transition: transform .35s var(--spring) }
+        .toast { transition: opacity .25s var(--ease), transform .45s var(--spring) }
+
+        /* telas: a troca de tela entra com direção (JS marca .in-fwd/.in-back/.in-root) */
+        .scr { transform: none; transition: opacity .2s var(--ease) }
+        .scr.on { transform: none }
+        .scr.in-fwd { animation: in-fwd .5s var(--ease) backwards }
+        .scr.in-back { animation: in-back .5s var(--ease) backwards }
+        .scr.in-root { animation: in-root .45s var(--ease) backwards }
+        .enter .rv { animation: rise .6s var(--ease) backwards; animation-delay: calc(var(--i, 0) * 45ms + 60ms) }
+        .enter .bar i { transform-origin: left; animation: growx .9s var(--ease) .25s backwards }
+        .enter .day.done, .enter .day.next { animation: pop .5s var(--spring) backwards; animation-delay: calc(.2s + var(--k, 0) * 30ms) }
+        .hero::before { animation: float 9s ease-in-out infinite } .hero::after { animation: float 12s ease-in-out infinite reverse }
+        .enter .hero::before { animation-play-state: running }
+        .nb.fab .nb-i { animation: fabglow 3.2s ease-in-out infinite }
+
+        /* sessão */
+        #arc { transition: stroke-dashoffset .3s linear }
+        .ring { animation: pop .55s var(--spring) backwards }
+        .step.on { animation: stepon .6s var(--spring) }
+        .done-ic { animation: pop .7s var(--spring) .1s backwards }
+        .done-ic .ic path { stroke-dasharray: 40; animation: draw .6s var(--ease) .45s backwards }
+        .center, .done-ic + .center { animation: rise .6s var(--ease) .3s backwards }
+        .empty .tile { animation: float 6s ease-in-out infinite }
+
+        @keyframes rise { from { opacity: 0; transform: translateY(16px) } }
+        @keyframes drift { to { transform: translate(8vmax, 6vmax) scale(1.15) } }
+        @keyframes phone-in { from { opacity: 0; transform: translateY(24px) scale(.97) } }
+        @keyframes in-fwd { from { opacity: 0; transform: translateX(26px) } }
+        @keyframes in-back { from { opacity: 0; transform: translateX(-26px) } }
+        @keyframes in-root { from { opacity: 0; transform: translateY(8px) } }
+        @keyframes pop { 0% { transform: scale(0); opacity: 0 } 60% { transform: scale(1.12) } 100% { transform: scale(1); opacity: 1 } }
+        @keyframes growx { from { transform: scaleX(0) } }
+        @keyframes float { 0%, 100% { transform: translateY(0) } 50% { transform: translateY(-6px) } }
+        @keyframes draw { from { stroke-dashoffset: 40 } }
+        @keyframes tabpop { 0% { transform: translateY(0) scale(1) } 40% { transform: translateY(-4px) scale(1.18) } 100% { transform: none } }
+        @keyframes stepon { 0% { transform: scale(1) } 40% { transform: scale(1.12) } 100% { transform: scale(1) } }
+        @keyframes fabglow { 0%, 100% { box-shadow: 0 12px 24px -10px rgba(108, 60, 224, .8) } 50% { box-shadow: 0 16px 32px -8px rgba(193, 60, 180, .95) } }
+        @media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation: none !important; transition: none !important } }
     </style>
 </head>
 
 <body>
+    <div class="stage">
+    <aside class="brand" aria-label="Sobre o Progride">
+        <div class="mk"><span class="lg"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 17l5-5 4 4 7-8M15 8h5v5" /></svg></span><span class="wm">Progride</span></div>
+        <h2>Treine em casa, <em>um desafio</em> de cada vez.</h2>
+        <p>Flexões, barra, agachamento, abdominal, corrida e alongamento. Cada plano parte do seu teste e avança semana a semana até a meta.</p>
+        <ul>
+            <li><i><svg class="ic" viewBox="0 0 24 24"><path d="M5 12l4 4 10-10" /></svg></i>Teste inicial e plano sob medida</li>
+            <li><i><svg class="ic" viewBox="0 0 24 24"><circle cx="12" cy="13" r="8" /><path d="M12 9v4l3 2M9 3h6" /></svg></i>Timer de séries e descansos guiados</li>
+            <li><i><svg class="ic" viewBox="0 0 24 24"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2" /></svg></i>Recordes e histórico salvos no aparelho</li>
+        </ul>
+        <div class="lbl2">Ir para</div>
+        <nav><button data-bgo="home">Início</button><button data-bgo="progs">Desafios</button><button data-bgo="stats">Progresso</button><button data-bgo="tips">Dicas</button><button data-bgo="train">Treinar agora</button></nav>
+    </aside>
     <div class="phone">
         <div class="sb"><span class="t" id="clock">9:41</span><span>Progride</span></div>
 
@@ -522,6 +653,7 @@
         </nav>
 
         <div class="toast" id="toast"></div>
+    </div>
     </div>
 
     <script>
@@ -787,7 +919,28 @@
             document.querySelectorAll('.scr').forEach(s => s.classList.toggle('on', s.id === 's-' + id));
             document.querySelectorAll('.nb[data-go]').forEach(b => b.classList.toggle('on', b.dataset.go === id));
             $('#nav').classList.toggle('hide', id === 'sess');
-            $('#s-' + id).scrollTop = 0;
+            const sc = $('#s-' + id); sc.scrollTop = 0;
+            enter(sc, TABS.includes(id) ? 'in-root' : push === false ? 'in-back' : 'in-fwd');
+        }
+
+        /* movimento: entrada em cascata e contadores (só na troca de tela) */
+        const RM = matchMedia('(prefers-reduced-motion: reduce)').matches;
+        function countUp(root) {
+            if (RM) return;
+            root.querySelectorAll('.cu').forEach(el => {
+                const n = parseInt(el.textContent, 10); if (!(n > 0)) return;
+                const t0 = performance.now();
+                (function f(now) { const p = Math.min(1, (now - t0) / 900); el.textContent = Math.round(n * (1 - Math.pow(1 - p, 3))); if (p < 1) requestAnimationFrame(f) })(t0);
+            });
+        }
+        function enter(sc, kind) {
+            if (RM) return;
+            sc.classList.remove('enter', 'in-fwd', 'in-back', 'in-root'); void sc.offsetWidth;
+            let i = 0;
+            [...sc.children].forEach(el => (el.matches('.pgrid, .stats') ? [...el.children] : [el]).forEach(c => { c.classList.add('rv'); c.style.setProperty('--i', Math.min(i++, 10)) }));
+            sc.querySelectorAll('.day').forEach((d, k) => d.style.setProperty('--k', k % 12));
+            sc.classList.add('enter', kind); countUp(sc);
+            clearTimeout(sc._t); sc._t = setTimeout(() => sc.classList.remove('enter', kind), 1700);
         }
         function back() { go(stack.pop() || 'home', false) }
 
@@ -835,9 +988,9 @@
                 <div class="phdr"><div><h1>${hi}!</h1><p>${new Date().toLocaleDateString('pt-BR', { weekday: 'long', day: 'numeric', month: 'long' })}</p></div><span class="badge">${ic('flame')} ${streak()} dia${streak() === 1 ? '' : 's'}</span></div>
                 ${hero}
                 <div class="stats">
-                    <div class="stat"><b>${st.log.length}</b><span>treinos</span></div>
-                    <div class="stat"><b>${reps}</b><span>repetições</span></div>
-                    <div class="stat"><b>${mins}</b><span>minutos</span></div>
+                    <div class="stat"><b class="cu">${st.log.length}</b><span>treinos</span></div>
+                    <div class="stat"><b class="cu">${reps}</b><span>repetições</span></div>
+                    <div class="stat"><b class="cu">${mins}</b><span>minutos</span></div>
                 </div>
                 ${mine.length ? `<div class="slabel">Seus desafios<small>${mine.length} ativo${mine.length > 1 ? 's' : ''}</small></div><div class="pgrid">${mine.map(pcard).join('')}</div>` : ''}
                 ${rest.length ? `<div class="slabel">${mine.length ? 'Explorar' : 'Desafios'}</div><div class="pgrid">${rest.map(pcard).join('')}</div>` : ''}`;
@@ -1080,7 +1233,7 @@
             $('#s-tips').innerHTML = `
                 <div class="phdr"><div><h1>Dicas</h1><p>Técnica, respiração e erros comuns</p></div></div>
                 <div class="filter-row">${PR.map(x => `<button class="fc ${x.id === f ? 'on' : ''}" onclick="view.tipsFilter='${x.id}';rTips()">${x.short}</button>`).join('')}</div>
-                ${TIPS[f].map((t, i) => `<div class="card tip ${i === 0 ? 'open' : ''}" onclick="this.classList.toggle('open')"><div class="th"><div class="tile ${p.col}" style="width:34px;height:34px;border-radius:12px">${ic(i === 0 ? p.id : 'target')}</div><b>${t[0]}</b>${ic('down')}</div><div class="tb">${t[1]}</div></div>`).join('')}
+                ${TIPS[f].map((t, i) => `<div class="card tip ${i === 0 ? 'open' : ''}" onclick="this.classList.toggle('open')"><div class="th"><div class="tile ${p.col}" style="width:34px;height:34px;border-radius:12px">${ic(i === 0 ? p.id : 'target')}</div><b>${t[0]}</b>${ic('down')}</div><div class="tb"><div>${t[1]}</div></div></div>`).join('')}
                 <div class="note">Os planos são uma referência geral. Se tiver dor, lesão ou alguma condição de saúde, converse com um profissional antes de começar. Dor aguda é sinal para parar.</div>`;
         }
 
@@ -1093,6 +1246,7 @@
         };
         const clk = () => $('#clock').textContent = new Date().toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' });
         clk(); setInterval(clk, 30000);
+        document.querySelectorAll('[data-bgo]').forEach(b => b.onclick = () => b.dataset.bgo === 'train' ? $('#fab').click() : go(b.dataset.bgo));
         go('home', false);
     </script>
 </body>

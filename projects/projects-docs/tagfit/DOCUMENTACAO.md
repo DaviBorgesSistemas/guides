@@ -5,12 +5,12 @@
 | Ficha | |
 |---|---|
 | Estado | prototipo |
-| Atualizado em | 2026-12-07 |
+| Atualizado em | 2026-12-10 |
 | Plataforma | Android (planejado), só pt-BR |
 | Stack | Flutter, Hive e `go_router` (planejado); o protótipo é HTML |
 | Código | ainda não há (só o [protótipo HTML](prototipo/tagfit.html)) |
 
-> **Fonte:** o protótipo, o conceito original (antigo `gymtag.md`, hoje em [ARQUITETURA.md](ARQUITETURA.md)) e [ORDEM-PROJETOS.md](../../ORDEM-PROJETOS.md). O app se chamava **GymTag** até 2026-12-07. A triagem da seção 2 é **proposta**, ainda não revisada. O protótipo não foi reaberto no navegador nesta revisão **(não verificado)**.
+> **Fonte:** o protótipo, o conceito original (antigo `gymtag.md`, hoje em [ARQUITETURA.md](ARQUITETURA.md)) e [ORDEM-PROJETOS.md](../../ORDEM-PROJETOS.md). O app se chamava **GymTag** até 2026-12-07. A triagem da seção 2 é **proposta**, ainda não revisada. O visual do protótipo foi refeito e conferido no Chrome em 2026-12-10 (telas principais, sem erros de console).
 
 ## 1. Visão
 
@@ -117,13 +117,13 @@ Sessões, séries e histórico ficam no Hive, no aparelho. O catálogo de máqui
 
 ## 6. Identidade visual
 
-**Estilo:** **Tátil**, de etiqueta NFC. Contorno de tinta de 2px, sombra dura que afunda ao toque, cartões com cara de tag (furo de cordão, picote tracejado) e números em mono. Continua claro, sobre um papel cru com pontos, e o degradê índigo → ciano fica para o que é "sinal": o botão NFC, o cartão do treino e o anel de leitura. O destaque é o **volt**, para a aba ativa, o dia de hoje, selos e o botão sobre o degradê. O "T" é a inicial de tag, com a barra superior de um halter e dois arcos de sinal NFC ao lado do cabo.
+**Estilo:** claro e refinado, sobre papel cru. Cartões com fio de 1px e sombras em camadas, raios de 14–18px, controles ativos em tinta escura e números em mono. O degradê índigo → ciano fica para o que é "sinal": o botão NFC, o cartão do treino e o anel de leitura. O destaque é o **volt**, para o dia de hoje, selos e o botão sobre o degradê. O movimento é suave (transição de tela com direção, entrada em cascata, contadores, gráficos que crescem, indicador deslizante na barra inferior, sheets com mola) e se desliga com `prefers-reduced-motion`; em telas largas (≥980px) um painel da marca com atalhos fica ao lado do celular. O "T" é a inicial de tag, com a barra superior de um halter e dois arcos de sinal NFC ao lado do cabo.
 
 | Papel | Cor |
 |---|---|
-| Fundo da página / telas | `#DCDACF` / `#F6F4EE` |
+| Fundo da página / telas | `#E6E4DB` / `#F6F4EE` |
 | Cartão | `#FFFFFF` |
-| Tinta (contorno e sombra) | `#151B30` |
+| Tinta (controle ativo) / fio dos cartões | `#151B30` / `#E3E0D4` |
 | Acento principal | `#4559E8` |
 | Acento secundário | `#2BB3E0` |
 | Degradê | `#4559E8` → `#3A8EE6` → `#2BB3E0` |

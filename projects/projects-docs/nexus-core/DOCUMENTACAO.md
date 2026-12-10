@@ -5,7 +5,7 @@
 | Ficha | |
 |---|---|
 | Estado | prototipo |
-| Atualizado em | 2026-12-08 |
+| Atualizado em | 2026-12-10 |
 | Plataforma | Web primeiro (Flutter Web), depois Android e iOS |
 | Stack | Flutter (destino). Referência: React, TypeScript e Tailwind, sem backend |
 | Código | ainda não há app Flutter. Os repositórios citados no [ESTADO-ATUAL.md](ESTADO-ATUAL.md) (`nexus_core` e `Visual-Reskin-Proposal-layout`) **não estão** em `C:\Projetos\mine` (não verificado) |
@@ -99,7 +99,7 @@ A `ARQUITETURA.md` ainda não existe e será necessária para passar a `especifi
 
 ## 6. Identidade visual
 
-**Estilo:** limpo e corporativo, azul profundo com um acento laranja nos botões de ação.
+**Estilo:** limpo e corporativo, azul profundo com um acento laranja nos botões de ação. O protótipo HTML mantém a assinatura de blueprint (marcas de registro, sombras deslocadas, títulos em mono) e ganhou animações (entrada do hero, contadores, revelação ao rolar, link da seção ativa, troca de telas e abas do painel, `prefers-reduced-motion`) e correções no tema escuro (barra lateral e cartões de projeto).
 
 ![O logo do Nexus Core](assets/logo.svg)
 

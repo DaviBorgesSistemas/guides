@@ -1,0 +1,328 @@
+<!doctype html><html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Anil — rede social em Flutter e Go · Anil</title><link rel="stylesheet" href="../_static/app.css">
+<style>:root{--accent:#413fd6}html[data-theme=dark]{--accent:#413fd6}</style>
+<script>(function(){var t=localStorage.getItem('pd-theme')||(matchMedia('(prefers-color-scheme:dark)').matches?'dark':'light');document.documentElement.dataset.theme=t})()</script></head><body class="proj"><header class="top"><a class="brand" href="../index.html"><span class="dot"></span>Projetos</a>
+<div class="search"><input id="q" type="search" placeholder="Buscar em todos os projetos…" autocomplete="off"><div id="res" hidden></div></div>
+<button id="theme" type="button" title="Alternar claro/escuro">◐</button></header>
+<main class="wrap"><section class="phead"><img class="plogo" src="assets/logo.svg" alt=""><div><h1>Anil</h1><p>rede social em Flutter e Go</p><div class="chips"><span class="chip estado e-especificado">especificado</span><span class="chip">Android</span></div></div></section>
+<nav class="tabs"><a href="index.html" class="on">Documentação</a><a href="_prototipos.html" class="">Protótipos</a><a href="_assets.html" class="">Assets <small>3</small></a><a href="_design.html" class="">Design</a></nav>
+<div class="cols"><aside class="docs"><b>Documentos</b><a href="index.html" class="on">Documentação<small>DOCUMENTACAO.md</small></a><a href="ARQUITETURA.html" class="">Arquitetura<small>ARQUITETURA.md</small></a><a href="STITCH-PROMPTS.html" class="">Prompts do Stitch<small>STITCH-PROMPTS.md</small></a></aside>
+<article class="md"><h1 id="anil-rede-social-em-flutter-e-go">Anil — rede social em Flutter e Go<a class="anchor" href="#anil-rede-social-em-flutter-e-go" aria-label="link para esta seção">#</a></h1>
+<p><img src="assets/banner.svg" alt="Anil: rede social em Flutter e Go" loading="lazy"></p>
+<div class="tw"><table>
+<thead>
+<tr>
+<th>Ficha</th>
+<th></th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Estado</td>
+<td>especificado</td>
+</tr>
+<tr>
+<td>Atualizado em</td>
+<td>2026-12-10</td>
+</tr>
+<tr>
+<td>Plataforma</td>
+<td>Android, iOS e web/PWA (Flutter)</td>
+</tr>
+<tr>
+<td>Stack</td>
+<td>Flutter e Riverpod; Go com Gin e GORM; PostgreSQL, Redis, WebSocket e Cloudinary</td>
+</tr>
+<tr>
+<td>Código</td>
+<td>ainda não há (só documentação e 26 telas geradas no Google Stitch)</td>
+</tr>
+</tbody></table></div>
+<blockquote>
+<p><strong>Fonte:</strong> a <a href="ARQUITETURA.html">ARQUITETURA.md</a> (904 linhas, 5 partes: decisões, arquitetura, boas práticas, roteiro, prompt de UI) e o <a href="STITCH-PROMPTS.html">STITCH-PROMPTS.md</a>. Este arquivo é a porta de entrada; o detalhe técnico (schema SQL, rotas, Dockerfile, CI) mora na ARQUITETURA. É um projeto de estudo de arquitetura: &quot;um clone do Instagram com identidade própria&quot;. A triagem da seção 2 é <strong>proposta</strong>.</p>
+</blockquote>
+<h2 id="1-visão">1. Visão<a class="anchor" href="#1-visão" aria-label="link para esta seção">#</a></h2>
+<p><strong>Em uma frase:</strong> uma rede social de fotos com feed, stories, direct e notificações em tempo real, com um único código Flutter para celular e web.</p>
+<p><strong>Problema e público:</strong> o projeto existe para quem vai desenvolver: reúne as decisões tecnológicas justificadas, o modelo de dados, o contrato de API e o roteiro de um produto de alta leitura, escrita em rajadas e muitos relacionamentos (posts, curtidas, seguidores). O documento cita &quot;+95%&quot; de reaproveitamento de código entre mobile e web.</p>
+<p><strong>Princípios</strong></p>
+<ol>
+<li><strong>Um código só</strong> para iOS, Android e web.</li>
+<li><strong>Camadas isoladas:</strong> handlers não acessam o banco; services não conhecem HTTP nem SQL; só os repositories tocam o SQL.</li>
+<li><strong>Tempo real barato:</strong> uma conexão WebSocket por usuário e Redis Pub/Sub para escalar.</li>
+<li><strong>Identidade própria</strong>, não cópia visual (seção 6).</li>
+</ol>
+<h2 id="2-escopo">2. Escopo<a class="anchor" href="#2-escopo" aria-label="link para esta seção">#</a></h2>
+<p>Triagem <strong>proposta</strong>: a ARQUITETURA define 10 sprints, sem separar MVP.</p>
+<div class="tw"><table>
+<thead>
+<tr>
+<th>Funcionalidade</th>
+<th>Triagem</th>
+<th>Observação</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Cadastro, login e refresh de token</td>
+<td>essencial</td>
+<td>Verificação de e-mail &quot;fora do MVP&quot;</td>
+</tr>
+<tr>
+<td>Posts com carrossel e feed paginado por cursor</td>
+<td>essencial</td>
+<td>Upload via Cloudinary</td>
+</tr>
+<tr>
+<td>Curtidas, comentários e salvos</td>
+<td>essencial</td>
+<td></td>
+</tr>
+<tr>
+<td>Seguir, contas privadas e perfil</td>
+<td>essencial</td>
+<td>Falta a rota de aprovar pedido pendente</td>
+</tr>
+<tr>
+<td>Explorar e busca de usuários</td>
+<td>depois</td>
+<td>Sem endpoint dedicado a Explorar</td>
+</tr>
+<tr>
+<td>Stories de 24 h</td>
+<td>depois</td>
+<td>Sem destaques nem &quot;visto&quot; modelados</td>
+</tr>
+<tr>
+<td>Direct em tempo real</td>
+<td>depois</td>
+<td></td>
+</tr>
+<tr>
+<td>Notificações em tempo real</td>
+<td>depois</td>
+<td></td>
+</tr>
+<tr>
+<td>Configurações, privacidade e &quot;esqueci minha senha&quot;</td>
+<td>depois</td>
+<td>Sem endpoints</td>
+</tr>
+<tr>
+<td>Menções e Reels</td>
+<td>cortar do MVP</td>
+<td>Aparecem no schema ou na navegação, sem especificação</td>
+</tr>
+</tbody></table></div>
+<p><strong>MVP:</strong> do Sprint 0 ao 6: auth, posts, feed, curtidas, comentários, salvos e seguir. <strong>Pronto quando</strong> duas contas se seguem, postam e veem o feed uma da outra. A <span class="ext" title="Este arquivo fica fora da plataforma">ORDEM-PROJETOS.md</span> recomenda cortar para feed, perfil e direct.</p>
+<h2 id="3-telas-e-fluxos">3. Telas e fluxos<a class="anchor" href="#3-telas-e-fluxos" aria-label="link para esta seção">#</a></h2>
+<div class="tw"><table>
+<thead>
+<tr>
+<th>Tela</th>
+<th>O que se faz nela</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Login e Cadastro</td>
+<td>Entrar, &quot;esqueci minha senha&quot;, cadastrar com indicador de força da senha e termos</td>
+</tr>
+<tr>
+<td>Feed</td>
+<td>Ver stories (círculos de 64 px com borda em gradiente se não vistos) e posts com scroll infinito, carrossel, curtir, comentar, compartilhar e salvar</td>
+</tr>
+<tr>
+<td>Perfil</td>
+<td>Avatar, contadores, bio, &quot;Editar perfil&quot; ou &quot;Seguir&quot; e &quot;Mensagem&quot;, destaques e grade de 3 colunas</td>
+</tr>
+<tr>
+<td>Criação de post</td>
+<td>Escolher na galeria ou câmera; legenda, localização e &quot;Compartilhar&quot;</td>
+</tr>
+<tr>
+<td>Explorar</td>
+<td>Grade de 3 colunas com itens variados e carregamento infinito</td>
+</tr>
+<tr>
+<td>Direct (lista e chat)</td>
+<td>Conversas com ponto de não lida; bolhas, &quot;digitando...&quot; e anexo</td>
+</tr>
+<tr>
+<td>Notificações</td>
+<td>Agrupadas em &quot;Hoje&quot;, &quot;Esta semana&quot; e &quot;Mais antigas&quot;</td>
+</tr>
+<tr>
+<td>Comentários e Configurações</td>
+<td>Bottom sheet de comentários; editar perfil, privacidade, notificações, tema e sair</td>
+</tr>
+</tbody></table></div>
+<p>Navegação inferior de 5 ícones (Home, Buscar, Criar, Reels/Explorar, Perfil) e Sidebar no desktop. Microinterações: curtir escala de 1 a 1,3 e volta (duplo toque mostra um coração grande), skeletons com shimmer e transições slide (mobile) e fade (modais). Responsivo em 375, 768 e 1024 px.</p>
+<p><strong>Fluxo principal</strong></p>
+<pre class="mermaid" data-src="flowchart LR
+    A[&quot;Cadastro&quot;] --&gt; B[&quot;Login: JWT 15 min + refresh&quot;] --&gt; C[&quot;Seguir contas&quot;] --&gt; D[&quot;Feed&quot;] --&gt; E[&quot;Curtir e comentar&quot;] --&gt; F[&quot;Notificação em tempo real&quot;]
+    B --&gt; G[&quot;Criar post&quot;] --&gt; D">flowchart LR
+    A[&quot;Cadastro&quot;] --&gt; B[&quot;Login: JWT 15 min + refresh&quot;] --&gt; C[&quot;Seguir contas&quot;] --&gt; D[&quot;Feed&quot;] --&gt; E[&quot;Curtir e comentar&quot;] --&gt; F[&quot;Notificação em tempo real&quot;]
+    B --&gt; G[&quot;Criar post&quot;] --&gt; D</pre>
+<h2 id="4-regras-de-negócio">4. Regras de negócio<a class="anchor" href="#4-regras-de-negócio" aria-label="link para esta seção">#</a></h2>
+<ol>
+<li>Username e e-mail são únicos; senha com <code>bcrypt</code> (custo 12).</li>
+<li>Access token JWT de 15 min e refresh token de 30 dias, persistido para poder ser revogado. Na web o refresh vai em cookie <code>HttpOnly; Secure; SameSite=Strict</code>; no mobile vai no corpo e fica em <code>flutter_secure_storage</code>.</li>
+<li>Um usuário não segue a si mesmo (CHECK no banco); seguir conta privada gera <code>status = pending</code>.</li>
+<li>Curtir e salvar são únicos por par usuário-post.</li>
+<li>Um story expira 24 h depois de criado.</li>
+<li>O feed é paginado por cursor e é invalidado no cache quando alguém que o usuário segue posta.</li>
+<li>Upload valida o Content-Type real e limita 10 MB; nunca se loga senha nem token.</li>
+</ol>
+<h2 id="5-dados-e-arquitetura">5. Dados e arquitetura<a class="anchor" href="#5-dados-e-arquitetura" aria-label="link para esta seção">#</a></h2>
+<pre class="mermaid" data-src="flowchart TB
+    C[&quot;Flutter: iOS, Android, Web/PWA&quot;] --&gt;|&quot;Dio, HTTPS + JWT&quot;| G[&quot;API Go com Gin: CORS, auth, rate limit&quot;]
+    C --&gt;|&quot;WSS&quot;| G
+    G --&gt; S[&quot;Serviços&quot;] --&gt; R[&quot;Repositórios&quot;]
+    R --&gt; P[(&quot;PostgreSQL&quot;)]
+    G --&gt; X[(&quot;Redis: cache, refresh tokens, pub/sub&quot;)]
+    C -.-&gt;|&quot;mídia&quot;| M[&quot;Cloudinary&quot;]">flowchart TB
+    C[&quot;Flutter: iOS, Android, Web/PWA&quot;] --&gt;|&quot;Dio, HTTPS + JWT&quot;| G[&quot;API Go com Gin: CORS, auth, rate limit&quot;]
+    C --&gt;|&quot;WSS&quot;| G
+    G --&gt; S[&quot;Serviços&quot;] --&gt; R[&quot;Repositórios&quot;]
+    R --&gt; P[(&quot;PostgreSQL&quot;)]
+    G --&gt; X[(&quot;Redis: cache, refresh tokens, pub/sub&quot;)]
+    C -.-&gt;|&quot;mídia&quot;| M[&quot;Cloudinary&quot;]</pre>
+<p>Tabelas: <code>users</code>, <code>posts</code> (mídia em JSONB para o carrossel), <code>comments</code>, <code>likes</code>, <code>follows</code>, <code>saves</code>, <code>stories</code>, <code>messages</code> e <code>notifications</code>. A <a href="ARQUITETURA.html">ARQUITETURA.md</a> traz o script SQL completo, a estrutura de pastas do Flutter e do Go, as rotas <code>/api/v1</code>, o contrato do WebSocket (<code>new_message</code>, <code>typing</code>, <code>notification</code>, <code>story_update</code>), segurança, testes e DevOps.</p>
+<h2 id="6-identidade-visual">6. Identidade visual<a class="anchor" href="#6-identidade-visual" aria-label="link para esta seção">#</a></h2>
+<p><strong>Estilo &quot;Vibrant Social System&quot;:</strong> energético e de alto contraste, com o gradiente &quot;spectrum&quot; reservado para momentos de marca (stories, live, badges).</p>
+<p><img src="assets/logo.svg" alt="O logo do Anil" loading="lazy"></p>
+<p><strong>Logo (proposta):</strong> um anel em gradiente laranja, magenta e índigo, como o aro de um story, em volta de um avatar, com um botão &quot;+&quot; índigo. O anel é o spectrum do design system e o &quot;+&quot; é o primeiro story da barra. Não imita o logotipo do Instagram. Arquivos: <a href="assets/logo.svg">logo.svg</a> (ícone), <a href="assets/mark.svg">mark.svg</a> (só o símbolo) e <a href="assets/banner.svg">banner.svg</a>. As cores laranja e magenta do gradiente são minhas (o design system só fixa o índigo), então precisam de aprovação.</p>
+<div class="tw"><table>
+<thead>
+<tr>
+<th>Token</th>
+<th>Valor</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Primary</td>
+<td><code>#413fd6</code> (container <code>#5b5bf0</code>)</td>
+</tr>
+<tr>
+<td>Secondary</td>
+<td><code>#575897</code></td>
+</tr>
+<tr>
+<td>Tertiary</td>
+<td><code>#8f4000</code></td>
+</tr>
+<tr>
+<td>Background (claro)</td>
+<td><code>#fcf8ff</code></td>
+</tr>
+<tr>
+<td>Títulos / corpo</td>
+<td>Poppins (600 e 700) / Inter</td>
+</tr>
+<tr>
+<td>Grid / raios</td>
+<td>8 px; cards 16 px, botões 8 px, avatares e stories circulares</td>
+</tr>
+</tbody></table></div>
+<p>Cores de erro e sucesso não têm token oficial; o prompt sugere <code>#ED4956</code> e <code>#2ECC71</code> provisoriamente. O projeto de UI no Stitch (dispositivo mobile, 26 telas, atualizado em 2026-08-19) está registrado no <a href="STITCH-PROMPTS.html">STITCH-PROMPTS.md</a>.</p>
+<h2 id="7-como-rodar-ou-visualizar">7. Como rodar ou visualizar<a class="anchor" href="#7-como-rodar-ou-visualizar" aria-label="link para esta seção">#</a></h2>
+<p>Não há código. Ler a <a href="ARQUITETURA.html">ARQUITETURA.md</a> e abrir o projeto no Stitch (link no <a href="STITCH-PROMPTS.html">STITCH-PROMPTS.md</a>, exige acesso). Para a implementação, a ARQUITETURA cita <code>docker-compose up</code> (Postgres, Redis e API), <code>flutter run</code>, <code>go test ./...</code>, <code>golangci-lint run</code>, <code>flutter analyze</code> e <code>flutter build web</code>.</p>
+<h2 id="8-roteiro">8. Roteiro<a class="anchor" href="#8-roteiro" aria-label="link para esta seção">#</a></h2>
+<p>Sprints de 7 dias, 10 no total (0 a 9), cerca de 70 dias (inferido).</p>
+<div class="tw"><table>
+<thead>
+<tr>
+<th>Sprint</th>
+<th>Entrega</th>
+<th>Pronto quando</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>0</td>
+<td>Ambiente, Docker, <code>flutter create</code> e CI</td>
+<td><code>docker-compose up</code> sobe; CI roda <code>go test</code> e <code>flutter analyze</code></td>
+</tr>
+<tr>
+<td>1</td>
+<td>Modelagem e CRUD de usuários</td>
+<td>Migration de <code>users</code>; criar e buscar via curl</td>
+</tr>
+<tr>
+<td>2</td>
+<td>Auth JWT e middlewares</td>
+<td><code>401</code> sem token; refresh funcional</td>
+</tr>
+<tr>
+<td>3</td>
+<td>Login e cadastro no Flutter</td>
+<td>Cadastrar e logar pelo app</td>
+</tr>
+<tr>
+<td>4</td>
+<td>Posts e feed</td>
+<td>Post com upload; feed por cursor</td>
+</tr>
+<tr>
+<td>5</td>
+<td>Curtidas, comentários e salvos</td>
+<td>Contador atualiza na UI</td>
+</tr>
+<tr>
+<td>6</td>
+<td>Seguir e Explorar</td>
+<td>Contadores refletem; Explorar lista sugestões</td>
+</tr>
+<tr>
+<td>7</td>
+<td>Stories e Direct (WebSocket)</td>
+<td>Stories expiram; mensagens em tempo real</td>
+</tr>
+<tr>
+<td>8</td>
+<td>Notificações em tempo real</td>
+<td>Notificação chega ao vivo; histórico paginado</td>
+</tr>
+<tr>
+<td>9</td>
+<td>E2E, polimento e deploy</td>
+<td>Deploy do back e do Flutter Web; Dark Mode e PWA</td>
+</tr>
+</tbody></table></div>
+<h2 id="9-pontos-em-aberto">9. Pontos em aberto<a class="anchor" href="#9-pontos-em-aberto" aria-label="link para esta seção">#</a></h2>
+<ul>
+<li><input disabled="" type="checkbox"> Revisar a triagem da seção 2 e fechar o MVP.</li>
+<li><input checked="" disabled="" type="checkbox"> <strong>Nome:</strong> &quot;Anil&quot; (o pigmento azul-índigo, da &quot;Blue Edition&quot;) substitui o nome provisório &quot;Instagram Clone&quot;, que usava marca de terceiro. Falta conferir se está livre nas lojas, em domínios e no INPI <strong>(não verificado)</strong>.</li>
+<li><input disabled="" type="checkbox"> Aprovar o logo proposto e as duas cores do gradiente.</li>
+<li><input disabled="" type="checkbox"> A tabela <code>refresh_tokens</code> é citada, mas falta no schema (a alternativa seria Redis); o fluxo de refresh no mobile não está no contrato.</li>
+<li><input disabled="" type="checkbox"> Telas sem API: Explorar, busca de posts, destaques e &quot;visto&quot; de stories, &quot;esqueci minha senha&quot;, configurações, aprovar ou recusar follow <code>pending</code>, editar post ou comentário e upload por URL assinada.</li>
+<li><input disabled="" type="checkbox"> <code>mention</code> existe no schema sem fluxo; &quot;Reels&quot; aparece na navegação e &quot;live&quot; só no Stitch.</li>
+<li><input disabled="" type="checkbox"> Cadastro: o <code>201</code> já devolve tokens ou o usuário precisa logar? Decisão de produto.</li>
+<li><input disabled="" type="checkbox"> Faltam requisitos não funcionais, moderação, LGPD, push (FCM e APNs) e observabilidade.</li>
+<li><input disabled="" type="checkbox"> Hospedagem do back: Railway ou Fly.io (Parte 1) contra Railway ou Render (CI).</li>
+<li><input disabled="" type="checkbox"> Mapear as 26 telas do Stitch para os 10 grupos do prompt.</li>
+</ul>
+<h2 id="10-arquivos-e-fontes">10. Arquivos e fontes<a class="anchor" href="#10-arquivos-e-fontes" aria-label="link para esta seção">#</a></h2>
+<div class="tw"><table>
+<thead>
+<tr>
+<th>Arquivo</th>
+<th>Conteúdo</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><a href="ARQUITETURA.html">ARQUITETURA.md</a></td>
+<td>Decisões tecnológicas, arquitetura, schema SQL, API, boas práticas, 10 sprints e o prompt de UI</td>
+</tr>
+<tr>
+<td><a href="STITCH-PROMPTS.html">STITCH-PROMPTS.md</a></td>
+<td>Registro do projeto de UI no Google Stitch e o design system &quot;Vibrant Social System&quot;</td>
+</tr>
+<tr>
+<td><a href="assets/">assets/</a></td>
+<td>Logo, símbolo e banner</td>
+</tr>
+<tr>
+<td><a href="design/design-system.html" target="_blank" rel="noopener">design/design-system.html</a> e <a href="design/storybook.html" target="_blank" rel="noopener">design/storybook.html</a></td>
+<td>Design system (cores, fontes, formas) e catálogo de componentes, gerados de <a href="design/design.json">design/design.json</a> com <code>node scripts/gtw proto projeto &lt;pasta&gt;</code></td>
+</tr>
+</tbody></table></div>
+<footer class="src">Origem: <code>projects-docs/anil/DOCUMENTACAO.md</code></footer></article>
+<aside class="toc"><b>Nesta página</b><a class="d2" href="#1-visão">1. Visão</a><a class="d2" href="#2-escopo">2. Escopo</a><a class="d2" href="#3-telas-e-fluxos">3. Telas e fluxos</a><a class="d2" href="#4-regras-de-negócio">4. Regras de negócio</a><a class="d2" href="#5-dados-e-arquitetura">5. Dados e arquitetura</a><a class="d2" href="#6-identidade-visual">6. Identidade visual</a><a class="d2" href="#7-como-rodar-ou-visualizar">7. Como rodar ou visualizar</a><a class="d2" href="#8-roteiro">8. Roteiro</a><a class="d2" href="#9-pontos-em-aberto">9. Pontos em aberto</a><a class="d2" href="#10-arquivos-e-fontes">10. Arquivos e fontes</a></aside></div></main>
+<script type="module">window.PD_MERMAID="https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.esm.min.mjs"</script><script>window.PD_ROOT="../"</script><script src="../_static/app.js"></script></body></html>

@@ -1,4 +1,4 @@
-import { useState, type FormEvent, type PointerEvent, type ReactNode } from 'react'
+import { useEffect, useState, type FormEvent, type PointerEvent, type ReactNode } from 'react'
 import * as L from './lib'
 import { money, type Card as CardT } from './lib'
 
@@ -59,12 +59,32 @@ export const CatIcon = ({ category, kind }: { category: string; kind: 'income' |
 export const PALETTE = ['#0F9D8F', '#5B8DEF', '#7FD1CB', '#F2A65A', '#A9B8F5', '#E36B6B', '#2F6F8F', '#9AA7B0']
 export const catColor = (c: string) => PALETTE[Math.max(0, L.EXPENSE_CATEGORIES.indexOf(c)) % PALETTE.length]
 
+/** Valor monetário que sobe de zero até o texto final; com movimento reduzido, aparece direto. */
+export function Num({ text }: { text: string }) {
+  const [shown, setShown] = useState(text)
+  useEffect(() => {
+    const m = text.match(/^(\D*)(\d[\d.,]*)(.*)$/)
+    if (!m || matchMedia('(prefers-reduced-motion:reduce)').matches) return setShown(text)
+    const n = parseFloat(m[2].replace(/\./g, '').replace(',', '.')), dec = (m[2].split(',')[1] ?? '').length
+    if (!n) return setShown(text)
+    let raf = 0
+    const t0 = performance.now(), step = (now: number) => {
+      const p = Math.min(1, (now - t0) / 900)
+      setShown(m[1] + (n * (1 - (1 - p) ** 3)).toLocaleString('pt-BR', { minimumFractionDigits: dec, maximumFractionDigits: dec }) + m[3])
+      if (p < 1) raf = requestAnimationFrame(step)
+    }
+    raf = requestAnimationFrame(step)
+    return () => cancelAnimationFrame(raf)
+  }, [text])
+  return <>{shown}</>
+}
+
 /** Cartão de indicador: valor grande e variação contra o período anterior. */
 export function Kpi({ icon, tone, label, value, delta, goodWhenDown, hint }: { icon: string; tone: string; label: string; value: string; delta?: number | null; goodWhenDown?: boolean; hint?: string }) {
   const good = delta == null ? true : goodWhenDown ? delta <= 0 : delta >= 0
   return <div className="card kpi">
     <span className={`kpi-icon ${tone}`}><Icon name={icon} size={20} /></span>
-    <div><small>{label}</small><strong>{value}</strong>
+    <div><small>{label}</small><strong><Num text={value} /></strong>
       {delta != null ? <span className={good ? 'delta good' : 'delta bad'}>{delta >= 0 ? '▲' : '▼'} {Math.abs(delta).toLocaleString('pt-BR', { maximumFractionDigits: 1 })}% <i>vs mês anterior</i></span>
         : <span className="delta"><i>{hint ?? 'sem mês anterior para comparar'}</i></span>}
     </div>
@@ -112,7 +132,7 @@ export function Donut({ byCategory }: { byCategory: Record<string, number> }) {
           return el
         })}
       </svg>
-      <div><b>{money(total)}</b><small>Total</small></div>
+      <div><b><Num text={money(total)} /></b><small>Total</small></div>
     </div>
     <ul>{list.map(([c, v]) => <li key={c}><i style={{ background: catColor(c) }} /><span>{c}</span><b>{money(v)}</b><small>{Math.round(v / total * 100)}%</small></li>)}</ul>
   </div>

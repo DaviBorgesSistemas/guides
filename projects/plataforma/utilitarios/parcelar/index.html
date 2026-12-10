@@ -1,0 +1,58 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>À vista ou parcelado</title>
+<script src="../shared/tema.js"></script>
+<link rel="stylesheet" href="../shared/motion.css">
+<link rel="stylesheet" href="../shared/ui.css">
+<style>:root, :root[data-theme="dark"] { --accent: #2563eb; }</style>
+</head>
+<body>
+<div class="wrap">
+<header><a href="../index.html">Utilitários</a><button class="ghost" type="button" onclick="trocarTema()">Tema</button></header>
+<div class="hero"><p class="kick">Compras</p><h1>💳 À vista ou parcelado?</h1><p>Descubra o juro escondido e qual opção compensa de verdade.</p></div>
+<form class="card" id="f">
+  <div class="grid">
+    <label>Preço à vista, com desconto (R$)<input id="v" inputmode="decimal" placeholder="900,00"></label>
+    <label>Número de parcelas<input id="n" inputmode="numeric" value="10"></label>
+    <label>Valor de cada parcela (R$)<input id="p" inputmode="decimal" placeholder="100,00"></label>
+    <label>Primeira parcela<select id="a"><option value="0">daqui a 30 dias</option><option value="1">no ato da compra</option></select></label>
+    <label>Seu dinheiro rende (% ao mês)<input id="i" inputmode="decimal" value="0,8"></label>
+  </div>
+</form>
+<div class="card" id="r" aria-live="polite"></div>
+<script src="../calc.js"></script>
+<script>
+function atualizar() {
+  const v = Calc.numero(document.getElementById("v").value), p = Calc.numero(document.getElementById("p").value);
+  const n = Math.min(Math.floor(Calc.numero(document.getElementById("n").value)), 420);
+  const i = Calc.numero(document.getElementById("i").value, false) / 100, noAto = a.value === "1";
+  if (!v || !p || !n) return r.innerHTML = '<p class="muted">Informe o preço à vista e as parcelas.</p>';
+  const hoje = Calc.valorPresente(p, n, i, noAto), juros = Calc.jurosEmbutidos(v, p, n, noAto);
+  const dif = Math.abs(v - hoje);
+  const melhor = dif < 0.005 ? "Tanto faz" : hoje < v ? "Parcele" : "Pague à vista";
+  const maxv = Math.max(v, hoje, p * n), larg = x => (x / maxv * 100).toFixed(1) + "%";
+  r.innerHTML = `<p class="kick">Resultado</p><p class="big">${melhor}</p>
+    <p>${dif < 0.005 ? "As duas opções se equivalem." : `Vantagem de ${Calc.reais(dif)} em dinheiro de hoje.`}</p>
+    <div class="bars">
+      <div class="row"><span>Preço à vista</span><b>${Calc.reais(v)}</b><div class="bar"><i class="alt" style="width:${larg(v)}"></i></div></div>
+      <div class="row"><span>As parcelas valem hoje</span><b>${Calc.reais(hoje)}</b><div class="bar"><i style="width:${larg(hoje)}"></i></div></div>
+      <div class="row"><span>Total das parcelas</span><b>${Calc.reais(p * n)}</b><div class="bar"><i class="warn" style="width:${larg(p * n)}"></i></div></div>
+    </div>
+    <div class="row"><span>Juro embutido</span><b>${juros === null ? "não calculável" : (juros * 100).toFixed(2).replace(".", ",") + "% ao mês"}</b></div>
+    <p class="muted">Considera que você tem o dinheiro à vista e o deixaria rendendo. Impostos sobre o rendimento não entram.</p>`;
+}
+f.addEventListener("input", atualizar);
+f.addEventListener("submit", ev => ev.preventDefault());
+atualizar();
+</script>
+</div>
+<script src="../shared/motion.js"></script>
+<script>
+Motion.cascata(".wrap");
+Motion.watch("#r", { num: "#r .row b", w: "#r .bar > i" });
+</script>
+</body>
+</html>

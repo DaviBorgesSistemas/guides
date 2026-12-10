@@ -1,0 +1,245 @@
+<!doctype html><html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Beatspan · Beatspan</title><link rel="stylesheet" href="../_static/app.css">
+<style>:root{--accent:#FF1B8D}html[data-theme=dark]{--accent:#FF1B8D}</style>
+<script>(function(){var t=localStorage.getItem('pd-theme')||(matchMedia('(prefers-color-scheme:dark)').matches?'dark':'light');document.documentElement.dataset.theme=t})()</script></head><body class="proj"><header class="top"><a class="brand" href="../index.html"><span class="dot"></span>Projetos</a>
+<div class="search"><input id="q" type="search" placeholder="Buscar em todos os projetos…" autocomplete="off"><div id="res" hidden></div></div>
+<button id="theme" type="button" title="Alternar claro/escuro">◐</button></header>
+<main class="wrap"><section class="phead"><img class="plogo" src="assets/icon.png" alt=""><div><h1>Beatspan</h1><p>jogo de cartas de música com QR code</p><div class="chips"><span class="chip estado e-pausado">pausado</span><span class="chip">Android</span><a class="chip repo" href="https://github.com/DaviBorgesSistemas/Beatspan" target="_blank" rel="noopener">GitHub ↗</a></div></div></section>
+<nav class="tabs"><a href="index.html" class="on">Documentação</a><a href="_prototipos.html" class="">Protótipos <small>36</small></a><a href="_assets.html" class="">Assets <small>3</small></a><a href="_design.html" class="">Design</a></nav>
+<div class="cols"><aside class="docs"><b>Documentos</b><a href="index.html" class="">Documentação<small>DOCUMENTACAO.md</small></a><a href="ARQUITETURA.html" class="">Arquitetura<small>ARQUITETURA.md</small></a><a href="ROADMAP.html" class="">Roadmap<small>ROADMAP.md</small></a><a href="DEBITOS-E-RISCOS.html" class="">Débitos e riscos<small>DEBITOS-E-RISCOS.md</small></a><a href="STITCH-PROMPTS.html" class="">Prompts do Stitch<small>STITCH-PROMPTS.md</small></a><a href="GERAR-SHA1.html" class="">Como gerar o SHA-1 / SHA-256 do keystore de debug<small>GERAR-SHA1.md</small></a><a href="PIPELINE-CARTAS.html" class="">Beatspan — Do catálogo à carta impressa<small>PIPELINE-CARTAS.md</small></a><a href="README.html" class="on">Beatspan<small>README.md</small></a><a href="stitch_beatspan_mobile_design_system/beatspan_design_system.html" class="">beatspan_design_system<small>stitch_beatspan_mobile_design_system/beatspan_design_system.md</small></a></aside>
+<article class="md"><h1 id="beatspan">Beatspan<a class="anchor" href="#beatspan" aria-label="link para esta seção">#</a></h1>
+<p><em>Read in English: <code>README.en.md</code> (no repositório do app)</em></p>
+<p>Beatspan é um app em Flutter que acompanha um jogo de cartas de música no estilo <strong>Hitster</strong>: cada carta física traz um QR code apontando para <code>beatspangame.com/&lt;código&gt;</code>. Lido pelo app, o código é resolvido no Firestore (coleção <code>musicas</code>) para a faixa correspondente no Spotify e tocado; lido por qualquer outro leitor de QR, abre a landing page de download hospedada no Firebase Hosting (<code>hosting/</code>). Os jogadores tentam adivinhar música, artista e ano posicionando a carta numa linha do tempo. O catálogo atual é de música gospel brasileira (409 cartas, <code>0001</code> a <code>0409</code>).</p>
+<h2 id="funcionalidades">Funcionalidades<a class="anchor" href="#funcionalidades" aria-label="link para esta seção">#</a></h2>
+<ul>
+<li><strong>Splash</strong> e onboarding no primeiro acesso (<code>first_time</code>, <code>privacy_consent</code>), com persistência local das preferências. App em português (pt-BR) apenas — sem seleção de idioma/país.</li>
+<li><strong>Permissão de câmera</strong> tratada em uma tela dedicada (<code>camera_permission</code>) antes de abrir o scanner.</li>
+<li><strong>Leitura de QR code</strong> via câmera (<code>mobile_scanner</code>), validando links do domínio <code>beatspangame.com</code> (e dos domínios do Firebase Hosting usados durante o desenvolvimento).</li>
+<li><strong>Resolução da faixa via Firestore</strong> — o código extraído da URL é buscado na coleção <code>musicas</code>, que retorna o <code>spotify_uri</code> da faixa (regras de segurança em <code>firestore.rules</code>).</li>
+<li><strong>Reprodução da faixa via Spotify</strong> — usuários Premium tocam a música completa pelo Spotify App Remote (<code>spotify_sdk</code>); usuários do plano Free buscam a prévia de 30s via Spotify Web API, com fallback para iTunes Search API (<code>spotify_free_transition</code> cobre a transição entre os dois modos).</li>
+<li><strong>Tela de regras</strong> do jogo com ilustrações.</li>
+<li><strong>FAQ</strong> carregado de um JSON local (<code>assets/json/faq.json</code>), com repositório e use case dedicados.</li>
+<li><strong>Configurações</strong>: modo de jogo (faixa completa ou prévia), &quot;Vire o telefone&quot; (giroscópio ou contagem regressiva), conta Spotify (virar Premium), regras, FAQ e privacidade.</li>
+<li><strong>Contato</strong>: formulário aberto por links dentro do FAQ.</li>
+<li><strong>Crash reporting e analytics</strong> via <code>firebase_crashlytics</code> e <code>firebase_analytics</code>.</li>
+</ul>
+<h2 id="stack-técnica">Stack técnica<a class="anchor" href="#stack-técnica" aria-label="link para esta seção">#</a></h2>
+<div class="tw"><table>
+<thead>
+<tr>
+<th>Categoria</th>
+<th>Pacote</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Injeção de dependência</td>
+<td><code>get_it</code></td>
+</tr>
+<tr>
+<td>Result/Either</td>
+<td><code>dartz</code></td>
+</tr>
+<tr>
+<td>Persistência local</td>
+<td><code>shared_preferences</code></td>
+</tr>
+<tr>
+<td>Configuração por ambiente</td>
+<td><code>--dart-define-from-file</code> (compile-time)</td>
+</tr>
+<tr>
+<td>Backend / catálogo de músicas</td>
+<td><code>firebase_core</code>, <code>cloud_firestore</code></td>
+</tr>
+<tr>
+<td>Observabilidade</td>
+<td><code>firebase_crashlytics</code>, <code>firebase_analytics</code></td>
+</tr>
+<tr>
+<td>Rede / conectividade</td>
+<td><code>http</code>, <code>connectivity_plus</code></td>
+</tr>
+<tr>
+<td>Integração Spotify</td>
+<td><code>spotify_sdk</code> (App Remote + Auth), Web API via <code>http</code></td>
+</tr>
+<tr>
+<td>Leitura de QR code</td>
+<td><code>mobile_scanner</code></td>
+</tr>
+<tr>
+<td>Permissões</td>
+<td><code>permission_handler</code></td>
+</tr>
+<tr>
+<td>Sensores (giroscópio / proximidade)</td>
+<td><code>sensors_plus</code>, <code>proximity_sensor</code></td>
+</tr>
+<tr>
+<td>Áudio (preview local)</td>
+<td><code>just_audio</code></td>
+</tr>
+<tr>
+<td>Imagens em cache</td>
+<td><code>cached_network_image</code></td>
+</tr>
+<tr>
+<td>Notificações in-app</td>
+<td><code>fluttertoast</code></td>
+</tr>
+<tr>
+<td>Splash / ícone do app</td>
+<td><code>flutter_native_splash</code>, <code>flutter_launcher_icons</code></td>
+</tr>
+</tbody></table></div>
+<h2 id="arquitetura">Arquitetura<a class="anchor" href="#arquitetura" aria-label="link para esta seção">#</a></h2>
+<p>Clean Architecture simplificada, com <code>presentation/</code> organizada por feature e <code>data/</code>/<code>domain/</code> genéricos:</p>
+<pre><code>lib/
+├── app/            # App widget, AppPreferences (shared_preferences), configuração de DI (get_it)
+├── data/
+│   ├── data_source/    # ex.: FaqLocalDataSource (lê assets/json/faq.json)
+│   ├── network/         # SpotifyService (App Remote), SpotifyWebApi (REST), MusicaFirestoreDataSource,
+│   │                     # ContactFirestoreDataSource, ItunesSearchApi, NetworkInfo, Retry
+│   └── repository/      # implementações dos repositórios (Faq, Musica, MusicaPlayback,
+│                         # PreviewPlaybackControl, SpotifyPlaybackControl, Contact)
+├── domain/
+│   ├── enum/            # FlowState, PlanType, TurnPhoneMode, GameModeType
+│   ├── exception/        # exceções de domínio (contato, música)
+│   ├── exceptions/       # exceções de reprodução, rate limit e consentimento Spotify
+│   ├── model/            # modelos de domínio (Faqs, Musica, MusicaPlaybackResult, PlaybackState, ContactMessage)
+│   ├── repository/       # contratos abstratos
+│   └── usecase/          # casos de uso (FaqsUsecase, GetMusicaUseCase, MusicaPlaybackUseCase,
+│                         # SpotifyPlaybackUseCase, PreviewPlaybackUseCase, SendContactMessageUseCase)
+└── presentation/
+    ├── splash, first_time, privacy_consent, camera_permission, home, game, rules,
+    │   settings, faqs, contact, change_spotify, spotify_free_transition, share
+    └── resource/         # gerenciadores de cor, fonte, estilo, tema, tela e assets</code></pre>
+<blockquote>
+<p>A reprodução de faixas (Spotify App Remote, Web API e fallback iTunes) já passa por repository + usecase (<code>MusicaPlaybackUseCase</code>), assim como contato e FAQ — <code>GameViewModel</code> não fala mais diretamente com os services de rede.</p>
+<p>Observação: existem duas pastas de exceções (<code>domain/exception/</code> e <code>domain/exceptions/</code>) por herança histórica; ao adicionar novas exceções de domínio, prefira consolidar em uma só.</p>
+</blockquote>
+<h2 id="fluxo-principal-do-jogo">Fluxo principal do jogo<a class="anchor" href="#fluxo-principal-do-jogo" aria-label="link para esta seção">#</a></h2>
+<ol>
+<li>No primeiro acesso, o app passa por <code>first_time</code>/<code>privacy_consent</code> e, ao abrir a câmera pela primeira vez, por <code>camera_permission</code>.</li>
+<li>Na <code>HomeView</code>, o jogador toca em &quot;Começar um jogo&quot;.</li>
+<li>A <code>GameView</code> abre a câmera para escanear o QR code da carta.</li>
+<li>O app valida se a URL escaneada é do domínio <code>beatspangame.com</code> e extrai o código curto (ex.: <code>0006</code>).</li>
+<li>O código é resolvido pelo <code>GetMusicaUseCase</code>, que busca na coleção <code>musicas</code> do Firestore e retorna o <code>spotify_uri</code> da faixa.</li>
+<li>O <code>MusicaPlaybackUseCase</code> decide a reprodução conforme o plano salvo (<code>PlanType</code>):<ul>
+<li><strong>Premium</strong>: conecta ao Spotify App Remote e reproduz a faixa completa.</li>
+<li><strong>Free</strong>: busca a URL de prévia (30s) via Spotify Web API, com fallback para iTunes Search API se a prévia não estiver disponível.</li>
+</ul>
+</li>
+</ol>
+<h2 id="pré-requisitos">Pré-requisitos<a class="anchor" href="#pré-requisitos" aria-label="link para esta seção">#</a></h2>
+<ul>
+<li><a href="https://docs.flutter.dev/get-started/install" target="_blank" rel="noopener">Flutter SDK</a> <code>^3.9.2</code></li>
+<li>Conta de desenvolvedor no <a href="https://developer.spotify.com/" target="_blank" rel="noopener">Spotify for Developers</a> para obter <code>Client ID</code> e <code>Redirect URI</code></li>
+<li>Aplicativo Spotify instalado no dispositivo de teste (necessário para o App Remote)</li>
+<li>Projeto no <a href="https://console.firebase.google.com/" target="_blank" rel="noopener">Firebase Console</a> com Firestore e Hosting habilitados</li>
+<li>Android Studio / Xcode configurados para rodar em emulador ou dispositivo físico</li>
+</ul>
+<h2 id="configuração-do-spotify">Configuração do Spotify<a class="anchor" href="#configuração-do-spotify" aria-label="link para esta seção">#</a></h2>
+<p>O app precisa de credenciais do Spotify (Client ID e Redirect URI) para autenticar e tocar as faixas.</p>
+<ul>
+<li>Copie <code>env.json.example</code> para <code>env.json</code> e preencha <code>SPOTIFY_CLIENT_ID</code> e <code>SPOTIFY_REDIRECT_URL</code> com suas credenciais. O app lê essas variáveis em tempo de compilação via <code>String.fromEnvironment</code> em <code>lib/app/di.dart</code> — sem elas definidas, o app lança um erro claro ao iniciar. Rode/compile passando o arquivo: <code>flutter run --dart-define-from-file=env.json</code> (o VS Code já faz isso nas configurações em <code>.vscode/launch.json</code>). <code>env.json</code> está no <code>.gitignore</code> e nunca deve ser versionado nem empacotado como asset — diferente da abordagem anterior com <code>.env</code>, os valores de <code>--dart-define</code> não são incluídos como arquivo extraível no APK/IPA.</li>
+</ul>
+<h2 id="configuração-do-firebase">Configuração do Firebase<a class="anchor" href="#configuração-do-firebase" aria-label="link para esta seção">#</a></h2>
+<p>O app usa Firestore para resolver o código do QR code na faixa do Spotify (coleção <code>musicas</code>) e Firebase Hosting para a landing page servida a quem escaneia a carta fora do app.</p>
+<pre><code class="language-bash">dart pub global activate flutterfire_cli
+firebase login
+flutterfire configure</code></pre>
+<p>Isso gera <code>lib/firebase_options.dart</code> e os arquivos de configuração nativos. Consulte <code>firestore.rules</code> para as regras de segurança já versionadas.</p>
+<h2 id="como-rodar">Como rodar<a class="anchor" href="#como-rodar" aria-label="link para esta seção">#</a></h2>
+<pre><code class="language-bash"># instalar dependências
+flutter pub get
+
+# rodar em um dispositivo/emulador conectado (exige env.json, ver acima)
+flutter run --dart-define-from-file=env.json</code></pre>
+<h3 id="gerar-ícone-e-splash-screen">Gerar ícone e splash screen<a class="anchor" href="#gerar-ícone-e-splash-screen" aria-label="link para esta seção">#</a></h3>
+<pre><code class="language-bash">dart run flutter_launcher_icons
+dart run flutter_native_splash:create</code></pre>
+<h2 id="cartas-e-catálogo">Cartas e catálogo<a class="anchor" href="#cartas-e-catálogo" aria-label="link para esta seção">#</a></h2>
+<p>O número impresso no QR é a posição da faixa na playlist &quot;Beatspan&quot; do Spotify. <strong>Depois de imprimir, não reordene nem remova faixas dessa playlist</strong>, só acrescente no fim.</p>
+<ol>
+<li><code>scripts/spotify_playlist_sync.py</code>: monta a playlist a partir de <code>assets/lista_corrigida_apenas_musicas.txt</code> (ver <code>scripts/spotify_playlist_sync_README.md</code>).</li>
+<li><code>scripts/firestore_musicas_import.py</code>: grava a coleção <code>musicas</code> na ordem da playlist.</li>
+<li><code>scripts/generate_prensa_bulk.py</code>: gera <code>scripts/prensa_bulk.txt</code> (<code>código;ano;artista;música</code>).</li>
+<li><a href="prensa-beatspan.html" target="_blank" rel="noopener">prensa-beatspan.html</a>: cole o lote e imprima frente e verso.</li>
+</ol>
+<h2 id="convenção-de-commits">Convenção de commits<a class="anchor" href="#convenção-de-commits" aria-label="link para esta seção">#</a></h2>
+<p>O projeto adota <a href="https://www.conventionalcommits.org/pt-br/" target="_blank" rel="noopener">Conventional Commits</a>: <code>&lt;tipo&gt;: &lt;descrição&gt;</code>, com tipos <code>feat</code>, <code>fix</code>, <code>refactor</code>, <code>docs</code>, <code>test</code>, <code>chore</code>, <code>security</code>, <code>style</code>, <code>perf</code>. Mensagens genéricas (<code>...</code>, <code>..</code>, nomes de tela soltos) não devem mais ser usadas. Commits anteriores a essa convenção não foram reescritos.</p>
+<p>Exemplo: <code>fix: valida corretamente links de faixa sem prefixo de locale</code>.</p>
+<p>O CI rejeita PRs com commits fora do padrão (ver seção abaixo). Para receber o mesmo aviso já no <code>git commit</code> local, ative o hook versionado uma vez por clone:</p>
+<pre><code class="language-bash">git config core.hooksPath .githooks</code></pre>
+<h2 id="integração-contínua-ci">Integração contínua (CI)<a class="anchor" href="#integração-contínua-ci" aria-label="link para esta seção">#</a></h2>
+<p>O workflow <code>.github/workflows/ci.yml</code> roda em todo PR e push para <code>master</code>/<code>beatspan_v2</code>:</p>
+<ul>
+<li><strong>gitleaks</strong> — verifica segredos vazados no histórico do PR.</li>
+<li>Conventional Commits (ver acima), <code>flutter analyze --fatal-infos</code> e <code>dart format --set-exit-if-changed</code>.</li>
+<li><code>flutter test --coverage</code>, com <strong>gate de cobertura mínima de 60%</strong> das linhas (<code>coverage/lcov.info</code>).</li>
+<li><strong>osv-scanner</strong> — varre <code>pubspec.lock</code> em busca de vulnerabilidades conhecidas nas dependências, publicando o SARIF no Code Scanning.</li>
+</ul>
+<h2 id="release-cd">Release (CD)<a class="anchor" href="#release-cd" aria-label="link para esta seção">#</a></h2>
+<p>O workflow <code>.github/workflows/cd.yml</code> gera o APK de release e publica automaticamente no Firebase App Distribution sempre que uma tag no formato <code>vX.Y.Z</code> (semver) é enviada ao repositório:</p>
+<pre><code class="language-bash">git tag v1.0.0
+git push origin v1.0.0</code></pre>
+<p>O job roda <code>flutter analyze</code>/<code>flutter test</code> antes de compilar, reconstrói <code>android/key.properties</code>, a keystore e o <code>env.json</code> a partir de secrets do repositório (nenhum desses arquivos é versionado) e depois remove esses arquivos do runner. Secrets necessários em <strong>Settings  Secrets and variables  Actions</strong>:</p>
+<div class="tw"><table>
+<thead>
+<tr>
+<th>Secret</th>
+<th>Conteúdo</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><code>ANDROID_KEYSTORE_BASE64</code></td>
+<td><code>upload-keystore.jks</code> codificado em base64 (<code>base64 -w0 upload-keystore.jks</code>)</td>
+</tr>
+<tr>
+<td><code>ANDROID_STORE_PASSWORD</code></td>
+<td>senha da keystore (<code>storePassword</code> do <code>key.properties</code>)</td>
+</tr>
+<tr>
+<td><code>ANDROID_KEY_PASSWORD</code></td>
+<td>senha da chave (<code>keyPassword</code>)</td>
+</tr>
+<tr>
+<td><code>ANDROID_KEY_ALIAS</code></td>
+<td>alias da chave (<code>keyAlias</code>)</td>
+</tr>
+<tr>
+<td><code>SPOTIFY_CLIENT_ID</code> / <code>SPOTIFY_REDIRECT_URL</code></td>
+<td>mesmas credenciais do <code>env.json</code> local</td>
+</tr>
+<tr>
+<td><code>FIREBASE_APP_ID</code></td>
+<td>App ID do Firebase (Project settings  General  seção Android)</td>
+</tr>
+<tr>
+<td><code>FIREBASE_SERVICE_ACCOUNT</code></td>
+<td>JSON da service account com permissão de Firebase App Distribution</td>
+</tr>
+</tbody></table></div>
+<blockquote>
+<p><strong>Limitação atual:</strong> <code>android/app/build.gradle.kts</code> ainda assina o build de release com a chave de debug e não lê <code>key.properties</code>. Configure a assinatura de release antes de publicar em uma loja.</p>
+</blockquote>
+<p>O grupo de testers do Firebase App Distribution usado é <code>testers</code> (configurável em <code>.github/workflows/cd.yml</code>).</p>
+<h2 id="documentação">Documentação<a class="anchor" href="#documentação" aria-label="link para esta seção">#</a></h2>
+<ul>
+<li><code>CHANGELOG.md</code>: histórico e processo de release.</li>
+<li><a class="broken" href="ROADMAP_PROXIMAS_VERSOES.md">ROADMAP_PROXIMAS_VERSOES.md</a>: proposta de versões futuras.</li>
+<li><code>docs/GERAR_SHA1.md</code>: impressões digitais do keystore de debug.</li>
+</ul>
+<h2 id="status-do-projeto">Status do projeto<a class="anchor" href="#status-do-projeto" aria-label="link para esta seção">#</a></h2>
+<p>Pré-lançamento (ainda não publicado nas lojas). Pontos conhecidos em aberto:</p>
+<ul>
+<li>Rodadas, pontuação e linha do tempo são geridas pelos próprios jogadores com as cartas físicas (o ano vem impresso na carta). Por design, o app só cobre o fluxo de escanear e tocar a música.</li>
+<li>Sem suporte a multiplayer ou estado sincronizado entre dispositivos.</li>
+<li>O FAQ, parte das regras e a imagem da tela de regras ainda são material do Hitster e precisam ser substituídos antes de publicar.</li>
+<li>Cobertura de testes não é completa em todas as features.</li>
+<li>Build iOS não configurado. Apenas Android está funcional hoje.</li>
+</ul>
+<footer class="src">Origem: <code>projects-docs/beatspan/README.md</code></footer></article>
+<aside class="toc"><b>Nesta página</b><a class="d2" href="#funcionalidades">Funcionalidades</a><a class="d2" href="#stack-técnica">Stack técnica</a><a class="d2" href="#arquitetura">Arquitetura</a><a class="d2" href="#fluxo-principal-do-jogo">Fluxo principal do jogo</a><a class="d2" href="#pré-requisitos">Pré-requisitos</a><a class="d2" href="#configuração-do-spotify">Configuração do Spotify</a><a class="d2" href="#configuração-do-firebase">Configuração do Firebase</a><a class="d2" href="#como-rodar">Como rodar</a><a class="d3" href="#gerar-ícone-e-splash-screen">Gerar ícone e splash screen</a><a class="d2" href="#cartas-e-catálogo">Cartas e catálogo</a><a class="d2" href="#convenção-de-commits">Convenção de commits</a><a class="d2" href="#integração-contínua-ci">Integração contínua (CI)</a><a class="d2" href="#release-cd">Release (CD)</a><a class="d2" href="#documentação">Documentação</a><a class="d2" href="#status-do-projeto">Status do projeto</a></aside></div></main>
+<script type="module">window.PD_MERMAID="https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.esm.min.mjs"</script><script>window.PD_ROOT="../"</script><script src="../_static/app.js"></script></body></html>

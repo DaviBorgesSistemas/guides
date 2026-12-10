@@ -94,7 +94,7 @@ function Workspace({ onSignOut }: { onSignOut: () => void }) {
         <div className="title"><h1>{PAGES[page][0]}</h1><small>{space ? `${space.name} · ` : ''}acompanhe o que entra e sai.</small></div>
         <div className="month">
           <button aria-label="Mês anterior" onClick={() => setMonth(addMonths(month, -1))}>‹</button>
-          <b>{monthLabel(month)}</b>
+          <b key={month}>{monthLabel(month)}</b>
           <button aria-label="Próximo mês" onClick={() => setMonth(addMonths(month, 1))}>›</button>
         </div>
         <div className="tabs">{spaces.map(s => <button key={s.id} aria-pressed={s.id === spaceId} onClick={() => setSpaceId(s.id)}>{s.name}</button>)}</div>

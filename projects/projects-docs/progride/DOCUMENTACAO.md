@@ -5,7 +5,7 @@
 | Ficha | |
 |---|---|
 | Estado | pausado |
-| Atualizado em | 2026-12-08 |
+| Atualizado em | 2026-12-10 |
 | Plataforma | Web: um protótipo em moldura de celular e um site responsivo |
 | Stack | HTML, CSS e JavaScript puros, arquivo único cada, dados em `localStorage` (`progride.v1`) |
 | Código | nesta pasta ([index.html](index.html) e [site.html](site.html)); sem repositório próprio |
@@ -85,7 +85,7 @@ Sem backend. Um objeto `PR` descreve os 6 programas (id, nome, tipo `reps`, `run
 
 ## 6. Identidade visual
 
-**Estilo:** roxo e magenta em degradê sobre fundo lilás claro, cartões brancos arredondados, Poppins no texto e DM Mono nos números.
+**Estilo:** roxo e magenta em degradê sobre fundo lilás claro, cartões brancos arredondados, Poppins no texto e DM Mono nos números. As duas páginas ganharam cartões com fio de 1px e sombras em camadas, rótulos em caixa-alta e animações (troca de tela com direção, entrada em cascata, contadores, barras que crescem, anel do timer, revelação ao rolar no site, `prefers-reduced-motion`); o protótipo mobile tem, em telas largas, painel lateral da marca com atalhos.
 
 ![O logo do Progride](assets/logo.svg)
 

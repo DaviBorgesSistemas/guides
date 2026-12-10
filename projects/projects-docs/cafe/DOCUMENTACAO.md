@@ -5,7 +5,7 @@
 | Ficha | |
 |---|---|
 | Estado | prototipo |
-| Atualizado em | 2026-12-08 |
+| Atualizado em | 2026-12-10 |
 | Plataforma | Web mobile (app do cliente) e web responsiva (painel) |
 | Stack | HTML, CSS e JavaScript puros, um arquivo por tela; Chart.js 4.4.1 no painel. Sem backend |
 | Código | ainda não há (só os protótipos desta pasta) |
@@ -110,7 +110,7 @@ Falta a `ARQUITETURA.md`: backend, pedido em tempo real entre app e painel, e au
 
 ## 6. Identidade visual
 
-**Estilo v3:** verde-petróleo, rosé e terracota, com serifa, inspirado em e-commerce de produtos naturais. Tem tema claro e escuro; a v2 (lavanda) foi substituída e a v1 (escuro, café) está em `v1/`.
+**Estilo v3:** verde-petróleo, rosé e terracota, com serifa, inspirado em e-commerce de produtos naturais. Cartões com fio de 1px e sombras em camadas, números tabulares e movimento com mola (transições entre telas, entrada em cascata, contadores, gráficos que crescem); o app do cliente aparece em moldura de celular com painel de atalhos em telas largas. Tem tema claro e escuro; a v2 (lavanda) foi substituída e a v1 (escuro, café) está em `v1/`.
 
 ![O logo do Imaji](assets/logo.svg)
 

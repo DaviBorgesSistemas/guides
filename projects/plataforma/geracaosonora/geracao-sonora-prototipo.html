@@ -408,6 +408,137 @@
   }
 
   .credit{ color:#8A8272; font-size:11.5px; text-align:center; max-width:375px; }
+  /* ===== v2: refinamento visual + motion (identidade "Sonora Aurora" mantida) ===== */
+  :root{
+    --ease:cubic-bezier(.22,1,.36,1); --spring:cubic-bezier(.34,1.56,.64,1);
+    --r-md:16px; --r-lg:22px;
+    --line:rgba(35,24,4,.06);
+    --shadow-soft:0 0 0 1px var(--line), 0 1px 2px rgba(35,24,4,.05), 0 14px 26px -16px rgba(35,24,4,.22);
+    --shadow-elev:0 0 0 1px var(--line), 0 24px 44px -18px rgba(35,24,4,.34);
+  }
+  html{ -webkit-text-size-adjust:100%; }
+  button,.navitem,.mat-card,.item-card,.day{ -webkit-tap-highlight-color:transparent; }
+  button:focus-visible,.field:focus-visible,input:focus-visible,[onclick]:focus-visible{ outline:2px solid var(--amber-500); outline-offset:2px; }
+  body{ position:relative; }
+  body::before,body::after{ content:""; position:fixed; width:55vmax; height:55vmax; border-radius:50%; filter:blur(90px); opacity:.35; pointer-events:none; }
+  body::before{ left:-20vmax; top:-26vmax; background:radial-gradient(circle,rgba(231,167,60,.5),transparent 65%); animation:drift 24s ease-in-out infinite alternate; }
+  body::after{ right:-22vmax; bottom:-28vmax; background:radial-gradient(circle,rgba(31,175,160,.4),transparent 65%); animation:drift 30s ease-in-out infinite alternate-reverse; }
+  .deck{ position:relative; z-index:1; display:flex; align-items:center; justify-content:center; gap:96px; width:100%; }
+  .stage{ position:relative; z-index:1; }
+
+  /* painel da marca (só em telas largas) */
+  .brand{ display:none; flex:1; max-width:430px; color:#F6EFE0; }
+  .brand .wm{ display:flex; align-items:center; gap:14px; }
+  .brand .eqm{ display:flex; align-items:flex-end; gap:4px; height:34px; }
+  .brand .eqm span{ width:5px; border-radius:3px; background:linear-gradient(180deg,var(--amber-400),var(--teal-500)); animation:eqbounce 1.1s ease-in-out infinite; }
+  .brand .eqm span:nth-child(1){ height:14px; } .brand .eqm span:nth-child(2){ height:30px; animation-delay:.12s; } .brand .eqm span:nth-child(3){ height:18px; animation-delay:.24s; } .brand .eqm span:nth-child(4){ height:34px; animation-delay:.36s; }
+  .brand .name{ font-weight:800; font-size:22px; letter-spacing:.06em; line-height:1.05; color:var(--amber-500); }
+  .brand .name b{ display:block; color:#8B8578; font-weight:800; }
+  .brand h2{ font-size:40px; line-height:1.08; letter-spacing:-.035em; font-weight:800; margin:34px 0 14px; text-wrap:balance; }
+  .brand h2 em{ font-style:normal; color:var(--amber-400); }
+  .brand p{ color:#A79F8E; font-size:15px; line-height:1.65; margin:0 0 26px; max-width:390px; }
+  .brand ul{ list-style:none; display:grid; gap:12px; margin-bottom:30px; }
+  .brand li{ display:flex; align-items:center; gap:12px; font-size:14px; font-weight:500; }
+  .brand li i{ width:32px; height:32px; border-radius:10px; background:rgba(231,167,60,.14); color:var(--amber-400); display:grid; place-items:center; flex:none; font-size:16px; }
+  .brand .lbl2{ font-size:11px; font-weight:700; letter-spacing:.1em; text-transform:uppercase; color:#8A8272; margin-bottom:10px; }
+  .brand nav{ display:flex; flex-wrap:wrap; gap:8px; }
+  .brand nav button{ padding:8px 14px; border-radius:99px; background:rgba(255,255,255,.06); border:1px solid rgba(255,255,255,.1); color:#D9D0BC; font:600 12px inherit; font-family:inherit; cursor:pointer; transition:all .25s var(--ease); }
+  .brand nav button:hover{ background:var(--amber-400); border-color:var(--amber-400); color:var(--ink); transform:translateY(-2px); }
+  .brand>*{ animation:rise .8s var(--ease) backwards; }
+  .brand>:nth-child(2){ animation-delay:.1s; } .brand>:nth-child(3){ animation-delay:.18s; } .brand>:nth-child(4){ animation-delay:.26s; } .brand>:nth-child(5){ animation-delay:.34s; } .brand>:nth-child(6){ animation-delay:.42s; }
+  @media (min-width:980px){ .brand{ display:block; } }
+
+  .phone{ height:min(812px,calc(100dvh - 180px)); min-height:640px; animation:phone-in .9s var(--ease) backwards;
+    box-shadow:0 50px 90px -30px rgba(0,0,0,.7), 0 0 0 2px rgba(255,255,255,.05), inset 0 0 0 1px rgba(255,255,255,.08); }
+  .stage-label{ animation:fade 1s var(--ease) .5s backwards; }
+  @media (max-width:600px){
+    body{ padding:0; display:block; }
+    .deck{ display:block; } .stage{ display:block; } .stage-label,.credit{ display:none; }
+    .phone{ width:100vw; height:100dvh; min-height:0; border-radius:0; padding:0; box-shadow:none; animation:none; }
+    .phone::before{ display:none; }
+    .screen-wrap{ border-radius:0; }
+  }
+
+  /* tipografia, rótulos e números */
+  .home-stats .stat span,.cal-grid .dow,.field-label{ letter-spacing:.06em; }
+  .field-label{ text-transform:uppercase; font-size:11px; }
+  .home-stats .stat strong,.day-event-time,.v-dur,.n-date,.m-sub,.a-time{ font-variant-numeric:tabular-nums; }
+  .agenda-head,.list-title,.home-hero h2{ letter-spacing:-.03em; }
+  .topbar{ border-bottom-color:var(--line); }
+
+  /* controles */
+  .btn-enter{ transition:transform .25s var(--ease), box-shadow .25s var(--ease); }
+  .btn-enter:hover{ transform:translateY(-1px); box-shadow:0 18px 32px -10px rgba(201,134,42,.5), inset 0 1px 0 rgba(255,255,255,.35); }
+  .btn-enter:active{ transform:scale(.98); }
+  .field{ box-shadow:inset 0 0 0 1px var(--line); transition:border-color .25s var(--ease), background .25s, box-shadow .3s var(--ease); }
+  .sheet-close{ padding:8px; box-sizing:border-box; }
+  .topbar .back,.topbar .save,.edit-fab,.sheet-close{ transition:transform .2s var(--ease), background .2s; }
+  .topbar .back:hover,.topbar .save:hover{ background:var(--amber-100); }
+  .topbar .back:active,.topbar .save:active,.edit-fab:active,.sheet-close:active{ transform:scale(.88); }
+  .mat-card,.item-card{ transition:transform .3s var(--ease), box-shadow .3s var(--ease); }
+  .mat-card:hover,.item-card:hover{ transform:translateY(-2px); box-shadow:var(--shadow-elev); }
+  .mat-card:active,.item-card:active{ transform:scale(.98); }
+  .mat-card .m-play{ transition:transform .35s var(--spring), background .25s; }
+  .mat-card:hover .m-play{ transform:scale(1.12) translateX(2px); background:var(--amber-400); color:#fff; }
+  .item-card img{ transition:transform .6s var(--ease); } .item-card:hover img{ transform:scale(1.06); }
+  .item-card{ isolation:isolate; }
+  .notif-item{ transition:background .2s; } .notif-item .n-delete{ transition:color .2s, transform .25s var(--spring); } .notif-item .n-delete:hover{ transform:scale(1.2); }
+  .cal-grid .day{ transition:background .2s, transform .2s var(--ease); } .cal-grid .day:active{ transform:scale(.9); }
+  .cal-grid .day.event::after{ animation:dotpulse 2.4s ease-in-out infinite; }
+  .search-box{ transition:box-shadow .3s var(--ease); } .search-box:focus-within{ box-shadow:0 0 0 3px rgba(231,167,60,.25); }
+  .navitem{ transition:color .25s; }
+  .navitem .ico{ transition:transform .3s var(--spring), background .3s var(--ease), box-shadow .3s; }
+  .navitem:active .ico{ transform:scale(.88); }
+  .navitem.active .ico{ animation:tabpop .55s var(--spring); }
+  .perfil-row{ transition:background .2s; } .perfil-row[onclick]:hover{ background:var(--surface-tint); }
+  .perfil-row,.topbar,.notif-item,.day-event{ border-color:var(--line); }
+
+  /* troca de tela com direção (JS marca .in-fwd/.in-back/.in-root) + cascata dos itens (.rv) */
+  .screen.in-fwd{ animation:in-fwd .5s var(--ease) backwards; }
+  .screen.in-back{ animation:in-back .5s var(--ease) backwards; }
+  .screen.in-root{ animation:in-root .45s var(--ease) backwards; }
+  .enter .rv{ animation:rise .6s var(--ease) backwards; animation-delay:calc(var(--i,0)*45ms + 60ms); }
+  .enter .cal-grid .day:not(.muted){ animation:pop .5s var(--spring) backwards; animation-delay:calc(.2s + var(--k,0)*16ms); }
+  .enter .player-progress .fill{ animation:fillup 1.1s var(--ease) .2s backwards; }
+  .enter .player-progress .knob{ animation:knobup 1.1s var(--ease) .2s backwards; }
+  .enter .play-main{ animation:pop .6s var(--spring) .3s backwards; }
+  .enter .mat-hero img{ animation:zoomout 1.4s var(--ease) backwards; }
+  .enter .home-hero img{ animation:zoomout 1.4s var(--ease) backwards; }
+  .enter .auth-icon{ animation:pop .6s var(--spring) .1s backwards; }
+  .enter .note-dot{ animation:pop .45s var(--spring) backwards; animation-delay:calc(.25s + var(--k,0)*40ms); }
+
+  /* splash */
+  #screen-splash .logo-mark{ animation:pop .9s var(--spring) .1s backwards; }
+  #screen-splash .word{ animation:rise .8s var(--ease) .35s backwards; }
+  #screen-splash .eq{ animation:fade .8s var(--ease) .6s backwards; }
+
+  /* bottom sheet com mola e scrim com blur */
+  .sheet-overlay{ transition:background .35s var(--ease), backdrop-filter .35s var(--ease), -webkit-backdrop-filter .35s var(--ease); backdrop-filter:blur(0); -webkit-backdrop-filter:blur(0); }
+  .sheet-overlay.show{ backdrop-filter:blur(4px); -webkit-backdrop-filter:blur(4px); }
+  .sheet-panel{ transition:transform .55s var(--ease); }
+  .sheet-overlay.show .sheet-body>*{ animation:rise .5s var(--ease) backwards; }
+  .sheet-overlay.show .sheet-body>:nth-child(2){ animation-delay:.05s; } .sheet-overlay.show .sheet-body>:nth-child(3){ animation-delay:.1s; } .sheet-overlay.show .sheet-body>:nth-child(4){ animation-delay:.15s; }
+
+  @keyframes rise{ from{ opacity:0; transform:translateY(16px); } }
+  @keyframes fade{ from{ opacity:0; } }
+  @keyframes drift{ to{ transform:translate(8vmax,6vmax) scale(1.15); } }
+  @keyframes phone-in{ from{ opacity:0; transform:translateY(24px) scale(.97); } }
+  @keyframes in-fwd{ from{ opacity:0; transform:translateX(26px); } }
+  @keyframes in-back{ from{ opacity:0; transform:translateX(-26px); } }
+  @keyframes in-root{ from{ opacity:0; transform:translateY(8px); } }
+  @keyframes pop{ 0%{ transform:scale(0); opacity:0; } 60%{ transform:scale(1.15); } 100%{ transform:scale(1); opacity:1; } }
+  @keyframes tabpop{ 0%{ transform:translateY(0) scale(1); } 40%{ transform:translateY(-4px) scale(1.15); } 100%{ transform:none; } }
+  @keyframes dotpulse{ 0%,100%{ transform:translateX(-50%) scale(1); opacity:1; } 50%{ transform:translateX(-50%) scale(1.5); opacity:.6; } }
+  @keyframes fillup{ from{ height:0; } }
+  @keyframes knobup{ from{ bottom:0; } }
+  @keyframes zoomout{ from{ transform:scale(1.12); } }
+  /* corrige: o player não preenchia a tela e a sombra da sheet fechada vazava na base */
+  #screen-player{ position:absolute; }
+  .player-frame{ height:auto; flex:1; min-height:0; }
+  .player-frame>img{ position:absolute; inset:0; }
+  .sheet-panel{ box-shadow:none; }
+  .sheet-overlay.show .sheet-panel{ box-shadow:0 -20px 50px rgba(20,16,8,.3); }
+  @media (prefers-reduced-motion:reduce){ *,*::before,*::after{ animation:none !important; transition:none !important; } }
 </style>
 </head>
 <body>
@@ -454,6 +585,19 @@
 </svg>
 
 
+<div class="deck">
+<aside class="brand" aria-label="Sobre o app Geração Sonora">
+  <div class="wm"><div class="eqm" aria-hidden="true"><span></span><span></span><span></span><span></span></div><div class="name">GERAÇÃO<b>SONORA</b></div></div>
+  <h2>A música da escola, <em>no bolso do aluno</em>.</h2>
+  <p>Agenda de aulas, avisos da escola, vídeos, partituras e guias de estudo em um só lugar, para acompanhar a jornada musical com o Gerson App™.</p>
+  <ul>
+    <li><i><svg class="ico"><use href="#i-calendar"></use></svg></i>Agenda com aulas e lembretes</li>
+    <li><i><svg class="ico"><use href="#i-play"></use></svg></i>Vídeos por modalidade</li>
+    <li><i><svg class="ico"><use href="#i-book"></use></svg></i>Partituras e guias de conteúdo</li>
+  </ul>
+  <div class="lbl2">Ir para</div>
+  <nav><button data-bgo="splash">Splash</button><button data-bgo="login">Login</button><button data-bgo="home">Início</button><button data-bgo="agenda">Agenda</button><button data-bgo="notif">Notificações</button><button data-bgo="material">Material</button><button data-bgo="player">Player</button><button data-bgo="perfil">Perfil</button></nav>
+</aside>
 <div class="stage">
   <div class="stage-label">Geração Sonora · Protótipo interativo</div>
   <div class="phone">
@@ -543,8 +687,8 @@
             <p>Desenvolvemos pessoas através da música. A Geração Sonora é uma escola de música em Brasília, com unidades em Águas Claras, Sudoeste, Asa Sul e Asa Norte, para crianças, adolescentes, adultos e pessoas 50+.</p>
             <p>Nossa jornada vai além da aula: o Tour Musical™ ajuda a descobrir o instrumento certo, o Método Descoberta Musical™ conduz o aprendizado, o Gerson App™ acompanha a evolução do aluno e os Recitais transformam o estudo em palco.</p>
             <div class="home-stats">
-              <div class="stat"><strong>4</strong><span>unidades</span></div>
-              <div class="stat"><strong>17</strong><span>modalidades</span></div>
+              <div class="stat"><strong class="cu">4</strong><span>unidades</span></div>
+              <div class="stat"><strong class="cu">17</strong><span>modalidades</span></div>
               <div class="stat"><strong>Brasília</strong><span>DF</span></div>
             </div>
           </div>
@@ -702,7 +846,7 @@
           <div class="perfil-row"><svg class="ico"><use href="#i-music"></use></svg><div><div class="p-label">Instrumento</div><div class="p-value">Violão</div></div></div>
           <div class="perfil-row"><svg class="ico"><use href="#i-home"></use></svg><div><div class="p-label">Unidade</div><div class="p-value">Águas Claras</div><div class="p-sub">Av. das Castanheiras, Qd. 101 · Ed. Laguna Mall, Loja 06</div></div></div>
           <div class="perfil-row"><svg class="ico"><use href="#i-file"></use></svg><div><div class="p-label">Pacote</div><div class="p-value">48 Aulas</div></div></div>
-          <div class="perfil-row"><svg class="ico"><use href="#i-cal-check"></use></svg><div><div class="p-label">Aulas Restantes</div><div class="p-value">35</div></div></div>
+          <div class="perfil-row"><svg class="ico"><use href="#i-cal-check"></use></svg><div><div class="p-label">Aulas Restantes</div><div class="p-value cu">35</div></div></div>
           <div class="perfil-row" onclick="alert('(61) 99934-3704 · geracaosonora@gmail.com\nSeg a sex, 8h às 21h · Sáb, 8h às 17h')"><svg class="ico"><use href="#i-phone"></use></svg><div><div class="p-label">Central de Ajuda</div><div class="p-value">(61) 99934-3704</div></div></div>
           <div class="perfil-row logout-row" onclick="alert('Sessão encerrada (mock) — voltando ao login.'); go('login');"><svg class="ico"><use href="#i-logout"></use></svg><div><div class="p-value" style="color:#C0392B;">Sair da conta</div></div></div>
           <div class="bottomnav" id="nav-perfil"></div>
@@ -749,11 +893,12 @@
   </div>
   <div class="credit">Protótipo clicável — reconstruído a partir das telas originais do Figma (2018–2020). Conteúdo de exemplo (lorem ipsum, imagens de banco) onde o dado real não estava disponível.</div>
 </div>
+</div>
 
 <script>
 /* ---------- navigation ---------- */
 const TABS = [
-  {id:'home', icon:'home', label:'home'},
+  {id:'home', icon:'home', label:'Início'},
   {id:'agenda', icon:'calendar', label:'Agenda'},
   {id:'notif', icon:'alert', label:'Notificações'},
   {id:'material', icon:'book', label:'Material'},
@@ -781,11 +926,40 @@ const SCREEN_MAP = {
   forgot:'screen-forgot', 'forgot-sent':'screen-forgot-sent', signup:'screen-signup',
   'edit-perfil':'screen-edit-perfil'
 };
+const DEPTH = {splash:0, login:0, forgot:1, signup:1, 'forgot-sent':2, home:1, agenda:1, notif:1, material:1, perfil:1,
+  videos:2, partituras:2, apostilas:2, 'edit-perfil':2, player:3, 'partitura-view':3, 'apostila-view':3};
+let currentScreen = 'splash';
 function go(name){
+  const kind = DEPTH[name] > DEPTH[currentScreen] ? 'in-fwd' : DEPTH[name] < DEPTH[currentScreen] ? 'in-back' : 'in-root';
+  currentScreen = name;
   document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
-  document.getElementById(SCREEN_MAP[name]).classList.add('active');
+  const el = document.getElementById(SCREEN_MAP[name]);
+  el.classList.add('active');
+  enter(el, kind);
   closeSheet();
 }
+/* ---------- movimento: entrada em cascata e contadores (só na troca de tela) ---------- */
+const RM = matchMedia('(prefers-reduced-motion: reduce)').matches;
+const RV_SEL = '.home-hero>*, .mat-head, .mat-sub, .mat-hero, .mat-card, .item-card, .notif-item, .perfil-row, .login-body>*, .cal, .agenda-head, .agenda-sub, .list-title, .search-box, .apostila-meta, .apostila-body>*, .sheet-title, .staff, .auth-icon, .auth-title, .auth-subtitle';
+function countUp(root){
+  if(RM) return;
+  root.querySelectorAll('.cu').forEach(el => {
+    const n = parseInt(el.textContent, 10); if(!(n > 0)) return;
+    const t0 = performance.now();
+    (function f(now){ const p = Math.min(1, (now - t0) / 900); el.textContent = Math.round(n * (1 - Math.pow(1 - p, 3))); if(p < 1) requestAnimationFrame(f); })(t0);
+  });
+}
+function enter(sc, kind){
+  if(RM) return;
+  sc.classList.remove('enter','in-fwd','in-back','in-root'); void sc.offsetWidth;
+  let i = 0;
+  sc.querySelectorAll(RV_SEL).forEach(el => { el.classList.add('rv'); el.style.setProperty('--i', Math.min(i++, 10)); });
+  sc.querySelectorAll('.cal-grid .day').forEach((d, k) => d.style.setProperty('--k', k));
+  sc.querySelectorAll('.note-dot').forEach((d, k) => d.style.setProperty('--k', k % 9));
+  sc.classList.add('enter', kind); countUp(sc);
+  clearTimeout(sc._t); sc._t = setTimeout(() => sc.classList.remove('enter', kind), 1700);
+}
+document.querySelectorAll('[data-bgo]').forEach(b => b.onclick = () => go(b.dataset.bgo));
 
 /* ---------- Bottom sheet genérico ---------- */
 function showSheet(html){

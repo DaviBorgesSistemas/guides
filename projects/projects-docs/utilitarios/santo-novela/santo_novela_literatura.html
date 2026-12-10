@@ -4,6 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Santo · Novela · Literatura</title>
+<link rel="stylesheet" href="../shared/motion.css">
 <style>
   :root {
     --bg-1: #0f0720;
@@ -345,13 +346,52 @@
     font-style: italic;
     line-height: 1.5;
   }
+  /* ═════════ ACABAMENTO (v2): mesmo sistema de movimento das outras páginas, na identidade roxo e dourado ═════════ */
+  :root { --text-mute: #9886b6; color-scheme: dark; }
+  body { -webkit-font-smoothing: antialiased; position: relative; }
+  body::before {
+    content: ""; position: fixed; z-index: -1; width: 70vmax; height: 70vmax; left: -25vmax; top: -35vmax; border-radius: 50%; pointer-events: none;
+    background: radial-gradient(circle, rgba(167,139,250,0.16), transparent 65%); animation: drift 24s ease-in-out infinite alternate;
+  }
+  a.back { align-self: flex-start; display: inline-flex; align-items: center; gap: 6px; min-height: 40px; color: var(--text-soft); text-decoration: none; font-size: 13px; transition: color .25s var(--ease); }
+  a.back::before { content: "←"; transition: transform .3s var(--ease); }
+  a.back:hover { color: var(--gold); } a.back:hover::before { transform: translateX(-3px); }
+  :focus-visible { outline: 2px solid var(--gold); outline-offset: 2px; }
+  .header .icons { display: flex; justify-content: center; gap: 14px; letter-spacing: 0; }
+  .header .icons span { display: inline-block; animation: rise .6s var(--ease) backwards, flutuar 5s ease-in-out infinite; animation-delay: calc(var(--i) * 90ms), calc(var(--i) * -1.4s); }
+  @keyframes flutuar { 50% { transform: translateY(-4px); } }
+  .form-card, .santo-card, .names-card { box-shadow: 0 1px 2px rgba(0,0,0,0.3), 0 24px 40px -22px rgba(0,0,0,0.7); }
+  .form-field label { font-weight: 700; letter-spacing: 1.2px; }
+  select { transition: border-color .2s var(--ease), box-shadow .2s var(--ease), background-color .2s var(--ease); }
+  select:hover { border-color: rgba(245,216,122,0.45); }
+  select:focus-visible { border-color: var(--gold); box-shadow: 0 0 0 3px rgba(245,216,122,0.22); outline: none; }
+  button.consult-btn { min-height: 48px; box-shadow: 0 1px 0 rgba(255,255,255,0.3) inset, 0 12px 24px -12px rgba(167,139,250,0.7); transition: filter .25s var(--ease), transform .25s var(--ease), box-shadow .25s var(--ease); }
+  button.consult-btn:hover { transform: translateY(-1px); }
+  button.consult-btn:active { transform: scale(0.98); }
+  .error-box.visible { animation: pop .35s var(--ease) backwards; }
+  .legend-item { transition: transform .25s var(--spring); } .legend-item:hover { transform: translateY(-2px); }
+  .footnote { color: #8f7cae; }
+
+  /* resultado em cascata: cartão do santo, depois cada coluna e cada fonte */
+  .result-wrap.visible { animation: none; }
+  .result-wrap.visible > * { animation: rise .65s var(--ease) backwards; }
+  .result-wrap.visible > .names-card { animation-delay: .12s; }
+  .result-wrap.visible .gender-card { animation: rise .6s var(--ease) backwards; animation-delay: .25s; }
+  .result-wrap.visible .gender-card.girl { animation-delay: .35s; }
+  .result-wrap.visible .suggestion-block { animation: rise .5s var(--ease) backwards; }
+  .result-wrap.visible .suggestion-block:nth-child(3) { animation-delay: .45s; }
+  .result-wrap.visible .suggestion-block:nth-child(5) { animation-delay: .55s; }
+  .result-wrap.visible .suggestion-block:nth-child(7) { animation-delay: .65s; }
+  .gender-card { transition: transform .35s var(--ease), border-color .35s var(--ease); }
+  .gender-card:hover { transform: translateY(-3px); }
+  .gender-card.boy:hover { border-color: rgba(100,150,255,0.5); } .gender-card.girl:hover { border-color: rgba(240,100,180,0.5); }
 </style>
 </head>
 <body>
-<a href="../index.html" style="align-self:flex-start;color:var(--text-soft);text-decoration:none;font-size:13px">← Utilitários</a>
+<a class="back" href="../index.html">Utilitários</a>
 
   <div class="header">
-    <div class="icons">✝ 📺 📖</div>
+    <div class="icons" aria-hidden="true"><span style="--i:0">✝</span><span style="--i:1">📺</span><span style="--i:2">📖</span></div>
     <h1>Santo · Novela · Literatura</h1>
     <p>Três fontes, um nome para a vida toda</p>
   </div>
@@ -521,6 +561,7 @@ function getSantoNomes(key, santoNomeCompleto) {
 consultBtn.addEventListener('click', () => {
   hideError();
   resultWrap.classList.remove('visible');
+  void resultWrap.offsetWidth; // reinicia a animação ao consultar de novo
 
   const day = daySelect.value;
   const month = monthSelect.value;
@@ -565,6 +606,8 @@ consultBtn.addEventListener('click', () => {
   resultWrap.classList.add('visible');
 });
 </script>
+<script src="../shared/motion.js"></script>
+<script>Motion.cascata(".header, .legend");</script>
 
 </body>
 </html>

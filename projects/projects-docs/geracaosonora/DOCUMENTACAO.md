@@ -5,7 +5,7 @@
 | Ficha | |
 |---|---|
 | Estado | prototipo |
-| Atualizado em | 2026-12-08 |
+| Atualizado em | 2026-12-10 |
 | Plataforma | Mobile (o prompt do Stitch diz "iOS-style"; plataforma real não decidida) |
 | Stack | Protótipo em HTML, CSS e JavaScript puros, arquivo único. Stack do app real não decidida |
 | Código | ainda não há (só o protótipo e os prompts de design) |
@@ -90,7 +90,7 @@ Back-end, API, autenticação e modelo de dados reais não existem. A [ORDEM-PRO
 
 ## 6. Identidade visual
 
-**Estilo "Sonora Aurora":** claro e quente, âmbar como marca, inspirado em música.
+**Estilo "Sonora Aurora":** claro e quente, âmbar como marca, inspirado em música. O protótipo ganhou acabamento (cartões com fio de 1px e sombras em camadas, raios moderados `--r-md` 16 px e `--r-lg` 22 px, rótulos pequenos em caixa-alta), animações (troca de tela com direção, entrada em cascata, calendário, sheet com mola e scrim com blur, `prefers-reduced-motion`) e, em telas largas, painel lateral da marca com atalhos para as telas; abaixo de 600 px ocupa a tela toda.
 
 ![O ícone do app Geração Sonora](assets/logo.svg)
 

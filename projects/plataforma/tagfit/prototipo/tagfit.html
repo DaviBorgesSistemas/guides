@@ -105,16 +105,14 @@
             inset: 0;
             overflow-y: auto;
             overflow-x: hidden;
-            opacity: 0;
-            pointer-events: none;
+            display: none;
             scrollbar-width: none;
-            transition: opacity .22s ease, transform .22s ease;
-            transform: translateX(20px);
+            overscroll-behavior: contain;
             padding-bottom: 24px;
         }
 
         .scr::-webkit-scrollbar { display: none }
-        .scr.on { opacity: 1; transform: translateX(0); pointer-events: all }
+        .scr.on { display: block }
 
         .nav {
             height: 70px;
@@ -730,10 +728,6 @@
         .nfc-opt .tile { background: rgba(255, 255, 255, .2); color: #fff }
         .nfc-opt b { display: block; font-size: 14px }
         .nfc-opt span { font-size: 11px; color: rgba(255, 255, 255, .8) }
-        .nfc-opt.busy .tile { animation: pulse 1s ease-in-out infinite }
-
-        @keyframes pulse { 50% { transform: scale(.88); opacity: .7 } }
-
         .search { position: relative; margin: 0 20px 10px }
         .search .ic { position: absolute; left: 14px; top: 50%; transform: translateY(-50%); width: 18px; height: 18px; color: var(--mu) }
         .search .inp { padding-left: 42px }
@@ -1156,160 +1150,387 @@
         .splash { position: absolute; inset: 0; z-index: 60; background: var(--grad); color: #fff; display: flex; flex-direction: column; align-items: center; justify-content: center; transition: opacity .45s ease, transform .45s ease }
         .splash.off { opacity: 0; transform: scale(1.04); pointer-events: none }
         .splash-ic { width: 96px; height: 96px; border-radius: 30px; background: rgba(255,255,255,.18); display: flex; align-items: center; justify-content: center; position: relative; animation: spPop .7s cubic-bezier(.2,.9,.3,1.2) both }
-        .splash-ic::after { content: ''; position: absolute; inset: 0; border-radius: 30px; border: 2px solid rgba(255,255,255,.5); animation: spPulse 1.6s ease-out infinite }
         .splash-ic svg { width: 56px; height: 56px }
         .splash h1 { font-size: 30px; font-weight: 700; margin: 22px 0 4px; letter-spacing: .5px; animation: spUp .6s .25s ease both }
         .splash-ver { position: absolute; bottom: 24px; font: 500 11px/1 var(--mono, ui-monospace, monospace); letter-spacing: .08em; color: rgba(255,255,255,.6) }
         .splash p { font-size: 13px; opacity: .85; margin: 0; animation: spUp .6s .4s ease both }
         @keyframes spPop { from { transform: scale(.5); opacity: 0 } to { transform: scale(1); opacity: 1 } }
-        @keyframes spPulse { from { transform: scale(1); opacity: .8 } to { transform: scale(1.5); opacity: 0 } }
         @keyframes spUp { from { transform: translateY(10px); opacity: 0 } to { transform: none; opacity: .95 } }
-        /* ═══ TÁTIL ═══════════════════════════════════════════════════
-           Identidade "etiqueta NFC": contorno de tinta, sombra dura que afunda ao toque,
-           cartões com cara de tag (furo de cordão, picote), número em mono e destaque volt. */
+        /* ═══ REFINADO ═════════════════════════════════════════════════
+           Mesma identidade (papel cru, tinta, índigo → ciano, volt de destaque) com acabamento mais fino:
+           cartões com fio de 1px e sombras em camadas, raios de 14-18px, controles ativos em tinta,
+           números em mono e movimento com --ease/--spring. */
         :root {
-            --bg: #dcdacf;
+            --bg: #e6e4db;
             --s1: #f6f4ee;
             --s2: #ffffff;
-            --s3: #ecebe3;
-            --bd: #cfccbf;
-            --tint: #e4e7fd;
+            --s3: #efede5;
+            --bd: #e3e0d4;
+            --tint: #eaedfd;
             --mu: #6f7590;
             --volt: #d6ff3a;
-            --line: 2px solid var(--ink);
-            --hard: 3px 3px 0 var(--ink);
-            --hard-sm: 2px 2px 0 var(--ink);
-            --sh: var(--hard);
-            --sh-sm: var(--hard-sm);
+            --dash: #c6d0f3;
+            --hair: 1px solid var(--bd);
+            --sh-sm: 0 1px 2px rgba(21, 27, 48, .04), 0 6px 14px -8px rgba(21, 27, 48, .16);
+            --sh: 0 2px 4px rgba(21, 27, 48, .05), 0 18px 32px -16px rgba(40, 55, 160, .32);
+            --sh-btn: 0 1px 0 rgba(255, 255, 255, .3) inset, 0 12px 22px -10px rgba(69, 89, 232, .8);
+            --sh-lg: 0 50px 90px -34px rgba(30, 40, 120, .5);
+            --r-md: 14px;
+            --r-lg: 18px;
+            --ease: cubic-bezier(.22, 1, .36, 1);
+            --spring: cubic-bezier(.34, 1.56, .64, 1);
             --sans: 'Space Grotesk', 'Poppins', sans-serif;
         }
 
+        html { -webkit-text-size-adjust: 100% }
+
         body {
-            background-color: var(--bg);
-            background-image: radial-gradient(rgba(21, 27, 48, .16) 1.2px, transparent 1.4px);
-            background-size: 18px 18px;
+            background: var(--bg);
+            padding: 24px;
+            -webkit-font-smoothing: antialiased;
         }
 
-        .phone { border: 8px solid var(--ink); box-shadow: 10px 12px 0 rgba(21, 27, 48, .85) }
+        body::before, body::after {
+            content: '';
+            position: fixed;
+            width: 60vmax;
+            height: 60vmax;
+            border-radius: 50%;
+            filter: blur(90px);
+            opacity: .5;
+            pointer-events: none;
+            z-index: 0;
+        }
+
+        body::before { left: -20vmax; top: -26vmax; background: radial-gradient(circle, rgba(43, 179, 224, .4), transparent 65%); animation: drift 22s ease-in-out infinite alternate }
+        body::after { right: -24vmax; bottom: -30vmax; background: radial-gradient(circle, rgba(69, 89, 232, .4), transparent 65%); animation: drift 28s ease-in-out infinite alternate-reverse }
+
+        button { -webkit-tap-highlight-color: transparent }
+        button:focus-visible, a:focus-visible, .inp:focus-visible, .num:focus-visible, .set-input:focus-visible { outline: 2px solid var(--acc); outline-offset: 2px }
+
+        /* palco: painel da marca (só em telas largas) + aparelho */
+        .stage { position: relative; z-index: 1; display: flex; align-items: center; justify-content: center; gap: 80px; width: 100%; max-width: 1060px }
+        .brand { display: none; flex: 1; max-width: 420px }
+        .brand .mk { display: flex; align-items: center; gap: 14px }
+        .brand .mt { width: 52px; height: 52px; border-radius: 15px; background: var(--grad); display: grid; place-items: center; box-shadow: var(--sh-btn) }
+        .brand .mt svg { width: 32px; height: 32px }
+        .brand .wm { font-size: 26px; font-weight: 700; letter-spacing: -.03em }
+        .brand h2 { font-size: 40px; line-height: 1.08; letter-spacing: -.035em; font-weight: 700; margin: 34px 0 14px; text-wrap: balance }
+        .brand h2 em { font-style: normal; background: var(--grad); -webkit-background-clip: text; background-clip: text; color: transparent }
+        .brand p { color: var(--mu); font-size: 15px; line-height: 1.65; margin: 0 0 26px; max-width: 380px }
+        .brand ul { list-style: none; margin: 0 0 30px; display: grid; gap: 12px }
+        .brand li { display: flex; align-items: center; gap: 12px; font-size: 14px; font-weight: 500 }
+        .brand li i { width: 32px; height: 32px; border-radius: 10px; background: var(--tint); color: var(--acc); display: grid; place-items: center; flex: none }
+        .brand li .ic { width: 17px; height: 17px }
+        .brand .lbl2 { font-family: var(--mono); font-size: 11px; font-weight: 500; letter-spacing: .1em; text-transform: uppercase; color: var(--mu); margin-bottom: 10px }
+        .brand nav { display: flex; flex-wrap: wrap; gap: 8px }
+        .brand nav button { padding: 8px 14px; border-radius: 99px; background: var(--s2); border: var(--hair); font-size: 12px; font-weight: 500; color: var(--mu); cursor: pointer; transition: background .25s var(--ease), color .25s, border-color .25s, transform .25s var(--ease) }
+        .brand nav button:hover { background: var(--ink); color: #fff; border-color: var(--ink); transform: translateY(-2px) }
+        .brand nav button[aria-current] { background: var(--ink); color: #fff; border-color: var(--ink) }
+        .brand > * { animation: rise .8s var(--ease) backwards }
+        .brand > :nth-child(2) { animation-delay: .1s }
+        .brand > :nth-child(3) { animation-delay: .18s }
+        .brand > :nth-child(4) { animation-delay: .26s }
+        .brand > :nth-child(5) { animation-delay: .34s }
+        .brand > :nth-child(6) { animation-delay: .42s }
+        @media (min-width: 980px) { .brand { display: block } }
+
+        .phone {
+            flex: none;
+            width: 100%;
+            max-width: 375px;
+            height: min(812px, calc(100dvh - 48px));
+            min-height: 640px;
+            margin: 0 auto;
+            border: 8px solid var(--ink);
+            border-radius: 46px;
+            box-shadow: var(--sh-lg), 0 0 0 1px rgba(255, 255, 255, .07);
+            animation: phone-in .9s var(--ease) backwards;
+        }
+
         .phone::before { background: var(--ink) }
 
+        /* transição de tela: direção + entrada em cascata (classes .rv/.enter aplicadas por JS) */
+        .scr.in-fwd { animation: in-fwd .5s var(--ease) backwards }
+        .scr.in-back { animation: in-back .5s var(--ease) backwards }
+        .scr.in-root { animation: in-root .45s var(--ease) backwards }
+        .rv { animation: rise .6s var(--ease) backwards; animation-delay: calc(var(--i, 0) * 45ms + 60ms) }
+
         /* números e rótulos técnicos em mono */
-        .hero-stats .v, .mini-stats .v, .wd b, .num, .tagchip, .badge, .chip, .pc-letter, .ring b, .lend { font-family: var(--mono) }
-        .hero-stats .v, .mini-stats .v { font-weight: 500 }
+        .hero-stats .v, .mc-stat .v, .lc-stats .v, .big3 .v, .wd b, .num, .set-input, .tagchip, .badge, .chip, .pc-letter,
+        .ring b, .lend, .si-set, .ex-vol, .hrrow b, .date-badge b, .stepper b, .ble-hr, .hr-bpm, .dev-rssi, .mc-prog .d, .zbar b, .split-pick b {
+            font-family: var(--mono);
+        }
+
+        .hero-stats .v, .mc-stat .v, .lc-stats .v, .big3 .v, .hrrow b, .stepper b, .hr-bpm, .date-badge b { font-weight: 500 }
+        /* valores com unidade longa ("429,8 mil kg") ficam na sans para caber no cartão */
+        .mini-stats .v, .kpi .v { font-family: var(--sans); font-weight: 700; letter-spacing: -.02em; font-variant-numeric: tabular-nums; white-space: nowrap }
 
         /* cabeçalhos */
-        .phdr h1 { font-size: 30px; font-weight: 700; letter-spacing: -.035em }
-        .hdr-sub h1 { font-weight: 700; letter-spacing: -.03em }
-        .phdr .back, .hdr-sub .back, .icon-btn { border: var(--line); box-shadow: var(--hard-sm); background: var(--s2) }
+        .phdr h1 { font-size: 28px; letter-spacing: -.035em }
+        .hdr-sub { padding-bottom: 14px }
+        .hdr-sub h1 { letter-spacing: -.03em }
 
-        /* rótulo de seção: etiqueta mono com marcador volt */
-        .slabel {
-            font-family: var(--mono);
-            font-size: 11.5px;
-            font-weight: 500;
-            letter-spacing: .1em;
-            text-transform: uppercase;
-            justify-content: flex-start;
-            gap: 8px;
+        .back, .icon-btn {
+            border-radius: 13px;
+            border: var(--hair);
+            box-shadow: var(--sh-sm);
+            transition: transform .2s var(--ease), background .2s;
         }
-        .slabel::before { content: ''; width: 10px; height: 10px; background: var(--volt); border: 2px solid var(--ink); flex-shrink: 0 }
-        .slabel small { margin-left: auto; font-family: var(--mono); letter-spacing: 0; text-transform: none; color: var(--mu) }
-        .slabel.hint { text-transform: none; letter-spacing: 0; font-family: var(--sans); font-size: 13px }
-        .slabel.hint::before { display: none }
 
-        /* cartões com contorno de tinta e sombra dura */
-        .card, .list, .scan-zone, .plan-card, .wd, .tile, .ed-item, .nfc-opt, .sheet.on, .split-pick button, .effort button, .gym-banner {
-            border: var(--line);
+        .back:active, .icon-btn:active { transform: scale(.92) }
+        .icon-btn.acc { border-color: transparent; box-shadow: var(--sh-btn) }
+        .icon-btn.sm { border-radius: 10px; border-color: transparent }
+
+        /* rótulo de seção: caixa-alta pequena */
+        .slabel { font-size: 11px; font-weight: 600; letter-spacing: .09em; text-transform: uppercase; color: var(--mu); padding: 0 24px; margin: 22px 0 10px }
+        .slabel small { font-family: var(--mono); font-size: 11px; font-weight: 500; letter-spacing: 0; text-transform: none }
+        .slabel.hint { font-family: var(--sans); font-size: 13px; font-weight: 400; letter-spacing: 0; text-transform: none; margin-bottom: 14px }
+        .month { text-transform: uppercase; letter-spacing: .09em; font-size: 11px; padding: 0 24px }
+
+        /* cartões: fio de 1px + sombra em camadas */
+        .card, .list, .kpi, .ble-pill, .machine-card, .scan-zone, .wd, .mchip, .effort button, .opt-grid button, .daypick button, .gym-banner {
+            border: var(--hair);
+            box-shadow: var(--sh-sm);
         }
-        .card, .list, .plan-card, .scan-zone, .ed-item { border-radius: 16px; box-shadow: var(--hard) }
-        .tile { border-radius: 10px }
-        .lrow { border-bottom: 2px dashed var(--bd) }
 
-        /* botões: físicos, afundam ao toque */
-        .btn { border: var(--line); border-radius: 14px; box-shadow: var(--hard); transition: transform .08s, box-shadow .08s }
-        .btn:active { opacity: 1; transform: translate(3px, 3px); box-shadow: 0 0 0 var(--ink) }
-        .bp { background: var(--grad); color: #fff }
-        .bo { background: var(--s2); color: var(--ink) }
+        .card, .list, .machine-card, .scan-zone { border-radius: var(--r-lg) }
+        .machine-card, .scan-zone { border-radius: 22px }
+        .kpi { border-radius: 16px }
+        .ble-pill { border-radius: var(--r-md) }
+        .tile { border-radius: 12px }
+        .lrow, .pc-foot, .prog-list, .mc-prog, .mini-stats { border-color: var(--bd) }
+        .sess, .dev-card, .ble-pill, .plan-card { transition: transform .25s var(--ease) }
+        .sess:active, .dev-card:active, .ble-pill:active { transform: scale(.985) }
+        .dev-card.cn { border-color: rgba(31, 181, 122, .45) }
+
+        /* botões */
+        .btn { position: relative; overflow: hidden; border-radius: var(--r-md); transition: transform .2s var(--ease), box-shadow .25s, opacity .15s }
+        .btn:active { opacity: 1; transform: scale(.97) }
+        .bp { box-shadow: var(--sh-btn) }
+        .bp::after { content: ''; position: absolute; inset: 0; background: linear-gradient(105deg, transparent 35%, rgba(255, 255, 255, .32) 50%, transparent 65%); transform: translateX(-120%); animation: shine 4.5s ease-in-out 1.6s infinite; pointer-events: none }
+        .bo { border: var(--hair); box-shadow: var(--sh-sm) }
         .bw { background: var(--volt); color: var(--ink) }
-        .bgl { background: rgba(255, 255, 255, .22); color: #fff; border-color: var(--ink) }
-        .bt { border: none; box-shadow: none; background: none }
-        .bt:active { transform: none }
+        .bgl { box-shadow: inset 0 0 0 1px rgba(255, 255, 255, .3) }
+        .bt { box-shadow: none }
+        .login .btn { box-shadow: var(--sh-btn) }
 
-        /* chips, badges, tag ID */
-        .badge, .chip, .tagchip { border: 1.5px solid var(--ink); border-radius: 6px }
+        /* chips e badges */
+        .badge, .chip, .tagchip { border-radius: 8px; font-weight: 500 }
+        .badge.am { color: #a85d0a }
         .badge { background: var(--volt); color: var(--ink); letter-spacing: .08em }
-        .chip { background: var(--s2) }
-        .chip.acc, .tagchip { background: var(--tint); color: var(--acc) }
-        .tagchip { border-style: dashed }
+        .chip.solid { box-shadow: 0 6px 12px -6px rgba(69, 89, 232, .7) }
 
-        /* controle segmentado e filtros */
-        .seg { border: var(--line); border-radius: 14px; box-shadow: var(--hard-sm) }
-        .seg button { border-radius: 10px }
-        .seg button.on { background: var(--ink); color: var(--volt); box-shadow: none }
-        .fc { border: 2px solid var(--ink); border-radius: 10px; box-shadow: none }
-        .fc.on { background: var(--ink); color: var(--volt) }
+        /* controles: ativo em tinta, não em degradê */
+        .seg { background: var(--s3); border: 0; box-shadow: none; border-radius: 14px; gap: 2px }
+        .seg button { border-radius: 10px; transition: background .25s var(--ease), color .25s }
+        .seg button.on, .fc.on, .effort button.on, .opt-grid button.on, .mchip.on { background: var(--ink); color: #fff; box-shadow: none; animation: segin .35s var(--ease) }
+        .seg button.on { font-weight: 600 }
+        .fc { border: var(--hair); box-shadow: none; transition: background .25s var(--ease), color .25s, transform .2s var(--ease) }
+        .fc:active, .mchip:active, .effort button:active, .opt-grid button:active { transform: scale(.95) }
+        .fc.on { border-color: var(--ink) }
+        .daypick button { border-radius: 12px }
+        .daypick button.on { background: var(--ink); color: #fff }
+        .effort button, .opt-grid button, .mchip { transition: background .25s var(--ease), color .25s, transform .2s var(--ease) }
+        .effort button, .opt-grid button { border-radius: var(--r-md) }
+        .mchip { border-radius: var(--r-md) }
+        .split-pick button { border-radius: var(--r-lg); transition: background .2s, transform .2s var(--ease) }
+        .split-pick button:active, .add-card:active, .add-set:active { transform: scale(.97) }
+        .add-card, .add-set { border-color: var(--dash); border-radius: var(--r-md); transition: background .2s, transform .2s var(--ease) }
+        .mini-seg button.on { box-shadow: var(--sh-sm) }
 
         /* semana */
-        .wd { border-radius: 12px; box-shadow: var(--hard-sm) }
-        .wd.fut { border: 2px dashed var(--bd); box-shadow: none }
-        .wd.today { background: var(--volt); color: var(--ink) }
-        .wd.today span { color: var(--ink) }
-        .wd.today.done i { background: var(--ink) }
+        .wd { border-radius: 14px }
+        .wd b { font-weight: 500 }
+        .wd.fut { background: transparent; border: 1px dashed var(--bd); box-shadow: none; opacity: .75 }
+        .wd.today { background: var(--ink); color: #fff; border-color: var(--ink) }
+        .wd.today span { color: rgba(255, 255, 255, .6) }
+        .wd.today i { background: var(--volt) }
+        .wd:nth-child(2) { --k: 1 } .wd:nth-child(3) { --k: 2 } .wd:nth-child(4) { --k: 3 } .wd:nth-child(5) { --k: 4 } .wd:nth-child(6) { --k: 5 } .wd:nth-child(7) { --k: 6 }
+        .enter .wd.done i { animation: pop .5s var(--spring) backwards; animation-delay: calc(.4s + var(--k, 0) * 60ms) }
 
-        /* hero = etiqueta pendurada: rasgo do cordão, picote e canto cortado */
+        /* hero: o degradê índigo → ciano é o "sinal" */
         .hero {
-            border: var(--line);
-            border-radius: 18px;
-            box-shadow: 4px 5px 0 var(--ink);
-            padding-top: 28px;
+            border-radius: 22px;
+            padding: 20px 18px 18px;
+            box-shadow: 0 24px 40px -24px rgba(69, 89, 232, .85);
         }
-        .hero::before {
-            width: 46px; height: 11px; right: auto; left: 50%; top: 9px; margin-left: -23px;
-            border-radius: 8px; background: var(--s1); border: var(--line);
-        }
-        .hero-stats { border-top: 2px dashed rgba(255, 255, 255, .55); padding-top: 12px; margin-top: 4px }
-        .hero-stats > div { background: none; border-radius: 0; padding-left: 0; padding-right: 0 }
-        .ring .rt { stroke: rgba(255, 255, 255, .28) }
-        .ring .rp { stroke: var(--volt) }
 
-        /* barra inferior */
-        .nav { border: var(--line); border-radius: 18px; box-shadow: var(--hard) }
-        .nb .nb-i { border-radius: 10px; border: 2px solid transparent }
-        .nb.on { color: var(--ink); font-weight: 700 }
-        .nb.on .nb-i { background: var(--volt); border-color: var(--ink) }
-        .nb.fab .nb-i { border: var(--line); border-radius: 50%; box-shadow: var(--hard); outline: 5px solid var(--s1) }
-        .nb.fab.on .nb-i { background: var(--grad) }
+        .hero::before {
+            width: 170px; height: 170px; right: -34px; top: auto; bottom: -44px; border-radius: 0; opacity: .09; animation: float 7s ease-in-out infinite;
+            background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Cpath fill='white' d='M26 20H74A8 8 0 0 1 74 36H58V72A8 8 0 0 1 42 72V36H26A8 8 0 0 1 26 20Z'/%3E%3Cg fill='none' stroke='white' stroke-width='5.5' stroke-linecap='round'%3E%3Cpath d='M68 56.5A9 9 0 0 1 68 69.5'/%3E%3Cpath d='M76 49A19 19 0 0 1 76 77'/%3E%3C/g%3E%3C/svg%3E") center / contain no-repeat;
+        }
+
+        .hero::after { content: ''; position: absolute; inset: 0; background: linear-gradient(105deg, transparent 40%, rgba(255, 255, 255, .22) 50%, transparent 60%); transform: translateX(-120%); pointer-events: none }
+        .enter .hero::after { animation: shine 1.4s var(--ease) .6s 1 }
+        .hero-lbl { font-size: 11px; font-weight: 600; letter-spacing: .1em; text-transform: uppercase; color: rgba(255, 255, 255, .78); margin-bottom: 6px }
+        .hero-title { font-size: 26px; letter-spacing: -.035em; line-height: 1.1 }
+        .hero-stats { border-top: 1px solid rgba(255, 255, 255, .22); padding-top: 14px; margin-top: 4px }
+        .hero-stats > div { background: none; border-radius: 0; padding: 0 2px }
+        .hero-stats > div + div { border-left: 1px solid rgba(255, 255, 255, .18) }
+        .hero-note { border-radius: var(--r-sm, 10px) }
+        .ring .rt { stroke: rgba(255, 255, 255, .26) }
+        .ring .rp { stroke: var(--volt); transition: stroke-dashoffset .6s var(--ease) }
+        .enter .ring .rp { animation: ring 1.2s var(--ease) .35s backwards }
+
+        /* início */
+        .ble-dot.on { animation: ping 2.4s ease-out infinite }
+        .enter .st-ok { animation: pop .5s var(--spring) .45s backwards }
+        .enter .st-ok .ic { stroke-dasharray: 26; animation: draw .5s var(--ease) .6s backwards }
+        #sb-hrw > :first-child { animation: beat 1.1s ease-in-out infinite }
+
+        /* barra inferior com indicador deslizante */
+        .nav { --ti: 0; border: var(--hair); border-radius: 22px; box-shadow: var(--sh); background: rgba(255, 255, 255, .94); -webkit-backdrop-filter: blur(12px); backdrop-filter: blur(12px) }
+        .tabind { position: absolute; top: -1px; left: 4px; width: calc((100% - 8px) / 5); height: 3px; transform: translateX(calc(var(--ti) * 100%)); transition: transform .5s var(--spring), opacity .2s; pointer-events: none }
+        .tabind::before { content: ''; position: absolute; left: 50%; width: 30px; height: 3px; margin-left: -15px; border-radius: 0 0 3px 3px; background: var(--grad) }
+        .nav.fab-on .tabind { opacity: 0 }
+        .nb { transition: color .25s }
+        .nb .nb-i { border-radius: 12px; transition: transform .3s var(--spring) }
+        .nb:active .nb-i { transform: scale(.88) }
+        .nb.on { color: var(--acc); font-weight: 600 }
+        .nb.on .nb-i { background: none; animation: tabpop .5s var(--spring) }
+        .nb.fab .nb-i { border: 4px solid var(--s2); box-shadow: var(--sh-btn); border-radius: 50% }
+        .nb.fab.on .nb-i { background: var(--grad); animation: fabglow 2.6s ease-in-out infinite }
 
         /* inputs */
-        .inp, .num { border: var(--line); border-radius: 12px; box-shadow: var(--hard-sm); background: var(--s2) }
-        .inp:focus, .num:focus { box-shadow: 3px 3px 0 var(--acc); outline: none; border-color: var(--ink) }
+        .inp { border: var(--hair); border-radius: var(--r-md); transition: border-color .2s, box-shadow .2s }
+        .inp:focus { border-color: var(--acc); box-shadow: 0 0 0 3px rgba(69, 89, 232, .16) }
+        .num, .set-input { border-radius: 12px; transition: border-color .2s, background .2s }
+        .field label { font-weight: 500 }
+        .ed-item { border-radius: var(--r-lg) }
+
+        /* sheet com mola e scrim com blur */
+        .sheet-bg { background: rgba(21, 27, 48, .4); -webkit-backdrop-filter: blur(3px); backdrop-filter: blur(3px); transition: opacity .35s var(--ease) }
+
+        .sheet {
+            border-radius: 28px 28px 0 0;
+            box-shadow: 0 -24px 50px -24px rgba(21, 27, 48, .4);
+            visibility: hidden;
+            transition: transform .55s var(--ease), visibility 0s .55s;
+        }
+
+        .sheet::after { content: ''; position: absolute; left: 0; right: 0; top: 100%; height: 80px; background: var(--s1) }
+        .sheet.on { visibility: visible; transition: transform .6s cubic-bezier(.3, 1.2, .5, 1) }
+        .sheet-grab { background: var(--dash); width: 38px; height: 4px }
+        .nfc-opt { border-radius: var(--r-lg); box-shadow: var(--sh-btn) }
+        .nfc-opt.busy .tile { animation: ping2 1s ease-in-out infinite }
 
         /* NFC: a leitura é a tela-herói */
-        .scan-zone { border-radius: 20px; background: var(--s2); overflow: hidden; position: relative; padding-top: 40px }
-        .scan-zone::before { /* furo de cordão */
-            content: ''; position: absolute; top: 12px; left: 50%; width: 46px; height: 11px; margin-left: -23px;
-            border-radius: 8px; background: var(--s1); border: var(--line);
-        }
-        .scan-zone::after { /* picote */
-            content: ''; position: absolute; left: 14px; right: 14px; bottom: 49px; border-top: 2px dashed var(--bd);
-        }
-        .scan-zone.active { box-shadow: 4px 5px 0 var(--acc) }
-        .sz-ring { border: var(--line); background: var(--volt); color: var(--ink); box-shadow: var(--hard) }
-        .scan-zone.active .sz-ring { background: var(--grad); color: #fff }
-        .scan-zone.active .sz-ring::before { border: 2px solid var(--ink) }
-        .scan-zone.active .sz-ring::after { border: 2px solid var(--acc) }
-        .sz-lbl { font-family: var(--mono); letter-spacing: .14em; font-weight: 500; margin-top: 6px }
-        .scan-zone.active .sz-lbl { color: var(--ink) }
+        .scan-zone { padding: 34px 20px 28px; transition: box-shadow .3s, transform .25s var(--ease) }
+        .scan-zone:active { transform: scale(.99) }
+        .scan-zone.active { box-shadow: 0 0 0 3px rgba(69, 89, 232, .16), var(--sh) }
+        .scan-zone:not(.active) .sz-ring::before { width: 132%; height: 132%; border: 1.5px solid rgba(69, 89, 232, .22); animation: breathe 3.2s ease-in-out infinite }
+        .sz-lbl { font-family: var(--mono); font-weight: 500; letter-spacing: .14em }
+        .mc-ico { border-radius: 16px }
+        .mc-stat { border-radius: var(--r-md) }
+        .tagbar { border-radius: var(--r-md); border: 1px solid rgba(31, 181, 122, .28) }
+        .tagbar.free { border-color: var(--bd) }
+        .tagbar > .ic { animation: pop .5s var(--spring) backwards }
+        .sugg { border-radius: var(--r-md) }
+        .set-done.fresh { position: relative }
+        .set-done.fresh .ic { stroke-dasharray: 26; animation: draw .45s var(--ease) .05s backwards }
+        .set-done.fresh::after { content: ''; position: absolute; inset: -2px; border-radius: 50%; border: 2px solid var(--acc); animation: ripple .7s var(--ease) forwards }
+        .set-row.pr .set-num { animation: pop .5s var(--spring) backwards }
 
-        /* detalhes */
-        .pc-letter, .avatar, .icon-btn.acc { border: var(--line) }
-        .icon-btn.acc { box-shadow: var(--hard-sm) }
-        .toast { border: var(--line); border-radius: 12px; box-shadow: var(--hard) }
+        /* gráficos que crescem */
+        .chart .grid { stroke: #e9e6db }
+        .enter .chart .bar { transform-box: fill-box; transform-origin: bottom; animation: growy .8s var(--ease) backwards; animation-delay: calc(var(--k, 0) * 45ms + .2s) }
+        .enter .chart .ln { stroke-dasharray: 1; animation: drawln 1.2s var(--ease) .2s backwards }
+        .enter .chart .ar { animation: fade .8s var(--ease) .6s backwards }
+        .enter .chart .dt { transform-box: fill-box; transform-origin: center; animation: pop .5s var(--spring) backwards; animation-delay: calc(.5s + var(--k, 0) * 50ms) }
+        .enter .chart .cell { transform-box: fill-box; transform-origin: center; animation: pop .45s var(--spring) backwards; animation-delay: calc(.2s + var(--k, 0) * 22ms) }
+        .enter .zbar i { transform-origin: left; animation: growx .8s var(--ease) .3s backwards }
+        .enter .rcpt { animation: print 1.1s var(--ease) .15s backwards }
+        .tip { border-radius: 10px }
+
+        /* toast com mola */
+        .toast { border-radius: 12px; transform: translate(-50%, 24px) scale(.96); transition: opacity .25s, transform .45s var(--spring) }
+        .toast.on { transform: translate(-50%, 0) scale(1) }
+
+        /* splash animado */
+        .splash { overflow: hidden }
+        .splash::before { content: ''; position: absolute; width: 150%; aspect-ratio: 1; left: -25%; top: -35%; border-radius: 50%; background: radial-gradient(circle, rgba(255, 255, 255, .2), transparent 60%); animation: drift 6s ease-in-out infinite alternate }
+        .splash::after { content: ''; position: absolute; left: 50%; bottom: 64px; width: 120px; height: 3px; margin-left: -60px; border-radius: 2px; background: rgba(255, 255, 255, .28) linear-gradient(#fff, #fff) no-repeat; background-size: 0 100%; animation: load 1.6s var(--ease) .4s forwards }
+        .splash h1, .splash p { position: relative }
+        .splash-ic { animation: spPop .8s var(--spring) both; backdrop-filter: blur(6px); box-shadow: 0 20px 40px -16px rgba(20, 30, 110, .55), inset 0 0 0 1px rgba(255, 255, 255, .3) }
+        .splash-ic svg g path { animation: arc 1.5s ease-in-out .5s infinite }
+        .splash-ic svg g path:last-child { animation-delay: .75s }
+        .splash h1 { animation: spUp .7s var(--ease) .35s both }
+        .splash p { animation: spUp .7s var(--ease) .5s both }
+        .splash-ver { font-family: var(--mono) }
+
+        .login > * { animation: rise .7s var(--ease) 1.7s backwards }
+        .login > :nth-child(3) { animation-delay: 1.76s } .login > :nth-child(4) { animation-delay: 1.82s } .login > :nth-child(5) { animation-delay: 1.88s } .login > :nth-child(6) { animation-delay: 1.94s }
+        .login-logo { border-radius: 20px; box-shadow: var(--sh-btn) }
+
+        @keyframes rise { from { opacity: 0; transform: translateY(16px) } }
+        @keyframes fade { from { opacity: 0 } }
+        @keyframes drift { to { transform: translate(8vmax, 6vmax) scale(1.15) } }
+        @keyframes phone-in { from { opacity: 0; transform: translateY(24px) scale(.97) } }
+        @keyframes in-fwd { from { opacity: 0; transform: translateX(26px) } }
+        @keyframes in-back { from { opacity: 0; transform: translateX(-26px) } }
+        @keyframes in-root { from { opacity: 0; transform: translateY(8px) } }
+        @keyframes pop { 0% { transform: scale(0); opacity: 0 } 60% { transform: scale(1.18) } 100% { transform: scale(1); opacity: 1 } }
+        @keyframes segin { from { opacity: .6; transform: scale(.94) } }
+        @keyframes growy { from { transform: scaleY(0) } }
+        @keyframes growx { from { transform: scaleX(0) } }
+        @keyframes shine { 0% { transform: translateX(-120%) } 35%, 100% { transform: translateX(120%) } }
+        @keyframes float { 0%, 100% { transform: translateY(0) rotate(0) } 50% { transform: translateY(-8px) rotate(2deg) } }
+        @keyframes ring { from { stroke-dashoffset: 151 } }
+        @keyframes draw { from { stroke-dashoffset: 26 } }
+        @keyframes drawln { from { stroke-dashoffset: 1 } }
+        @keyframes ripple { from { transform: scale(1); opacity: .9 } to { transform: scale(1.5); opacity: 0 } }
+        @keyframes tabpop { 0% { transform: translateY(0) scale(1) } 40% { transform: translateY(-4px) scale(1.18) } 100% { transform: none } }
+        @keyframes breathe { 0%, 100% { transform: scale(.94); opacity: .9 } 50% { transform: scale(1.04); opacity: .35 } }
+        @keyframes ping { 0% { box-shadow: 0 0 0 0 rgba(31, 181, 122, .45) } 70%, 100% { box-shadow: 0 0 0 8px rgba(31, 181, 122, 0) } }
+        @keyframes ping2 { 50% { transform: scale(.88); opacity: .7 } }
+        @keyframes beat { 0%, 100% { transform: scale(1) } 15% { transform: scale(1.25) } 30% { transform: scale(1) } }
+        @keyframes fabglow { 0%, 100% { box-shadow: var(--sh-btn) } 50% { box-shadow: 0 1px 0 rgba(255, 255, 255, .3) inset, 0 14px 28px -8px rgba(69, 89, 232, .95) } }
+        @keyframes print { from { clip-path: inset(0 0 100% 0) } }
+        @keyframes arc { 0%, 100% { opacity: .25 } 50% { opacity: 1 } }
+        @keyframes load { to { background-size: 100% 100% } }
+
+        @media (max-width: 600px) {
+            body { padding: 0; display: block; background: var(--s1) }
+            body::before, body::after { display: none }
+            .stage { display: block; max-width: none }
+            .phone { width: 100vw; max-width: none; height: 100dvh; min-height: 0; border: none; border-radius: 0; box-shadow: none; animation: none }
+        }
+
+        @media (prefers-reduced-motion: reduce) {
+            *, *::before, *::after { animation: none !important; transition: none !important }
+            .splash { display: none }
+        }
 
     </style>
 </head>
 
 <body>
+    <div class="stage">
+    <aside class="brand">
+        <div class="mk">
+            <span class="mt"><svg viewBox="0 0 100 100"><path fill="#fff" d="M26 20H74A8 8 0 0 1 74 36H58V72A8 8 0 0 1 42 72V36H26A8 8 0 0 1 26 20Z"/><g fill="none" stroke="#fff" stroke-width="5.5" stroke-linecap="round"><path d="M68 56.5A9 9 0 0 1 68 69.5"/><path d="M76 49A19 19 0 0 1 76 77" opacity=".6"/></g></svg></span>
+            <span class="wm">Tagfit</span>
+        </div>
+        <h2>Aproxime. Treine. <em>Evolua.</em></h2>
+        <p>Cada máquina da academia tem uma tag NFC. Encoste o celular, registre as séries e acompanhe carga, recordes e frequência cardíaca.</p>
+        <ul>
+            <li><i data-ico="nfc"></i>A leitura da tag abre a máquina</li>
+            <li><i data-ico="bolt"></i>Sugestão de carga a cada treino</li>
+            <li><i data-ico="printer"></i>Comprovante na impressora térmica</li>
+        </ul>
+        <div class="lbl2">Ir para a tela</div>
+        <nav aria-label="Telas do protótipo">
+            <button data-j="home" onclick="jump('home')">Início</button>
+            <button data-j="plans" onclick="jump('plans')">Treinos</button>
+            <button data-j="scan" onclick="jump('scan')">Escanear</button>
+            <button data-j="progress" onclick="jump('progress')">Evolução</button>
+            <button data-j="profile" onclick="jump('profile')">Perfil</button>
+            <button data-j="calc" onclick="jump('calc')">Calculadoras</button>
+            <button data-j="devices" onclick="jump('devices')">Dispositivos</button>
+        </nav>
+    </aside>
+
     <div class="phone">
 
         <div class="splash" id="splash">
@@ -1470,6 +1691,7 @@
         </div><!-- /screens -->
 
         <nav class="nav">
+            <span class="tabind"></span>
             <button class="nb on" data-s="home" onclick="tab('home')"><span class="nb-i" data-ico="home"></span>Início</button>
             <button class="nb" data-s="plans" onclick="tab('plans')"><span class="nb-i" data-ico="clipboard"></span>Treinos</button>
             <button class="nb fab" data-s="scan" onclick="tab('scan')" aria-label="Escanear NFC"><span class="nb-i" data-ico="nfc"></span>NFC</button>
@@ -1486,6 +1708,7 @@
         <div class="tip" id="tip"></div>
         <div class="toast" id="tst"></div>
     </div>
+    </div><!-- /stage -->
 
     <script>
         // ── ICONS ────────────────────────────────────────────────
@@ -1772,7 +1995,12 @@
         const TAB_OF = { home: 'home', plans: 'plans', plan: 'plans', edit: 'plans', scan: 'scan', summary: 'home', receipt: 'home', progress: 'progress', profile: 'profile', devices: 'profile', calc: 'profile', calcx: 'profile' };
         const navOrder = ['home', 'plans', 'scan', 'progress', 'profile'];
         let stack = ['home'];
-        function setTab(id) { document.querySelectorAll('.nb').forEach(b => b.classList.toggle('on', b.dataset.s === TAB_OF[id])); }
+        function setTab(id) {
+            const t = TAB_OF[id], nv = document.querySelector('.nav');
+            document.querySelectorAll('.nb').forEach(b => b.classList.toggle('on', b.dataset.s === t));
+            nv.style.setProperty('--ti', navOrder.indexOf(t));
+            nv.classList.toggle('fab-on', t === 'scan');
+        }
         // Voltar no topo só quando há tela anterior; aba aberta pela barra inferior é raiz
         function syncBack(id) {
             const b = document.querySelector('#s-' + id + ' > .phdr .back, #s-' + id + ' > .hdr-sub .back');
@@ -1791,7 +2019,7 @@
             stack.push(id);
             syncBack(id);
             const oi = navOrder.indexOf(old.id.slice(2)), ni = navOrder.indexOf(id);
-            animate(old, nw, ni >= 0 ? ni >= (oi >= 0 ? oi : 0) : true);
+            animate(old, nw, stack.length === 1 ? 'root' : (ni >= 0 ? ni >= (oi >= 0 ? oi : 0) : true) ? 'fwd' : 'back');
             setTab(id);
         }
         function goBack() {
@@ -1803,21 +2031,62 @@
             stack.push(t);
             syncBack(t);
             if (RENDER[t]) RENDER[t]();
-            animate(old, nw, false);
+            animate(old, nw, 'back');
             setTab(t);
         }
-        function animate(old, nw, fwd) {
+        // Troca de tela: a nova entra com a direção do movimento (fwd, back ou root) e os itens sobem em cascata
+        function animate(old, nw, kind) {
             hideTip();
-            old.style.cssText = 'transition:opacity .2s ease,transform .2s ease;opacity:0;transform:translateX(' + (fwd ? '-22px' : '22px') + ')';
-            setTimeout(() => {
-                old.classList.remove('on'); old.style.cssText = '';
-                nw.style.cssText = 'transition:none;opacity:0;transform:translateX(' + (fwd ? '22px' : '-22px') + ')';
-                nw.classList.add('on'); nw.scrollTop = 0;
-                requestAnimationFrame(() => {
-                    nw.style.cssText = 'transition:opacity .25s ease,transform .25s ease;opacity:1;transform:translateX(0)';
-                    setTimeout(() => { nw.style.cssText = ''; }, 280);
-                });
-            }, 180);
+            old.classList.remove('on');
+            nw.classList.remove('in-fwd', 'in-back', 'in-root');
+            nw.classList.add('on', 'in-' + kind);
+            nw.scrollTop = 0;
+            play(nw);
+            markBrand(nw.id.slice(2));
+        }
+
+        const REDUCE = matchMedia('(prefers-reduced-motion: reduce)').matches;
+        function rv(items) {
+            items.forEach((el, i) => { el.style.setProperty('--i', Math.min(i, 8)); el.classList.add('rv'); });
+            setTimeout(() => items.forEach(el => el.classList.remove('rv')), 1800);
+        }
+        // .rv/.enter só existem na entrada da tela; depois saem para não reanimar o que for re-renderizado
+        function play(scr, partial) {
+            if (REDUCE) return;
+            rv([...scr.querySelectorAll(partial ? ':scope > [id$="-body"] > *:not(.seg)' : ':scope > .phdr, :scope > .hdr-sub, :scope > [id$="-body"] > *, :scope > .br')]);
+            scr.classList.add('enter');
+            countUp(scr);
+            clearTimeout(scr._pt);
+            scr._pt = setTimeout(() => scr.classList.remove('enter'), 1800);
+        }
+
+        // Números sobem de zero; o texto original (formato pt-BR) é restaurado no fim
+        const COUNT = '.hero-stats .v:not([id]), .mini-stats .v, .mc-stat .v, .kpi .v, .lc-stats .v, .big3 .v, .hrrow b, .ring b';
+        function countUp(scr) {
+            scr.querySelectorAll(COUNT).forEach(el => {
+                const txt = el.textContent, m = txt.match(/^(\D*?)(\d[\d.]*(?:,\d+)?)(.*)$/);
+                if (el.children.length || !m) return;
+                const dec = (m[2].split(',')[1] || '').length, end = parseFloat(m[2].replace(/\./g, '').replace(',', '.'));
+                if (!(end > 0)) return;
+                const show = v => { el.textContent = m[1] + v.toLocaleString('pt-BR', { minimumFractionDigits: dec, maximumFractionDigits: dec }) + m[3]; };
+                const t0 = performance.now() + 250;
+                show(0);
+                (function step(now) {
+                    const k = Math.min(1, Math.max(0, (now - t0) / 900));
+                    if (k < 1) { show(end * (1 - Math.pow(1 - k, 3))); requestAnimationFrame(step); } else el.textContent = txt;
+                })(t0);
+            });
+        }
+
+        // Atalhos do painel lateral (telas largas); fora da barra inferior, abre a tela por cima da aba dona dela
+        function jump(id) {
+            $('login').classList.add('off');
+            if (navOrder.includes(id)) return tab(id);
+            tab(TAB_OF[id]); nav(id);
+        }
+        function markBrand(id) {
+            const k = id === 'calcx' ? 'calc' : id === 'calc' || id === 'devices' ? id : TAB_OF[id];
+            document.querySelectorAll('.brand [data-j]').forEach(b => b.dataset.j === k ? b.setAttribute('aria-current', 'page') : b.removeAttribute('aria-current'));
         }
 
         // ── CLOCK / TOAST ───────────────────────────────────────
@@ -2080,6 +2349,7 @@
             c.sets.forEach(s => { s.pr = s.done && has && s.w > mx; if (s.done && s.w > mx) mx = s.w; });
         }
 
+        let freshSet = -1;   // série recém-concluída: só ela desenha o check
         function renderSets() {
             markPRs();
             $('sets-list').innerHTML = S.current.sets.map((s, i) => `
@@ -2090,8 +2360,9 @@
                         <div class="set-x">×</div>
                         <input class="set-input" type="number" inputmode="numeric" value="${s.r}" placeholder="reps" onchange="updateSet(${i},'r',this.value)">
                     </div>
-                    <div class="set-done ${s.done ? 'ok' : ''}" onclick="toggleSetDone(${i})">${I('check')}</div>
+                    <div class="set-done ${s.done ? 'ok' : ''}${i === freshSet ? ' fresh' : ''}" onclick="toggleSetDone(${i})">${I('check')}</div>
                 </div>`).join('');
+            freshSet = -1;
         }
 
         function updateSet(i, k, v) {
@@ -2101,6 +2372,7 @@
         function toggleSetDone(i) {
             const s = S.current.sets[i];
             s.done = !s.done;
+            freshSet = s.done ? i : -1;
             renderSets();
             if (s.done) toast(s.pr ? '🏆 Novo recorde: ' + W(s.w) + '!' : '✅ Série ' + (i + 1) + ' concluída');
         }
@@ -2451,6 +2723,7 @@
             S.sheet = { mode, i, q: '', cat: 'all', busy: false };
             renderSheet();
             $('sheet').classList.add('on'); $('sheet-bg').classList.add('on');
+            if (!REDUCE) rv([...$('sheet-body').children]);
         }
         function closeSheet() { $('sheet').classList.remove('on'); $('sheet-bg').classList.remove('on'); }
 
@@ -2544,7 +2817,7 @@
                 const v = toU(w.vol), h = v ? Math.max(4, v / top * ph) : 0;
                 const x = pl + slot * i + (slot - bw) / 2, y = pt + ph - h, cur = i === n - 1;
                 s += `<rect class="hit" x="${pl + slot * i}" y="${pt}" width="${slot}" height="${ph}" rx="6" data-tip="Semana de ${pad(w.start.getDate())}/${pad(w.start.getMonth() + 1)}|${VOL(w.vol)} · ${w.n} treino${w.n === 1 ? '' : 's'}"/>`;
-                if (h) s += `<path d="${topRounded(x, y, bw, h, 4)}" fill="${cur ? 'url(#gbar)' : '#ccd8fa'}" pointer-events="none"/>`;
+                if (h) s += `<path class="bar" style="--k:${i}" d="${topRounded(x, y, bw, h, 4)}" fill="${cur ? 'url(#gbar)' : '#ccd8fa'}" pointer-events="none"/>`;
                 if (n <= 6 || (n - 1 - i) % 2 === 0) s += `<text class="ax" x="${x + bw / 2}" y="${H - 5}" text-anchor="middle">${pad(w.start.getDate())}/${pad(w.start.getMonth() + 1)}</text>`;
             });
             return s + '</svg>';
@@ -2566,7 +2839,7 @@
                 if (d > today) { s += `<rect x="${x + .5}" y="${y + .5}" width="${sz - 1}" height="${sz - 1}" rx="4" fill="none" stroke="#e7e1f3" stroke-dasharray="2 2"/>`; continue; }
                 const a = byDay[dayKey(d)], v = a ? dv(a) : 0, lv = !v ? 0 : v / max < .55 ? 1 : v / max < .8 ? 2 : 3;
                 const tip = fdate(d) + '|' + (a ? a.map(x => x.planName).join(', ') + ' · ' + VOL(v) : 'Sem treino');
-                s += `<rect class="cell" x="${x}" y="${y}" width="${sz}" height="${sz}" rx="4" fill="${SEQ[lv]}"${sameDay(d, today) ? ' stroke="#151b30" stroke-width="1.5"' : ''} data-tip="${tip}"/>`;
+                s += `<rect class="cell" style="--k:${c}" x="${x}" y="${y}" width="${sz}" height="${sz}" rx="4" fill="${SEQ[lv]}"${sameDay(d, today) ? ' stroke="#151b30" stroke-width="1.5"' : ''} data-tip="${tip}"/>`;
             }
             return s + '</svg>';
         }
@@ -2593,13 +2866,13 @@
                 const v = y0 + (y1 - y0) * f, y = Y(v);
                 s += `<line class="grid" x1="${pl}" x2="${VW}" y1="${y}" y2="${y}"/><text class="ax" x="${pl - 6}" y="${y + 3}" text-anchor="end">${fmt(v, 0)}</text>`;
             });
-            s += `<path d="${line}L${X(pts.length - 1)},${pt + ph}L${pl},${pt + ph}Z" fill="url(#garea)"/>`
-                + `<path d="${line}" fill="none" stroke="#4559e8" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>`
+            s += `<path class="ar" d="${line}L${X(pts.length - 1)},${pt + ph}L${pl},${pt + ph}Z" fill="url(#garea)"/>`
+                + `<path class="ln" pathLength="1" d="${line}" fill="none" stroke="#4559e8" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>`
                 + `<line id="lc-x" y1="${pt}" y2="${pt + ph}" stroke="#151b30" stroke-opacity=".25" stroke-dasharray="3 3" visibility="hidden"/>`;
             pts.forEach((p, i) => {
                 s += p.pr
-                    ? `<circle cx="${X(i)}" cy="${Y(toU(p.w))}" r="5" fill="#2bb3e0" stroke="#fff" stroke-width="2"/>`
-                    : `<circle cx="${X(i)}" cy="${Y(toU(p.w))}" r="4" fill="#fff" stroke="#4559e8" stroke-width="2"/>`;
+                    ? `<circle class="dt" style="--k:${i}" cx="${X(i)}" cy="${Y(toU(p.w))}" r="5" fill="#2bb3e0" stroke="#fff" stroke-width="2"/>`
+                    : `<circle class="dt" style="--k:${i}" cx="${X(i)}" cy="${Y(toU(p.w))}" r="4" fill="#fff" stroke="#4559e8" stroke-width="2"/>`;
             });
             s += `<circle id="lc-dot" r="6" fill="#4559e8" stroke="#fff" stroke-width="2" visibility="hidden"/>`;
             [[0, 'start'], [pts.length - 1, 'end']].forEach(([i, a]) => { s += `<text class="ax" x="${X(i)}" y="${H - 5}" text-anchor="${a}">${pad(pts[i].d.getDate())}/${pad(pts[i].d.getMonth() + 1)}</text>`; });
@@ -2618,12 +2891,13 @@
         }
         function lcLeave() { if (!$('lc')) return; $('lc-x').setAttribute('visibility', 'hidden'); $('lc-dot').setAttribute('visibility', 'hidden'); hideTip(); }
 
-        function renderProgress() {
+        function renderProgress(replay) {
             $('hist-count').textContent = S.history.length + ' sessões';
             const seg = `<div class="seg">
-                <button class="${S.progTab === 'sum' ? 'on' : ''}" onclick="S.progTab='sum';renderProgress()">Resumo</button>
-                <button class="${S.progTab === 'hist' ? 'on' : ''}" onclick="S.progTab='hist';renderProgress()">Histórico</button></div>`;
+                <button class="${S.progTab === 'sum' ? 'on' : ''}" onclick="S.progTab='sum';renderProgress(1)">Resumo</button>
+                <button class="${S.progTab === 'hist' ? 'on' : ''}" onclick="S.progTab='hist';renderProgress(1)">Histórico</button></div>`;
             $('prog-body').innerHTML = seg + (S.progTab === 'sum' ? progSummary() : progHistory());
+            if (replay) play($('s-progress'), true);
         }
 
         function progSummary() {
@@ -2640,7 +2914,7 @@
             const dW = lastW - first;
             return `
                 <div class="filter-row" style="padding-top:0">
-                    ${[4, 12].map(n => `<button class="fc${S.period === n ? ' on' : ''}" onclick="S.period=${n};renderProgress()">${n} semanas</button>`).join('')}
+                    ${[4, 12].map(n => `<button class="fc${S.period === n ? ' on' : ''}" onclick="S.period=${n};renderProgress(1)">${n} semanas</button>`).join('')}
                 </div>
                 <div class="kpis">
                     <div class="kpi"><div class="l">${I('calendar')}Treinos</div><div class="v">${ss.length}</div><div class="s">${fmt(ss.length / S.period)} por semana</div></div>
@@ -2659,7 +2933,7 @@
                 </div>
                 ${bodyCard()}
                 <div class="slabel">carga por máquina</div>
-                <div class="hscroll" style="margin-bottom:10px">${keys.map(k => `<button class="mchip${k === S.progKey ? ' on' : ''}" onclick="S.progKey='${k}';renderProgress()">${tile(M[k])}${M[k].name}</button>`).join('')}</div>
+                <div class="hscroll" style="margin-bottom:10px">${keys.map(k => `<button class="mchip${k === S.progKey ? ' on' : ''}" onclick="S.progKey='${k}';renderProgress(1)">${tile(M[k])}${M[k].name}</button>`).join('')}</div>
                 <div class="card">
                     <div class="ch-head"><div class="ch-title">${M[S.progKey].name}</div><div class="ch-sub">maior carga por sessão</div></div>
                     ${lc}
@@ -2718,11 +2992,11 @@
                 </div>`;
         }
 
-        function filtHist(c) { S.histFilter = c; renderProgress(); }
+        function filtHist(c) { S.histFilter = c; renderProgress(1); }
         function openSession(id) { S.summary = S.history.find(s => s.id === id); S.summaryLive = false; nav('summary'); }
 
         // ── CALCULADORAS (portadas do FitCalc) ──────────────────
-        // Fórmulas e faixas de projects/fila/tagfit/FITCALC-FORMULAS.md;
+        // Fórmulas e faixas de projects/projects-docs/tagfit/FITCALC-FORMULAS.md;
         // campos vêm preenchidos com os dados do aluno e os resultados alimentam o app.
         const CALCS = {
             aval: { t: 'Avaliação física', d: 'IMC, % gordura, cintura, RCQ, VO2 máx', ico: 'body', c: CATS.chest },
@@ -3045,10 +3319,12 @@
         function doLogin() {
             if (!$('lg-user').value.trim() || !$('lg-pass').value) { toast('⚠️ Informe usuário e senha'); return; }
             $('login').classList.add('off');
+            play($('s-home'));
         }
         function logout() { $('login').classList.remove('off'); tab('home'); }
         renderHome();
         renderScan();
+        markBrand('home');
         setTimeout(() => $('splash').classList.add('off'), 2000);
     </script>
 </body>

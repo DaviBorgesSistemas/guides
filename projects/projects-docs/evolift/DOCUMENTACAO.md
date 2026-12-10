@@ -5,7 +5,7 @@
 | Ficha | |
 |---|---|
 | Estado | prototipo |
-| Atualizado em | 2026-12-07 |
+| Atualizado em | 2026-12-10 |
 | Plataforma | Android (planejado), só pt-BR |
 | Stack | Flutter, Hive e `go_router` (planejado); o protótipo é HTML |
 | Código | ainda não há (só o [protótipo HTML](prototipo/prototipo-treino-livre.html)) |
@@ -167,7 +167,7 @@ Tudo fica no aparelho (Hive). As entidades são `Exercise`, `Routine`, `PlannedE
 
 ## 6. Identidade visual
 
-Tema **claro** padrão, macio e acolhedor, com o degradê "Brasa" (laranja). Fontes: **Poppins** e **DM Mono** (cronômetros e tags de músculo). Os tokens completos estão no design system de [STITCH-PROMPTS.md](STITCH-PROMPTS.md).
+Tema **claro** padrão, sóbrio e acolhedor. O degradê "Brasa" (laranja) fica só em ação e progresso (botão primário, cartão do dia, anéis); controles ativos usam tinta escura. Cartões de 18px com fio de 1px, botões de 14px e chips em pílula. Fontes: **Poppins** e **DM Mono** (cronômetros e tags de músculo). Os tokens completos estão no design system de [STITCH-PROMPTS.md](STITCH-PROMPTS.md).
 
 | Token | Hex | Uso |
 |---|---|---|
@@ -183,7 +183,7 @@ Tema **claro** padrão, macio e acolhedor, com o degradê "Brasa" (laranja). Fon
 
 ## 7. Como rodar ou visualizar
 
-Abra [prototipo/prototipo-treino-livre.html](prototipo/prototipo-treino-livre.html) no navegador. As fontes vêm da internet; sem rede, o protótipo usa fontes do sistema **(inferido)**.
+Abra [prototipo/prototipo-treino-livre.html](prototipo/prototipo-treino-livre.html) no navegador. Em tela larga aparece um painel com atalhos para cada tela; o protótipo tem splash animado, transições entre telas, anel de descanso, contadores e gráficos animados (respeita `prefers-reduced-motion`). As fontes vêm da internet; sem rede, o protótipo usa fontes do sistema **(inferido)**.
 
 ## 8. Roteiro
 

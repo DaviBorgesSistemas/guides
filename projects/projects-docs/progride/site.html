@@ -347,6 +347,90 @@
             .sess .card { padding: 20px }
             .tbl .hide-m { display: none }
         }
+
+        /* ═══ v2: refinamento visual + motion (mesma identidade roxo/magenta) ═══ */
+        :root {
+            --ease: cubic-bezier(.22, 1, .36, 1); --spring: cubic-bezier(.34, 1.56, .64, 1);
+            --sh-sm: 0 0 0 1px rgba(76, 46, 160, .06), 0 1px 2px rgba(76, 46, 160, .05), 0 12px 22px -14px rgba(76, 46, 160, .26);
+            --sh: 0 0 0 1px rgba(76, 46, 160, .06), 0 2px 4px rgba(76, 46, 160, .05), 0 22px 36px -18px rgba(76, 46, 160, .34);
+        }
+        html { -webkit-text-size-adjust: 100% }
+        body { -webkit-font-smoothing: antialiased }
+        body::before, body::after { content: ""; position: fixed; width: 55vmax; height: 55vmax; border-radius: 50%; filter: blur(90px); opacity: .4; pointer-events: none; z-index: -1 }
+        body::before { left: -20vmax; top: -26vmax; background: radial-gradient(circle, rgba(193, 60, 180, .4), transparent 65%); animation: drift 24s ease-in-out infinite alternate }
+        body::after { right: -22vmax; bottom: -28vmax; background: radial-gradient(circle, rgba(108, 60, 224, .4), transparent 65%); animation: drift 30s ease-in-out infinite alternate-reverse }
+        button:focus-visible, input:focus-visible, a:focus-visible, .tab:focus-visible { outline: 2px solid var(--acc); outline-offset: 2px }
+
+        /* topo: ganha sombra ao rolar */
+        .top { transition: box-shadow .3s var(--ease); animation: fade .6s var(--ease) backwards }
+        .top.sc { box-shadow: 0 12px 28px -20px rgba(76, 46, 160, .5) }
+        .logo i { transition: transform .4s var(--spring) } .logo:hover i { transform: rotate(-8deg) scale(1.06) }
+        .mi > a { transition: color .2s, background .25s var(--ease) }
+        .dd { transition: opacity .25s var(--ease), transform .35s var(--ease), visibility .25s }
+        .dd-in { box-shadow: var(--sh); border-radius: 18px }
+        .dd a { transition: background .2s, transform .25s var(--ease) } .dd a:hover { transform: translateX(3px) }
+        @media (max-width: 880px) { .menu { animation: rise .35s var(--ease) } .menu:not(.open) { animation: none } }
+
+        /* o seletor .intro > div > p pegava o texto do cartão em degradê (ficava cinza) */
+        .intro > .grad-card > p { color: #fff; font-size: 13px; margin: 0; max-width: none }
+        footer .logo { color: var(--ink) }
+
+        /* tipografia e cartões */
+        .page-h h1, .intro h1 { text-wrap: balance }
+        .sec h2 { letter-spacing: -.025em }
+        .card, .week, .stat, .pcard { border-radius: 18px }
+        .grad-card { border-radius: 24px; box-shadow: 0 1px 0 rgba(255, 255, 255, .3) inset, 0 26px 44px -20px rgba(108, 60, 224, .8) }
+        .grad-card::before { animation: float 9s ease-in-out infinite } .grad-card::after { animation: float 12s ease-in-out infinite reverse }
+        .stat b, .lend, .tbl td.n, .day small { font-variant-numeric: tabular-nums }
+        .tbl th, .grad-card .k { letter-spacing: .08em }
+        .pcard { transition: transform .35s var(--ease), box-shadow .35s var(--ease) }
+        .pcard:hover { transform: translateY(-4px); box-shadow: var(--sh) }
+        .pcard .tile { transition: transform .4s var(--spring) } .pcard:hover .tile { transform: rotate(-6deg) scale(1.08) }
+        .pcard .pm a .ic, .sec a .ic { transition: transform .3s var(--ease) } .pcard:hover .pm .ic, .sec a:hover .ic { transform: translateX(3px) }
+        .how .card, .stat { transition: transform .3s var(--ease), box-shadow .3s var(--ease) }
+        .how .card:hover, .stat:hover { transform: translateY(-2px); box-shadow: var(--sh) }
+        .stat .tile { width: 42px; height: 42px; border-radius: 14px }
+
+        /* botões e controles */
+        .btn { transition: transform .25s var(--ease), box-shadow .25s var(--ease), opacity .15s }
+        .btn:hover { transform: translateY(-1px) } .btn:active { transform: scale(.97); opacity: .9 }
+        .bp { box-shadow: 0 1px 0 rgba(255, 255, 255, .3) inset, 0 10px 22px -10px rgba(108, 60, 224, .75) }
+        .bp:hover { box-shadow: 0 1px 0 rgba(255, 255, 255, .3) inset, 0 16px 28px -10px rgba(108, 60, 224, .9) }
+        .bo:hover { box-shadow: var(--sh) }
+        .tab { transition: background .3s var(--ease), color .25s, transform .2s var(--ease), box-shadow .25s } .tab:hover:not(.on) { color: var(--ink) } .tab:active { transform: scale(.96) }
+        .day { transition: transform .2s var(--ease) } .day:active { transform: scale(.94) }
+        .opt { transition: border-color .25s, background .25s, color .25s, transform .2s var(--ease) } .opt:hover { border-color: var(--acc) } .opt:active { transform: scale(.98) }
+        .adj button, .num-in button { transition: transform .2s var(--ease), background .2s } .adj button:hover, .num-in button:hover { background: var(--tint) } .adj button:active, .num-in button:active { transform: scale(.9) }
+        .num-in input:focus-visible { outline: 0; text-shadow: 0 0 0 var(--acc) }
+        .tbl tbody tr { transition: background .2s } .tbl tbody tr:hover { background: var(--s1) }
+        .toast { transition: opacity .25s var(--ease), transform .45s var(--spring) }
+        .foot a { transition: color .2s }
+
+        /* entrada: cascata ao trocar de página e revelação ao rolar (JS marca .rv e, ao aparecer, .in) */
+        .rv { opacity: 0 }
+        .rv.in { opacity: 1; animation: rise .7s var(--ease) backwards; animation-delay: calc(var(--i, 0) * 60ms) }
+        .bar i { transform-origin: left }
+        .in .bar i, .bar.in i { animation: growx 1s var(--ease) .25s backwards }
+        .intro h1 em { background-size: 200% 100%; animation: sheen 6s ease-in-out infinite alternate }
+
+        /* sessão */
+        #arc { transition: stroke-dashoffset .3s linear }
+        .ring { animation: pop .6s var(--spring) backwards }
+        .step.on { animation: stepon .6s var(--spring) }
+        .done-ic { animation: pop .7s var(--spring) .1s backwards }
+        .done-ic .ic path { stroke-dasharray: 40; animation: draw .6s var(--ease) .45s backwards }
+        .empty .tile { animation: float 6s ease-in-out infinite }
+
+        @keyframes rise { from { opacity: 0; transform: translateY(18px) } }
+        @keyframes fade { from { opacity: 0 } }
+        @keyframes drift { to { transform: translate(8vmax, 6vmax) scale(1.15) } }
+        @keyframes pop { 0% { transform: scale(0); opacity: 0 } 60% { transform: scale(1.12) } 100% { transform: scale(1); opacity: 1 } }
+        @keyframes growx { from { transform: scaleX(0) } }
+        @keyframes float { 0%, 100% { transform: translateY(0) } 50% { transform: translateY(-8px) } }
+        @keyframes draw { from { stroke-dashoffset: 40 } }
+        @keyframes stepon { 0% { transform: scale(1) } 40% { transform: scale(1.12) } 100% { transform: scale(1) } }
+        @keyframes sheen { to { background-position: 100% 0 } }
+        @media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation: none !important; transition: none !important; scroll-behavior: auto !important } .rv { opacity: 1 } }
     </style>
 </head>
 
@@ -657,7 +741,34 @@
             rMenu(sec);
             $('#menu').classList.remove('open');
             window.scrollTo(0, 0);
+            reveal();
         }
+
+        /* movimento: contadores, revelação ao rolar e sombra do topo (só apresentação) */
+        const RM = matchMedia('(prefers-reduced-motion: reduce)').matches;
+        const io = 'IntersectionObserver' in window && !RM ? new IntersectionObserver(es => es.forEach(e => {
+            if (e.isIntersecting) { e.target.classList.add('in'); io.unobserve(e.target); if (e.target.matches('.stat')) countUp(e.target) }
+        }), { threshold: .1, rootMargin: '0px 0px -5% 0px' }) : null;
+        function countUp(root) {
+            root.querySelectorAll('.stat b').forEach(el => {
+                const n = parseInt(el.textContent, 10); if (!(n > 0)) return;
+                const t0 = performance.now();
+                (function f(now) { const p = Math.min(1, (now - t0) / 1000); el.textContent = Math.round(n * (1 - Math.pow(1 - p, 3))); if (p < 1) requestAnimationFrame(f) })(t0);
+            });
+        }
+        function reveal() {
+            if (!io) return;
+            const groups = '.stats, .pgrid, .pgrid2, .how, .weeks, .tgrid, .intro, .layout, .aside';
+            let i = 0;
+            const mark = el => { el.classList.add('rv'); el.style.setProperty('--i', Math.min(i++, 6)); io.observe(el) };
+            app().querySelectorAll('.wrap').forEach(w => [...w.children].forEach(el => {
+                i = 0;
+                if (el.matches('.layout')) { [...el.firstElementChild.children].forEach(mark); [...el.lastElementChild.children].forEach(mark) }
+                else if (el.matches(groups)) [...el.children].forEach(mark);
+                else mark(el);
+            }));
+        }
+        addEventListener('scroll', () => document.querySelector('.top').classList.toggle('sc', scrollY > 8), { passive: true });
 
         let toastT;
         function toast(m) { const t = $('#toast'); t.textContent = m; t.classList.add('on'); clearTimeout(toastT); toastT = setTimeout(() => t.classList.remove('on'), 2200) }

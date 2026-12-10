@@ -5,12 +5,12 @@
 | Ficha | |
 |---|---|
 | Estado | prototipo |
-| Atualizado em | 2026-12-08 |
+| Atualizado em | 2026-12-10 |
 | Plataforma | Web (celular e computador) |
 | Stack | HTML, CSS e JavaScript puros, sem build e sem backend; `node calc.test.js` nos cálculos |
 | Código | nesta pasta; ainda não tem repositório próprio nem está publicado |
 
-> **Fonte:** o código desta pasta e as duas documentações das ferramentas que já existiam, o [AutoFin](autofin/carro_financiamento-DOCUMENTACAO.md) e o [Santo, novela, literatura](santo-novela/DOCUMENTACAO.md). Foi lido o `index.html`, o `calc.js`, o `calc.test.js`, o `tema.js` e o `base.css`; das três ferramentas novas, li o código de cálculo, não a página inteira. "Utilitários" é um nome de trabalho. A triagem da seção 2 é **proposta**.
+> **Fonte:** o código desta pasta e as duas documentações das ferramentas que já existiam, o [AutoFin](autofin/carro_financiamento-DOCUMENTACAO.md) e o [Santo, novela, literatura](santo-novela/DOCUMENTACAO.md). Foi lido o `index.html`, o `calc.js`, o `calc.test.js`, o `shared/tema.js` e o `shared/ui.css`; das três ferramentas novas, li o código de cálculo, não a página inteira. "Utilitários" é um nome de trabalho. A triagem da seção 2 é **proposta**.
 
 ## 1. Visão
 
@@ -71,12 +71,13 @@ As regras estão em [calc.js](calc.js) e testadas em [calc.test.js](calc.test.js
 
 ## 5. Dados e arquitetura
 
-Sem backend nem banco. As páginas importam `calc.js` (funções puras, também exportadas para o Node), `tema.js` e `base.css`. A única persistência é o tema, em `localStorage` (chave `carro_theme`, compartilhada com o AutoFin). O AutoFin e o Santo, novela, literatura são arquivos autocontidos, com o próprio CSS, e ainda não usam o `base.css`.
+Sem backend nem banco. As páginas importam `calc.js` (funções puras, também exportadas para o Node), `shared/tema.js` e `shared/ui.css`. A única persistência é o tema, em `localStorage` (chave `carro_theme`, compartilhada com o AutoFin). O AutoFin e o Santo, novela, literatura são arquivos autocontidos, com o próprio CSS, e ainda não usam o `shared/ui.css` (só o movimento de `shared/motion.*`).
 
 ```
 utilitarios/
   index.html           # início com os cinco cartões
-  base.css  tema.js    # visual e tema comuns às três ferramentas novas
+  shared/ui.css  tema.js     # visual e tema do início e das três ferramentas novas
+  shared/motion.css  motion.js  # movimento comum às cinco páginas
   calc.js  calc.test.js
   combustivel/  parcelar/  rachar/        # uma página cada
   autofin/  santo-novela/                  # arquivos autocontidos e suas documentações
@@ -84,7 +85,7 @@ utilitarios/
 
 ## 6. Identidade visual
 
-**Estilo:** limpo, em verde, com um cartão por ferramenta e uma cor de destaque para cada uma. Tema claro e escuro, ambos em `base.css`.
+**Estilo:** limpo, em verde, com cartões de fio de 1px e sombras em camadas, raios de 10/14/18 px, controles ativos em tinta escura, rótulos pequenos em caixa-alta e números tabulares em mono. Uma cor de destaque por ferramenta. **Movimento:** entrada em cascata, revelação ao rolar, números que contam até o valor, barras que crescem, tudo desligado em `prefers-reduced-motion`. Tema claro e escuro; o Santo, novela, literatura mantém o visual roxo e dourado, só com o mesmo movimento.
 
 ![O logo do Utilitários](assets/logo.svg)
 
@@ -110,7 +111,7 @@ Abrir [index.html](index.html) no navegador, sem servidor. Os cálculos se confe
 |---|---|---|
 | 1. Testar no celular | As cinco páginas no celular | Sem quebra de layout |
 | 2. Corrigir as documentações | Lacunas do AutoFin e do Santo/Novela | Seção de lacunas das duas fechada |
-| 3. Unificar o visual | AutoFin e Santo/Novela usando `base.css` e `tema.js` | Mesmo cabeçalho e tema nas cinco |
+| 3. Unificar o visual | AutoFin e Santo/Novela usando `shared/ui.css` e `shared/tema.js` | Mesmo cabeçalho e tema nas cinco |
 | 4. Publicar | Site estático (GitHub Pages, Netlify ou similar) | Endereço público no ar |
 
 A [ORDEM-PROJETOS.md](../../ORDEM-PROJETOS.md) recomenda publicar o AutoFin primeiro.
@@ -132,7 +133,7 @@ A [ORDEM-PROJETOS.md](../../ORDEM-PROJETOS.md) recomenda publicar o AutoFin prim
 |---|---|
 | [index.html](index.html) | Página inicial com os cinco cartões |
 | [calc.js](calc.js) e [calc.test.js](calc.test.js) | Cálculos puros e os testes (`node calc.test.js`) |
-| [base.css](base.css) e [tema.js](tema.js) | Visual e tema compartilhados |
+| [shared/](shared/) | `ui.css` e `tema.js` (visual e tema) e `motion.css` e `motion.js` (movimento) compartilhados |
 | [combustivel/](combustivel/), [parcelar/](parcelar/), [rachar/](rachar/) | As três ferramentas novas |
 | [autofin/](autofin/) | Simulador de financiamento e a [documentação dele](autofin/carro_financiamento-DOCUMENTACAO.md) |
 | [santo-novela/](santo-novela/) | Sugestor de nomes e a [documentação dele](santo-novela/DOCUMENTACAO.md) |

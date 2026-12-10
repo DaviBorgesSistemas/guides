@@ -1,0 +1,48 @@
+<!doctype html><html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Finanças (web e celular) · Finanças</title><link rel="stylesheet" href="../_static/app.css">
+<style>:root{--accent:#0F8F84}html[data-theme=dark]{--accent:#0F8F84}</style>
+<script>(function(){var t=localStorage.getItem('pd-theme')||(matchMedia('(prefers-color-scheme:dark)').matches?'dark':'light');document.documentElement.dataset.theme=t})()</script></head><body class="proj"><header class="top"><a class="brand" href="../index.html"><span class="dot"></span>Projetos</a>
+<div class="search"><input id="q" type="search" placeholder="Buscar em todos os projetos…" autocomplete="off"><div id="res" hidden></div></div>
+<button id="theme" type="button" title="Alternar claro/escuro">◐</button></header>
+<main class="wrap"><section class="phead"><img class="plogo" src="assets/logo.svg" alt=""><div><h1>Finanças</h1><p>finanças pessoais, de casal e de família</p><div class="chips"><span class="chip estado e-desenvolvimento">desenvolvimento</span><span class="chip">Web e celular</span></div></div></section>
+<nav class="tabs"><a href="index.html" class="on">Documentação</a><a href="_prototipos.html" class="">Protótipos <small>2</small></a><a href="_assets.html" class="">Assets <small>7</small></a><a href="_design.html" class="">Design</a></nav>
+<div class="cols"><aside class="docs"><b>Documentos</b><a href="index.html" class="">Documentação<small>DOCUMENTACAO.md</small></a><a href="ARQUITETURA.html" class="">Arquitetura<small>ARQUITETURA.md</small></a><a href="CLAUDE.html" class="">Contexto do projeto<small>CLAUDE.md</small></a><a href="README.html" class="on">Finanças (web e celular)<small>README.md</small></a></aside>
+<article class="md"><h1 id="finanças-web-e-celular">Finanças (web e celular)<a class="anchor" href="#finanças-web-e-celular" aria-label="link para esta seção">#</a></h1>
+<p>App de finanças pessoais, de casal e de família, em React. Visual &quot;vidro e verde-água&quot;.</p>
+<p>Tem painel com indicadores e variação sobre o mês anterior, gráfico de saldo, rosca por categoria, fluxo de caixa, lançamentos com busca, filtro, edição e exportação CSV, orçamento, cartões com faturas e parcelas, metas, dívidas e relatórios.</p>
+<h2 id="rodar-no-computador">Rodar no computador<a class="anchor" href="#rodar-no-computador" aria-label="link para esta seção">#</a></h2>
+<p>Precisa do Node 22 ou mais novo.</p>
+<pre><code>npm install
+npm run dev      # abre em http://localhost:5173
+npm test         # testa as regras de dinheiro e as permissões do banco</code></pre>
+<p>Sem configuração, roda em <strong>modo demonstração</strong>: dados de exemplo, salvos só no navegador.</p>
+<h2 id="ligar-o-banco-de-dados-login-e-compartilhamento">Ligar o banco de dados (login e compartilhamento)<a class="anchor" href="#ligar-o-banco-de-dados-login-e-compartilhamento" aria-label="link para esta seção">#</a></h2>
+<ol>
+<li>Crie um projeto em <a href="https://supabase.com" target="_blank" rel="noopener">https://supabase.com</a>.</li>
+<li>No SQL Editor, cole e execute <code>supabase/schema.sql</code>.</li>
+<li>Mantenha a confirmação de e-mail ligada em Authentication (os convites dependem dela).</li>
+<li>Copie <code>.env.example</code> para <code>.env</code> e preencha a URL do projeto e a chave pública (anon). Nunca use a chave <code>service_role</code> no app.</li>
+<li>Em Authentication &gt; URL Configuration, informe o endereço do app publicado.</li>
+<li>Rode <code>npm run dev</code> de novo.</li>
+</ol>
+<h2 id="publicar-e-instalar-no-celular">Publicar e instalar no celular<a class="anchor" href="#publicar-e-instalar-no-celular" aria-label="link para esta seção">#</a></h2>
+<p>Publique em um serviço de site estático (Vercel, Netlify, Cloudflare Pages), com comando <code>npm run build</code>, pasta <code>dist</code> e as duas variáveis do <code>.env</code>.
+No celular, abra o endereço e use &quot;Adicionar à tela de início&quot;.</p>
+<h2 id="como-as-contas-são-feitas">Como as contas são feitas<a class="anchor" href="#como-as-contas-são-feitas" aria-label="link para esta seção">#</a></h2>
+<ul>
+<li>Compra no cartão entra no orçamento na data da compra, mas só sai do saldo quando a fatura é marcada como paga.</li>
+<li>Compra depois do dia de fechamento vai para a fatura seguinte.</li>
+<li>Guardar dinheiro em uma meta só atualiza a meta; não mexe no saldo.</li>
+<li>Pagar parcela de dívida cria uma despesa e avança o contador.</li>
+</ul>
+<h2 id="limites-desta-primeira-versão">Limites desta primeira versão<a class="anchor" href="#limites-desta-primeira-versão" aria-label="link para esta seção">#</a></h2>
+<ul>
+<li>Não importa extrato nem conecta com bancos.</li>
+<li>Não desfaz pagamento de fatura ou parcela.</li>
+<li>Compras parceladas são excluídas uma parcela por vez.</li>
+<li>Sem internet, o app abre, mas com o Supabase não carrega nem grava dados.</li>
+<li>O modo com Supabase não foi testado contra um projeto real; as permissões foram testadas em um Postgres local.</li>
+</ul>
+<footer class="src">Origem: <code>projects-docs/finance/README.md</code></footer></article>
+<aside class="toc"><b>Nesta página</b><a class="d2" href="#rodar-no-computador">Rodar no computador</a><a class="d2" href="#ligar-o-banco-de-dados-login-e-compartilhamento">Ligar o banco de dados (login e compartilhamento)</a><a class="d2" href="#publicar-e-instalar-no-celular">Publicar e instalar no celular</a><a class="d2" href="#como-as-contas-são-feitas">Como as contas são feitas</a><a class="d2" href="#limites-desta-primeira-versão">Limites desta primeira versão</a></aside></div></main>
+<script type="module">window.PD_MERMAID="https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.esm.min.mjs"</script><script>window.PD_ROOT="../"</script><script src="../_static/app.js"></script></body></html>
