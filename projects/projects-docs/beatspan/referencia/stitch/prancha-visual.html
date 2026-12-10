@@ -1,0 +1,506 @@
+<!DOCTYPE html><html lang="pt-BR" class="dark"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Beatspan — Prancha Visual</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'bg-base': '#08050D',
+        'bg-splash': '#1A1024',
+        'card-surface': '#110B1A',
+        'camera-black': '#000000',
+        'brand-violet': '#6C2BFF',
+        'brand-pink': '#FF469E',
+        'brand-magenta': '#E84BC7',
+        'brand-coral': '#FF8A3D',
+        'brand-orange': '#FF8A1F',
+        'play-orange': '#FF7A1A',
+        'accent-pink': '#FF1B8D',
+        'soft-pink': '#FFB0CB',
+        'lavender': '#CDBDFF',
+        'cyan': '#2CCBF5',
+        'preview-cyan': '#06B6D4',
+        'link-gold': '#FFC850',
+        'spotify-green': '#1DB954',
+        'error-red': '#E32636',
+        'error-orange': '#FF5A1B',
+        'offline-orange': '#FF8A00',
+        'text-primary': '#F8F7FC',
+        'text-muted': '#A9A2B5',
+        'primary-10': '#20005F',
+        'primary-20': '#370096',
+        'primary-80': '#CDBDFF',
+        'secondary-20': '#640037',
+        'secondary-80': '#FFB0CB',
+        'tertiary-20': '#003543',
+        'tertiary-80': '#49D6FF',
+        'neutral-10': '#1E1A23',
+        'neutral-20': '#332E39',
+        'neutral-30': '#4A4550',
+        'dark-primary': '#6C2BFF',
+        'dark-on-primary': '#F8F7FC',
+        'dark-primary-container': '#370096',
+        'dark-on-primary-container': '#E8DEFF',
+        'dark-secondary': '#CDBDFF',
+        'dark-on-secondary': '#20005F',
+        'dark-surface': '#08050D',
+        'dark-on-surface': '#F8F7FC',
+        'dark-surface-container': '#110B1A',
+        'dark-surface-container-high': '#1A1024',
+        'dark-on-surface-variant': '#A9A2B5',
+        'dark-outline': '#4A4550',
+        'dark-error': '#E32636',
+        'dark-on-error': '#FFFFFF',
+      },
+      borderRadius: {
+        'sm': '8px',
+        'DEFAULT': '12px',
+        'md': '12px',
+        'lg': '16px',
+        'pill': '28px',
+        'xl': '32px',
+        'full': '9999px',
+      },
+      spacing: {
+        'xs': '4px',
+        'sm': '8px',
+        'md': '12px',
+        'gutter': '16px',
+        'margin-sm': '16px',
+        'margin-lg': '24px',
+        'xl': '32px',
+        'section': '48px',
+        'button-height': '56px',
+        'header-btn': '44px',
+      },
+      fontFamily: {
+        'headline': ['"Montserrat"', 'sans-serif'],
+        'title': ['"Montserrat"', 'sans-serif'],
+        'body': ['"Montserrat"', 'sans-serif'],
+        'label': ['"Montserrat"', 'sans-serif'],
+        'mono': ['"Source Code Pro"', 'monospace'],
+      },
+      fontSize: {
+        'headline-lg': ['32px', { lineHeight: '38px', letterSpacing: '0.5px', fontWeight: '900' }],
+        'headline-md': ['24px', { lineHeight: '30px', letterSpacing: '0.25px', fontWeight: '800' }],
+        'headline-sm': ['22px', { lineHeight: '28px', letterSpacing: '0.25px', fontWeight: '800' }],
+        'title-lg': ['24px', { lineHeight: '30px', letterSpacing: '0px', fontWeight: '700' }],
+        'title-md': ['20px', { lineHeight: '26px', letterSpacing: '0px', fontWeight: '700' }],
+        'body-lg': ['18px', { lineHeight: '27px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-md': ['16px', { lineHeight: '24px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-sm': ['14px', { lineHeight: '21px', letterSpacing: '0px', fontWeight: '400' }],
+        'label-lg': ['14px', { lineHeight: '18px', letterSpacing: '1.2px', fontWeight: '900' }],
+        'label-md': ['12px', { lineHeight: '16px', letterSpacing: '1.5px', fontWeight: '700' }],
+        'label-sm': ['11px', { lineHeight: '14px', letterSpacing: '1px', fontWeight: '600' }],
+        'mono-sm': ['12px', { lineHeight: '16px', letterSpacing: '0.5px', fontWeight: '500' }],
+      },
+      transitionDuration: {
+        'state-change': '120ms',
+        'surface-enter': '250ms',
+        'surface-exit': '150ms',
+        'spinner-loop': '1000ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'surface-enter': '0ms',
+        'surface-exit': '0ms',
+        'spinner-loop': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'surface-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+        'surface-exit': 'cubic-bezier(0.3, 0, 1, 1)',
+        'spinner-loop': 'linear',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;600;700;800;900&amp;family=Orbitron:wght@400;500&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Rounded:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>
+    .material-symbols-rounded {
+      display: inline-block;
+      width: 1em;
+      height: 1em;
+      line-height: 1 !important;
+      vertical-align: middle;
+    }
+    .grad-primary { background: linear-gradient(90deg, #6C2BFF 0%, #FF469E 100%); }
+    .grad-play { background: linear-gradient(90deg, #6C2BFF 0%, #FF7A1A 100%); }
+    .grad-brand { background: linear-gradient(135deg, #6C2BFF 0%, #E84BC7 50%, #FF8A3D 100%); }
+    .grad-error { background: linear-gradient(90deg, #FF1B8D 0%, #FF5A1B 100%); }
+    .grad-offline { background: linear-gradient(135deg, #FF1B8D 0%, #FF8A00 100%); }
+    .tagline-grad {
+      background: linear-gradient(90deg, #6C2BFF 0%, #E84BC7 50%, #FF8A3D 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+    .card-deep-shadow { box-shadow: 0 16px 40px rgba(0, 0, 0, 0.75); }
+    .hero-glow { box-shadow: 0 0 28px rgba(255, 70, 158, 0.45); }
+    .ambient-glow {
+      background: radial-gradient(circle at 20% 10%, rgba(108, 43, 255, 0.24), transparent 45%),
+                  radial-gradient(circle at 85% 25%, rgba(255, 70, 158, 0.16), transparent 40%),
+                  radial-gradient(circle at 50% 90%, rgba(44, 203, 245, 0.10), transparent 45%);
+    }
+    .grad-border-selected {
+      background: linear-gradient(#110B1A, #110B1A) padding-box,
+                  linear-gradient(90deg, #6C2BFF 0%, #FF469E 100%) border-box;
+      border: 1px solid transparent;
+    }
+    .radio-dot-grad { background: linear-gradient(135deg, #6C2BFF 0%, #FF469E 100%); }
+    @keyframes spin-ring { to { transform: rotate(360deg); } }
+    .loading-ring-72 {
+      width: 72px;
+      height: 72px;
+      border-radius: 9999px;
+      background: conic-gradient(from 0deg, #6C2BFF 0%, #E84BC7 45%, #FF8A3D 85%, transparent 85%);
+      -webkit-mask: radial-gradient(farthest-side, transparent calc(100% - 6px), #000 calc(100% - 5px));
+      mask: radial-gradient(farthest-side, transparent calc(100% - 6px), #000 calc(100% - 5px));
+      animation: spin-ring 1s linear infinite;
+    }
+    .wordmark-orbitron {
+      font-family: 'Orbitron', sans-serif;
+      font-weight: 400;
+      letter-spacing: 0.34em;
+    }
+  </style>
+</head>
+<body class="bg-bg-base text-text-primary font-body antialiased p-8 ambient-glow">
+
+  <div class="max-w-[1136px] mx-auto flex flex-col gap-8">
+
+    <!-- CABEÇALHO DA PRANCHA -->
+    <header class="flex flex-wrap items-end justify-between gap-4 border-b border-white/15 pb-6">
+      <div>
+        <span class="font-label text-label-md uppercase tracking-[0.22em] text-cyan">SISTEMA DE DESIGN MÓVEL · ANDROID 375×812</span>
+        <h1 class="font-headline text-headline-lg uppercase mt-1">BEATSPAN — PRANCHA VISUAL</h1>
+      </div>
+      <div class="flex items-center gap-3">
+        <span class="px-4 py-1.5 rounded-full bg-card-surface border border-white/15 font-label text-label-sm uppercase text-lavender">DARK ONLY</span>
+        <span class="px-4 py-1.5 rounded-full bg-card-surface border border-white/15 font-label text-label-sm uppercase text-soft-pink">NIGHTCLUB NEON</span>
+        <span class="px-4 py-1.5 rounded-full bg-card-surface border border-white/15 font-label text-label-sm uppercase text-cyan">PT-BR</span>
+      </div>
+    </header>
+
+    <!-- 1. MARCA, LOGOTIPO & WORDMARK -->
+    <section class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+      <div class="lg:col-span-7 bg-bg-splash border border-white/15 rounded-xl p-8 card-deep-shadow flex flex-col items-center justify-center text-center relative overflow-hidden">
+        <div class="absolute inset-0 opacity-30 pointer-events-none" style="background: radial-gradient(circle at 50% 45%, rgba(232, 75, 199, 0.35), transparent 65%);"></div>
+        <span class="font-label text-label-sm uppercase tracking-[0.2em] text-text-muted mb-6 relative z-10">FUNDO SPLASH (#1A1024) · LOGO &amp; WORDMARK</span>
+
+        <!-- LOGO MARK SVG: 3 barras de equalizador crescentes abraçando o B arredondado com cruz latina vazada -->
+        <div class="relative z-10 flex flex-col items-center gap-6">
+          <svg width="132" height="128" viewBox="0 0 132 128" fill="none" xmlns="http://www.w3.org/2000/svg" aria-label="Logotipo Beatspan">
+            <defs>
+              <linearGradient id="beatspanLogoGrad" x1="12" y1="8" x2="116" y2="120" gradientUnits="userSpaceOnUse">
+                <stop offset="0%" stop-color="#6C2BFF"></stop>
+                <stop offset="50%" stop-color="#E84BC7"></stop>
+                <stop offset="100%" stop-color="#FF8A1F"></stop>
+              </linearGradient>
+              <mask id="bCrossCutout">
+                <rect width="132" height="128" fill="white"></rect>
+                <!-- Cruz latina vazada no centro do B -->
+                <rect x="74" y="34" width="11" height="58" rx="2.5" fill="black"></rect>
+                <rect x="61" y="48" width="37" height="11" rx="2.5" fill="black"></rect>
+              </mask>
+            </defs>
+            <!-- Barra 1 (menor) -->
+            <rect x="8" y="66" width="10" height="36" rx="5" fill="url(#beatspanLogoGrad)"></rect>
+            <!-- Barra 2 (média) -->
+            <rect x="22" y="42" width="10" height="64" rx="5" fill="url(#beatspanLogoGrad)"></rect>
+            <!-- Barra 3 (mais alta, abraçando a haste do B) -->
+            <path d="M36 22C36 18.6863 38.6863 16 42 16C45.3137 16 48 18.6863 48 22V106C48 109.314 45.3137 112 42 112C38.6863 112 36 109.314 36 106V22Z" fill="url(#beatspanLogoGrad)"></path>
+            <!-- Letra B arredondada e robusta com cruz latina vazada -->
+            <path mask="url(#bCrossCutout)" d="M51 24C51 19.5817 54.5817 16 59 16H82C99.6731 16 112 25.402 112 40.5C112 49.4 107.1 56.3 99.6 59.8C109.2 63.3 116 71.8 116 83.5C116 100.3 102.3 112 83.5 112H59C54.5817 112 51 108.418 51 104V24Z" fill="url(#beatspanLogoGrad)"></path>
+          </svg>
+
+          <!-- WORDMARK BEATSPAN com os dois "A" substituídos por triângulos facetados -->
+          <div class="flex items-center justify-center gap-2 text-white wordmark-orbitron text-[26px] sm:text-[30px] leading-none select-none">
+            <span>BE</span>
+            <!-- Primeiro A: cristal violeta escuro -->
+            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" class="-ml-2 mr-1" aria-label="A">
+              <polygon points="12,2 22,21 2,21" fill="#370096" stroke="#6C2BFF" stroke-width="1.4"></polygon>
+              <polygon points="12,2 22,21 12,15" fill="#6C2BFF" opacity="0.85"></polygon>
+              <polygon points="12,2 12,15 2,21" fill="#20005F" opacity="0.9"></polygon>
+            </svg>
+            <span>TSP</span>
+            <!-- Segundo A: cristal laranja queimado -->
+            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" class="-ml-2 mr-1" aria-label="A">
+              <polygon points="12,2 22,21 2,21" fill="#B84B00" stroke="#FF8A1F" stroke-width="1.4"></polygon>
+              <polygon points="12,2 22,21 12,15" fill="#FF8A1F" opacity="0.9"></polygon>
+              <polygon points="12,2 12,15 2,21" fill="#7A2E00" opacity="0.9"></polygon>
+            </svg>
+            <span>N</span>
+          </div>
+
+          <!-- TAGLINE -->
+          <p class="font-label text-label-md uppercase tracking-[0.28em] tagline-grad">MUSIC. FAITH. CONNECT.</p>
+        </div>
+      </div>
+
+      <!-- RESUMO DE DIREÇÃO & REGRAS -->
+      <div class="lg:col-span-5 bg-card-surface border border-white/15 rounded-lg p-6 card-deep-shadow flex flex-col justify-between gap-4">
+        <div>
+          <h2 class="font-title text-title-md text-lavender mb-3">Direção &amp; Experiência</h2>
+          <ul class="flex flex-col gap-3 text-body-sm text-white/80">
+            <li class="flex items-start gap-2.5">
+              <span class="material-symbols-rounded text-cyan text-lg mt-0.5">qr_code_scanner</span>
+              <span>O app apenas escaneia e toca a música; pontuação e linha do tempo ficam na mesa.</span>
+            </li>
+            <li class="flex items-start gap-2.5">
+              <span class="material-symbols-rounded text-cyan text-lg mt-0.5">nightlife</span>
+              <span>Passado de mão em mão à noite: alvos de 56px, poucos elementos e leitura imediata.</span>
+            </li>
+            <li class="flex items-start gap-2.5">
+              <span class="material-symbols-rounded text-cyan text-lg mt-0.5">block</span>
+              <span>Sem modo claro e sem barra de navegação inferior. Uma ação principal na base.</span>
+            </li>
+          </ul>
+        </div>
+        <div class="pt-4 border-t border-white/15 flex items-center justify-between text-body-sm">
+          <span class="text-text-muted">Links em linha:</span>
+          <a href="#regras" class="text-link-gold underline underline-offset-4">Como jogar na mesa</a>
+        </div>
+      </div>
+    </section>
+
+    <!-- 2. CORES E GRADIENTES -->
+    <section class="bg-card-surface border border-white/15 rounded-lg p-6 card-deep-shadow">
+      <div class="flex flex-wrap items-center justify-between gap-2 mb-6">
+        <h2 class="font-title text-title-md text-lavender">Paleta Cromática &amp; Gradientes</h2>
+        <span class="font-label text-label-sm uppercase text-text-muted">SUPERFÍCIES · DESTAQUES · GRADIENTES</span>
+      </div>
+
+      <!-- Swatches sólidos -->
+      <div class="grid grid-cols-3 sm:grid-cols-6 lg:grid-cols-9 gap-3 mb-6">
+        <div class="flex flex-col gap-1.5">
+          <div class="h-12 rounded-md bg-bg-base border border-white/20"></div>
+          <span class="font-label text-label-sm text-text-primary">Fundo</span>
+          <span class="font-mono text-mono-sm text-text-muted">#08050D</span>
+        </div>
+        <div class="flex flex-col gap-1.5">
+          <div class="h-12 rounded-md bg-bg-splash border border-white/20"></div>
+          <span class="font-label text-label-sm text-text-primary">Splash</span>
+          <span class="font-mono text-mono-sm text-text-muted">#1A1024</span>
+        </div>
+        <div class="flex flex-col gap-1.5">
+          <div class="h-12 rounded-md bg-card-surface border border-white/20"></div>
+          <span class="font-label text-label-sm text-text-primary">Cartão</span>
+          <span class="font-mono text-mono-sm text-text-muted">#110B1A</span>
+        </div>
+        <div class="flex flex-col gap-1.5">
+          <div class="h-12 rounded-md bg-brand-violet"></div>
+          <span class="font-label text-label-sm text-text-primary">Violeta</span>
+          <span class="font-mono text-mono-sm text-text-muted">#6C2BFF</span>
+        </div>
+        <div class="flex flex-col gap-1.5">
+          <div class="h-12 rounded-md bg-accent-pink"></div>
+          <span class="font-label text-label-sm text-text-primary">Rosa Neon</span>
+          <span class="font-mono text-mono-sm text-text-muted">#FF1B8D</span>
+        </div>
+        <div class="flex flex-col gap-1.5">
+          <div class="h-12 rounded-md bg-soft-pink"></div>
+          <span class="font-label text-label-sm text-text-primary">Rosa Suave</span>
+          <span class="font-mono text-mono-sm text-text-muted">#FFB0CB</span>
+        </div>
+        <div class="flex flex-col gap-1.5">
+          <div class="h-12 rounded-md bg-lavender"></div>
+          <span class="font-label text-label-sm text-text-primary">Lavanda</span>
+          <span class="font-mono text-mono-sm text-text-muted">#CDBDFF</span>
+        </div>
+        <div class="flex flex-col gap-1.5">
+          <div class="h-12 rounded-md bg-cyan"></div>
+          <span class="font-label text-label-sm text-text-primary">Ciano</span>
+          <span class="font-mono text-mono-sm text-text-muted">#2CCBF5</span>
+        </div>
+        <div class="flex flex-col gap-1.5">
+          <div class="h-12 rounded-md bg-spotify-green"></div>
+          <span class="font-label text-label-sm text-text-primary">Spotify</span>
+          <span class="font-mono text-mono-sm text-text-muted">#1DB954</span>
+        </div>
+      </div>
+
+      <!-- Gradientes -->
+      <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-3">
+        <div class="rounded-md p-3 h-20 grad-primary flex flex-col justify-end">
+          <span class="font-label text-label-sm uppercase text-white">Primário</span>
+          <span class="font-mono text-mono-sm text-white/85">#6C2BFF → #FF469E</span>
+        </div>
+        <div class="rounded-md p-3 h-20 grad-play flex flex-col justify-end">
+          <span class="font-label text-label-sm uppercase text-white">Jogar Agora</span>
+          <span class="font-mono text-mono-sm text-white/85">#6C2BFF → #FF7A1A</span>
+        </div>
+        <div class="rounded-md p-3 h-20 grad-brand flex flex-col justify-end">
+          <span class="font-label text-label-sm uppercase text-white">Marca / Prévia</span>
+          <span class="font-mono text-mono-sm text-white/85">#6C2BFF → #E84BC7 → #FF8A3D</span>
+        </div>
+        <div class="rounded-md p-3 h-20 grad-error flex flex-col justify-end">
+          <span class="font-label text-label-sm uppercase text-white">Erro</span>
+          <span class="font-mono text-mono-sm text-white/85">#FF1B8D → #FF5A1B</span>
+        </div>
+        <div class="rounded-md p-3 h-20 grad-offline flex flex-col justify-end">
+          <span class="font-label text-label-sm uppercase text-white">Offline</span>
+          <span class="font-mono text-mono-sm text-white/85">#FF1B8D → #FF8A00</span>
+        </div>
+      </div>
+    </section>
+
+    <!-- 3. TIPOGRAFIA & COMPONENTES UI -->
+    <section class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+      <!-- Tipografia -->
+      <div class="lg:col-span-5 bg-card-surface border border-white/15 rounded-lg p-6 card-deep-shadow flex flex-col gap-5">
+        <h2 class="font-title text-title-md text-lavender">Tipografia · Montserrat</h2>
+        <div class="border-b border-white/10 pb-3">
+          <span class="font-label text-label-sm uppercase text-text-muted">HEADLINE · 32PX BLACK CAIXA ALTA</span>
+          <p class="font-headline text-headline-lg uppercase mt-1">ESCANEAR CARTA</p>
+        </div>
+        <div class="border-b border-white/10 pb-3">
+          <span class="font-label text-label-sm uppercase text-text-muted">SECTION TITLE · 20PX BOLD</span>
+          <p class="font-title text-title-md mt-1">Escolha seu modo de áudio</p>
+        </div>
+        <div class="border-b border-white/10 pb-3">
+          <span class="font-label text-label-sm uppercase text-text-muted">BODY · 16PX REGULAR (1.5×)</span>
+          <p class="font-body text-body-md text-white/70 mt-1">Ouça a música e posicione a carta na linha do tempo na mesa.</p>
+        </div>
+        <div>
+          <span class="font-label text-label-sm uppercase text-text-muted">BUTTON LABEL · 14PX BLACK CAIXA ALTA</span>
+          <p class="font-label text-label-lg uppercase mt-1">CONTINUAR PARTIDA</p>
+        </div>
+      </div>
+
+      <!-- Controles & Estados -->
+      <div class="lg:col-span-7 bg-card-surface border border-white/15 rounded-lg p-6 card-deep-shadow flex flex-col gap-6">
+        <h2 class="font-title text-title-md text-lavender">Componentes &amp; Estados</h2>
+
+        <!-- Botões 56px e 44px -->
+        <div class="flex flex-wrap items-center gap-3">
+          <button type="button" class="grad-play h-button-height px-7 rounded-pill font-label text-label-lg uppercase text-white">JOGAR AGORA</button>
+          <button type="button" class="grad-primary h-button-height px-7 rounded-pill font-label text-label-lg uppercase text-white">ESCANEAR</button>
+          <button type="button" class="border-2 border-soft-pink h-button-height px-6 rounded-pill font-label text-label-lg uppercase text-soft-pink">REGRAS</button>
+          <button type="button" aria-label="Voltar" class="w-header-btn h-header-btn rounded-full border border-lavender/70 flex items-center justify-center text-white">
+            <span class="material-symbols-rounded text-xl">arrow_back</span>
+          </button>
+          <button type="button" aria-label="Fechar" class="w-header-btn h-header-btn rounded-full bg-white/[0.08] flex items-center justify-center text-white">
+            <span class="material-symbols-rounded text-xl">close</span>
+          </button>
+        </div>
+
+        <!-- Opções selecionáveis + Switch -->
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <div class="bg-bg-base border border-white/15 rounded-md p-4 flex items-center justify-between">
+            <div>
+              <p class="font-title text-body-md font-bold">Prévia 30s</p>
+              <p class="text-body-sm text-white/70">Sem login</p>
+            </div>
+            <span class="w-5 h-5 rounded-full border-2 border-lavender"></span>
+          </div>
+          <div class="grad-border-selected rounded-md p-4 flex items-center justify-between">
+            <div>
+              <p class="font-title text-body-md font-bold">Spotify</p>
+              <p class="text-body-sm text-white/70">Faixa completa</p>
+            </div>
+            <span class="w-5 h-5 rounded-full border-2 border-lavender flex items-center justify-center">
+              <span class="w-2.5 h-2.5 rounded-full radio-dot-grad"></span>
+            </span>
+          </div>
+        </div>
+
+        <!-- Input + Switch + Hero Icon + Loading -->
+        <div class="flex flex-wrap items-center justify-between gap-6 pt-2">
+          <div class="flex-1 min-w-[200px]">
+            <input type="text" value="BSP-042" readonly class="w-full bg-white/[0.06] border border-brand-pink rounded-md px-4 py-3 text-body-md text-text-primary focus:outline-none">
+          </div>
+
+          <div class="flex items-center gap-3">
+            <div class="w-12 h-7 rounded-full bg-neutral-20 p-1 flex items-center justify-start">
+              <span class="w-5 h-5 rounded-full bg-lavender block"></span>
+            </div>
+            <div class="w-12 h-7 rounded-full grad-primary p-1 flex items-center justify-end">
+              <span class="w-5 h-5 rounded-full bg-white block"></span>
+            </div>
+          </div>
+
+          <div class="w-16 h-16 rounded-full border-2 border-brand-pink hero-glow bg-bg-splash flex items-center justify-center">
+            <span class="material-symbols-rounded text-3xl text-cyan">music_note</span>
+          </div>
+
+          <div class="flex flex-col items-center gap-2">
+            <div class="loading-ring-72"></div>
+            <span class="font-label text-label-sm uppercase tracking-[0.2em] text-text-muted">CARREGANDO</span>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 4. MINIATURAS DE TELAS & EXCEÇÕES DE GRADIENTE -->
+    <section class="bg-card-surface border border-white/15 rounded-lg p-6 card-deep-shadow">
+      <div class="flex flex-wrap items-center justify-between gap-2 mb-6">
+        <h2 class="font-title text-title-md text-lavender">Arquétipos de Tela (375×812) &amp; Exceções em Tela Cheia</h2>
+        <span class="font-label text-label-sm uppercase text-text-muted">SEM BARRA INFERIOR · 1 AÇÃO NA BASE</span>
+      </div>
+
+      <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+        <!-- Miniatura 1: Scanner / Player -->
+        <div class="bg-bg-base border border-white/15 rounded-xl p-5 flex flex-col justify-between min-h-[300px] relative overflow-hidden">
+          <div class="flex items-center justify-between bg-white/[0.04] -mx-5 -mt-5 px-4 py-3 border-b border-white/10">
+            <span class="w-9 h-9 rounded-full border border-lavender/70 flex items-center justify-center text-white">
+              <span class="material-symbols-rounded text-lg">arrow_back</span>
+            </span>
+            <span class="px-3 py-1 rounded-full bg-preview-cyan/20 text-preview-cyan font-label text-label-sm uppercase">PRÉVIA</span>
+            <span class="w-9 h-9 rounded-full bg-white/[0.08] flex items-center justify-center text-white">
+              <span class="material-symbols-rounded text-lg">close</span>
+            </span>
+          </div>
+          <div class="flex flex-col items-center text-center gap-3 my-6">
+            <div class="w-16 h-16 rounded-full border-2 border-brand-pink hero-glow bg-bg-splash flex items-center justify-center">
+              <span class="material-symbols-rounded text-3xl text-cyan">graphic_eq</span>
+            </div>
+            <h3 class="font-headline text-headline-sm uppercase">TOCANDO AGORA</h3>
+            <p class="text-body-sm text-white/70">Adivinhe o ano e coloque na linha do tempo.</p>
+          </div>
+          <button type="button" class="grad-primary h-12 w-full rounded-pill font-label text-label-lg uppercase text-white">ESCANEAR PRÓXIMA</button>
+        </div>
+
+        <!-- Miniatura 2: Offline -->
+        <div class="grad-offline rounded-xl p-5 flex flex-col justify-between min-h-[300px] text-center">
+          <div class="flex justify-end">
+            <span class="w-9 h-9 rounded-full bg-black/20 flex items-center justify-center text-white">
+              <span class="material-symbols-rounded text-lg">close</span>
+            </span>
+          </div>
+          <div class="flex flex-col items-center gap-3 my-6">
+            <span class="material-symbols-rounded text-5xl text-white">wifi_off</span>
+            <h3 class="font-headline text-headline-sm uppercase text-white">SEM CONEXÃO</h3>
+            <p class="text-body-sm text-white/90">Verifique sua internet para tocar as músicas da partida.</p>
+          </div>
+          <button type="button" class="bg-white h-12 w-full rounded-pill font-label text-label-lg uppercase text-accent-pink">TENTAR NOVAMENTE</button>
+        </div>
+
+        <!-- Miniatura 3: Prévia Indisponível -->
+        <div class="grad-brand rounded-xl p-5 flex flex-col justify-between min-h-[300px] text-center">
+          <div class="flex justify-end">
+            <span class="w-9 h-9 rounded-full bg-black/20 flex items-center justify-center text-white">
+              <span class="material-symbols-rounded text-lg">close</span>
+            </span>
+          </div>
+          <div class="flex flex-col items-center gap-3 my-6">
+            <span class="material-symbols-rounded text-5xl text-white">music_off</span>
+            <h3 class="font-headline text-headline-sm uppercase text-white">PRÉVIA INDISPONÍVEL</h3>
+            <p class="text-body-sm text-white/90">Conecte sua conta Spotify ou tente outra carta.</p>
+          </div>
+          <button type="button" class="bg-white h-12 w-full rounded-pill font-label text-label-lg uppercase text-brand-violet">VOLTAR AO SCANNER</button>
+        </div>
+      </div>
+    </section>
+
+  </div>
+
+
+</body></html>

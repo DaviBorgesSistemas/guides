@@ -5,10 +5,10 @@
 | Ficha | |
 |---|---|
 | Estado | especificado |
-| Atualizado em | 2026-12-08 |
+| Atualizado em | 2026-12-10 |
 | Plataforma | Web desktop-first, com PWA responsivo para instrutor, aluno e responsável |
 | Stack | Next.js 14+ (React, TypeScript), NestJS com Fastify, PostgreSQL, Prisma, Redis e Socket.IO |
-| Código | ainda não há (só documentação e ~30 telas geradas no Google Stitch) |
+| Código | só o protótipo navegável em [prototipo/music-school-admin.html](prototipo/music-school-admin.html); o produto ainda não tem código (há também ~30 telas geradas no Google Stitch) |
 
 > **Fonte:** a [ARQUITETURA.md](ARQUITETURA.md) (1.185 linhas, 5 partes: decisões, arquitetura, boas práticas, roteiro, prompt de UI) e o [STITCH-PROMPTS.md](STITCH-PROMPTS.md). Este arquivo é a porta de entrada; o detalhe técnico (schema SQL completo, rotas, Dockerfile, CI) mora na ARQUITETURA. É o lado administrativo do mesmo produto do app do aluno, o [Geração Sonora](../geracaosonora/DOCUMENTACAO.md). A triagem da seção 2 é **proposta**.
 
@@ -119,7 +119,7 @@ Responsividade: desktop a partir de 1440 px; tablet de 768 a 1439 px com sidebar
 
 ## 7. Como rodar ou visualizar
 
-Não há código. Ler a [ARQUITETURA.md](ARQUITETURA.md) e abrir o projeto no Stitch (link no [STITCH-PROMPTS.md](STITCH-PROMPTS.md), exige acesso). Para a implementação, a ARQUITETURA cita `docker-compose up` (Postgres, Redis e API), `npx prisma generate`, `npm run dev`, `npm run lint`, `npm run test` e `npm run test:e2e`.
+Para ver o painel, abra [prototipo/music-school-admin.html](prototipo/music-school-admin.html) no navegador (arquivo único, dados fictícios, estado salvo em `localStorage` na chave `musicschool.v1`; o seletor de perfil no topo alterna entre gerência, instrutor, aluno e responsável). O produto em si ainda não tem código: ler a [ARQUITETURA.md](ARQUITETURA.md) e abrir o projeto no Stitch (link no [STITCH-PROMPTS.md](STITCH-PROMPTS.md), exige acesso). Para a implementação, a ARQUITETURA cita `docker-compose up` (Postgres, Redis e API), `npx prisma generate`, `npm run dev`, `npm run lint`, `npm run test` e `npm run test:e2e`.
 
 ## 8. Roteiro
 

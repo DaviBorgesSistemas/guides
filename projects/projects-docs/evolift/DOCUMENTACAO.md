@@ -8,7 +8,7 @@
 | Atualizado em | 2026-12-10 |
 | Plataforma | Android (planejado), só pt-BR |
 | Stack | Flutter, Hive e `go_router` (planejado); o protótipo é HTML |
-| Código | ainda não há (só o [protótipo HTML](prototipo/prototipo-treino-livre.html)) |
+| Código | ainda não há (só o [protótipo HTML](prototipo/evolift.html)) |
 
 > **Fonte:** o documento anterior (`projects-docs/evolift/DOCUMENTACAO.md`, de antes de 2026-12-07) e os arquivos desta pasta. O protótipo não foi reaberto nesta revisão **(não verificado)**. Não existe código para conferir.
 
@@ -183,7 +183,7 @@ Tema **claro** padrão, sóbrio e acolhedor. O degradê "Brasa" (laranja) fica s
 
 ## 7. Como rodar ou visualizar
 
-Abra [prototipo/prototipo-treino-livre.html](prototipo/prototipo-treino-livre.html) no navegador. Em tela larga aparece um painel com atalhos para cada tela; o protótipo tem splash animado, transições entre telas, anel de descanso, contadores e gráficos animados (respeita `prefers-reduced-motion`). As fontes vêm da internet; sem rede, o protótipo usa fontes do sistema **(inferido)**.
+Abra [prototipo/evolift.html](prototipo/evolift.html) no navegador. Em tela larga aparece um painel com atalhos para cada tela; o protótipo tem splash animado, transições entre telas, anel de descanso, contadores e gráficos animados (respeita `prefers-reduced-motion`). As fontes vêm da internet; sem rede, o protótipo usa fontes do sistema **(inferido)**.
 
 ## 8. Roteiro
 
@@ -210,7 +210,7 @@ O `ROADMAP.md` só passa a ser obrigatório quando o app for lançado.
 |---|---|
 | [ARQUITETURA.md](ARQUITETURA.md) | Proposta de camadas, pastas e modelo de dados |
 | [STITCH-PROMPTS.md](STITCH-PROMPTS.md) | Design system e prompts de tela |
-| [prototipo/prototipo-treino-livre.html](prototipo/prototipo-treino-livre.html) | Protótipo navegável |
+| [prototipo/evolift.html](prototipo/evolift.html) | Protótipo navegável |
 | [assets/logo.svg](assets/logo.svg) | Logo |
 | [assets/banner.svg](assets/banner.svg) | Banner |
 | [design/design-system.html](design/design-system.html) e [design/storybook.html](design/storybook.html) | Design system (cores, fontes, formas) e catálogo de componentes, gerados de [design/design.json](design/design.json) com `node scripts/gtw proto projeto <pasta>` |

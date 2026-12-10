@@ -5,10 +5,10 @@
 | Ficha | |
 |---|---|
 | Estado | especificado |
-| Atualizado em | 2026-12-07 |
+| Atualizado em | 2026-12-10 |
 | Plataforma | Android e iOS (Flutter), só pt-BR |
 | Stack | Flutter, Hive, Riverpod e `go_router`, sem backend |
-| Código | ainda não há (só especificação e prompts de design) |
+| Código | ainda não há app Flutter; há o protótipo HTML [prototipo/meeplar.html](prototipo/meeplar.html) |
 
 > **Fonte:** a [ARQUITETURA.md](ARQUITETURA.md) e o [STITCH-PROMPTS.md](STITCH-PROMPTS.md). O app se chamava **Contador de Jogos** (codinome de design "Tabletop Chronical") até 2026-12-07. O protótipo HTML que a arquitetura cita (`proto/contador-jogos.html`) **não está neste repositório**, e o `STITCH.md` que ela cita também não; a triagem da seção 2 é **proposta**.
 
@@ -137,7 +137,9 @@ Os sete destaques ficam em regiões diferentes da roda de cores, para que dois j
 
 ## 7. Como rodar ou visualizar
 
-Não há projeto executável. Para ver o design, cole o prompt mestre do [STITCH-PROMPTS.md](STITCH-PROMPTS.md) no Google Stitch e depois um prompt por tela; a seção 0.6 gera a galeria dos temas. A ARQUITETURA.md cita um projeto antigo no Stitch com cerca de 19 telas, como base de continuação **(não verificado)**.
+Abra [prototipo/meeplar.html](prototipo/meeplar.html) no navegador (arquivo único, sem build, dados fictícios, estado em `localStorage` na chave `meeplar.v1`). Cobre o fluxo principal: Grupo e Solo, configuração, placar dos 7 jogos com o tema de cada um, trilha de nível do Munchkin, ranking ao vivo, classificação final, resultado solo e histórico. Em telas largas há atalhos por hash (`#match/puerto-rico`, `#final/...`, `#result/...`, `#history`). Jogos customizados, sala P2P, impressão e playlist ficam fora (marcados como *depois*).
+
+Para explorar o design no Google Stitch, cole o prompt mestre do [STITCH-PROMPTS.md](STITCH-PROMPTS.md) e depois um prompt por tela; a seção 0.6 gera a galeria dos temas. A ARQUITETURA.md cita um projeto antigo no Stitch com cerca de 19 telas, como base de continuação **(não verificado)**.
 
 ## 8. Roteiro
 

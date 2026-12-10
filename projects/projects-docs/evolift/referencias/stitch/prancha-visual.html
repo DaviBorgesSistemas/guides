@@ -1,0 +1,436 @@
+<!DOCTYPE html><html lang="pt-BR"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Evolift — Prancha Visual</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'accent-orange': '#e8430c',
+        'gradient-mid': '#f4631a',
+        'secondary-orange': '#ff8a1f',
+        'accent-tint': '#fdeadf',
+        'success': '#1FB57A',
+        'success-bg': '#E3F6EE',
+        'danger': '#E5487D',
+        'danger-bg': '#FDE8EF',
+        'record-gold': '#A8780A',
+        'rest-teal': '#0E8C8C',
+        'light-primary': '#b83205',
+        'light-on-primary': '#FFFFFF',
+        'light-surface': '#faf7f5',
+        'light-surface-card': '#FFFFFF',
+        'light-surface-subtle': '#f5eeea',
+        'light-divider': '#ede4df',
+        'light-dashed-border': '#f2c9b3',
+        'light-on-surface': '#221712',
+        'light-muted': '#8f827b',
+        'dark-primary': '#ff8a4c',
+        'dark-on-primary': '#171210',
+        'dark-surface': '#171210',
+        'dark-surface-card': '#231c19',
+        'dark-surface-subtle': '#2e2521',
+        'dark-border': '#3d312b',
+        'dark-on-surface': '#fbf4f0',
+        'dark-muted': '#b3a39a',
+      },
+      borderRadius: {
+        'sm': '8px',
+        'DEFAULT': '16px',
+        'input': '16px',
+        'card': '22px',
+        'nav': '26px',
+        'hero': '28px',
+        'sheet': '30px',
+        'full': '9999px',
+      },
+      spacing: {
+        'gutter-xs': '4px',
+        'gutter-sm': '8px',
+        'card-gap': '12px',
+        'gutter-md': '16px',
+        'page-margin': '20px',
+        'section': '24px',
+        'nav-clearance': '104px',
+      },
+      fontFamily: {
+        'display': ['"Poppins"', 'sans-serif'],
+        'headline': ['"Poppins"', 'sans-serif'],
+        'title': ['"Poppins"', 'sans-serif'],
+        'body': ['"Poppins"', 'sans-serif'],
+        'label': ['"Poppins"', 'sans-serif'],
+        'mono': ['"DM Mono"', 'monospace'],
+      },
+      fontSize: {
+        'display-num': ['32px', { lineHeight: '36px', letterSpacing: '-0.6px', fontWeight: '600' }],
+        'headline-lg': ['26px', { lineHeight: '32px', letterSpacing: '-0.6px', fontWeight: '700' }],
+        'title-md': ['16px', { lineHeight: '22px', letterSpacing: '-0.2px', fontWeight: '600' }],
+        'body-md': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '500' }],
+        'label-lg': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '600' }],
+        'label-sm': ['12px', { lineHeight: '16px', letterSpacing: '0px', fontWeight: '500' }],
+        'label-xs': ['11px', { lineHeight: '14px', letterSpacing: '0.1px', fontWeight: '500' }],
+        'mono-lg': ['22px', { lineHeight: '26px', letterSpacing: '-0.4px', fontWeight: '500' }],
+        'mono-sm': ['11px', { lineHeight: '14px', letterSpacing: '0.4px', fontWeight: '500' }],
+      },
+      transitionDuration: {
+        'state-change': '120ms',
+        'segment-switch': '180ms',
+        'surface-enter': '260ms',
+        'surface-exit': '180ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'segment-switch': '0ms',
+        'surface-enter': '0ms',
+        'surface-exit': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'segment-switch': 'cubic-bezier(0.2, 0, 0, 1)',
+        'surface-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+        'surface-exit': 'cubic-bezier(0.3, 0, 1, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@500&amp;family=Poppins:ital,wght@0,500;0,600;0,700;1,700&amp;display=swap" rel="stylesheet">
+  <style>
+    .shadow-evolift-card {
+      box-shadow: 0 8px 24px -4px rgba(34, 23, 18, 0.06), 0 2px 6px -1px rgba(34, 23, 18, 0.03);
+    }
+    .shadow-evolift-cta {
+      box-shadow: 0 10px 24px -6px rgba(232, 67, 12, 0.35);
+    }
+    .shadow-evolift-nav {
+      box-shadow: 0 12px 32px -4px rgba(34, 23, 18, 0.10), 0 2px 8px rgba(34, 23, 18, 0.04);
+    }
+  </style>
+</head>
+<body class="bg-light-surface text-light-on-surface font-body p-8 w-[1120px]">
+
+  <!-- Cabeçalho da Prancha Visual -->
+  <header class="flex items-center justify-between pb-6 mb-7 border-b border-light-divider">
+    <div class="flex items-center gap-4">
+      <div class="w-14 h-14 rounded-[18px] bg-gradient-to-br from-accent-orange via-gradient-mid to-secondary-orange shadow-evolift-cta flex items-center justify-center shrink-0">
+        <svg class="w-8 h-8" viewBox="0 0 32 32" fill="none" aria-hidden="true">
+          <polygon points="8,6 25,6 23.2,10.8 6.2,10.8" fill="#FFFFFF"></polygon>
+          <polygon points="6.6,13.6 19.6,13.6 17.8,18.4 4.8,18.4" fill="#FFFFFF"></polygon>
+          <polygon points="5.2,21.2 22.2,21.2 20.4,26 3.4,26" fill="#FFFFFF"></polygon>
+        </svg>
+      </div>
+      <div>
+        <div class="flex items-baseline gap-3">
+          <span class="font-headline text-headline-lg font-bold italic tracking-tight text-light-on-surface">evolift</span>
+          <span class="font-mono text-mono-sm uppercase px-2.5 py-0.5 rounded-full bg-accent-tint text-light-primary">PRANCHA VISUAL</span>
+        </div>
+        <p class="text-body-md text-light-muted mt-0.5">Diário de treino mobile • Offline • Uma mão • 375×812</p>
+      </div>
+    </div>
+
+    <div class="flex items-center gap-2">
+      <span class="px-3.5 py-1.5 rounded-full bg-light-surface-card shadow-evolift-card text-label-sm text-light-on-surface">Poppins + DM Mono</span>
+      <span class="px-3.5 py-1.5 rounded-full bg-light-surface-card shadow-evolift-card text-label-sm text-light-on-surface">Tema Claro Padrão</span>
+      <span class="px-3.5 py-1.5 rounded-full bg-dark-surface text-dark-on-surface text-label-sm">Variante Escura</span>
+    </div>
+  </header>
+
+  <!-- Grade Principal -->
+  <div class="grid grid-cols-12 gap-5">
+
+    <!-- Coluna 1: Identidade + Paleta de Cores -->
+    <section class="col-span-5 space-y-5">
+
+      <!-- Logotipo & Iconografia -->
+      <div class="bg-light-surface-card rounded-card p-6 shadow-evolift-card">
+        <h2 class="font-title text-title-md mb-4">Identidade &amp; Ícones</h2>
+        <div class="grid grid-cols-2 gap-3 mb-5">
+          <div class="rounded-input bg-light-surface-subtle p-4 flex items-center justify-center gap-2.5">
+            <div class="w-10 h-10 rounded-[12px] bg-gradient-to-br from-accent-orange via-gradient-mid to-secondary-orange flex items-center justify-center">
+              <svg class="w-6 h-6" viewBox="0 0 32 32" fill="none" aria-hidden="true">
+                <polygon points="8,6 25,6 23.2,10.8 6.2,10.8" fill="#FFFFFF"></polygon>
+                <polygon points="6.6,13.6 19.6,13.6 17.8,18.4 4.8,18.4" fill="#FFFFFF"></polygon>
+                <polygon points="5.2,21.2 22.2,21.2 20.4,26 3.4,26" fill="#FFFFFF"></polygon>
+              </svg>
+            </div>
+            <span class="font-headline text-[20px] font-bold italic tracking-tight text-light-on-surface">evolift</span>
+          </div>
+          <div class="rounded-input bg-dark-surface p-4 flex items-center justify-center gap-2.5">
+            <div class="w-10 h-10 rounded-[12px] bg-gradient-to-br from-accent-orange via-gradient-mid to-secondary-orange flex items-center justify-center">
+              <svg class="w-6 h-6" viewBox="0 0 32 32" fill="none" aria-hidden="true">
+                <polygon points="8,6 25,6 23.2,10.8 6.2,10.8" fill="#FFFFFF"></polygon>
+                <polygon points="6.6,13.6 19.6,13.6 17.8,18.4 4.8,18.4" fill="#FFFFFF"></polygon>
+                <polygon points="5.2,21.2 22.2,21.2 20.4,26 3.4,26" fill="#FFFFFF"></polygon>
+              </svg>
+            </div>
+            <span class="font-headline text-[20px] font-bold italic tracking-tight text-dark-on-surface">evolift</span>
+          </div>
+        </div>
+
+        <p class="text-label-sm text-light-muted mb-3">Ícones outline • 1.8px stroke • pontas arredondadas</p>
+        <div class="flex items-center justify-between px-3 py-2.5 rounded-input bg-light-surface-subtle text-light-on-surface">
+          <!-- Dumbbell -->
+          <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M14.4 14.4 9.6 9.6"></path><path d="M18.657 21.485a2 2 0 1 1-2.829-2.828l-1.767 1.768a2 2 0 1 1-2.829-2.829l6.364-6.364a2 2 0 1 1 2.829 2.829l-1.768 1.767a2 2 0 1 1 2.828 2.829z"></path><path d="m21.5 21.5-1.4-1.4"></path><path d="M3.9 3.9 2.5 2.5"></path><path d="M6.404 12.768a2 2 0 1 1-2.829-2.829l1.768-1.767a2 2 0 1 1-2.828-2.829l2.828-2.828a2 2 0 1 1 2.829 2.828l1.767-1.768a2 2 0 1 1 2.829 2.829z"></path></svg>
+          <!-- Search -->
+          <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"></circle><path d="m21 21-4.3-4.3"></path></svg>
+          <!-- Bar Chart -->
+          <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 3v18h18"></path><path d="M18 17V9"></path><path d="M13 17V5"></path><path d="M8 17v-3"></path></svg>
+          <!-- User -->
+          <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="5"></circle><path d="M20 21a8 8 0 0 0-16 0"></path></svg>
+          <!-- Timer -->
+          <svg class="w-5 h-5 text-rest-teal" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"></circle><polyline points="12 6 12 12 16 14"></polyline></svg>
+          <!-- Trophy -->
+          <svg class="w-5 h-5 text-record-gold" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9H4.5a2.5 2.5 0 0 1 0-5H6"></path><path d="M18 9h1.5a2.5 2.5 0 0 0 0-5H18"></path><path d="M4 22h16"></path><path d="M10 14.66V17c0 .55-.47.98-.97 1.21C7.85 18.75 7 20.24 7 22"></path><path d="M14 14.66V17c0 .55.47.98.97 1.21C16.15 18.75 17 20.24 17 22"></path><path d="M18 2H6v7a6 6 0 0 0 12 0V2Z"></path></svg>
+        </div>
+      </div>
+
+      <!-- Paleta de Cores -->
+      <div class="bg-light-surface-card rounded-card p-6 shadow-evolift-card">
+        <h2 class="font-title text-title-md mb-3">Paleta de Cores</h2>
+
+        <!-- Gradiente Assinatura -->
+        <div class="rounded-input p-3.5 mb-4 bg-gradient-to-br from-accent-orange via-gradient-mid to-secondary-orange text-light-on-primary shadow-evolift-cta flex items-center justify-between">
+          <span class="font-label text-label-lg">Gradiente Assinatura (135°)</span>
+          <span class="font-mono text-mono-sm">#e8430c → #ff8a1f</span>
+        </div>
+
+        <!-- Tema Claro -->
+        <p class="text-label-xs text-light-muted uppercase tracking-wider mb-2">Superfícies &amp; Texto (Claro)</p>
+        <div class="grid grid-cols-4 gap-2 mb-4">
+          <div>
+            <div class="h-10 rounded-sm bg-light-surface border border-light-divider"></div>
+            <span class="block font-mono text-[10px] text-light-muted mt-1">#faf7f5</span>
+          </div>
+          <div>
+            <div class="h-10 rounded-sm bg-light-surface-card border border-light-divider"></div>
+            <span class="block font-mono text-[10px] text-light-muted mt-1">#FFFFFF</span>
+          </div>
+          <div>
+            <div class="h-10 rounded-sm bg-light-surface-subtle"></div>
+            <span class="block font-mono text-[10px] text-light-muted mt-1">#f5eeea</span>
+          </div>
+          <div>
+            <div class="h-10 rounded-sm bg-accent-tint"></div>
+            <span class="block font-mono text-[10px] text-light-muted mt-1">#fdeadf</span>
+          </div>
+          <div>
+            <div class="h-10 rounded-sm bg-light-on-surface"></div>
+            <span class="block font-mono text-[10px] text-light-muted mt-1">#221712</span>
+          </div>
+          <div>
+            <div class="h-10 rounded-sm bg-light-muted"></div>
+            <span class="block font-mono text-[10px] text-light-muted mt-1">#8f827b</span>
+          </div>
+          <div>
+            <div class="h-10 rounded-sm bg-light-divider"></div>
+            <span class="block font-mono text-[10px] text-light-muted mt-1">#ede4df</span>
+          </div>
+          <div>
+            <div class="h-10 rounded-sm border-2 border-dashed border-light-dashed-border bg-light-surface"></div>
+            <span class="block font-mono text-[10px] text-light-muted mt-1">#f2c9b3</span>
+          </div>
+        </div>
+
+        <!-- Semânticas -->
+        <p class="text-label-xs text-light-muted uppercase tracking-wider mb-2">Semânticas &amp; Treino</p>
+        <div class="grid grid-cols-4 gap-2 mb-4">
+          <div class="rounded-sm bg-success-bg p-2 text-center">
+            <div class="w-4 h-4 rounded-full bg-success mx-auto mb-1"></div>
+            <span class="font-mono text-[10px] text-light-on-surface">#1FB57A</span>
+          </div>
+          <div class="rounded-sm bg-danger-bg p-2 text-center">
+            <div class="w-4 h-4 rounded-full bg-danger mx-auto mb-1"></div>
+            <span class="font-mono text-[10px] text-light-on-surface">#E5487D</span>
+          </div>
+          <div class="rounded-sm bg-light-surface-subtle p-2 text-center">
+            <div class="w-4 h-4 rounded-full bg-record-gold mx-auto mb-1"></div>
+            <span class="font-mono text-[10px] text-light-on-surface">#A8780A</span>
+          </div>
+          <div class="rounded-sm bg-light-surface-subtle p-2 text-center">
+            <div class="w-4 h-4 rounded-full bg-rest-teal mx-auto mb-1"></div>
+            <span class="font-mono text-[10px] text-light-on-surface">#0E8C8C</span>
+          </div>
+        </div>
+
+        <!-- Variante Escura -->
+        <p class="text-label-xs text-light-muted uppercase tracking-wider mb-2">Variante Escura</p>
+        <div class="rounded-input bg-dark-surface p-3 grid grid-cols-5 gap-2">
+          <div>
+            <div class="h-8 rounded-sm bg-dark-surface-card border border-dark-border"></div>
+            <span class="block font-mono text-[10px] text-dark-muted mt-1">#231c19</span>
+          </div>
+          <div>
+            <div class="h-8 rounded-sm bg-dark-surface-subtle"></div>
+            <span class="block font-mono text-[10px] text-dark-muted mt-1">#2e2521</span>
+          </div>
+          <div>
+            <div class="h-8 rounded-sm bg-dark-border"></div>
+            <span class="block font-mono text-[10px] text-dark-muted mt-1">#3d312b</span>
+          </div>
+          <div>
+            <div class="h-8 rounded-sm bg-dark-primary"></div>
+            <span class="block font-mono text-[10px] text-dark-muted mt-1">#ff8a4c</span>
+          </div>
+          <div>
+            <div class="h-8 rounded-sm bg-dark-on-surface"></div>
+            <span class="block font-mono text-[10px] text-dark-muted mt-1">#fbf4f0</span>
+          </div>
+        </div>
+      </div>
+
+    </section>
+
+    <!-- Coluna 2: Tipografia + Formas + Botões & Chips -->
+    <section class="col-span-7 space-y-5">
+
+      <!-- Tipografia & Formas -->
+      <div class="grid grid-cols-2 gap-5">
+        <div class="bg-light-surface-card rounded-card p-6 shadow-evolift-card">
+          <h2 class="font-title text-title-md mb-4">Tipografia</h2>
+          <div class="space-y-3">
+            <div>
+              <span class="font-mono text-[10px] text-light-muted">HEADLINE • 26px BOLD</span>
+              <p class="font-headline text-headline-lg leading-tight">Meu treino</p>
+            </div>
+            <div>
+              <span class="font-mono text-[10px] text-light-muted">NÚMEROS TABULARES • 32px SEMIBOLD</span>
+              <p class="font-headline text-display-num tabular-nums leading-tight">82,5 <span class="text-body-md text-light-muted">kg</span></p>
+            </div>
+            <div>
+              <span class="font-mono text-[10px] text-light-muted">SEÇÃO • 16px SEMIBOLD / CORPO • 14px</span>
+              <p class="font-title text-title-md">Supino reto com barra</p>
+              <p class="font-body text-body-md text-light-muted">4 séries • última carga há 3 dias</p>
+            </div>
+            <div class="flex items-center gap-3 pt-1">
+              <span class="font-mono text-mono-lg text-rest-teal">01:30</span>
+              <span class="px-2.5 py-1 rounded-full bg-accent-tint font-mono text-mono-sm text-light-primary">PEITO</span>
+              <span class="px-2.5 py-1 rounded-full bg-light-surface-subtle font-mono text-mono-sm text-light-on-surface">COSTAS</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="bg-light-surface-card rounded-card p-6 shadow-evolift-card">
+          <h2 class="font-title text-title-md mb-4">Formas &amp; Raios</h2>
+          <div class="grid grid-cols-2 gap-3">
+            <div class="rounded-hero bg-light-surface-subtle p-3.5 text-center">
+              <span class="block font-label text-label-sm">Hero Card</span>
+              <span class="font-mono text-[11px] text-light-muted">28px</span>
+            </div>
+            <div class="rounded-nav bg-light-surface-subtle p-3.5 text-center">
+              <span class="block font-label text-label-sm">Nav Bar</span>
+              <span class="font-mono text-[11px] text-light-muted">26px</span>
+            </div>
+            <div class="rounded-card bg-light-surface-subtle p-3.5 text-center">
+              <span class="block font-label text-label-sm">Card</span>
+              <span class="font-mono text-[11px] text-light-muted">22px</span>
+            </div>
+            <div class="rounded-input bg-light-surface-subtle p-3.5 text-center">
+              <span class="block font-label text-label-sm">Input</span>
+              <span class="font-mono text-[11px] text-light-muted">16px</span>
+            </div>
+          </div>
+          <div class="mt-3 rounded-t-sheet bg-light-surface border border-light-divider p-3 text-center">
+            <div class="w-8 h-1 rounded-full bg-light-divider mx-auto mb-1.5"></div>
+            <span class="font-label text-label-sm">Bottom Sheet • 30px topo</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Botões, Chips & Segmentos -->
+      <div class="bg-light-surface-card rounded-card p-6 shadow-evolift-card">
+        <h2 class="font-title text-title-md mb-4">Botões, Chips &amp; Segmentos</h2>
+        <div class="flex flex-wrap items-center gap-3 mb-5">
+          <button type="button" class="min-h-[48px] px-6 rounded-full bg-gradient-to-br from-accent-orange via-gradient-mid to-secondary-orange text-light-on-primary shadow-evolift-cta font-label text-label-lg">
+            Iniciar treino
+          </button>
+          <button type="button" class="min-h-[48px] px-6 rounded-full bg-light-surface-card text-light-on-surface shadow-evolift-card font-label text-label-lg border border-light-divider">
+            Adicionar série
+          </button>
+          <button type="button" class="min-h-[48px] px-6 rounded-full bg-danger-bg text-danger font-label text-label-lg">
+            Descartar treino
+          </button>
+        </div>
+
+        <div class="flex flex-wrap items-center justify-between gap-4">
+          <div class="flex items-center gap-2">
+            <span class="px-4 py-2 rounded-full bg-gradient-to-br from-accent-orange via-gradient-mid to-secondary-orange text-light-on-primary font-label text-label-sm shadow-evolift-cta">Todos</span>
+            <span class="px-4 py-2 rounded-full bg-light-surface-subtle text-light-on-surface font-label text-label-sm">Peito</span>
+            <span class="px-4 py-2 rounded-full bg-light-surface-subtle text-light-on-surface font-label text-label-sm">Pernas</span>
+          </div>
+
+          <div class="grid grid-cols-3 gap-1 p-1 rounded-full bg-light-surface-subtle w-[240px]">
+            <span class="py-1.5 text-center rounded-full bg-gradient-to-br from-accent-orange via-gradient-mid to-secondary-orange text-light-on-primary font-label text-label-sm">Semana</span>
+            <span class="py-1.5 text-center rounded-full text-light-muted font-label text-label-sm">Mês</span>
+            <span class="py-1.5 text-center rounded-full text-light-muted font-label text-label-sm">Ano</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Cards & Navegação Flutuante -->
+      <div class="grid grid-cols-2 gap-5 items-start">
+        <!-- Hero Card -->
+        <article class="rounded-hero p-5 bg-gradient-to-br from-accent-orange via-gradient-mid to-secondary-orange text-light-on-primary shadow-evolift-cta">
+          <div class="flex items-center justify-between mb-3">
+            <span class="font-mono text-mono-sm px-2.5 py-0.5 rounded-full bg-white/20">TREINO A • HOJE</span>
+            <span class="font-mono text-mono-sm">45 MIN</span>
+          </div>
+          <h3 class="font-headline text-[22px] font-bold mb-1">Superiores &amp; Core</h3>
+          <p class="text-body-md opacity-90 mb-4">6 exercícios • Offline</p>
+          <div class="w-full py-2.5 rounded-full bg-light-surface-card text-light-on-surface font-label text-label-lg text-center">
+            Continuar treino
+          </div>
+        </article>
+
+        <!-- Card Padrão + Barra Inferior Flutuante -->
+        <div class="space-y-4">
+          <div class="bg-dark-surface rounded-card p-4 text-dark-on-surface">
+            <div class="bg-dark-surface-card border border-dark-border rounded-[16px] p-4 flex items-center justify-between">
+              <div>
+                <h4 class="font-title text-title-md text-dark-on-surface">Agachamento livre</h4>
+                <span class="font-mono text-mono-sm text-dark-primary">PERNAS • 4×8</span>
+              </div>
+              <span class="font-headline text-[22px] font-semibold tabular-nums">90 kg</span>
+            </div>
+          </div>
+
+          <nav class="grid grid-cols-4 items-center px-2 py-2 rounded-nav bg-light-surface-card shadow-evolift-nav">
+            <div class="flex flex-col items-center gap-0.5">
+              <span class="inline-flex items-center justify-center w-11 h-7 rounded-full bg-accent-tint text-light-primary">
+                <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M14.4 14.4 9.6 9.6"></path><path d="M18.657 21.485a2 2 0 1 1-2.829-2.828l-1.767 1.768a2 2 0 1 1-2.829-2.829l6.364-6.364a2 2 0 1 1 2.829 2.829l-1.768 1.767a2 2 0 1 1 2.828 2.829z"></path><path d="M6.404 12.768a2 2 0 1 1-2.829-2.829l1.768-1.767a2 2 0 1 1-2.828-2.829l2.828-2.828a2 2 0 1 1 2.829 2.828l1.767-1.768a2 2 0 1 1 2.829 2.829z"></path></svg>
+              </span>
+              <span class="font-label text-[10px] font-semibold text-light-primary">Meu treino</span>
+            </div>
+            <div class="flex flex-col items-center gap-0.5 text-light-muted">
+              <span class="inline-flex items-center justify-center w-11 h-7">
+                <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"></circle><path d="m21 21-4.3-4.3"></path></svg>
+              </span>
+              <span class="font-label text-[10px]">Exercícios</span>
+            </div>
+            <div class="flex flex-col items-center gap-0.5 text-light-muted">
+              <span class="inline-flex items-center justify-center w-11 h-7">
+                <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 3v18h18"></path><path d="M18 17V9"></path><path d="M13 17V5"></path><path d="M8 17v-3"></path></svg>
+              </span>
+              <span class="font-label text-[10px]">Estatísticas</span>
+            </div>
+            <div class="flex flex-col items-center gap-0.5 text-light-muted">
+              <span class="inline-flex items-center justify-center w-11 h-7">
+                <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="5"></circle><path d="M20 21a8 8 0 0 0-16 0"></path></svg>
+              </span>
+              <span class="font-label text-[10px]">Perfil</span>
+            </div>
+          </nav>
+        </div>
+      </div>
+
+    </section>
+
+  </div>
+
+
+
+</body></html>
