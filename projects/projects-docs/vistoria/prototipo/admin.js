@@ -1,4 +1,5 @@
-if (sessao()?.tipo !== 'equipe') location.replace('entrar.html');
+// Atalhos por hash (admin.html#propostas, #dialogo/...) entram direto como equipe; sem hash, pede o login.
+if (sessao()?.tipo !== 'equipe') { if (location.hash) entrar({ tipo: 'equipe' }); else location.replace('entrar.html'); }
 
 const principal = document.getElementById('principal');
 const dialogo = document.getElementById('dialogo');
@@ -9,6 +10,7 @@ const toneStatus = { 'A agendar': 'moderada', 'Agendada': 'neutro', 'Realizada':
   'Pago': 'leve', 'A receber': 'aco', 'Atrasado': 'grave', 'Novo': 'moderada', 'Proposta enviada': 'leve' };
 const badge = s => `<span class="badge ${toneStatus[s] || 'neutro'}">${esc(s)}</span>`;
 const iniciais = nome => `<span class="avatar" aria-hidden="true">${nome.split(' ').filter(p => p.length > 2).slice(0, 2).map(p => p[0]).join('').toUpperCase()}</span>`;
+const vazioBloco = (icone, titulo, texto, extra = '') => `<div class="vazio-bloco">${ic(icone)}<strong>${titulo}</strong><p>${texto}</p>${extra}</div>`;
 const cabeca = (titulo, sub, acao = '') => `<div class="cabeca"><div><h1>${titulo}</h1>${sub ? `<p>${sub}</p>` : ''}</div>${acao}</div>`;
 
 // Apontamentos do app de campo (mesmo navegador) têm prioridade sobre os de exemplo.
@@ -37,13 +39,34 @@ function apontamentosDe(id) {
 /* ---------- roteamento ---------- */
 const mapa = { painel, pedidos: pedidosView, vistorias: vistoriasView, laudo, clientes: clientesView, propostas: propostasView, equipe: equipeView, financeiro: financeiroView };
 
+// Atalhos #dialogo/<nome>: desenham a página de fundo e abrem o diálogo do Stitch sobre ela.
+const dialogos = {
+  agendar: ['vistorias', () => { const v = db.vistorias.find(x => x.status === 'A agendar'); if (v) dialogoAgenda(v.id); else toast('Nenhuma vistoria aguardando agendamento.'); }],
+  contrato: ['propostas', () => { const p = db.propostas.find(x => x.status === 'Aprovada' && x.contrato === 'nenhum') || db.propostas.find(x => x.status === 'Aprovada'); if (p) contratoServico(p.id); else toast('Nenhuma proposta aprovada ainda.'); }],
+  'nova-proposta': ['pedidos', () => { const p = db.pedidos.find(x => x.status === 'Novo') || db.pedidos[0]; if (p) dialogoProposta(p.id); else toast('Nenhum pedido do site ainda.'); }],
+  'novo-contrato': ['equipe', () => novoContrato()],
+};
+function fechar() {
+  dialogo.close();
+  voltarDoDialogo();
+}
+function voltarDoDialogo() {
+  const d = location.hash.startsWith('#dialogo/') && dialogos[location.hash.split('/')[1]];
+  if (d) history.replaceState(null, '', '#' + d[0]);
+}
+dialogo.addEventListener('close', () => { if (!dialogo.open) voltarDoDialogo(); });
+
 function rotear() {
+  if (dialogo.open) dialogo.close();
   const [nome, param] = (location.hash.slice(1) || 'painel').split('/');
-  (mapa[nome] || painel)(param);
+  const dlg = nome === 'dialogo' && dialogos[param];
+  const pagina = dlg ? dlg[0] : nome;
+  (mapa[pagina] || painel)(dlg ? undefined : param);
   document.querySelectorAll('#nav a').forEach(a => {
-    if (a.getAttribute('href') === '#' + (mapa[nome] ? nome : 'painel')) a.setAttribute('aria-current', 'page');
+    if (a.getAttribute('href') === '#' + (mapa[pagina] ? pagina : 'painel')) a.setAttribute('aria-current', 'page');
     else a.removeAttribute('aria-current');
   });
+  if (dlg) dlg[1]();
   const novos = db.pedidos.filter(p => p.status === 'Novo').length;
   const cont = document.getElementById('cont-pedidos');
   cont.hidden = !novos;
@@ -121,16 +144,22 @@ function painel() {
 }
 
 /* ---------- pedidos do site ---------- */
-function pedidosView() {
+let filtroPed = 'Todos';
+function pedidosView(param) {
+  const lista = param === 'vazio' ? [] : db.pedidos.filter(p => filtroPed === 'Todos' || p.status === filtroPed);
   principal.innerHTML = `
     ${cabeca('Pedidos do site', 'O formulário de orçamento da landing page cai aqui. Cada pedido vira cliente e pode virar proposta.')}
+    <div class="filtros" role="group" aria-label="Filtrar por situação">
+      ${['Todos', 'Novo', 'Proposta enviada'].map(e => `<button type="button" aria-pressed="${e === filtroPed}" data-f="${e}">${e}</button>`).join('')}
+    </div>
     <div class="tabela-rolar"><table><thead><tr><th>Código</th><th>Cliente e mensagem</th><th>Imóvel</th><th>Recebido</th><th>Situação</th><th></th></tr></thead><tbody>
-      ${db.pedidos.map(p => { const c = cliente(p.clienteId); return `<tr><td class="cod">${p.id}</td>
+      ${lista.map(p => { const c = cliente(p.clienteId); return `<tr><td class="cod">${p.id}</td>
         <td><span class="pessoa">${iniciais(c.nome)}<span>${esc(c.nome)}<span class="sub">${esc(c.email || c.telefone)}</span></span></span><p class="mensagem-pedido">"${esc(p.mensagem)}"</p></td>
         <td>${esc(p.tipo)}<span class="sub">${esc(p.cidade)}</span></td><td>${dataBR(p.data)}</td><td>${badge(p.status)}</td>
         <td>${p.status === 'Novo' ? `<button class="btn ouro pequeno" data-acao="proposta" data-id="${p.id}">${ic('enviar')}Criar proposta</button>` : ''}</td></tr>`; }).join('')
-        || '<tr><td colspan="6" class="vazio-tab">Nenhum pedido ainda. Envie um pelo formulário do site.</td></tr>'}
+        || `<tr><td colspan="6">${vazioBloco('mensagem', 'Nenhum pedido ainda.', 'Envie um pelo formulário do site e ele aparece aqui na hora.', '<a class="btn sec pequeno" href="index.html#contato" target="_blank">Abrir o formulário do site</a>')}</td></tr>`}
     </tbody></table></div>`;
+  principal.querySelectorAll('[data-f]').forEach(b => b.addEventListener('click', () => { filtroPed = b.dataset.f; pedidosView(); }));
   ligar();
 }
 
@@ -150,12 +179,12 @@ function dialogoProposta(pedidoId) {
       </div>
     </form>`;
   dialogo.showModal();
-  document.getElementById('d-cancelar').addEventListener('click', () => dialogo.close());
+  document.getElementById('d-cancelar').addEventListener('click', () => fechar());
   document.getElementById('f-prop').addEventListener('submit', e => {
     e.preventDefault();
     const end = document.getElementById('p-end').value.trim();
     const p = criarProposta(c.id, document.getElementById('p-serv').value.trim(), Number(document.getElementById('p-valor').value), end && `${end}, ${ped.cidade}`, ped.id);
-    dialogo.close();
+    fechar();
     rotear();
     toast(`Proposta ${p.id} enviada. ${c.nome.split(' ')[0]} já vê no portal.`);
   });
@@ -163,9 +192,9 @@ function dialogoProposta(pedidoId) {
 
 /* ---------- vistorias ---------- */
 let filtroVist = 'Todas';
-function vistoriasView() {
+function vistoriasView(param) {
   const estados = ['Todas', 'A agendar', 'Agendada', 'Realizada', 'Laudo em revisão', 'Laudo entregue'];
-  const lista = db.vistorias.filter(v => filtroVist === 'Todas' || v.status === filtroVist).slice().reverse();
+  const lista = param === 'vazio' ? [] : db.vistorias.filter(v => filtroVist === 'Todas' || v.status === filtroVist).slice().reverse();
   const botao = v => ({
     'A agendar': `<button class="btn ouro pequeno" data-acao="agendar" data-id="${v.id}">${ic('calendario')}Agendar</button>`,
     'Agendada': `<button class="btn pequeno" data-acao="avancar" data-id="${v.id}">${ic('check')}Marcar realizada</button>`,
@@ -176,7 +205,7 @@ function vistoriasView() {
       ${estados.map(e => `<button type="button" aria-pressed="${e === filtroVist}" data-f="${e}">${e}</button>`).join('')}
     </div>
     <div class="tabela-rolar"><table><thead><tr><th>Código</th><th>Cliente</th><th>Data</th><th>Responsável</th><th>Apontamentos</th><th>Situação</th><th></th></tr></thead><tbody>
-      ${lista.map(v => `<tr class="clicavel" data-ir="laudo/${v.id}"><td class="cod">${v.id}</td><td>${esc(nomeCliente(v.clienteId))}<span class="sub">${esc(v.endereco)}</span></td><td>${v.data ? `${dataBR(v.data)}<span class="sub">${v.hora}</span>` : '-'}</td><td>${esc(v.resp) || '-'}</td><td>${apontamentosDe(v.id).lista.length}</td><td>${badge(v.status)}</td><td>${botao(v)}</td></tr>`).join('') || '<tr><td colspan="7" class="vazio-tab">Nenhuma vistoria com essa situação.</td></tr>'}
+      ${lista.map(v => `<tr class="clicavel" data-ir="laudo/${v.id}"><td class="cod">${v.id}</td><td>${esc(nomeCliente(v.clienteId))}<span class="sub">${esc(v.endereco)}</span></td><td>${v.data ? `${dataBR(v.data)}<span class="sub">${v.hora}</span>` : '-'}</td><td>${esc(v.resp) || '-'}</td><td>${apontamentosDe(v.id).lista.length}</td><td>${badge(v.status)}</td><td>${botao(v)}</td></tr>`).join('') || `<tr><td colspan="7">${vazioBloco('busca', 'Nenhuma vistoria com essa situação.', 'Troque o filtro ou aguarde um contrato assinado pelo cliente.')}</td></tr>`}
     </tbody></table></div>`;
   principal.querySelectorAll('[data-f]').forEach(b => b.addEventListener('click', () => { filtroVist = b.dataset.f; vistoriasView(); }));
   ligar();
@@ -197,11 +226,11 @@ function dialogoAgenda(vid) {
       </div>
     </form>`;
   dialogo.showModal();
-  document.getElementById('d-cancelar').addEventListener('click', () => dialogo.close());
+  document.getElementById('d-cancelar').addEventListener('click', () => fechar());
   document.getElementById('f-agenda').addEventListener('submit', e => {
     e.preventDefault();
     agendarVistoria(v.id, document.getElementById('a-data').value, document.getElementById('a-hora').value, document.getElementById('a-resp').value);
-    dialogo.close();
+    fechar();
     rotear();
     toast(`Vistoria ${v.id} agendada. A data já aparece no portal do cliente.`);
   });
@@ -229,7 +258,23 @@ function conclusaoPadrao(lista) {
   return 'As manifestações observadas têm gravidade leve. Recomenda-se acompanhamento periódico e correção estética após tratar a causa.';
 }
 
+function laudoVariantes() {
+  const estados = [
+    ['Realizada', 'VST-021', `<button class="btn" type="button" tabindex="-1">${ic('check')}Enviar para revisão</button>`],
+    ['Laudo em revisão', 'VST-019', `<button class="btn ouro" type="button" tabindex="-1">${ic('enviar')}Emitir e liberar no portal</button>`],
+    ['Laudo entregue', 'VST-017', '<span class="badge leve">Entregue ao cliente</span>'],
+  ];
+  principal.innerHTML = `
+    ${cabeca('Estados do cabeçalho do Laudo', 'A ação principal muda conforme a situação da vistoria. Abra o laudo para usar de verdade.')}
+    <div class="variantes">${estados.map(([st, id, acao]) => `
+      <section class="secao variante"><div class="secao-cabeca"><h2 class="sec">${st}</h2>${badge(st)}</div>
+        <div class="acoes-linha"><button class="btn sec" type="button" tabindex="-1">${ic('imprimir')}Imprimir ou PDF</button>${acao}</div>
+        <a href="#laudo/${id}">Abrir o laudo ${id} ${ic('seta')}</a></section>`).join('')}
+    </div>`;
+}
+
 function laudo(idParam) {
+  if (idParam === 'variantes') return laudoVariantes();
   const comLaudo = db.vistorias.filter(x => !['A agendar', 'Agendada'].includes(x.status));
   const v = vistoria(idParam) || comLaudo.find(x => x.status === 'Realizada') || comLaudo[0];
   const modelo = v.modelo || 'patologia';
@@ -335,10 +380,10 @@ function contratoServico(id) {
       <button class="btn ouro" type="button" id="d-enviar">${ic('enviar')}Enviar para assinatura no portal</button>
     </div>`;
   dialogo.showModal();
-  document.getElementById('d-fechar').addEventListener('click', () => dialogo.close());
+  document.getElementById('d-fechar').addEventListener('click', () => fechar());
   document.getElementById('d-enviar').addEventListener('click', () => {
     enviarContrato(p.id);
-    dialogo.close();
+    fechar();
     rotear();
     toast('Contrato enviado. O cliente assina pelo portal.');
   });
@@ -375,7 +420,7 @@ function novoContrato() {
       </div>
     </form>`;
   dialogo.showModal();
-  document.getElementById('d-cancelar').addEventListener('click', () => dialogo.close());
+  document.getElementById('d-cancelar').addEventListener('click', () => fechar());
   document.getElementById('f-contrato').addEventListener('submit', e => {
     e.preventDefault();
     db.equipe.push({
@@ -386,7 +431,7 @@ function novoContrato() {
       fim: document.getElementById('n-fim').value,
     });
     salvarDb();
-    dialogo.close();
+    fechar();
     equipeView();
     toast('Contrato salvo.');
   });

@@ -14,13 +14,15 @@ const agora = () => `${HOJE}T${new Date().toTimeString().slice(0, 5)}`;
 
 function semente() {
   return {
-    versao: 1,
+    versao: 2,
     clientes: [
       { id: 'C-01', nome: 'Condomínio Aurora', tipo: 'Condomínio', email: 'sindico@exemplo.com.br', telefone: '(48) 90000-0010', cidade: 'Florianópolis', endereco: 'Rua das Acácias, 120, bloco B, Florianópolis', origem: 'Indicação' },
       { id: 'C-02', nome: 'Marina Alves', tipo: 'Apartamento', email: 'marina@exemplo.com.br', telefone: '(48) 90000-0001', cidade: 'Florianópolis', endereco: 'Av. Beira Mar, 540, ap. 302, Florianópolis', origem: 'Site' },
       { id: 'C-03', nome: 'Oficina Rocha', tipo: 'Comercial', email: 'oficina@exemplo.com.br', telefone: '(48) 90000-0002', cidade: 'São José', endereco: 'Rua Industrial, 88, São José', origem: 'Indicação' },
       { id: 'C-04', nome: 'Paulo Menezes', tipo: 'Casa', email: 'paulo@exemplo.com.br', telefone: '(48) 90000-0003', cidade: 'Palhoça', endereco: 'Rua dos Ipês, 45, Palhoça', origem: 'Site' },
       { id: 'C-05', nome: 'Rogério Lima', tipo: 'Casa', email: 'rogerio@exemplo.com.br', telefone: '', cidade: 'Biguaçu', endereco: '', origem: 'Site' },
+      { id: 'C-06', nome: 'Construtora Atlântica', tipo: 'Comercial', email: 'obras@exemplo.com.br', telefone: '(48) 90000-0020', cidade: 'Florianópolis', endereco: 'Rod. SC-401, 4100, Florianópolis', origem: 'Indicação' },
+      { id: 'C-07', nome: 'Residencial Sol Nascente', tipo: 'Condomínio', email: 'sindica@exemplo.com.br', telefone: '(48) 90000-0030', cidade: 'São José', endereco: 'Rua do Sol, 300, São José', origem: 'Indicação' },
     ],
     pedidos: [
       { id: 'PED-007', clienteId: 'C-05', tipo: 'Casa', cidade: 'Biguaçu', mensagem: 'Rachadura diagonal na parede da sala, aumentando desde o inverno.', data: '2026-10-29', status: 'Novo' },
@@ -30,14 +32,19 @@ function semente() {
       { id: 'P-044', clienteId: 'C-01', servico: 'Vistoria e laudo de fachada', valor: 4800, status: 'Aprovada', validade: '2026-11-15', contrato: 'assinado' },
       { id: 'P-045', clienteId: 'C-03', servico: 'Laudo de infiltração em cobertura', valor: 2600, status: 'Enviada', validade: '2026-11-10', contrato: 'nenhum' },
       { id: 'P-046', clienteId: 'C-02', servico: 'Vistoria cautelar do apartamento', valor: 1900, status: 'Enviada', validade: '2026-11-12', contrato: 'nenhum' },
+      { id: 'P-042', clienteId: 'C-07', servico: 'Laudo de patologias em garagem', valor: 4100, status: 'Aprovada', validade: '2026-11-05', contrato: 'enviado' },
+      { id: 'P-043', clienteId: 'C-06', servico: 'Vistoria cautelar de vizinhança', valor: 5400, status: 'Aprovada', validade: '2026-11-08', contrato: 'nenhum' },
       { id: 'P-047', clienteId: 'C-04', servico: 'Acompanhamento de reparo (3 visitas)', valor: 3300, status: 'Rascunho', validade: '2026-11-20', contrato: 'nenhum' },
     ],
     vistorias: [
       { id: 'VST-017', clienteId: 'C-02', propostaId: '', endereco: 'Av. Beira Mar, 540, ap. 302, Florianópolis', data: '2026-10-20', hora: '10:00', resp: 'Arquiteta', status: 'Laudo entregue', modelo: 'cautelar' },
       { id: 'VST-019', clienteId: 'C-04', propostaId: 'P-041', endereco: 'Rua dos Ipês, 45, Palhoça', data: '2026-10-27', hora: '14:00', resp: 'Engenheira (sócia)', status: 'Laudo em revisão', modelo: 'patologia' },
+      { id: 'VST-020', clienteId: 'C-06', propostaId: '', endereco: 'Rod. SC-401, 4100, Florianópolis', data: '2026-11-03', hora: '15:00', resp: 'Arquiteta', status: 'Agendada', modelo: 'cautelar' },
       { id: 'VST-021', clienteId: 'C-01', propostaId: 'P-044', endereco: 'Rua das Acácias, 120, bloco B, Florianópolis', data: '2026-10-30', hora: '09:00', resp: 'Engenheira (sócia)', status: 'Realizada', modelo: 'patologia' },
+      { id: 'VST-022', clienteId: 'C-02', propostaId: '', endereco: 'Av. Beira Mar, 540, ap. 302, Florianópolis', data: '', hora: '', resp: '', status: 'A agendar', modelo: 'cautelar' },
     ],
     financeiro: [
+      { id: 'F-110', clienteId: 'C-01', desc: 'Sinal de abertura (P-044)', valor: 600, venc: '2026-10-23', status: 'Pago' },
       { id: 'F-112', clienteId: 'C-04', desc: 'Vistoria e laudo de umidade (P-041)', valor: 2200, venc: '2026-10-25', status: 'Atrasado' },
       { id: 'F-113', clienteId: 'C-01', desc: 'Entrada, 50% (P-044)', valor: 2400, venc: '2026-11-05', status: 'A receber' },
       { id: 'F-114', clienteId: 'C-02', desc: 'Vistoria cautelar (VST-017)', valor: 1900, venc: '2026-10-22', status: 'Pago' },
@@ -48,13 +55,17 @@ function semente() {
       { nome: 'Nome da sócia', funcao: 'Arquiteta', vinculo: 'Sócia', inicio: '2026-10-01', fim: '' },
       { nome: 'Nome do funcionário', funcao: 'Comercial', vinculo: 'PJ', inicio: '2026-09-01', fim: '2026-12-15' },
       { nome: 'Nome da estagiária', funcao: 'Estagiária de engenharia', vinculo: 'Estágio', inicio: '2026-08-03', fim: '2027-02-03' },
+      { nome: 'Consultor estrutural', funcao: 'Cálculo estrutural', vinculo: 'PJ', inicio: '2026-04-01', fim: '2026-10-15' },
     ],
     conclusoes: {},
     atividades: [
       { quando: '2026-10-30T09:31', origem: 'Campo', clienteId: 'C-01', texto: 'Apontamentos da vistoria VST-021 recebidos do app de campo.' },
       { quando: '2026-10-29T16:10', origem: 'Site', clienteId: 'C-05', texto: 'Novo pedido de orçamento de Rogério Lima.' },
+      { quando: '2026-10-29T15:10', origem: 'Campo', clienteId: 'C-01', texto: 'Vistoria presencial realizada no Condomínio Aurora, bloco B.' },
       { quando: '2026-10-28T11:02', origem: 'Equipe', clienteId: 'C-02', texto: 'Proposta P-046 enviada para Marina Alves.' },
+      { quando: '2026-10-24T16:40', origem: 'Portal', clienteId: 'C-01', texto: 'Contrato de prestação de serviço assinado digitalmente.' },
       { quando: '2026-10-22T10:15', origem: 'Portal', clienteId: 'C-02', texto: 'Marina Alves pagou a cobrança F-114.' },
+      { quando: '2026-10-22T10:05', origem: 'Portal', clienteId: 'C-01', texto: 'Proposta P-044 aprovada por Condomínio Aurora.' },
     ],
   };
 }
@@ -63,7 +74,7 @@ let db = carregarDb();
 function carregarDb() {
   try {
     const s = JSON.parse(localStorage.getItem(CHAVE_DADOS));
-    if (s && s.versao === 1) return s;
+    if (s && s.versao === 2) return s;
   } catch (e) { /* segue com a semente */ }
   return semente();
 }
@@ -202,6 +213,8 @@ function barraDemo(atual) {
     ['site', 'index.html', 'Site'],
     ['portal', 'portal.html', 'Portal do cliente'],
     ['admin', 'admin.html', 'Painel da equipe'],
+    ['app', 'app.html', 'App de campo'],
+    ['telas', 'telas.html', 'Mapa de telas'],
   ];
   document.body.insertAdjacentHTML('beforeend', `
     <nav class="demo-barra" aria-label="Demonstração">

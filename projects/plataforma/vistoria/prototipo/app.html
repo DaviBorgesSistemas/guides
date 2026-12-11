@@ -1,0 +1,639 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Vistoria | App de campo</title>
+<meta name="theme-color" content="#0C2543">
+<link rel="icon" href="shared/img/simbolo.png">
+<link rel="stylesheet" href="shared/tokens.css">
+<style>
+/* App de campo (Stitch telas_app): canvas cinza-frio, cartões brancos de 16px, marinho + dourado, alvos de 52px. */
+:root { --sombra-c: 0 4px 14px -6px rgba(12, 37, 67, .18); --sombra-nav: 0 8px 24px -6px rgba(12, 37, 67, .22); --tile: #EEF1F6; --divisor: #DCE1E8; --offline: #5A6B80; }
+body { margin: 0; min-height: 100dvh; background: #DDE4EE; padding-bottom: 0; }
+button { cursor: pointer; border: 0; background: none; }
+.sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+
+/* palco com o aparelho e o menu de atalhos */
+.palco { min-height: 100dvh; display: flex; align-items: center; justify-content: center; gap: 4rem; padding: 1.5rem; }
+.lado { max-width: 400px; display: none; }
+.lado .marca-app { display: flex; align-items: center; gap: .8rem; margin-bottom: 1.4rem; }
+.lado .marca-app img { width: 52px; height: 52px; border-radius: 14px; background: var(--navy-900); padding: 6px; }
+.lado h1 { font-size: 1.9rem; }
+.lado p { color: var(--texto-2); margin: .6rem 0 1.2rem; font-size: .95rem; }
+.lado h2 { font-family: var(--f-titulo); font-size: .72rem; letter-spacing: .14em; text-transform: uppercase; color: var(--ouro-texto); margin: 1rem 0 .5rem; }
+.lado nav { display: flex; flex-wrap: wrap; gap: .4rem; }
+.lado nav a { padding: .4rem .8rem; border-radius: 999px; background: #fff; border: 1px solid var(--divisor); font-size: .82rem; font-weight: 500; text-decoration: none; color: var(--navy-900); }
+.lado nav a:hover { background: var(--navy-900); color: #fff; }
+@media (min-width: 980px) { .lado { display: block; } }
+
+.fone { position: relative; width: 100%; max-width: 395px; height: min(812px, calc(100dvh - 3rem)); min-height: 620px; background: var(--fundo); border-radius: 46px; border: 9px solid #0a1626; box-shadow: 0 40px 80px -30px rgba(6, 22, 41, .6); overflow: hidden; display: flex; flex-direction: column; }
+@media (max-width: 520px) {
+  .palco { padding: 0; }
+  .fone { max-width: none; height: 100dvh; border: 0; border-radius: 0; box-shadow: none; }
+}
+.status { display: flex; justify-content: space-between; align-items: center; padding: .7rem 1.5rem .2rem; font-size: .85rem; font-weight: 600; flex: none; }
+.status .ic { width: 16px; height: 16px; }
+.status span { display: inline-flex; gap: .35rem; }
+.tela { flex: 1; overflow-y: auto; padding: .4rem 20px 108px; scroll-behavior: auto; }
+.tela.sem-aba { padding-bottom: 24px; }
+.tela:focus, h1:focus { outline: none; }
+.tela > * + * { margin-top: 12px; }
+.escuro-tela { background: var(--navy-900); color: #fff; }
+
+/* texto */
+.sobre-app { font-family: var(--f-titulo); font-size: .68rem; font-weight: 600; letter-spacing: .08em; text-transform: uppercase; color: var(--texto-2); }
+.tela h1 { font-size: 1.65rem; line-height: 1.2; letter-spacing: -.01em; }
+.sub { color: var(--texto-2); font-size: .9rem; }
+.rotulo { font-family: var(--f-titulo); font-size: .7rem; font-weight: 600; letter-spacing: .06em; text-transform: uppercase; color: var(--texto-2); }
+h2.secao-t { font-family: var(--f-corpo); font-size: 1.02rem; font-weight: 600; margin-top: 20px; }
+
+/* cartões e chips */
+.cartao-c { background: #fff; border-radius: 16px; box-shadow: var(--sombra-c); padding: 16px; }
+.chip { display: inline-flex; align-items: center; gap: .3rem; padding: .22rem .65rem; border-radius: 999px; font-family: var(--f-titulo); font-size: .66rem; font-weight: 600; letter-spacing: .06em; text-transform: uppercase; background: var(--tile); color: var(--navy-900); white-space: nowrap; }
+.chip .ic { width: 12px; height: 12px; }
+.chip.leve { background: var(--leve-bg); color: #145A37; } .chip.moderada { background: #F8EBD6; color: #6B3F00; } .chip.grave { background: #F9E3E0; color: #7A1E15; }
+.chip.ouro { background: #FFEFCC; color: #574500; } .chip.off { background: var(--tile); color: var(--offline); }
+
+/* botões: 52px mínimo */
+.bt { display: inline-flex; align-items: center; justify-content: center; gap: .5rem; min-height: 52px; padding: 0 1.2rem; border-radius: 999px; font-weight: 600; font-size: .94rem; border: 1.5px solid var(--navy-900); background: var(--navy-900); color: #fff; width: 100%; text-decoration: none; transition: transform .15s var(--ease), background .2s; }
+.bt:active { transform: scale(.97); }
+.bt.sec { background: #fff; color: var(--navy-900); border-color: var(--divisor); }
+.bt.perigo { background: #fff; color: var(--grave); border-color: #E9B8B2; }
+.bt.peq { min-height: 44px; width: auto; font-size: .86rem; padding: 0 1rem; }
+.bt .ic { width: 1.15em; height: 1.15em; }
+.linha-bt { display: flex; gap: 10px; } .linha-bt > * { flex: 1; }
+:focus-visible { outline: 3px solid var(--ouro); outline-offset: 2px; }
+.icone-bt { width: 44px; height: 44px; border-radius: 50%; display: grid; place-items: center; background: #fff; box-shadow: var(--sombra-c); color: var(--navy-900); flex: none; }
+
+/* cabeçalhos de tela */
+.topo-t { display: flex; align-items: center; gap: 10px; }
+.topo-t > .icone-bt + h1, .topo-t > .icone-bt + div h1 { font-family: var(--f-corpo); font-size: 1.05rem; font-weight: 600; letter-spacing: 0; }
+.topo-t > .icone-bt + h1 { flex: 1; }
+.avatar-app { width: 40px; height: 40px; border-radius: 50%; background: var(--navy-900); color: var(--ouro); display: grid; place-items: center; font-family: var(--f-titulo); font-weight: 700; font-size: .8rem; flex: none; }
+
+/* semana */
+.semana { display: grid; grid-template-columns: repeat(7, 1fr); gap: 6px; }
+.dia { min-height: 62px; border-radius: 14px; background: #fff; display: grid; place-items: center; align-content: center; gap: 2px; font-size: .74rem; color: var(--texto-2); box-shadow: var(--sombra-c); position: relative; }
+.dia b { font-size: 1.05rem; color: var(--navy-900); font-weight: 600; }
+.dia[aria-pressed="true"] { background: var(--navy-900); color: var(--claro-1); } .dia[aria-pressed="true"] b { color: #fff; }
+.dia.tem::after { content: ''; position: absolute; bottom: 6px; width: 5px; height: 5px; border-radius: 50%; background: var(--ouro); }
+
+/* cartão de vistoria */
+.vist-card { display: grid; gap: 10px; }
+.vist-card .cab { display: flex; justify-content: space-between; align-items: center; }
+.vist-card .cod { font-weight: 700; font-variant-numeric: tabular-nums; }
+.vist-card strong { font-size: 1.02rem; display: block; }
+.meta { display: flex; flex-wrap: wrap; gap: 6px 14px; color: var(--texto-2); font-size: .86rem; }
+.meta span { display: inline-flex; align-items: center; gap: .3rem; } .meta .ic { width: 15px; height: 15px; }
+.vazio-app { text-align: center; display: grid; gap: 8px; justify-items: center; padding: 48px 16px; color: var(--texto-2); }
+.vazio-app .ic { width: 64px; height: 64px; padding: 16px; border-radius: 50%; background: var(--tile); color: var(--navy-700); }
+.vazio-app strong { color: var(--navy-900); font-size: 1.05rem; }
+
+/* avisos */
+.faixa { display: flex; gap: 10px; align-items: center; padding: 12px 14px; border-radius: 12px; background: var(--tile); color: var(--offline); font-size: .9rem; font-weight: 500; }
+.faixa.atencao { background: #F8EBD6; color: #6B3F00; } .faixa.ok { background: var(--leve-bg); color: #145A37; }
+.faixa .ic { width: 20px; height: 20px; }
+
+/* indicadores */
+.nums { display: grid; grid-template-columns: repeat(3, 1fr); text-align: center; }
+.nums b { display: block; font-family: var(--f-serif); font-size: 1.7rem; font-weight: 600; line-height: 1.1; }
+.nums span { font-size: .78rem; color: var(--texto-2); }
+.filtros-app { display: flex; gap: 8px; overflow-x: auto; padding: 2px; }
+.filtros-app button { min-height: 44px; padding: 0 1rem; border-radius: 999px; background: #fff; box-shadow: var(--sombra-c); font-weight: 600; font-size: .86rem; color: var(--texto-2); white-space: nowrap; }
+.filtros-app button[aria-pressed="true"] { background: var(--navy-900); color: #fff; }
+.apont { display: flex; align-items: center; gap: 12px; width: 100%; text-align: left; min-height: 72px; padding: 10px 14px 10px 10px; background: #fff; border-radius: 16px; box-shadow: var(--sombra-c); }
+.apont + .apont { margin-top: 10px; }
+.miniatura { width: 52px; height: 52px; border-radius: 12px; background: var(--tile); color: var(--navy-700); display: grid; place-items: center; overflow: hidden; position: relative; flex: none; }
+.miniatura img { width: 100%; height: 100%; object-fit: cover; }
+.miniatura.anotada::after { content: ''; position: absolute; top: 4px; right: 4px; width: 10px; height: 10px; border-radius: 50%; background: var(--ouro); border: 2px solid #fff; }
+.apont .txt { flex: 1; min-width: 0; } .apont strong { display: block; font-size: .98rem; } .apont small { color: var(--texto-2); font-size: .84rem; }
+
+/* formulário */
+.campo-g { display: grid; gap: 8px; border: 0; padding: 0; margin: 0; }
+.campo-g legend, .campo-g > label.rotulo { padding: 0; font-weight: 600; font-size: .95rem; color: var(--navy-900); margin-bottom: 8px; font-family: var(--f-corpo); text-transform: none; letter-spacing: 0; }
+.chips { display: flex; flex-wrap: wrap; gap: 8px; }
+.opcao { position: relative; }
+.opcao input { position: absolute; opacity: 0; width: 1px; height: 1px; }
+.opcao span { display: inline-flex; align-items: center; min-height: 44px; padding: 0 1rem; border-radius: 999px; background: #fff; border: 1.5px solid var(--divisor); font-weight: 500; font-size: .9rem; transition: background .2s, color .2s; }
+.opcao input:checked + span { background: var(--navy-900); color: #fff; border-color: var(--navy-900); }
+.opcao input:focus-visible + span { outline: 3px solid var(--ouro); outline-offset: 2px; }
+.sev { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+.sev .opcao span { width: 100%; min-height: 56px; justify-content: center; border-radius: 14px; font-weight: 600; }
+.sev .opcao input[value="leve"]:checked + span { background: var(--leve); border-color: var(--leve); }
+.sev .opcao input[value="moderada"]:checked + span { background: var(--moderada); border-color: var(--moderada); }
+.sev .opcao input[value="grave"]:checked + span { background: var(--grave); border-color: var(--grave); }
+.entrada-c { width: 100%; min-height: 52px; padding: 0 14px; border-radius: 10px; border: 1.5px solid var(--divisor); background: #fff; font-size: 1rem; }
+textarea.entrada-c { min-height: 96px; padding: 12px 14px; resize: vertical; }
+.entrada-c:focus { border-color: var(--navy-900); outline: 1px solid var(--navy-900); }
+.entrada-c[aria-invalid="true"], .invalido .opcao span { border-color: var(--grave); }
+.msg-erro { color: var(--grave); font-size: .85rem; font-weight: 500; display: flex; gap: .35rem; align-items: center; } .msg-erro .ic { width: 15px; height: 15px; }
+.passo { display: grid; grid-template-columns: 52px 1fr 52px; gap: 8px; }
+.passo button { min-height: 52px; border-radius: 10px; background: var(--tile); font-size: 1.4rem; font-weight: 600; color: var(--navy-900); }
+.passo input { text-align: center; font-variant-numeric: tabular-nums; }
+.fotos-linha { display: flex; gap: 10px; overflow-x: auto; align-items: center; }
+.fotos-linha .miniatura { width: 64px; height: 64px; }
+.rodape-acoes { display: grid; gap: 10px; margin-top: 20px; }
+
+/* checklist e fila */
+.checklist { list-style: none; padding: 0; margin: 0; display: grid; gap: 12px; }
+.checklist li { display: flex; gap: 10px; align-items: flex-start; font-size: .92rem; }
+.checklist .ic { width: 22px; height: 22px; padding: 3px; border-radius: 50%; background: var(--leve-bg); color: var(--leve); flex: none; }
+.checklist .pend .ic { background: #F8EBD6; color: var(--moderada); }
+.checklist small { display: block; color: var(--texto-2); }
+.fila { list-style: none; padding: 0; margin: 0; }
+.fila li { display: grid; grid-template-columns: 1fr auto; gap: 4px 10px; padding: 12px 0; border-bottom: 1px solid var(--divisor); align-items: center; }
+.fila li:last-child { border: 0; }
+ul.fila.cartao-c { padding: 4px 16px; }
+.fila strong { font-size: .94rem; font-weight: 600; } .fila small { color: var(--texto-2); font-size: .82rem; }
+.barra { grid-column: 1 / -1; height: 6px; border-radius: 3px; background: var(--tile); overflow: hidden; } .barra i { display: block; height: 100%; background: var(--ouro); }
+.interruptor { display: flex; justify-content: space-between; align-items: center; gap: 12px; width: 100%; text-align: left; min-height: 52px; }
+.interruptor .trilho { width: 52px; height: 30px; border-radius: 15px; background: var(--divisor); position: relative; flex: none; transition: background .2s; }
+.interruptor .trilho::after { content: ''; position: absolute; top: 3px; left: 3px; width: 24px; height: 24px; border-radius: 50%; background: #fff; box-shadow: 0 1px 3px rgba(0,0,0,.25); transition: transform .2s var(--ease); }
+.interruptor[aria-checked="true"] .trilho { background: var(--navy-900); } .interruptor[aria-checked="true"] .trilho::after { transform: translateX(22px); }
+
+/* barra de abas flutuante */
+.abas { position: absolute; left: 14px; right: 14px; bottom: 14px; height: 68px; background: #fff; border-radius: 24px; box-shadow: var(--sombra-nav); display: grid; grid-template-columns: 1fr 1fr 74px 1fr 1fr; align-items: center; padding: 0 6px; }
+.abas[hidden] { display: none; }
+.abas a { display: grid; justify-items: center; gap: 2px; font-size: .68rem; font-weight: 600; color: var(--texto-2); text-decoration: none; min-height: 52px; align-content: center; position: relative; border-radius: 14px; }
+.abas a .ic { width: 22px; height: 22px; }
+.abas a[aria-current="page"] { color: var(--navy-900); } .abas a[aria-current="page"]::before { content: ''; position: absolute; top: 2px; width: 22px; height: 3px; border-radius: 2px; background: var(--ouro); }
+.abas .nova { width: 58px; height: 58px; margin: -26px auto 0; border-radius: 50%; background: var(--navy-900); color: var(--ouro); border: 5px solid #fff; display: grid; place-items: center; box-shadow: var(--sombra-nav); }
+.abas .nova .ic { width: 26px; height: 26px; }
+.abas .cont { position: absolute; top: 2px; right: 14px; min-width: 18px; height: 18px; border-radius: 9px; background: var(--moderada); color: #fff; font-size: .66rem; display: grid; place-items: center; padding: 0 4px; }
+
+#aviso { position: absolute; left: 20px; right: 20px; bottom: 96px; z-index: 5; pointer-events: none; }
+#aviso div { background: var(--navy-900); color: #fff; padding: .8rem 1rem; border-radius: 14px; font-size: .88rem; box-shadow: var(--sombra-nav); animation: subir .35s var(--ease); }
+
+/* login */
+.login-topo { text-align: center; padding: 30px 0 18px; }
+.login-topo img { width: 76px; height: 76px; margin: 0 auto 12px; border-radius: 20px; background: var(--navy-900); padding: 10px; }
+.login-topo h1 { font-size: 2rem; } .login-topo p { color: var(--texto-2); }
+
+/* anotar foto */
+.foto-tela { position: absolute; inset: 0; background: var(--navy-950); z-index: 3; display: flex; flex-direction: column; color: #fff; }
+.foto-palco { position: absolute; inset: 0; }
+.foto-palco img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+.foto-palco svg { position: absolute; inset: 0; width: 100%; height: 100%; max-width: none; touch-action: none; }
+.foto-barra { position: relative; z-index: 4; background: rgba(12, 37, 67, .88); padding: 12px 16px; }
+.foto-barra .topo-t h1 { color: #fff; text-align: center; }
+.foto-barra .icone-bt { background: transparent; box-shadow: none; color: #fff; }
+.concluir { display: inline-flex; align-items: center; gap: .4rem; min-height: 44px; padding: 0 1rem; border-radius: 999px; border: 1px solid var(--ouro); color: #fff; font-weight: 600; background: var(--navy-900); }
+.concluir .ic { color: var(--ouro); width: 16px; height: 16px; }
+.ferramentas { position: absolute; z-index: 4; right: 14px; top: 50%; transform: translateY(-50%); display: grid; gap: 8px; padding: 6px; border-radius: 999px; background: rgba(12, 37, 67, .88); box-shadow: var(--sombra-nav); }
+.ferramentas button { width: 44px; height: 44px; border-radius: 50%; display: grid; place-items: center; color: #fff; }
+.ferramentas button[aria-pressed="true"] { color: var(--ouro); box-shadow: 0 0 0 2px var(--ouro); background: rgba(255, 255, 255, .12); }
+.foto-rodape { position: absolute; z-index: 4; left: 0; right: 0; bottom: 0; background: rgba(12, 37, 67, .9); padding: 14px 16px 22px; display: grid; gap: 10px; }
+.foto-rodape .entrada-c { background: rgba(255, 255, 255, .1); border-color: rgba(255, 255, 255, .3); color: #fff; }
+.foto-rodape .entrada-c::placeholder { color: var(--claro-2); }
+.foto-rodape .bt { background: transparent; border-color: rgba(255,255,255,.35); color: #fff; min-height: 44px; }
+.foto-rodape label { font-size: .8rem; color: var(--claro-1); font-weight: 600; }
+
+/* sucesso */
+.sucesso-app { display: grid; justify-items: center; text-align: center; gap: 12px; padding-top: 60px; }
+.sucesso-app .selo { width: 96px; height: 96px; border-radius: 50%; background: var(--leve-bg); color: var(--leve); display: grid; place-items: center; animation: pop .6s var(--spring) backwards; }
+.sucesso-app .selo .ic { width: 52px; height: 52px; stroke-width: 2.2; }
+@keyframes pop { from { transform: scale(.4); opacity: 0; } }
+@keyframes subir { from { transform: translateY(10px); opacity: 0; } }
+
+/* prancha visual (#prancha) */
+.prancha { max-width: 1040px; margin: 0 auto; padding: 2rem 1.2rem 4rem; display: grid; gap: 1.6rem; }
+.prancha header { display: flex; flex-wrap: wrap; gap: .6rem; align-items: center; justify-content: space-between; }
+.prancha h1 { font-size: 2rem; } .prancha h2 { font-family: var(--f-titulo); font-size: .78rem; letter-spacing: .12em; text-transform: uppercase; color: var(--ouro-texto); margin-bottom: .8rem; }
+.pr-cartao { background: #fff; border-radius: 16px; box-shadow: var(--sombra-c); padding: 1.3rem; }
+.amostras { display: flex; flex-wrap: wrap; gap: .8rem; }
+.amostra { width: 120px; font-size: .78rem; color: var(--texto-2); } .amostra i { display: block; height: 56px; border-radius: 12px; margin-bottom: .35rem; border: 1px solid var(--divisor); } .amostra b { color: var(--navy-900); display: block; }
+.pr-grade { display: grid; gap: 1.2rem; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); }
+
+@media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation: none !important; transition: none !important; scroll-behavior: auto !important; } }
+</style>
+</head>
+<body>
+<script src="shared/icones.js"></script>
+
+<div class="palco" id="palco">
+  <aside class="lado" aria-label="Atalhos das telas">
+    <div class="marca-app"><img src="shared/img/simbolo.png" alt=""><div><span class="sobre-app">Fidelix &amp; Cavalcante</span><h1>Vistoria, app de campo</h1></div></div>
+    <p>Protótipo do app da equipe para vistorias em campo: funciona sem internet, salva no aparelho e sincroniza depois. Os dados vêm do mesmo exemplo do painel.</p>
+    <h2>Telas</h2>
+    <nav aria-label="Telas do app">
+      <a href="#login">Login</a><a href="#login/erro">Login com erro</a><a href="#agenda">Agenda</a><a href="#agenda/vazia">Agenda vazia</a><a href="#vistorias">Vistorias</a><a href="#andamento">Vistoria em andamento</a><a href="#novo">Novo apontamento</a><a href="#novo/validacao">Validação do apontamento</a><a href="#foto">Anotar foto</a><a href="#encerrar">Encerrar vistoria</a><a href="#encerrada">Vistoria encerrada</a><a href="#sincronizacao">Sincronização</a><a href="#perfil">Perfil</a><a href="#prancha">Prancha visual</a>
+    </nav>
+    <h2>Outros protótipos</h2>
+    <nav><a href="admin.html">Painel da equipe</a><a href="portal.html">Portal do cliente</a><a href="telas.html">Mapa de telas</a></nav>
+  </aside>
+
+  <div class="fone" id="fone">
+    <div class="status" aria-hidden="true"><span>09:41</span><span><svg class="ic"><use href="#i-wifi"/></svg>5G</span></div>
+    <main class="tela" id="tela" tabindex="-1"></main>
+    <nav class="abas" id="abas" aria-label="Navegação do app" hidden>
+      <a href="#agenda" data-aba="agenda"><svg class="ic"><use href="#i-calendario"/></svg>Agenda</a>
+      <a href="#vistorias" data-aba="vistorias"><svg class="ic"><use href="#i-lista"/></svg>Vistorias</a>
+      <a class="nova" href="#novo" aria-label="Novo apontamento"><svg class="ic"><use href="#i-mais"/></svg></a>
+      <a href="#sincronizacao" data-aba="sincronizacao"><svg class="ic"><use href="#i-sincronizar"/></svg>Sincronizar<span class="cont" id="cont-sync" hidden></span></a>
+      <a href="#perfil" data-aba="perfil"><svg class="ic"><use href="#i-perfil"/></svg>Perfil</a>
+    </nav>
+    <div id="aviso" role="status" aria-live="polite"></div>
+  </div>
+</div>
+
+<main class="prancha" id="prancha" hidden></main>
+
+<script src="dados.js"></script>
+<script>
+/* ---------- estado do app (localStorage) ---------- */
+const CHAVE_APP = 'vistoria_app_v1';
+const CHAVE_PUBLICA = 'prumo_apontamentos_v1'; // o painel lê daqui os apontamentos "do app de campo"
+const FOTOS = ['fissura', 'fachada', 'infiltracao', 'umidade', 'escada', 'torre'];
+const SEV = { leve: 'Leve', moderada: 'Moderada', grave: 'Grave' };
+const PATOLOGIAS = ['Infiltração', 'Trinca', 'Fissura', 'Rachadura', 'Umidade ascendente', 'Eflorescência', 'Corrosão de armadura'];
+const LOCAIS = ['Sala', 'Cozinha', 'Garagem', 'Fachada'];
+
+const sementeApp = () => ({
+  logado: false, offline: false, movel: false, atual: 'VST-021', inicio: null, encerradas: [], ultimaSync: `${HOJE}T09:31`,
+  apont: [
+    { id: 'A1', vistoria: 'VST-021', titulo: 'Fissura na fachada', patologia: 'Fissura', local: 'Bloco B', severidade: 'grave', medida: '0.8', obs: 'Fissura diagonal a partir do canto da janela.', fotos: ['fissura', 'fachada', 'fissura'], sync: 'pendente' },
+    { id: 'A2', vistoria: 'VST-021', titulo: 'Infiltração no teto', patologia: 'Infiltração', local: 'Sala', severidade: 'moderada', medida: '', obs: 'Mancha úmida no teto, perto da junta de dilatação.', fotos: ['infiltracao', 'umidade'], sync: 'pendente' },
+    { id: 'A3', vistoria: 'VST-021', titulo: 'Eflorescência', patologia: 'Eflorescência', local: 'Garagem', severidade: 'leve', medida: '', obs: 'Depósito branco na base do muro.', fotos: ['umidade', 'fachada'], sync: 'enviado' },
+    { id: 'A4', vistoria: 'VST-021', titulo: 'Corrosão de armadura', patologia: 'Corrosão de armadura', local: 'Varanda 302', severidade: 'grave', medida: '12', obs: 'Armadura exposta na laje da varanda.', fotos: ['escada', 'torre', 'fachada'], sync: 'enviado' },
+    { id: 'A5', vistoria: 'VST-021', titulo: 'Trinca em parede', patologia: 'Trinca', local: 'Hall', severidade: 'leve', medida: '0.3', obs: 'Trinca fina na união com a laje.', fotos: ['fissura'], sync: 'enviado' },
+  ],
+  fotosFila: [
+    { id: 'F1', nome: 'IMG_0412.jpg', tam: '2,4 MB', estado: 'Enviando', pct: 60 },
+    { id: 'F2', nome: 'IMG_0398.jpg', tam: '', estado: 'Falha', pct: 0 },
+  ],
+  anot: { A1: [
+    { t: 'c', x: 182, y: 360, r: 64 }, { t: 's', x1: 94, y1: 272, x2: 152, y2: 330 }, { t: 'l', x: 48, y: 262, txt: '0,8 mm' },
+  ] },
+  legendas: { A1: 'Fissura diagonal, 0,8 mm' },
+  geral: '',
+});
+let est = (() => { try { const s = JSON.parse(localStorage.getItem(CHAVE_APP)); if (s?.apont) return s; } catch (e) { /* sementeApp */ } return sementeApp(); })();
+const salvar = () => { try { localStorage.setItem(CHAVE_APP, JSON.stringify(est)); } catch (e) { /* protótipo: ignora */ } };
+
+const $ = id => document.getElementById(id);
+const tela = $('tela'), abas = $('abas');
+const reduz = matchMedia('(prefers-reduced-motion: reduce)').matches;
+const fmt = m => String(m).replace('.', ',');
+const vAtual = () => vistoria(est.atual);
+const apsAtual = () => est.apont.filter(a => a.vistoria === est.atual);
+const rua = e => e.split(',').slice(0, -1).join(',') || e;
+const cidade = e => e.split(',').pop().trim();
+const tipoLaudo = v => v.modelo === 'cautelar' ? 'Cautelar' : 'Laudo de patologia';
+const dataLonga = d => { const t = new Date(d + 'T12:00').toLocaleDateString('pt-BR', { weekday: 'long', day: 'numeric', month: 'long' }).replace('-feira', ''); return t[0].toUpperCase() + t.slice(1); };
+const hora = iso => iso.slice(0, 10) === HOJE ? `hoje, ${iso.slice(11, 16)}` : quandoBR(iso);
+
+function avisar(msg) {
+  const el = $('aviso');
+  el.innerHTML = `<div>${esc(msg)}</div>`;
+  clearTimeout(avisar.t);
+  avisar.t = setTimeout(() => { el.innerHTML = ''; }, 3200);
+}
+
+/* ---------- sincronização ---------- */
+const pendentes = () => est.apont.filter(a => a.sync === 'pendente').length + est.fotosFila.filter(f => f.estado === 'Pendente' || f.estado === 'Enviando').length;
+function estadoSync() {
+  if (est.offline) return { tom: 'off', txt: 'Offline', icone: 'semrede' };
+  const n = pendentes();
+  return n ? { tom: 'moderada', txt: `${n} pendente${n > 1 ? 's' : ''}`, icone: 'nuvem' } : { tom: 'leve', txt: 'Sincronizado', icone: 'check' };
+}
+// O painel lê só o que já foi enviado ao servidor.
+function publicar() {
+  const enviados = est.apont.filter(a => a.sync === 'enviado').map(a => ({ vistoria: a.vistoria, patologia: a.patologia, local: a.local, severidade: a.severidade, medida: a.medida, obs: a.obs }));
+  try { localStorage.setItem(CHAVE_PUBLICA, JSON.stringify(enviados)); } catch (e) { /* ignora */ }
+}
+function sincronizar() {
+  if (est.offline) { avisar('Sem conexão. Os itens seguem salvos no aparelho.'); return false; }
+  est.apont.forEach(a => { a.sync = 'enviado'; });
+  est.fotosFila.forEach(f => { f.estado = 'Enviado'; f.pct = 100; });
+  est.ultimaSync = agora();
+  salvar(); publicar();
+  return true;
+}
+
+/* ---------- roteamento ---------- */
+const telas = { login, agenda, vistorias, andamento, novo, foto, encerrar, encerrada, sincronizacao, perfil };
+const comAba = { agenda: 'agenda', vistorias: 'vistorias', andamento: 'vistorias', sincronizacao: 'sincronizacao', perfil: 'perfil' };
+let diaSel = HOJE, rascunho = null, formas = [];
+
+function rotear() {
+  const [nome, param] = (location.hash.slice(1) || (est.logado ? 'agenda' : 'login')).split('/');
+  const pranchaAberta = nome === 'prancha';
+  $('palco').hidden = pranchaAberta; $('prancha').hidden = !pranchaAberta;
+  document.body.style.background = pranchaAberta ? 'var(--fundo)' : '';
+  if (pranchaAberta) { $('prancha').innerHTML = pranchaHTML(); document.title = 'Prancha visual | Vistoria app'; return; }
+  const fn = telas[nome] || agenda;
+  if (fn !== login && !est.logado) { est.logado = true; salvar(); } // atalhos de hash entram direto na demonstração
+  if (fn === login && est.logado && !param) est.logado = false;
+  tela.className = 'tela' + (comAba[nome] || fn === agenda ? '' : ' sem-aba');
+  tela.innerHTML = '';
+  tela.style.padding = '';
+  fn(param);
+  abas.hidden = !(comAba[nome] || fn === agenda);
+  abas.querySelectorAll('[data-aba]').forEach(a => {
+    if (a.dataset.aba === (comAba[nome] || 'agenda')) a.setAttribute('aria-current', 'page'); else a.removeAttribute('aria-current');
+  });
+  const n = pendentes(); $('cont-sync').hidden = !n; $('cont-sync').textContent = n;
+  document.title = `${tela.querySelector('h1')?.textContent || 'App'} | Vistoria app`;
+  tela.scrollTop = 0;
+  (tela.querySelector('h1') || tela).setAttribute('tabindex', '-1');
+  (tela.querySelector('h1') || tela).focus({ preventScroll: true });
+}
+window.addEventListener('hashchange', rotear);
+window.addEventListener('storage', e => { if (e.key === CHAVE_DADOS) db = carregarDb(); });
+const ir = h => { if (location.hash === '#' + h) rotear(); else location.hash = h; };
+tela.addEventListener('click', e => {
+  const b = e.target.closest('[data-ir]');
+  if (b) ir(b.dataset.ir);
+});
+
+/* ---------- login ---------- */
+function login(param) {
+  const erro = param === 'erro';
+  tela.innerHTML = `
+    <div class="login-topo"><img src="shared/img/simbolo.png" alt=""><h1>Vistoria</h1><p>Laudos e vistorias em campo</p></div>
+    <form class="cartao-c" id="f-login" novalidate style="display:grid;gap:14px">
+      <div><h2 style="font-size:1.25rem">Entrar</h2><p class="sub">Use o login da equipe.</p></div>
+      <div class="campo-g"><label class="rotulo" for="l-email">E-mail</label><input class="entrada-c" id="l-email" type="email" autocomplete="username" value="${erro ? 'equipe@exemplo' : EMAIL_EQUIPE}" ${erro ? 'aria-invalid="true" aria-describedby="l-erro"' : ''}></div>
+      <div class="campo-g"><label class="rotulo" for="l-senha">Senha</label><input class="entrada-c" id="l-senha" type="password" autocomplete="current-password" value="${erro ? '' : 'demonstracao'}" ${erro ? 'aria-invalid="true" aria-describedby="l-erro"' : ''}></div>
+      <p class="msg-erro" id="l-erro" role="alert">${erro ? `${ic('alerta')}E-mail ou senha incorretos` : ''}</p>
+      <button class="sub" type="button" data-esqueci style="justify-self:start;min-height:44px;text-decoration:underline;color:var(--navy-700)">Esqueci a senha</button>
+      <button class="bt" type="submit">Entrar</button>
+      <button class="bt sec" type="button" data-bio>${ic('digital')}Usar biometria</button>
+    </form>
+    <p class="sub" style="text-align:center">Depois do primeiro acesso o app funciona sem internet.</p>`;
+  const entrarApp = () => { est.logado = true; salvar(); ir('agenda'); };
+  $('f-login').addEventListener('submit', e => {
+    e.preventDefault();
+    const ok = $('l-email').value.trim().toLowerCase() === EMAIL_EQUIPE && $('l-senha').value;
+    if (ok) return entrarApp();
+    ir('login/erro');
+  });
+  tela.querySelector('[data-bio]').addEventListener('click', entrarApp);
+  tela.querySelector('[data-esqueci]').addEventListener('click', () => avisar('Enviamos um link de redefinição para o e-mail da equipe (simulado).'));
+  if (erro) $('l-email').focus();
+}
+
+/* ---------- agenda ---------- */
+const doDia = d => db.vistorias.filter(v => v.data === d && ['Agendada', 'Realizada'].includes(v.status) && !est.encerradas.includes(v.id));
+function cartaoVistoria(v, iniciar) {
+  const em = est.inicio && v.id === est.atual;
+  return `<article class="cartao-c vist-card" aria-label="Vistoria ${v.id}">
+    <div class="cab"><span class="cod">${v.id}</span><span class="chip ${em ? 'ouro' : ''}">${em ? 'Em campo' : 'Agendada'}</span></div>
+    <div><strong>${esc(rua(v.endereco))}</strong><span class="sub">${esc(cidade(v.endereco))} · ${esc(nomeCliente(v.clienteId))}</span></div>
+    <div class="meta"><span>${ic('relogio')}${iniciar ? '' : dataBR(v.data) + ', '}${v.hora}</span><span>${ic('perfil')}${esc(v.resp)}</span><span>${ic('laudo')}${tipoLaudo(v)}</span></div>
+    ${iniciar ? `<div class="linha-bt"><button class="bt sec peq" type="button" data-rota>${ic('rota')}Rota</button><button class="bt peq" type="button" data-iniciar="${v.id}">${em ? 'Continuar' : 'Iniciar vistoria'}</button></div>` : ''}
+  </article>`;
+}
+function agenda(param) {
+  if (param === 'vazio') diaSel = HOJE;
+  const dias = Array.from({ length: 7 }, (_, i) => somarDias(HOJE, i - 4));
+  const lista = param === 'vazio' ? [] : doDia(diaSel);
+  const proximos = db.vistorias.filter(v => v.status === 'Agendada' && v.data > HOJE).sort((a, b) => a.data.localeCompare(b.data));
+  const s = estadoSync();
+  tela.innerHTML = `
+    <div class="topo-t"><div style="flex:1"><span class="sobre-app">${dataLonga(HOJE)}</span><h1>Agenda</h1><p class="sub">Bom dia, engenheira</p></div>
+      <span class="chip ${s.tom}">${ic(s.icone)}${s.txt}</span><span class="avatar-app" aria-hidden="true">FC</span></div>
+    <div class="semana" role="group" aria-label="Dias da semana">${dias.map(d => `<button type="button" class="dia ${doDia(d).length ? 'tem' : ''}" aria-pressed="${d === diaSel}" data-dia="${d}" aria-label="${dataLonga(d)}${doDia(d).length ? ', com vistoria' : ''}">${'DSTQQSS'[new Date(d + 'T12:00').getDay()]}<b>${+d.slice(8)}</b></button>`).join('')}</div>
+    <h2 class="secao-t">${diaSel === HOJE ? 'Hoje' : dataLonga(diaSel)} · ${lista.length} vistoria${lista.length === 1 ? '' : 's'}</h2>
+    ${lista.length ? lista.map(v => cartaoVistoria(v, true)).join('') : `<div class="vazio-app">${ic('calendario')}<strong>Nenhuma vistoria para ${diaSel === HOJE ? 'hoje' : 'este dia'}</strong><span>Quando a equipe agendar, ela aparece aqui.</span></div>`}
+    ${proximos.length ? `<h2 class="secao-t">Próximos dias</h2>${proximos.map(v => cartaoVistoria(v, false)).join('')}` : ''}`;
+  tela.querySelectorAll('[data-dia]').forEach(b => b.addEventListener('click', () => { diaSel = b.dataset.dia; if (location.hash === '#agenda/vazia') history.replaceState(null, '', '#agenda'); agenda(); tela.querySelector('[aria-pressed="true"]').focus(); }));
+  tela.querySelectorAll('[data-iniciar]').forEach(b => b.addEventListener('click', () => { est.atual = b.dataset.iniciar; est.inicio ||= Date.now(); salvar(); ir('andamento'); }));
+  tela.querySelectorAll('[data-rota]').forEach(b => b.addEventListener('click', () => avisar('Abrindo o app de mapas (simulado).')));
+}
+
+/* ---------- vistorias (aba) ---------- */
+function vistorias() {
+  const ativas = db.vistorias.filter(v => v.status !== 'Laudo entregue').slice().reverse();
+  tela.innerHTML = `
+    <div><span class="sobre-app">${ativas.length} em aberto</span><h1>Vistorias</h1></div>
+    ${ativas.map(v => `<button class="apont" type="button" data-v="${v.id}"><span class="miniatura">${ic('prancheta')}</span><span class="txt"><strong>${v.id} · ${esc(nomeCliente(v.clienteId))}</strong><small>${v.data ? `${dataBR(v.data)}, ${v.hora}` : 'A agendar'} · ${esc(cidade(v.endereco))}</small></span><span class="chip ${est.encerradas.includes(v.id) ? 'leve' : ''}">${est.encerradas.includes(v.id) ? 'Encerrada' : v.status}</span></button>`).join('')}`;
+  tela.querySelectorAll('[data-v]').forEach(b => b.addEventListener('click', () => {
+    const v = vistoria(b.dataset.v);
+    if (v.data === HOJE) { est.atual = v.id; salvar(); ir('andamento'); } else avisar(v.data ? `A vistoria ${v.id} abre no dia ${dataBR(v.data)}.` : `A vistoria ${v.id} ainda não tem data.`);
+  }));
+}
+
+/* ---------- vistoria em andamento ---------- */
+function andamento() {
+  const v = vAtual(), aps = apsAtual();
+  const fechada = est.encerradas.includes(v.id);
+  const filtro = andamento.filtro || 'Todos';
+  const total = aps.length, fotos = aps.reduce((n, a) => n + a.fotos.length, 0), graves = aps.filter(a => a.severidade === 'grave').length;
+  const vis = aps.filter(a => filtro === 'Todos' || SEV[a.severidade] === filtro);
+  const pend = aps.filter(a => a.sync === 'pendente').length;
+  tela.innerHTML = `
+    <div class="topo-t"><button class="icone-bt" type="button" data-ir="agenda" aria-label="Voltar para a agenda">${ic('voltar')}</button><h1>${v.id}</h1>${pend ? `<span class="chip moderada">${pend} pendente${pend > 1 ? 's' : ''}</span>` : '<span class="chip leve">Sincronizado</span>'}</div>
+    <div><strong>${esc(v.endereco)}</strong><div style="display:flex;gap:6px;margin-top:6px"><span class="chip ${fechada ? 'leve' : 'ouro'}">${fechada ? 'Encerrada' : 'Em campo'}</span><span class="chip">${v.modelo === 'cautelar' ? 'Cautelar' : 'Patologia'}</span></div></div>
+    ${est.offline ? `<p class="faixa">${ic('semrede')}Sem internet. Tudo é salvo no aparelho.</p>` : ''}
+    <div class="cartao-c"><div class="nums"><div><b>${total}</b><span>Apontamentos</span></div><div><b>${fotos}</b><span>Fotos</span></div><div><b>${graves}</b><span>Graves</span></div></div>
+      <p class="sub" style="margin-top:10px;display:flex;gap:.4rem;align-items:center;justify-content:center">${ic('pino', 'x')}Localização registrada · ±6 m</p></div>
+    <h2 class="secao-t">Apontamentos</h2>
+    <div class="filtros-app" role="group" aria-label="Filtrar por gravidade">${['Todos', 'Grave', 'Moderada', 'Leve'].map(f => `<button type="button" aria-pressed="${f === filtro}" data-f="${f}">${f}</button>`).join('')}</div>
+    <div>${vis.map(a => `<button class="apont" type="button" data-foto="${a.id}"><span class="miniatura ${est.anot[a.id]?.length ? 'anotada' : ''}">${a.fotos[0] ? `<img src="shared/img/fotos/${a.fotos[0]}.jpg" alt="">` : ic('camera')}</span><span class="txt"><strong>${esc(a.titulo || a.patologia)}</strong><small>${esc(a.local)}${a.medida ? ' · ' + fmt(a.medida) + ' mm' : ' · —'}</small></span><span class="chip ${a.severidade}">${SEV[a.severidade]}</span></button>`).join('') || '<p class="vazio-app">Nenhum apontamento com essa gravidade.</p>'}</div>
+    ${fechada ? `<button class="bt" type="button" data-ir="agenda">Voltar para a agenda</button>` : `<div class="linha-bt" style="margin-top:20px"><button class="bt sec" type="button" data-pausar>Pausar</button><button class="bt" type="button" data-ir="encerrar">Encerrar vistoria</button></div>`}`;
+  tela.querySelectorAll('[data-f]').forEach(b => b.addEventListener('click', () => { andamento.filtro = b.dataset.f; andamento(); tela.querySelector('[aria-pressed="true"]').focus(); }));
+  tela.querySelectorAll('[data-foto]').forEach(b => b.addEventListener('click', () => ir('foto/' + b.dataset.foto)));
+  tela.querySelector('[data-pausar]')?.addEventListener('click', () => { avisar('Vistoria pausada. Tudo salvo no aparelho.'); ir('agenda'); });
+}
+
+/* ---------- novo apontamento ---------- */
+function novo(param) {
+  const v = vAtual();
+  if (!rascunho || !param) rascunho = { patologia: 'Infiltração', local: '', sev: '', medida: 0, obs: '', fotos: [] };
+  const r = rascunho, mostrarErros = param === 'validacao';
+  const grupo = (nome, itens, sel) => itens.map(i => `<label class="opcao"><input type="radio" name="${nome}" value="${i}" ${i === sel ? 'checked' : ''}><span>${i}</span></label>`).join('');
+  tela.innerHTML = `
+    <div class="topo-t"><button class="icone-bt" type="button" data-ir="andamento" aria-label="Fechar sem salvar">${ic('fechar')}</button><div style="flex:1"><h1>Novo apontamento</h1><p class="sub">${v.id} · ${esc(rua(v.endereco))}</p></div></div>
+    <span class="chip off" style="width:max-content">${ic('check')}Salvo no aparelho</span>
+    <form id="f-ap" novalidate style="display:grid;gap:18px">
+      <div class="campo-g"><span class="rotulo" style="font-size:.95rem;color:var(--navy-900);text-transform:none;letter-spacing:0;font-family:var(--f-corpo);font-weight:600">Adicionar fotos</span>
+        <div class="fotos-linha"><button class="bt sec peq" type="button" id="tirar">${ic('camera')}Tirar foto</button><div class="fotos-linha" id="fotos-ap"></div></div></div>
+      <fieldset class="campo-g"><legend>Patologia</legend><div class="chips">${grupo('patologia', PATOLOGIAS, r.patologia)}</div></fieldset>
+      <fieldset class="campo-g" id="g-local" aria-describedby="e-local"><legend>Local <span aria-hidden="true">*</span></legend><div class="chips">${grupo('local', LOCAIS, r.local)}</div><p class="msg-erro" id="e-local" role="alert"></p></fieldset>
+      <fieldset class="campo-g" id="g-sev" aria-describedby="e-sev"><legend>Gravidade <span aria-hidden="true">*</span></legend><div class="sev">${grupo('sev', ['leve', 'moderada', 'grave'], r.sev).replace(/<span>(\w+)<\/span>/g, (_, s) => `<span>${SEV[s]}</span>`)}</div><p class="msg-erro" id="e-sev" role="alert"></p></fieldset>
+      <div class="campo-g"><label class="rotulo" for="medida">Medida (mm)</label>
+        <div class="passo"><button type="button" data-passo="-0.1" aria-label="Diminuir 0,1 mm">−</button><input class="entrada-c" id="medida" inputmode="decimal" value="${r.medida ? fmt(r.medida) : ''}" placeholder="mm"><button type="button" data-passo="0.1" aria-label="Aumentar 0,1 mm">+</button></div></div>
+      <div class="campo-g"><label class="rotulo" for="obs">Observações</label><textarea class="entrada-c" id="obs">${esc(r.obs)}</textarea>
+        <button class="bt sec peq" type="button" id="ditar" style="justify-self:start">${ic('microfone')}Ditar</button></div>
+      <p class="sub" style="display:flex;gap:.4rem;align-items:center">${ic('pino')}Localização: -27.5954, -48.5480 · ±6 m</p>
+      <div class="rodape-acoes"><button class="bt sec" type="submit" data-novo>Salvar e novo</button><button class="bt" type="submit">Salvar apontamento</button></div>
+    </form>`;
+  const f = $('f-ap');
+  const ler = () => {
+    const val = n => f.elements[n].value;
+    Object.assign(r, { patologia: val('patologia'), local: val('local') || '', sev: val('sev') || '', obs: $('obs').value, medida: $('medida').value.replace(',', '.') });
+  };
+  const desenharFotos = () => { $('fotos-ap').innerHTML = r.fotos.map(n => `<span class="miniatura"><img src="shared/img/fotos/${n}.jpg" alt="Foto ${r.fotos.indexOf(n) + 1} do apontamento"></span>`).join(''); };
+  const validar = () => {
+    ler();
+    const eL = !r.local, eS = !r.sev;
+    $('e-local').innerHTML = eL ? `${ic('alerta')}Informe o local do apontamento` : '';
+    $('e-sev').innerHTML = eS ? `${ic('alerta')}Escolha a gravidade` : '';
+    $('g-local').classList.toggle('invalido', eL); $('g-sev').classList.toggle('invalido', eS);
+    if (eL || eS) f.querySelector(eL ? '[name=local]' : '[name=sev]').focus();
+    return !eL && !eS;
+  };
+  desenharFotos();
+  if (mostrarErros) { r.local = ''; r.sev = ''; validar(); }
+  $('tirar').addEventListener('click', () => { ler(); r.fotos.push(FOTOS[(est.apont.length + r.fotos.length) % FOTOS.length]); desenharFotos(); avisar('Foto salva no aparelho.'); });
+  $('ditar').addEventListener('click', () => { $('obs').value = ($('obs').value + ' Mancha úmida recorrente, com pintura empolada.').trim(); avisar('Ditado simulado.'); });
+  tela.querySelectorAll('[data-passo]').forEach(b => b.addEventListener('click', () => { $('medida').value = fmt(Math.max(0, Math.round(((parseFloat($('medida').value.replace(',', '.')) || 0) + +b.dataset.passo) * 10) / 10)); }));
+  f.addEventListener('change', e => { if (e.target.name === 'local') { $('e-local').innerHTML = ''; $('g-local').classList.remove('invalido'); } if (e.target.name === 'sev') { $('e-sev').innerHTML = ''; $('g-sev').classList.remove('invalido'); } });
+  f.addEventListener('submit', e => {
+    e.preventDefault();
+    if (!validar()) return;
+    est.apont.push({ id: 'A' + (Math.max(0, ...est.apont.map(a => +a.id.slice(1))) + 1), vistoria: est.atual, titulo: r.patologia, patologia: r.patologia, local: r.local, severidade: r.sev, medida: r.medida || '', obs: r.obs.trim(), fotos: r.fotos.slice(), sync: 'pendente' });
+    salvar(); rascunho = null;
+    avisar('Apontamento salvo no aparelho.');
+    if (e.submitter?.hasAttribute('data-novo')) ir('novo'); else ir('andamento');
+  });
+}
+
+/* ---------- anotar foto ---------- */
+const ferr = [['ponteiro', 'Ponteiro'], ['seta', 'Seta'], ['circulo', 'Círculo'], ['caneta', 'Caneta'], ['texto', 'Medida em texto']];
+function desenharForma(s) {
+  if (s.t === 'c') return `<circle cx="${s.x}" cy="${s.y}" r="${s.r}" stroke="#C2382B" stroke-width="3.5" fill="none"/>`;
+  if (s.t === 's') {
+    const a = Math.atan2(s.y2 - s.y1, s.x2 - s.x1), p = (d) => `${s.x2 - 18 * Math.cos(a + d)},${s.y2 - 18 * Math.sin(a + d)}`;
+    return `<g stroke="#E3B714" stroke-width="4" stroke-linecap="round" stroke-linejoin="round" fill="none"><line x1="${s.x1}" y1="${s.y1}" x2="${s.x2}" y2="${s.y2}"/><polyline points="${p(.5)} ${s.x2},${s.y2} ${p(-.5)}"/></g>`;
+  }
+  if (s.t === 'p') return `<path d="${s.d}" stroke="#E3B714" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round" fill="none"/>`;
+  const w = s.txt.length * 8 + 24;
+  return `<g><rect x="${s.x}" y="${s.y - 20}" width="${w}" height="30" rx="15" fill="#0C2543"/><text x="${s.x + 12}" y="${s.y}" fill="#fff" font-size="15" font-family="Inter,sans-serif">${esc(s.txt)}</text></g>`;
+}
+function foto(param) {
+  const a = est.apont.find(x => x.id === param) || est.apont.find(x => x.fotos.length && x.vistoria === est.atual) || est.apont[0];
+  formas = JSON.parse(JSON.stringify(est.anot[a.id] || []));
+  let ferramenta = 'seta', atualF = null;
+  tela.className = 'tela sem-aba';
+  tela.style.padding = '0';
+  tela.innerHTML = `<div class="foto-tela">
+    <div class="foto-palco"><img src="shared/img/fotos/${a.fotos[0] || 'fissura'}.jpg" alt="Foto de ${esc(a.patologia.toLowerCase())}, ${esc(a.local)}"><svg id="svg-foto" viewBox="0 0 375 812" preserveAspectRatio="none" aria-hidden="true"></svg></div>
+    <div class="foto-barra"><div class="topo-t"><button class="icone-bt" type="button" data-ir="andamento" aria-label="Fechar sem salvar">${ic('fechar')}</button><h1>Anotar foto</h1><button class="concluir" type="button" id="concluir">${ic('check')}Concluir</button></div></div>
+    <div class="ferramentas" role="group" aria-label="Ferramentas de anotação">${ferr.map(([k, n]) => `<button type="button" data-f="${k}" aria-label="${n}" aria-pressed="${k === ferramenta}">${ic(k)}</button>`).join('')}</div>
+    <div class="foto-rodape"><div><label for="legenda">Legenda da foto</label><input class="entrada-c" id="legenda" value="${esc(est.legendas[a.id] || '')}" placeholder="Ex.: fissura diagonal, 0,8 mm"></div>
+      <div class="linha-bt"><button class="bt" type="button" id="desfazer">${ic('desfazer')}Desfazer</button><button class="bt" type="button" id="limpar">${ic('lixo')}Limpar</button></div></div></div>`;
+  const svg = $('svg-foto');
+  const redesenhar = () => { svg.innerHTML = formas.map(desenharForma).join('') + (atualF ? desenharForma(atualF) : ''); };
+  const pt = e => { const r = svg.getBoundingClientRect(); return { x: Math.round((e.clientX - r.left) * 375 / r.width), y: Math.round((e.clientY - r.top) * 812 / r.height) }; };
+  svg.addEventListener('pointerdown', e => {
+    if (ferramenta === 'ponteiro') return;
+    const p = pt(e);
+    svg.setPointerCapture(e.pointerId);
+    if (ferramenta === 'texto') { formas.push({ t: 'l', x: p.x, y: p.y, txt: $('legenda').value.trim().slice(0, 18) || (a.medida ? fmt(a.medida) + ' mm' : 'Anotação') }); redesenhar(); return; }
+    atualF = ferramenta === 'seta' ? { t: 's', x1: p.x, y1: p.y, x2: p.x, y2: p.y } : ferramenta === 'circulo' ? { t: 'c', x: p.x, y: p.y, r: 0, ox: p.x, oy: p.y } : { t: 'p', d: `M${p.x} ${p.y}` };
+  });
+  svg.addEventListener('pointermove', e => {
+    if (!atualF) return;
+    const p = pt(e);
+    if (atualF.t === 's') Object.assign(atualF, { x2: p.x, y2: p.y });
+    else if (atualF.t === 'c') Object.assign(atualF, { r: Math.round(Math.hypot(p.x - atualF.ox, p.y - atualF.oy)) });
+    else atualF.d += ` L${p.x} ${p.y}`;
+    redesenhar();
+  });
+  const fim = () => { if (atualF) { const { ox, oy, ...s } = atualF; if (!(s.t === 'c' && s.r < 4) && !(s.t === 's' && Math.hypot(s.x2 - s.x1, s.y2 - s.y1) < 8)) formas.push(s); atualF = null; redesenhar(); } };
+  svg.addEventListener('pointerup', fim); svg.addEventListener('pointercancel', fim);
+  tela.querySelectorAll('[data-f]').forEach(b => b.addEventListener('click', () => { ferramenta = b.dataset.f; tela.querySelectorAll('[data-f]').forEach(x => x.setAttribute('aria-pressed', x === b)); }));
+  $('desfazer').addEventListener('click', () => { formas.pop(); redesenhar(); });
+  $('limpar').addEventListener('click', () => { formas = []; redesenhar(); });
+  $('concluir').addEventListener('click', () => { est.anot[a.id] = formas; est.legendas[a.id] = $('legenda').value.trim(); salvar(); avisar('Anotações salvas na foto.'); ir('andamento'); });
+  redesenhar();
+}
+
+/* ---------- encerrar ---------- */
+function encerrar() {
+  const v = vAtual(), aps = apsAtual();
+  const cont = s => aps.filter(a => a.severidade === s).length;
+  const maior = cont('grave') ? 'Grave' : cont('moderada') ? 'Moderada' : cont('leve') ? 'Leve' : '';
+  const semFoto = aps.filter(a => !a.fotos.length).length, pend = aps.filter(a => a.sync === 'pendente').length;
+  const min = Math.max(48, Math.round((Date.now() - (est.inicio || Date.now())) / 60000)), dur = `${String(Math.floor(min / 60)).padStart(2, '0')}:${String(min % 60).padStart(2, '0')}`;
+  const item = (ok, t, s = '') => `<li class="${ok ? '' : 'pend'}">${ic(ok ? 'check' : 'alerta')}<span>${t}${s ? `<small>${s}</small>` : ''}</span></li>`;
+  tela.innerHTML = `
+    <div class="topo-t"><button class="icone-bt" type="button" data-ir="andamento" aria-label="Voltar">${ic('voltar')}</button><div style="flex:1"><h1>Encerrar vistoria</h1><p class="sub">${v.id} · ${esc(v.endereco)}</p></div></div>
+    <section class="cartao-c" aria-labelledby="t-resumo"><h2 class="secao-t" id="t-resumo" style="margin:0 0 10px">Resumo da visita</h2>
+      <div class="nums"><div><b>${aps.length}</b><span>apontamentos</span></div><div><b>${aps.reduce((n, a) => n + a.fotos.length, 0)}</b><span>fotos</span></div><div><b>${dur}</b><span>duração</span></div></div>
+      <div style="display:flex;gap:6px;flex-wrap:wrap;margin-top:12px"><span class="chip grave">${cont('grave')} Grave</span><span class="chip moderada">${cont('moderada')} Moderada</span><span class="chip leve">${cont('leve')} Leve</span></div>
+      ${maior ? `<p class="sub" style="margin-top:10px"><strong>Maior gravidade: ${maior}</strong><br>A conclusão sugerida do laudo segue a maior gravidade encontrada.</p>` : ''}</section>
+    <ul class="checklist cartao-c">
+      ${item(!semFoto, 'Todos os apontamentos têm foto')}${item(true, 'Todos têm local e gravidade')}${item(true, 'Localização GPS registrada')}
+      ${pend ? item(false, `${pend} apontamento${pend > 1 ? 's' : ''} com envio pendente`, 'Sincroniza quando houver internet') : ''}</ul>
+    <div class="campo-g"><label class="rotulo" for="geral" style="font-size:.95rem;color:var(--navy-900);text-transform:none;letter-spacing:0;font-family:var(--f-corpo);font-weight:600">Observações gerais</label><textarea class="entrada-c" id="geral">${esc(est.geral)}</textarea></div>
+    <div class="rodape-acoes"><button class="bt sec" type="button" data-ir="andamento">Voltar e revisar</button><button class="bt" type="button" id="enviar">Encerrar e enviar</button></div>
+    <p class="sub" style="text-align:center">Depois de encerrada, a vistoria vai para revisão no painel da equipe.</p>`;
+  $('enviar').addEventListener('click', () => {
+    est.geral = $('geral').value;
+    if (!est.encerradas.includes(v.id)) est.encerradas.push(v.id);
+    est.inicio = null;
+    if (v.status === 'Agendada') avancarVistoria(v.id);
+    registrar(`Apontamentos da vistoria ${v.id} recebidos do app de campo.`, 'Campo', v.clienteId);
+    salvarDb();
+    if (!est.offline) sincronizar(); else { salvar(); publicar(); }
+    ir('encerrada');
+  });
+}
+function encerrada() {
+  const v = vAtual();
+  tela.className = 'tela sem-aba';
+  tela.innerHTML = `<div class="sucesso-app"><span class="selo">${ic('check')}</span><h1>Vistoria encerrada</h1><p class="sub">A equipe já pode revisar o laudo.</p>
+    <div class="cartao-c" style="width:100%;text-align:left"><strong>${v.id}</strong><p class="sub">${esc(v.endereco)}</p></div>
+    <button class="bt" type="button" data-ir="agenda" style="margin-top:14px">Voltar para a agenda</button></div>`;
+}
+
+/* ---------- sincronização e perfil ---------- */
+function sincronizacao() {
+  const n = pendentes(), aps = est.apont.filter(a => a.sync === 'pendente').length, fs = est.fotosFila.filter(f => f.estado !== 'Enviado' && f.estado !== 'Falha').length;
+  const estado = (e, pct) => ({ Pendente: '<span class="chip moderada">Pendente</span>', Enviando: `<span class="chip ouro">Enviando ${pct}%</span>`, Enviado: '<span class="chip leve">Enviado</span>', Falha: '<span class="chip grave">Falha no envio</span>' }[e]);
+  const linhas = [
+    ...est.apont.filter(a => a.sync === 'pendente').map(a => `<li><div><strong>${esc(a.titulo || a.patologia)} · ${a.vistoria}</strong><br><small>Apontamento</small></div>${estado('Pendente')}</li>`),
+    ...est.fotosFila.filter(f => f.estado === 'Enviando').map(f => `<li><div><strong>${f.nome} · ${est.atual}</strong><br><small>Foto · ${f.tam}</small></div>${estado('Enviando', f.pct)}<div class="barra" role="progressbar" aria-valuenow="${f.pct}" aria-valuemin="0" aria-valuemax="100" aria-label="Envio de ${f.nome}"><i style="width:${f.pct}%"></i></div></li>`),
+    ...est.apont.filter(a => a.sync === 'enviado').slice(-1).map(a => `<li><div><strong>${esc(a.titulo || a.patologia)} · ${a.vistoria}</strong><br><small>Apontamento</small></div>${estado('Enviado')}</li>`),
+    ...est.fotosFila.filter(f => f.estado === 'Falha').map(f => `<li><div><strong>${f.nome}</strong><br><small>Falha no envio</small></div><button class="bt sec peq" type="button" data-retry="${f.id}">Tentar de novo</button></li>`),
+  ];
+  tela.innerHTML = `
+    <div class="topo-t"><div style="flex:1"><h1>Sincronização</h1><p class="sub">Última sincronização: ${hora(est.ultimaSync)}</p></div><span class="chip ${est.offline ? 'off' : 'leve'}">${ic(est.offline ? 'semrede' : 'wifi')}${est.offline ? 'Sem conexão' : 'Wi-Fi ativo'}</span></div>
+    <section class="cartao-c" aria-label="Resumo do envio"><div style="display:flex;align-items:center;gap:12px"><span class="miniatura">${ic(n ? 'nuvem' : 'check')}</span><div><strong style="font-size:1.15rem">${n ? `${n} pendente${n > 1 ? 's' : ''}` : 'Tudo sincronizado'}</strong><p class="sub">${n ? `${aps} apontamento${aps === 1 ? '' : 's'} e ${fs} foto${fs === 1 ? '' : 's'} aguardando conexão` : 'Nada aguardando envio.'}</p></div></div>
+      <button class="bt" type="button" id="sinc" style="margin-top:14px">${ic('sincronizar')}Sincronizar agora</button></section>
+    <section class="cartao-c" aria-label="Conexão"><h2 class="secao-t" style="margin:0 0 6px">Conexão</h2>
+      <button class="interruptor" type="button" role="switch" aria-checked="${est.movel}" data-sw="movel"><span><strong>Enviar fotos com dados móveis</strong><br><small class="sub">Por padrão, fotos só sobem no Wi-Fi.</small></span><span class="trilho"></span></button>
+      <button class="interruptor" type="button" role="switch" aria-checked="${est.offline}" data-sw="offline"><span><strong>Simular sem internet</strong><br><small class="sub">Só para a demonstração.</small></span><span class="trilho"></span></button></section>
+    <h2 class="secao-t">Fila de envio</h2>
+    <ul class="fila cartao-c">${linhas.join('') || '<li><small>A fila está vazia.</small></li>'}</ul>
+    <p class="sub" style="text-align:center">Nada é apagado do aparelho até a confirmação do servidor.</p>`;
+  $('sinc').addEventListener('click', () => { if (sincronizar()) { avisar('Tudo sincronizado.'); sincronizacao(); } });
+  tela.querySelectorAll('[data-retry]').forEach(b => b.addEventListener('click', () => {
+    if (est.offline) return avisar('Sem conexão. Tente de novo quando houver internet.');
+    est.fotosFila.find(f => f.id === b.dataset.retry).estado = 'Enviado'; salvar(); avisar('Foto enviada.'); sincronizacao();
+  }));
+  tela.querySelectorAll('[data-sw]').forEach(b => b.addEventListener('click', () => { est[b.dataset.sw] = !est[b.dataset.sw]; salvar(); sincronizacao(); tela.querySelector(`[data-sw="${b.dataset.sw}"]`).focus(); }));
+}
+function perfil() {
+  tela.innerHTML = `
+    <div class="topo-t"><span class="avatar-app" aria-hidden="true">NS</span><div><h1>Perfil</h1><p class="sub">Nome da sócia · Engenheira civil</p></div></div>
+    <section class="cartao-c"><p class="rotulo">Login</p><p>${EMAIL_EQUIPE}</p><p class="rotulo" style="margin-top:12px">Escritório</p><p>Fidelix &amp; Cavalcante, Engenharia Diagnóstica</p></section>
+    <div class="rodape-acoes"><a class="bt sec" href="admin.html">Abrir o painel da equipe</a><button class="bt sec" type="button" id="zerar">Reiniciar dados do app</button><button class="bt perigo" type="button" id="sair-app">Sair</button></div>`;
+  $('sair-app').addEventListener('click', () => { est.logado = false; salvar(); ir('login'); });
+  $('zerar').addEventListener('click', () => { if (!confirm('Voltar o app aos dados de exemplo?')) return; try { localStorage.removeItem(CHAVE_PUBLICA); } catch (e) { /* ignora */ } est = sementeApp(); est.logado = true; salvar(); avisar('Dados do app reiniciados.'); ir('agenda'); });
+}
+
+/* ---------- prancha visual do app ---------- */
+function pranchaHTML() {
+  const cor = (h, n, u) => `<div class="amostra"><i style="background:${h}"></i><b>${n}</b>${h}<br>${u}</div>`;
+  return `<header><div><span class="sobre-app">Fidelix &amp; Cavalcante · Engenharia Diagnóstica</span><h1>Vistoria, prancha visual do app</h1><p class="sub">Instrumento de campo: uma mão, contraste sob sol e operação offline. Retrato 375×812, modo claro, PT-BR.</p></div><a class="bt sec peq" href="#agenda">Voltar ao app</a></header>
+  <section class="pr-cartao"><h2>01 · Paleta</h2><div class="amostras">${cor('#0C2543', 'Navy', 'ações, títulos')}${cor('#E3B714', 'Gold', 'destaques')}${cor('#8A6A00', 'Gold texto', 'sobre claro')}${cor('#F5F6F8', 'Fundo', 'canvas')}${cor('#EEF1F6', 'Tile', 'ícones')}${cor('#5A6B80', 'Muted', 'metadados')}</div>
+    <h2 style="margin-top:1.2rem">Severidade e sincronização (fora da marca)</h2><div class="amostras">${cor('#1F8A55', 'Leve / Sync', '#E3F2EA')}${cor('#B26B00', 'Moderada / Pend.', '#F8EBD6')}${cor('#C2382B', 'Grave / Erro', '#F9E3E0')}${cor('#5A6B80', 'Offline', '#EEF1F6')}</div></section>
+  <div class="pr-grade">
+  <section class="pr-cartao"><h2>02 · Tipografia (mín. 14 px em campo)</h2><p style="font-family:var(--f-serif);font-size:1.75rem;font-weight:600">Laudo estrutural</p><p class="sub">Source Serif 4 · 28 px semibold</p><p style="margin-top:.8rem;font-weight:500">Fissura em viga de transição V-08</p><p class="sub">Inter · 15 px medium / 14 px regular. Abertura de 0,40 mm medida com fissurômetro.</p><p class="rotulo" style="margin-top:.8rem">Pavimento térreo · foto anotada</p><p class="sub">Montserrat · 10–11 px semibold, +0,06 em</p></section>
+  <section class="pr-cartao"><h2>03 · Forma e ícones</h2><p class="sub">Cartões 16 px · inputs 10 px · miniaturas 64 px (ponto dourado = foto anotada) · botões e chips em pílula, 52 px.</p><div style="display:flex;gap:14px;flex-wrap:wrap;margin-top:1rem;color:var(--navy-900)">${['camera', 'pino', 'regua', 'gota', 'trinca', 'laudo', 'nuvem', 'semrede'].map(i => `<span class="miniatura">${ic(i)}</span>`).join('')}</div></section>
+  <section class="pr-cartao"><h2>04 · Componentes</h2><div style="display:grid;gap:10px"><button class="bt" type="button">${ic('mais')}Registrar apontamento</button><button class="bt sec" type="button">${ic('camera')}Fotografar patologia</button><button class="bt perigo" type="button">${ic('lixo')}Excluir</button></div>
+    <p class="rotulo" style="margin:1rem 0 .5rem">Severidade</p><div class="sev"><label class="opcao"><input type="radio" name="p-sev" value="leve" checked><span>Leve</span></label><label class="opcao"><input type="radio" name="p-sev" value="moderada"><span>Moderada</span></label><label class="opcao"><input type="radio" name="p-sev" value="grave"><span>Grave</span></label></div>
+    <p class="rotulo" style="margin:1rem 0 .5rem">Estados da vistoria e da sincronização</p><div style="display:flex;gap:6px;flex-wrap:wrap"><span class="chip">A agendar</span><span class="chip">Agendada</span><span class="chip ouro">Em campo</span><span class="chip">Realizada</span><span class="chip moderada">Laudo em revisão</span><span class="chip leve">Laudo entregue</span><span class="chip leve">Sincronizado</span><span class="chip moderada">Pendente</span><span class="chip off">Offline</span><span class="chip grave">Erro</span></div></section>
+  <section class="pr-cartao"><h2>05 · Composição 375 px</h2><div class="faixa">${ic('semrede')}Modo offline, salvo no aparelho</div><button class="apont" type="button" style="margin-top:10px"><span class="miniatura anotada">${ic('camera')}</span><span class="txt"><strong>Infiltração em laje</strong><small>Barrilete · 14:15</small></span><span class="chip grave">Grave</span></button><button class="apont" type="button"><span class="miniatura">${ic('gota')}</span><span class="txt"><strong>Eflorescência fachada</strong><small>2º subsolo · 0,45 m²</small></span><span class="chip moderada">Moderada</span></button></section>
+  </div>`;
+}
+
+rotear();
+</script>
+</body>
+</html>

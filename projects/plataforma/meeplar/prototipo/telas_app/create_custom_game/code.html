@@ -1,0 +1,493 @@
+<!DOCTYPE html><html lang="en"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Create Custom Game — Meeplar</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'parchment': '#f2e8cc',
+        'on-parchment': '#1e1b19',
+        'kraft': '#ede4d0',
+        'on-kraft': '#1e1b19',
+        'wood': '#3d2410',
+        'on-wood': '#f2e8cc',
+        'ink': '#1e1b19',
+        'brass': '#b8860b',
+        'on-brass': '#1e1b19',
+        'puerto-rico': '#0a2540',
+        'on-puerto-rico': '#FFFFFF',
+        'puerto-rico-trim': '#b8860b',
+        'viticulture': '#6b1029',
+        'on-viticulture': '#FFFFFF',
+        'viticulture-accent': '#c9a13b',
+        'terraforming-mars': '#c1440e',
+        'on-terraforming-mars': '#FFFFFF',
+        'terraforming-mars-accent': '#1f7a6c',
+        'maracaibo': '#0f8b8d',
+        'on-maracaibo': '#151211',
+        'maracaibo-accent': '#e0b354',
+        'munchkin': '#9b1fb0',
+        'on-munchkin': '#FFFFFF',
+        'munchkin-contrast': '#2b2b2b',
+        'carcassonne': '#37552c',
+        'on-carcassonne': '#FFFFFF',
+        'carcassonne-accent': '#b5533c',
+        'nucleum': '#232323',
+        'on-nucleum': '#FFFFFF',
+        'nucleum-glow': '#39ff88',
+        'light-primary': '#3d2410',
+        'light-on-primary': '#f2e8cc',
+        'light-secondary': '#b8860b',
+        'light-on-secondary': '#1e1b19',
+        'light-surface': '#f2e8cc',
+        'light-on-surface': '#1e1b19',
+        'light-surface-container': '#ede4d0',
+        'light-on-surface-variant': '#50453e',
+        'light-outline': '#3d2410',
+        'light-error': '#ba1a1a',
+        'light-on-error': '#ffffff',
+      },
+      borderRadius: {
+        'sm': '4px',
+        'DEFAULT': '8px',
+        'md': '8px',
+        'lg': '12px',
+      },
+      spacing: {
+        'xs': '4px',
+        'sm': '8px',
+        'md': '12px',
+        'lg': '16px',
+        'xl': '24px',
+        '2xl': '32px',
+        'page-margin': '16px',
+        'touch-min': '48px',
+      },
+      fontFamily: {
+        'display': ['"Cinzel"', 'sans-serif'],
+        'score': ['"Cinzel"', 'sans-serif'],
+        'headline': ['"Cinzel"', 'sans-serif'],
+        'title': ['"Inter"', 'sans-serif'],
+        'body': ['"Inter"', 'sans-serif'],
+        'label': ['"Inter"', 'sans-serif'],
+      },
+      fontSize: {
+        'display-lg': ['44px', { lineHeight: '48px', letterSpacing: '0.5px', fontWeight: '700' }],
+        'display-lg-mobile': ['32px', { lineHeight: '36px', letterSpacing: '0.25px', fontWeight: '700' }],
+        'score-hero': ['40px', { lineHeight: '44px', letterSpacing: '0.5px', fontWeight: '700' }],
+        'score-hero-mobile': ['30px', { lineHeight: '34px', letterSpacing: '0.25px', fontWeight: '700' }],
+        'headline-lg': ['24px', { lineHeight: '30px', letterSpacing: '0.5px', fontWeight: '700' }],
+        'headline-md': ['18px', { lineHeight: '24px', letterSpacing: '0.75px', fontWeight: '700' }],
+        'title-md': ['16px', { lineHeight: '22px', letterSpacing: '0px', fontWeight: '600' }],
+        'body-md': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '400' }],
+        'label-lg': ['14px', { lineHeight: '18px', letterSpacing: '0.25px', fontWeight: '600' }],
+        'label-sm': ['12px', { lineHeight: '16px', letterSpacing: '0.25px', fontWeight: '500' }],
+      },
+      transitionDuration: {
+        'state-change': '100ms',
+        'surface-enter': '220ms',
+        'surface-exit': '150ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'surface-enter': '0ms',
+        'surface-exit': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'surface-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+        'surface-exit': 'cubic-bezier(0.3, 0, 1, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;700&amp;family=Inter:wght@400;500;600;700&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>
+    .material-symbols-outlined {
+      display: inline-block;
+      width: 1em;
+      height: 1em;
+      line-height: 1 !important;
+      box-sizing: content-box;
+      overflow: hidden;
+      white-space: nowrap;
+      direction: ltr;
+      vertical-align: middle;
+    }
+    [hidden] { display: none !important; }
+    .wood-header {
+      background-image: repeating-linear-gradient(
+        90deg,
+        rgba(242, 232, 204, 0.03) 0px,
+        rgba(242, 232, 204, 0.03) 2px,
+        transparent 2px,
+        transparent 9px
+      );
+    }
+    .paper-grain-css {
+      background-image: radial-gradient(rgba(61, 36, 16, 0.035) 1px, transparent 0);
+      background-size: 8px 8px;
+    }
+    .no-scrollbar::-webkit-scrollbar { display: none; }
+    .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+  </style>
+</head>
+<body class="bg-parchment text-on-parchment font-body antialiased">
+  <div class="min-h-[884px] w-full max-w-[390px] mx-auto bg-parchment paper-grain-css flex flex-col relative" data-stitch-vh="min-h-[884px]===min-h-screen">
+
+    <!-- TopAppBar -->
+    <header class="sticky top-0 z-30 bg-wood wood-header text-on-wood border-b-2 border-ink px-md py-sm shadow-[0_3px_0_#1e1b19] flex items-center justify-between min-h-[60px]">
+      <button data-component-id="button-icon" data-component-type="button" data-component-variant="icon" type="button" aria-label="Back to Game Selection" class="w-touch-min h-touch-min rounded-sm text-on-wood hover:bg-parchment/10 active:translate-y-[1px] transition-transform duration-state-change ease-state-change inline-flex items-center justify-center">
+        <span class="material-symbols-outlined text-[24px]" aria-hidden="true">arrow_back</span>
+      </button>
+
+      <h1 data-design-text-token="headline-md" class="font-headline text-headline-md text-on-wood uppercase tracking-widest">New Game</h1>
+
+      <button id="header-save-btn" type="button" disabled onclick="handleSave()" class="min-h-touch-min px-md rounded-sm text-label-lg font-label text-on-wood/50 cursor-not-allowed transition-colors duration-state-change ease-state-change inline-flex items-center justify-center">
+        <span data-design-text-token="label-lg">Save</span>
+      </button>
+    </header>
+
+    <!-- Main Form Content -->
+    <main class="flex-1 px-page-margin py-lg flex flex-col gap-lg pb-2xl">
+
+      <!-- 1. Game Name (Underline Input) -->
+      <section class="bg-kraft border border-wood/30 rounded p-lg shadow-[0_4px_0_#3d2410] flex flex-col gap-xs">
+        <label for="game-name-input" data-design-text-token="label-sm" class="font-label text-label-sm text-light-on-surface-variant uppercase tracking-wider">Game Name</label>
+        <input id="game-name-input" type="text" placeholder="e.g. Brass: Birmingham" oninput="onNameInput(this.value)" class="w-full min-h-touch-min bg-transparent border-0 border-b-2 border-wood/40 focus:border-wood focus:ring-0 px-0 py-sm font-headline text-headline-md text-ink placeholder:text-light-on-surface-variant/60">
+      </section>
+
+      <!-- 2. Icon & Color -->
+      <section class="bg-kraft border border-wood/30 rounded p-lg shadow-[0_4px_0_#3d2410] flex flex-col gap-md">
+        <div class="flex items-center justify-between gap-md">
+          <h2 data-design-text-token="headline-md" class="font-headline text-headline-md text-wood uppercase">Icon &amp; Color</h2>
+
+          <!-- Live Preview Chip -->
+          <div id="live-preview-chip" class="inline-flex items-center gap-sm px-md py-xs rounded-sm bg-parchment border border-wood/30 shadow-[0_2px_0_#3d2410]">
+            <span id="preview-badge" class="w-6 h-6 rounded-sm inline-flex items-center justify-center text-white" style="background-color: #1f7a6c;">
+              <span id="preview-icon" class="material-symbols-outlined text-[16px]" aria-hidden="true">casino</span>
+            </span>
+            <span id="preview-name" data-design-text-token="label-sm" class="font-label text-label-sm text-ink truncate max-w-[110px]">New Game</span>
+          </div>
+        </div>
+
+        <!-- Horizontal Scrollable 12 Icons -->
+        <div class="flex flex-col gap-xs">
+          <span data-design-text-token="label-sm" class="font-label text-label-sm text-light-on-surface-variant">Game Icon</span>
+          <div id="icon-strip" class="flex items-center gap-sm overflow-x-auto no-scrollbar pb-xs"></div>
+        </div>
+
+        <!-- Selectable Color Swatches (9 options) -->
+        <div class="flex flex-col gap-xs pt-xs border-t border-wood/15">
+          <span data-design-text-token="label-sm" class="font-label text-label-sm text-light-on-surface-variant">Identity Color</span>
+          <div id="swatch-grid" class="flex flex-wrap items-center gap-sm"></div>
+        </div>
+      </section>
+
+      <!-- 3. Players (Min / Max Steppers side by side) -->
+      <section class="bg-kraft border border-wood/30 rounded p-lg shadow-[0_4px_0_#3d2410] flex flex-col gap-md">
+        <h2 data-design-text-token="headline-md" class="font-headline text-headline-md text-wood uppercase">Players</h2>
+        <div class="grid grid-cols-2 gap-md">
+          <!-- Min Players -->
+          <div class="bg-parchment border border-wood/25 rounded p-sm flex flex-col items-center gap-xs">
+            <span data-design-text-token="label-sm" class="font-label text-label-sm text-light-on-surface-variant uppercase">Min</span>
+            <div class="flex items-center gap-xs">
+              <button type="button" aria-label="Decrease minimum players" onclick="stepPlayers(&#39;min&#39;, -1)" class="w-touch-min h-touch-min rounded-sm bg-kraft border border-wood/30 text-wood inline-flex items-center justify-center active:translate-y-[1px]">
+                <span class="material-symbols-outlined text-[20px]" aria-hidden="true">remove</span>
+              </button>
+              <span id="min-players-val" data-design-text-token="headline-md" class="font-score text-headline-md text-wood w-8 text-center tabular-nums">2</span>
+              <button type="button" aria-label="Increase minimum players" onclick="stepPlayers(&#39;min&#39;, 1)" class="w-touch-min h-touch-min rounded-sm bg-wood text-on-wood inline-flex items-center justify-center active:translate-y-[1px]">
+                <span class="material-symbols-outlined text-[20px]" aria-hidden="true">add</span>
+              </button>
+            </div>
+          </div>
+
+          <!-- Max Players -->
+          <div class="bg-parchment border border-wood/25 rounded p-sm flex flex-col items-center gap-xs">
+            <span data-design-text-token="label-sm" class="font-label text-label-sm text-light-on-surface-variant uppercase">Max</span>
+            <div class="flex items-center gap-xs">
+              <button type="button" aria-label="Decrease maximum players" onclick="stepPlayers(&#39;max&#39;, -1)" class="w-touch-min h-touch-min rounded-sm bg-kraft border border-wood/30 text-wood inline-flex items-center justify-center active:translate-y-[1px]">
+                <span class="material-symbols-outlined text-[20px]" aria-hidden="true">remove</span>
+              </button>
+              <span id="max-players-val" data-design-text-token="headline-md" class="font-score text-headline-md text-wood w-8 text-center tabular-nums">4</span>
+              <button type="button" aria-label="Increase maximum players" onclick="stepPlayers(&#39;max&#39;, 1)" class="w-touch-min h-touch-min rounded-sm bg-wood text-on-wood inline-flex items-center justify-center active:translate-y-[1px]">
+                <span class="material-symbols-outlined text-[20px]" aria-hidden="true">add</span>
+              </button>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- 4. Scoring Type Segmented Control -->
+      <section class="flex flex-col gap-md">
+        <div class="bg-kraft border border-wood/30 rounded-lg p-xs shadow-[0_3px_0_#3d2410] grid grid-cols-2 gap-xs" role="tablist" aria-label="Scoring Type">
+          <button id="tab-categories" type="button" role="tab" aria-selected="true" onclick="setScoringType(&#39;categories&#39;)" class="min-h-touch-min rounded bg-wood text-on-wood shadow-[0_2px_0_#1e1b19] px-sm inline-flex items-center justify-center">
+            <span data-design-text-token="label-lg" class="font-label text-label-lg">Score Categories</span>
+          </button>
+          <button id="tab-level" type="button" role="tab" aria-selected="false" onclick="setScoringType(&#39;level&#39;)" class="min-h-touch-min rounded bg-transparent text-on-kraft hover:bg-parchment/60 px-sm inline-flex items-center justify-center">
+            <span data-design-text-token="label-lg" class="font-label text-label-lg">Level Track</span>
+          </button>
+        </div>
+
+        <!-- 4A. Score Categories Card -->
+        <div id="panel-categories" class="bg-kraft border border-wood/30 rounded p-lg shadow-[0_4px_0_#3d2410] flex flex-col gap-md">
+          <div class="flex items-center justify-between border-b border-wood/15 pb-sm">
+            <h2 data-design-text-token="headline-md" class="font-headline text-headline-md text-wood uppercase">Categories</h2>
+            <span id="cat-count-label" data-design-text-token="label-sm" class="font-label text-label-sm text-light-on-surface-variant">2 added</span>
+          </div>
+
+          <div id="categories-list" class="flex flex-col gap-sm"></div>
+
+          <button type="button" onclick="addSampleCategory()" class="w-full min-h-touch-min rounded-sm border-2 border-dashed border-wood/40 bg-parchment/60 hover:bg-parchment text-wood inline-flex items-center justify-center gap-sm transition-colors duration-state-change ease-state-change">
+            <span class="material-symbols-outlined text-[20px]" aria-hidden="true">add</span>
+            <span data-design-text-token="label-lg" class="font-label text-label-lg">+ Add Category</span>
+          </button>
+        </div>
+
+        <!-- 4B. Level Track Card (hidden by default) -->
+        <div id="panel-level" hidden class="bg-kraft border border-wood/30 rounded p-lg shadow-[0_4px_0_#3d2410] flex flex-col gap-md">
+          <div class="flex items-center justify-between border-b border-wood/15 pb-sm">
+            <h2 data-design-text-token="headline-md" class="font-headline text-headline-md text-wood uppercase">Level Track</h2>
+            <span class="material-symbols-outlined text-wood text-[20px]" aria-hidden="true">stairs</span>
+          </div>
+          <p data-design-text-token="body-md" class="font-body text-body-md text-on-kraft">
+            Levels 1 to 10, first to reach 10 wins.
+          </p>
+          <!-- 10-pip track preview -->
+          <div class="grid grid-cols-5 gap-xs pt-xs">
+            <div class="h-10 rounded-sm bg-parchment border border-wood/30 flex items-center justify-center font-score text-label-lg text-wood">1</div>
+            <div class="h-10 rounded-sm bg-parchment border border-wood/30 flex items-center justify-center font-score text-label-lg text-wood">2</div>
+            <div class="h-10 rounded-sm bg-parchment border border-wood/30 flex items-center justify-center font-score text-label-lg text-wood">3</div>
+            <div class="h-10 rounded-sm bg-parchment border border-wood/30 flex items-center justify-center font-score text-label-lg text-wood">4</div>
+            <div class="h-10 rounded-sm bg-parchment border border-wood/30 flex items-center justify-center font-score text-label-lg text-wood">5</div>
+            <div class="h-10 rounded-sm bg-parchment border border-wood/30 flex items-center justify-center font-score text-label-lg text-wood">6</div>
+            <div class="h-10 rounded-sm bg-parchment border border-wood/30 flex items-center justify-center font-score text-label-lg text-wood">7</div>
+            <div class="h-10 rounded-sm bg-parchment border border-wood/30 flex items-center justify-center font-score text-label-lg text-wood">8</div>
+            <div class="h-10 rounded-sm bg-parchment border border-wood/30 flex items-center justify-center font-score text-label-lg text-wood">9</div>
+            <div id="level-10-pip" class="h-10 rounded-sm border border-ink flex items-center justify-center font-score text-label-lg text-white shadow-[0_2px_0_#1e1b19]" style="background-color: #1f7a6c;">10</div>
+          </div>
+        </div>
+      </section>
+
+      <!-- 5. Full-Width Primary Save Game Button -->
+      <button id="bottom-save-btn" data-component-id="button-primary" data-component-type="button" data-component-variant="primary" type="button" disabled onclick="handleSave()" class="w-full min-h-touch-min px-xl py-md rounded-sm bg-wood/35 text-on-wood/70 border border-wood/30 cursor-not-allowed transition-colors duration-state-change ease-state-change inline-flex items-center justify-center">
+        <span data-design-text-token="label-lg" class="font-label text-label-lg">Save Game</span>
+      </button>
+
+    </main>
+
+    <!-- Save Toast -->
+    <div id="save-toast" hidden class="fixed bottom-lg left-1/2 -translate-x-1/2 z-40 bg-wood text-on-wood px-lg py-sm rounded-sm border border-brass shadow-[0_4px_0_#1e1b19] text-label-sm">
+      Custom game saved to My Games!
+    </div>
+  </div>
+
+  <script>
+    const icons = [
+      'casino', 'castle', 'sailing', 'swords', 'rocket_launch', 'explore',
+      'wine_bar', 'bolt', 'crown', 'forest', 'diamond', 'shield'
+    ];
+    const swatches = [
+      { hex: '#1f7a6c', text: '#ffffff', name: 'Teal' },
+      { hex: '#0a2540', text: '#ffffff', name: 'Navy' },
+      { hex: '#6b1029', text: '#ffffff', name: 'Burgundy' },
+      { hex: '#c1440e', text: '#ffffff', name: 'Rust' },
+      { hex: '#0f8b8d', text: '#151211', name: 'Turquoise' },
+      { hex: '#9b1fb0', text: '#ffffff', name: 'Magenta' },
+      { hex: '#37552c', text: '#ffffff', name: 'Forest' },
+      { hex: '#3d2410', text: '#f2e8cc', name: 'Wood' },
+      { hex: '#b8860b', text: '#1e1b19', name: 'Brass' }
+    ];
+
+    let state = {
+      name: '',
+      icon: 'casino',
+      color: swatches[0],
+      minPlayers: 2,
+      maxPlayers: 4,
+      scoringType: 'categories',
+      categories: [
+        { id: 1, icon: 'route', name: 'Rail & Canal Links', group: 'Network' },
+        { id: 2, icon: 'factory', name: 'Industry Tiles', group: 'Economy' }
+      ]
+    };
+
+    function renderIcons() {
+      const strip = document.getElementById('icon-strip');
+      strip.innerHTML = '';
+      icons.forEach((ic) => {
+        const active = state.icon === ic;
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.setAttribute('aria-label', `Select ${ic} icon`);
+        btn.onclick = () => { state.icon = ic; renderIcons(); updatePreview(); };
+        btn.className = active
+          ? 'w-touch-min h-touch-min shrink-0 rounded-sm bg-wood text-on-wood border-2 border-brass shadow-[0_2px_0_#1e1b19] inline-flex items-center justify-center'
+          : 'w-touch-min h-touch-min shrink-0 rounded-sm bg-parchment text-wood border border-wood/30 inline-flex items-center justify-center hover:bg-kraft';
+        btn.innerHTML = `<span class="material-symbols-outlined text-[22px]" aria-hidden="true">${ic}</span>`;
+        strip.appendChild(btn);
+      });
+    }
+
+    function renderSwatches() {
+      const grid = document.getElementById('swatch-grid');
+      grid.innerHTML = '';
+      swatches.forEach((sw) => {
+        const active = state.color.hex === sw.hex;
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.setAttribute('aria-label', `Select ${sw.name} color`);
+        btn.onclick = () => { state.color = sw; renderSwatches(); updatePreview(); updateValidation(); };
+        btn.className = active
+          ? 'w-touch-min h-touch-min rounded-sm border-2 border-ink ring-2 ring-brass shadow-[0_2px_0_#1e1b19] inline-flex items-center justify-center'
+          : 'w-touch-min h-touch-min rounded-sm border border-wood/40 inline-flex items-center justify-center';
+        btn.style.backgroundColor = sw.hex;
+        btn.style.color = sw.text;
+        btn.innerHTML = active ? '<span class="material-symbols-outlined text-[20px]" aria-hidden="true">check</span>' : '';
+        grid.appendChild(btn);
+      });
+    }
+
+    function renderCategories() {
+      const list = document.getElementById('categories-list');
+      list.innerHTML = '';
+      document.getElementById('cat-count-label').textContent = `${state.categories.length} added`;
+      state.categories.forEach((cat) => {
+        const row = document.createElement('div');
+        row.className = 'bg-parchment border border-wood/25 rounded-sm px-sm py-xs flex items-center gap-sm min-h-touch-min';
+        row.innerHTML = `
+          <span class="material-symbols-outlined text-wood/60 text-[20px] cursor-grab shrink-0" aria-hidden="true">drag_indicator</span>
+          <span class="w-8 h-8 rounded-sm bg-kraft border border-wood/25 text-wood inline-flex items-center justify-center shrink-0">
+            <span class="material-symbols-outlined text-[18px]" aria-hidden="true">${cat.icon}</span>
+          </span>
+          <div class="flex-1 min-w-0">
+            <span data-design-text-token="label-lg" class="font-label text-label-lg text-ink block truncate">${cat.name}</span>
+            <span data-design-text-token="label-sm" class="font-label text-label-sm text-light-on-surface-variant block">${cat.group}</span>
+          </div>
+          <button type="button" aria-label="Remove ${cat.name}" onclick="removeCategory(${cat.id})" class="w-touch-min h-touch-min rounded-sm text-light-error hover:bg-light-error/10 inline-flex items-center justify-center shrink-0">
+            <span class="material-symbols-outlined text-[20px]" aria-hidden="true">delete</span>
+          </button>
+        `;
+        list.appendChild(row);
+      });
+    }
+
+    function removeCategory(id) {
+      state.categories = state.categories.filter((c) => c.id !== id);
+      renderCategories();
+      updateValidation();
+    }
+
+    function addSampleCategory() {
+      const samples = [
+        { icon: 'paid', name: 'Gold & Treasury', group: 'Endgame' },
+        { icon: 'star', name: 'Bonus Objectives', group: 'Milestones' },
+        { icon: 'shield', name: 'Fortifications', group: 'Defense' }
+      ];
+      const next = samples[state.categories.length % samples.length];
+      state.categories.push({ id: Date.now(), ...next });
+      renderCategories();
+      updateValidation();
+    }
+
+    function stepPlayers(which, delta) {
+      if (which === 'min') {
+        state.minPlayers = Math.max(1, Math.min(state.maxPlayers, state.minPlayers + delta));
+        document.getElementById('min-players-val').textContent = state.minPlayers;
+      } else {
+        state.maxPlayers = Math.max(state.minPlayers, Math.min(10, state.maxPlayers + delta));
+        document.getElementById('max-players-val').textContent = state.maxPlayers;
+      }
+      updateValidation();
+    }
+
+    function setScoringType(type) {
+      state.scoringType = type;
+      const catTab = document.getElementById('tab-categories');
+      const lvlTab = document.getElementById('tab-level');
+      const catPanel = document.getElementById('panel-categories');
+      const lvlPanel = document.getElementById('panel-level');
+      if (type === 'categories') {
+        catTab.setAttribute('aria-selected', 'true');
+        lvlTab.setAttribute('aria-selected', 'false');
+        catTab.className = 'min-h-touch-min rounded bg-wood text-on-wood shadow-[0_2px_0_#1e1b19] px-sm inline-flex items-center justify-center';
+        lvlTab.className = 'min-h-touch-min rounded bg-transparent text-on-kraft hover:bg-parchment/60 px-sm inline-flex items-center justify-center';
+        catPanel.hidden = false;
+        lvlPanel.hidden = true;
+      } else {
+        lvlTab.setAttribute('aria-selected', 'true');
+        catTab.setAttribute('aria-selected', 'false');
+        lvlTab.className = 'min-h-touch-min rounded bg-wood text-on-wood shadow-[0_2px_0_#1e1b19] px-sm inline-flex items-center justify-center';
+        catTab.className = 'min-h-touch-min rounded bg-transparent text-on-kraft hover:bg-parchment/60 px-sm inline-flex items-center justify-center';
+        catPanel.hidden = true;
+        lvlPanel.hidden = false;
+      }
+      updateValidation();
+    }
+
+    function onNameInput(val) {
+      state.name = val.trim();
+      updatePreview();
+      updateValidation();
+    }
+
+    function updatePreview() {
+      document.getElementById('preview-icon').textContent = state.icon;
+      document.getElementById('preview-badge').style.backgroundColor = state.color.hex;
+      document.getElementById('preview-badge').style.color = state.color.text;
+      document.getElementById('preview-name').textContent = state.name || 'New Game';
+      document.getElementById('level-10-pip').style.backgroundColor = state.color.hex;
+      document.getElementById('level-10-pip').style.color = state.color.text;
+    }
+
+    function updateValidation() {
+      const hasName = state.name.length > 0;
+      const validPlayers = state.minPlayers >= 1 && state.maxPlayers >= state.minPlayers;
+      const validScoring = state.scoringType === 'level' || state.categories.length >= 2;
+      const isValid = hasName && validPlayers && validScoring;
+
+      const hdrBtn = document.getElementById('header-save-btn');
+      const btmBtn = document.getElementById('bottom-save-btn');
+
+      hdrBtn.disabled = !isValid;
+      btmBtn.disabled = !isValid;
+
+      if (isValid) {
+        hdrBtn.className = 'min-h-touch-min px-md rounded-sm text-label-lg font-label text-brass hover:bg-parchment/10 inline-flex items-center justify-center cursor-pointer';
+        btmBtn.className = 'w-full min-h-touch-min px-xl py-md rounded-sm border border-ink shadow-[0_3px_0_#1e1b19] active:translate-y-[2px] active:shadow-[0_1px_0_#1e1b19] transition-transform duration-state-change ease-state-change inline-flex items-center justify-center cursor-pointer';
+        btmBtn.style.backgroundColor = state.color.hex;
+        btmBtn.style.color = state.color.text;
+      } else {
+        hdrBtn.className = 'min-h-touch-min px-md rounded-sm text-label-lg font-label text-on-wood/50 cursor-not-allowed inline-flex items-center justify-center';
+        btmBtn.className = 'w-full min-h-touch-min px-xl py-md rounded-sm bg-wood/35 text-on-wood/70 border border-wood/30 cursor-not-allowed inline-flex items-center justify-center';
+        btmBtn.style.backgroundColor = '';
+        btmBtn.style.color = '';
+      }
+    }
+
+    let toastTimer;
+    function handleSave() {
+      const toast = document.getElementById('save-toast');
+      toast.textContent = `"${state.name}" saved to My Games!`;
+      toast.hidden = false;
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => { toast.hidden = true; }, 2000);
+    }
+
+    renderIcons();
+    renderSwatches();
+    renderCategories();
+    updatePreview();
+    updateValidation();
+  </script>
+
+
+</body></html>

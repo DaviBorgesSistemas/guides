@@ -1,0 +1,477 @@
+<!DOCTYPE html><html lang="pt-BR"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Meeplar — Prancha Visual</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'parchment': '#f2e8cc',
+        'on-parchment': '#1e1b19',
+        'kraft': '#ede4d0',
+        'on-kraft': '#1e1b19',
+        'wood': '#3d2410',
+        'on-wood': '#f2e8cc',
+        'ink': '#1e1b19',
+        'brass': '#b8860b',
+        'on-brass': '#1e1b19',
+        'puerto-rico': '#0a2540',
+        'on-puerto-rico': '#FFFFFF',
+        'puerto-rico-trim': '#b8860b',
+        'viticulture': '#6b1029',
+        'on-viticulture': '#FFFFFF',
+        'viticulture-accent': '#c9a13b',
+        'terraforming-mars': '#c1440e',
+        'on-terraforming-mars': '#FFFFFF',
+        'terraforming-mars-accent': '#1f7a6c',
+        'maracaibo': '#0f8b8d',
+        'on-maracaibo': '#151211',
+        'maracaibo-accent': '#e0b354',
+        'munchkin': '#9b1fb0',
+        'on-munchkin': '#FFFFFF',
+        'munchkin-contrast': '#2b2b2b',
+        'carcassonne': '#37552c',
+        'on-carcassonne': '#FFFFFF',
+        'carcassonne-accent': '#b5533c',
+        'nucleum': '#232323',
+        'on-nucleum': '#FFFFFF',
+        'nucleum-glow': '#39ff88',
+        'light-primary': '#3d2410',
+        'light-on-primary': '#f2e8cc',
+        'light-secondary': '#b8860b',
+        'light-on-secondary': '#1e1b19',
+        'light-surface': '#f2e8cc',
+        'light-on-surface': '#1e1b19',
+        'light-surface-container': '#ede4d0',
+        'light-on-surface-variant': '#50453e',
+        'light-outline': '#3d2410',
+        'light-error': '#ba1a1a',
+        'light-on-error': '#ffffff',
+      },
+      borderRadius: {
+        'sm': '4px',
+        'DEFAULT': '8px',
+        'md': '8px',
+        'lg': '12px',
+      },
+      spacing: {
+        'xs': '4px',
+        'sm': '8px',
+        'md': '12px',
+        'lg': '16px',
+        'xl': '24px',
+        '2xl': '32px',
+        'page-margin': '16px',
+        'touch-min': '48px',
+      },
+      fontFamily: {
+        'display': ['"Cinzel"', 'sans-serif'],
+        'score': ['"Cinzel"', 'sans-serif'],
+        'headline': ['"Cinzel"', 'sans-serif'],
+        'title': ['"Inter"', 'sans-serif'],
+        'body': ['"Inter"', 'sans-serif'],
+        'label': ['"Inter"', 'sans-serif'],
+      },
+      fontSize: {
+        'display-lg': ['44px', { lineHeight: '48px', letterSpacing: '0.5px', fontWeight: '700' }],
+        'display-lg-mobile': ['32px', { lineHeight: '36px', letterSpacing: '0.25px', fontWeight: '700' }],
+        'score-hero': ['40px', { lineHeight: '44px', letterSpacing: '0.5px', fontWeight: '700' }],
+        'score-hero-mobile': ['30px', { lineHeight: '34px', letterSpacing: '0.25px', fontWeight: '700' }],
+        'headline-lg': ['24px', { lineHeight: '30px', letterSpacing: '0.5px', fontWeight: '700' }],
+        'headline-md': ['18px', { lineHeight: '24px', letterSpacing: '0.75px', fontWeight: '700' }],
+        'title-md': ['16px', { lineHeight: '22px', letterSpacing: '0px', fontWeight: '600' }],
+        'body-md': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '400' }],
+        'label-lg': ['14px', { lineHeight: '18px', letterSpacing: '0.25px', fontWeight: '600' }],
+        'label-sm': ['12px', { lineHeight: '16px', letterSpacing: '0.25px', fontWeight: '500' }],
+      },
+      transitionDuration: {
+        'state-change': '100ms',
+        'surface-enter': '220ms',
+        'surface-exit': '150ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'surface-enter': '0ms',
+        'surface-exit': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'surface-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+        'surface-exit': 'cubic-bezier(0.3, 0, 1, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;700&amp;family=Inter:wght@400;500;600;700&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>
+    .material-symbols-outlined {
+      display: inline-block;
+      width: 1em;
+      height: 1em;
+      line-height: 1 !important;
+      box-sizing: content-box;
+      overflow: hidden;
+      white-space: nowrap;
+      direction: ltr;
+      vertical-align: middle;
+    }
+    .paper-grain {
+      background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noiseFilter'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noiseFilter)' opacity='0.035'/%3E%3C/svg%3E");
+    }
+    .wood-grain {
+      background-color: #3d2410;
+      background-image: repeating-linear-gradient(
+        90deg,
+        rgba(242, 232, 204, 0.03) 0px,
+        rgba(242, 232, 204, 0.03) 2px,
+        transparent 2px,
+        transparent 9px
+      ),
+      repeating-linear-gradient(
+        0deg,
+        rgba(30, 27, 25, 0.14) 0px,
+        rgba(30, 27, 25, 0.14) 1px,
+        transparent 1px,
+        transparent 6px
+      );
+    }
+  </style>
+</head>
+<body class="bg-parchment text-on-parchment font-body relative min-h-[884px] p-xl" data-stitch-vh="min-h-[884px]===min-h-screen">
+  <!-- Subtle 3% paper grain overlay across entire board -->
+  <div class="paper-grain pointer-events-none fixed inset-0 z-50"></div>
+
+  <div class="max-w-[1020px] mx-auto flex flex-col gap-xl relative z-10">
+
+    <!-- Board Header -->
+    <header class="bg-kraft border-2 border-wood rounded p-xl shadow-[0_6px_0_#3d2410] flex flex-col md:flex-row md:items-end justify-between gap-lg">
+      <div>
+        <div class="inline-flex items-center gap-sm px-md py-xs rounded-sm bg-wood text-on-wood mb-md">
+          <span class="material-symbols-outlined text-[16px]" aria-hidden="true">casino</span>
+          <span class="text-label-sm uppercase tracking-widest">Prancha Visual • Identidade Tátil</span>
+        </div>
+        <h1 class="font-display text-display-lg text-wood uppercase tracking-wider">MEEPLAR</h1>
+        <p class="text-body-md text-light-on-surface-variant mt-xs max-w-xl">
+          Placar móvel para jogos de tabuleiro modernos (grupo e solo). Estrutura Material 3 vestida em papel pergaminho, cartão kraft, madeira entalhada e identidades cromáticas únicas por jogo.
+        </p>
+      </div>
+      <div class="flex flex-col items-start md:items-end gap-xs bg-parchment border border-wood/30 rounded p-md">
+        <span class="text-label-sm text-light-on-surface-variant uppercase tracking-wider">Escala Mobile Padrão</span>
+        <span class="font-score text-headline-md text-wood tabular-nums">390 × 844 px</span>
+        <span class="text-label-sm text-light-on-surface-variant">Alvos táteis ≥ 48px • Cantos 4px / 8px</span>
+      </div>
+    </header>
+
+    <!-- Row 1: Materiais Base + Tipografia & Formas -->
+    <div class="grid grid-cols-1 md:grid-cols-12 gap-xl">
+
+      <!-- Materiais Base -->
+      <section class="md:col-span-7 bg-kraft border border-wood/30 rounded p-lg shadow-[0_4px_0_#3d2410] flex flex-col gap-md">
+        <div class="flex items-center justify-between border-b border-wood/20 pb-sm">
+          <h2 class="font-headline text-headline-md text-wood uppercase">1. Base Tátil Compartilhada</h2>
+          <span class="text-label-sm text-light-on-surface-variant">Textura grão ~3%</span>
+        </div>
+        <div class="grid grid-cols-2 sm:grid-cols-5 gap-md">
+          <div class="flex flex-col gap-xs">
+            <div class="h-20 rounded bg-parchment border-2 border-wood/40 shadow-[0_3px_0_#3d2410] flex items-end p-sm">
+              <span class="text-label-sm font-semibold text-ink">#F2E8CC</span>
+            </div>
+            <span class="text-label-sm font-semibold text-ink">Pergaminho</span>
+            <span class="text-label-sm text-light-on-surface-variant">Fundo base</span>
+          </div>
+          <div class="flex flex-col gap-xs">
+            <div class="h-20 rounded bg-kraft border-2 border-wood/40 shadow-[0_3px_0_#3d2410] flex items-end p-sm">
+              <span class="text-label-sm font-semibold text-ink">#EDE4D0</span>
+            </div>
+            <span class="text-label-sm font-semibold text-ink">Kraft</span>
+            <span class="text-label-sm text-light-on-surface-variant">Superfície elevada</span>
+          </div>
+          <div class="flex flex-col gap-xs">
+            <div class="h-20 rounded bg-wood border-2 border-ink shadow-[0_3px_0_#1e1b19] flex items-end p-sm">
+              <span class="text-label-sm font-semibold text-on-wood">#3D2410</span>
+            </div>
+            <span class="text-label-sm font-semibold text-ink">Madeira</span>
+            <span class="text-label-sm text-light-on-surface-variant">Bordas e barra</span>
+          </div>
+          <div class="flex flex-col gap-xs">
+            <div class="h-20 rounded bg-ink border-2 border-ink shadow-[0_3px_0_#3d2410] flex items-end p-sm">
+              <span class="text-label-sm font-semibold text-parchment">#1E1B19</span>
+            </div>
+            <span class="text-label-sm font-semibold text-ink">Tinta</span>
+            <span class="text-label-sm text-light-on-surface-variant">Texto principal</span>
+          </div>
+          <div class="flex flex-col gap-xs">
+            <div class="h-20 rounded bg-brass border-2 border-wood shadow-[0_3px_0_#3d2410] flex items-end p-sm">
+              <span class="text-label-sm font-semibold text-on-brass">#B8860B</span>
+            </div>
+            <span class="text-label-sm font-semibold text-ink">Latão / Ouro</span>
+            <span class="text-label-sm text-light-on-surface-variant">Pílula ativa nav</span>
+          </div>
+        </div>
+      </section>
+
+      <!-- Tipografia & Formas -->
+      <section class="md:col-span-5 bg-kraft border border-wood/30 rounded p-lg shadow-[0_4px_0_#3d2410] flex flex-col justify-between gap-md">
+        <div class="flex items-center justify-between border-b border-wood/20 pb-sm">
+          <h2 class="font-headline text-headline-md text-wood uppercase">2. Tipografia &amp; Peças</h2>
+          <span class="text-label-sm text-light-on-surface-variant">Cinzel + Inter</span>
+        </div>
+        <div class="bg-parchment border border-wood/25 rounded p-md flex items-center justify-between">
+          <div>
+            <span class="text-label-sm text-light-on-surface-variant uppercase tracking-wider block">Cinzel • Placar Entalhado</span>
+            <span class="font-score text-display-lg-mobile text-wood tabular-nums">124 VP</span>
+          </div>
+          <div class="text-right">
+            <span class="text-label-sm text-light-on-surface-variant block">Inter • Rótulos</span>
+            <span class="text-title-md text-ink">Pontos de Vitória</span>
+          </div>
+        </div>
+        <div class="flex items-center gap-md">
+          <div class="flex-1 bg-wood text-on-wood rounded-sm px-md py-sm text-center shadow-[0_3px_0_#1e1b19]">
+            <span class="text-label-sm block">Botão / Input</span>
+            <span class="text-label-lg font-semibold">4px (Cartão)</span>
+          </div>
+          <div class="flex-1 bg-parchment text-ink border border-wood/40 rounded px-md py-sm text-center shadow-[0_3px_0_#3d2410]">
+            <span class="text-label-sm block">Card / Painel</span>
+            <span class="text-label-lg font-semibold">8px (Ficha)</span>
+          </div>
+        </div>
+      </section>
+    </div>
+
+    <!-- Row 2: 7 Identidades de Jogos -->
+    <section class="bg-kraft border border-wood/30 rounded p-lg shadow-[0_4px_0_#3d2410] flex flex-col gap-lg">
+      <div class="flex flex-col sm:flex-row sm:items-center justify-between border-b border-wood/20 pb-sm gap-xs">
+        <h2 class="font-headline text-headline-md text-wood uppercase">3. Identidades por Jogo (Cor + Estrutura Temática)</h2>
+        <span class="text-label-sm text-light-on-surface-variant">Reconhecíveis pela cor e composição mesmo desfocados</span>
+      </div>
+
+      <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-md">
+
+        <!-- 1. Puerto Rico -->
+        <article class="rounded bg-puerto-rico text-on-puerto-rico border-2 border-puerto-rico-trim shadow-[0_4px_0_#1e1b19] p-md flex flex-col justify-between gap-md">
+          <div class="flex items-start justify-between border-b border-puerto-rico-trim/60 pb-sm">
+            <div>
+              <span class="text-label-sm text-puerto-rico-trim uppercase tracking-wider block">Livro Portuário</span>
+              <h3 class="font-headline text-headline-md uppercase">Puerto Rico</h3>
+            </div>
+            <span class="material-symbols-outlined text-puerto-rico-trim text-[22px]" aria-hidden="true">sailing</span>
+          </div>
+          <div class="flex items-baseline justify-between">
+            <span class="font-score text-score-hero-mobile tabular-nums">64</span>
+            <span class="text-label-sm text-puerto-rico-trim">#0A2540 • #B8860B</span>
+          </div>
+          <div class="flex items-center gap-xs text-label-sm opacity-90">
+            <span class="w-3 h-3 rounded-sm bg-puerto-rico-trim inline-block"></span>
+            <span>Marinha colonial + friso latão</span>
+          </div>
+        </article>
+
+        <!-- 2. Viticulture -->
+        <article class="rounded bg-viticulture text-on-viticulture border-2 border-viticulture-accent shadow-[0_4px_0_#1e1b19] p-md flex flex-col justify-between gap-md">
+          <div class="flex items-start justify-between border-b border-viticulture-accent/50 pb-sm">
+            <div>
+              <span class="text-label-sm text-viticulture-accent uppercase tracking-wider block">Rótulo de Adega</span>
+              <h3 class="font-headline text-headline-md uppercase">Viticulture</h3>
+            </div>
+            <span class="material-symbols-outlined text-viticulture-accent text-[22px]" aria-hidden="true">wine_bar</span>
+          </div>
+          <div class="flex items-baseline justify-between">
+            <span class="font-score text-score-hero-mobile tabular-nums">25</span>
+            <span class="text-label-sm text-viticulture-accent">#6B1029 • #C9A13B</span>
+          </div>
+          <div class="flex items-center gap-xs text-label-sm opacity-90">
+            <span class="w-3 h-3 rounded-sm bg-viticulture-accent inline-block"></span>
+            <span>Borgonha adega + ouro uvas</span>
+          </div>
+        </article>
+
+        <!-- 3. Terraforming Mars -->
+        <article class="rounded bg-terraforming-mars text-on-terraforming-mars border-2 border-ink shadow-[0_4px_0_#1e1b19] p-md flex flex-col justify-between gap-md">
+          <div class="flex items-start justify-between border-b border-white/25 pb-sm">
+            <div>
+              <span class="text-label-sm uppercase tracking-wider block opacity-90">HUD Missão Marte</span>
+              <h3 class="font-headline text-headline-md uppercase">Terraforming Mars</h3>
+            </div>
+            <span class="w-7 h-7 rounded-sm bg-terraforming-mars-accent text-white inline-flex items-center justify-center">
+              <span class="material-symbols-outlined text-[18px]" aria-hidden="true">eco</span>
+            </span>
+          </div>
+          <div class="flex items-baseline justify-between">
+            <span class="font-score text-score-hero-mobile tabular-nums">82</span>
+            <span class="text-label-sm bg-terraforming-mars-accent text-white px-sm py-xs rounded-sm">#C1440E • #1F7A6C</span>
+          </div>
+          <div class="flex items-center gap-xs text-label-sm opacity-95">
+            <span class="w-3 h-3 rounded-sm bg-terraforming-mars-accent inline-block border border-white/40"></span>
+            <span>Ferrugem marciana + verde O₂</span>
+          </div>
+        </article>
+
+        <!-- 4. Maracaibo -->
+        <article class="rounded bg-maracaibo text-on-maracaibo border-2 border-maracaibo-accent shadow-[0_4px_0_#1e1b19] p-md flex flex-col justify-between gap-md">
+          <div class="flex items-start justify-between border-b border-ink/20 pb-sm">
+            <div>
+              <span class="text-label-sm uppercase tracking-wider block font-semibold">Carta Náutica</span>
+              <h3 class="font-headline text-headline-md uppercase">Maracaibo</h3>
+            </div>
+            <span class="w-7 h-7 rounded-sm bg-maracaibo-accent text-ink inline-flex items-center justify-center">
+              <span class="material-symbols-outlined text-[18px]" aria-hidden="true">explore</span>
+            </span>
+          </div>
+          <div class="flex items-baseline justify-between">
+            <span class="font-score text-score-hero-mobile tabular-nums">146</span>
+            <span class="text-label-sm bg-maracaibo-accent text-ink px-sm py-xs rounded-sm font-semibold">#0F8B8D • #E0B354</span>
+          </div>
+          <div class="flex items-center gap-xs text-label-sm font-medium">
+            <span class="w-3 h-3 rounded-sm bg-maracaibo-accent inline-block border border-ink/30"></span>
+            <span>Turquesa Caribe + areia quente</span>
+          </div>
+        </article>
+
+        <!-- 5. Munchkin -->
+        <article class="rounded bg-munchkin-contrast text-on-munchkin border-2 border-munchkin shadow-[0_4px_0_#9b1fb0] p-md flex flex-col justify-between gap-md">
+          <div class="flex items-start justify-between border-b border-munchkin/60 pb-sm">
+            <div>
+              <span class="text-label-sm text-white/80 uppercase tracking-wider block">Ficha Masmorra</span>
+              <h3 class="font-headline text-headline-md uppercase">Munchkin</h3>
+            </div>
+            <span class="w-7 h-7 rounded-sm bg-munchkin text-on-munchkin inline-flex items-center justify-center">
+              <span class="material-symbols-outlined text-[18px]" aria-hidden="true">swords</span>
+            </span>
+          </div>
+          <div class="flex items-baseline justify-between">
+            <span class="font-score text-score-hero-mobile text-white tabular-nums">NV 9</span>
+            <span class="text-label-sm bg-munchkin text-on-munchkin px-sm py-xs rounded-sm">#9B1FB0 • #2B2B2B</span>
+          </div>
+          <div class="flex items-center gap-xs text-label-sm text-white/90">
+            <span class="w-3 h-3 rounded-sm bg-munchkin inline-block"></span>
+            <span>Magenta neon + preto fosco</span>
+          </div>
+        </article>
+
+        <!-- 6. Carcassonne -->
+        <article class="rounded bg-carcassonne text-on-carcassonne border-2 border-carcassonne-accent shadow-[0_4px_0_#1e1b19] p-md flex flex-col justify-between gap-md">
+          <div class="flex items-start justify-between border-b border-white/20 pb-sm">
+            <div>
+              <span class="text-label-sm uppercase tracking-wider block opacity-90">Mapa de Tiles</span>
+              <h3 class="font-headline text-headline-md uppercase">Carcassonne</h3>
+            </div>
+            <span class="w-7 h-7 rounded-sm bg-carcassonne-accent text-white inline-flex items-center justify-center">
+              <span class="material-symbols-outlined text-[18px]" aria-hidden="true">castle</span>
+            </span>
+          </div>
+          <div class="flex items-baseline justify-between">
+            <span class="font-score text-score-hero-mobile tabular-nums">78</span>
+            <span class="text-label-sm bg-carcassonne-accent text-white px-sm py-xs rounded-sm">#37552C • #B5533C</span>
+          </div>
+          <div class="flex items-center gap-xs text-label-sm opacity-95">
+            <span class="w-3 h-3 rounded-sm bg-carcassonne-accent inline-block"></span>
+            <span>Verde floresta + telha terracota</span>
+          </div>
+        </article>
+
+        <!-- 7. Nucleum -->
+        <article class="rounded bg-nucleum text-on-nucleum border-2 border-nucleum-glow shadow-[0_4px_0_#1e1b19] p-md flex flex-col justify-between gap-md sm:col-span-2">
+          <div class="flex items-start justify-between border-b border-white/15 pb-sm">
+            <div>
+              <span class="text-label-sm text-nucleum-glow uppercase tracking-wider block">Painel Reator Industrial</span>
+              <h3 class="font-headline text-headline-md uppercase">Nucleum</h3>
+            </div>
+            <span class="material-symbols-outlined text-nucleum-glow text-[24px]" aria-hidden="true">bolt</span>
+          </div>
+          <div class="flex items-baseline justify-between">
+            <span class="font-score text-score-hero-mobile text-nucleum-glow tabular-nums">118 VP</span>
+            <span class="text-label-sm text-nucleum-glow border border-nucleum-glow/50 px-sm py-xs rounded-sm">#232323 • #39FF88</span>
+          </div>
+          <div class="flex items-center gap-xs text-label-sm text-white/90">
+            <span class="w-3 h-3 rounded-sm bg-nucleum-glow inline-block"></span>
+            <span>Grafite industrial + brilho neon apenas em valores ativos</span>
+          </div>
+        </article>
+
+      </div>
+    </section>
+
+    <!-- Row 3: Arquitetura de Navegação & Mini Player Ambiente -->
+    <section class="bg-kraft border border-wood/30 rounded p-lg shadow-[0_4px_0_#3d2410] flex flex-col gap-lg">
+      <div class="flex items-center justify-between border-b border-wood/20 pb-sm">
+        <h2 class="font-headline text-headline-md text-wood uppercase">4. Estrutura Fixa do App (Cabeçalho, Mini Player &amp; Barra Inferior)</h2>
+        <span class="text-label-sm text-light-on-surface-variant">Áudio local por jogo</span>
+      </div>
+
+      <div class="grid grid-cols-1 md:grid-cols-3 gap-lg items-stretch">
+
+        <!-- Cabeçalho Madeira -->
+        <div class="flex flex-col gap-sm">
+          <span class="text-label-sm font-semibold text-wood uppercase">Topo Fixo • Textura Madeira</span>
+          <div class="wood-grain rounded border border-ink px-md py-sm shadow-[0_3px_0_#1e1b19] flex items-center justify-between min-h-[56px]">
+            <button type="button" aria-label="Menu" class="w-touch-min h-touch-min rounded-sm text-on-wood inline-flex items-center justify-center">
+              <span class="material-symbols-outlined text-[22px]" aria-hidden="true">menu</span>
+            </button>
+            <div class="bg-parchment px-md py-xs rounded-sm border border-wood/40">
+              <span class="font-headline text-label-lg text-puerto-rico uppercase tracking-wider">Puerto Rico</span>
+            </div>
+            <button type="button" aria-label="Histórico" class="w-touch-min h-touch-min rounded-sm text-on-wood inline-flex items-center justify-center">
+              <span class="material-symbols-outlined text-[22px]" aria-hidden="true">history</span>
+            </button>
+          </div>
+          <p class="text-label-sm text-light-on-surface-variant">Título centralizado em Cinzel na cor do jogo, menu à esquerda, histórico à direita.</p>
+        </div>
+
+        <!-- Mini Player Ambiente -->
+        <div class="flex flex-col gap-sm">
+          <span class="text-label-sm font-semibold text-wood uppercase">Mini Player Ambiente (Em Partida)</span>
+          <div class="rounded bg-viticulture text-on-viticulture border-2 border-viticulture-accent px-md py-sm shadow-[0_3px_0_#1e1b19] flex items-center justify-between min-h-[56px]">
+            <div class="flex items-center gap-sm min-w-0">
+              <span class="material-symbols-outlined text-viticulture-accent text-[22px] shrink-0" aria-hidden="true">music_note</span>
+              <div class="truncate">
+                <span class="text-label-lg block truncate">Toscana ao Entardecer.mp3</span>
+                <span class="text-label-sm text-viticulture-accent block">Playlist Local • 02:14</span>
+              </div>
+            </div>
+            <div class="flex items-center gap-xs shrink-0">
+              <button type="button" aria-label="Pausar" class="w-touch-min h-touch-min rounded-sm bg-viticulture-accent text-ink inline-flex items-center justify-center">
+                <span class="material-symbols-outlined text-[20px]" aria-hidden="true">pause</span>
+              </button>
+              <button type="button" aria-label="Próxima faixa" class="w-touch-min h-touch-min rounded-sm text-on-viticulture inline-flex items-center justify-center">
+                <span class="material-symbols-outlined text-[20px]" aria-hidden="true">skip_next</span>
+              </button>
+            </div>
+          </div>
+          <p class="text-label-sm text-light-on-surface-variant">Estilizado na cor do jogo ativo; faixas locais importadas do aparelho.</p>
+        </div>
+
+        <!-- Navegação Inferior -->
+        <div class="flex flex-col gap-sm">
+          <span class="text-label-sm font-semibold text-wood uppercase">Barra Inferior • Pílula Dourada</span>
+          <nav aria-label="Navegação principal" class="bg-wood text-on-wood rounded border border-ink px-sm py-xs shadow-[0_3px_0_#1e1b19] grid grid-cols-3 gap-xs min-h-[56px] items-center">
+            <div class="flex flex-col items-center justify-center py-xs text-on-wood/80">
+              <span class="material-symbols-outlined text-[20px]" aria-hidden="true">groups</span>
+              <span class="text-label-sm">Jogadores</span>
+            </div>
+            <div class="flex flex-col items-center justify-center py-xs rounded bg-brass text-on-brass font-semibold shadow-[0_2px_0_#1e1b19]">
+              <span class="material-symbols-outlined text-[20px]" aria-hidden="true">scoreboard</span>
+              <span class="text-label-sm font-semibold">Placar</span>
+            </div>
+            <div class="flex flex-col items-center justify-center py-xs text-on-wood/80">
+              <span class="material-symbols-outlined text-[20px]" aria-hidden="true">leaderboard</span>
+              <span class="text-label-sm">Ranking</span>
+            </div>
+          </nav>
+          <p class="text-label-sm text-light-on-surface-variant">3 destinos fixos: Players, Scores, Leaderboard, com destaque em pílula dourada.</p>
+        </div>
+
+      </div>
+    </section>
+
+  </div>
+
+
+</body></html>

@@ -1,61 +1,57 @@
 ---
 name: "Tagfit — Tactile NFC Gym Companion"
-description: "Tactile, luggage-tag inspired mobile design system for Tagfit, an NFC-first gym companion built for one-handed mid-workout logging."
+description: "Tactile, luggage-tag-inspired mobile design system for Tagfit, an NFC-enabled gym companion app built for one-handed mid-workout use."
 ---
 
 ## Overview
 
-Tagfit is a gym companion app where every machine carries a physical NFC tag. Designed for one-handed, mid-workout use on a 375x812 portrait viewport with an iOS-style status bar, the interface feels like a physical NFC tag or gym locker luggage label you can press—never a soft wellness app.
+Tagfit is a mobile gym companion where every machine carries an NFC tag. The user taps their phone on a machine, identifies the equipment, views history and suggested load, and logs sets mid-workout with one hand.
 
-- **Personality:** Energetic, physical, and a bit playful. High-contrast ink outlines, hard offset shadows, and pressable sticker-like surfaces give every tap immediate mechanical feedback.
-- **Theme Polarity:** Strictly **Light Mode** on raw-paper and warm off-white surfaces. Never dark mode, no soft blurry shadows, and no glassmorphism.
-- **Language:** Brazilian Portuguese (`pt-BR`) for all UI copy, labels, and status messages.
-- **Signal Moments:** The signature indigo-to-cyan gradient (`135deg`, `#4559E8` → `#3A8EE6` → `#2BB3E0`) is reserved exclusively for active NFC signal moments: primary CTA buttons, the workout hero card, the center floating NFC button, user avatar badge, active scan ring, and personal-record (PR) set chips.
+The visual language is **Tactile / Physical**: it feels like a physical NFC luggage tag or gym locker label you can press—never a soft wellness app. Surfaces sit on raw paper (`#DCDACF`) with a faint 18px dot grid in ink at 16% opacity. Every card, button, input, chip, and navigation bar has a chunky `2px` solid ink outline (`#151B30`) and a crisp, un-blurred hard offset shadow. An indigo-to-cyan signal gradient is reserved strictly for active NFC and workout signal moments, paired with a sharp electric-lime highlight ("volt", `#D6FF3A`).
+
+**Strict Constraints (Never Violate):**
+- **Never dark mode.** Always render on light paper and cream surfaces.
+- **No soft blurry shadows.** All elevation uses hard, un-blurred offset shadows in solid ink (`3px 3px 0 #151B30` for cards/buttons; `2px 2px 0 #151B30` for small elements).
+- **No glassmorphism.** No backdrop blurs or frosted translucent cards.
+- **No tiny text or cramped tap targets.** Built for mid-workout, one-handed portrait (`375x812`) use with an iOS-style status bar, generous `20px` side margins, and high-contrast ink-on-cream legibility.
+- **Language:** All UI copy, labels, and sample data are in **Brazilian Portuguese**.
+
+### Brand Mark & Wordmark
+
+- **App Icon:** A rounded-square (`24%` border radius) filled with the signature `135deg` signal gradient (`#4559E8` -> `#3A8EE6` -> `#2BB3E0`). Inside sits a bold white geometric `"T"` with fully rounded ends (thick crossbar, short stem) and two thin NFC signal arcs (inner arc solid white, outer arc `60%` opacity white) to the right of the stem.
+- **Wordmark:** `"tagfit"` in **Space Grotesk** with tight letter-spacing (`-0.035em`): `"tag"` in regular ink (`#151B30`), `"fit"` in bold primary indigo (`#4559E8`).
+- **Placement:** Splash and login screens place the app icon directly on the signal gradient; in-app headers place the app icon at `28px` beside the `"tagfit"` wordmark.
 
 ## Colors
 
-The palette pairs warm paper-like neutrals with crisp `#151B30` ink outlines, a high-energy `#D6FF3A` Volt lime highlight, and a `#4559E8` → `#2BB3E0` NFC signal gradient.
-
-- **Page & Surfaces:** Raw paper `#DCDACF` (with a faint `18px` dot grid in ink at 16% opacity) frames the `#F6F4EE` app surface, `#FFFFFF` cards, `#ECEBE3` subtle fills, and `#CFCCBF` dashed dividers.
-- **Ink & Text:** `#151B30` is used for all 2px outlines, hard offset shadows, and primary text. `#6F7590` is used for muted secondary metadata.
-- **Signal & Volt:** Indigo-blue `#4559E8` (primary) and cyan `#2BB3E0` (secondary) form the 135deg signal gradient. Volt `#D6FF3A` highlights active navigation, today's date in the week strip, status badges, white-on-gradient action buttons, and section-label markers—always paired with `#151B30` ink text or outline.
-- **Semantic, Muscle Groups & HR Zones:** Distinct color-coded tiles and strokes identify muscle groups (Chest, Back, Legs, Shoulders, Arms, Core) and 5 heart-rate zones (Z1–Z5).
+All colors operate in a single high-contrast light mode. Ink (`#151B30`) serves simultaneously as primary text, all `2px` structural outlines, and all hard offset shadows. Volt (`#D6FF3A`) is always paired with ink text or an ink outline. The signal gradient (`linear-gradient(135deg, #4559E8 0%, #3A8EE6 50%, #2BB3E0 100%)`) is reserved for NFC scan rings, primary CTAs, the workout hero card, the raised center NFC nav button, and user avatars.
 
 ```yaml
 colors:
-  paper: "#DCDACF"
+  page-bg: "#DCDACF"
   surface: "#F6F4EE"
   on-surface: "#151B30"
-  on-surface-muted: "#6F7590"
   card: "#FFFFFF"
   on-card: "#151B30"
   subtle: "#ECEBE3"
-  on-subtle: "#151B30"
   divider: "#CFCCBF"
   ink: "#151B30"
+  muted: "#6F7590"
   primary: "#4559E8"
   on-primary: "#FFFFFF"
-  signal-mid: "#3A8EE6"
   secondary: "#2BB3E0"
-  on-secondary: "#151B30"
+  signal-mid: "#3A8EE6"
   volt: "#D6FF3A"
   on-volt: "#151B30"
   tint: "#E4E7FD"
-  on-tint: "#151B30"
-  success: "#1FB57A"
-  on-success: "#151B30"
+  success: "#167F56"
   success-bg: "#E3F6EE"
-  on-success-bg: "#151B30"
-  danger: "#E5487D"
-  on-danger: "#151B30"
+  danger: "#C43D6B"
   danger-bg: "#FDE8EF"
-  on-danger-bg: "#151B30"
   warning: "#A36015"
   warning-bg: "#FDF0E0"
-  on-warning-bg: "#A15E15"
   info: "#0C7C7D"
   info-bg: "#E0F4F4"
-  on-info-bg: "#151B30"
   muscle-chest-bg: "#E8ECFD"
   muscle-chest-stroke: "#4559E8"
   muscle-back-bg: "#E0F4F4"
@@ -77,26 +73,19 @@ colors:
 
 ## Typography
 
-Two Google Fonts power the entire system: **Space Grotesk** for expressive, tight-tracked headings and legible mid-workout body copy, and **DM Mono** for uppercase section labels, all numeric readouts (stats, set values `80x12`, weekday dates, ring counters), NFC tag IDs (`NFC:EQ:001`), and thermal workout receipts.
+**Space Grotesk** handles all interface headlines, body copy, and button labels. **DM Mono** handles all numeric data (stats, set values like `80x12`, weekday dates, ring counters), NFC tag IDs (e.g., `NFC:EQ:001`), thermal receipt copy, and uppercase section labels.
 
-- **Section Labels:** `DM Mono` `11.5px` uppercase with `0.1em` letter-spacing, always preceded by a `10px × 10px` Volt (`#D6FF3A`) square with a `2px` ink (`#151B30`) outline.
-- **No Tiny Text:** Minimum functional metadata size is `11px`–`12px` (`10px` reserved strictly for compact monospaced label badges).
-- **Icons:** Consistent outline style (`1.8px` stroke, round caps).
+- **Section Labels:** Rendered in `DM Mono` `11.5px`, uppercase, `0.1em` letter-spacing, preceded by a `10px × 10px` volt (`#D6FF3A`) square with a `2px` solid ink outline.
+- **Icons:** Consistent `1.8px` stroke weight with round caps (`stroke-linecap="round" stroke-linejoin="round"`).
 
 ```yaml
 typography:
-  display-lg:
+  display-title:
     fontFamily: "Space Grotesk"
     fontSize: 30px
     fontWeight: 700
-    lineHeight: 34px
-    letterSpacing: -1px
-  display-lg-mobile:
-    fontFamily: "Space Grotesk"
-    fontSize: 30px
-    fontWeight: 700
-    lineHeight: 34px
-    letterSpacing: -1px
+    lineHeight: 36px
+    letterSpacing: -1.05px
   headline-md:
     fontFamily: "Space Grotesk"
     fontSize: 20px
@@ -115,9 +104,9 @@ typography:
     fontWeight: 500
     lineHeight: 20px
     letterSpacing: 0px
-  label-lg:
+  label-md:
     fontFamily: "Space Grotesk"
-    fontSize: 14px
+    fontSize: 13px
     fontWeight: 700
     lineHeight: 18px
     letterSpacing: 0px
@@ -127,25 +116,31 @@ typography:
     fontWeight: 400
     lineHeight: 16px
     letterSpacing: 0px
-  mono-section:
+  section-label:
     fontFamily: "DM Mono"
     fontSize: 11.5px
     fontWeight: 500
     lineHeight: 16px
     letterSpacing: 1.15px
-  mono-stat:
+  mono-lg:
     fontFamily: "DM Mono"
-    fontSize: 22px
-    fontWeight: 500
-    lineHeight: 26px
+    fontSize: 28px
+    fontWeight: 700
+    lineHeight: 32px
     letterSpacing: -0.5px
-  mono-chip:
+  mono-md:
+    fontFamily: "DM Mono"
+    fontSize: 16px
+    fontWeight: 700
+    lineHeight: 20px
+    letterSpacing: 0px
+  mono-sm:
     fontFamily: "DM Mono"
     fontSize: 12px
     fontWeight: 500
     lineHeight: 16px
-    letterSpacing: 0px
-  mono-badge:
+    letterSpacing: 0.2px
+  chip-mono:
     fontFamily: "DM Mono"
     fontSize: 10px
     fontWeight: 500
@@ -155,40 +150,38 @@ typography:
 
 ## Layout & Spacing
 
-Built for a `375x812` portrait mobile viewport with generous `20px` side margins (`page-margin`) and `12px` vertical rhythm between cards (`card-gap`). Tap targets are oversized (`>= 44px` height) for sweaty, one-handed gym use.
+Designed for **375x812 portrait mobile** with an iOS-style status bar at the top and a floating bottom navigation bar anchored above the home indicator.
 
-- **Tag Motif:** The workout hero card and NFC scan card are styled as physical hanging luggage tags: a centered `46x11px` pill-shaped punched slot at the top edge (outlined in `2px` ink, filled with `#DCDACF` / `#F6F4EE`) and a `2px` dashed perforation line separating the tag header from the stats body.
-- **Dividers:** Lists inside cards use `1.5px` dashed `#CFCCBF` hairline dividers rather than solid lines.
-- **Brand Mark:** A `24%`-radius rounded square filled with the `135deg` signal gradient containing a bold white geometric `"T"` (rounded ends, thick crossbar, short stem) and two thin NFC signal arcs (inner solid, outer `60%` opacity) to the right of the stem. Paired with the `"tagfit"` wordmark (`"tag"` regular `#151B30`, `"fit"` bold `#4559E8`, tight tracking).
+- **Page Background:** Raw paper (`#DCDACF`) with a subtle `18px` dot grid in ink (`#151B30`) at `16%` opacity (`radial-gradient(rgba(21,27,48,0.16) 1px, transparent 1px)` at `18px 18px`). The app canvas sits on `#F6F4EE`.
+- **Margins & Rhythm:** Generous `20px` horizontal page margins and `12px` vertical spacing between stacked cards.
+- **Dividers:** Lists and tag-card perforations use dashed `2px` or hairline `#CFCCBF` dividers—never solid hairlines.
 
 ```yaml
 spacing:
   gutter-xs: 4px
   gutter-sm: 8px
-  card-gap: 12px
-  gutter-md: 16px
+  gutter-md: 12px
+  gutter-lg: 16px
+  gutter-xl: 20px
+  section: 24px
   page-margin: 20px
-  gutter-lg: 24px
-  section: 28px
 ```
 
 ## Elevation & Depth
 
-Hierarchy is purely tactile—created with **2px solid `#151B30` ink outlines** and **hard, un-blurred offset shadows**:
-
-- **Standard Cards, Buttons, Inputs & Floating Nav:** `2px solid #151B30` border + `3px 3px 0 #151B30` hard offset shadow.
-- **Small Elements (Chips, Badges, Icon Tiles, Week Strip Days, Segmented Control):** `1.5px`–`2px solid #151B30` border + `2px 2px 0 #151B30` hard offset shadow.
-- **Input Focus State:** Hard offset shadow shifts from ink (`#151B30`) to indigo-blue (`2px 2px 0 #4559E8` or `3px 3px 0 #4559E8`).
-- **Pressed State:** Interactive elements translate `3px` down-right (`transform: translate(3px, 3px)`) and their offset shadow disappears (`box-shadow: none`), mimicking a physical mechanical key or luggage tag button.
-- **Future / Inactive Items:** Future days in the week strip and NFC tag ID chips use a `2px` dashed outline with no shadow.
+Elevation is strictly physical and graphic, never atmospheric:
+- **Chunky Outlines:** Every card, button, input, chip, and nav bar has a `2px solid #151B30` border (`1.5px` on compact rectangular chips/badges).
+- **Hard Offset Shadows:** Standard interactive/containment surfaces use `3px 3px 0 #151B30`. Small elements (chips, week-strip day cards, segmented controls, inputs) use `2px 2px 0 #151B30`. Future week-strip days use a dashed outline with no shadow.
+- **Focus State:** Focused inputs shift their hard offset shadow from ink to primary indigo-blue (`2px 2px 0 #4559E8` or `3px 3px 0 #4559E8`).
+- **Tag Motif:** Workout hero cards and NFC scan cards mimic a physical hanging luggage tag: a centered `46px × 11px` pill-shaped outlined slot (`#F6F4EE` or `#DCDACF` fill with `2px` ink border) near the top edge, and a `2px` dashed perforation line separating the header from stats.
 
 ## Shapes
 
-Crisp, label-like corner radii distinguish structural containers from small metadata tags:
+Corners are crisp and sticker-like, scaled to element size so nested tiles and chips sit cleanly inside `16px` cards.
 
 ```yaml
 rounded:
-  badge: 6px
+  chip: 6px
   tile: 10px
   input: 12px
   button: 14px
@@ -199,15 +192,13 @@ rounded:
 
 ## Motion & Micro-interaction
 
-Motion is mechanical, crisp, and immediate—like snapping an NFC tag onto a reader or pressing a tactile switch.
-
-- **Interactive Press:** Instant `80ms` linear/ease-out press down (`translate(3px, 3px)`) with zero bounce.
-- **NFC Signal Pulse:** When scanning, the gradient scan ring pulses smoothly; once detected, it locks in with a crisp `180ms` snap.
-- **Restraint:** Honor `prefers-reduced-motion` and animate only `transform` and `opacity`.
+Motion mimics pressing a physical sticker or mechanical switch.
+- **Pressed State:** On active press, buttons, cards, and chips translate `3px` down and `3px` right (`translate(3px, 3px)`), while their `3px 3px 0 #151B30` shadow collapses to `0px 0px 0 #151B30` (`2px` for small elements).
+- **Restraint:** Transitions are snappy (`80ms–120ms`). Nothing bounces softly or floats idly.
 
 ```yaml
 motion:
-  press-down:
+  press:
     duration: 80ms
     delay: 0ms
     timingFunction: ease-out
@@ -219,20 +210,14 @@ motion:
     duration: 220ms
     delay: 0ms
     timingFunction: cubic-bezier(0.2, 0, 0, 1)
-  signal-pulse:
-    duration: 1400ms
-    delay: 0ms
-    timingFunction: ease-in-out
 ```
 
 ## Voice & Content Strategy
 
-All UI copy is written in energetic, direct **Brazilian Portuguese (`pt-BR`)**:
-
-- **Tone:** Direct, physical, motivating, never clinical or overly formal (*"Encoste o celular na máquina"*, *"Novo recorde!"*, *"Bora bater essa série"*).
-- **Capitalisation:** Sentence case for headings, buttons, and list rows; uppercase `DM Mono` strictly for section labels (`TREINO DE HOJE`, `HISTÓRICO DA MÁQUINA`) and tag IDs (`NFC:EQ:001`).
-- **Action Labels:** Short verb phrases naming the outcome (*"Registrar série"*, *"Ler tag NFC"*, *"Finalizar treino"*).
-- **Numbers & Units:** `DM Mono` for all weights, reps (`80x12`), dates (`SEX 08`), timers (`01:30`), and NFC identifiers (`NFC:EQ:001`).
+- **Language:** Brazilian Portuguese (`pt-BR`) for every label, button, status, and example.
+- **Tone:** Energetic, physical, and slightly playful—like a gym locker tag or training logbook, never clinical or overly soft.
+- **Capitalisation:** Sentence case for headings, list rows, and buttons (`"Registrar série"`, `"Treino de hoje"`). Uppercase `DM Mono` for section labels (`"PRÓXIMO EXERCÍCIO"`), tag IDs (`"NFC:EQ:001"`), and status badges (`"ATIVO"`, `"NOVO PR"`).
+- **Numbers & Sets:** Always rendered in `DM Mono` with compact notation (`80x12`, `3 séries`, `01:45`, `12/05`).
 
 ## Components
 
@@ -244,5 +229,4 @@ Component implementations live as individual HTML sticker sheet files in
 - **Card** → `@components/card.html` — `card-elevated`, `card-action`, `card-interactive`, `card-interactive-2`
 - **Chip** → `@components/chip.html` — `chip-action`, `chip-input`, `chip-with-icon`
 - **Input Field** → `@components/input-field.html` — `input-field-text`, `input-field-icon`
-- **Tabs** → `@components/tabs.html` — `tabs-horizontal`, `tabs-with-icon`
 - **Typography** → `@components/typography.html` — `typography-display`, `typography-body`, `typography-label`

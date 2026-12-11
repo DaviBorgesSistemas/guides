@@ -125,7 +125,37 @@ Material 3 escuro com camadas de **vidro fosco** sobre três brilhos suaves (vio
 
 ## 7. Como rodar ou visualizar
 
-**Protótipo:** abra [prototipo/folio.html](prototipo/folio.html) no navegador (com `#pastas` no fim do endereço pula o onboarding).
+**Protótipo:** abra [prototipo/folio.html](prototipo/folio.html) no navegador (arquivo único, sem build, dados fictícios). Cobre as 62 telas e estados exportados do Stitch (`prototipo/telas/`), todos alcançáveis pela navegação normal **e** por atalho de hash. Trocar o hash recarrega a página, para partir de dados limpos; em telas largas, o painel lateral lista todos os atalhos. `#pastas` (pula o onboarding) e `#erro` continuam valendo. Os estados "claro" ligam o tema claro; os demais usam o escuro.
+
+| Tela do Stitch | Navegação normal | Hash |
+|---|---|---|
+| splash | Abre o app | `#splash` |
+| boas_vindas / boas_vindas_sem_acesso | Splash; "Agora não" mostra o aviso | `#boas-vindas` / `#boas-vindas-sem-acesso` |
+| permissao / permissao_sobre | "Permitir acesso"; "Sobre esta permissão" | `#permissao` / `#permissao-sobre` |
+| configuracoes_android_desativado / _ativado | "Vá agora" na permissão | `#configuracoes-android-desativado` / `#configuracoes-android-ativado` |
+| leitura_preparando / _em_andamento / _concluida | Após a permissão (animação); o hash congela o instante | `#leitura-preparando` / `#leitura-em-andamento` / `#leitura-concluida` |
+| leitura_erro | Voltar da tela do Android sem ativar | `#leitura-erro` (ou `#erro`) |
+| pastas_grade / pastas_claro / pastas_lista | Pastas; Definições > Tema; menu > "Ver como lista" | `#pastas-grade` (ou `#pastas`) / `#pastas-claro` / `#pastas-lista` |
+| pastas_menu / pastas_busca | Ícone de três pontos; ícone de lupa | `#pastas-menu` / `#pastas-busca` (`#pastas-busca/vazia` sem resultado) |
+| todos_os_arquivos / _menu / _selecao | Menu das Pastas > "Alternar para todos os arquivos"; três pontos; toque longo | `#todos-os-arquivos` / `#todos-os-arquivos-menu` / `#todos-os-arquivos-selecao` |
+| pasta_whatsapp / _menu / _busca / _selecao / _mais | Abrir a pasta; três pontos; lupa; toque longo; "Mais" da seleção | `#pasta-whatsapp` / `-menu` / `-busca` (`/vazia`) / `-selecao` / `-mais` |
+| ordenar_por / colunas_exibidas | Menu da pasta > "Ordenar por" / "Colunas exibidas" | `#ordenar-por` / `#colunas-exibidas` |
+| informacoes / excluir_arquivos / toast_excluidas | Seleção > Mais > Informações; Excluir; "Mover para a Lixeira" | `#informacoes` / `#excluir-arquivos` / `#toast-excluidas` |
+| colagem_2x2 / colagem_3x3 | Seleção > Mais > Colagem (2 a 4 ou 5 a 9+ imagens) | `#colagem-2x2` / `#colagem-3x3` |
+| visualizador / _informacoes / _mais | Tocar numa imagem; ícone de info; "Mais" | `#visualizador` / `#visualizador-informacoes` / `#visualizador-mais` |
+| visualizador_mover_para / _renomear | Mais > "Mover para" / "Renomear" (nome vazio mostra o erro) | `#visualizador-mover-para` / `#visualizador-renomear` |
+| visualizador_toasts | Favoritar, Mover, Bloquear | `#visualizador-toasts` (Cofre) / `/favorita` / `/mover` |
+| video_pausado | Abrir um vídeo (Camera) | `#video-pausado` |
+| slideshow_intervalo / _em_execucao / _parado | Mais > Slideshow; após o OK; tocar na tela | `#slideshow-intervalo` / `#slideshow-em-execucao` / `#slideshow-parado` |
+| editor_cortar / _filtros / _ajustes / _desenhar / _texto | Visualizador > Editar e as abas | `#editor-cortar` / `-filtros` / `-ajustes` / `-desenhar` / `-texto` |
+| editor_descartar | Fechar o editor com alterações | `#editor-descartar` |
+| lixeira / _selecao / _vazia / _dialogos | Ícone de lixeira; tocar numa imagem; sem itens; Excluir / "Esvaziar lixeira" | `#lixeira` (menu aberto; `#lixeira/lista` sem menu) / `#lixeira-selecao` / `#lixeira-vazia` / `#lixeira-dialogos` (`/esvaziar`) |
+| cofre_criar_pin / _desbloquear / _bloqueado | Menu > Cofre (primeiro acesso; depois; 5 erros de PIN) | `#cofre-criar-pin` / `#cofre-desbloquear` / `#cofre-bloqueado` |
+| cofre_vazia / cofre_grade | Cofre sem itens; Bloquear no visualizador e selecionar | `#cofre-vazia` / `#cofre-grade` |
+| novo_album_dialogo / _importar / _pastas | Menu > "Crie um novo álbum"; nome; seta do título | `#novo-album-dialogo` / `#novo-album-importar` / `#novo-album-pastas` |
+| definicoes / definicoes_claro / tema_folha | Menu > Definições; linha "Tema" | `#definicoes` / `#definicoes-claro` / `#tema-folha` |
+
+Diferenças conhecidas: `visualizador_toasts` mostra três avisos empilhados no Stitch e o protótipo mostra um por vez (um hash para cada); `toast_excluidas` sai da seleção depois de excluir, enquanto o Stitch mantém a barra; com hash, avisos e o "slideshow parou" ficam fixos (sem sumir sozinhos).
 
 **App:** precisa do Flutter e de um aparelho ou emulador Android.
 

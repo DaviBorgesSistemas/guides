@@ -594,7 +594,7 @@ button:focus-visible,a:focus-visible,.num:focus-visible,.stp input:focus-visible
     <li><i><svg class="ic"><use href="#trophy"/></svg></i>Recordes e evolução por exercício</li>
   </ul>
   <div class="lbl2">Ir para a tela</div>
-  <nav><a href="#home">Meu treino</a><a href="#exercises">Exercícios</a><a href="#stats">Estatísticas</a><a href="#profile">Perfil</a><a href="#workouts">Treinos</a><a href="#records">Recordes</a><a href="#coverage">Cobertura</a><a href="#measures">Medidas</a><a href="#config">Ajustes</a></nav>
+  <nav><a href="#home">Meu treino</a><a href="#exercises">Exercícios</a><a href="#stats">Estatísticas</a><a href="#profile">Perfil</a><a href="#workouts">Treinos</a><a href="#records">Recordes</a><a href="#coverage">Cobertura</a><a href="#measures">Medidas</a><a href="#config">Ajustes</a><a href="#splash">Splash</a><a href="#welcome">Boas-vindas</a><a href="#home/empty">Meu treino vazio</a><a href="#home/active">Em andamento</a><a href="#player">Treino ativo</a><a href="#player/finish">Finalizar</a><a href="#editor">Editor</a><a href="#exercise">Exercício</a></nav>
 </aside>
 <main class="phone" id="phone">
 
@@ -926,7 +926,8 @@ function base(){return {v:2,ob:0,name:"",nid:1,rid:[],routines:{},rcur:null,plac
   set:{wu:"kg",lu:"cm",keep:1,vib:1,beep:1,savePlan:1,theme:"light"}}}
 function load(){try{var j=JSON.parse(localStorage.getItem(KEY));if(j&&j.v===2)return j}catch(e){}return base()}
 var S=load();
-function save(){try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}}
+var SB=0; /* sandbox dos atalhos por hash: o estado fica só em memória */
+function save(){if(SB)return;try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}}
 function cat(){return CAT.concat(S.custom)}
 function find(n){var c=cat();for(var i=0;i<c.length;i++)if(c[i].n===n)return c[i];return null}
 function mkEx(c,ns,r,k,rest){r=r||(c.t==="s"?30:10);k=k==null?c.k:k;var s=[];for(var i=0;i<(ns||3);i++)s.push({r:r,k:k});
@@ -1035,7 +1036,6 @@ document.addEventListener("click",function(e){
   b=e.target.closest("[data-tab-go]");if(b){pick=null;go(b.dataset.tabGo,{root:1});return}
   b=e.target.closest("[data-go]");if(b){if(b.dataset.go==="exercises")pick=null;go(b.dataset.go)}});
 document.addEventListener("scroll",function(e){var t=e.target;if(t&&t.classList&&t.classList.contains("scroll")){var tp=t.parentNode.querySelector(".top");if(tp)tp.classList.toggle("sc",t.scrollTop>4)}},true);
-window.addEventListener("hashchange",function(){go(location.hash.slice(1),{root:1,silent:1})});
 var wl=null;
 function wake(on){try{if(on&&S.set.keep&&navigator.wakeLock&&!wl){navigator.wakeLock.request("screen").then(function(l){wl=l;l.addEventListener("release",function(){wl=null})}).catch(function(){})}else if(!on&&wl){wl.release();wl=null}}catch(e){}}
 
@@ -1104,13 +1104,14 @@ $("#menu").addEventListener("click",function(e){var b=e.target.closest("[data-m]
   if(m==="rename")ask({title:"Renomear rotina",input:{v:r.name},ok:"Salvar"},function(v){v=v.trim();if(!v){toast("Digite um nome");return false}r.name=v.slice(0,24);save();R_.home()});
   if(m==="del")ask({title:"Excluir “"+r.name+"”?",msg:"O histórico de treinos já feitos é mantido.",ok:"Excluir",danger:1},function(){var id=S.rcur;S.rid=S.rid.filter(function(x){return x!==id});delete S.routines[id];S.rcur=S.rid[0]||null;save();R_.home();toast("Rotina excluída")})});
 $("#addBtn").onclick=function(){if(!R())return toast("Crie uma rotina primeiro");pick="routine";go("exercises")};
+function newActive(free){var items=free?[]:view();
+  return {rid:free?null:S.rcur,rn:free?"Treino livre":R().name,place:S.place,start:Date.now(),ex:0,restEnd:0,exs:items.map(function(it){return {n:it.e.n,m:it.e.m,q:it.e.q,p:it.e.p,t:it.e.t,rest:it.e.rest,notes:it.e.notes||"",ri:it.sub?-1:it.src,sets:it.e.sets.map(function(s){return {r:s.r,k:s.k,d:0}})}})}}
 function startWorkout(free){
   var A=S.active;
   if(A&&(free?A.rid===null:A.rid===S.rcur)){go("player");return}
   function begin(){
-    var items=free?[]:view();if(!free&&!items.length){toast("Adicione exercícios à rotina primeiro");return}
-    S.active={rid:free?null:S.rcur,rn:free?"Treino livre":R().name,place:S.place,start:Date.now(),ex:0,restEnd:0,exs:items.map(function(it){return {n:it.e.n,m:it.e.m,q:it.e.q,p:it.e.p,t:it.e.t,rest:it.e.rest,notes:it.e.notes||"",ri:it.sub?-1:it.src,sets:it.e.sets.map(function(s){return {r:s.r,k:s.k,d:0}})}})};
-    save();go("player")}
+    if(!free&&!view().length){toast("Adicione exercícios à rotina primeiro");return}
+    S.active=newActive(free);save();go("player")}
   if(A)ask({title:"Há um treino em andamento",msg:"Descartar “"+A.rn+"” e iniciar um novo?",ok:"Descartar e iniciar",danger:1},begin);else begin()}
 $("#startBtn").onclick=function(){if(!S.active&&!R())return toast("Crie uma rotina ou use o treino livre (menu)");startWorkout(false)};
 
@@ -1454,8 +1455,53 @@ $("#wipe").onclick=function(){ask({title:"Apagar todos os dados?",msg:"Rotinas, 
 /* botão de fechar nas sheets (o scrim anterior já faz o fechamento de cada uma) */
 $$(".sheet:not(.dlg)").forEach(function(sh){if(!sh.querySelector(":scope>.sht"))return;var b=document.createElement("button");b.className="xc";b.setAttribute("aria-label","Fechar");b.innerHTML=ICON("x");b.onclick=function(){sh.previousElementSibling.click()};sh.appendChild(b)});
 
+/* ---------- atalhos por hash ---------- */
+/* #tela[/variante]. Variantes e telas de detalhe usam dados de exemplo só em memória (não gravam no aparelho);
+   as telas simples usam os dados reais e caem nos de exemplo apenas se ainda não houve primeiro acesso. */
+var O={root:1,silent:1};
+function sb(kind){var keep=S.set;SB=1;S=base();S.set=keep;
+  if(kind==="demo"){S.name="Rafael";loadDemo()}else if(kind==="empty"){S.ob=1;S.name="Rafael"}}
+function data(){if(!S.ob)sb("demo")}
+function demoActive(stage){var A=S.active=newActive(false),n=Date.now();
+  function done(e,c){e.sets.forEach(function(s,i){if(i<c)s.d=1})}
+  if(stage==="home"){A.start=n-760e3;A.ex=1;done(A.exs[0],9);done(A.exs[1],2)}
+  else if(stage==="set"){A.start=n-1122e3;A.ex=2;done(A.exs[0],9);done(A.exs[1],9);done(A.exs[2],2);A.restEnd=n+48e3}
+  else{A.start=n-2892e3;A.exs.forEach(function(e){done(e,9)});[0,1].forEach(function(i){var s=A.exs[i].sets[3];s.pr=1;s.k+=2.5})}}
+function openDemoEx(){EX="Supino Reto Barra";go("exercise",O)}
+var ROUTES={
+  splash:function(){ROUTES.home("");var s=$(".splash");if(s)s.replaceWith(s.cloneNode(true))},
+  welcome:function(){sb("new");go("welcome",O)},
+  home:function(v){
+    if(v==="empty")sb("empty");else if(v)sb("demo");else data();
+    if(v==="active")demoActive("home");
+    go("home",O);if(v==="new-routine"){renderWz();wzOpen(true)}},
+  exercises:function(v){if(v)sb("demo");else data();go("exercises",O);if(v==="new")$("#newEx").onclick()},
+  exercise:function(v){
+    if(v)sb("demo");else data();
+    if(v==="evolution-empty"){var seen=0;S.hist.forEach(function(w){if(w.exs.some(function(e){return e.n==="Supino Reto Barra"})&&seen++)w.exs=w.exs.filter(function(e){return e.n!=="Supino Reto Barra"})})}
+    openDemoEx();if(v.indexOf("evolution")===0)setTab("s")},
+  editor:function(v){sb("demo");R().ex[0].rest=75;openEd("routine",0);if(v==="rest")$("#openRest").onclick()},
+  player:function(v){
+    if(v||!S.ob||!S.active){sb("demo");demoActive(v==="finish"?"fin":"set")}
+    go("player",O);if(v==="edit-set")openSS(2);else if(v==="finish")openFin()},
+  stats:function(){data();go("stats",O)},
+  workouts:function(){data();go("workouts",O)},
+  wdetail:function(){data();var w=S.hist.filter(function(x){return x.rn==="Pernas"})[0]||S.hist[0];if(!w)return go("workouts",O);WID=w.id;go("wdetail",O)},
+  records:function(v){if(v==="empty")sb("empty");else data();go("records",O)},
+  coverage:function(){data();go("coverage",O)},
+  profile:function(){data();go("profile",O)},
+  measures:function(){data();go("measures",O)},
+  mdetail:function(){data();MS="Peso";MP=0;go("mdetail",O)},
+  config:function(){data();go("config",O)}};
+function route(){var p=location.hash.slice(1).split("/"),n=p[0]||"home";
+  if(SB){S=load();SB=0}
+  stack=[];ED=null;EX=null;WID=null;pick=null;editMode=false;dlgCb=null;
+  $$(".sheet.on,.scrim.on").forEach(function(x){x.classList.remove("on")});
+  if(ROUTES.hasOwnProperty(n))ROUTES[n](p[1]||"");else go(n,O)}
+window.addEventListener("hashchange",route);
+
 applyTheme();
-go(location.hash.slice(1)||"home",{root:1,silent:1});
+route();
 })();
 </script>
 

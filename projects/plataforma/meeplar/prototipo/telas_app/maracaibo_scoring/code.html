@@ -1,0 +1,354 @@
+<!DOCTYPE html><html lang="en"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Maracaibo — Voyage Route Map — Meeplar</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'parchment': '#f2e8cc',
+        'on-parchment': '#1e1b19',
+        'kraft': '#ede4d0',
+        'on-kraft': '#1e1b19',
+        'wood': '#3d2410',
+        'on-wood': '#f2e8cc',
+        'ink': '#1e1b19',
+        'brass': '#b8860b',
+        'on-brass': '#1e1b19',
+        'puerto-rico': '#0a2540',
+        'on-puerto-rico': '#FFFFFF',
+        'puerto-rico-trim': '#b8860b',
+        'viticulture': '#6b1029',
+        'on-viticulture': '#FFFFFF',
+        'viticulture-accent': '#c9a13b',
+        'terraforming-mars': '#c1440e',
+        'on-terraforming-mars': '#FFFFFF',
+        'terraforming-mars-accent': '#1f7a6c',
+        'maracaibo': '#0f8b8d',
+        'on-maracaibo': '#151211',
+        'maracaibo-accent': '#e0b354',
+        'munchkin': '#9b1fb0',
+        'on-munchkin': '#FFFFFF',
+        'munchkin-contrast': '#2b2b2b',
+        'carcassonne': '#37552c',
+        'on-carcassonne': '#FFFFFF',
+        'carcassonne-accent': '#b5533c',
+        'nucleum': '#232323',
+        'on-nucleum': '#FFFFFF',
+        'nucleum-glow': '#39ff88',
+        'light-primary': '#3d2410',
+        'light-on-primary': '#f2e8cc',
+        'light-secondary': '#b8860b',
+        'light-on-secondary': '#1e1b19',
+        'light-surface': '#f2e8cc',
+        'light-on-surface': '#1e1b19',
+        'light-surface-container': '#ede4d0',
+        'light-on-surface-variant': '#50453e',
+        'light-outline': '#3d2410',
+        'light-error': '#ba1a1a',
+        'light-on-error': '#ffffff',
+      },
+      borderRadius: {
+        'sm': '4px',
+        'DEFAULT': '8px',
+        'md': '8px',
+        'lg': '12px',
+      },
+      spacing: {
+        'xs': '4px',
+        'sm': '8px',
+        'md': '12px',
+        'lg': '16px',
+        'xl': '24px',
+        '2xl': '32px',
+        'page-margin': '16px',
+        'touch-min': '48px',
+      },
+      fontFamily: {
+        'display': ['"Cinzel"', 'sans-serif'],
+        'score': ['"Cinzel"', 'sans-serif'],
+        'headline': ['"Cinzel"', 'sans-serif'],
+        'title': ['"Inter"', 'sans-serif'],
+        'body': ['"Inter"', 'sans-serif'],
+        'label': ['"Inter"', 'sans-serif'],
+      },
+      fontSize: {
+        'display-lg': ['44px', { lineHeight: '48px', letterSpacing: '0.5px', fontWeight: '700' }],
+        'display-lg-mobile': ['32px', { lineHeight: '36px', letterSpacing: '0.25px', fontWeight: '700' }],
+        'score-hero': ['40px', { lineHeight: '44px', letterSpacing: '0.5px', fontWeight: '700' }],
+        'score-hero-mobile': ['30px', { lineHeight: '34px', letterSpacing: '0.25px', fontWeight: '700' }],
+        'headline-lg': ['24px', { lineHeight: '30px', letterSpacing: '0.5px', fontWeight: '700' }],
+        'headline-md': ['18px', { lineHeight: '24px', letterSpacing: '0.75px', fontWeight: '700' }],
+        'title-md': ['16px', { lineHeight: '22px', letterSpacing: '0px', fontWeight: '600' }],
+        'body-md': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '400' }],
+        'label-lg': ['14px', { lineHeight: '18px', letterSpacing: '0.25px', fontWeight: '600' }],
+        'label-sm': ['12px', { lineHeight: '16px', letterSpacing: '0.25px', fontWeight: '500' }],
+      },
+      transitionDuration: {
+        'state-change': '100ms',
+        'surface-enter': '220ms',
+        'surface-exit': '150ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'surface-enter': '0ms',
+        'surface-exit': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'surface-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+        'surface-exit': 'cubic-bezier(0.3, 0, 1, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;700&amp;family=Inter:wght@400;500;600;700&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>
+    .material-symbols-outlined {
+      display: inline-block;
+      width: 1em;
+      height: 1em;
+      line-height: 1 !important;
+      box-sizing: content-box;
+      overflow: hidden;
+      white-space: nowrap;
+      direction: ltr;
+      vertical-align: middle;
+    }
+    [hidden] { display: none !important; }
+    .sea-chart {
+      background-color: #0f8b8d;
+      background-image:
+        repeating-linear-gradient(
+          0deg,
+          rgba(224, 179, 84, 0.06) 0px,
+          rgba(224, 179, 84, 0.06) 1px,
+          transparent 1px,
+          transparent 24px
+        ),
+        repeating-radial-gradient(
+          circle at 85% 20%,
+          transparent 0,
+          transparent 32px,
+          rgba(255, 255, 255, 0.04) 33px,
+          transparent 34px
+        );
+    }
+    .deep-sea {
+      background-color: #0a6668;
+    }
+    .no-scrollbar::-webkit-scrollbar { display: none; }
+    .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+  </style>
+</head>
+<body class="bg-maracaibo text-on-maracaibo font-body antialiased">
+  <div class="min-h-[884px] w-full max-w-[390px] mx-auto sea-chart flex flex-col relative overflow-x-hidden" data-stitch-vh="min-h-[884px]===min-h-screen">
+
+    <!-- Subtle Compass Rose Watermark -->
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200" class="pointer-events-none fixed top-44 right-[-40px] w-64 h-64 opacity-[0.06] text-parchment z-0" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+      <circle cx="100" cy="100" r="88"></circle>
+      <circle cx="100" cy="100" r="64" stroke-dasharray="4 6"></circle>
+      <polygon points="100,12 114,86 188,100 114,114 100,188 86,114 12,100 86,86" fill="currentColor" fill-opacity="0.35"></polygon>
+    </svg>
+
+    <!-- Fixed TopAppBar (Sand Cinzel over Turquoise + Compass Rose Icon) -->
+    <header class="sticky top-0 z-30 deep-sea text-white border-b-2 border-maracaibo-accent px-md py-sm shadow-[0_3px_0_#064345] flex items-center justify-between min-h-[60px]">
+      <button data-component-id="button-icon" data-component-type="button" data-component-variant="icon" type="button" aria-label="Open menu" class="w-touch-min h-touch-min rounded-sm text-maracaibo-accent hover:bg-white/10 active:translate-y-[1px] transition-transform duration-state-change ease-state-change inline-flex items-center justify-center shrink-0">
+        <span class="material-symbols-outlined text-[24px]" aria-hidden="true">menu</span>
+      </button>
+
+      <div class="inline-flex items-center gap-xs">
+        <span class="material-symbols-outlined text-maracaibo-accent text-[22px]" aria-hidden="true">explore</span>
+        <h1 data-design-text-token="headline-lg" class="font-headline text-headline-lg text-maracaibo-accent uppercase tracking-wider">Maracaibo</h1>
+      </div>
+
+      <button data-component-id="button-icon" data-component-type="button" data-component-variant="icon" type="button" aria-label="Open match history" class="w-touch-min h-touch-min rounded-sm text-maracaibo-accent hover:bg-white/10 active:translate-y-[1px] transition-transform duration-state-change ease-state-change inline-flex items-center justify-center shrink-0">
+        <span class="material-symbols-outlined text-[24px]" aria-hidden="true">history</span>
+      </button>
+    </header>
+
+    <!-- Fixed Ambient Audio Mini Player (Turquoise Tones) -->
+    <aside aria-label="Ambient audio player" class="sticky top-[60px] z-20 deep-sea text-white border-b border-maracaibo-accent/70 px-md py-xs shadow-[0_3px_0_#064345] flex items-center justify-between gap-sm min-h-[56px]">
+      <div class="flex items-center gap-sm min-w-0">
+        <span class="material-symbols-outlined text-maracaibo-accent text-[20px] shrink-0" aria-hidden="true">music_note</span>
+        <div class="min-w-0">
+          <span data-design-text-token="label-lg" class="font-label text-label-lg text-white block truncate">Caribbean Trade Route.mp3</span>
+          <span data-design-text-token="label-sm" class="font-label text-label-sm text-parchment block">Voyage Playlist • 03:40</span>
+        </div>
+      </div>
+      <div class="flex items-center gap-xs shrink-0">
+        <button id="play-pause-btn" type="button" aria-label="Pause ambient audio" onclick="togglePlay()" class="w-touch-min h-touch-min rounded-sm bg-maracaibo-accent text-on-maracaibo border border-ink inline-flex items-center justify-center active:translate-y-[1px]">
+          <span id="play-icon" class="material-symbols-outlined text-[22px]" aria-hidden="true">pause</span>
+        </button>
+        <button type="button" aria-label="Next track" class="w-touch-min h-touch-min rounded-sm text-maracaibo-accent hover:bg-white/10 inline-flex items-center justify-center active:translate-y-[1px]">
+          <span class="material-symbols-outlined text-[22px]" aria-hidden="true">skip_next</span>
+        </button>
+      </div>
+    </aside>
+
+    <!-- Main Voyage Route Content -->
+    <main class="flex-1 px-page-margin py-lg flex flex-col gap-lg pb-24 relative z-10">
+
+      <!-- Horizontally Scrollable Ship-Token Player Route -->
+      <section aria-label="Captains on route" class="relative">
+        <div class="relative flex items-center overflow-x-auto no-scrollbar py-xs">
+          <!-- Dashed sailing line behind ship tokens -->
+          <div class="pointer-events-none absolute left-4 right-4 top-1/2 -translate-y-1/2 border-t-2 border-dashed border-maracaibo-accent/75 z-0"></div>
+          <div id="ship-tokens" class="relative z-10 flex items-center gap-md px-xs"></div>
+        </div>
+      </section>
+
+      <!-- Vertical "Port Stop" Timeline -->
+      <section aria-label="Port stops scoring timeline" class="relative pl-lg">
+        <!-- Sand-colored vertical route line -->
+        <div class="pointer-events-none absolute left-4 top-6 bottom-6 w-0.5 bg-maracaibo-accent"></div>
+
+        <div id="port-stops" class="flex flex-col gap-md"></div>
+      </section>
+
+    </main>
+
+    <!-- Fixed Bottom Navigation -->
+    <nav aria-label="Match navigation" class="fixed bottom-0 left-1/2 -translate-x-1/2 w-full max-w-[390px] z-30 deep-sea text-white border-t-2 border-maracaibo-accent px-sm py-xs grid grid-cols-3 gap-xs">
+      <button type="button" class="min-h-touch-min flex flex-col items-center justify-center gap-xs text-parchment hover:text-white rounded">
+        <span class="material-symbols-outlined text-[22px]" aria-hidden="true">groups</span>
+        <span data-design-text-token="label-sm" class="font-label text-label-sm">Players</span>
+      </button>
+      <button type="button" aria-current="page" class="min-h-touch-min flex flex-col items-center justify-center gap-xs rounded bg-maracaibo-accent text-on-maracaibo shadow-[0_2px_0_#064345]">
+        <span class="material-symbols-outlined text-[22px]" aria-hidden="true">scoreboard</span>
+        <span data-design-text-token="label-sm" class="font-label text-label-sm">Scores</span>
+      </button>
+      <button type="button" class="min-h-touch-min flex flex-col items-center justify-center gap-xs text-parchment hover:text-white rounded">
+        <span class="material-symbols-outlined text-[22px]" aria-hidden="true">leaderboard</span>
+        <span data-design-text-token="label-sm" class="font-label text-label-sm">Leaderboard</span>
+      </button>
+    </nav>
+
+  </div>
+
+  <script>
+    const captains = [
+      {
+        name: 'Ana',
+        scores: { presence: 22, alliances: 16, missions: 14, stories: 18, buildings: 24, gold: 12, cards: 32, extras: 8 }
+      },
+      {
+        name: 'Bruno',
+        scores: { presence: 18, alliances: 14, missions: 10, stories: 15, buildings: 20, gold: 9, cards: 28, extras: 6 }
+      },
+      {
+        name: 'Carla',
+        scores: { presence: 20, alliances: 12, missions: 12, stories: 14, buildings: 18, gold: 15, cards: 24, extras: 5 }
+      }
+    ];
+    let activeIdx = 0;
+
+    const ports = [
+      { key: 'presence', icon: 'flag', label: 'Presence' },
+      { key: 'alliances', icon: 'handshake', label: 'Alliances' },
+      { key: 'missions', icon: 'history_edu', label: 'Missions' },
+      { key: 'stories', icon: 'menu_book', label: 'Stories' },
+      { key: 'buildings', icon: 'construction', label: 'Buildings' },
+      { key: 'gold', icon: 'monetization_on', label: 'Gold' },
+      { key: 'cards', icon: 'style', label: 'VP Cards' },
+      { key: 'extras', icon: 'star', label: 'Extras' }
+    ];
+
+    function totalVP(c) {
+      return Object.values(c.scores).reduce((sum, v) => sum + v, 0);
+    }
+
+    function selectCaptain(idx) {
+      activeIdx = idx;
+      render();
+    }
+
+    function stepPort(key, delta) {
+      const c = captains[activeIdx];
+      c.scores[key] = Math.max(0, c.scores[key] + delta);
+      render();
+    }
+
+    function render() {
+      const tokens = document.getElementById('ship-tokens');
+      tokens.innerHTML = '';
+
+      captains.forEach((c, idx) => {
+        const active = idx === activeIdx;
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.onclick = () => selectCaptain(idx);
+        btn.className = active
+          ? 'min-h-touch-min px-md py-xs rounded-lg bg-maracaibo-accent text-on-maracaibo border-2 border-ink shadow-[0_3px_0_#064345] inline-flex items-center gap-sm shrink-0'
+          : 'min-h-touch-min px-md py-xs rounded-lg deep-sea text-white border-2 border-maracaibo-accent shadow-[0_2px_0_#064345] inline-flex items-center gap-sm shrink-0';
+
+        const iconFill = active ? "font-variation-settings: 'FILL' 1;" : "font-variation-settings: 'FILL' 0;";
+        btn.innerHTML = `
+          <span class="material-symbols-outlined text-[20px]" style="${iconFill}" aria-hidden="true">sailing</span>
+          <span data-design-text-token="label-lg" class="font-label text-label-lg">${c.name}</span>
+          <span data-design-text-token="headline-md" class="font-score text-headline-md tabular-nums">${totalVP(c)}</span>
+        `;
+        tokens.appendChild(btn);
+      });
+
+      const stops = document.getElementById('port-stops');
+      stops.innerHTML = '';
+      const activeCaptain = captains[activeIdx];
+
+      ports.forEach((p) => {
+        const row = document.createElement('article');
+        row.className = 'relative flex items-center gap-sm';
+        row.innerHTML = `
+          <!-- Port Node on Vertical Timeline -->
+          <div class="w-9 h-9 -ml-lg rounded-full bg-maracaibo-accent text-on-maracaibo border-2 border-ink shadow-[0_2px_0_#064345] inline-flex items-center justify-center shrink-0 z-10">
+            <span class="material-symbols-outlined text-[18px]" aria-hidden="true">${p.icon}</span>
+          </div>
+
+          <!-- Port Card -->
+          <div class="flex-1 min-w-0 deep-sea text-white border border-maracaibo-accent/70 rounded p-sm shadow-[0_3px_0_#064345] flex items-center justify-between gap-sm">
+            <div class="min-w-0">
+              <span data-design-text-token="title-md" class="font-title text-title-md text-white block truncate">${p.label}</span>
+            </div>
+            <div class="flex items-center gap-xs shrink-0">
+              <button
+                type="button"
+                aria-label="Decrease ${p.label}"
+                onclick="stepPort('${p.key}', -1)"
+                class="w-touch-min h-touch-min rounded-sm border border-maracaibo-accent/70 text-white hover:bg-white/10 inline-flex items-center justify-center active:translate-y-[1px]"
+              >
+                <span class="material-symbols-outlined text-[20px]" aria-hidden="true">remove</span>
+              </button>
+              <span data-design-text-token="headline-lg" class="font-score text-headline-lg text-maracaibo-accent w-10 text-center tabular-nums">${activeCaptain.scores[p.key]}</span>
+              <button
+                type="button"
+                aria-label="Increase ${p.label}"
+                onclick="stepPort('${p.key}', 1)"
+                class="w-touch-min h-touch-min rounded-sm bg-maracaibo-accent text-on-maracaibo border border-ink shadow-[0_2px_0_#064345] inline-flex items-center justify-center active:translate-y-[1px]"
+              >
+                <span class="material-symbols-outlined text-[20px]" aria-hidden="true">add</span>
+              </button>
+            </div>
+          </div>
+        `;
+        stops.appendChild(row);
+      });
+    }
+
+    let isPlaying = true;
+    function togglePlay() {
+      isPlaying = !isPlaying;
+      document.getElementById('play-icon').textContent = isPlaying ? 'pause' : 'play_arrow';
+    }
+
+    render();
+  </script>
+
+
+</body></html>

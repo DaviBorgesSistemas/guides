@@ -339,9 +339,13 @@ img{-webkit-user-drag:none;user-select:none}
 .brandp li i{width:30px;height:30px;border-radius:10px;display:grid;place-items:center;flex:none;color:var(--accent);background:var(--glass);border:1px solid var(--glass-line)}
 .bp-lbl{margin-bottom:10px;font-size:11px;font-weight:700;letter-spacing:.12em;text-transform:uppercase;color:var(--muted)}
 .brandp nav{display:flex;flex-wrap:wrap;gap:8px}
-.brandp nav button{padding:8px 14px;border-radius:12px;background:var(--glass);border:1px solid var(--glass-line);font-size:12px;font-weight:600;color:var(--muted);box-shadow:var(--sh1)}
-.brandp nav button:hover{background:var(--text);color:var(--bg);border-color:var(--text);transform:translateY(-2px)}
-.brandp button:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.brandp nav button,.brandp nav a{padding:8px 14px;text-decoration:none;border-radius:12px;background:var(--glass);border:1px solid var(--glass-line);font-size:12px;font-weight:600;color:var(--muted);box-shadow:var(--sh1)}
+.brandp nav button:hover,.brandp nav a:hover{background:var(--text);color:var(--bg);border-color:var(--text);transform:translateY(-2px)}
+.brandp details{margin-top:22px}
+.brandp summary{cursor:pointer;margin-bottom:10px;font-size:11px;font-weight:700;letter-spacing:.12em;text-transform:uppercase;color:var(--muted)}
+.brandp details nav{max-height:240px;overflow-y:auto;scrollbar-width:thin}
+.brandp details nav a{padding:6px 10px;font-size:11px}
+.brandp button:focus-visible,.brandp a:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
 @media (min-width:980px){.brandp{display:block}}
 @media (max-width:599px){#overlay .dialog{left:16px;right:16px}}
 </style>
@@ -354,6 +358,7 @@ img{-webkit-user-drag:none;user-select:none}
   <ul><li><i data-ic="check"></i>Encontra todas as pastas com imagens</li><li><i data-ic="wand"></i>Edita com corte, filtros, desenho e texto</li><li><i data-ic="lock"></i>Cofre com PIN para fotos privadas</li></ul>
   <div class="bp-lbl">Ir direto para</div>
   <nav id="shortcuts"></nav>
+  <details><summary id="allsum"></summary><nav id="allroutes"></nav></details>
 </aside>
 <div id="app">
   <div id="scr"></div>
@@ -585,9 +590,10 @@ function menu(anchor,items){
   openLayer(`<div class="menu" role="menu" style="left:${x}px;top:${y}px">${items.map((m,i)=>`<button data-a="m" data-v="${i}">${icon(m[0],22)}${m[1]}</button>`).join('')}</div>`,
     {m:v=>{closeOverlay();items[+v][2]()}},true);
 }
-let toastTimer=0;
+let toastTimer=0,hold=0; // hold: atalhos de hash mantêm o próximo aviso na tela
 function showToast(html,ms){
-  $('#toast').innerHTML=html;clearTimeout(toastTimer);toastTimer=setTimeout(()=>$('#toast').innerHTML='',ms);
+  $('#toast').innerHTML=html;clearTimeout(toastTimer);
+  if(hold)hold=0;else toastTimer=setTimeout(()=>$('#toast').innerHTML='',ms);
 }
 function toast(msg,label,fn){
   showToast(`<div class="toast${label?' act':''}"><span>${esc(msg)}</span>${label?`<button>${label}</button>`:''}</div>`,label?5000:3000);
@@ -739,7 +745,7 @@ VIEWS.scanerr=p=>({
 });
 
 /* ---------- 2. Leitura ---------- */
-VIEWS.scan=()=>{
+VIEWS.scan=p=>{
   let raf=0,timer=0;
   return {
     html:`<div class="col" style="padding:24px">
@@ -751,22 +757,25 @@ VIEWS.scan=()=>{
     mount:()=>{
       const order=['whatsapp','screenshots','ux','pins','downloads','thing','docs','camera'].map(getFolder);
       const dur=order.map(f=>f.id==='camera'?1900:520),all=dur.reduce((a,b)=>a+b,0);
+      const paint=el=>{
+        let acc=0,found=0,html='',n=0;
+        order.forEach((f,i)=>{
+          const start=acc;acc+=dur[i];if(el<=start)return;n++;
+          const done=el>=acc,c=done?count(f):Math.floor(count(f)*(el-start)/dur[i]);found+=c;
+          html+=`<div class="srow2"><span class="st">${done?icon('checkCircle',22):dots('mini')}</span><span class="grow ell">${esc(f.name)}</span><span class="n${done?'':' acc'}">${fmt(c)}${done?'':'…'}</span></div>`;
+        });
+        const list=$('#rows');if(!list)return false;
+        list.innerHTML=html;list.scrollTop=list.scrollHeight;
+        $('#num').textContent=fmt(found);$('#sub').textContent=`imagens encontradas em ${n} ${plural(n,'pasta','pastas')}`;
+        $('#barfill').style.width=el/all*100+'%';$('#pct').textContent=Math.round(el/all*100)+'% concluído';
+        if(el<all)return true;
+        const b=$('#scanbtn');b.disabled=false;b.textContent='Ver pastas encontradas';return false;
+      };
+      /* p.at (ms) congela a leitura num instante; negativo = preparando */
+      if(p.at!=null){if(p.at>=0)paint(p.at);return}
       timer=setTimeout(()=>{
         const t0=performance.now();
-        (function frame(now){
-          const el=clamp(now-t0,0,all);let acc=0,found=0,html='',n=0;
-          order.forEach((f,i)=>{
-            const start=acc;acc+=dur[i];if(el<=start)return;n++;
-            const done=el>=acc,c=done?count(f):Math.floor(count(f)*(el-start)/dur[i]);found+=c;
-            html+=`<div class="srow2"><span class="st">${done?icon('checkCircle',22):dots('mini')}</span><span class="grow ell">${esc(f.name)}</span><span class="n${done?'':' acc'}">${fmt(c)}${done?'':'…'}</span></div>`;
-          });
-          const list=$('#rows');if(!list)return;
-          list.innerHTML=html;list.scrollTop=list.scrollHeight;
-          $('#num').textContent=fmt(found);$('#sub').textContent=`imagens encontradas em ${n} ${plural(n,'pasta','pastas')}`;
-          $('#barfill').style.width=el/all*100+'%';$('#pct').textContent=Math.round(el/all*100)+'% concluído';
-          if(el<all)raf=requestAnimationFrame(frame);
-          else{const b=$('#scanbtn');b.disabled=false;b.textContent='Ver pastas encontradas'}
-        })(t0);
+        (function frame(now){if(paint(clamp(now-t0,0,all)))raf=requestAnimationFrame(frame)})(t0);
       },900);
     },
     leave:()=>{clearTimeout(timer);cancelAnimationFrame(raf)}
@@ -934,7 +943,7 @@ VIEWS.viewer=p=>{
   const stopSlide=()=>{
     p.slide=0;render();
     scr.insertAdjacentHTML('beforeend',`<div class="stopped">${icon('info',30)}O slideshow parou</div>`);
-    setTimeout(()=>{const s=$('.stopped',scr);s&&s.remove()},2000);
+    if(hold)hold=0;else setTimeout(()=>{const s=$('.stopped',scr);s&&s.remove()},2000);
   };
   const drop=()=>{p.ids=p.ids.filter(i=>i!==it.id);if(!p.ids.length)pop();else render()};
   const copyMove=isMove=>destinationSheet(isMove?'Mover para':'Copiar para',folderOf(it),dest=>{
@@ -1303,7 +1312,7 @@ VIEWS.settings=()=>{
   };
 };
 
-/* ---------- Início (#pastas pula o onboarding; #erro abre a leitura negada) ---------- */
+/* ---------- Início ---------- */
 applyTheme();
 document.querySelectorAll('.brandp [data-ic]').forEach(i=>i.innerHTML=icon(i.dataset.ic,16));
 /* Atalhos do painel lateral: montam a pilha de telas e abrem a escolhida */
@@ -1319,7 +1328,107 @@ const SHORTCUTS=[
 ];
 $('#shortcuts').innerHTML=SHORTCUTS.map((s,i)=>`<button data-go="${i}">${s[0]}</button>`).join('');
 $('#shortcuts').onclick=e=>{const b=e.target.closest('[data-go]');if(b)SHORTCUTS[b.dataset.go][1]()};
-reset(location.hash==='#pastas'?'folders':location.hash==='#erro'?'scanerr':'splash',location.hash==='#erro'?{}:undefined);
+/* ---------- Atalhos por hash: um por tela/estado do Stitch (#nome). Trocar o hash recarrega, para partir de dados limpos ---------- */
+const tap=(sel,root=scr)=>{const el=$(sel,root);if(el)el.click()};
+const tapIn=txt=>$$('button',overlay).find(b=>b.textContent.includes(txt)).click();
+const WA=o=>['folder',Object.assign({fid:'whatsapp',sort:{by:'created',asc:false},cols:3,sel:null,q:null},o)];
+const waIds=()=>sorted(getFolder('whatsapp').items,{by:'created',asc:false}).map(i=>i.id);
+const ids=n=>new Set(waIds().slice(0,n));
+const WV=o=>['viewer',Object.assign({ids:waIds(),index:2},o)];
+const ROOT_WA_WV=()=>[ROOT,WA(),WV()];
+const edit=o=>ROOT_WA_WV().concat([['editor',{item:byId(waIds()[2]),done:()=>{},e:Object.assign(newEdit(),o)}]]);
+const favs=()=>{S.favs=waIds().slice(0,3).concat(getFolder('camera').items.slice(0,21).map(i=>i.id))};
+const stash=(list,n)=>{const its=getFolder('camera').items.slice(0,n);carry(its);list.unshift(...its);return its.map(i=>i.id)};
+const allIds=n=>new Set(sorted(allItems(),{by:'modified',asc:false}).slice(0,n).map(i=>i.id));
+const ALL=o=>['all',Object.assign({sort:{by:'modified',asc:false},cols:3},o)];
+const pinOn=()=>{S.pin='1234'};
+const sys=on=>{const perm={};return [['perm',perm],['sys',{perm,on}]]};
+const scan=at=>()=>[['scan',{at}]];
+const moreMenu=()=>tap('[data-a="more"]');
+const trash=sel=>{const l=stash(S.trash,12);return [ROOT,['trash',sel?{sel:new Set(l.slice(0,2))}:{}]]};
+const gallery=n=>getFolder('whatsapp').items.slice(0,n);
+const pinView=()=>['pin',{create:false,len:4,done:()=>replace('vault')}];
+const importer=o=>[ROOT,['import',Object.assign({target:newFolder('Viagem'),source:getFolder('camera'),sel:new Set()},o)]];
+const ROUTES={
+  'splash':{c:()=>[['splash',{}]]},
+  'boas-vindas':{c:()=>[['welcome',{}]]},
+  'boas-vindas-sem-acesso':{c:()=>[['welcome',{}]],a:()=>{hold=1;tap('[data-a="no"]')}},
+  'permissao':{c:()=>[['perm',{}]]},
+  'permissao-sobre':{c:()=>[['perm',{}]],a:()=>tap('[data-a="about"]')},
+  'configuracoes-android-desativado':{c:()=>sys(false)},
+  'configuracoes-android-ativado':{c:()=>sys(true)},
+  'leitura-preparando':{c:scan(-1)},
+  'leitura-em-andamento':{c:scan(2370)},
+  'leitura-concluida':{c:scan(1e5)},
+  'leitura-erro':{c:()=>[['scanerr',{}]]},
+  'pastas-grade':{c:()=>{favs();return [ROOT]}},
+  'pastas-claro':{light:1,c:()=>{favs();return [ROOT]}},
+  'pastas-lista':{c:()=>{favs();S.list=true;return [ROOT]}},
+  'pastas-menu':{c:()=>{favs();return [ROOT]},a:moreMenu},
+  'pastas-busca':{c:()=>{favs();return [['folders',{q:'what'}]]}},
+  'pastas-busca/vazia':{c:()=>[['folders',{q:'zzz'}]]},
+  'todos-os-arquivos':{c:()=>[ROOT,ALL()]},
+  'todos-os-arquivos-menu':{c:()=>[ROOT,ALL()],a:moreMenu},
+  'todos-os-arquivos-selecao':{c:()=>[ROOT,ALL({sel:allIds(3)})]},
+  'pasta-whatsapp':{c:()=>{favs();return [ROOT,WA()]}},
+  'pasta-whatsapp-menu':{c:()=>[ROOT,WA()],a:()=>tap('[data-a="menu"]')},
+  'pasta-whatsapp-busca':{c:()=>[ROOT,WA({q:'IMG_4'})]},
+  'pasta-whatsapp-busca/vazia':{c:()=>[ROOT,WA({q:'zzz'})]},
+  'pasta-whatsapp-selecao':{c:()=>{favs();return [ROOT,WA({sel:ids(3)})]}},
+  'pasta-whatsapp-mais':{c:()=>[ROOT,WA({sel:ids(3)})],a:()=>tap('[data-a="moresel"]')},
+  'informacoes':{c:()=>[ROOT,WA({sel:ids(3)})],a:()=>{tap('[data-a="moresel"]');tapIn('Informações')}},
+  'excluir-arquivos':{c:()=>[ROOT,WA({sel:ids(3)})],a:()=>tap('[data-a="del"]')},
+  'toast-excluidas':{c:()=>[ROOT,WA({sel:ids(3)})],a:()=>{tap('[data-a="del"]');hold=1;tap('[data-a="t"]',overlay)}},
+  'ordenar-por':{c:()=>[ROOT,WA()],a:()=>{tap('[data-a="menu"]');tapIn('Ordenar por')}},
+  'colunas-exibidas':{c:()=>[ROOT,WA({cols:4})],a:()=>{tap('[data-a="menu"]');tapIn('Colunas exibidas')}},
+  'colagem-2x2':{c:()=>[ROOT,WA(),['collage',{items:gallery(4),folder:getFolder('whatsapp'),done:()=>{}}]]},
+  'colagem-3x3':{c:()=>[ROOT,WA(),['collage',{items:gallery(10),folder:getFolder('whatsapp'),done:()=>{}}]]},
+  'visualizador':{c:ROOT_WA_WV},
+  'visualizador-informacoes':{c:ROOT_WA_WV,a:()=>tap('[data-a="info"]')},
+  'visualizador-mais':{c:ROOT_WA_WV,a:moreMenu},
+  'visualizador-mover-para':{c:ROOT_WA_WV,a:()=>{moreMenu();tapIn('Mover para')}},
+  'visualizador-renomear':{c:ROOT_WA_WV,a:()=>{moreMenu();tapIn('Renomear');$('#nm').value='';tap('[data-a="ok"]',overlay)}},
+  'visualizador-toasts':{c:()=>{pinOn();return ROOT_WA_WV()},a:()=>{hold=1;tap('[data-a="lock"]')}},
+  'visualizador-toasts/favorita':{c:ROOT_WA_WV,a:()=>{hold=1;tap('[data-a="fav"]')}},
+  'visualizador-toasts/mover':{c:ROOT_WA_WV,a:()=>{moreMenu();tapIn('Mover para');hold=1;tap('[data-a="pick"]',overlay)}},
+  'video-pausado':{c:()=>{const l=getFolder('camera').items;return [ROOT,WA({fid:'camera'}),['viewer',{ids:l.map(i=>i.id),index:l.findIndex(i=>i.video)}]]}},
+  'slideshow-intervalo':{c:ROOT_WA_WV,a:()=>{moreMenu();tapIn('Slideshow')}},
+  'slideshow-em-execucao':{c:()=>[ROOT,WA(),WV({slide:3})]},
+  'slideshow-parado':{c:()=>[ROOT,WA(),WV({slide:3})],a:()=>{hold=1;$('#vstage').dispatchEvent(new PointerEvent('pointerdown',{bubbles:true}))}},
+  'editor-cortar':{c:()=>edit({})},
+  'editor-filtros':{c:()=>edit({tool:'filters',filter:1})},
+  'editor-ajustes':{c:()=>edit({tool:'adjust',adj:{b:35,c:0,s:0,w:0}})},
+  'editor-desenhar':{c:()=>edit({tool:'draw',strokes:[{color:'#FF5A5F',size:.014,pts:[[.2,.5],[.45,.3],[.8,.55]]}]})},
+  'editor-texto':{c:()=>{const t={text:'Boa noite',color:'#FFFFFF',size:.1,x:.5,y:.5};return edit({tool:'text',draft:t.text,texts:[t],sel:t})}},
+  'editor-descartar':{c:()=>edit({filter:1}),a:()=>tap('[data-a="close"]')},
+  'lixeira':{c:()=>trash(),a:()=>tap('[data-a="menu"]')},
+  'lixeira/lista':{c:()=>trash()},
+  'lixeira-selecao':{c:()=>trash(true)},
+  'lixeira-vazia':{c:()=>[ROOT,['trash',{}]]},
+  'lixeira-dialogos':{c:()=>trash(true),a:()=>tap('[data-a="del"]')},
+  'lixeira-dialogos/esvaziar':{c:()=>trash(),a:()=>{tap('[data-a="menu"]');tapIn('Esvaziar lixeira')}},
+  'cofre-criar-pin':{c:()=>[ROOT,['pin',{create:true,len:4,done:()=>replace('vault')}]]},
+  'cofre-desbloquear':{c:()=>{pinOn();return [ROOT,pinView()]}},
+  'cofre-bloqueado':{c:()=>{pinOn();S.pinFails=5;S.pinUntil=Date.now()+30000;return [ROOT,pinView()]}},
+  'cofre-vazia':{c:()=>[ROOT,['vault',{}]]},
+  'cofre-grade':{c:()=>[ROOT,['vault',{sel:new Set(stash(S.vault,5).slice(0,2))}]]},
+  'novo-album-dialogo':{c:()=>[ROOT],a:()=>{moreMenu();tap('[data-a="album"]',overlay)}},
+  'novo-album-importar':{c:()=>{const cam=getFolder('camera').items,day=d=>cam.filter(i=>daysAgo(i.mod)===d);
+    return importer({sel:new Set(day(0).slice(0,3).concat(day(1).slice(0,1)).map(i=>i.id))})}},
+  'novo-album-pastas':{c:()=>importer({picking:true})},
+  'definicoes':{c:()=>[ROOT,['settings',{}]]},
+  'definicoes-claro':{light:1,c:()=>[ROOT,['settings',{}]]},
+  'tema-folha':{c:()=>[ROOT,['settings',{}]],a:()=>tap('[data-a="theme"]')}
+};
+$('#allsum').textContent='Todos os estados do Stitch ('+Object.keys(ROUTES).length+')';
+$('#allroutes').innerHTML=Object.keys(ROUTES).map(k=>`<a href="#${k}">${k}</a>`).join('');
+addEventListener('hashchange',()=>location.reload());
+const hash=location.hash.slice(1),route=ROUTES[({pastas:'pastas-grade',erro:'leitura-erro'})[hash]||hash];
+if(route){
+  S.theme=route.light?'light':'dark';applyTheme();
+  jump(...route.c());
+  if(route.a){route.a();hold=0}
+}else reset('splash');
 </script>
 </body>
 </html>

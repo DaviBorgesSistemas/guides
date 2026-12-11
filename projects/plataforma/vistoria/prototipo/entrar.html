@@ -44,6 +44,7 @@
       </form>
       <div class="atalhos">
         <p>Atalhos da demonstração (qualquer senha funciona):</p>
+        <button class="btn sec" type="button" data-contato="sindico@exemplo.com.br"><svg class="ic"><use href="#i-predio"/></svg>Cliente de exemplo: Condomínio Aurora</button>
         <button class="btn sec" type="button" data-contato="marina@exemplo.com.br"><svg class="ic"><use href="#i-usuarios"/></svg>Cliente de exemplo: Marina Alves</button>
         <button class="btn sec" type="button" data-contato="equipe@exemplo.com.br"><svg class="ic"><use href="#i-maleta"/></svg>Equipe: equipe@exemplo.com.br</button>
       </div>
@@ -56,11 +57,14 @@
   const campo = document.getElementById('contato');
   campo.value = new URLSearchParams(location.search).get('contato') || '';
 
+  const MSG_ERRO = 'Não encontramos uma conta com esse contato. Peça um orçamento no site para criar a sua.';
   function acessar(contato) {
     if (contato.trim().toLowerCase() === EMAIL_EQUIPE) { entrar({ tipo: 'equipe' }); location.href = 'admin.html'; return; }
     const c = acharClientePorContato(contato);
     if (!c) {
-      document.getElementById('erro-entrada').textContent = 'Não encontramos uma conta com esse contato. Peça um orçamento no site para criar a sua.';
+      document.getElementById('erro-entrada').textContent = MSG_ERRO;
+      campo.setAttribute('aria-invalid', 'true');
+      campo.focus();
       return;
     }
     entrar({ tipo: 'cliente', clienteId: c.id });
@@ -69,6 +73,8 @@
 
   document.getElementById('form-entrada').addEventListener('submit', e => { e.preventDefault(); acessar(campo.value); });
   document.querySelectorAll('[data-contato]').forEach(b => b.addEventListener('click', () => acessar(b.dataset.contato)));
+  // #erro: abre a tela já no estado de contato não encontrado.
+  if (location.hash === '#erro') { campo.value = 'desconhecido@exemplo.com.br'; acessar(campo.value); }
   barraDemo('');
 </script>
 </body>

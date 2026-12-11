@@ -183,7 +183,40 @@ Tema **claro** padrão, sóbrio e acolhedor. O degradê "Brasa" (laranja) fica s
 
 ## 7. Como rodar ou visualizar
 
-Abra [prototipo/evolift.html](prototipo/evolift.html) no navegador. Em tela larga aparece um painel com atalhos para cada tela; o protótipo tem splash animado, transições entre telas, anel de descanso, contadores e gráficos animados (respeita `prefers-reduced-motion`). As fontes vêm da internet; sem rede, o protótipo usa fontes do sistema **(inferido)**.
+Abra [prototipo/evolift.html](prototipo/evolift.html) no navegador (arquivo único, sem build). Em tela larga aparece um painel com atalhos; o protótipo tem splash animado, transições entre telas, anel de descanso, contadores e gráficos animados (respeita `prefers-reduced-motion`). As fontes vêm da internet; sem rede, o protótipo usa fontes do sistema **(inferido)**. O estado fica em `localStorage` (chave `treinolivre.v2`).
+
+**Cobertura das telas do Stitch** (as 26 de `prototipo/telas/`) e atalhos por hash `#tela[/variante]`. Telas simples usam os dados reais (ou os de exemplo, se ainda não houve primeiro acesso). Variantes e telas de detalhe usam dados de exemplo **só em memória** (não gravam no aparelho; recarregar sem hash volta aos dados reais).
+
+| Arquivo do Stitch | Navegação normal | Rota direta |
+|---|---|---|
+| `splash` | Abrir o app | `#splash` (repete a animação) |
+| `boas_vindas` | Primeiro acesso, ou Ajustes › Apagar todos os dados | `#welcome` |
+| `meu_treino` | Aba Meu treino | `#home` |
+| `meu_treino_vazio` | Excluir todas as rotinas | `#home/empty` |
+| `meu_treino_em_andamento` | Iniciar treino e voltar (banner "Retomar") | `#home/active` |
+| `nova_rotina` | Meu treino › Nova rotina | `#home/new-routine` |
+| `treino_ativo` | Meu treino › Iniciar treino | `#player` |
+| `editar_s_rie` | Treino ativo › toque na carga ou nas reps | `#player/edit-set` |
+| `finalizar_treino` | Treino ativo › Finalizar treino | `#player/finish` |
+| `editor_de_exerc_cio` | Meu treino › toque no exercício | `#editor` |
+| `descanso_entre_s_ries` | Editor › Descanso | `#editor/rest` |
+| `exerc_cios` | Aba Exercícios | `#exercises` |
+| `novo_exerc_cio` | Exercícios › + | `#exercises/new` |
+| `detalhe_hist_rico` | Exercícios › exercício | `#exercise` (ou `#exercise/history`) |
+| `detalhe_evolu_o` | Detalhe do exercício › aba Evolução | `#exercise/evolution` |
+| `detalhe_evolu_o_vazio` | Evolução com menos de 2 treinos | `#exercise/evolution-empty` |
+| `estat_sticas` | Aba Estatísticas | `#stats` |
+| `treinos` | Estatísticas › Treinos | `#workouts` |
+| `pernas_sess_o` | Treinos › sessão | `#wdetail` |
+| `recordes_pessoais` | Estatísticas › Recordes pessoais | `#records` |
+| `recordes_pessoais_vazio` | Recordes sem nenhum treino | `#records/empty` |
+| `cobertura_muscular` | Exercícios › cartão "Seu foco" | `#coverage` |
+| `perfil` | Aba Perfil | `#profile` |
+| `medidas` | Perfil › régua | `#measures` |
+| `peso` | Medidas › Peso | `#mdetail` |
+| `ajustes` | Perfil › engrenagem | `#config` |
+
+Sem equivalente: nenhum. As cinco rotas de detalhe sem variante (`#player`, `#editor`, `#exercise`, `#wdetail`, `#mdetail`) abrem sobre uma sessão de exemplo (Supino, Crucifixo, treino de Pernas, Peso). O Stitch tem `nova_rotina` com o fundo de outra tela (cartão do dia "Treino A"); no protótipo a folha abre sobre o Meu treino real.
 
 ## 8. Roteiro
 

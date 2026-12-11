@@ -1,0 +1,377 @@
+<!DOCTYPE html><html lang="en"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Nucleum — Reactor Control Panel — Meeplar</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'parchment': '#f2e8cc',
+        'on-parchment': '#1e1b19',
+        'kraft': '#ede4d0',
+        'on-kraft': '#1e1b19',
+        'wood': '#3d2410',
+        'on-wood': '#f2e8cc',
+        'ink': '#1e1b19',
+        'brass': '#b8860b',
+        'on-brass': '#1e1b19',
+        'puerto-rico': '#0a2540',
+        'on-puerto-rico': '#FFFFFF',
+        'puerto-rico-trim': '#b8860b',
+        'viticulture': '#6b1029',
+        'on-viticulture': '#FFFFFF',
+        'viticulture-accent': '#c9a13b',
+        'terraforming-mars': '#c1440e',
+        'on-terraforming-mars': '#FFFFFF',
+        'terraforming-mars-accent': '#1f7a6c',
+        'maracaibo': '#0f8b8d',
+        'on-maracaibo': '#151211',
+        'maracaibo-accent': '#e0b354',
+        'munchkin': '#9b1fb0',
+        'on-munchkin': '#FFFFFF',
+        'munchkin-contrast': '#2b2b2b',
+        'carcassonne': '#37552c',
+        'on-carcassonne': '#FFFFFF',
+        'carcassonne-accent': '#b5533c',
+        'nucleum': '#232323',
+        'on-nucleum': '#FFFFFF',
+        'nucleum-glow': '#39ff88',
+        'light-primary': '#3d2410',
+        'light-on-primary': '#f2e8cc',
+        'light-secondary': '#b8860b',
+        'light-on-secondary': '#1e1b19',
+        'light-surface': '#f2e8cc',
+        'light-on-surface': '#1e1b19',
+        'light-surface-container': '#ede4d0',
+        'light-on-surface-variant': '#50453e',
+        'light-outline': '#3d2410',
+        'light-error': '#ba1a1a',
+        'light-on-error': '#ffffff',
+      },
+      borderRadius: {
+        'sm': '4px',
+        'DEFAULT': '8px',
+        'md': '8px',
+        'lg': '12px',
+      },
+      spacing: {
+        'xs': '4px',
+        'sm': '8px',
+        'md': '12px',
+        'lg': '16px',
+        'xl': '24px',
+        '2xl': '32px',
+        'page-margin': '16px',
+        'touch-min': '48px',
+      },
+      fontFamily: {
+        'display': ['"Cinzel"', 'sans-serif'],
+        'score': ['"Cinzel"', 'sans-serif'],
+        'headline': ['"Cinzel"', 'sans-serif'],
+        'title': ['"Inter"', 'sans-serif'],
+        'body': ['"Inter"', 'sans-serif'],
+        'label': ['"Inter"', 'sans-serif'],
+      },
+      fontSize: {
+        'display-lg': ['44px', { lineHeight: '48px', letterSpacing: '0.5px', fontWeight: '700' }],
+        'display-lg-mobile': ['32px', { lineHeight: '36px', letterSpacing: '0.25px', fontWeight: '700' }],
+        'score-hero': ['40px', { lineHeight: '44px', letterSpacing: '0.5px', fontWeight: '700' }],
+        'score-hero-mobile': ['30px', { lineHeight: '34px', letterSpacing: '0.25px', fontWeight: '700' }],
+        'headline-lg': ['24px', { lineHeight: '30px', letterSpacing: '0.5px', fontWeight: '700' }],
+        'headline-md': ['18px', { lineHeight: '24px', letterSpacing: '0.75px', fontWeight: '700' }],
+        'title-md': ['16px', { lineHeight: '22px', letterSpacing: '0px', fontWeight: '600' }],
+        'body-md': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '400' }],
+        'label-lg': ['14px', { lineHeight: '18px', letterSpacing: '0.25px', fontWeight: '600' }],
+        'label-sm': ['12px', { lineHeight: '16px', letterSpacing: '0.25px', fontWeight: '500' }],
+      },
+      transitionDuration: {
+        'state-change': '100ms',
+        'surface-enter': '220ms',
+        'surface-exit': '150ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'surface-enter': '0ms',
+        'surface-exit': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'surface-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+        'surface-exit': 'cubic-bezier(0.3, 0, 1, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;700&amp;family=Inter:wght@400;500;600;700&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>
+    .material-symbols-outlined {
+      display: inline-block;
+      width: 1em;
+      height: 1em;
+      line-height: 1 !important;
+      box-sizing: content-box;
+      overflow: hidden;
+      white-space: nowrap;
+      direction: ltr;
+      vertical-align: middle;
+    }
+    [hidden] { display: none !important; }
+    /* Diamond-plate & circuit-trace industrial texture at low opacity */
+    .diamond-plate {
+      background-color: #232323;
+      background-image:
+        linear-gradient(45deg, rgba(255, 255, 255, 0.03) 25%, transparent 25%, transparent 75%, rgba(255, 255, 255, 0.03) 75%),
+        linear-gradient(-45deg, rgba(57, 255, 136, 0.03) 25%, transparent 25%, transparent 75%, rgba(57, 255, 136, 0.03) 75%);
+      background-size: 20px 20px;
+    }
+    .reactor-panel {
+      background-color: #1b1b1b;
+      box-shadow: inset 0 2px 6px rgba(0, 0, 0, 0.75), 0 3px 0 #111111;
+    }
+    .reactor-glow {
+      text-shadow: 0 0 10px rgba(57, 255, 136, 0.55);
+    }
+  </style>
+</head>
+<body class="bg-nucleum text-on-nucleum font-body antialiased">
+  <div class="min-h-[884px] w-full max-w-[390px] mx-auto diamond-plate flex flex-col relative" data-stitch-vh="min-h-[884px]===min-h-screen">
+
+    <!-- Fixed TopAppBar (Riveted Metal Panel Strip) -->
+    <header class="sticky top-0 z-30 bg-nucleum text-on-nucleum border-b-2 border-nucleum-glow/60 px-md py-sm shadow-[0_3px_0_#111111] flex items-center justify-between min-h-[60px]">
+      <button data-component-id="button-icon" data-component-type="button" data-component-variant="icon" type="button" aria-label="Open menu" class="w-touch-min h-touch-min rounded-sm text-nucleum-glow hover:bg-white/10 active:translate-y-[1px] transition-transform duration-state-change ease-state-change inline-flex items-center justify-center shrink-0">
+        <span class="material-symbols-outlined text-[24px]" aria-hidden="true">menu</span>
+      </button>
+
+      <div class="inline-flex items-center gap-xs">
+        <span class="material-symbols-outlined text-nucleum-glow text-[22px]" aria-hidden="true">settings</span>
+        <h1 data-design-text-token="headline-lg" class="font-headline text-headline-lg text-nucleum-glow reactor-glow uppercase tracking-widest">Nucleum</h1>
+      </div>
+
+      <button data-component-id="button-icon" data-component-type="button" data-component-variant="icon" type="button" aria-label="Open match history" class="w-touch-min h-touch-min rounded-sm text-nucleum-glow hover:bg-white/10 active:translate-y-[1px] transition-transform duration-state-change ease-state-change inline-flex items-center justify-center shrink-0">
+        <span class="material-symbols-outlined text-[24px]" aria-hidden="true">history</span>
+      </button>
+    </header>
+
+    <!-- Fixed Ambient Audio Mini Player (Graphite / Neon-Green) -->
+    <aside aria-label="Ambient audio player" class="sticky top-[60px] z-20 bg-nucleum text-on-nucleum border-b border-nucleum-glow/40 px-md py-xs shadow-[0_3px_0_#111111] flex items-center justify-between gap-sm min-h-[56px]">
+      <div class="flex items-center gap-sm min-w-0">
+        <span class="material-symbols-outlined text-nucleum-glow text-[20px] shrink-0" aria-hidden="true">music_note</span>
+        <div class="min-w-0">
+          <span data-design-text-token="label-lg" class="font-label text-label-lg text-white block truncate">Turbine Hall Hum.mp3</span>
+          <span data-design-text-token="label-sm" class="font-label text-label-sm text-nucleum-glow block">Plant Audio • 03:55</span>
+        </div>
+      </div>
+      <div class="flex items-center gap-xs shrink-0">
+        <button id="play-pause-btn" type="button" aria-label="Pause ambient audio" onclick="togglePlay()" class="w-touch-min h-touch-min rounded-sm bg-nucleum-glow text-ink border border-ink inline-flex items-center justify-center active:translate-y-[1px]">
+          <span id="play-icon" class="material-symbols-outlined text-[22px]" aria-hidden="true">pause</span>
+        </button>
+        <button type="button" aria-label="Next track" class="w-touch-min h-touch-min rounded-sm text-nucleum-glow hover:bg-white/10 inline-flex items-center justify-center active:translate-y-[1px]">
+          <span class="material-symbols-outlined text-[22px]" aria-hidden="true">skip_next</span>
+        </button>
+      </div>
+    </aside>
+
+    <!-- Main Reactor Control Content -->
+    <main class="flex-1 px-page-margin py-lg flex flex-col gap-lg pb-24">
+
+      <!-- Top Card: Circular Reactor-Core Gauge -->
+      <section aria-label="Reactor core score gauge" class="reactor-panel rounded border border-white/15 p-lg flex flex-col items-center gap-md relative">
+        <!-- Corner Rivets -->
+        <span class="w-1.5 h-1.5 rounded-full bg-white/25 absolute top-2 left-2"></span>
+        <span class="w-1.5 h-1.5 rounded-full bg-white/25 absolute top-2 right-2"></span>
+        <span class="w-1.5 h-1.5 rounded-full bg-white/25 absolute bottom-2 left-2"></span>
+        <span class="w-1.5 h-1.5 rounded-full bg-white/25 absolute bottom-2 right-2"></span>
+
+        <div class="w-full flex items-center justify-between">
+          <button type="button" aria-label="Previous engineer" onclick="cyclePlayer(-1)" class="w-touch-min h-touch-min rounded-sm border border-white/20 text-nucleum-glow hover:bg-white/10 inline-flex items-center justify-center">
+            <span class="material-symbols-outlined text-[22px]" aria-hidden="true">chevron_left</span>
+          </button>
+          <div class="text-center">
+            <span data-design-text-token="label-sm" class="font-label text-label-sm text-parchment uppercase tracking-widest block">Active Engineer</span>
+            <h2 id="active-engineer" data-design-text-token="headline-md" class="font-headline text-headline-md text-white uppercase">Ana</h2>
+          </div>
+          <button type="button" aria-label="Next engineer" onclick="cyclePlayer(1)" class="w-touch-min h-touch-min rounded-sm border border-white/20 text-nucleum-glow hover:bg-white/10 inline-flex items-center justify-center">
+            <span class="material-symbols-outlined text-[22px]" aria-hidden="true">chevron_right</span>
+          </button>
+        </div>
+
+        <!-- Concentric Reactor Core Rings -->
+        <div class="relative w-44 h-44 flex items-center justify-center">
+          <svg viewBox="0 0 180 180" class="w-full h-full -rotate-90" aria-hidden="true">
+            <circle cx="90" cy="90" r="78" fill="#121212" stroke="#333333" stroke-width="10"></circle>
+            <circle cx="90" cy="90" r="62" fill="none" stroke="#2c2c2c" stroke-width="2" stroke-dasharray="4 6"></circle>
+            <circle id="reactor-ring" cx="90" cy="90" r="78" fill="none" stroke="#39ff88" stroke-width="10" stroke-linecap="round" stroke-dasharray="490" stroke-dashoffset="200"></circle>
+          </svg>
+          <div class="absolute inset-0 flex flex-col items-center justify-center">
+            <span data-design-text-token="label-sm" class="font-label text-label-sm text-parchment uppercase tracking-widest">Output</span>
+            <span id="core-total" data-design-text-token="display-lg-mobile" class="font-score text-display-lg-mobile text-nucleum-glow reactor-glow tabular-nums leading-none">118</span>
+            <span data-design-text-token="label-sm" class="font-label text-label-sm text-nucleum-glow uppercase pt-xs">VP</span>
+          </div>
+        </div>
+      </section>
+
+      <!-- Bento-Style Grid of 9 Individual Meter Panels -->
+      <section aria-label="Reactor meter panels" id="bento-meters" class="grid grid-cols-2 gap-md"></section>
+
+    </main>
+
+    <!-- Fixed Bottom Navigation -->
+    <nav aria-label="Match navigation" class="fixed bottom-0 left-1/2 -translate-x-1/2 w-full max-w-[390px] z-30 bg-nucleum text-on-nucleum border-t-2 border-nucleum-glow/60 px-sm py-xs grid grid-cols-3 gap-xs">
+      <button type="button" class="min-h-touch-min flex flex-col items-center justify-center gap-xs text-parchment hover:text-white rounded">
+        <span class="material-symbols-outlined text-[22px]" aria-hidden="true">groups</span>
+        <span data-design-text-token="label-sm" class="font-label text-label-sm">Players</span>
+      </button>
+      <button type="button" aria-current="page" class="min-h-touch-min flex flex-col items-center justify-center gap-xs rounded bg-nucleum-glow text-ink shadow-[0_2px_0_#111111]">
+        <span class="material-symbols-outlined text-[22px]" aria-hidden="true">scoreboard</span>
+        <span data-design-text-token="label-sm" class="font-label text-label-sm">Scores</span>
+      </button>
+      <button type="button" class="min-h-touch-min flex flex-col items-center justify-center gap-xs text-parchment hover:text-white rounded">
+        <span class="material-symbols-outlined text-[22px]" aria-hidden="true">leaderboard</span>
+        <span data-design-text-token="label-sm" class="font-label text-label-sm">Leaderboard</span>
+      </button>
+    </nav>
+
+  </div>
+
+  <script>
+    const engineers = [
+      {
+        name: 'Ana',
+        scores: {
+          connectedCities: 24,
+          powerPlants: 18,
+          transmission: 14,
+          uranium: 12,
+          technologies: 15,
+          contracts: 16,
+          empire: 9,
+          tokens: 6,
+          extras: 4
+        }
+      },
+      {
+        name: 'Bruno',
+        scores: {
+          connectedCities: 18,
+          powerPlants: 22,
+          transmission: 12,
+          uranium: 9,
+          technologies: 18,
+          contracts: 11,
+          empire: 10,
+          tokens: 5,
+          extras: 2
+        }
+      }
+    ];
+    let activeIdx = 0;
+
+    const meters = [
+      { key: 'connectedCities', icon: 'location_city', label: 'Connected Cities', span: true, max: 40, multiplier: '×2 Links' },
+      { key: 'powerPlants', icon: 'factory', label: 'Power Plants', span: false, max: 35 },
+      { key: 'transmission', icon: 'electric_bolt', label: 'Transmission', span: false, max: 30 },
+      { key: 'uranium', icon: 'science', label: 'Uranium', span: false, max: 25 },
+      { key: 'technologies', icon: 'settings', label: 'Technologies', span: false, max: 30 },
+      { key: 'contracts', icon: 'description', label: 'Contracts', span: false, max: 30 },
+      { key: 'empire', icon: 'crown', label: 'Empire Track', span: false, max: 20 },
+      { key: 'tokens', icon: 'star', label: 'Victory Tokens', span: false, max: 20 },
+      { key: 'extras', icon: 'add_circle', label: 'Extras', span: false, max: 20 }
+    ];
+
+    function totalVP(e) {
+      return Object.values(e.scores).reduce((sum, v) => sum + v, 0);
+    }
+
+    function cyclePlayer(dir) {
+      activeIdx = (activeIdx + dir + engineers.length) % engineers.length;
+      render();
+    }
+
+    function stepMeter(key, delta) {
+      const e = engineers[activeIdx];
+      e.scores[key] = Math.max(0, e.scores[key] + delta);
+      render();
+    }
+
+    function render() {
+      const e = engineers[activeIdx];
+      const total = totalVP(e);
+      document.getElementById('active-engineer').textContent = e.name;
+      document.getElementById('core-total').textContent = total;
+
+      const pct = Math.min(1, total / 200);
+      document.getElementById('reactor-ring').setAttribute('stroke-dashoffset', String(Math.round(490 * (1 - pct))));
+
+      const grid = document.getElementById('bento-meters');
+      grid.innerHTML = '';
+
+      meters.forEach((m) => {
+        const val = e.scores[m.key];
+        const fillPct = Math.min(100, Math.round((val / m.max) * 100));
+        const spanCls = m.span ? 'col-span-2' : '';
+        const multHtml = m.multiplier
+          ? `<span data-design-text-token="label-sm" class="px-xs py-xs rounded-sm bg-nucleum border border-nucleum-glow/50 font-label text-label-sm text-nucleum-glow">${m.multiplier}</span>`
+          : '';
+
+        const panel = document.createElement('article');
+        panel.className = `${spanCls} reactor-panel rounded border border-white/15 p-sm flex flex-col justify-between gap-sm relative`;
+        panel.innerHTML = `
+          <div class="flex items-center justify-between gap-xs">
+            <div class="flex items-center gap-xs min-w-0">
+              <span class="w-8 h-8 rounded-sm bg-nucleum border border-white/15 text-nucleum-glow inline-flex items-center justify-center shrink-0">
+                <span class="material-symbols-outlined text-[18px]" aria-hidden="true">${m.icon}</span>
+              </span>
+              ${multHtml}
+            </div>
+            <div class="flex items-center gap-sm">
+              <!-- Vertical Analog Meter Bar -->
+              <div class="w-2 h-8 rounded-sm bg-nucleum border border-white/15 overflow-hidden flex flex-col justify-end">
+                <div class="w-full bg-nucleum-glow" style="height: ${fillPct}%;"></div>
+              </div>
+              <span data-design-text-token="headline-lg" class="font-score text-headline-lg text-nucleum-glow reactor-glow tabular-nums leading-none">${val}</span>
+            </div>
+          </div>
+
+          <span data-design-text-token="label-sm" class="font-label text-label-sm text-parchment truncate">${m.label}</span>
+
+          <div class="grid grid-cols-2 gap-xs pt-xs border-t border-white/10">
+            <button
+              type="button"
+              aria-label="Decrease ${m.label}"
+              onclick="stepMeter('${m.key}', -1)"
+              class="min-h-touch-min rounded-sm bg-nucleum border border-white/20 text-white inline-flex items-center justify-center active:translate-y-[1px]"
+            >
+              <span class="material-symbols-outlined text-[20px]" aria-hidden="true">remove</span>
+            </button>
+            <button
+              type="button"
+              aria-label="Increase ${m.label}"
+              onclick="stepMeter('${m.key}', 1)"
+              class="min-h-touch-min rounded-sm bg-nucleum-glow text-ink border border-ink shadow-[0_2px_0_#111111] inline-flex items-center justify-center active:translate-y-[1px]"
+            >
+              <span class="material-symbols-outlined text-[20px]" aria-hidden="true">add</span>
+            </button>
+          </div>
+        `;
+        grid.appendChild(panel);
+      });
+    }
+
+    let isPlaying = true;
+    function togglePlay() {
+      isPlaying = !isPlaying;
+      document.getElementById('play-icon').textContent = isPlaying ? 'pause' : 'play_arrow';
+    }
+
+    render();
+  </script>
+
+
+</body></html>

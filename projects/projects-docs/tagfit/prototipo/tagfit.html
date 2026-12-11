@@ -6,7 +6,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Tagfit</title>
     <link
-        href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&family=Poppins:wght@400;500;600;700&family=DM+Mono:wght@400;500&display=swap"
+        href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;700&family=DM+Mono:wght@400;500;700&display=swap"
         rel="stylesheet">
     <style>
         *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0 }
@@ -31,7 +31,7 @@
             --sh: 0 10px 30px -12px rgba(40,55,160, .22);
             --sh-sm: 0 4px 14px -6px rgba(40,55,160, .18);
             --mono: 'DM Mono', monospace;
-            --sans: 'Poppins', sans-serif;
+            --sans: 'Space Grotesk', sans-serif;
         }
 
         body {
@@ -245,8 +245,6 @@
         }
 
         .badge.gr { color: var(--gr); background: #e3f6ee }
-        .badge.am { color: #c9761a; background: #fdf0e0 }
-        .badge.bl { color: var(--bl); background: #e0f4f4 }
 
         .chip {
             display: inline-flex;
@@ -266,7 +264,6 @@
         .chip.acc { color: var(--acc); background: var(--tint) }
         .chip.ok { color: var(--gr); background: #e3f6ee }
         .chip.gold { color: #c9761a; background: #fdf0e0 }
-        .chip.solid { color: #fff; background: var(--grad) }
         .chip.bad { color: var(--re); background: #fde8ef }
 
         .slabel {
@@ -1156,77 +1153,68 @@
         .splash p { font-size: 13px; opacity: .85; margin: 0; animation: spUp .6s .4s ease both }
         @keyframes spPop { from { transform: scale(.5); opacity: 0 } to { transform: scale(1); opacity: 1 } }
         @keyframes spUp { from { transform: translateY(10px); opacity: 0 } to { transform: none; opacity: .95 } }
-        /* ═══ REFINADO ═════════════════════════════════════════════════
-           Mesma identidade (papel cru, tinta, índigo → ciano, volt de destaque) com acabamento mais fino:
-           cartões com fio de 1px e sombras em camadas, raios de 14-18px, controles ativos em tinta,
-           números em mono e movimento com --ease/--spring. */
+        /* ═══ TÁTIL ════════════════════════════════════════════════════
+           Identidade "Tactile / Physical" do Stitch: papel cru com grade de pontos, contorno de 2px em tinta,
+           sombras duras sem blur (3px cartões e botões, 2px itens pequenos), raios 6/10/12/14/16/18,
+           etiqueta pendurada nos cartões-herói, volt só como destaque e degradê índigo → ciano para o sinal.
+           A camada de animações (entrada, contagem, gráficos, splash) fica por cima; tudo respeita reduced-motion. */
         :root {
-            --bg: #e6e4db;
+            --bg: #dcdacf;
             --s1: #f6f4ee;
             --s2: #ffffff;
-            --s3: #efede5;
-            --bd: #e3e0d4;
-            --tint: #eaedfd;
+            --s3: #ecebe3;
+            --bd: #cfccbf;
+            --tint: #e4e7fd;
             --mu: #6f7590;
+            --re: #c43d6b;
+            --gr: #167f56;
+            --am: #a36015;
+            --z3: #1fb57a;
             --volt: #d6ff3a;
-            --dash: #c6d0f3;
-            --hair: 1px solid var(--bd);
-            --sh-sm: 0 1px 2px rgba(21, 27, 48, .04), 0 6px 14px -8px rgba(21, 27, 48, .16);
-            --sh: 0 2px 4px rgba(21, 27, 48, .05), 0 18px 32px -16px rgba(40, 55, 160, .32);
-            --sh-btn: 0 1px 0 rgba(255, 255, 255, .3) inset, 0 12px 22px -10px rgba(69, 89, 232, .8);
-            --sh-lg: 0 50px 90px -34px rgba(30, 40, 120, .5);
+            --dash: #4559e8;
+            --hair: 2px solid var(--ink);
+            --dots: radial-gradient(rgba(21, 27, 48, .16) 1px, transparent 1px) 0 0 / 18px 18px;
+            --sh-sm: 2px 2px 0 var(--ink);
+            --sh: 3px 3px 0 var(--ink);
+            --sh-btn: 3px 3px 0 var(--ink);
+            --sh-lg: 8px 8px 0 rgba(21, 27, 48, .22);
+            --r-sm: 10px;
+            --r-in: 12px;
             --r-md: 14px;
-            --r-lg: 18px;
+            --r-lg: 16px;
+            --r-nav: 18px;
             --ease: cubic-bezier(.22, 1, .36, 1);
             --spring: cubic-bezier(.34, 1.56, .64, 1);
-            --sans: 'Space Grotesk', 'Poppins', sans-serif;
+            --sans: 'Space Grotesk', sans-serif;
         }
 
         html { -webkit-text-size-adjust: 100% }
-
-        body {
-            background: var(--bg);
-            padding: 24px;
-            -webkit-font-smoothing: antialiased;
-        }
-
-        body::before, body::after {
-            content: '';
-            position: fixed;
-            width: 60vmax;
-            height: 60vmax;
-            border-radius: 50%;
-            filter: blur(90px);
-            opacity: .5;
-            pointer-events: none;
-            z-index: 0;
-        }
-
-        body::before { left: -20vmax; top: -26vmax; background: radial-gradient(circle, rgba(43, 179, 224, .4), transparent 65%); animation: drift 22s ease-in-out infinite alternate }
-        body::after { right: -24vmax; bottom: -30vmax; background: radial-gradient(circle, rgba(69, 89, 232, .4), transparent 65%); animation: drift 28s ease-in-out infinite alternate-reverse }
-
+        body { background: var(--dots), var(--bg); padding: 24px; -webkit-font-smoothing: antialiased }
         button { -webkit-tap-highlight-color: transparent }
-        button:focus-visible, a:focus-visible, .inp:focus-visible, .num:focus-visible, .set-input:focus-visible { outline: 2px solid var(--acc); outline-offset: 2px }
+        button:focus-visible, a:focus-visible { outline: 2px solid var(--acc); outline-offset: 2px }
+        .inp:focus-visible, .num:focus-visible, .set-input:focus-visible { outline: none }
 
         /* palco: painel da marca (só em telas largas) + aparelho */
         .stage { position: relative; z-index: 1; display: flex; align-items: center; justify-content: center; gap: 80px; width: 100%; max-width: 1060px }
         .brand { display: none; flex: 1; max-width: 420px }
         .brand .mk { display: flex; align-items: center; gap: 14px }
-        .brand .mt { width: 52px; height: 52px; border-radius: 15px; background: var(--grad); display: grid; place-items: center; box-shadow: var(--sh-btn) }
+        .brand .mt { width: 52px; height: 52px; border-radius: 24%; background: var(--grad); border: var(--hair); box-shadow: var(--sh); display: grid; place-items: center }
         .brand .mt svg { width: 32px; height: 32px }
-        .brand .wm { font-size: 26px; font-weight: 700; letter-spacing: -.03em }
+        .brand .wm { font-size: 28px; font-weight: 400; letter-spacing: -.035em }
+        .brand .wm b { font-weight: 700; color: var(--acc) }
         .brand h2 { font-size: 40px; line-height: 1.08; letter-spacing: -.035em; font-weight: 700; margin: 34px 0 14px; text-wrap: balance }
         .brand h2 em { font-style: normal; background: var(--grad); -webkit-background-clip: text; background-clip: text; color: transparent }
         .brand p { color: var(--mu); font-size: 15px; line-height: 1.65; margin: 0 0 26px; max-width: 380px }
         .brand ul { list-style: none; margin: 0 0 30px; display: grid; gap: 12px }
         .brand li { display: flex; align-items: center; gap: 12px; font-size: 14px; font-weight: 500 }
-        .brand li i { width: 32px; height: 32px; border-radius: 10px; background: var(--tint); color: var(--acc); display: grid; place-items: center; flex: none }
+        .brand li i { width: 34px; height: 34px; border-radius: var(--r-sm); background: var(--tint); color: var(--acc); border: var(--hair); display: grid; place-items: center; flex: none }
         .brand li .ic { width: 17px; height: 17px }
-        .brand .lbl2 { font-family: var(--mono); font-size: 11px; font-weight: 500; letter-spacing: .1em; text-transform: uppercase; color: var(--mu); margin-bottom: 10px }
-        .brand nav { display: flex; flex-wrap: wrap; gap: 8px }
-        .brand nav button { padding: 8px 14px; border-radius: 99px; background: var(--s2); border: var(--hair); font-size: 12px; font-weight: 500; color: var(--mu); cursor: pointer; transition: background .25s var(--ease), color .25s, border-color .25s, transform .25s var(--ease) }
-        .brand nav button:hover { background: var(--ink); color: #fff; border-color: var(--ink); transform: translateY(-2px) }
-        .brand nav button[aria-current] { background: var(--ink); color: #fff; border-color: var(--ink) }
+        .brand .lbl2 { font-family: var(--mono); font-size: 11.5px; font-weight: 500; letter-spacing: .1em; text-transform: uppercase; color: var(--ink); margin-bottom: 12px; display: flex; align-items: center; gap: 8px }
+        .brand .lbl2::before { content: ''; width: 10px; height: 10px; background: var(--volt); border: var(--hair) }
+        .brand nav { display: flex; flex-wrap: wrap; gap: 10px }
+        .brand nav button { padding: 8px 14px; border-radius: var(--r-in); background: var(--s2); border: var(--hair); box-shadow: var(--sh-sm); font-size: 13px; font-weight: 700; color: var(--ink); cursor: pointer; transition: transform .08s ease-out, box-shadow .08s ease-out }
+        .brand nav button:active { transform: translate(2px, 2px); box-shadow: none }
+        .brand nav button[aria-current] { background: var(--ink); color: var(--volt) }
         .brand > * { animation: rise .8s var(--ease) backwards }
         .brand > :nth-child(2) { animation-delay: .1s }
         .brand > :nth-child(3) { animation-delay: .18s }
@@ -1244,7 +1232,8 @@
             margin: 0 auto;
             border: 8px solid var(--ink);
             border-radius: 46px;
-            box-shadow: var(--sh-lg), 0 0 0 1px rgba(255, 255, 255, .07);
+            background: var(--dots), var(--bg);
+            box-shadow: var(--sh-lg);
             animation: phone-in .9s var(--ease) backwards;
         }
 
@@ -1256,216 +1245,410 @@
         .scr.in-root { animation: in-root .45s var(--ease) backwards }
         .rv { animation: rise .6s var(--ease) backwards; animation-delay: calc(var(--i, 0) * 45ms + 60ms) }
 
-        /* números e rótulos técnicos em mono */
-        .hero-stats .v, .mc-stat .v, .lc-stats .v, .big3 .v, .wd b, .num, .set-input, .tagchip, .badge, .chip, .pc-letter,
-        .ring b, .lend, .si-set, .ex-vol, .hrrow b, .date-badge b, .stepper b, .ble-hr, .hr-bpm, .dev-rssi, .mc-prog .d, .zbar b, .split-pick b {
-            font-family: var(--mono);
-        }
+        /* tipografia: Space Grotesk na interface, DM Mono em números, ids de tag e rótulos técnicos */
+        .sb .t, .hero-stats .v, .mc-stat .v, .lc-stats .v, .big3 .v, .wd span, .wd b, .num, .set-input, .tagchip, .badge, .chip, .pc-letter,
+        .ring b, .lend, .si-set, .ex-vol, .hrrow b, .date-badge b, .date-badge span, .stepper b, .ble-hr, .hr-bpm, .dev-rssi, .mc-prog .d, .zbar b, .split-pick b,
+        .split-pick span, .kpi .v, .mini-stats .v, .set-num, .nb.fab, .ax, .month, .slabel, .hero-note, .tagbar span, .cf-in em, .mini-seg button { font-family: var(--mono) }
 
-        .hero-stats .v, .mc-stat .v, .lc-stats .v, .big3 .v, .hrrow b, .stepper b, .hr-bpm, .date-badge b { font-weight: 500 }
-        /* valores com unidade longa ("429,8 mil kg") ficam na sans para caber no cartão */
-        .mini-stats .v, .kpi .v { font-family: var(--sans); font-weight: 700; letter-spacing: -.02em; font-variant-numeric: tabular-nums; white-space: nowrap }
+        /* status bar e cabeçalhos */
+        .sb .t { font-size: 12px; font-weight: 500 }
+        .phdr { padding: 10px 20px 12px }
+        .phdr h1 { font-size: 30px; line-height: 36px; letter-spacing: -1.05px }
+        .hdr-sub { padding: 10px 20px 14px }
+        .hdr-sub h1 { font-size: 20px; line-height: 26px; letter-spacing: -.4px }
+        .hdr-sub h1 small { display: block; font-size: 12px; line-height: 16px; font-weight: 400; letter-spacing: 0; color: var(--mu); overflow: hidden; text-overflow: ellipsis }
 
-        /* cabeçalhos */
-        .phdr h1 { font-size: 28px; letter-spacing: -.035em }
-        .hdr-sub { padding-bottom: 14px }
-        .hdr-sub h1 { letter-spacing: -.03em }
+        .back, .icon-btn { border: var(--hair); border-radius: 50%; box-shadow: var(--sh-sm); background: var(--s2); transition: transform .08s ease-out, box-shadow .08s ease-out }
+        .icon-btn.acc { width: 44px; height: 44px; box-shadow: var(--sh) }
+        .icon-btn.sm { width: 32px; height: 32px; border: var(--hair); box-shadow: none; background: var(--s2) }
 
-        .back, .icon-btn {
-            border-radius: 13px;
-            border: var(--hair);
-            box-shadow: var(--sh-sm);
-            transition: transform .2s var(--ease), background .2s;
-        }
+        /* rótulo de seção: quadrado volt + DM Mono em caixa-alta */
+        .slabel { justify-content: flex-start; gap: 8px; font-size: 11.5px; font-weight: 500; line-height: 16px; letter-spacing: .1em; text-transform: uppercase; color: var(--ink); padding: 0 20px; margin: 24px 0 12px }
+        .slabel::before { content: ''; width: 10px; height: 10px; flex: none; background: var(--volt); border: var(--hair) }
+        .slabel small { margin-left: auto; font-size: 12px; letter-spacing: 0; text-transform: none; color: var(--mu) }
+        .slabel.hint { font-family: var(--sans); font-size: 14px; line-height: 20px; font-weight: 500; letter-spacing: 0; text-transform: none; color: var(--mu); margin: 0 0 14px }
+        .slabel.hint::before { display: none }
+        .month { font-size: 11.5px; font-weight: 500; letter-spacing: .1em; text-transform: uppercase; padding: 0 20px; margin: 8px 0 12px }
 
-        .back:active, .icon-btn:active { transform: scale(.92) }
-        .icon-btn.acc { border-color: transparent; box-shadow: var(--sh-btn) }
-        .icon-btn.sm { border-radius: 10px; border-color: transparent }
+        /* contornos e sombras duras */
+        .card, .list, .kpi, .ble-pill, .machine-card, .scan-zone, .gym-banner, .sugg, .tagbar { border: var(--hair); box-shadow: var(--sh) }
+        .card, .list, .machine-card, .scan-zone, .kpi, .ed-item { border-radius: var(--r-lg) }
+        .ble-pill, .sugg { border-radius: var(--r-nav) }
+        .tagbar { border-radius: var(--r-md); box-shadow: var(--sh-sm) }
+        .list { padding: 0; overflow: hidden }
+        .tile { width: 40px; height: 40px; border-radius: var(--r-sm); border: var(--hair) }
+        .tile .ic { width: 20px; height: 20px }
 
-        /* rótulo de seção: caixa-alta pequena */
-        .slabel { font-size: 11px; font-weight: 600; letter-spacing: .09em; text-transform: uppercase; color: var(--mu); padding: 0 24px; margin: 22px 0 10px }
-        .slabel small { font-family: var(--mono); font-size: 11px; font-weight: 500; letter-spacing: 0; text-transform: none }
-        .slabel.hint { font-family: var(--sans); font-size: 13px; font-weight: 400; letter-spacing: 0; text-transform: none; margin-bottom: 14px }
-        .month { text-transform: uppercase; letter-spacing: .09em; font-size: 11px; padding: 0 24px }
+        .lrow { padding: 14px 16px; border-bottom: 2px dashed var(--bd); gap: 12px }
+        .lrow:active { opacity: 1; background: var(--s3) }
+        .lname { font-size: 16px; line-height: 22px; font-weight: 700; letter-spacing: -.2px }
+        .lmeta { font-size: 12px; line-height: 16px; margin-top: 2px }
+        .lend .ic { width: 18px; height: 18px }
+        .list .srow { padding: 14px 16px; border-bottom: 2px dashed var(--bd) }
+        .srow:last-child { border-bottom: none }
+        .srow .tile { width: 40px; height: 40px; border-radius: var(--r-sm) }
+        .srow .lbody b { font-size: 14px; font-weight: 700 }
+        .srow .lbody span { font-size: 12px }
 
-        /* cartões: fio de 1px + sombra em camadas */
-        .card, .list, .kpi, .ble-pill, .machine-card, .scan-zone, .wd, .mchip, .effort button, .opt-grid button, .daypick button, .gym-banner {
-            border: var(--hair);
-            box-shadow: var(--sh-sm);
-        }
-
-        .card, .list, .machine-card, .scan-zone { border-radius: var(--r-lg) }
-        .machine-card, .scan-zone { border-radius: 22px }
-        .kpi { border-radius: 16px }
-        .ble-pill { border-radius: var(--r-md) }
-        .tile { border-radius: 12px }
-        .lrow, .pc-foot, .prog-list, .mc-prog, .mini-stats { border-color: var(--bd) }
-        .sess, .dev-card, .ble-pill, .plan-card { transition: transform .25s var(--ease) }
-        .sess:active, .dev-card:active, .ble-pill:active { transform: scale(.985) }
-        .dev-card.cn { border-color: rgba(31, 181, 122, .45) }
-
-        /* botões */
-        .btn { position: relative; overflow: hidden; border-radius: var(--r-md); transition: transform .2s var(--ease), box-shadow .25s, opacity .15s }
-        .btn:active { opacity: 1; transform: scale(.97) }
-        .bp { box-shadow: var(--sh-btn) }
+        /* botões: contorno + sombra dura; pressionar desloca 3px e colapsa a sombra */
+        .btn { position: relative; overflow: hidden; border: var(--hair); border-radius: var(--r-md); box-shadow: var(--sh-btn); font-size: 14px; font-weight: 700; background: var(--s2); color: var(--ink); transition: transform .08s ease-out, box-shadow .08s ease-out }
+        .btn:active, .back:active, .icon-btn:active { opacity: 1; transform: translate(3px, 3px); box-shadow: none }
+        .bp { background: var(--grad); color: #fff }
         .bp::after { content: ''; position: absolute; inset: 0; background: linear-gradient(105deg, transparent 35%, rgba(255, 255, 255, .32) 50%, transparent 65%); transform: translateX(-120%); animation: shine 4.5s ease-in-out 1.6s infinite; pointer-events: none }
-        .bo { border: var(--hair); box-shadow: var(--sh-sm) }
-        .bw { background: var(--volt); color: var(--ink) }
-        .bgl { box-shadow: inset 0 0 0 1px rgba(255, 255, 255, .3) }
-        .bt { box-shadow: none }
-        .login .btn { box-shadow: var(--sh-btn) }
+        .bo { background: var(--s2); color: var(--ink) }
+        .bw { background: var(--s2); color: var(--ink) }
+        .bgl { background: rgba(255, 255, 255, .22); color: #fff }
+        .bt { background: none; color: var(--re); border: 0; box-shadow: none; font-size: 13px }
+        .bt:active { transform: none }
+        .login .btn { background: var(--grad); color: #fff; box-shadow: var(--sh-btn) }
+        .br .btn.sq { flex: 0 0 52px }
 
         /* chips e badges */
-        .badge, .chip, .tagchip { border-radius: 8px; font-weight: 500 }
-        .badge.am { color: #a85d0a }
-        .badge { background: var(--volt); color: var(--ink); letter-spacing: .08em }
-        .chip.solid { box-shadow: 0 6px 12px -6px rgba(69, 89, 232, .7) }
+        .badge, .chip, .tagchip { border-radius: 6px; font-weight: 500; letter-spacing: .4px }
+        .badge { font-size: 10px; line-height: 14px; padding: 5px 10px; background: var(--tint); color: var(--acc); border: 1.5px solid var(--acc); text-transform: uppercase }
+        .badge.gr { background: #e3f6ee; color: var(--gr); border-color: var(--gr) }
+        .chip { font-size: 10px; line-height: 14px; padding: 2px 7px; background: var(--s3); color: var(--ink); border: 1.5px solid var(--ink) }
+        .chip.acc { background: var(--tint); color: var(--acc); border-color: var(--acc) }
+        .chip.ok { background: #e3f6ee; color: var(--gr); border-color: var(--gr) }
+        .chip.gold { background: #fdf0e0; color: var(--am); border-color: var(--am) }
+        .chip.bad { background: #fde8ef; color: var(--re); border-color: var(--re) }
+        .chip.volt { background: var(--volt); color: var(--ink); border-color: var(--ink) }
+        .tagchip { background: var(--tint); color: var(--acc); border: 1.5px dashed var(--acc); padding: 2px 7px }
 
-        /* controles: ativo em tinta, não em degradê */
-        .seg { background: var(--s3); border: 0; box-shadow: none; border-radius: 14px; gap: 2px }
-        .seg button { border-radius: 10px; transition: background .25s var(--ease), color .25s }
-        .seg button.on, .fc.on, .effort button.on, .opt-grid button.on, .mchip.on { background: var(--ink); color: #fff; box-shadow: none; animation: segin .35s var(--ease) }
-        .seg button.on { font-weight: 600 }
-        .fc { border: var(--hair); box-shadow: none; transition: background .25s var(--ease), color .25s, transform .2s var(--ease) }
-        .fc:active, .mchip:active, .effort button:active, .opt-grid button:active { transform: scale(.95) }
-        .fc.on { border-color: var(--ink) }
-        .daypick button { border-radius: 12px }
-        .daypick button.on { background: var(--ink); color: #fff }
-        .effort button, .opt-grid button, .mchip { transition: background .25s var(--ease), color .25s, transform .2s var(--ease) }
-        .effort button, .opt-grid button { border-radius: var(--r-md) }
-        .mchip { border-radius: var(--r-md) }
-        .split-pick button { border-radius: var(--r-lg); transition: background .2s, transform .2s var(--ease) }
-        .split-pick button:active, .add-card:active, .add-set:active { transform: scale(.97) }
-        .add-card, .add-set { border-color: var(--dash); border-radius: var(--r-md); transition: background .2s, transform .2s var(--ease) }
-        .mini-seg button.on { box-shadow: var(--sh-sm) }
+        /* controles segmentados e filtros */
+        .seg { background: var(--s2); border: var(--hair); border-radius: var(--r-nav); box-shadow: var(--sh); gap: 4px; padding: 4px }
+        .seg button { border: 2px solid transparent; border-radius: var(--r-md); font-size: 13px; font-weight: 700; color: var(--ink); padding: 9px 4px; transition: background .12s ease-out, color .12s ease-out }
+        .seg button.on { background: var(--grad); color: #fff; border-color: var(--ink); box-shadow: none; animation: segin .35s var(--ease) }
+        .fc, .mchip, .effort button, .opt-grid button, .daypick button { background: var(--s2); border: var(--hair); box-shadow: var(--sh-sm); color: var(--ink); transition: transform .08s ease-out, box-shadow .08s ease-out, background .12s ease-out, color .12s ease-out }
+        .fc:active, .mchip:active, .effort button:active, .opt-grid button:active, .daypick button:active, .stepper button:active { transform: translate(2px, 2px); box-shadow: none }
+        .fc { border-radius: var(--r-in); padding: 9px 16px; font-size: 13px; font-weight: 700 }
+        .fc.on, .mchip.on, .effort button.on, .opt-grid button.on, .daypick button.on { background: var(--ink); color: var(--volt); border-color: var(--ink); animation: segin .35s var(--ease) }
+        .effort button.on small, .opt-grid button.on small { color: rgba(255, 255, 255, .7) }
+        .opt-grid.two button.on { background: var(--grad); color: #fff }
+        .filter-row, .hscroll { padding-bottom: 8px; padding-right: 22px }
+        .mchip { border-radius: 999px; padding: 8px 14px; font-size: 13px; font-weight: 700; gap: 8px }
+        .dot { width: 10px; height: 10px; border-radius: 50%; border: 1.5px solid var(--ink); flex: none }
+        .effort button, .opt-grid button { border-radius: var(--r-in) }
+        .effort b { font-size: 11px; font-weight: 700 }
+        .effort span { font-size: 16px }
+        .opt-grid button { font-weight: 700 }
+        .daypick button { font-family: var(--mono) }
 
-        /* semana */
-        .wd { border-radius: 14px }
-        .wd b { font-weight: 500 }
-        .wd.fut { background: transparent; border: 1px dashed var(--bd); box-shadow: none; opacity: .75 }
-        .wd.today { background: var(--ink); color: #fff; border-color: var(--ink) }
-        .wd.today span { color: rgba(255, 255, 255, .6) }
-        .wd.today i { background: var(--volt) }
+        .add-card, .add-set, .split-pick button { background: var(--s2); border: 2px dashed var(--dash); border-radius: var(--r-md); font-weight: 700; transition: transform .08s ease-out, background .12s ease-out }
+        .add-card:hover, .add-set:hover, .split-pick button:hover { background: var(--tint) }
+        .split-pick button:active, .add-card:active, .add-set:active { transform: translate(2px, 2px) }
+        .add-card { padding: 16px; font-size: 13px }
+        .split-pick b { font-weight: 700; letter-spacing: 0 }
+        .split-pick span { color: var(--ink) }
+
+        /* semana: dias passados e hoje com sombra; futuros tracejados */
+        .week { gap: 6px }
+        .wd { border: var(--hair); border-radius: var(--r-sm); box-shadow: var(--sh-sm); padding: 8px 2px 6px }
+        .wd span { font-size: 10px; line-height: 14px }
+        .wd b { font-size: 12px; font-weight: 500; line-height: 16px; margin: 0 0 3px }
+        .wd.fut { background: var(--s1); border: 2px dashed var(--bd); box-shadow: none; opacity: 1; color: var(--mu) }
+        .wd.today { background: var(--volt); color: var(--ink); border-color: var(--ink) }
+        .wd.today span { color: var(--ink) }
+        .wd.today i, .wd.today.done i { background: var(--ink) }
         .wd:nth-child(2) { --k: 1 } .wd:nth-child(3) { --k: 2 } .wd:nth-child(4) { --k: 3 } .wd:nth-child(5) { --k: 4 } .wd:nth-child(6) { --k: 5 } .wd:nth-child(7) { --k: 6 }
         .enter .wd.done i { animation: pop .5s var(--spring) backwards; animation-delay: calc(.4s + var(--k, 0) * 60ms) }
 
-        /* hero: o degradê índigo → ciano é o "sinal" */
-        .hero {
-            border-radius: 22px;
-            padding: 20px 18px 18px;
-            box-shadow: 0 24px 40px -24px rgba(69, 89, 232, .85);
-        }
+        .greeting .g-sub { font-size: 12px; line-height: 16px }
+        .greeting h2 { font-size: 30px; line-height: 36px; letter-spacing: -1.05px; font-weight: 700 }
+        .avatar { width: 46px; height: 46px; font-size: 13px; font-weight: 700; border: var(--hair); box-shadow: var(--sh-sm) }
 
-        .hero::before {
-            width: 170px; height: 170px; right: -34px; top: auto; bottom: -44px; border-radius: 0; opacity: .09; animation: float 7s ease-in-out infinite;
-            background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Cpath fill='white' d='M26 20H74A8 8 0 0 1 74 36H58V72A8 8 0 0 1 42 72V36H26A8 8 0 0 1 26 20Z'/%3E%3Cg fill='none' stroke='white' stroke-width='5.5' stroke-linecap='round'%3E%3Cpath d='M68 56.5A9 9 0 0 1 68 69.5'/%3E%3Cpath d='M76 49A19 19 0 0 1 76 77'/%3E%3C/g%3E%3C/svg%3E") center / contain no-repeat;
-        }
-
+        /* cartão-herói: etiqueta pendurada, picote tracejado e métricas translúcidas (sem blur) */
+        .hero { margin: 0 20px 12px; padding: 12px 16px 16px; border: var(--hair); border-radius: var(--r-nav); box-shadow: var(--sh) }
+        .hero::before { content: ''; display: block; position: static; width: 46px; height: 11px; margin: 0 auto 12px; border-radius: 999px; background: var(--s1); border: var(--hair); opacity: 1; animation: none }
         .hero::after { content: ''; position: absolute; inset: 0; background: linear-gradient(105deg, transparent 40%, rgba(255, 255, 255, .22) 50%, transparent 60%); transform: translateX(-120%); pointer-events: none }
         .enter .hero::after { animation: shine 1.4s var(--ease) .6s 1 }
-        .hero-lbl { font-size: 11px; font-weight: 600; letter-spacing: .1em; text-transform: uppercase; color: rgba(255, 255, 255, .78); margin-bottom: 6px }
-        .hero-title { font-size: 26px; letter-spacing: -.035em; line-height: 1.1 }
-        .hero-stats { border-top: 1px solid rgba(255, 255, 255, .22); padding-top: 14px; margin-top: 4px }
-        .hero-stats > div { background: none; border-radius: 0; padding: 0 2px }
-        .hero-stats > div + div { border-left: 1px solid rgba(255, 255, 255, .18) }
-        .hero-note { border-radius: var(--r-sm, 10px) }
-        .ring .rt { stroke: rgba(255, 255, 255, .26) }
-        .ring .rp { stroke: var(--volt); transition: stroke-dashoffset .6s var(--ease) }
+        .hero-top { padding-bottom: 14px; margin-bottom: 14px; border-bottom: 2px dashed rgba(255, 255, 255, .45) }
+        .hero-lbl { display: inline-block; font-family: var(--mono); font-size: 10px; line-height: 14px; font-weight: 500; letter-spacing: .4px; text-transform: uppercase; color: var(--ink); background: var(--volt); border: 1.5px solid var(--ink); border-radius: 6px; padding: 2px 8px; margin-bottom: 6px }
+        .hero-title { font-size: 20px; line-height: 26px; letter-spacing: -.4px }
+        .hero-sub { font-size: 12px; line-height: 16px; color: rgba(255, 255, 255, .92); margin-top: 2px }
+        .hero-stats { gap: 8px; margin-bottom: 12px; border: 0; padding: 0 }
+        .hero-stats > div { padding: 8px 2px; border: 1.5px solid rgba(255, 255, 255, .35); border-radius: var(--r-sm); background: rgba(255, 255, 255, .2) }
+        .hero-stats .v { font-size: 16px; line-height: 20px; font-weight: 700 }
+        .hero-stats .l { font-size: 10px; color: rgba(255, 255, 255, .92) }
+        .hero-note { margin: 0 0 12px; text-align: center; font-size: 12px; font-weight: 500; background: rgba(255, 255, 255, .15); border: 1.5px solid rgba(255, 255, 255, .3); border-radius: var(--r-sm); padding: 6px 12px }
+        .hero-act { gap: 8px }
+        .hero-act .btn { padding: 10px 8px; font-size: 13px; box-shadow: var(--sh-sm) }
+        .hero-act .btn:active { transform: translate(2px, 2px); box-shadow: none }
+        .ring { width: 56px; height: 56px }
+        .ring svg { width: 56px; height: 56px }
+        .ring circle { stroke-width: 5 }
+        .ring .rt { stroke: rgba(255, 255, 255, .25) }
+        .ring .rp { stroke: #fff; transition: stroke-dashoffset .6s var(--ease) }
+        .ring b { font-size: 12px; font-weight: 500 }
         .enter .ring .rp { animation: ring 1.2s var(--ease) .35s backwards }
 
         /* início */
-        .ble-dot.on { animation: ping 2.4s ease-out infinite }
+        .ble-pill { margin: 0 20px 6px; padding: 12px 16px; transition: transform .08s ease-out, box-shadow .08s ease-out }
+        .ble-pill:active { transform: translate(3px, 3px); box-shadow: none }
+        .ble-pill .t { font-size: 16px; line-height: 22px; font-weight: 700; letter-spacing: -.2px }
+        .ble-pill .s { font-size: 12px }
+        .ble-dot { width: 12px; height: 12px; border: 1.5px solid var(--ink) }
+        .ble-dot.on { background: var(--z3); animation: ping 2.4s ease-out infinite }
+        .ble-dot.off { background: var(--bd) }
+        .ble-hr { font-size: 16px; font-weight: 700; color: var(--re) }
+        .ble-hr small { font-size: inherit; font-weight: inherit; color: inherit }
+        .st-ok { width: 28px; height: 28px; border: var(--hair) }
+        .st-nfc { color: #9aa3b8 }
         .enter .st-ok { animation: pop .5s var(--spring) .45s backwards }
         .enter .st-ok .ic { stroke-dasharray: 26; animation: draw .5s var(--ease) .6s backwards }
         #sb-hrw > :first-child { animation: beat 1.1s ease-in-out infinite }
 
-        /* barra inferior com indicador deslizante */
-        .nav { --ti: 0; border: var(--hair); border-radius: 22px; box-shadow: var(--sh); background: rgba(255, 255, 255, .94); -webkit-backdrop-filter: blur(12px); backdrop-filter: blur(12px) }
-        .tabind { position: absolute; top: -1px; left: 4px; width: calc((100% - 8px) / 5); height: 3px; transform: translateX(calc(var(--ti) * 100%)); transition: transform .5s var(--spring), opacity .2s; pointer-events: none }
-        .tabind::before { content: ''; position: absolute; left: 50%; width: 30px; height: 3px; margin-left: -15px; border-radius: 0 0 3px 3px; background: var(--grad) }
-        .nav.fab-on .tabind { opacity: 0 }
-        .nb { transition: color .25s }
-        .nb .nb-i { border-radius: 12px; transition: transform .3s var(--spring) }
-        .nb:active .nb-i { transform: scale(.88) }
-        .nb.on { color: var(--acc); font-weight: 600 }
-        .nb.on .nb-i { background: none; animation: tabpop .5s var(--spring) }
-        .nb.fab .nb-i { border: 4px solid var(--s2); box-shadow: var(--sh-btn); border-radius: 50% }
-        .nb.fab.on .nb-i { background: var(--grad); animation: fabglow 2.6s ease-in-out infinite }
+        /* treinos */
+        .prog { padding: 0; overflow: hidden }
+        .prog-h { padding: 14px 16px 12px }
+        .prog-h .chips { display: flex; gap: 6px; flex-wrap: wrap; margin-bottom: 8px }
+        .prog-name { font-size: 20px; line-height: 26px; font-weight: 700; letter-spacing: -.4px }
+        .prog-list { margin: 0; border-top: 2px dashed var(--bd) }
+        .prog-list .lrow:last-child { border-bottom: 2px dashed var(--bd) }
+        .prog-act { padding: 12px 16px 16px; margin: 0 }
+        .prog-act:empty { display: none }
+        .prog-act .btn { background: var(--tint); color: var(--acc); padding: 10px 8px; font-size: 13px; box-shadow: var(--sh-sm) }
+        .prog-act .btn:active { transform: translate(2px, 2px); box-shadow: none }
+        .pc-letter, .prog .pc-letter { width: 40px; height: 40px; border-radius: var(--r-sm); border: var(--hair); box-shadow: var(--sh-sm); font-size: 16px; font-weight: 700 }
+        .pc-letter.me { background: var(--ink); color: var(--volt) }
+        .mini-stats { border-top: 2px dashed var(--bd); margin-top: 14px }
+        .mini-stats > div + div { border-left: 2px dashed var(--bd) }
+        .mini-stats .v { font-size: 16px; line-height: 22px; font-weight: 700; letter-spacing: 0; white-space: normal }
+        .mini-stats .l { font-size: 11px }
 
-        /* inputs */
-        .inp { border: var(--hair); border-radius: var(--r-md); transition: border-color .2s, box-shadow .2s }
-        .inp:focus { border-color: var(--acc); box-shadow: 0 0 0 3px rgba(69, 89, 232, .16) }
-        .num, .set-input { border-radius: 12px; transition: border-color .2s, background .2s }
-        .field label { font-weight: 500 }
-        .ed-item { border-radius: var(--r-lg) }
+        /* editor e formulários */
+        .field label { font-size: 12px; font-weight: 400; margin-left: 0 }
+        .inp { background: var(--s2); border: var(--hair); border-radius: var(--r-in); box-shadow: var(--sh-sm); font-size: 14px; font-weight: 500; padding: 12px 14px; transition: box-shadow .12s ease-out }
+        .inp:focus { border-color: var(--ink); box-shadow: 2px 2px 0 var(--acc) }
+        .num { color: var(--ink); background: var(--tint); border: var(--hair); border-radius: var(--r-in); font-size: 16px; font-weight: 700; padding: 8px 4px; transition: box-shadow .12s ease-out }
+        .set-input { background: var(--s1); border: var(--hair); border-radius: var(--r-in); font-size: 16px; font-weight: 700; padding: 9px 4px; transition: box-shadow .12s ease-out }
+        .num:focus, .set-input:focus { border-color: var(--ink); box-shadow: 2px 2px 0 var(--acc) }
+        .ed-fields label { font-family: var(--sans); font-size: 12px }
+        .ed-item { padding: 14px }
+        .ed-link { margin: 12px 0; padding: 12px 0; border-top: 2px dashed var(--bd); border-bottom: 2px dashed var(--bd) }
+        .linkbtn.warn { background: #fdf0e0; color: var(--am); border: 1.5px solid var(--am); border-radius: var(--r-in); padding: 9px 12px; width: 100%; justify-content: center; font-weight: 700 }
+        .cf .inp { font-family: var(--mono); font-size: 16px; font-weight: 700 }
+        .cf { font-size: 12px; font-weight: 400 }
+        .cf-in em { font-size: 12px }
 
-        /* sheet com mola e scrim com blur */
-        .sheet-bg { background: rgba(21, 27, 48, .4); -webkit-backdrop-filter: blur(3px); backdrop-filter: blur(3px); transition: opacity .35s var(--ease) }
-
-        .sheet {
-            border-radius: 28px 28px 0 0;
-            box-shadow: 0 -24px 50px -24px rgba(21, 27, 48, .4);
-            visibility: hidden;
-            transition: transform .55s var(--ease), visibility 0s .55s;
-        }
-
+        /* sheet: contorno de 2px, scrim liso (sem blur) */
+        .sheet-bg { background: rgba(21, 27, 48, .45); transition: opacity .35s var(--ease) }
+        .sheet { border: var(--hair); border-bottom: 0; border-radius: 28px 28px 0 0; box-shadow: none; visibility: hidden; transition: transform .55s var(--ease), visibility 0s .55s }
         .sheet::after { content: ''; position: absolute; left: 0; right: 0; top: 100%; height: 80px; background: var(--s1) }
         .sheet.on { visibility: visible; transition: transform .6s cubic-bezier(.3, 1.2, .5, 1) }
-        .sheet-grab { background: var(--dash); width: 38px; height: 4px }
-        .nfc-opt { border-radius: var(--r-lg); box-shadow: var(--sh-btn) }
+        .sheet-grab { width: 46px; height: 11px; border-radius: 999px; background: var(--bg); border: var(--hair); margin: 10px auto 6px }
+        .nfc-opt { border: var(--hair); border-radius: var(--r-nav); box-shadow: var(--sh) }
+        .nfc-opt .tile { background: rgba(255, 255, 255, .2); border-color: rgba(255, 255, 255, .55) }
+        .nfc-opt b { font-size: 14px; font-weight: 700 }
         .nfc-opt.busy .tile { animation: ping2 1s ease-in-out infinite }
 
-        /* NFC: a leitura é a tela-herói */
-        .scan-zone { padding: 34px 20px 28px; transition: box-shadow .3s, transform .25s var(--ease) }
-        .scan-zone:active { transform: scale(.99) }
-        .scan-zone.active { box-shadow: 0 0 0 3px rgba(69, 89, 232, .16), var(--sh) }
-        .scan-zone:not(.active) .sz-ring::before { width: 132%; height: 132%; border: 1.5px solid rgba(69, 89, 232, .22); animation: breathe 3.2s ease-in-out infinite }
-        .sz-lbl { font-family: var(--mono); font-weight: 500; letter-spacing: .14em }
-        .mc-ico { border-radius: 16px }
-        .mc-stat { border-radius: var(--r-md) }
-        .tagbar { border-radius: var(--r-md); border: 1px solid rgba(31, 181, 122, .28) }
-        .tagbar.free { border-color: var(--bd) }
+        /* NFC: a leitura é a tela-herói; cartão com etiqueta pendurada */
+        .scan-zone { padding: 12px 20px 22px; gap: 14px; transition: transform .08s ease-out, box-shadow .08s ease-out }
+        .scan-zone::before { content: ''; width: 46px; height: 11px; border-radius: 999px; background: var(--bg); border: var(--hair); flex: none; margin-bottom: 4px }
+        .scan-zone:active { transform: translate(3px, 3px); box-shadow: none }
+        .scan-zone.active { box-shadow: var(--sh) }
+        .sz-ring { width: 96px; height: 96px; margin: 22px 0 8px; background: var(--volt); color: var(--ink); border: var(--hair); box-shadow: var(--sh); transition: background .2s, color .2s }
+        .scan-zone.active .sz-ring { background: var(--grad); color: #fff }
+        .sz-ring::before, .sz-ring::after { content: ''; position: absolute; border-radius: 50%; pointer-events: none }
+        .sz-ring::before { width: 140%; height: 140%; border: 2px solid rgba(69, 89, 232, .28); animation: breathe 3.2s ease-in-out infinite }
+        .sz-ring::after { width: 182%; height: 182%; border: 2px solid rgba(43, 179, 224, .32); animation: breathe 3.2s ease-in-out .5s infinite }
+        .scan-zone.active .sz-ring::before { animation: rip 2s ease-out infinite }
+        .scan-zone.active .sz-ring::after { animation: rip 2s ease-out .6s infinite }
+        .sz-ring .ic { width: 44px; height: 44px; stroke-width: 2 }
+        .sz-lbl { font-family: var(--sans); font-size: 14px; font-weight: 700; letter-spacing: .06em; margin-top: 14px }
+        .scan-zone.active .sz-lbl { color: var(--acc) }
+        .sz-hint { width: 100%; text-align: center; border-top: 2px dashed var(--bd); padding-top: 14px; margin-top: 2px }
+
+        .tagbar { background: #e3f6ee; color: var(--gr); font-size: 12px; padding: 10px 14px }
+        .tagbar.free { background: var(--s3); color: var(--mu) }
+        .tagbar b { font-size: 12px; font-weight: 700; display: inline; color: var(--gr) }
+        .tagbar b::after { content: ' — ' }
+        .tagbar span { font-size: 12px }
+        .tagbar > div { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap }
+        .tagbar .linkbtn { color: var(--acc); font-weight: 700; white-space: nowrap }
         .tagbar > .ic { animation: pop .5s var(--spring) backwards }
-        .sugg { border-radius: var(--r-md) }
+        .machine-card { overflow: hidden }
+        .mc-ico { width: 56px; height: 56px; border-radius: var(--r-sm); border: var(--hair); box-shadow: none }
+        .mc-ico .ic { width: 26px; height: 26px }
+        .mc-info .name { font-size: 20px; line-height: 26px; letter-spacing: -.4px }
+        .mc-info .muscle { color: var(--mu); font-weight: 400; margin: 0 0 6px }
+        .mc-body { padding: 0; gap: 0; border-top: 2px dashed var(--bd); background: var(--s1) }
+        .mc-stat { background: none; border-radius: 0; padding: 12px 4px }
+        .mc-stat + .mc-stat { border-left: 2px dashed var(--bd) }
+        .mc-stat .v { font-size: 16px; font-weight: 700 }
+        .mc-stat .delta { font-family: var(--mono); font-size: 10px }
+        .mc-prog { border-top: 2px dashed var(--bd) }
+        .sugg { background: var(--tint); font-size: 14px }
+        .sugg .ic { color: var(--acc); width: 22px; height: 22px }
+        .sugg > div { min-width: 0 }
+        .sugg small { font-size: 12px }
+        .last-row { gap: 8px; margin-bottom: 4px }
+        #sets-list { padding: 0; overflow: hidden }
+        .set-row { padding: 12px 14px; gap: 10px; border-bottom: 2px dashed var(--bd) }
+        .set-row:last-child { border-bottom: 0 }
+        .set-row.pr { background: #fdf0e0 }
+        .set-num { width: 32px; height: 32px; border: var(--hair); background: var(--s3); color: var(--ink); font-weight: 700 }
+        .set-row.pr .set-num { background: var(--volt); color: var(--ink); animation: pop .5s var(--spring) backwards }
+        .set-row.pr .set-num .ic { width: 16px; height: 16px }
+        .set-x { font-size: 14px; color: var(--ink) }
+        .set-done { width: 36px; height: 36px; border: var(--hair); background: var(--s2); color: var(--bd); transition: transform .08s ease-out, background .12s ease-out }
+        .set-done.ok { background: var(--grad); border-color: var(--ink); color: #fff; box-shadow: none }
         .set-done.fresh { position: relative }
         .set-done.fresh .ic { stroke-dasharray: 26; animation: draw .45s var(--ease) .05s backwards }
         .set-done.fresh::after { content: ''; position: absolute; inset: -2px; border-radius: 50%; border: 2px solid var(--acc); animation: ripple .7s var(--ease) forwards }
-        .set-row.pr .set-num { animation: pop .5s var(--spring) backwards }
+        .add-set { padding: 12px }
 
-        /* gráficos que crescem */
-        .chart .grid { stroke: #e9e6db }
+        /* resumo, histórico e Evolução */
+        .hrrow .tile { background: #fde8ef; color: var(--re) }
+        .hrrow b { font-size: 16px; font-weight: 700; display: block }
+        .hrrow span { font-family: var(--sans); font-size: 12px }
+        .hrrow .chip { font-family: var(--mono); font-size: 11px; font-weight: 700 }
+        .ex-card { padding: 14px 16px }
+        .ex-card .ex-top { align-items: flex-start }
+        .ex-card .lmeta { font-family: var(--mono); font-size: 11px; line-height: 16px }
+        .ex-card .ex-vol { font-size: 15px; font-weight: 700 }
+        .si-sets { gap: 8px }
+        .ex-card .si-sets { border-top: 2px dashed var(--bd); padding-top: 12px }
+        .si-set { background: var(--s3); border: var(--hair); border-radius: var(--r-sm); padding: 4px 10px; font-size: 12px; font-weight: 500; box-shadow: var(--sh-sm) }
+        .si-set.pr { background: var(--grad); color: #fff }
+        .sess { padding: 0; overflow: hidden; transition: transform .08s ease-out, box-shadow .08s ease-out }
+        .sess:active { transform: translate(3px, 3px); box-shadow: none }
+        .sess-top { padding: 14px 16px; margin: 0 }
+        .sess .lname { display: block; font-size: 15px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis }
+        .sess .lmeta { font-family: var(--mono); font-size: 11px }
+        .sess-ex { display: block; padding: 12px 16px; border-top: 2px dashed var(--bd) }
+        .sess-ex .n { display: block; font-size: 14px; font-weight: 700; margin-bottom: 8px; white-space: normal }
+        .date-badge { width: 44px; height: 44px; border: var(--hair); border-radius: var(--r-sm); background: var(--s2) }
+        .date-badge.today { background: var(--volt) }
+        .date-badge b { font-size: 16px; font-weight: 700 }
+        .date-badge span { font-size: 9px; text-transform: uppercase; color: var(--ink) }
+        .kpis { gap: 12px }
+        .kpi { padding: 14px }
+        .kpi .l { font-size: 12px }
+        .kpi .l .ic { width: 16px; height: 16px; color: var(--acc) }
+        .kpi .v { font-size: 20px; line-height: 26px; font-weight: 700; letter-spacing: -.5px; margin-top: 6px; white-space: nowrap }
+        .kpi .s { font-size: 11px }
+        .ch-title { font-size: 16px; font-weight: 700; letter-spacing: -.2px }
+        .ch-sub { font-size: 12px }
+        .chart .grid { stroke: var(--bd); stroke-dasharray: 3 3 }
+        .chart .hit:hover { fill: rgba(69, 89, 232, .08) }
+        .hm-legend { font-family: var(--mono) }
+        .hm-legend i { border-radius: 3px; border: 1px solid var(--ink) }
+        .lc-stats { border-top: 2px dashed var(--bd); padding-top: 12px; gap: 0 }
+        .card > .lc-stats:first-child { border-top: 0; padding-top: 0; margin-top: 0 }
+        .lc-stats > div { background: none; border-radius: 0; padding: 0 6px }
+        .lc-stats > div + div { border-left: 2px dashed var(--bd) }
+        .lc-stats .v { font-size: 15px; font-weight: 700 }
+        .lc-stats .l { font-size: 11px }
         .enter .chart .bar { transform-box: fill-box; transform-origin: bottom; animation: growy .8s var(--ease) backwards; animation-delay: calc(var(--k, 0) * 45ms + .2s) }
         .enter .chart .ln { stroke-dasharray: 1; animation: drawln 1.2s var(--ease) .2s backwards }
         .enter .chart .ar { animation: fade .8s var(--ease) .6s backwards }
         .enter .chart .dt { transform-box: fill-box; transform-origin: center; animation: pop .5s var(--spring) backwards; animation-delay: calc(.5s + var(--k, 0) * 50ms) }
         .enter .chart .cell { transform-box: fill-box; transform-origin: center; animation: pop .45s var(--spring) backwards; animation-delay: calc(.2s + var(--k, 0) * 22ms) }
-        .enter .zbar i { transform-origin: left; animation: growx .8s var(--ease) .3s backwards }
+        .enter .zbar > div { animation: rise .5s var(--ease) .3s backwards }
+        .big3 > div { background: none; border-radius: 0; padding: 4px 6px }
+        .card .big3 > div + div { border-left: 2px dashed var(--bd) }
+        .big3 .v { font-size: 20px; font-weight: 700; letter-spacing: -.5px }
+        .big3 .l { font-size: 12px }
+        .big3.boxes { gap: 10px }
+        .big3.boxes > div { background: var(--s2); border: var(--hair); border-radius: var(--r-in); box-shadow: var(--sh-sm); padding: 10px 6px }
+        .tip { border-radius: 8px; box-shadow: none }
+
+        /* perfil, dispositivos, zonas de FC */
+        .prof .avatar { width: 64px; height: 64px; font-size: 20px }
+        .prof b { font-size: 20px; line-height: 26px; letter-spacing: -.4px }
+        .mini-seg { background: var(--s2); border: var(--hair); border-radius: var(--r-in); box-shadow: var(--sh-sm); padding: 3px; gap: 2px }
+        .mini-seg button { border-radius: 8px; padding: 5px 11px; font-size: 12px; font-weight: 700; color: var(--ink) }
+        .mini-seg button.on { background: var(--ink); color: var(--volt); box-shadow: none }
+        .stepper button { width: 32px; height: 32px; border: var(--hair); border-radius: var(--r-sm); background: var(--s2); color: var(--ink); box-shadow: var(--sh-sm); transition: transform .08s ease-out, box-shadow .08s ease-out }
+        .stepper b { font-size: 16px; font-weight: 700 }
+        .zbar { gap: 6px }
+        .zbar > div { display: grid; grid-template-columns: auto auto; justify-content: center; align-items: center; column-gap: 4px; padding: 7px 2px; background: var(--s1); border: var(--hair); border-radius: var(--r-sm); box-shadow: var(--sh-sm); font-family: var(--mono); font-size: 9px; color: var(--ink) }
+        .zbar > div > span { grid-column: 1 / -1; text-align: center; white-space: nowrap }
+        .zbar i { width: 8px; height: 8px; border-radius: 50%; border: 1.5px solid var(--ink); margin: 0 }
+        .zbar b { font-size: 10px; font-weight: 700 }
+        .zbar .cur { background: var(--volt) }
+        .zbar .cur i { box-shadow: none }
+        .hr-device { font-size: 20px; line-height: 26px; font-weight: 700; letter-spacing: -.4px }
+        .hr-device span { font-size: 12px; font-weight: 400; color: var(--gr) }
+        .hr-bpm { font-size: 28px; line-height: 32px; font-weight: 700; color: var(--ink); letter-spacing: -.5px }
+        .hr-unit { font-family: var(--mono); font-size: 10px }
+        .hr-chart { height: 56px; padding-bottom: 8px; border-bottom: 2px dashed var(--bd); margin-bottom: 14px }
+        .hr-bar { border-radius: 3px 3px 0 0 }
+        .dev-card { border: var(--hair); padding: 14px 16px; margin-bottom: 12px; transition: transform .08s ease-out, box-shadow .08s ease-out }
+        .dev-card.cn { border-color: var(--ink) }
+        .dev-card:active { transform: translate(3px, 3px); box-shadow: none }
+        .dev-card .tile, .dev-card.cn .tile { background: var(--tint); color: var(--acc) }
+        .dev-addr { white-space: normal; font-size: 12px }
+        .dev-rssi { font-size: 11px }
+        .sigb.s4 span { background: var(--z3) }
+
+        /* comprovante térmico: papel com bordas em serrilha e contorno de tinta */
+        .rcpt {
+            margin: 4px 20px 18px;
+            background: none;
+            border-radius: 0;
+            overflow: visible;
+            filter: drop-shadow(3px 3px 0 var(--ink));
+        }
+
+        .rtear { height: 12px; background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 12'%3E%3Cpath fill='white' d='M0 12 10 2 20 12Z'/%3E%3Cpath fill='none' stroke='%23151b30' stroke-width='2' d='M0 12 10 2 20 12'/%3E%3C/svg%3E") repeat-x 0 0 / 20px 12px }
+        .rbody { background: #fff; border: solid var(--ink); border-width: 0 2px; padding: 14px 18px; font-size: 11px; line-height: 1.85; color: var(--ink) }
+        .rb { font-size: 12px }
+        .rc.rb { letter-spacing: .12em; font-size: 15px; font-weight: 700 }
+        .rs { color: var(--mu) }
+        .rrow > span:first-child { color: var(--mu) }
+        .rdv { border-top: 2px dashed var(--bd) }
         .enter .rcpt { animation: print 1.1s var(--ease) .15s backwards }
-        .tip { border-radius: 10px }
 
-        /* toast com mola */
-        .toast { border-radius: 12px; transform: translate(-50%, 24px) scale(.96); transition: opacity .25s, transform .45s var(--spring) }
-        .toast.on { transform: translate(-50%, 0) scale(1) }
+        /* toast */
+        .toast { background: var(--volt); color: var(--ink); border: var(--hair); border-radius: var(--r-in); box-shadow: var(--sh); font-weight: 700; transform: translate(-50%, 24px); transition: opacity .12s ease-out, transform .22s var(--ease) }
+        .toast.on { transform: translate(-50%, 0) }
 
-        /* splash animado */
+        /* barra inferior flutuante com botão NFC central elevado */
+        .nav { height: auto; margin: 0 20px 14px; padding: 8px 6px; display: grid; grid-template-columns: repeat(5, 1fr); align-items: end; background: var(--s2); border: var(--hair); border-radius: var(--r-nav); box-shadow: var(--sh) }
+        .nb { gap: 2px; padding: 0; font-size: 10px; font-weight: 500; line-height: 14px; color: var(--mu); transition: color .12s ease-out }
+        .nb .nb-i { width: 32px; height: 28px; border: 2px solid transparent; border-radius: var(--r-sm); transition: background .12s ease-out, transform .3s var(--spring) }
+        .nb .nb-i .ic { width: 16px; height: 16px }
+        .nb:active .nb-i { transform: scale(.88) }
+        .nb.on { color: var(--ink); font-weight: 700 }
+        .nb.on .nb-i { background: var(--volt); border-color: var(--ink); animation: tabpop .5s var(--spring) }
+        .nb.fab { margin-top: -34px; color: var(--ink); font-weight: 500 }
+        .nb.fab .nb-i, .nb.fab.on .nb-i { width: 58px; height: 58px; border: var(--hair); border-radius: 50%; background: var(--grad); color: #fff; box-shadow: 0 0 0 5px var(--s1); animation: none }
+        .nb.fab.on .nb-i { box-shadow: 0 0 0 5px var(--volt), 0 0 0 7px var(--ink) }
+        .nb.fab .ic { width: 24px; height: 24px }
+
+        /* splash e login */
         .splash { overflow: hidden }
-        .splash::before { content: ''; position: absolute; width: 150%; aspect-ratio: 1; left: -25%; top: -35%; border-radius: 50%; background: radial-gradient(circle, rgba(255, 255, 255, .2), transparent 60%); animation: drift 6s ease-in-out infinite alternate }
         .splash::after { content: ''; position: absolute; left: 50%; bottom: 64px; width: 120px; height: 3px; margin-left: -60px; border-radius: 2px; background: rgba(255, 255, 255, .28) linear-gradient(#fff, #fff) no-repeat; background-size: 0 100%; animation: load 1.6s var(--ease) .4s forwards }
         .splash h1, .splash p { position: relative }
-        .splash-ic { animation: spPop .8s var(--spring) both; backdrop-filter: blur(6px); box-shadow: 0 20px 40px -16px rgba(20, 30, 110, .55), inset 0 0 0 1px rgba(255, 255, 255, .3) }
-        .splash-ic svg g path { animation: arc 1.5s ease-in-out .5s infinite }
-        .splash-ic svg g path:last-child { animation-delay: .75s }
-        .splash h1 { animation: spUp .7s var(--ease) .35s both }
-        .splash p { animation: spUp .7s var(--ease) .5s both }
-        .splash-ver { font-family: var(--mono) }
+        .splash-ic { width: 96px; height: 96px; border-radius: 24%; background: rgba(255, 255, 255, .25); border: var(--hair); box-shadow: 4px 4px 0 var(--ink); animation: spPop .8s var(--spring) both }
+        .splash-ic::before, .splash-ic::after { content: ''; position: absolute; border: 2px solid rgba(255, 255, 255, .25); pointer-events: none }
+        .splash-ic::before { inset: -34px; border-radius: 30%; border-color: rgba(255, 255, 255, .15); animation: breathe 3.2s ease-in-out infinite }
+        .splash-ic::after { inset: -16px; border-radius: 28%; animation: breathe 3.2s ease-in-out .5s infinite }
+        .splash-ic svg { width: 56px; height: 56px }
+        .splash-ic svg path:nth-child(n+3) { animation: arc 1.5s ease-in-out .5s infinite }
+        .splash-ic svg path:nth-child(4) { animation-delay: .75s }
+        .splash h1 { font-size: 34px; line-height: 1; letter-spacing: -1.05px; margin: 40px 0 10px; animation: spUp .7s var(--ease) .35s both }
+        .splash p { font-size: 14px; opacity: .9; animation: spUp .7s var(--ease) .5s both }
+        .splash-ver { font-size: 12px; letter-spacing: 0; color: rgba(255, 255, 255, .6) }
 
+        .login { background: var(--dots), var(--bg); justify-content: flex-end; padding: 0 24px 16px }
         .login > * { animation: rise .7s var(--ease) 1.7s backwards }
         .login > :nth-child(3) { animation-delay: 1.76s } .login > :nth-child(4) { animation-delay: 1.82s } .login > :nth-child(5) { animation-delay: 1.88s } .login > :nth-child(6) { animation-delay: 1.94s }
-        .login-logo { border-radius: 20px; box-shadow: var(--sh-btn) }
+        .login-logo { width: 72px; height: 72px; border-radius: 24%; border: var(--hair); box-shadow: var(--sh); margin: 0 0 24px }
+        .login-logo svg { width: 44px; height: 44px }
+        .login h1 { font-size: 30px; line-height: 36px; letter-spacing: -1.05px }
+        .login p { font-size: 14px; margin: 6px 0 24px }
+        .login .field { margin: 0 0 16px }
+        .login .field label { font-size: 12px }
+        .login .btn { margin-top: 4px }
+        .login .lk { font-size: 13px; font-weight: 700; margin-top: 16px }
+        .login .ft { margin-top: 24px; padding-top: 16px; border-top: 2px dashed var(--bd); font-size: 12px }
+        .login .ft .lk { font-size: 13px; font-weight: 700; margin: 0 }
 
         @keyframes rise { from { opacity: 0; transform: translateY(16px) } }
         @keyframes fade { from { opacity: 0 } }
-        @keyframes drift { to { transform: translate(8vmax, 6vmax) scale(1.15) } }
         @keyframes phone-in { from { opacity: 0; transform: translateY(24px) scale(.97) } }
         @keyframes in-fwd { from { opacity: 0; transform: translateX(26px) } }
         @keyframes in-back { from { opacity: 0; transform: translateX(-26px) } }
@@ -1473,9 +1656,7 @@
         @keyframes pop { 0% { transform: scale(0); opacity: 0 } 60% { transform: scale(1.18) } 100% { transform: scale(1); opacity: 1 } }
         @keyframes segin { from { opacity: .6; transform: scale(.94) } }
         @keyframes growy { from { transform: scaleY(0) } }
-        @keyframes growx { from { transform: scaleX(0) } }
         @keyframes shine { 0% { transform: translateX(-120%) } 35%, 100% { transform: translateX(120%) } }
-        @keyframes float { 0%, 100% { transform: translateY(0) rotate(0) } 50% { transform: translateY(-8px) rotate(2deg) } }
         @keyframes ring { from { stroke-dashoffset: 151 } }
         @keyframes draw { from { stroke-dashoffset: 26 } }
         @keyframes drawln { from { stroke-dashoffset: 1 } }
@@ -1485,14 +1666,12 @@
         @keyframes ping { 0% { box-shadow: 0 0 0 0 rgba(31, 181, 122, .45) } 70%, 100% { box-shadow: 0 0 0 8px rgba(31, 181, 122, 0) } }
         @keyframes ping2 { 50% { transform: scale(.88); opacity: .7 } }
         @keyframes beat { 0%, 100% { transform: scale(1) } 15% { transform: scale(1.25) } 30% { transform: scale(1) } }
-        @keyframes fabglow { 0%, 100% { box-shadow: var(--sh-btn) } 50% { box-shadow: 0 1px 0 rgba(255, 255, 255, .3) inset, 0 14px 28px -8px rgba(69, 89, 232, .95) } }
         @keyframes print { from { clip-path: inset(0 0 100% 0) } }
         @keyframes arc { 0%, 100% { opacity: .25 } 50% { opacity: 1 } }
         @keyframes load { to { background-size: 100% 100% } }
 
         @media (max-width: 600px) {
-            body { padding: 0; display: block; background: var(--s1) }
-            body::before, body::after { display: none }
+            body { padding: 0; display: block }
             .stage { display: block; max-width: none }
             .phone { width: 100vw; max-width: none; height: 100dvh; min-height: 0; border: none; border-radius: 0; box-shadow: none; animation: none }
         }
@@ -1509,8 +1688,8 @@
     <div class="stage">
     <aside class="brand">
         <div class="mk">
-            <span class="mt"><svg viewBox="0 0 100 100"><path fill="#fff" d="M26 20H74A8 8 0 0 1 74 36H58V72A8 8 0 0 1 42 72V36H26A8 8 0 0 1 26 20Z"/><g fill="none" stroke="#fff" stroke-width="5.5" stroke-linecap="round"><path d="M68 56.5A9 9 0 0 1 68 69.5"/><path d="M76 49A19 19 0 0 1 76 77" opacity=".6"/></g></svg></span>
-            <span class="wm">Tagfit</span>
+            <span class="mt"><svg viewBox="0 0 48 48" fill="none"><path d="M12 16H30" stroke="#fff" stroke-width="5.2" stroke-linecap="round"/><path d="M21 16V33" stroke="#fff" stroke-width="5.2" stroke-linecap="round"/><path d="M30 22.5C32.8 25.3 32.8 29.7 30 32.5" stroke="#fff" stroke-width="2.6" stroke-linecap="round"/><path d="M34.5 19C38.8 23.3 38.8 31.7 34.5 36" stroke="#fff" stroke-opacity=".6" stroke-width="2.6" stroke-linecap="round"/></svg></span>
+            <span class="wm">tag<b>fit</b></span>
         </div>
         <h2>Aproxime. Treine. <em>Evolua.</em></h2>
         <p>Cada máquina da academia tem uma tag NFC. Encoste o celular, registre as séries e acompanhe carga, recordes e frequência cardíaca.</p>
@@ -1534,14 +1713,14 @@
     <div class="phone">
 
         <div class="splash" id="splash">
-            <div class="splash-ic"><svg viewBox="0 0 100 100"><path fill="#fff" d="M26 20H74A8 8 0 0 1 74 36H58V72A8 8 0 0 1 42 72V36H26A8 8 0 0 1 26 20Z"/><g fill="none" stroke="#fff" stroke-width="5.5" stroke-linecap="round"><path d="M68 56.5A9 9 0 0 1 68 69.5"/><path d="M76 49A19 19 0 0 1 76 77" opacity=".6"/></g></svg></div>
+            <div class="splash-ic"><svg viewBox="0 0 48 48" fill="none"><path d="M12 16H30" stroke="#fff" stroke-width="5.2" stroke-linecap="round"/><path d="M21 16V33" stroke="#fff" stroke-width="5.2" stroke-linecap="round"/><path d="M30 22.5C32.8 25.3 32.8 29.7 30 32.5" stroke="#fff" stroke-width="2.6" stroke-linecap="round"/><path d="M34.5 19C38.8 23.3 38.8 31.7 34.5 36" stroke="#fff" stroke-opacity=".6" stroke-width="2.6" stroke-linecap="round"/></svg></div>
             <h1>Tagfit</h1>
             <p>Aproxime. Treine. Evolua.</p>
             <span class="splash-ver">v1.0.0</span>
         </div>
 
         <div class="login" id="login">
-            <div class="login-logo"><svg viewBox="0 0 100 100"><path fill="#fff" d="M26 20H74A8 8 0 0 1 74 36H58V72A8 8 0 0 1 42 72V36H26A8 8 0 0 1 26 20Z"/><g fill="none" stroke="#fff" stroke-width="5.5" stroke-linecap="round"><path d="M68 56.5A9 9 0 0 1 68 69.5"/><path d="M76 49A19 19 0 0 1 76 77" opacity=".6"/></g></svg></div>
+            <div class="login-logo"><svg viewBox="0 0 48 48" fill="none"><path d="M12 16H30" stroke="#fff" stroke-width="5.2" stroke-linecap="round"/><path d="M21 16V33" stroke="#fff" stroke-width="5.2" stroke-linecap="round"/><path d="M30 22.5C32.8 25.3 32.8 29.7 30 32.5" stroke="#fff" stroke-width="2.6" stroke-linecap="round"/><path d="M34.5 19C38.8 23.3 38.8 31.7 34.5 36" stroke="#fff" stroke-opacity=".6" stroke-width="2.6" stroke-linecap="round"/></svg></div>
             <h1>Tagfit</h1>
             <p>Entre para registrar seus treinos com NFC.</p>
             <form onsubmit="doLogin();return false">
@@ -1611,8 +1790,8 @@
 
             <!-- ═══ NFC / MÁQUINA ═════════════════════════════════════ -->
             <div class="scr" id="s-scan">
-                <div class="hdr-sub">
-                    <button class="back" onclick="goBack()" data-ico="back"></button>
+                <div class="phdr">
+                    <button class="back" onclick="goBack()" data-ico="back" aria-label="Voltar"></button>
                     <h1>Escanear</h1>
                     <div class="badge" id="scan-badge">AGUARDANDO</div>
                 </div>
@@ -1633,7 +1812,7 @@
                 <div class="hdr-sub">
                     <button class="back" onclick="goBack()" data-ico="back"></button>
                     <h1>Comprovante</h1>
-                    <div class="badge am" id="rcpt-badge">N7</div>
+                    <div class="badge" id="rcpt-badge">N7</div>
                 </div>
                 <div class="rcpt" id="rcpt-area"></div>
                 <div class="br">
@@ -1647,7 +1826,6 @@
                 <div class="phdr">
                     <button class="back" onclick="goBack()" data-ico="back" aria-label="Voltar"></button>
                     <h1>Evolução</h1>
-                    <div class="badge" id="hist-count">0 sessões</div>
                 </div>
                 <div id="prog-body"></div>
             </div>
@@ -1683,7 +1861,7 @@
                 <div class="hdr-sub">
                     <button class="back" onclick="goBack()" data-ico="back"></button>
                     <h1>Dispositivos</h1>
-                    <div class="badge bl">BLE</div>
+                    <div class="badge">BLE</div>
                 </div>
                 <div id="dev-body"></div>
             </div>
@@ -1691,7 +1869,6 @@
         </div><!-- /screens -->
 
         <nav class="nav">
-            <span class="tabind"></span>
             <button class="nb on" data-s="home" onclick="tab('home')"><span class="nb-i" data-ico="home"></span>Início</button>
             <button class="nb" data-s="plans" onclick="tab('plans')"><span class="nb-i" data-ico="clipboard"></span>Treinos</button>
             <button class="nb fab" data-s="scan" onclick="tab('scan')" aria-label="Escanear NFC"><span class="nb-i" data-ico="nfc"></span>NFC</button>
@@ -1718,11 +1895,12 @@
             nfc: '<path d="M6 8.32a7.43 7.43 0 0 1 0 7.36"/><path d="M9.46 6.21a11.76 11.76 0 0 1 0 11.58"/><path d="M12.91 4.1a15.91 15.91 0 0 1 .01 15.8"/><path d="M16.37 2a20.16 20.16 0 0 1 0 20"/>',
             chart: '<path d="M3 3v16a2 2 0 0 0 2 2h16"/><path d="m19 9-5 5-4-4-3 3"/>',
             user: '<circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/>',
-            dumbbell: '<path d="M14.4 14.4 9.6 9.6"/><path d="M18.66 21.49a2 2 0 1 1-2.83-2.83l-1.77 1.77a2 2 0 1 1-2.83-2.83l6.37-6.36a2 2 0 1 1 2.83 2.83l-1.77 1.77a2 2 0 1 1 2.83 2.83z"/><path d="m21.5 21.5-1.4-1.4"/><path d="M3.9 3.9 2.5 2.5"/><path d="M6.4 12.77a2 2 0 1 1-2.83-2.83l1.77-1.77a2 2 0 1 1-2.83-2.83l2.83-2.83a2 2 0 1 1 2.83 2.83l1.77-1.77a2 2 0 1 1 2.83 2.83z"/>',
+            dumbbell: '<path d="M6 7v10M18 7v10M3 10v4M21 10v4M6 12h12"/>',
             biceps: '<path d="M12.41 13.02A5 5 0 0 1 22 15c0 3.87-4 7-9 7-4.08 0-8.15-.82-10.37-2.46-.43-.32-.63-.83-.62-1.36C2.12 12.72 2.63 2 10 2a3 3 0 0 1 3 3 2 2 0 0 1-2 2c-1.1 0-1.64-.44-2-1"/><path d="M15 14a5 5 0 0 0-7.58 2"/><path d="M9.96 6.83C8.02 7.98 9.5 13 8 15"/>',
-            arrowsV: '<path d="M12 2v20"/><path d="m8 18 4 4 4-4"/><path d="m8 6 4-4 4 4"/>',
-            legs: '<path d="M4 16v-2.38C4 11.5 2.97 10.5 3 8c.03-2.72 1.49-6 4.5-6C9.37 2 10 3.8 10 5.5c0 3.11-2 5.66-2 8.68V16a2 2 0 1 1-4 0Z"/><path d="M20 20v-2.38c0-2.12 1.03-3.12 1-5.62-.03-2.72-1.49-6-4.5-6C14.63 6 14 7.8 14 9.5c0 3.11 2 5.66 2 8.68V20a2 2 0 1 0 4 0Z"/><path d="M16 17h4"/><path d="M4 13h4"/>',
-            pull: '<path d="M3 5h18"/><path d="M7 5l3 7h4l3-7"/><path d="M12 12v8"/><path d="M9 20h6"/>',
+            arrowsV: '<path d="M12 5v14M8 14l4 5 4-5"/>',
+            arch: '<path d="M4 12a8 8 0 0 1 16 0"/><path d="M7 16l5-4 5 4"/>',
+            legs: '<path d="M7 17l5-10 5 10M9 13h6"/>',
+            pull: '<path d="M12 5v14M7 10l5-5 5 5"/>',
             press: '<path d="M4 4h16"/><path d="M7 20V8"/><path d="M17 20V8"/><path d="m4 11 3-3 3 3"/><path d="m14 11 3-3 3 3"/>',
             body: '<circle cx="12" cy="5" r="1.5"/><path d="m9 20 3-6 3 6"/><path d="m6 8 6 2 6-2"/><path d="M12 10v4"/>',
             heart: '<path d="M19 14c1.49-1.46 3-3.21 3-5.5A5.5 5.5 0 0 0 16.5 3c-1.76 0-3 .5-4.5 2-1.5-1.5-2.74-2-4.5-2A5.5 5.5 0 0 0 2 8.5c0 2.3 1.5 4.05 3 5.5l7 7Z"/>',
@@ -1779,7 +1957,7 @@
             { id: 'shoulder_01', tag: 'NFC:EQ:004', name: 'Desenvolvimento', muscle: 'Deltoide', cat: 'shoulder' },
             { id: 'biceps_01', tag: 'NFC:EQ:005', name: 'Rosca Direta', muscle: 'Bíceps', cat: 'arms' },
             { id: 'bench_02', tag: 'NFC:EQ:006', name: 'Supino Inclinado', muscle: 'Peitoral superior', cat: 'chest' },
-            { id: 'cross_01', tag: 'NFC:EQ:007', name: 'Crucifixo Máquina', muscle: 'Peitoral', cat: 'chest' },
+            { id: 'cross_01', tag: 'NFC:EQ:007', name: 'Crucifixo Máquina', muscle: 'Peitoral', cat: 'chest', ico: 'arch' },
             { id: 'triceps_01', tag: 'NFC:EQ:008', name: 'Tríceps Corda', muscle: 'Tríceps', cat: 'arms', ico: 'arrowsV' },
             { id: 'scott_01', tag: 'NFC:EQ:009', name: 'Rosca Scott', muscle: 'Bíceps', cat: 'arms' },
             { id: 'remada_01', tag: 'NFC:EQ:010', name: 'Remada Baixa', muscle: 'Dorsais · Romboides', cat: 'back' },
@@ -1890,6 +2068,7 @@
         const exName = e => e.mid ? M[e.mid].name : e.name;
         const exCat = e => e.mid ? M[e.mid].cat : (e.cat || 'core');
         const exIco = e => (e.mid && M[e.mid].ico) || CATS[exCat(e)].ico;
+        const dot = e => `<i class="dot" style="background:${CATS[exCat(e)].fg}"></i>`;
         function tile(e, extra) {
             const c = CATS[exCat(e)];
             return `<div class="tile" style="background:${c.bg};color:${c.fg}${extra || ''}">${I(exIco(e))}</div>`;
@@ -1996,10 +2175,8 @@
         const navOrder = ['home', 'plans', 'scan', 'progress', 'profile'];
         let stack = ['home'];
         function setTab(id) {
-            const t = TAB_OF[id], nv = document.querySelector('.nav');
+            const t = TAB_OF[id];
             document.querySelectorAll('.nb').forEach(b => b.classList.toggle('on', b.dataset.s === t));
-            nv.style.setProperty('--ti', navOrder.indexOf(t));
-            nv.classList.toggle('fab-on', t === 'scan');
         }
         // Voltar no topo só quando há tela anterior; aba aberta pela barra inferior é raiz
         function syncBack(id) {
@@ -2138,7 +2315,7 @@
             const max = Math.max(...hrHistory), min = Math.min(...hrHistory);
             el.innerHTML = hrHistory.map(v => {
                 const h = Math.round(((v - min) / (max - min || 1)) * 40) + 4;
-                const c = v < 120 ? 'rgba(229,72,125,.3)' : v < 150 ? 'rgba(229,72,125,.6)' : 'rgba(229,72,125,1)';
+                const f = (v - min) / (max - min || 1), c = f < .5 ? '#4559e8' : f < .8 ? '#0f9fa0' : '#1fb57a';
                 return '<div class="hr-bar" style="height:' + h + 'px;background:' + c + '"></div>';
             }).join('');
         }
@@ -2164,19 +2341,21 @@
                 const d = new Date(ws); d.setDate(d.getDate() + i);
                 const isT = sameDay(d, now);
                 const tr = S.history.some(s => sameDay(s.date, d)) || (isT && ss && ss.order.length);
-                week += `<div class="wd${isT ? ' today' : ''}${tr ? ' done' : ''}${d > now && !isT ? ' fut' : ''}"><span>${DOW[d.getDay()]}</span><b>${d.getDate()}</b><i></i></div>`;
+                week += `<div class="wd${isT ? ' today' : ''}${tr ? ' done' : ''}${d > now && !isT ? ' fut' : ''}"><span>${DOW[d.getDay()][0]}</span><b>${pad(d.getDate())}</b><i></i></div>`;
             }
 
             const lastSame = S.history.find(s => s.planId === p.id);
             const stats = ss
-                ? `<div><div class="v" id="h-time">00:00</div><div class="l">Tempo</div></div>
-                   <div><div class="v">${sum(sv, e => e.sets.length)}/${totalSets}</div><div class="l">Séries</div></div>
-                   <div><div class="v">${VOL(sum(sv, e => vol(e.sets))).replace(' ' + S.unit, '')}</div><div class="l">Vol (${S.unit})</div></div>
-                   <div><div class="v" id="h-hr">${hrDev() ? Math.round(hrVal) : '—'}</div><div class="l">BPM</div></div>`
+                ? `<div><div class="v" id="h-time">00:00</div><div class="l">Duração</div></div>
+                   <div><div class="v">${VOL(sum(sv, e => vol(e.sets))).replace(' ' + S.unit, '')}</div><div class="l">Volume (${S.unit})</div></div>
+                   <div><div class="v">${sum(sv, e => e.sets.length)}/${totalSets}</div><div class="l">Séries</div></div>`
                 : `<div><div class="v">${p.items.length}</div><div class="l">Exercícios</div></div>
                    <div><div class="v">${totalSets}</div><div class="l">Séries</div></div>
-                   <div><div class="v">~${Math.round(totalSets * 2.6)}'</div><div class="l">Duração</div></div>
-                   <div><div class="v">${lastSame ? ago(lastSame.date).replace('há ', '') : '—'}</div><div class="l">Última vez</div></div>`;
+                   <div><div class="v">~${Math.round(totalSets * 2.6)}'</div><div class="l">Duração</div></div>`;
+            const lastVol = lastSame ? sum(lastSame.exercises, e => vol(e.sets)) : 0, curVol = ss ? sum(sv, e => vol(e.sets)) : 0;
+            const note = !lastSame ? '' : ss && curVol && lastVol
+                ? `${curVol >= lastVol ? '▲' : '▼'} ${Math.abs(Math.round((curVol - lastVol) / lastVol * 100))}% de volume vs. ${lastSame.planName} de ${fdate(lastSame.date)}`
+                : `Última vez: ${ago(lastSame.date)}`;
 
             const rows = p.items.map(it => {
                 const k = exKey(it), e = ss && ss.ex[k];
@@ -2194,7 +2373,7 @@
             $('home-body').innerHTML = `
                 <div class="phdr">
                     <div class="greeting">
-                        <div class="g-sub">${DOWF[now.getDay()]}, ${now.getDate()} de ${MONF[now.getMonth()]}</div>
+                        <div class="g-sub">${DOWF[now.getDay()].split('-')[0]}, ${now.getDate()} de ${MONF[now.getMonth()]}</div>
                         <h2>Bom treino, <span>${S.user.name}</span> 💪</h2>
                     </div>
                     <div class="avatar" onclick="nav('profile')">RS</div>
@@ -2210,6 +2389,7 @@
                         <div class="ring"><svg viewBox="0 0 60 60"><circle class="rt" cx="30" cy="30" r="24"/><circle class="rp" cx="30" cy="30" r="24" stroke-dasharray="${C}" stroke-dashoffset="${C * (1 - pct)}"/></svg><b>${doneN}/${p.items.length}</b></div>
                     </div>
                     <div class="hero-stats">${stats}</div>
+                    ${note ? `<div class="hero-note">${note}</div>` : ''}
                     <div class="hero-act">${ss
                     ? `<button class="btn bw" onclick="endSession()">${I('flag')}Encerrar treino</button><button class="btn bgl" onclick="nav('scan')">${I('nfc')}Escanear</button>`
                     : `<button class="btn bw" onclick="startSession()">${I('play')}Começar treino</button><button class="btn bgl" onclick="nav('plans')">Trocar treino</button>`}
@@ -2270,6 +2450,7 @@
         function renderScan() {
             const c = S.current, el = $('scan-body');
             $('scan-badge').textContent = c ? 'LIDO' : S.scanning ? 'LENDO' : 'AGUARDANDO';
+            $('scan-badge').classList.toggle('gr', !!c);
             if (!c) {
                 const nx = nextItem();
                 el.innerHTML = `
@@ -2282,7 +2463,7 @@
                     ${nx ? `<div class="slabel" style="margin-top:4px">próximo do plano</div>
                     <div class="list"><div class="lrow" onclick="openEx('${exKey(nx)}')">${tile(nx)}<div class="lbody"><div class="lname">${exName(nx)}</div><div class="lmeta">${nx.sets} × ${nx.reps} · ${W(nx.w)}</div></div>${nx.mid ? `<span class="tagchip">${I('nfc')}${M[nx.mid].tag}</span>` : '<span class="chip">Livre</span>'}</div></div>` : ''}
                     <div class="slabel">simular tag de outra máquina</div>
-                    <div class="hscroll">${MACHINES.map(m => `<button class="mchip" onclick="simTag('${m.id}')">${tile(m)}${m.name}</button>`).join('')}</div>`;
+                    <div class="hscroll">${MACHINES.map(m => `<button class="mchip" onclick="simTag('${m.id}')">${dot(m)}${m.name}</button>`).join('')}</div>`;
                 return;
             }
             const m = c.mid && M[c.mid], last = lastOf(c.key), pr = prBase(c.key), n = countOf(c.key);
@@ -2294,7 +2475,7 @@
                 </div>
                 <div class="machine-card">
                     <div class="mc-top">
-                        <div class="mc-ico">${I(exIco(c))}</div>
+                        <div class="mc-ico" style="background:${CATS[c.cat].bg};color:${CATS[c.cat].fg}">${I(exIco(c))}</div>
                         <div class="mc-info">
                             <div class="name">${c.name}</div>
                             <div class="muscle">${m ? m.muscle : CATS[c.cat].l}</div>
@@ -2311,7 +2492,7 @@
                 ${c.sg.w ? `<div class="sugg">${I('bolt')}<div>Sugestão de hoje: <b>${W(c.sg.w)}</b>${c.sg.up ? ` <span class="chip ${c.sg.up > 0 ? 'ok' : 'gold'}">${c.sg.up > 0 ? '+' : '−'}${W(Math.abs(c.sg.up))}</span>` : ''}<small>${c.sg.why}</small></div></div>` : ''}
                 ${last ? `<div class="last-row"><span>Última vez:</span>${last.sets.map(s => `<span class="si-set${s.pr ? ' pr' : ''}">${Wn(s.w)}×${s.r}</span>`).join('')}${last.effort ? `<span class="chip">${EF[last.effort].e} ${EF[last.effort].l}</span>` : ''}</div>` : ''}
                 <div class="slabel">séries de hoje <small>${S.unit} × reps</small></div>
-                <div class="card" id="sets-list" style="padding:8px 14px"></div>
+                <div class="card" id="sets-list"></div>
                 <div class="add-set" onclick="addSet()">+ Adicionar série</div>
                 <div class="slabel" style="margin-top:6px">como foi o esforço? <small>ajusta a próxima carga</small></div>
                 <div class="effort" id="effort">${effortHTML()}</div>
@@ -2444,10 +2625,8 @@
                 </div>
                 <div class="card hrrow">
                     <div class="tile">${I('heart')}</div>
-                    <div><b>${o.hrAvg}</b> <span>bpm média</span></div>
-                    <div><b>${o.hrMax}</b> <span>bpm máx</span></div>
-                    <div><b>${kcalOf(o)}</b> <span>kcal</span></div>
-                    <span class="chip" style="color:${ZONES[z][2]}">Z${z + 1}</span>
+                    <div><b>${o.hrAvg} bpm média</b><span>${o.hrMax} bpm máx · ${kcalOf(o)} kcal</span></div>
+                    <span class="chip" style="background:${ZONES[z][2]};color:var(--ink);border-color:var(--ink)">Z${z + 1}</span>
                 </div>
                 <div class="slabel">exercícios <small>${o.exercises.length}</small></div>
                 ${o.exercises.map(e => `
@@ -2530,13 +2709,15 @@
         function progCard(g, tp) {
             const active = g.id === S.activeProg;
             return `<div class="card prog">
-                <div class="lname" style="font-size:15px">${g.name}${active ? '<span class="chip solid">Ativa</span>' : ''}</div>
-                <div class="lmeta">Divisão ${g.ids.map((_, i) => LETTERS[i]).join('')} · ${g.origin === 'gym' ? 'personal ' + GYM.coach : 'criada por você'} · em rotação</div>
+                <div class="prog-h">
+                    <div class="chips"><span class="chip">${g.origin === 'gym' ? 'ACADEMIA' : 'PESSOAL'}</span>${active ? '<span class="chip ok">Divisão ativa</span>' : ''}</div>
+                    <div class="prog-name">${g.name}</div>
+                </div>
                 <div class="prog-list">${g.ids.map((id, i) => {
                 const p = planOf(id);
                 return `<div class="lrow" onclick="openPlan('${id}')">
                         <div class="pc-letter${g.origin === 'me' ? ' me' : ''}">${LETTERS[i]}</div>
-                        <div class="lbody"><div class="lname">${p.focus || p.name}${id === tp.id ? '<span class="chip acc">Hoje</span>' : ''}</div>
+                        <div class="lbody"><div class="lname">${p.focus || p.name}${id === tp.id ? '<span class="chip volt">Hoje</span>' : ''}</div>
                         <div class="lmeta">${p.items.length ? p.items.length + ' exercícios · ' + sum(p.items, it => it.sets) + ' séries' : 'Vazio · toque para montar'}</div></div>
                         <div class="lend">${I('chev')}</div>
                     </div>`;
@@ -2545,7 +2726,7 @@
                 <div class="prog-act">
                     ${active ? '' : `<button class="btn" onclick="useProg('${g.id}')">${I('check')}Usar esta divisão</button>`}
                     ${g.origin === 'gym'
-                    ? `<button class="btn" onclick="dupProg('${g.id}')">${I('copy')}Duplicar e editar</button>`
+                    ? `<button class="btn" onclick="dupProg('${g.id}')">${I('copy')}Duplicar e editar</button><button class="btn" onclick="S.progTab='hist';nav('progress')">${I('clock')}Histórico</button>`
                     : g.ids.length < LETTERS.length ? `<button class="btn" onclick="addWorkout('${g.id}')">${I('plus')}Treino ${LETTERS[g.ids.length]}</button>` : ''}
                 </div>
             </div>`;
@@ -2676,9 +2857,8 @@
         function renderEdit() {
             const d = S.draft; if (!d) return;
             const g = progOf(d.id);
-            $('edit-title').textContent = 'Editar ' + d.name;
+            $('edit-title').innerHTML = 'Editar ' + d.name.replace(/</g, '&lt;') + (g ? `<small>${g.name} · treino ${LETTERS[g.ids.indexOf(d.id)]} de ${g.ids.map((_, i) => LETTERS[i]).join('')}</small>` : '');
             $('edit-body').innerHTML = `
-                ${g ? `<div class="slabel hint" style="margin-top:0">${g.name} · treino ${LETTERS[g.ids.indexOf(d.id)]} de ${g.ids.map((_, i) => LETTERS[i]).join('')}</div>` : ''}
                 <div class="field"><label>Nome</label><input class="inp" value="${d.name}" placeholder="Ex.: Treino A" oninput="S.draft.name=this.value"></div>
                 <div class="field"><label>Foco</label><input class="inp" value="${d.focus}" placeholder="Ex.: Peito + Tríceps (vazio = automático)" oninput="S.draft.focus=this.value"></div>
                 <div class="slabel">exercícios <small>${d.items.length}</small></div>
@@ -2786,7 +2966,7 @@
         }
 
         // ── EVOLUÇÃO ─────────────────────────────────────────────
-        const SEQ = ['#e9eefa', '#ccd8fa', '#8a9af0', '#4559e8'];   // sequencial: um matiz, claro → escuro
+        const SEQ = ['#e4e7fd', '#b9c1f7', '#8190ee', '#4559e8'];   // sequencial: um matiz, claro → escuro
         const compact = v => v >= 1000 ? fmt(v / 1000) + 'k' : fmt(v, 0);
         function niceMax(m) { const p = 10 ** Math.floor(Math.log10(m)), f = m / p; return (f <= 1 ? 1 : f <= 2 ? 2 : f <= 2.5 ? 2.5 : f <= 5 ? 5 : 10) * p; }
         const topRounded = (x, y, w, h, r) => { r = Math.min(r, h, w / 2); return `M${x},${y + h}V${y + r}Q${x},${y} ${x + r},${y}H${x + w - r}Q${x + w},${y} ${x + w},${y + r}V${y + h}Z`; };
@@ -2817,7 +2997,7 @@
                 const v = toU(w.vol), h = v ? Math.max(4, v / top * ph) : 0;
                 const x = pl + slot * i + (slot - bw) / 2, y = pt + ph - h, cur = i === n - 1;
                 s += `<rect class="hit" x="${pl + slot * i}" y="${pt}" width="${slot}" height="${ph}" rx="6" data-tip="Semana de ${pad(w.start.getDate())}/${pad(w.start.getMonth() + 1)}|${VOL(w.vol)} · ${w.n} treino${w.n === 1 ? '' : 's'}"/>`;
-                if (h) s += `<path class="bar" style="--k:${i}" d="${topRounded(x, y, bw, h, 4)}" fill="${cur ? 'url(#gbar)' : '#ccd8fa'}" pointer-events="none"/>`;
+                if (h) s += `<path class="bar" style="--k:${i}" d="${topRounded(x, y, bw, h, 4)}" fill="${cur ? 'url(#gbar)' : '#4559e8'}"${cur ? ' stroke="#151b30" stroke-width="1.5"' : ''} pointer-events="none"/>`;
                 if (n <= 6 || (n - 1 - i) % 2 === 0) s += `<text class="ax" x="${x + bw / 2}" y="${H - 5}" text-anchor="middle">${pad(w.start.getDate())}/${pad(w.start.getMonth() + 1)}</text>`;
             });
             return s + '</svg>';
@@ -2836,7 +3016,7 @@
             for (let c = 0; c < n; c++) for (let r = 0; r < 7; r++) {
                 const d = new Date(first); d.setDate(d.getDate() + c * 7 + r);
                 const x = pl + c * cs, y = r * cs;
-                if (d > today) { s += `<rect x="${x + .5}" y="${y + .5}" width="${sz - 1}" height="${sz - 1}" rx="4" fill="none" stroke="#e7e1f3" stroke-dasharray="2 2"/>`; continue; }
+                if (d > today) { s += `<rect x="${x + .5}" y="${y + .5}" width="${sz - 1}" height="${sz - 1}" rx="4" fill="none" stroke="#cfccbf" stroke-dasharray="2 2"/>`; continue; }
                 const a = byDay[dayKey(d)], v = a ? dv(a) : 0, lv = !v ? 0 : v / max < .55 ? 1 : v / max < .8 ? 2 : 3;
                 const tip = fdate(d) + '|' + (a ? a.map(x => x.planName).join(', ') + ' · ' + VOL(v) : 'Sem treino');
                 s += `<rect class="cell" style="--k:${c}" x="${x}" y="${y}" width="${sz}" height="${sz}" rx="4" fill="${SEQ[lv]}"${sameDay(d, today) ? ' stroke="#151b30" stroke-width="1.5"' : ''} data-tip="${tip}"/>`;
@@ -2892,7 +3072,6 @@
         function lcLeave() { if (!$('lc')) return; $('lc-x').setAttribute('visibility', 'hidden'); $('lc-dot').setAttribute('visibility', 'hidden'); hideTip(); }
 
         function renderProgress(replay) {
-            $('hist-count').textContent = S.history.length + ' sessões';
             const seg = `<div class="seg">
                 <button class="${S.progTab === 'sum' ? 'on' : ''}" onclick="S.progTab='sum';renderProgress(1)">Resumo</button>
                 <button class="${S.progTab === 'hist' ? 'on' : ''}" onclick="S.progTab='hist';renderProgress(1)">Histórico</button></div>`;
@@ -2933,7 +3112,7 @@
                 </div>
                 ${bodyCard()}
                 <div class="slabel">carga por máquina</div>
-                <div class="hscroll" style="margin-bottom:10px">${keys.map(k => `<button class="mchip${k === S.progKey ? ' on' : ''}" onclick="S.progKey='${k}';renderProgress(1)">${tile(M[k])}${M[k].name}</button>`).join('')}</div>
+                <div class="hscroll" style="margin-bottom:10px">${keys.map(k => `<button class="mchip${k === S.progKey ? ' on' : ''}" onclick="S.progKey='${k}';renderProgress(1)">${dot(M[k])}${M[k].name}</button>`).join('')}</div>
                 <div class="card">
                     <div class="ch-head"><div class="ch-title">${M[S.progKey].name}</div><div class="ch-sub">maior carga por sessão</div></div>
                     ${lc}
@@ -2965,7 +3144,7 @@
                 const prs = sum(s.exercises, e => e.sets.filter(x => x.pr).length);
                 html += `<div class="card sess" onclick="openSession('${s.id}')">
                     <div class="sess-top">
-                        <div class="date-badge"><b>${s.date.getDate()}</b><span>${DOW[s.date.getDay()]}</span></div>
+                        <div class="date-badge${sameDay(s.date, new Date()) ? ' today' : ''}"><b>${s.date.getDate()}</b><span>${DOW[s.date.getDay()]}</span></div>
                         <div class="lbody"><div class="lname">${s.planName} · ${s.focus}</div><div class="lmeta">${hhmm(s.date)} · ${s.dur} min · ${VOL(sum(s.exercises, e => vol(e.sets)))}</div></div>
                         ${prs ? `<span class="chip gold">🏆 ${prs}</span>` : ''}
                     </div>
@@ -2982,7 +3161,7 @@
             const dl = (v, u) => ev.length > 1 ? `<span style="color:${v < 0 ? 'var(--gr)' : v > 0 ? 'var(--re)' : 'var(--mu)'}">${v > 0 ? '+' : ''}${fmt(v)} ${u}</span>` : '';
             return `<div class="slabel">composição corporal <small>${ago(z.date)}</small></div>
                 <div class="card">
-                    <div class="lc-stats" style="margin-top:0">
+                    <div class="lc-stats">
                         <div><div class="v">${fmt(z.weight)} kg</div><div class="l">Peso ${dl(z.weight - a.weight, 'kg')}</div></div>
                         <div><div class="v">${fmt(z.fat)}%</div><div class="l">Gordura ${dl(z.fat - a.fat, 'pp')}</div></div>
                         <div><div class="v">${z.waist ? fmt(z.waist) + ' cm' : '—'}</div><div class="l">Cintura ${z.waist && a.waist ? dl(z.waist - a.waist, 'cm') : ''}</div></div>
@@ -3143,7 +3322,7 @@
                 h = `<div class="slabel">resultado</div><div class="card">${big([['FC máxima', max + ' bpm'], ['FC reserva', rest ? (max - rest) + ' bpm' : '—'], ['Método', rest ? 'Karvonen' : '% FC máx']])}</div>
                     <div class="list">${ZONES.map((z, i) => {
                     const lo = Math.round(rest + z[0] * (max - rest)), hi = Math.round(rest + z[1] * (max - rest));
-                    return `<div class="lrow" style="cursor:default"><div class="tile" style="width:36px;height:36px;border-radius:12px;background:${z[2]}22;color:${z[2]};font-weight:700;font-size:13px">Z${i + 1}</div>
+                    return `<div class="lrow" style="cursor:default"><div class="tile" style="background:${z[2]}22;color:${z[2]};font-weight:700;font-size:13px">Z${i + 1}</div>
                             <div class="lbody"><div class="lname">${lo}–${hi} bpm</div><div class="lmeta">${goals[i]}</div></div></div>`;
                 }).join('')}</div>
                     <div class="br"><button class="btn bp" onclick="applyFc()">${I('check')}Usar no meu perfil</button></div>`;
@@ -3162,7 +3341,7 @@
                 const mac = [['Proteína', .30, 4, CATS.chest.fg], ['Carboidrato', .45, 4, CATS.arms.fg], ['Gordura', .25, 9, CATS.shoulder.fg]];
                 h = `<div class="slabel">resultado</div><div class="card">${big([['TMB', fmt(tmb, 0)], ['Gasto diário', fmt(tdee, 0)], ['Meta', fmt(meta, 0)]])}
                     <div class="info-line">${I('bolt')}kcal/dia · Mifflin-St Jeor · ${F.goal < 0 ? 'perda de peso' : F.goal > 0 ? 'ganho de massa' : 'manutenção'}</div></div>
-                    <div class="big3" style="margin:0 20px 12px">${mac.map(([l, p, d, c]) => `<div style="background:var(--s2);box-shadow:var(--sh-sm)"><div class="l">${l}</div><div class="v" style="color:${c}">${fmt(meta * p / d, 0)} g</div><div class="l" style="margin:2px 0 0">${Math.round(p * 100)}% · ${fmt(meta * p, 0)} kcal</div></div>`).join('')}</div>
+                    <div class="big3 boxes" style="margin:0 20px 12px">${mac.map(([l, p, d, c]) => `<div><div class="l">${l}</div><div class="v" style="color:${c}">${fmt(meta * p / d, 0)} g</div><div class="l" style="margin:2px 0 0">${Math.round(p * 100)}% · ${fmt(meta * p, 0)} kcal</div></div>`).join('')}</div>
                     <div class="br"><button class="btn bp" onclick="saveGoal(${Math.round(meta)})">${I('check')}Salvar meta no perfil</button></div>`;
             }
             if (k === 'pace') {
@@ -3251,7 +3430,7 @@
                     <div class="srow"><div class="tile">${I('flame')}</div><div class="lbody"><b>FC máxima</b><span>${u.hrMax ? 'Definida manualmente · <a href="#" onclick="S.user.hrMax=null;renderProfile();return false" style="color:var(--acc)">usar estimativa</a>' : 'Estimada (Tanaka: 208 − 0,7 × idade)'}</span></div>
                         <div class="stepper"><button onclick="setHrMax(-1)">${I('minus')}</button><b>${mx}</b><button onclick="setHrMax(1)">${I('plus')}</button></div></div>
                     <div style="padding:2px 0 14px">
-                        <div class="zbar">${ZONES.map((z, i) => `<div style="color:${z[2]}"><i style="background:${z[2]}"></i><b>Z${i + 1}</b>${zoneRange(i).join('–')}</div>`).join('')}</div>
+                        <div class="zbar">${ZONES.map((z, i) => `<div><i style="background:${z[2]}"></i><b>Z${i + 1}</b><span>${zoneRange(i).join('–')}</span></div>`).join('')}</div>
                         <div class="lmeta" style="text-align:center;margin-top:8px">Zonas por Karvonen (FC de reserva)</div>
                     </div>
                 </div>
@@ -3289,7 +3468,7 @@
                         <div style="text-align:right"><div class="hr-bpm" id="ble-bpm">${hd ? Math.round(hrVal) : '—'}</div><div class="hr-unit">bpm</div></div>
                     </div>
                     <div class="hr-chart" id="hr-chart"></div>
-                    <div class="zbar" style="margin-top:14px">${ZONES.map((r, i) => `<div class="${hd && i === z ? 'cur' : ''}" style="color:${r[2]}"><i style="background:${r[2]}"></i><b>Z${i + 1}</b>${zoneRange(i).join('–')}</div>`).join('')}</div>
+                    <div class="zbar" style="margin-top:14px">${ZONES.map((r, i) => `<div class="${hd && i === z ? 'cur' : ''}"><i style="background:${r[2]}"></i><b>Z${i + 1}</b><span>${zoneRange(i).join('–')}</span></div>`).join('')}</div>
                     <div class="info-line" style="justify-content:center">${I('heart')}FC máx ${mx} · repouso ${S.user.restHr} bpm · ajuste em Perfil</div>
                 </div>
                 <div class="slabel">dispositivos encontrados</div>

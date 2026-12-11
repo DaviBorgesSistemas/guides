@@ -1,0 +1,409 @@
+<!DOCTYPE html><html lang="pt-BR"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Financeiro — Vistoria • Painel Interno</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'primary': '#0C2543',
+        'on-primary': '#FFFFFF',
+        'navy-light': '#17365F',
+        'primary-container': '#EBF1FF',
+        'on-primary-container': '#0C2543',
+        'accent': '#E3B714',
+        'on-accent': '#0C2543',
+        'gold-text': '#8A6A00',
+        'accent-container': '#FFEFCC',
+        'on-accent-container': '#3D2F00',
+        'background': '#F5F6F8',
+        'on-background': '#0C2543',
+        'surface': '#FFFFFF',
+        'on-surface': '#0C2543',
+        'surface-hover': '#F8F9FB',
+        'on-surface-variant': '#5A6B80',
+        'outline': '#DCE1E8',
+        'outline-variant': '#C4C6CE',
+        'neutral-container': '#EEF1F5',
+        'on-neutral-container': '#37485C',
+        'severity-leve': '#1F8A55',
+        'on-severity-leve': '#0B0B0B',
+        'severity-leve-container': '#E3F2EA',
+        'on-severity-leve-container': '#145A37',
+        'severity-moderada': '#B26B00',
+        'on-severity-moderada': '#101010',
+        'severity-moderada-container': '#F8EBD6',
+        'on-severity-moderada-container': '#6B4000',
+        'severity-grave': '#C2382B',
+        'on-severity-grave': '#FFFFFF',
+        'severity-grave-container': '#F9E3E0',
+        'on-severity-grave-container': '#8B2219',
+      },
+      borderRadius: {
+        'sm': '6px',
+        'DEFAULT': '10px',
+        'md': '12px',
+        'lg': '16px',
+        'full': '9999px',
+      },
+      spacing: {
+        'gutter-xs': '4px',
+        'gutter-sm': '8px',
+        'gutter-md': '16px',
+        'gutter-lg': '24px',
+        'gutter-xl': '32px',
+        'section': '48px',
+        'page-margin': '24px',
+      },
+      fontFamily: {
+        'display': ['"Source Serif 4"', 'sans-serif'],
+        'stat': ['"Source Serif 4"', 'sans-serif'],
+        'headline': ['"Source Serif 4"', 'sans-serif'],
+        'body': ['"Inter"', 'sans-serif'],
+        'label': ['"Inter"', 'sans-serif'],
+        'eyebrow': ['"Montserrat"', 'sans-serif'],
+        'code': ['"Inter"', 'monospace'],
+      },
+      fontSize: {
+        'display-lg': ['44px', { lineHeight: '50px', letterSpacing: '-0.5px', fontWeight: '600' }],
+        'display-lg-mobile': ['30px', { lineHeight: '36px', letterSpacing: '-0.25px', fontWeight: '600' }],
+        'stat-lg': ['36px', { lineHeight: '42px', letterSpacing: '-0.5px', fontWeight: '600' }],
+        'stat-lg-mobile': ['28px', { lineHeight: '34px', letterSpacing: '-0.25px', fontWeight: '600' }],
+        'headline-lg': ['32px', { lineHeight: '38px', letterSpacing: '-0.25px', fontWeight: '600' }],
+        'headline-md': ['24px', { lineHeight: '30px', letterSpacing: '0px', fontWeight: '600' }],
+        'headline-sm': ['18px', { lineHeight: '24px', letterSpacing: '0px', fontWeight: '600' }],
+        'body-lg': ['16px', { lineHeight: '24px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-md': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-sm': ['12px', { lineHeight: '18px', letterSpacing: '0px', fontWeight: '400' }],
+        'label-lg': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '600' }],
+        'label-md': ['12px', { lineHeight: '16px', letterSpacing: '0px', fontWeight: '600' }],
+        'eyebrow-sm': ['11px', { lineHeight: '14px', letterSpacing: '1.54px', fontWeight: '600' }],
+        'code-sm': ['13px', { lineHeight: '18px', letterSpacing: '0.4px', fontWeight: '600' }],
+      },
+      transitionDuration: {
+        'state-change': '150ms',
+        'surface-enter': '220ms',
+        'surface-exit': '150ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'surface-enter': '0ms',
+        'surface-exit': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'surface-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+        'surface-exit': 'cubic-bezier(0.3, 0, 1, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Source+Serif+4:wght@600&amp;family=Inter:wght@400;600&amp;family=Montserrat:wght@600&amp;display=swap" rel="stylesheet">
+  <style>
+    [hidden] { display: none !important; }
+    .card-shadow { box-shadow: 0 4px 14px -6px rgba(12, 37, 67, 0.18); }
+    .diamond-watermark {
+      background-image:
+        linear-gradient(45deg, rgba(227, 183, 20, 0.08) 25%, transparent 25%),
+        linear-gradient(-45deg, rgba(227, 183, 20, 0.08) 25%, transparent 25%),
+        linear-gradient(45deg, transparent 75%, rgba(227, 183, 20, 0.08) 75%),
+        linear-gradient(-45deg, transparent 75%, rgba(227, 183, 20, 0.08) 75%);
+      background-size: 28px 28px;
+      background-position: 0 0, 0 14px, 14px -14px, -14px 0;
+    }
+  </style>
+</head>
+<body class="bg-background text-on-background font-body antialiased min-h-[1024px]" data-stitch-vh="min-h-[1024px]===min-h-screen">
+
+  <div class="min-h-[1024px] flex flex-col lg:flex-row" data-stitch-vh="min-h-[1024px]===min-h-screen">
+
+    <!-- SIDEBAR AZUL-MARINHO 264px -->
+    <aside class="w-full lg:w-[264px] bg-primary text-on-primary flex flex-col justify-between shrink-0 lg:min-h-[1024px]" data-stitch-vh="lg:min-h-[1024px]===lg:min-h-screen">
+      <div class="p-5 space-y-7">
+        <div class="space-y-2 pb-4 border-b border-on-primary/10">
+          <div class="px-3 py-2 rounded border border-on-primary/25 bg-navy-light">
+            <span class="font-headline text-headline-sm text-on-primary block">Fidelix &amp; Cavalcante</span>
+          </div>
+          <p data-design-text-token="eyebrow-sm" class="font-eyebrow text-eyebrow-sm uppercase text-accent px-1">
+            Painel Interno
+          </p>
+        </div>
+
+        <nav aria-label="Menu do painel" class="space-y-6">
+          <div class="space-y-1.5">
+            <p class="font-eyebrow text-eyebrow-sm uppercase text-on-primary/55 px-3 mb-2">Operação</p>
+
+            <a href="../painel/Painel.html" class="flex items-center gap-3 px-3 py-2.5 rounded text-on-primary/80 hover:bg-navy-light/60 hover:text-on-primary font-label text-label-md transition-colors">
+              <svg class="w-4 h-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect width="7" height="9" x="3" y="3" rx="1"></rect><rect width="7" height="5" x="14" y="3" rx="1"></rect><rect width="7" height="9" x="14" y="12" rx="1"></rect><rect width="7" height="5" x="3" y="16" rx="1"></rect></svg>
+              <span>Painel</span>
+            </a>
+
+            <a href="../vistorias/Vistorias.html" class="flex items-center gap-3 px-3 py-2.5 rounded text-on-primary/80 hover:bg-navy-light/60 hover:text-on-primary font-label text-label-md transition-colors">
+              <svg class="w-4 h-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 5H7a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V7a2 2 0 0 0-2-2h-2"></path><rect x="9" y="3" width="6" height="4" rx="1"></rect></svg>
+              <span>Vistorias</span>
+            </a>
+
+            <a href="../laudos/Laudo.html" class="flex items-center gap-3 px-3 py-2.5 rounded text-on-primary/80 hover:bg-navy-light/60 hover:text-on-primary font-label text-label-md transition-colors">
+              <svg class="w-4 h-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path><polyline points="14 2 14 8 20 8"></polyline></svg>
+              <span>Laudos</span>
+            </a>
+          </div>
+
+          <div class="space-y-1.5">
+            <p class="font-eyebrow text-eyebrow-sm uppercase text-on-primary/55 px-3 mb-2">Comercial</p>
+
+            <a href="../pedidos-site/PedidosSite.html" class="flex items-center justify-between gap-2 px-3 py-2.5 rounded text-on-primary/80 hover:bg-navy-light/60 hover:text-on-primary font-label text-label-md transition-colors">
+              <span class="flex items-center gap-3">
+                <svg class="w-4 h-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect width="20" height="16" x="2" y="4" rx="2"></rect><path d="m22 7-8.97 5.7a1.94 1.94 0 0 1-2.06 0L2 7"></path></svg>
+                <span>Pedidos do site</span>
+              </span>
+              <span class="w-5 h-5 rounded-full bg-accent text-on-accent font-label text-label-md flex items-center justify-center shrink-0">1</span>
+            </a>
+
+            <a href="../clientes/Clientes.html" class="flex items-center gap-3 px-3 py-2.5 rounded text-on-primary/80 hover:bg-navy-light/60 hover:text-on-primary font-label text-label-md transition-colors">
+              <svg class="w-4 h-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"></path><circle cx="9" cy="7" r="4"></circle><path d="M22 21v-2a4 4 0 0 0-3-3.87"></path><path d="M16 3.13a4 4 0 0 1 0 7.75"></path></svg>
+              <span>Clientes</span>
+            </a>
+
+            <a href="../propostas/Propostas.html" class="flex items-center gap-3 px-3 py-2.5 rounded text-on-primary/80 hover:bg-navy-light/60 hover:text-on-primary font-label text-label-md transition-colors">
+              <svg class="w-4 h-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="22" x2="11" y1="2" y2="13"></line><polygon points="22 2 15 22 11 13 2 9 22 2"></polygon></svg>
+              <span>Propostas</span>
+            </a>
+          </div>
+
+          <div class="space-y-1.5">
+            <p class="font-eyebrow text-eyebrow-sm uppercase text-on-primary/55 px-3 mb-2">Gestão</p>
+
+            <a href="../equipe-contratos/EquipeContratos.html" class="flex items-center gap-3 px-3 py-2.5 rounded text-on-primary/80 hover:bg-navy-light/60 hover:text-on-primary font-label text-label-md transition-colors">
+              <svg class="w-4 h-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10"></path></svg>
+              <span>Equipe e contratos</span>
+            </a>
+
+            <!-- Ativo: Financeiro -->
+            <a href="#" aria-current="page" class="relative flex items-center gap-3 px-3 py-2.5 rounded bg-navy-light text-on-primary font-label text-label-md">
+              <span class="absolute left-0 top-1.5 bottom-1.5 w-1 rounded-r bg-accent" aria-hidden="true"></span>
+              <svg class="w-4 h-4 text-accent shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 7V4a1 1 0 0 0-1-1H5a2 2 0 0 0 0 4h15a1 1 0 0 1 1 1v4h-3a2 2 0 0 0 0 4h3a1 1 0 0 0 1-1v-2a1 1 0 0 0-1-1"></path><path d="M3 5v14a2 2 0 0 0 2 2h15a1 1 0 0 0 1-1v-4"></path></svg>
+              <span>Financeiro</span>
+            </a>
+          </div>
+        </nav>
+      </div>
+
+      <div class="p-4 border-t border-on-primary/10 flex items-center justify-between gap-3">
+        <div class="flex items-center gap-3 min-w-0">
+          <span class="w-9 h-9 rounded-full bg-accent text-on-accent font-label text-label-md flex items-center justify-center shrink-0">NS</span>
+          <div class="min-w-0">
+            <p class="font-label text-label-md text-on-primary truncate">Nome da sócia</p>
+            <p class="font-body text-body-sm text-on-primary/70 truncate">Sócia, acesso total</p>
+          </div>
+        </div>
+        <a href="../login/Login.html" aria-label="Sair do painel" class="p-2 rounded text-on-primary/75 hover:text-on-primary hover:bg-navy-light transition-colors shrink-0">
+          <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"></path><polyline points="16 17 21 12 16 7"></polyline><line x1="21" x2="9" y1="12" y2="12"></line></svg>
+        </a>
+      </div>
+    </aside>
+
+    <!-- ÁREA DE CONTEÚDO -->
+    <div class="flex-1 flex flex-col min-w-0">
+
+      <!-- TOP BAR BRANCA -->
+      <header class="bg-surface border-b border-outline px-6 lg:px-8 h-16 flex items-center justify-between gap-4">
+        <div class="relative flex-1 max-w-md">
+          <span aria-hidden="true" class="absolute left-3.5 top-1/2 -translate-y-1/2 text-on-surface-variant pointer-events-none">
+            <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"></circle><path d="m21 21-4.3-4.3"></path></svg>
+          </span>
+          <input id="financeiro-search" type="search" aria-label="Buscar cliente, vistoria ou proposta" placeholder="Buscar cliente, vistoria ou proposta" class="w-full h-10 pl-10 pr-4 rounded bg-background text-on-surface placeholder:text-on-surface-variant font-body text-body-md border-[1.5px] border-outline focus:border-2 focus:border-primary focus:bg-surface focus:ring-0 focus:outline-none">
+        </div>
+
+        <div class="flex items-center gap-3 shrink-0">
+          <a href="../home/Home.html" class="inline-flex items-center gap-1.5 h-9 px-3.5 rounded bg-surface text-on-surface border-[1.5px] border-outline font-label text-label-md hover:bg-surface-hover transition-colors">
+            <svg class="w-4 h-4 text-on-surface-variant" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 21h18"></path><path d="M5 21V7l7-4 7 4v14"></path></svg>
+            <span class="hidden sm:inline">Ver o site</span>
+          </a>
+
+          <button type="button" aria-label="Notificações" class="relative inline-flex items-center justify-center w-9 h-9 rounded border border-outline bg-surface text-on-surface hover:bg-surface-hover">
+            <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"></path><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"></path></svg>
+            <span class="absolute top-1.5 right-1.5 w-2 h-2 rounded-full bg-accent"></span>
+          </button>
+
+          <span class="w-9 h-9 rounded-full bg-accent text-on-accent font-label text-label-md flex items-center justify-center">NS</span>
+        </div>
+      </header>
+
+      <!-- CONTEÚDO PRINCIPAL -->
+      <main class="p-6 lg:p-8 pb-24 space-y-6">
+        <div>
+          <h1 data-design-text-token="headline-lg" class="font-headline text-headline-lg text-on-surface">Financeiro</h1>
+          <p data-design-text-token="body-md" class="font-body text-body-md text-on-surface-variant mt-1">
+            Cobranças geradas pelas propostas aprovadas e pelos laudos entregues. Pagamentos por Pix no portal baixam aqui.
+          </p>
+        </div>
+
+        <!-- 1. QUATRO CARTÕES NUMÉRICOS -->
+        <section class="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-5">
+          <!-- Recebido (check verde) -->
+          <div class="bg-surface rounded-lg p-5 border border-outline/60 card-shadow flex items-start justify-between gap-4">
+            <div>
+              <p class="font-stat text-stat-lg text-on-surface tabular-nums">R$ 1.900</p>
+              <p class="font-body text-body-md text-on-surface-variant mt-1">recebido</p>
+            </div>
+            <span class="w-10 h-10 rounded-md bg-severity-leve-container text-on-severity-leve-container flex items-center justify-center shrink-0">
+              <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"></path><path d="m9 11 3 3L22 4"></path></svg>
+            </span>
+          </div>
+
+          <!-- A receber (cartão azul-marinho com marca d'água de losangos) -->
+          <div class="relative bg-primary text-on-primary rounded-lg p-5 card-shadow overflow-hidden flex items-start justify-between gap-4">
+            <div class="absolute inset-0 diamond-watermark pointer-events-none" aria-hidden="true"></div>
+            <div class="relative z-10">
+              <p class="font-stat text-stat-lg text-on-primary tabular-nums">R$ 2.400</p>
+              <p class="font-body text-body-md text-on-primary/80 mt-1">a receber</p>
+            </div>
+            <span class="relative z-10 w-10 h-10 rounded-md bg-navy-light border border-on-primary/15 text-accent flex items-center justify-center shrink-0">
+              <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 7V4a1 1 0 0 0-1-1H5a2 2 0 0 0 0 4h15a1 1 0 0 1 1 1v4h-3a2 2 0 0 0 0 4h3a1 1 0 0 0 1-1v-2a1 1 0 0 0-1-1"></path><path d="M3 5v14a2 2 0 0 0 2 2h15a1 1 0 0 0 1-1v-4"></path></svg>
+            </span>
+          </div>
+
+          <!-- Em atraso (alerta vermelho) -->
+          <div class="bg-surface rounded-lg p-5 border border-outline/60 card-shadow flex items-start justify-between gap-4">
+            <div>
+              <p class="font-stat text-stat-lg text-on-surface tabular-nums">R$ 2.200</p>
+              <p class="font-body text-body-md text-on-surface-variant mt-1">em atraso</p>
+            </div>
+            <span class="w-10 h-10 rounded-md bg-severity-grave-container text-on-severity-grave-container flex items-center justify-center shrink-0">
+              <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"></circle><line x1="12" x2="12" y1="8" y2="12"></line><line x1="12" x2="12.01" y1="16" y2="16"></line></svg>
+            </span>
+          </div>
+
+          <!-- Total de cobranças (laudo tile) -->
+          <div class="bg-surface rounded-lg p-5 border border-outline/60 card-shadow flex items-start justify-between gap-4">
+            <div>
+              <p class="font-stat text-stat-lg text-on-surface tabular-nums">3</p>
+              <p class="font-body text-body-md text-on-surface-variant mt-1">cobranças</p>
+            </div>
+            <span class="w-10 h-10 rounded-md bg-primary-container text-primary flex items-center justify-center shrink-0">
+              <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path><polyline points="14 2 14 8 20 8"></polyline><line x1="16" x2="8" y1="13" y2="13"></line><line x1="16" x2="8" y1="17" y2="17"></line></svg>
+            </span>
+          </div>
+        </section>
+
+        <!-- 2. TABELA DE COBRANÇAS -->
+        <section class="bg-surface rounded-lg border border-outline/60 card-shadow overflow-hidden">
+          <div class="overflow-x-auto">
+            <table class="w-full text-left border-collapse">
+              <thead>
+                <tr class="border-b border-outline bg-background/60">
+                  <th scope="col" class="py-3.5 px-6 font-eyebrow text-eyebrow-sm uppercase text-on-surface-variant">Código</th>
+                  <th scope="col" class="py-3.5 px-4 font-eyebrow text-eyebrow-sm uppercase text-on-surface-variant">Cliente e descrição</th>
+                  <th scope="col" class="py-3.5 px-4 font-eyebrow text-eyebrow-sm uppercase text-on-surface-variant">Vencimento</th>
+                  <th scope="col" class="py-3.5 px-4 font-eyebrow text-eyebrow-sm uppercase text-on-surface-variant text-right">Valor</th>
+                  <th scope="col" class="py-3.5 px-4 font-eyebrow text-eyebrow-sm uppercase text-on-surface-variant">Situação</th>
+                  <th scope="col" class="py-3.5 px-6 font-eyebrow text-eyebrow-sm uppercase text-on-surface-variant text-right">Ação</th>
+                </tr>
+              </thead>
+              <tbody id="financeiro-tbody" class="divide-y divide-outline">
+                <!-- F-114: Pago -->
+                <tr class="cobranca-row hover:bg-surface-hover transition-colors">
+                  <td class="py-4 px-6 font-code text-code-sm text-on-surface tabular-nums whitespace-nowrap">F-114</td>
+                  <td class="py-4 px-4">
+                    <div class="font-label text-label-lg text-on-surface">Marina Alves</div>
+                    <div class="font-body text-body-sm text-on-surface-variant">Vistoria cautelar (VST-017)</div>
+                  </td>
+                  <td class="py-4 px-4 font-body text-body-md text-on-surface tabular-nums whitespace-nowrap">22/10/2026</td>
+                  <td class="py-4 px-4 font-code text-code-sm text-on-surface text-right tabular-nums whitespace-nowrap">R$ 1.900,00</td>
+                  <td class="py-4 px-4 whitespace-nowrap">
+                    <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-severity-leve-container text-on-severity-leve-container font-label text-label-md">
+                      <span class="w-1.5 h-1.5 rounded-full bg-severity-leve" aria-hidden="true"></span>
+                      <span>Pago</span>
+                    </span>
+                  </td>
+                  <td class="py-4 px-6 text-right whitespace-nowrap"></td>
+                </tr>
+
+                <!-- F-113: A receber -->
+                <tr class="cobranca-row hover:bg-surface-hover transition-colors">
+                  <td class="py-4 px-6 font-code text-code-sm text-on-surface tabular-nums whitespace-nowrap">F-113</td>
+                  <td class="py-4 px-4">
+                    <div class="font-label text-label-lg text-on-surface">Condomínio Aurora</div>
+                    <div class="font-body text-body-sm text-on-surface-variant">Entrada, 50% (P-044)</div>
+                  </td>
+                  <td class="py-4 px-4 font-body text-body-md text-on-surface tabular-nums whitespace-nowrap">05/11/2026</td>
+                  <td class="py-4 px-4 font-code text-code-sm text-on-surface text-right tabular-nums whitespace-nowrap">R$ 2.400,00</td>
+                  <td class="py-4 px-4 whitespace-nowrap">
+                    <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-primary-container text-on-primary-container font-label text-label-md">
+                      <span class="w-1.5 h-1.5 rounded-full bg-primary" aria-hidden="true"></span>
+                      <span>A receber</span>
+                    </span>
+                  </td>
+                  <td class="py-4 px-6 text-right whitespace-nowrap"></td>
+                </tr>
+
+                <!-- F-112: Atrasado -->
+                <tr class="cobranca-row hover:bg-surface-hover transition-colors">
+                  <td class="py-4 px-6 font-code text-code-sm text-on-surface tabular-nums whitespace-nowrap">F-112</td>
+                  <td class="py-4 px-4">
+                    <div class="font-label text-label-lg text-on-surface">Paulo Menezes</div>
+                    <div class="font-body text-body-sm text-on-surface-variant">Vistoria e laudo de umidade (P-041)</div>
+                  </td>
+                  <td class="py-4 px-4 font-body text-body-md text-on-surface tabular-nums whitespace-nowrap">25/10/2026</td>
+                  <td class="py-4 px-4 font-code text-code-sm text-on-surface text-right tabular-nums whitespace-nowrap">R$ 2.200,00</td>
+                  <td class="py-4 px-4 whitespace-nowrap">
+                    <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-severity-grave-container text-on-severity-grave-container font-label text-label-md">
+                      <span class="w-1.5 h-1.5 rounded-full bg-severity-grave" aria-hidden="true"></span>
+                      <span>Atrasado</span>
+                    </span>
+                  </td>
+                  <td class="py-4 px-6 text-right whitespace-nowrap">
+                    <button id="cobrar-f112-btn" type="button" class="inline-flex items-center justify-center gap-1.5 h-9 px-3.5 rounded bg-surface text-on-surface border-[1.5px] border-outline font-label text-label-md hover:bg-surface-hover transition-colors">
+                      <span>Cobrar</span>
+                    </button>
+                  </td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </section>
+      </main>
+    </div>
+  </div>
+
+  <!-- TOAST -->
+  <div id="financeiro-toast" role="status" class="fixed bottom-6 right-6 z-50 inline-flex items-center gap-3 px-5 py-3 rounded-full bg-primary text-on-primary shadow-[0_10px_24px_-6px_rgba(12,37,67,0.35)]">
+    <span class="w-5 h-5 rounded-full bg-accent text-on-accent flex items-center justify-center shrink-0">
+      <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"></path></svg>
+    </span>
+    <span class="font-body text-body-md">Lembrete de pagamento da F-112 enviado ao cliente (simulado).</span>
+  </div>
+
+  <script>
+    (function () {
+      var input = document.getElementById('financeiro-search');
+      var rows = Array.from(document.querySelectorAll('.cobranca-row'));
+      if (input) {
+        input.addEventListener('input', function () {
+          var q = input.value.trim().toLowerCase();
+          rows.forEach(function (row) {
+            var text = row.textContent.toLowerCase();
+            row.hidden = q.length > 0 && text.indexOf(q) === -1;
+          });
+        });
+      }
+
+      var cobrarBtn = document.getElementById('cobrar-f112-btn');
+      var toast = document.getElementById('financeiro-toast');
+      if (cobrarBtn && toast) {
+        cobrarBtn.addEventListener('click', function () {
+          toast.hidden = false;
+        });
+      }
+    })();
+  </script>
+
+
+</body></html>

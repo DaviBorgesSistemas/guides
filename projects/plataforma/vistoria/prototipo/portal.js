@@ -1,8 +1,27 @@
-const s = sessao();
+const rota = () => location.hash.slice(1).split('/');
+
+// Atalhos de hash para as telas do Stitch, sem passar pelo login:
+// #estado/<aprovar|assinar|laudo-pronto|aguardando>, #cliente/<aurora|marina>,
+// #dialogo/<aprovar-proposta|pagar-pix> e #mobile (portal em 375 px).
+const cenarios = {
+  aprovar: { cliente: 'C-02', montar: () => ({ p: proposta('P-046'), v: null, etapa: 0 }) },
+  assinar: { cliente: 'C-07', montar: () => ({ p: proposta('P-042'), v: null, etapa: 1 }) },
+  'laudo-pronto': { cliente: 'C-01', montar: () => ({ p: proposta('P-044'), v: { ...vistoria('VST-021'), status: 'Laudo entregue' }, etapa: 5 }) },
+  aguardando: { cliente: 'C-02', montar: () => ({ p: { ...proposta('P-046'), status: 'Aprovada', contrato: 'assinado' }, v: vistoria('VST-022'), etapa: 2 }) },
+};
+function sessaoDeAtalho() {
+  const [a, b] = rota();
+  const id = { estado: cenarios[b]?.cliente, cliente: { aurora: 'C-01', marina: 'C-02' }[b], dialogo: { 'aprovar-proposta': 'C-02', 'pagar-pix': 'C-01' }[b], mobile: 'C-01' }[a];
+  if (id) entrar({ tipo: 'cliente', clienteId: id });
+}
+sessaoDeAtalho();
+let s = sessao();
 if (s?.tipo !== 'cliente') location.replace('entrar.html');
 
 const $ = id => document.getElementById(id);
 const dialogo = $('dialogo');
+let atual = { p: null, v: null, etapa: -1 };
+const limparAtalho = () => { if (location.hash) history.replaceState(null, '', location.pathname); };
 const etapas = ['Proposta aprovada', 'Contrato assinado', 'Vistoria realizada', 'Laudo em revisão', 'Laudo entregue'];
 const etapaDaVistoria = { 'A agendar': 2, 'Agendada': 2, 'Realizada': 3, 'Laudo em revisão': 4, 'Laudo entregue': 5 };
 
@@ -19,13 +38,17 @@ function situacao(clienteId) {
 function desenhar() {
   const c = cliente(s?.clienteId);
   if (!c) { sair(); location.replace('entrar.html'); return; }
-  const { p, v, etapa } = situacao(c.id);
+  const [a, b] = rota();
+  const { p, v, etapa } = atual = a === 'estado' && cenarios[b] ? cenarios[b].montar() : situacao(c.id);
 
   $('avatar').textContent = c.nome.split(' ').filter(x => x.length > 2).slice(0, 2).map(x => x[0]).join('').toUpperCase();
   $('nome-cliente').textContent = c.nome;
   $('faixa-sobre').textContent = p ? `Proposta ${p.id}` : 'Pedido de orçamento';
   $('faixa-titulo').textContent = p ? p.servico : `Olá, ${c.nome.split(' ')[0]}`;
   $('faixa-endereco').innerHTML = `${ic('pino')}${esc(c.endereco || c.cidade || 'Endereço a confirmar')}`;
+
+  const sub = p?.contrato === 'enviado' ? 'Aguardando assinatura' : v?.status === 'A agendar' ? 'Aguardando agendamento' : p?.status === 'Aprovada' && etapa === 1 ? 'Aguardando contrato' : '';
+  $('chip-etapa').textContent = sub || ['Proposta enviada', 'Proposta aprovada', 'Vistoria agendada', 'Laudo em revisão', 'Laudo em revisão', 'Laudo entregue'][etapa] || 'Pedido recebido';
 
   // linha do tempo
   $('linha-tempo').innerHTML = etapas.map((nome, i) => {
@@ -58,7 +81,7 @@ function desenhar() {
     const temContrato = p.contrato !== 'nenhum';
     docs.push(`<li><span class="nome ${temContrato ? '' : 'trancado'}"><span>Contrato de prestação de serviço<span class="nota">${!temContrato ? 'Disponível depois da aprovação' : p.contrato === 'enviado' ? 'Aguardando sua assinatura' : 'Assinado'}</span></span></span>${temContrato ? '<button class="btn sec pequeno" data-acao="ver-contrato">Baixar</button>' : ''}</li>`);
   }
-  db.vistorias.filter(x => x.clienteId === c.id && (x.status === 'Laudo entregue' || x === v)).reverse().forEach(x => {
+  db.vistorias.filter(x => x.clienteId === c.id).map(x => x.id === v?.id ? v : x).filter(x => x.status === 'Laudo entregue' || x.id === v?.id).reverse().forEach(x => {
     const pronto = x.status === 'Laudo entregue';
     docs.push(`<li><span class="nome ${pronto ? '' : 'trancado'}"><span>Laudo ${x.id}<span class="nota">${pronto ? `Vistoria de ${dataBR(x.data)}` : 'Disponível quando for entregue'}</span></span></span>${pronto ? `<button class="btn sec pequeno" data-acao="baixar-laudo" data-id="${x.id}">Baixar</button>` : ''}</li>`);
   });
@@ -80,19 +103,17 @@ function desenhar() {
 document.addEventListener('click', ev => {
   const b = ev.target.closest('[data-acao]');
   if (!b) return;
-  const { p } = situacao(s.clienteId);
+  const { p } = atual;
   const a = b.dataset.acao;
   if (a === 'ver-proposta') baixar(`proposta-${p.id}.txt`, `Proposta ${p.id}\n${p.servico}\nValor: ${dinheiro(p.valor)}\n(Documento de exemplo)`);
   if (a === 'ver-contrato') baixar('contrato-exemplo.txt', `Contrato de prestação de serviço\nObjeto: ${p.servico}\n(Documento de exemplo, sem validade)`);
   if (a === 'baixar-laudo') baixar(`laudo-${b.dataset.id}.txt`, `Laudo ${b.dataset.id}\n(Documento de exemplo. No sistema real, aqui vai o PDF emitido pelo painel.)`);
-  if (a === 'aprovar') confirmar('Aprovar a proposta?', `Você aprova o serviço "${esc(p.servico)}" por ${dinheiro(p.valor)}. A equipe recebe o aviso e prepara o contrato.`, 'Aprovar proposta',
-    () => { aprovarProposta(p.id); desenhar(); toast('Proposta aprovada. A equipe já foi avisada no painel.'); });
+  if (a === 'aprovar') dialogoAprovar(p);
   if (a === 'assinar') confirmar('Assinar o contrato?', 'A assinatura digital tem validade jurídica. Confira os dados antes de continuar.', 'Assinar contrato',
-    () => { assinarContrato(p.id); desenhar(); toast('Contrato assinado. A equipe vai agendar a vistoria.'); });
+    () => { assinarContrato(p.id); limparAtalho(); desenhar(); toast('Contrato assinado. A equipe vai agendar a vistoria.'); });
   if (a === 'pagar') pix(b.dataset.id);
 });
 
-$('sair').addEventListener('click', () => { sair(); location.href = 'index.html'; });
 
 function confirmar(titulo, texto, rotulo, ok) {
   dialogo.innerHTML = `<h2>${titulo}</h2><p>${texto}</p>
@@ -102,8 +123,13 @@ function confirmar(titulo, texto, rotulo, ok) {
   $('d-sim').addEventListener('click', () => { dialogo.close(); ok(); });
 }
 
+function dialogoAprovar(p) {
+  confirmar('Aprovar a proposta?', `Você aprova o serviço "${esc(p.servico)}" por ${dinheiro(p.valor)}. A equipe recebe o aviso e prepara o contrato.`, 'Aprovar proposta',
+    () => { if (proposta(p.id).status === 'Enviada') aprovarProposta(p.id); limparAtalho(); desenhar(); toast('Proposta aprovada. A equipe já foi avisada no painel.'); });
+}
+
 function pix(id) {
-  const f = db.financeiro.find(x => x.id === id);
+  const f = db.financeiro.find(x => x.id === id) || { desc: 'Entrada, 50% (P-044)', valor: 2400 };
   dialogo.innerHTML = `<h2>Pagar com Pix</h2>
     <p>${esc(f.desc)}: <strong>${dinheiro(f.valor)}</strong>. Copie o código e cole no app do seu banco.</p>
     <p class="codigo" id="codigo">00020126580014br.gov.bcb.pix0136exemplo-fidelix-00-0000-000052040000530398654069500.005802BR5905FIDEL6009SAO PAULO62070503***6304ABCD</p>
@@ -116,7 +142,7 @@ function pix(id) {
     const txt = $('codigo').textContent;
     (navigator.clipboard ? navigator.clipboard.writeText(txt) : Promise.reject()).then(() => toast('Código copiado.')).catch(() => toast('Selecione o código e copie manualmente.'));
   });
-  $('d-pago').addEventListener('click', () => { pagar(id); dialogo.close(); desenhar(); toast('Pagamento registrado. Já aparece no financeiro da equipe.'); });
+  $('d-pago').addEventListener('click', () => { if (f.id) pagar(id); dialogo.close(); desenhar(); toast('Pagamento registrado. Já aparece no financeiro da equipe.'); });
 }
 
 function baixar(nome, conteudo) {
@@ -127,6 +153,22 @@ function baixar(nome, conteudo) {
   setTimeout(() => URL.revokeObjectURL(url), 1000);
 }
 
-aoMudar(() => { if (!dialogo.open) desenhar(); });
-barraDemo('portal');
-desenhar();
+function abrirPorHash() {
+  const [a, b] = rota();
+  if (a !== 'dialogo') return;
+  if (b === 'aprovar-proposta') dialogoAprovar(proposta('P-046'));
+  if (b === 'pagar-pix') pix(db.financeiro.find(f => f.clienteId === 'C-01' && f.status !== 'Pago')?.id);
+}
+dialogo?.addEventListener('close', () => { if (!dialogo.open && rota()[0] === 'dialogo') limparAtalho(); });
+window.addEventListener('hashchange', () => { if (dialogo.open) dialogo.close(); sessaoDeAtalho(); s = sessao(); desenhar(); abrirPorHash(); });
+
+// #mobile em tela larga: mostra o portal dentro de uma moldura de 375 px (o CSS responsivo depende da largura da janela).
+if (rota()[0] === 'mobile' && window.top === window && innerWidth > 520) {
+  document.body.innerHTML = '<main class="moldura-mobile"><p>Portal do cliente em 375 px. <a href="portal.html#cliente/aurora">Abrir em tela cheia</a></p><iframe title="Portal do cliente em 375 px" src="portal.html#mobile" width="375" height="812"></iframe></main>';
+} else {
+  $('sair').addEventListener('click', () => { sair(); location.href = 'index.html'; });
+  aoMudar(() => { if (!dialogo.open) desenhar(); });
+  barraDemo('portal');
+  desenhar();
+  abrirPorHash();
+}

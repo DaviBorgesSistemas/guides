@@ -1,0 +1,397 @@
+<!DOCTYPE html><html lang="en"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Custom Game Scoring — Meeplar</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'parchment': '#f2e8cc',
+        'on-parchment': '#1e1b19',
+        'kraft': '#ede4d0',
+        'on-kraft': '#1e1b19',
+        'wood': '#3d2410',
+        'on-wood': '#f2e8cc',
+        'ink': '#1e1b19',
+        'brass': '#b8860b',
+        'on-brass': '#1e1b19',
+        'puerto-rico': '#0a2540',
+        'on-puerto-rico': '#FFFFFF',
+        'puerto-rico-trim': '#b8860b',
+        'viticulture': '#6b1029',
+        'on-viticulture': '#FFFFFF',
+        'viticulture-accent': '#c9a13b',
+        'terraforming-mars': '#c1440e',
+        'on-terraforming-mars': '#FFFFFF',
+        'terraforming-mars-accent': '#1f7a6c',
+        'maracaibo': '#0f8b8d',
+        'on-maracaibo': '#151211',
+        'maracaibo-accent': '#e0b354',
+        'munchkin': '#9b1fb0',
+        'on-munchkin': '#FFFFFF',
+        'munchkin-contrast': '#2b2b2b',
+        'carcassonne': '#37552c',
+        'on-carcassonne': '#FFFFFF',
+        'carcassonne-accent': '#b5533c',
+        'nucleum': '#232323',
+        'on-nucleum': '#FFFFFF',
+        'nucleum-glow': '#39ff88',
+        'light-primary': '#3d2410',
+        'light-on-primary': '#f2e8cc',
+        'light-secondary': '#b8860b',
+        'light-on-secondary': '#1e1b19',
+        'light-surface': '#f2e8cc',
+        'light-on-surface': '#1e1b19',
+        'light-surface-container': '#ede4d0',
+        'light-on-surface-variant': '#50453e',
+        'light-outline': '#3d2410',
+        'light-error': '#ba1a1a',
+        'light-on-error': '#ffffff',
+      },
+      borderRadius: {
+        'sm': '4px',
+        'DEFAULT': '8px',
+        'md': '8px',
+        'lg': '12px',
+      },
+      spacing: {
+        'xs': '4px',
+        'sm': '8px',
+        'md': '12px',
+        'lg': '16px',
+        'xl': '24px',
+        '2xl': '32px',
+        'page-margin': '16px',
+        'touch-min': '48px',
+      },
+      fontFamily: {
+        'display': ['"Cinzel"', 'sans-serif'],
+        'score': ['"Cinzel"', 'sans-serif'],
+        'headline': ['"Cinzel"', 'sans-serif'],
+        'title': ['"Inter"', 'sans-serif'],
+        'body': ['"Inter"', 'sans-serif'],
+        'label': ['"Inter"', 'sans-serif'],
+      },
+      fontSize: {
+        'display-lg': ['44px', { lineHeight: '48px', letterSpacing: '0.5px', fontWeight: '700' }],
+        'display-lg-mobile': ['32px', { lineHeight: '36px', letterSpacing: '0.25px', fontWeight: '700' }],
+        'score-hero': ['40px', { lineHeight: '44px', letterSpacing: '0.5px', fontWeight: '700' }],
+        'score-hero-mobile': ['30px', { lineHeight: '34px', letterSpacing: '0.25px', fontWeight: '700' }],
+        'headline-lg': ['24px', { lineHeight: '30px', letterSpacing: '0.5px', fontWeight: '700' }],
+        'headline-md': ['18px', { lineHeight: '24px', letterSpacing: '0.75px', fontWeight: '700' }],
+        'title-md': ['16px', { lineHeight: '22px', letterSpacing: '0px', fontWeight: '600' }],
+        'body-md': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '400' }],
+        'label-lg': ['14px', { lineHeight: '18px', letterSpacing: '0.25px', fontWeight: '600' }],
+        'label-sm': ['12px', { lineHeight: '16px', letterSpacing: '0.25px', fontWeight: '500' }],
+      },
+      transitionDuration: {
+        'state-change': '100ms',
+        'surface-enter': '220ms',
+        'surface-exit': '150ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'surface-enter': '0ms',
+        'surface-exit': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'surface-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+        'surface-exit': 'cubic-bezier(0.3, 0, 1, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;700&amp;family=Inter:wght@400;500;600;700&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>
+    .material-symbols-outlined {
+      display: inline-block;
+      width: 1em;
+      height: 1em;
+      line-height: 1 !important;
+      box-sizing: content-box;
+      overflow: hidden;
+      white-space: nowrap;
+      direction: ltr;
+      vertical-align: middle;
+    }
+    [hidden] { display: none !important; }
+    .wood-header {
+      background-image: repeating-linear-gradient(
+        90deg,
+        rgba(242, 232, 204, 0.03) 0px,
+        rgba(242, 232, 204, 0.03) 2px,
+        transparent 2px,
+        transparent 9px
+      );
+    }
+    .paper-grain-css {
+      background-image: radial-gradient(rgba(61, 36, 16, 0.035) 1px, transparent 0);
+      background-size: 8px 8px;
+    }
+  </style>
+</head>
+<body class="bg-parchment text-on-parchment font-body antialiased">
+  <div class="min-h-[884px] w-full max-w-[390px] mx-auto bg-parchment paper-grain-css flex flex-col relative" data-stitch-vh="min-h-[884px]===min-h-screen">
+
+    <!-- Fixed Top Wood Header -->
+    <header class="sticky top-0 z-30 bg-wood wood-header text-on-wood border-b-2 border-ink px-md py-sm shadow-[0_3px_0_#1e1b19] flex items-center justify-between min-h-[60px]">
+      <button data-component-id="button-icon" data-component-type="button" data-component-variant="icon" type="button" aria-label="Open menu" class="w-touch-min h-touch-min rounded-sm text-on-wood hover:bg-parchment/10 active:translate-y-[1px] transition-transform duration-state-change ease-state-change inline-flex items-center justify-center shrink-0">
+        <span class="material-symbols-outlined text-[24px]" aria-hidden="true">menu</span>
+      </button>
+
+      <div class="bg-parchment px-md py-xs rounded-sm border border-wood/40 shadow-[0_2px_0_#1e1b19] inline-flex items-center gap-xs max-w-[230px]">
+        <span class="material-symbols-outlined text-terraforming-mars-accent text-[20px] shrink-0" aria-hidden="true">casino</span>
+        <h1 data-design-text-token="headline-lg" class="font-headline text-headline-lg text-terraforming-mars-accent uppercase truncate">Brass</h1>
+      </div>
+
+      <button data-component-id="button-icon" data-component-type="button" data-component-variant="icon" type="button" aria-label="Open match history" class="w-touch-min h-touch-min rounded-sm text-on-wood hover:bg-parchment/10 active:translate-y-[1px] transition-transform duration-state-change ease-state-change inline-flex items-center justify-center shrink-0">
+        <span class="material-symbols-outlined text-[24px]" aria-hidden="true">history</span>
+      </button>
+    </header>
+
+    <!-- Fixed Ambient Audio Mini Player (tinted in custom game's accent) -->
+    <aside aria-label="Ambient audio player" class="sticky top-[60px] z-20 bg-terraforming-mars-accent text-white border-b-2 border-ink px-md py-xs shadow-[0_3px_0_#1e1b19] flex items-center justify-between gap-sm min-h-[56px]">
+      <div class="flex items-center gap-sm min-w-0">
+        <span class="material-symbols-outlined text-[20px] shrink-0" aria-hidden="true">music_note</span>
+        <div class="min-w-0">
+          <span data-design-text-token="label-lg" class="font-label text-label-lg block truncate">Steam &amp; Ironworks.mp3</span>
+          <span data-design-text-token="label-sm" class="font-label text-label-sm text-white block">Local Playlist • 03:18</span>
+        </div>
+      </div>
+      <div class="flex items-center gap-xs shrink-0">
+        <button id="play-pause-btn" type="button" aria-label="Pause ambient audio" onclick="togglePlay()" class="w-touch-min h-touch-min rounded-sm bg-parchment text-ink border border-ink/40 inline-flex items-center justify-center active:translate-y-[1px]">
+          <span id="play-icon" class="material-symbols-outlined text-[22px]" aria-hidden="true">pause</span>
+        </button>
+        <button type="button" aria-label="Next track" class="w-touch-min h-touch-min rounded-sm text-white hover:bg-white/10 inline-flex items-center justify-center active:translate-y-[1px]">
+          <span class="material-symbols-outlined text-[22px]" aria-hidden="true">skip_next</span>
+        </button>
+      </div>
+    </aside>
+
+    <!-- Main Content -->
+    <main class="flex-1 px-page-margin py-lg flex flex-col gap-lg pb-24">
+
+      <!-- Template Mode Switcher (shows both Score Categories & Level Track variants) -->
+      <div class="bg-kraft border border-wood/30 rounded-lg p-xs shadow-[0_2px_0_#3d2410] grid grid-cols-2 gap-xs" role="tablist" aria-label="Custom Scoring Template">
+        <button id="tpl-cat-btn" type="button" role="tab" aria-selected="true" onclick="setTemplate(&#39;categories&#39;)" class="min-h-touch-min rounded bg-terraforming-mars-accent text-white shadow-[0_2px_0_#1e1b19] px-sm inline-flex items-center justify-center">
+          <span data-design-text-token="label-sm" class="font-label text-label-sm">Score Categories</span>
+        </button>
+        <button id="tpl-lvl-btn" type="button" role="tab" aria-selected="false" onclick="setTemplate(&#39;level&#39;)" class="min-h-touch-min rounded bg-transparent text-on-kraft hover:bg-parchment/60 px-sm inline-flex items-center justify-center">
+          <span data-design-text-token="label-sm" class="font-label text-label-sm">Level Track</span>
+        </button>
+      </div>
+
+      <!-- VARIANT A: Score Categories (Player Cards with Section-Grouped Steppers) -->
+      <section id="view-categories" aria-label="Player score cards" class="flex flex-col gap-lg"></section>
+
+      <!-- VARIANT B: Level Track (10-pip trail on standard parchment shell, recolored in custom accent) -->
+      <section id="view-level" hidden aria-label="Level track players" class="flex flex-col gap-lg"></section>
+
+    </main>
+
+    <!-- Fixed Bottom Navigation -->
+    <nav aria-label="Match navigation" class="fixed bottom-0 left-1/2 -translate-x-1/2 w-full max-w-[390px] z-30 bg-wood wood-header text-on-wood border-t-2 border-ink px-sm py-xs grid grid-cols-3 gap-xs">
+      <button type="button" class="min-h-touch-min flex flex-col items-center justify-center gap-xs text-on-wood/80 hover:text-on-wood rounded">
+        <span class="material-symbols-outlined text-[22px]" aria-hidden="true">groups</span>
+        <span data-design-text-token="label-sm" class="font-label text-label-sm">Players</span>
+      </button>
+      <button type="button" aria-current="page" class="min-h-touch-min flex flex-col items-center justify-center gap-xs rounded bg-brass text-on-brass shadow-[0_2px_0_#1e1b19]">
+        <span class="material-symbols-outlined text-[22px]" aria-hidden="true">scoreboard</span>
+        <span data-design-text-token="label-sm" class="font-label text-label-sm">Scores</span>
+      </button>
+      <button type="button" class="min-h-touch-min flex flex-col items-center justify-center gap-xs text-on-wood/80 hover:text-on-wood rounded">
+        <span class="material-symbols-outlined text-[22px]" aria-hidden="true">leaderboard</span>
+        <span data-design-text-token="label-sm" class="font-label text-label-sm">Leaderboard</span>
+      </button>
+    </nav>
+
+  </div>
+
+  <script>
+    const players = [
+      {
+        id: 'ana',
+        name: 'Ana',
+        dotColor: '#6b1029',
+        scores: { links: 18, industry: 34, treasury: 9 },
+        level: 7
+      },
+      {
+        id: 'bruno',
+        name: 'Bruno',
+        dotColor: '#0a2540',
+        scores: { links: 14, industry: 28, treasury: 12 },
+        level: 5
+      }
+    ];
+
+    const sections = [
+      {
+        title: 'Network',
+        items: [
+          { key: 'links', icon: 'route', label: 'Rail & Canal Links' }
+        ]
+      },
+      {
+        title: 'Economy',
+        items: [
+          { key: 'industry', icon: 'factory', label: 'Industry Tiles' },
+          { key: 'treasury', icon: 'paid', label: 'Treasury & Loans' }
+        ]
+      }
+    ];
+
+    function totalScore(p) {
+      return Object.values(p.scores).reduce((sum, v) => sum + v, 0);
+    }
+
+    function stepCat(playerId, key, delta) {
+      const p = players.find((x) => x.id === playerId);
+      if (!p) return;
+      p.scores[key] = Math.max(0, p.scores[key] + delta);
+      renderCategoriesView();
+    }
+
+    function setPlayerLevel(playerId, lvl) {
+      const p = players.find((x) => x.id === playerId);
+      if (!p) return;
+      p.level = Math.max(1, Math.min(10, lvl));
+      renderLevelView();
+    }
+
+    function renderCategoriesView() {
+      const container = document.getElementById('view-categories');
+      container.innerHTML = '';
+
+      players.forEach((p) => {
+        const card = document.createElement('article');
+        card.className = 'bg-kraft text-on-kraft rounded border border-wood/30 shadow-[0_4px_0_#3d2410] p-lg flex flex-col gap-md';
+
+        let sectionsHtml = '';
+        sections.forEach((sec) => {
+          const rowsHtml = sec.items.map((item) => `
+            <div class="flex items-center justify-between gap-sm py-xs">
+              <div class="flex items-center gap-sm min-w-0">
+                <span class="w-8 h-8 rounded-sm bg-parchment border border-wood/25 text-terraforming-mars-accent inline-flex items-center justify-center shrink-0">
+                  <span class="material-symbols-outlined text-[18px]" aria-hidden="true">${item.icon}</span>
+                </span>
+                <span data-design-text-token="body-md" class="font-body text-body-md text-ink truncate">${item.label}</span>
+              </div>
+              <div class="flex items-center gap-xs shrink-0">
+                <button type="button" aria-label="Decrease ${item.label} for ${p.name}" onclick="stepCat('${p.id}', '${item.key}', -1)" class="w-touch-min h-touch-min rounded-sm bg-parchment border border-wood/30 text-wood inline-flex items-center justify-center active:translate-y-[1px]">
+                  <span class="material-symbols-outlined text-[20px]" aria-hidden="true">remove</span>
+                </button>
+                <span data-design-text-token="headline-md" class="font-score text-headline-md text-wood w-9 text-center tabular-nums">${p.scores[item.key]}</span>
+                <button type="button" aria-label="Increase ${item.label} for ${p.name}" onclick="stepCat('${p.id}', '${item.key}', 1)" class="w-touch-min h-touch-min rounded-sm bg-terraforming-mars-accent text-white shadow-[0_2px_0_#1e1b19] inline-flex items-center justify-center active:translate-y-[1px]">
+                  <span class="material-symbols-outlined text-[20px]" aria-hidden="true">add</span>
+                </button>
+              </div>
+            </div>
+          `).join('');
+
+          sectionsHtml += `
+            <div class="flex flex-col gap-xs pt-sm border-t border-wood/15">
+              <span data-design-text-token="label-sm" class="font-label text-label-sm text-light-on-surface-variant uppercase tracking-wider">${sec.title}</span>
+              ${rowsHtml}
+            </div>
+          `;
+        });
+
+        card.innerHTML = `
+          <header class="flex items-center justify-between gap-md">
+            <div class="flex items-center gap-sm min-w-0">
+              <span class="w-3.5 h-3.5 rounded-sm shrink-0 border border-ink/30" style="background-color: ${p.dotColor};"></span>
+              <h2 data-design-text-token="title-md" class="font-title text-title-md text-ink truncate">${p.name}</h2>
+            </div>
+            <div class="px-md py-xs rounded-sm bg-terraforming-mars-accent text-white shadow-[0_2px_0_#1e1b19] inline-flex items-center gap-xs">
+              <span data-design-text-token="headline-md" class="font-score text-headline-md tabular-nums">${totalScore(p)}</span>
+              <span data-design-text-token="label-sm" class="font-label text-label-sm">VP</span>
+            </div>
+          </header>
+          ${sectionsHtml}
+        `;
+        container.appendChild(card);
+      });
+    }
+
+    function renderLevelView() {
+      const container = document.getElementById('view-level');
+      container.innerHTML = '';
+
+      players.forEach((p) => {
+        const card = document.createElement('article');
+        card.className = 'bg-kraft text-on-kraft rounded border border-wood/30 shadow-[0_4px_0_#3d2410] p-lg flex flex-col gap-md';
+
+        let pipsHtml = '';
+        for (let i = 1; i <= 10; i++) {
+          const isCurrent = i === p.level;
+          const isReached = i < p.level;
+          const pipClass = isCurrent
+            ? 'min-h-touch-min rounded-sm bg-terraforming-mars-accent text-white border-2 border-ink shadow-[0_2px_0_#1e1b19] font-score text-headline-md inline-flex items-center justify-center'
+            : isReached
+              ? 'min-h-touch-min rounded-sm bg-terraforming-mars-accent/20 text-ink border border-terraforming-mars-accent/50 font-score text-title-md inline-flex items-center justify-center'
+              : 'min-h-touch-min rounded-sm bg-parchment text-wood/70 border border-wood/25 font-score text-title-md inline-flex items-center justify-center';
+          pipsHtml += `<button type="button" aria-label="Set ${p.name} to level ${i}" onclick="setPlayerLevel('${p.id}', ${i})" class="${pipClass}">${i}</button>`;
+        }
+
+        card.innerHTML = `
+          <header class="flex items-center justify-between gap-md">
+            <div class="flex items-center gap-sm min-w-0">
+              <span class="w-3.5 h-3.5 rounded-sm shrink-0 border border-ink/30" style="background-color: ${p.dotColor};"></span>
+              <h2 data-design-text-token="title-md" class="font-title text-title-md text-ink truncate">${p.name}</h2>
+            </div>
+            <div class="px-md py-xs rounded-sm bg-terraforming-mars-accent text-white shadow-[0_2px_0_#1e1b19] inline-flex items-center gap-xs">
+              <span data-design-text-token="label-sm" class="font-label text-label-sm">LVL</span>
+              <span data-design-text-token="headline-md" class="font-score text-headline-md tabular-nums">${p.level}</span>
+            </div>
+          </header>
+          <div class="grid grid-cols-5 gap-xs pt-sm border-t border-wood/15">
+            ${pipsHtml}
+          </div>
+        `;
+        container.appendChild(card);
+      });
+    }
+
+    function setTemplate(tpl) {
+      const catBtn = document.getElementById('tpl-cat-btn');
+      const lvlBtn = document.getElementById('tpl-lvl-btn');
+      const catView = document.getElementById('view-categories');
+      const lvlView = document.getElementById('view-level');
+      if (tpl === 'categories') {
+        catBtn.setAttribute('aria-selected', 'true');
+        lvlBtn.setAttribute('aria-selected', 'false');
+        catBtn.className = 'min-h-touch-min rounded bg-terraforming-mars-accent text-white shadow-[0_2px_0_#1e1b19] px-sm inline-flex items-center justify-center';
+        lvlBtn.className = 'min-h-touch-min rounded bg-transparent text-on-kraft hover:bg-parchment/60 px-sm inline-flex items-center justify-center';
+        catView.hidden = false;
+        lvlView.hidden = true;
+      } else {
+        lvlBtn.setAttribute('aria-selected', 'true');
+        catBtn.setAttribute('aria-selected', 'false');
+        lvlBtn.className = 'min-h-touch-min rounded bg-terraforming-mars-accent text-white shadow-[0_2px_0_#1e1b19] px-sm inline-flex items-center justify-center';
+        catBtn.className = 'min-h-touch-min rounded bg-transparent text-on-kraft hover:bg-parchment/60 px-sm inline-flex items-center justify-center';
+        catView.hidden = true;
+        lvlView.hidden = false;
+      }
+    }
+
+    let isPlaying = true;
+    function togglePlay() {
+      isPlaying = !isPlaying;
+      document.getElementById('play-icon').textContent = isPlaying ? 'pause' : 'play_arrow';
+    }
+
+    renderCategoriesView();
+    renderLevelView();
+  </script>
+
+
+</body></html>

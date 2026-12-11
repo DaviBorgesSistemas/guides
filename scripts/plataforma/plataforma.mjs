@@ -113,7 +113,7 @@ const loadProject = (dirName) => {
   const order = ['DOCUMENTACAO.md', 'ARQUITETURA.md', 'ROADMAP.md', 'DEBITOS-E-RISCOS.md', 'STITCH-PROMPTS.md'];
   docs.sort((a, b) => (order.indexOf(a.rel) + 1 || 99) - (order.indexOf(b.rel) + 1 || 99) || a.rel.localeCompare(b.rel));
   const htmls = files.filter((f) => /\.html?$/i.test(f) && !f.startsWith('design/') && !f.startsWith('assets/'));
-  const titleOf = (f) => readFileSync(join(root, f), 'utf8').match(/<title>([^<]*)<\/title>/i)?.[1]?.trim() || basename(f);
+  const titleOf = (f) => (readFileSync(join(root, f), 'utf8').match(/<title>([^<]*)<\/title>/i)?.[1]?.trim() || basename(f)).replace(/&amp;/g, '&');
   // Responsivo = tem layout de tablet ou desktop (media query com min-width >= 600px ou max-width >= 700px),
   // no HTML ou nos .css locais que ele carrega. Queries pequenas (<= 600px) só tiram a moldura de celular.
   const isResponsive = (f) => {
@@ -122,13 +122,16 @@ const loadProject = (dirName) => {
       .map((h) => posix.join(posix.dirname(f), h)).filter((h) => fileSet.has(h)).map((h) => readFileSync(join(root, h), 'utf8'));
     return [html, ...css].some((t) => [...t.matchAll(/@media[^{]*?\(\s*(min|max)-width\s*:\s*(\d+)px/gi)].some(([, k, v]) => (k.toLowerCase() === 'min' ? +v >= 600 : +v >= 700)));
   };
-  const protos = htmls.filter((f) => !/(^|\/)telas\//.test(f) || !fileSet.has(f.replace(/telas\/[^/]+$/, 'index.html'))).map((f) => ({ file: f, title: titleOf(f), responsive: isResponsive(f) }));
+  // Projeto com mais de um produto (web e app) traz uma prancha do Stitch por produto: o rótulo vem da pasta _web/_app.
+  const pranchaTitle = (f, nome) => { const m = /prancha/i.test(f) && /_(web|app)\//.exec(f); return m ? `${nome} ${m[1] === 'web' ? 'Web' : 'App'} — Prancha Visual` : null; };
+  const protos = htmls.filter((f) => !/(^|\/)telas\//.test(f) || !fileSet.has(f.replace(/telas\/[^/]+$/, 'index.html'))).map((f) => ({ file: f, title: pranchaTitle(f, name.trim()) ?? titleOf(f), responsive: isResponsive(f) }));
   const imgs = files.filter((f) => IMG.has(extname(f).toLowerCase()) && !f.startsWith('design/'));
   const assetHtml = files.filter((f) => f.startsWith('assets/') && /\.html?$/i.test(f));
   const logoFile = pick(files, ['assets/logo.svg', 'assets/icon.svg', 'assets/mark.svg', 'assets/icon.png', 'assets/logo-completo.png', 'assets/logo-simbolo.png']);
   const bannerFile = pick(files, ['assets/banner.svg']) ?? logoFile ?? imgs[0];
   return { dirName, slug: dirName.toLowerCase(), root, files, fileSet, name: name.trim(), tagline: rest.join(' — '), ficha,
-    estado: ficha.Estado ?? '', accent, accentDark, docs, protos, imgs, assetHtml, logoFile, bannerFile, hasDesign: fileSet.has('design/design-system.html') };
+    estado: ficha.Estado ?? '', accent, accentDark, docs, protos, imgs, assetHtml, logoFile, bannerFile, hasDesign: fileSet.has('design/design-system.html'),
+    pranchas: protos.filter((x) => /prancha/i.test(x.file)) };
 };
 
 // ---------- páginas ----------
@@ -192,7 +195,7 @@ const assetsPage = (p) => {
 const designPage = (p) => {
   const root = '../';
   return head(`Design · ${p.name}`, root, p.accent, p.accentDark) + `<body class="proj">${topbar(root)}<main class="wrap">${projectHeader(p, '', 'design')}
-<div class="vbar"><button data-d="design/design-system.html" class="on">Design System</button><button data-d="design/storybook.html">Storybook</button><a id="open" target="_blank" rel="noopener">Abrir em nova aba ↗</a></div>
+<div class="vbar"><button data-d="design/design-system.html" class="on">Design System</button><button data-d="design/storybook.html">Storybook</button>${p.pranchas.map((x) => `<button data-d="${esc(x.file)}">${esc(x.title)}</button>`).join('')}<a id="open" target="_blank" rel="noopener">Abrir em nova aba ↗</a></div>
 <div class="vstage tall"><iframe id="dframe" src="design/design-system.html" title="Design"></iframe></div></main>${tail(root)}`;
 };
 
@@ -203,7 +206,7 @@ const homePage = (ps) => {
   const card = (p) => `<a class="card" href="${p.slug}/index.html" data-q="${esc((p.name + ' ' + p.tagline + ' ' + p.estado + ' ' + (p.ficha.Stack ?? '')).toLowerCase())}" data-e="${esc(p.estado)}" style="${p.accent ? `--accent:${p.accent}` : ''}">
 <div class="cban">${p.bannerFile ? `<img src="${p.slug}/${esc(p.bannerFile)}" alt="" loading="lazy">` : ''}</div>
 <div class="cbody"><h3>${esc(p.name)}</h3><p>${esc(p.tagline)}</p><div class="chips">${chips(p)}</div>
-<div class="meta">${p.docs.length} docs · ${p.protos.length} protótipos · ${p.imgs.length} imagens${p.hasDesign ? ' · design' : ''}</div></div></a>`;
+<div class="meta">${p.docs.length} docs · ${p.protos.length} protótipos · ${p.imgs.length} imagens${p.hasDesign ? ' · design' : ''}${p.pranchas.length ? ' · prancha visual' : ''}</div></div></a>`;
   return head('Projetos', root, null) + `<body class="home">${topbar(root)}<main class="wrap">
 <section class="hero"><h1>Projetos</h1><p>${ps.length} projetos documentados: leia a documentação, abra os protótipos, veja logos, banners e o design system de cada um.</p>
 <div class="filters"><input id="fq" type="search" placeholder="Filtrar…"></div></section>

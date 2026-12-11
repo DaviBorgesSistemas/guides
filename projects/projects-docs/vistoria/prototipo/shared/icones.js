@@ -42,6 +42,21 @@ const ICONES = {
   sair: '<path d="M15 4h4a1 1 0 0 1 1 1v14a1 1 0 0 1-1 1h-4M10 17l5-5-5-5M15 12H3"/>',
   olho: '<path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/>',
   assinatura: '<path d="M3 17c3 0 4-6 6-6s1 6 3 6 2-3 4-3 2 3 5 3M3 21h18"/>',
+  // app de campo
+  fechar: '<path d="M6 6l12 12M18 6 6 18"/>',
+  microfone: '<rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/>',
+  sincronizar: '<path d="M20 11a8 8 0 0 0-14.5-4M4 4v4h4M4 13a8 8 0 0 0 14.5 4M20 20v-4h-4"/>',
+  perfil: '<circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/>',
+  lista: '<path d="M8 6h13M8 12h13M8 18h13M3 6h.01M3 12h.01M3 18h.01"/>',
+  desfazer: '<path d="M9 14 4 9l5-5"/><path d="M4 9h10a6 6 0 0 1 0 12h-3"/>',
+  lixo: '<path d="M4 7h16M10 11v6M14 11v6M6 7l1 13h10l1-13M9 7V4h6v3"/>',
+  digital: '<path d="M5 12a7 7 0 0 1 14 0M8 12a4 4 0 0 1 8 0v2a10 10 0 0 1-1.5 5M12 11v3a6 6 0 0 1-1 3M5 15a13 13 0 0 0 .5 3"/>',
+  caneta: '<path d="M4 20l1-4L16 5l3 3L8 19zM14 7l3 3"/>',
+  circulo: '<circle cx="12" cy="12" r="8"/>',
+  texto: '<path d="M5 6V4h14v2M12 4v16M9 20h6"/>',
+  ponteiro: '<path d="m4 3 7 17 2.5-7.5L21 10z"/>',
+  wifi: '<path d="M2 9a15 15 0 0 1 20 0M5 12.5a10 10 0 0 1 14 0M8.5 16a5 5 0 0 1 7 0M12 20h.01"/>',
+  rota: '<path d="M5 19a2 2 0 1 0 0-4 2 2 0 0 0 0 4zM19 9a2 2 0 1 0 0-4 2 2 0 0 0 0 4zM7 17h6a3 3 0 0 0 0-6h-2a3 3 0 0 1 0-6h6"/>',
 };
 
 document.body.insertAdjacentHTML('afterbegin',
