@@ -55,5 +55,77 @@ const Calc = {
     }
     return min;
   },
+  // ── Financiamento (AutoFin): taxas e tabela de amortização ──
+
+  // Taxa anual (fração) -> mensal equivalente: (1+a)^(1/12) - 1.
+  taxaMensal: anual => (1 + anual) ** (1 / 12) - 1,
+  taxaAnual: mensal => (1 + mensal) ** 12 - 1,
+
+  // Parcela fixa (Price): PV·i·(1+i)^n / ((1+i)^n - 1).
+  pmt(pv, i, n) {
+    if (i === 0) return pv / n;
+    const f = (1 + i) ** n;
+    return pv * i * f / (f - 1);
+  },
+
+  // Tabela de amortização. `tr` (fração ao mês) corrige o saldo antes dos juros; com tr = 0 é a tabela comum.
+  // Em cada linha: parc = juros + amortização (sem seguros); tr = correção do mês, já somada ao saldo.
+  cronograma(P, i, n, sac, tr = 0) {
+    const rows = [];
+    let saldo = P;
+    for (let k = 1; k <= n; k++) {
+      const corr = saldo * tr, base = saldo + corr, j = base * i;
+      const am = sac ? base / (n - k + 1) : this.pmt(base, i, n - k + 1) - j;
+      saldo = Math.max(base - am, 0);
+      rows.push({ k, parc: j + am, j, am, tr: corr, saldo });
+    }
+    return rows;
+  },
+
+  // Taxa r (por período) em que o valor presente das parcelas iguala `liquido` (CET quando as parcelas incluem encargos).
+  taxaInterna(liquido, parcelas) {
+    if (liquido <= 0) return null;
+    let lo = 0, hi = 1;
+    for (let t = 0; t < 100; t++) {
+      const mid = (lo + hi) / 2;
+      const v = parcelas.reduce((s, p, k) => s + p / (1 + mid) ** (k + 1), 0);
+      if (v > liquido) lo = mid; else hi = mid;
+    }
+    return (lo + hi) / 2;
+  },
+
+  // Valores de referência do imóvel (não são regra: a tela deixa editar). Frações ao mês.
+  // MIP: reta entre os dois exemplos citados (R$ 65/mês aos 30 anos e R$ 190/mês aos 60, para R$ 360 mil).
+  mipReferencia(idade) {
+    const a = Math.min(Math.max(idade, 18), 80);
+    const m30 = 65 / 360000, m60 = 190 / 360000;
+    return Math.max(m30 + (m60 - m30) * (a - 30) / 30, 0);
+  },
+
+  // Renda bruta mínima para a parcela caber no limite (padrão 30%).
+  rendaMinima: (parcela, limite = 0.30) => parcela / limite,
+
+  // Financiamento completo. i, tr, mip, dfi: frações ao mês. mip incide sobre o saldo devedor, dfi sobre o valor do bem,
+  // adm é R$/mês. Tarifas são pagas na contratação (fora do financiamento). Devolve null se não há o que financiar.
+  financiar({ valor, entrada, n, i, tr = 0, sac = false, mip = 0, dfi = 0, adm = 0, tarifas = 0 }) {
+    const P = valor - entrada;
+    if (!(P > 0) || !(n > 0)) return null;
+    const rows = this.cronograma(P, i, n, sac, tr);
+    let saldoAnt = P;
+    for (const r of rows) {
+      r.seg = mip * saldoAnt + dfi * valor + adm;
+      r.mes = r.parc + r.seg;
+      saldoAnt = r.saldo;
+    }
+    const soma = campo => rows.reduce((s, r) => s + r[campo], 0);
+    const totParc = soma("parc"), totSeg = soma("seg");
+    return {
+      P, n, rows, p1: rows[0].mes, pN: rows[n - 1].mes,
+      juros: soma("j"), correcao: soma("tr"), seguros: totSeg, totParc,
+      total: entrada + soma("mes") + tarifas,
+      custo: soma("mes") + tarifas - P,
+      cet: this.taxaInterna(P - tarifas, rows.map(r => r.mes)),
+    };
+  },
 };
 if (typeof module !== "undefined") module.exports = Calc;

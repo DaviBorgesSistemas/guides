@@ -16,7 +16,7 @@
 
 **Em uma frase:** um site com ferramentas pequenas para contas do dia a dia, que calculam no próprio navegador, sem cadastro.
 
-**Problema e público:** quem precisa decidir uma coisa prática (financiar um carro, abastecer, parcelar, rachar a conta, escolher um nome de bebê) e não quer planilha nem cadastro. As ferramentas explicam o resultado em português simples.
+**Problema e público:** quem precisa decidir uma coisa prática (financiar um carro, um imóvel ou outro bem, abastecer, parcelar, rachar a conta, escolher um nome de bebê) e não quer planilha nem cadastro. As ferramentas explicam o resultado em português simples.
 
 **Princípios**
 
@@ -29,12 +29,12 @@
 
 | Ferramenta | O que faz | Estado | Triagem |
 |---|---|---|---|
-| AutoFin | Price e SAC, IOF, CET e comparação de carros, com veredito e glossário | funciona (página própria, 1.086 linhas) | essencial |
+| AutoFin | Financiamento de **carro** (Price e SAC, IOF, CET, comparação de carros, conferência do vendedor), de **imóvel** (taxa ao ano, TR, seguros MIP e DFI, renda mínima) e de **outro bem**, com tabela de amortização e glossário | funciona (página própria, 1.408 linhas) | essencial |
 | Álcool ou gasolina | Compara pelo consumo do carro ou, sem ele, pela regra dos 70% | protótipo | essencial |
 | À vista ou parcelado | Juro embutido e valor presente das parcelas | protótipo | essencial |
 | Rachar a conta | Divisão por item, com 10% de serviço opcional | protótipo | essencial |
 | Santo, novela, literatura | Nomes de bebê pelo dia e mês de nascimento (366 datas) | funciona (página própria, ~172 KB) | essencial |
-| Financiamento de imóvel, juros compostos, custo de viagem, conversor de unidades, dias entre datas, sorteador e amigo secreto, material de obra | ideias para depois | não começado | depois |
+| Juros compostos, custo de viagem, conversor de unidades, dias entre datas, sorteador e amigo secreto, material de obra | ideias para depois | não começado | depois |
 | Salário, férias e rescisão | exigem atualizar tabelas todo ano | não começado | cortar do MVP |
 
 **MVP:** as cinco ferramentas no ar, no celular, com o visual unificado. **Pronto quando** o site está publicado e as cinco páginas abrem e calculam no celular.
@@ -44,7 +44,7 @@
 | Tela | O que se faz nela |
 |---|---|
 | Início (`index.html`) | Escolher uma das cinco ferramentas numa grade de cartões (3 colunas no computador, AutoFin em destaque); trocar o tema |
-| AutoFin | Responder carro, entrada, prazo e taxa; ver parcela, total, CET e veredito; conferir a parcela do vendedor |
+| AutoFin | Escolher o que financiar (carro, imóvel ou outro bem); responder valor, entrada, prazo e taxa; ver parcela, total, CET e veredito; ver e copiar a tabela de amortização; no carro, conferir a parcela do vendedor; no imóvel, ver a renda mínima necessária |
 | Álcool ou gasolina | Informar os dois preços e, opcionalmente, o consumo de cada um; ver qual abastecer |
 | À vista ou parcelado | Informar o preço à vista, parcelas, valor da parcela, quando começa e quanto o dinheiro rende; ver qual compensa |
 | Rachar a conta | Adicionar pessoas e itens, marcar quem dividiu cada item e ver quanto cada um paga |
@@ -68,10 +68,13 @@ As regras estão em [calc.js](calc.js) e testadas em [calc.test.js](calc.test.js
 4. **À vista ou parcelado:** compara o preço à vista com o **valor presente** das parcelas à taxa de rendimento informada. Parcelas no ato ou 30 dias depois mudam o desconto. O limite é de 420 parcelas.
 5. **Juro embutido:** é a taxa mensal que iguala o valor presente das parcelas ao preço à vista, achada por bisseção (100 passos, até 1.000% ao mês). Retorna 0 se o total das parcelas não passa do preço à vista, e "não calculável" se a taxa não existe.
 6. **Imposto sobre o rendimento** do dinheiro não entra no cálculo (o resultado avisa).
+7. **Financiamento (AutoFin):** taxa anual vira mensal por `(1 + anual)^(1/12) − 1`; a parcela Price é `PV·i·(1+i)^n / ((1+i)^n − 1)` e o SAC amortiza `saldo ÷ meses que faltam`. A **TR** (campo editável, padrão 0) corrige o saldo antes dos juros. A tabela de amortização (nº, prestação, juros, amortização, saldo devedor) soma, nas amortizações, o valor financiado mais a correção da TR.
+8. **Imóvel:** o seguro mensal é `MIP × saldo + DFI × valor do imóvel + taxa de administração`; MIP, DFI, taxa, TR, cota (80% no SAC e 70% na Price), teto do SFH (R$ 2,25 milhões), prazo máximo (35 anos) e limite de 30% da renda são **valores de referência editáveis, nunca regra fixa**, mostrados com a data de conferência e o aviso de que a simulação oficial do banco é a que vale. **Renda mínima** = 1ª parcela com seguros ÷ 0,30. Não inclui FGTS nem linhas subsidiadas.
+9. **Outro bem:** mesmo motor, sem IOF nem seguros; tarifas opcionais pagas na contratação (entram no CET e no total).
 
 ## 5. Dados e arquitetura
 
-Sem backend nem banco. As páginas importam `calc.js` (funções puras, também exportadas para o Node), `shared/tema.js`, `shared/icones.js` e o CSS comum. A única persistência é o tema, em `localStorage` (chave `carro_theme`, compartilhada com o AutoFin). O Santo, novela, literatura usa `shared/ui.css` inteiro (só o CSS do que é só dele fica na página). O AutoFin continua com o próprio CSS de componentes, mas já usa `shared/base.css` (tokens, cabeçalho, hero e ícones), então tem o mesmo visual e o mesmo tema. Os ícones são um sprite SVG em `shared/icones.js` (e não um `.svg`, porque `<use href="arquivo.svg#id">` não funciona abrindo a página do disco).
+Sem backend nem banco. As páginas (inclusive o AutoFin, para taxas, Price, SAC, TR, seguros, CET e renda mínima) importam `calc.js` (funções puras, também exportadas para o Node), `shared/tema.js`, `shared/icones.js` e o CSS comum. A única persistência é o tema, em `localStorage` (chave `carro_theme`, compartilhada com o AutoFin); o AutoFin também guarda a simulação (chave `carro_fin_v3`: tipo, campos, carros e perguntas marcadas). O Santo, novela, literatura usa `shared/ui.css` inteiro (só o CSS do que é só dele fica na página). O AutoFin continua com o próprio CSS de componentes, mas já usa `shared/base.css` (tokens, cabeçalho, hero e ícones), então tem o mesmo visual e o mesmo tema. Os ícones são um sprite SVG em `shared/icones.js` (e não um `.svg`, porque `<use href="arquivo.svg#id">` não funciona abrindo a página do disco).
 
 ```
 utilitarios/
@@ -102,7 +105,7 @@ utilitarios/
 | AutoFin / Combustível / Parcelar / Rachar / Santo-novela | `#0f9d54` / `#d97706` / `#2563eb` / `#c2415b` / `#7c5cd6` (nas páginas, o combustível usa `#b45309` para o texto passar no contraste) |
 | Sucesso / atenção / erro | `#09723d` / `#a34a07` / `#b83550` (`#35d585` / `#f5b44a` / `#ff8fa5` no escuro) |
 
-Tipografia do sistema (sem fonte externa); ícones SVG: carro, bomba de combustível, cartão, recibo e livro aberto nos cartões. Os prompts para o Google Stitch estão em [STITCH-PROMPTS.md](STITCH-PROMPTS.md).
+Tipografia do sistema (sem fonte externa); ícones SVG: carro, casa, caixa, bomba de combustível, cartão, recibo e livro aberto. Os prompts para o Google Stitch estão em [STITCH-PROMPTS.md](STITCH-PROMPTS.md).
 
 ## 7. Como rodar ou visualizar
 
@@ -122,6 +125,7 @@ A [ORDEM-PROJETOS.md](../../ORDEM-PROJETOS.md) recomenda publicar o AutoFin prim
 ## 9. Pontos em aberto
 
 - [ ] Revisar a triagem da seção 2.
+- [ ] AutoFin v2: conferir os valores de referência do imóvel com uma fonte oficial (o DFI de 0,007% ao mês é estimativa nossa; os demais vêm de blogs e simuladores que divergem) e atualizar `REF.data` quando reconferir. Decidir se FGTS e linhas subsidiadas entram.
 - [ ] Testar no celular e publicar.
 - [x] Unificar o visual do AutoFin e do Santo/Novela com as outras três (cabeçalho, tokens, tema e ícones; o AutoFin ainda tem CSS de componentes próprio).
 - [ ] Gerar as telas no Stitch com o [STITCH-PROMPTS.md](STITCH-PROMPTS.md) e comparar com o código.
@@ -137,11 +141,11 @@ A [ORDEM-PROJETOS.md](../../ORDEM-PROJETOS.md) recomenda publicar o AutoFin prim
 | Arquivo | Conteúdo |
 |---|---|
 | [index.html](index.html) | Página inicial: hero, grade com os cinco cartões e três provas de valor |
-| [calc.js](calc.js) e [calc.test.js](calc.test.js) | Cálculos puros e os testes (`node calc.test.js`) |
+| [calc.js](calc.js) e [calc.test.js](calc.test.js) | Cálculos puros (inclui os do financiamento) e os testes (`node calc.test.js`) |
 | [shared/](shared/) | `base.css` e `ui.css` (visual), `icones.js` (ícones SVG), `tema.js` (tema) e `motion.css` e `motion.js` (movimento) compartilhados |
 | [combustivel/](combustivel/), [parcelar/](parcelar/), [rachar/](rachar/) | As três ferramentas novas |
 | [STITCH-PROMPTS.md](STITCH-PROMPTS.md) | Prompts em inglês para gerar as telas no Google Stitch |
-| [autofin/](autofin/) | Simulador de financiamento e a [documentação dele](autofin/carro_financiamento-DOCUMENTACAO.md) |
+| [autofin/](autofin/) | Simulador de financiamento (carro, imóvel e outro bem) e a [documentação dele](autofin/carro_financiamento-DOCUMENTACAO.md) |
 | [santo-novela/](santo-novela/) | Sugestor de nomes e a [documentação dele](santo-novela/DOCUMENTACAO.md) |
 | [assets/](assets/) | Logo, símbolo e banner |
 | [design/design-system.html](design/design-system.html) e [design/storybook.html](design/storybook.html) | Design system (cores, fontes, formas) e catálogo de componentes, gerados de [design/design.json](design/design.json) com `node scripts/gtw proto projeto <pasta>` |

@@ -1,0 +1,156 @@
+<!doctype html><html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Utilitários — o que foi feito e ideias futuras · Utilitários</title><link rel="stylesheet" href="../_static/app.css">
+<style>:root{--accent:#0f7a5a}html[data-theme=dark]{--accent:#35d585}</style>
+<script>(function(){var t=localStorage.getItem('pd-theme')||(matchMedia('(prefers-color-scheme:dark)').matches?'dark':'light');document.documentElement.dataset.theme=t})()</script></head><body class="proj"><header class="top"><a class="brand" href="../index.html"><span class="dot"></span>Projetos</a>
+<div class="search"><input id="q" type="search" placeholder="Buscar em todos os projetos…" autocomplete="off"><div id="res" hidden></div></div>
+<button id="theme" type="button" title="Alternar claro/escuro">◐</button></header>
+<main class="wrap"><section class="phead"><img class="plogo" src="assets/logo.svg" alt=""><div><h1>Utilitários</h1><p>contas e decisões rápidas, num site só</p><div class="chips"><span class="chip estado e-prototipo">prototipo</span><span class="chip">Web</span></div></div></section>
+<nav class="tabs"><a href="index.html" class="on">Documentação</a><a href="_prototipos.html" class="">Protótipos <small>6</small></a><a href="_assets.html" class="">Assets <small>3</small></a><a href="_design.html" class="">Design</a></nav>
+<div class="cols"><aside class="docs"><b>Documentos</b><a href="index.html" class="">Documentação<small>DOCUMENTACAO.md</small></a><a href="STITCH-PROMPTS.html" class="">Prompts do Stitch<small>STITCH-PROMPTS.md</small></a><a href="autofin/carro_financiamento-DOCUMENTACAO.html" class="">AutoFin: financiamento sem susto (carro_financiamento_facil.<small>autofin/carro_financiamento-DOCUMENTACAO.md</small></a><a href="README.html" class="on">Utilitários — o que foi feito e ideias futuras<small>README.md</small></a><a href="santo-novela/DOCUMENTACAO.html" class="">Santo, Novela, Literatura - sugestor de nomes por data de na<small>santo-novela/DOCUMENTACAO.md</small></a></aside>
+<article class="md"><h1 id="utilitários-o-que-foi-feito-e-ideias-futuras">Utilitários — o que foi feito e ideias futuras<a class="anchor" href="#utilitários-o-que-foi-feito-e-ideias-futuras" aria-label="link para esta seção">#</a></h1>
+<p>Duas partes: o que já foi feito a partir desta lista (a <strong>Versão 2 do AutoFin</strong>, abaixo) e as ideias que continuam para o futuro. <strong>As ideias da tabela não estão implementadas nem planejadas para agora</strong>; é só um lugar para guardar as referências e a análise de viabilidade. O que existe hoje está na <a href="index.html">DOCUMENTACAO.md</a>.</p>
+<p><strong>Critério de viabilidade:</strong> a ferramenta cabe no projeto se roda 100% no navegador, sem cadastro e sem servidor (os princípios da seção 1 da DOCUMENTACAO), e se a matemática pode ficar em <code>calc.js</code> com teste em <code>calc.test.js</code>.</p>
+<blockquote>
+<p><strong>Nota:</strong> a análise abaixo vem do nome de cada página e do que o projeto já tem. As páginas de referência não foram abertas; ao implementar, vale ver o que cada uma mostra para decidir o que copiar e o que simplificar.</p>
+</blockquote>
+<div class="tw"><table>
+<thead>
+<tr>
+<th>Ideia</th>
+<th>Referência</th>
+<th>Viabilidade</th>
+<th>Observação</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Contador de dias (dias entre datas)</td>
+<td><a href="https://www.invertexto.com/contador-de-dias" target="_blank" rel="noopener">contador-de-dias</a></td>
+<td>Alta, esforço pequeno</td>
+<td>Conta de datas pura. Cuidado com fuso e horário de verão: calcular em UTC, só com a data. Já está na lista de ideias da DOCUMENTACAO</td>
+</tr>
+<tr>
+<td>Timer Pomodoro</td>
+<td><a href="https://www.invertexto.com/pomodoro-timer" target="_blank" rel="noopener">pomodoro-timer</a></td>
+<td>Alta, esforço pequeno</td>
+<td>Não usa cálculo, é um relógio. Medir o tempo pela hora de término e não por contagem de <code>setInterval</code>, porque aba em segundo plano atrasa o intervalo. Aviso sonoro é simples; notificação do sistema pede permissão do navegador, então fica opcional</td>
+</tr>
+<tr>
+<td>Sorteio</td>
+<td><a href="https://www.invertexto.com/sorteio" target="_blank" rel="noopener">sorteio</a></td>
+<td>Alta, esforço pequeno</td>
+<td>Sortear números ou nomes sem repetição. Usar <code>crypto.getRandomValues</code> (não <code>Math.random</code>) e evitar viés de módulo. Já está na lista de ideias da DOCUMENTACAO (sorteador e amigo secreto)</td>
+</tr>
+<tr>
+<td>Dado online</td>
+<td><a href="https://www.invertexto.com/dado-online" target="_blank" rel="noopener">dado-online</a></td>
+<td>Alta, esforço pequeno</td>
+<td>O mesmo sorteio, com faces e quantidade de dados. Dá para juntar com o Sorteio numa página só (&quot;Sorteios e dados&quot;)</td>
+</tr>
+<tr>
+<td>Conversor de medidas</td>
+<td><a href="https://www.invertexto.com/conversor-de-medidas" target="_blank" rel="noopener">conversor-de-medidas</a></td>
+<td>Alta, esforço pequeno a médio</td>
+<td>Tabela de fatores por categoria (comprimento, massa, volume, área, velocidade…) testada em <code>calc.test.js</code>. Temperatura é a exceção, porque não é só multiplicar. Já está na lista de ideias da DOCUMENTACAO</td>
+</tr>
+<tr>
+<td>Cálculo de IMC</td>
+<td><a href="https://www.invertexto.com/calcular-imc" target="_blank" rel="noopener">calcular-imc</a></td>
+<td>Alta, esforço pequeno</td>
+<td>Fórmula simples e faixas da OMS. Por ser saúde, mostrar um aviso de que o IMC é só uma triagem e não diagnóstico, e tratar bem crianças e idosos (as faixas de adulto não valem para eles)</td>
+</tr>
+<tr>
+<td>Cálculo gasolina ou etanol</td>
+<td><a href="https://www.invertexto.com/calculo-gasolina-etanol" target="_blank" rel="noopener">calculo-gasolina-etanol</a></td>
+<td><strong>Já existe</strong></td>
+<td>É o &quot;Álcool ou gasolina&quot; (<code>combustivel/</code>). Só comparar a página de referência com a nossa para ver se falta algo</td>
+</tr>
+<tr>
+<td>Cálculo de combustível</td>
+<td><a href="https://www.invertexto.com/calculo-combustivel" target="_blank" rel="noopener">calculo-combustivel</a></td>
+<td>Alta, esforço pequeno</td>
+<td>Provável custo de uma viagem: distância, consumo e preço do litro dão litros e gasto. Casa com a ideia &quot;custo de viagem&quot; da DOCUMENTACAO e pode virar uma aba do &quot;Álcool ou gasolina&quot;</td>
+</tr>
+</tbody></table></div>
+<h2 id="feito-versão-2-do-autofin-genérico-e-de-imóvel">Feito: Versão 2 do AutoFin (genérico e de imóvel)<a class="anchor" href="#feito-versão-2-do-autofin-genérico-e-de-imóvel" aria-label="link para esta seção">#</a></h2>
+<p><strong>Estado: feito (dez/2026).</strong> Em vez de criar um segundo simulador, o AutoFin ganhou um seletor <strong>&quot;O que você vai financiar&quot;</strong>: <strong>Carro</strong> (o que já existia, sem mudança de comportamento), <strong>Imóvel</strong> e <strong>Outro bem</strong> (genérico). Os três usam o mesmo motor de Price e SAC, agora em <code>calc.js</code> com testes; mudam os campos, os encargos e os alertas. Os três mostram a <strong>tabela de amortização completa</strong>, que se copia em CSV. A documentação da implementação está em <a href="autofin/carro_financiamento-DOCUMENTACAO.html">autofin/carro_financiamento-DOCUMENTACAO.md</a>. A pesquisa que guiou a implementação segue abaixo, com as fontes.</p>
+<h3 id="o-que-a-referência-faz">O que a referência faz<a class="anchor" href="#o-que-a-referência-faz" aria-label="link para esta seção">#</a></h3>
+<p>O <a href="https://www.invertexto.com/simulador-de-financiamento" target="_blank" rel="noopener">simulador do Invertexto</a> é <strong>genérico e básico</strong>: pede valor, entrada, número de prestações e taxa ao mês, e deixa escolher Price ou SAC (diz que Price é mais usado em automóvel e SAC em imóvel). Mostra prestação, total de juros, total devido e a tabela de amortização (nº, prestação, juros, amortização, saldo devedor). A página não cita seguro, tarifa, IOF, CET nem TR, e não separa carro de imóvel. <em>Só li o HTML estático; o cálculo roda em JavaScript, então não vi a tela funcionando.</em> Nosso AutoFin já fazia mais (IOF, CET, comparação, conferir o vendedor); da referência foi levada a <strong>tabela de amortização completa</strong> (nº, prestação, juros, amortização, saldo devedor), agora nos três tipos.</p>
+<h3 id="o-que-muda-em-cada-tipo-implementado">O que muda em cada tipo (implementado)<a class="anchor" href="#o-que-muda-em-cada-tipo-implementado" aria-label="link para esta seção">#</a></h3>
+<div class="tw"><table>
+<thead>
+<tr>
+<th></th>
+<th>Carro (hoje)</th>
+<th>Imóvel (novo)</th>
+<th>Outro bem (novo)</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Campos</td>
+<td>preço, entrada, prazo (12 a 72x), taxa ao mês</td>
+<td>valor do imóvel, entrada, prazo em anos (até 35), taxa <strong>ao ano</strong>, idade, renda</td>
+<td>valor, entrada, prazo, taxa ao mês</td>
+</tr>
+<tr>
+<td>Entrada mínima</td>
+<td>livre</td>
+<td>20% (cota de financiamento de 80%)</td>
+<td>livre</td>
+</tr>
+<tr>
+<td>Sistema</td>
+<td>Price (padrão) ou SAC</td>
+<td>SAC (padrão) ou Price</td>
+<td>Price (padrão) ou SAC</td>
+</tr>
+<tr>
+<td>Correção</td>
+<td>não tem</td>
+<td><strong>TR</strong> somada aos juros (valor configurável, pode ser 0)</td>
+<td>não tem</td>
+</tr>
+<tr>
+<td>Encargos</td>
+<td>IOF, tarifas, seguro prestamista</td>
+<td>seguro <strong>MIP</strong> (morte e invalidez, varia com a idade), seguro <strong>DFI</strong> (danos ao imóvel), taxa de administração mensal; sem IOF</td>
+<td>tarifas opcionais</td>
+</tr>
+<tr>
+<td>Alerta</td>
+<td>parcela contra a renda</td>
+<td>primeira parcela contra a renda: <strong>limite de 30%</strong></td>
+<td>nenhum</td>
+</tr>
+<tr>
+<td>Resultado</td>
+<td>parcela, total, CET, veredito</td>
+<td>primeira e última parcela (SAC), total, CET, <strong>renda mínima necessária</strong> (parcela ÷ 0,30)</td>
+<td>parcela, total, juros</td>
+</tr>
+</tbody></table></div>
+<h3 id="o-que-a-pesquisa-trouxe">O que a pesquisa trouxe<a class="anchor" href="#o-que-a-pesquisa-trouxe" aria-label="link para esta seção">#</a></h3>
+<p>Fontes são sobretudo blogs e simuladores, e <strong>os números divergem</strong>. Por isso o v2 deixa <strong>taxas, seguros e limites como campos editáveis, com valores de referência, e nunca como regra fixa</strong>, e diz na tela que a simulação oficial do banco é a que vale.</p>
+<ul>
+<li><strong>Cota de financiamento:</strong> a Caixa financia até 80% do imóvel no SAC e até 70% na Price, no SFH, com teto de imóvel de R$ 2,25 milhões. A entrada mínima, portanto, é 20% no SAC e 30% na Price.</li>
+<li><strong>Prazo máximo:</strong> 420 meses (35 anos).</li>
+<li><strong>Taxa de juros:</strong> varia de cerca de 10% a 12% ao ano mais TR, conforme a linha (SFH, SFI, pró-cotista) e o relacionamento com o banco; as fontes divergem em quase todos os números.</li>
+<li><strong>TR</strong> soma-se aos juros e eleva o valor pago ao longo do tempo.</li>
+<li><strong>Seguros:</strong> MIP varia muito com a idade (um exemplo citado: cerca de R$ 65 por mês aos 30 anos e R$ 190 aos 60, para R$ 360 mil financiados). DFI varia com o valor do imóvel. Taxa de administração: cerca de R$ 25 por mês.</li>
+<li><strong>Regra dos 30%:</strong> a primeira parcela não deve passar de 30% da renda bruta comprovada (alguns bancos aceitam até 35%).</li>
+<li><strong>Conversão de taxa:</strong> taxa mensal = (1 + taxa anual)^(1/12) − 1. O SAC amortiza valor financiado ÷ prazo por mês; a Price usa a parcela fixa PMT = PV × i(1+i)^n ÷ ((1+i)^n − 1).</li>
+<li><strong>Comparar pelo CET</strong>, não pela taxa nominal: uma taxa menor pode ter CET maior por causa dos seguros.</li>
+</ul>
+<p>Fontes: <a href="https://www.cnnbrasil.com.br/branded-content/economia/negocios/10-regras-essenciais-para-financiar-um-imovel-novo-pela-caixa-em-2026/" target="_blank" rel="noopener">10 regras para financiar um imóvel pela Caixa em 2026 (CNN Brasil)</a> · <a href="https://borainvestir.b3.com.br/noticias/do-minha-casa-minha-vida-ao-alto-padrao-veja-as-taxas-de-juros-para-financiar-imovel-pela-caixa/" target="_blank" rel="noopener">taxas de juros da Caixa (Bora Investir, B3)</a> · <a href="https://calculadorabrasil.com.br/?p=1365" target="_blank" rel="noopener">simulador SAC e Price (Calculadora Brasil)</a> · <a href="https://www.serasa.com.br/calculadoras/simulador-financiamento-imobiliario/" target="_blank" rel="noopener">simulador da Serasa</a> · <a href="https://valorfinal.com.br/guia/financiamento-imobiliario-do-zero" target="_blank" rel="noopener">guia do financiamento imobiliário (Valor Final)</a>.</p>
+<h3 id="decisões-tomadas-e-pendências">Decisões tomadas e pendências<a class="anchor" href="#decisões-tomadas-e-pendências" aria-label="link para esta seção">#</a></h3>
+<ul>
+<li><strong>Data de conferência:</strong> os valores de referência aparecem na tela com a data (<code>REF.data</code>, &quot;dez/2026&quot;), e a data é fixa no código: atualizar quando reconferir.</li>
+<li><strong>FGTS e linhas subsidiadas (Minha Casa, Minha Vida):</strong> ficaram <strong>de fora</strong>, porque têm regras próprias.</li>
+<li><strong>Escopo:</strong> em vez de começar só pela tabela de amortização, entraram juntos a tabela (nos três tipos), o imóvel e o outro bem.</li>
+<li><strong>Pendência:</strong> só o MIP (dois exemplos) e a taxa de administração têm número nas fontes. O DFI de referência (0,007% ao mês do valor do imóvel) é uma estimativa nossa; conferir com uma fonte oficial.</li>
+</ul>
+<h2 id="o-que-sobra-de-duplicado">O que sobra de duplicado<a class="anchor" href="#o-que-sobra-de-duplicado" aria-label="link para esta seção">#</a></h2>
+<p>Três das ideias já tinham entrada na lista da DOCUMENTACAO (dias entre datas, sorteador, conversor de unidades) e uma se sobrepõe ao que existe (gasolina ou etanol). O simulador de financiamento já foi absorvido pelo AutoFin. Ao implementar, tirar da lista da DOCUMENTACAO o que passar a existir, para as duas listas não divergirem.</p>
+<p>Mais referências serão acrescentadas aqui.</p>
+<footer class="src">Origem: <code>projects-docs/utilitarios/README.md</code></footer></article>
+<aside class="toc"><b>Nesta página</b><a class="d2" href="#feito-versão-2-do-autofin-genérico-e-de-imóvel">Feito: Versão 2 do AutoFin (genérico e de imóvel)</a><a class="d3" href="#o-que-a-referência-faz">O que a referência faz</a><a class="d3" href="#o-que-muda-em-cada-tipo-implementado">O que muda em cada tipo (implementado)</a><a class="d3" href="#o-que-a-pesquisa-trouxe">O que a pesquisa trouxe</a><a class="d3" href="#decisões-tomadas-e-pendências">Decisões tomadas e pendências</a><a class="d2" href="#o-que-sobra-de-duplicado">O que sobra de duplicado</a></aside></div></main>
+<script type="module">window.PD_MERMAID="https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.esm.min.mjs"</script><script>window.PD_ROOT="../"</script><script src="../_static/app.js"></script></body></html>

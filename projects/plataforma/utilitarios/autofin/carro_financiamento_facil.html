@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
 <meta name="color-scheme" content="light dark">
-<title>Financiamento de carro sem susto</title>
+<title>AutoFin: financiamento sem susto</title>
 <script>
 (function () {
   var t = null;
@@ -30,6 +30,7 @@ html { scroll-behavior: smooth; }
 
 .red { color: var(--red); } .grn { color: var(--green); }
 
+[hidden] { display: none !important; }
 /* ── Topo (o cabeçalho .topo vem de base.css) ── */
 .tnav { display: flex; gap: 2px; flex: 1; overflow-x: auto; scrollbar-width: none; margin-left: var(--s2); }
 .tnav::-webkit-scrollbar { display: none; }
@@ -108,6 +109,11 @@ details[open] > summary::before { transform: rotate(45deg); }
 .chk input { accent-color: var(--green); width: 20px; height: 20px; flex-shrink: 0; margin-top: 1px; }
 .seg { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
 .seg .chip { border-radius: var(--rs); text-align: center; margin-top: 0; }
+.seg.t3 { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+.seg.t3 .chip { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 6px; min-height: 68px; padding: 10px 6px; }
+.seg.t3 .chip svg.i { width: 22px; height: 22px; }
+.am-bar { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; justify-content: space-between; }
+.am-bar .btn { padding: 8px 16px; margin-left: auto; }
 
 /* ── Resumo ao vivo ── */
 .live { position: sticky; top: 74px; background: var(--card); border-radius: var(--r); box-shadow: var(--sh); padding: 20px; border-top: 5px solid var(--green); }
@@ -139,6 +145,7 @@ section.blk { margin-top: 30px; scroll-margin-top: 74px; }
 
 .cards { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 300px), 1fr)); gap: 16px; }
 .card { background: var(--card); border-radius: var(--r); box-shadow: var(--sh); padding: 20px; min-width: 0; }
+.cards.solo { grid-template-columns: minmax(0, 560px); }
 .card.best { box-shadow: 0 0 0 3px var(--green), var(--sh); }
 .c-top { display: flex; align-items: center; gap: 9px; flex-wrap: wrap; }
 .c-dot { width: 13px; height: 13px; border-radius: 50%; flex-shrink: 0; }
@@ -360,8 +367,8 @@ details[open] > div, details[open] > .rw { animation: rise .4s var(--ease) backw
   <nav class="tnav" aria-label="Seções">
     <a href="#sec-simular">Simular</a>
     <a href="#sec-resultado">Resultado</a>
-    <a href="#sec-vendedor">Conferir vendedor</a>
-    <a href="#sec-perguntas">Perguntas</a>
+    <a href="#sec-vendedor" data-t="carro">Conferir vendedor</a>
+    <a href="#sec-perguntas" data-t="carro">Perguntas</a>
     <a href="#sec-direitos">Seus direitos</a>
     <a href="#sec-gloss">Glossário</a>
   </nav>
@@ -371,9 +378,9 @@ details[open] > div, details[open] > .rw { animation: rise .4s var(--ease) backw
 <div class="wrap">
 
   <div class="hero">
-    <p class="kick">Financiamento de carro</p>
-    <h1>Vai financiar um carro? Descubra quanto ele realmente vai custar.</h1>
-    <p>Responda 4 perguntas simples. Mostramos, em português claro, o total que você vai pagar — e se a proposta do vendedor é justa ou tem pegadinha.</p>
+    <p class="kick">Financiamento de carro, imóvel e outros bens</p>
+    <h1>Vai financiar? Descubra quanto vai realmente custar.</h1>
+    <p>Escolha o que você vai financiar e responda poucas perguntas. Mostramos, em português claro, o total que você vai pagar e a tabela de amortização. No carro, também conferimos se a proposta do vendedor é justa.</p>
     <ul>
       <li><svg class="i" aria-hidden="true"><use href="#i-check"/></svg>Grátis e sem cadastro</li>
       <li><svg class="i" aria-hidden="true"><use href="#i-check"/></svg>Seus dados ficam só neste aparelho</li>
@@ -386,12 +393,21 @@ details[open] > div, details[open] > .rw { animation: rise .4s var(--ease) backw
     <div class="steps">
 
       <section class="step">
+        <div class="st-h"><div><h2>O que você vai financiar?</h2><p class="st-d">Os três usam a mesma conta (Price ou SAC); mudam os campos, os encargos e os avisos.</p></div></div>
+        <div class="seg t3" id="tipoTabs" role="group" aria-label="O que você vai financiar">
+          <button class="chip" type="button" data-tipo="carro"><svg class="i" aria-hidden="true"><use href="#i-car"/></svg>Carro</button>
+          <button class="chip" type="button" data-tipo="imovel"><svg class="i" aria-hidden="true"><use href="#i-home"/></svg>Imóvel</button>
+          <button class="chip" type="button" data-tipo="outro"><svg class="i" aria-hidden="true"><use href="#i-box"/></svg>Outro bem</button>
+        </div>
+      </section>
+
+      <section class="step" data-t="carro">
         <div class="st-h"><span class="st-n">1</span><div><h2>Qual carro você quer comprar?</h2><p class="st-d">Digite o nome e o preço anunciado pela loja. Pode colocar mais de um carro para comparar.</p></div></div>
         <div id="carRows"></div>
         <button class="btn-ghost" id="addCar" type="button">+ Comparar com outro carro</button>
       </section>
 
-      <section class="step">
+      <section class="step" data-t="carro">
         <div class="st-h"><span class="st-n">2</span><div><h2>Quanto você dá de entrada?</h2><p class="st-d">É o dinheiro que você paga na hora. Quanto maior, menos juros você paga depois.</p></div></div>
         <div class="inrow">
           <input id="eSlider" type="range" min="0" max="80" step="1" value="22" aria-label="Entrada em porcentagem">
@@ -401,13 +417,13 @@ details[open] > div, details[open] > .rw { animation: rise .4s var(--ease) backw
         <p class="st-i" id="eInfo"></p>
       </section>
 
-      <section class="step">
+      <section class="step" data-t="carro">
         <div class="st-h"><span class="st-n">3</span><div><h2>Em quantas vezes quer pagar?</h2><p class="st-d">Toque no prazo. Embaixo de cada um mostramos a parcela e o total que você pagaria.</p></div></div>
         <div class="pzs" id="prazoTabs"></div>
         <p class="st-i" id="pzInfo"></p>
       </section>
 
-      <section class="step">
+      <section class="step" data-t="carro">
         <div class="st-h"><span class="st-n">4</span><div><h2>Qual a taxa de juros?</h2><p class="st-d">Se o vendedor já falou, digite abaixo. Se não, deixe a <button type="button" class="hp" data-help="mkt">média do mercado</button> e depois confira a proposta dele.</p></div></div>
         <div class="inrow">
           <input id="rSlider" type="range" min="50" max="400" step="1" value="197" aria-label="Taxa de juros ao mês">
@@ -418,7 +434,7 @@ details[open] > div, details[open] > .rw { animation: rise .4s var(--ease) backw
         <span class="tag" id="rTag"></span>
       </section>
 
-      <section class="step">
+      <section class="step" data-t="carro">
         <div class="st-h"><span class="st-n opt">extra</span><div><h2>Quer que a gente avise se a parcela pesar no seu bolso?</h2><p class="st-d">Opcional. Informe quanto você ganha por mês.</p></div></div>
         <label class="money" style="max-width:280px"><span>R$</span><input id="renda" type="number" min="0" step="500" inputmode="decimal" placeholder="Renda mensal" aria-label="Renda mensal"></label>
 
@@ -441,6 +457,59 @@ details[open] > div, details[open] > .rw { animation: rise .4s var(--ease) backw
         </details>
       </section>
 
+      <!-- ═════ Imóvel e outro bem ═════ -->
+      <section class="step" data-t="imovel outro">
+        <div class="st-h"><span class="st-n">1</span><div><h2 id="bt_h1"></h2><p class="st-d" id="bt_d1"></p></div></div>
+        <div class="fgrid">
+          <div><label class="lbl" for="b_valor" id="bt_valor"></label><label class="money"><span>R$</span><input id="b_valor" data-b="valor" type="number" min="1" step="1000" inputmode="decimal"></label></div>
+          <div><label class="lbl" for="b_entrada">Entrada</label><label class="money"><span>R$</span><input id="b_entrada" data-b="entrada" type="number" min="0" step="1000" inputmode="decimal"></label></div>
+        </div>
+        <div class="chips" id="bEChips"></div>
+        <p class="st-i" id="bEInfo"></p>
+        <p class="st-i refnote" data-t="imovel"></p>
+      </section>
+
+      <section class="step" data-t="imovel outro">
+        <div class="st-h"><span class="st-n">2</span><div><h2 id="bt_h2"></h2><p class="st-d" id="bt_d2"></p></div></div>
+        <label class="lbl" for="b_prazo" id="bt_prazo"></label>
+        <label class="money" style="max-width:240px"><input id="b_prazo" data-b="prazo" type="number" min="1" step="1" inputmode="numeric"><span id="bt_prazoUn"></span></label>
+        <div class="chips" id="bPChips"></div>
+        <p class="st-i" id="bPInfo"></p>
+      </section>
+
+      <section class="step" data-t="imovel outro">
+        <div class="st-h"><span class="st-n">3</span><div><h2>Qual a taxa de juros?</h2><p class="st-d" id="bt_d3"></p></div></div>
+        <label class="lbl" for="b_taxa" id="bt_taxa"></label>
+        <label class="money" style="max-width:240px"><input id="b_taxa" data-b="taxa" type="number" min="0" max="100" step="0.01" inputmode="decimal"><span id="bt_taxaUn"></span></label>
+        <div class="chips" id="bRChips"></div>
+        <p class="st-i" id="bRInfo"></p>
+      </section>
+
+      <section class="step" data-t="imovel outro">
+        <div class="st-h"><span class="st-n opt">extra</span><div><h2 id="bt_h4"></h2><p class="st-d" id="bt_d4"></p></div></div>
+        <div class="fgrid">
+          <div data-t="imovel"><label class="lbl" for="b_idade">Sua idade <button type="button" class="hp" data-help="mip"> </button></label><label class="money"><input id="b_idade" data-b="idade" type="number" min="18" max="80" step="1" inputmode="numeric"><span>anos</span></label></div>
+          <div data-t="imovel"><label class="lbl" for="b_renda">Renda bruta mensal <button type="button" class="hp" data-help="rendamin"> </button></label><label class="money"><span>R$</span><input id="b_renda" data-b="renda" type="number" min="0" step="500" inputmode="decimal" placeholder="Opcional"></label></div>
+          <div data-t="outro"><label class="lbl" for="b_tarifas">Tarifas pagas na contratação (R$) <button type="button" class="hp" data-help="tarifas"> </button></label><label class="money"><span>R$</span><input id="b_tarifas" data-b="tarifas" type="number" min="0" step="50" inputmode="decimal"></label></div>
+          <div>
+            <span class="lbl">Tipo de parcela <button type="button" class="hp" data-help="price"> </button></span>
+            <div class="seg" id="bSist" role="group" aria-label="Tipo de parcela">
+              <button class="chip" type="button" data-s="price">Parcela fixa (Price)</button>
+              <button class="chip" type="button" data-s="sac">Parcela que diminui (SAC)</button>
+            </div>
+          </div>
+        </div>
+        <details class="adv" data-t="imovel">
+          <summary>Seguros, taxa e correção (valores de referência, editáveis)</summary>
+          <div class="fgrid">
+            <div><label class="lbl" for="b_mip">Seguro <button type="button" class="hp" data-help="mip">MIP</button> (% do saldo devedor, ao mês)</label><label class="money sm"><input id="b_mip" data-b="mip" type="number" min="0" max="5" step="0.001" inputmode="decimal"><span>% ao mês</span></label><p class="hint" id="mipHint" style="margin-top:4px"></p></div>
+            <div><label class="lbl" for="b_dfi">Seguro <button type="button" class="hp" data-help="dfi">DFI</button> (% do valor do imóvel, ao mês)</label><label class="money sm"><input id="b_dfi" data-b="dfi" type="number" min="0" max="5" step="0.001" inputmode="decimal"><span>% ao mês</span></label><p class="hint" id="dfiHint" style="margin-top:4px"></p></div>
+            <div><label class="lbl" for="b_adm">Taxa de administração <button type="button" class="hp" data-help="adm"> </button></label><label class="money sm"><span>R$</span><input id="b_adm" data-b="adm" type="number" min="0" step="1" inputmode="decimal"><span>ao mês</span></label></div>
+            <div><label class="lbl" for="b_tr"><button type="button" class="hp" data-help="tr">TR</button> (correção do saldo, % ao mês)</label><label class="money sm"><input id="b_tr" data-b="tr" type="number" min="0" max="5" step="0.001" inputmode="decimal"><span>% ao mês</span></label><p class="hint" style="margin-top:4px">Padrão 0. Se o contrato tiver TR, digite o valor do mês.</p></div>
+          </div>
+        </details>
+      </section>
+
     </div>
 
     <aside class="live" id="live" aria-live="polite"></aside>
@@ -450,13 +519,14 @@ details[open] > div, details[open] > .rw { animation: rise .4s var(--ease) backw
   <section class="blk" id="sec-resultado">
     <h2>O resultado, sem enrolação</h2>
     <p class="lead">Toque nas palavras sublinhadas (com <b>?</b>) para ver o que cada termo significa.</p>
+    <p class="st-i refnote" data-t="imovel" style="margin:0 0 16px"></p>
     <div id="verdict"></div>
     <div class="warnbox" id="warnBox"></div>
     <div class="cards" id="cardsGrid"></div>
   </section>
 
   <!-- ═════════ VENDEDOR ═════════ -->
-  <section class="blk" id="sec-vendedor">
+  <section class="blk" id="sec-vendedor" data-t="carro">
     <h2>Confira a proposta do vendedor</h2>
     <p class="lead">O vendedor falou uma parcela? Digite aqui. Mostramos quanto de juros está escondido nela e se está acima do que o mercado costuma cobrar.</p>
     <div class="box">
@@ -480,7 +550,7 @@ details[open] > div, details[open] > .rw { animation: rise .4s var(--ease) backw
   </section>
 
   <!-- ═════════ PERGUNTAS ═════════ -->
-  <section class="blk" id="sec-perguntas">
+  <section class="blk" id="sec-perguntas" data-t="carro">
     <h2>Pergunte isto ao vendedor</h2>
     <p class="lead">Leve essa lista para a loja. Vá marcando conforme ele responder — e peça as respostas por escrito.</p>
     <div class="box">
@@ -489,7 +559,7 @@ details[open] > div, details[open] > .rw { animation: rise .4s var(--ease) backw
     </div>
   </section>
 
-  <section class="blk" id="sec-pegadinhas">
+  <section class="blk" id="sec-pegadinhas" data-t="carro">
     <h2>Pegadinhas mais comuns</h2>
     <p class="lead">Toque para ler.</p>
     <details class="acc"><summary>“A parcela cabe no seu bolso!”</summary><div>O vendedor aumenta o <b>número de parcelas</b> (72, 84…) para a parcela ficar pequena. Cada parcela é menor, mas o <b>total pago sobe muito</b>. Veja o passo 3: compare o total, não só a parcela.</div></details>
@@ -520,9 +590,12 @@ details[open] > div, details[open] > .rw { animation: rise .4s var(--ease) backw
   <!-- ═════════ DETALHES ═════════ -->
   <section class="blk" id="sec-detalhes">
     <h2>Quer ver todos os números?</h2>
-    <details class="acc" style="margin-top:14px"><summary>Comparativo entre os carros</summary><div style="padding-left:0"><div class="tbl-wrap"><table id="sumTable"></table></div></div></details>
-    <details class="acc"><summary>Parcela e total em cada prazo</summary><div style="padding-left:0"><div class="legend" id="legend2"></div><div id="chart2"></div><div class="tbl-wrap"><table id="mxTable" class="mx"></table></div></div></details>
-    <details class="acc"><summary>Tabela mês a mês (quanto é juros e quanto abate a dívida)</summary><div style="padding-left:0"><select class="inp" id="schedSel" aria-label="Carro"></select><div class="scroll"><table id="schedTable"></table></div></div></details>
+    <details class="acc" data-t="carro" style="margin-top:14px"><summary>Comparativo entre os carros</summary><div style="padding-left:0"><div class="tbl-wrap"><table id="sumTable"></table></div></div></details>
+    <details class="acc" data-t="carro"><summary>Parcela e total em cada prazo</summary><div style="padding-left:0"><div class="legend" id="legend2"></div><div id="chart2"></div><div class="tbl-wrap"><table id="mxTable" class="mx"></table></div></div></details>
+    <details class="acc" id="amortBox"><summary>Tabela de amortização, mês a mês (quanto é juros e quanto abate a dívida)</summary><div style="padding-left:0">
+      <div class="am-bar"><select class="inp" id="schedSel" aria-label="Carro" data-t="carro"></select><button class="btn sec" id="csvBtn" type="button">Copiar tabela (CSV)</button></div>
+      <div class="scroll" tabindex="0" role="region" aria-label="Tabela de amortização, role para ver todas as linhas"><table id="schedTable"></table></div>
+    </div></details>
   </section>
 
   <section class="blk" id="sec-gloss">
@@ -532,7 +605,8 @@ details[open] > div, details[open] > .rw { animation: rise .4s var(--ease) backw
 
   <div class="foot">
     <p id="noteEl"></p>
-    <p style="margin-top:8px">Fontes e referências: IOF de pessoa física — Decreto 6.306/2007 (0,38% + 0,0082% ao dia, base de até 365 dias). Taxa média de mercado — Banco Central (crédito para aquisição de veículos, pessoa física; 26,4% ao ano em jun/2026 ≈ 1,97% ao mês); confira o dado mais recente no site do Banco Central. Preços de exemplo — Tabela FIPE set/2026 (Onix Plus Premier 1.0 Turbo 2026 R$&nbsp;111.007; City LX 2026 R$&nbsp;111.015; Versa Advance 2026 R$&nbsp;110.269), referência de mercado, não preço de concessionária.</p>
+    <p style="margin-top:8px" data-t="imovel">Fontes dos valores de referência do imóvel (blogs, bancos e simuladores; os números divergem entre elas): <a href="https://www.cnnbrasil.com.br/branded-content/economia/negocios/10-regras-essenciais-para-financiar-um-imovel-novo-pela-caixa-em-2026/">CNN Brasil, regras da Caixa em 2026</a> · <a href="https://borainvestir.b3.com.br/noticias/do-minha-casa-minha-vida-ao-alto-padrao-veja-as-taxas-de-juros-para-financiar-imovel-pela-caixa/">Bora Investir (B3), taxas da Caixa</a> · <a href="https://calculadorabrasil.com.br/?p=1365">Calculadora Brasil, SAC e Price</a> · <a href="https://www.serasa.com.br/calculadoras/simulador-financiamento-imobiliario/">simulador da Serasa</a> · <a href="https://valorfinal.com.br/guia/financiamento-imobiliario-do-zero">Valor Final, guia do financiamento imobiliário</a>.</p>
+    <p style="margin-top:8px" data-t="carro">Fontes e referências: IOF de pessoa física — Decreto 6.306/2007 (0,38% + 0,0082% ao dia, base de até 365 dias). Taxa média de mercado — Banco Central (crédito para aquisição de veículos, pessoa física; 26,4% ao ano em jun/2026 ≈ 1,97% ao mês); confira o dado mais recente no site do Banco Central. Preços de exemplo — Tabela FIPE set/2026 (Onix Plus Premier 1.0 Turbo 2026 R$&nbsp;111.007; City LX 2026 R$&nbsp;111.015; Versa Advance 2026 R$&nbsp;110.269), referência de mercado, não preço de concessionária.</p>
     <p style="margin-top:8px"><b>Ferramenta educativa.</b> Não é proposta de crédito nem aconselhamento financeiro ou jurídico. O CET e as condições reais dependem do banco, do seu perfil e do contrato.</p>
   </div>
 </div>
@@ -547,6 +621,7 @@ details[open] > div, details[open] > .rw { animation: rise .4s var(--ease) backw
   </div>
 </div>
 
+<script src="../calc.js"></script>
 <script>
 "use strict";
 
@@ -556,7 +631,24 @@ var CHIPS   = [[99,"0,99% — promoção da montadora"],[130,"1,30% — excelent
 var KEY     = "carro_fin_v3";
 var IOF_FIXO = 0.0038, IOF_DIA = 0.000082, IOF_DIAS_MAX = 365;
 
-var S = { entrada:26000, rate:197, prazo:48, sac:false, iof:true, finEnc:true, tarifas:0, seguro:0, renda:0, sched:null,
+var REF = { data:"dez/2026", taxaAno:11.5, adm:25, dfi:0.007, teto:2250000, cotaSac:0.8, cotaPrice:0.7, anosMax:35, rendaLim:0.30 };
+var TIPOS = {
+  imovel: { nome:"Imóvel", valorL:"Valor do imóvel", de:"do imóvel",
+    h1:"Quanto custa o imóvel e quanto você dá de entrada?", d1:"O banco financia só uma parte do valor, a cota de financiamento. O resto é a sua entrada.",
+    h2:"Em quantos anos quer pagar?", d2:"Financiamento de imóvel costuma ter de 10 a 35 anos.", prazoL:"Prazo (em anos, até 35)", prazoUn:"anos", pChips:[10,15,20,30,35],
+    d3:"Os bancos falam a taxa ao ano. Convertemos para ao mês, como o cálculo exige. Referência: de 10% a 12% ao ano, mais a TR.", taxaL:"Taxa de juros (% ao ano)", taxaUn:"% ao ano", rChips:[10,11.5,12],
+    h4:"Sua idade e sua renda", d4:"Opcional. A idade define o seguro MIP; a renda mostra se a primeira parcela cabe no limite de 30%.", eChips:[10,20,30,40] },
+  outro: { nome:"Outro bem", valorL:"Valor do bem", de:"do bem",
+    h1:"Quanto custa o bem e quanto você dá de entrada?", d1:"Serve para moto, reforma, equipamento ou qualquer compra financiada.",
+    h2:"Em quantas vezes quer pagar?", d2:"Digite o número de parcelas mensais.", prazoL:"Prazo (em meses)", prazoUn:"meses", pChips:[6,12,24,36,48,60],
+    d3:"Se o vendedor já falou, digite abaixo. A taxa é ao mês.", taxaL:"Taxa de juros (% ao mês)", taxaUn:"% ao mês", rChips:[1,1.5,2,3,5],
+    h4:"Tarifas e tipo de parcela", d4:"Opcional. Informe tarifas cobradas na contratação, se houver.", eChips:[0,10,20,30,40] }
+};
+var B = {
+  imovel: { valor:400000, entrada:80000, prazo:30, taxa:REF.taxaAno, tr:0, idade:30, renda:0, mip:null, dfi:null, adm:REF.adm, sac:true },
+  outro:  { valor:20000, entrada:2000, prazo:24, taxa:2, tarifas:0, sac:false }
+};
+var S = { tipo:"carro", entrada:26000, rate:197, prazo:48, sac:false, iof:true, finEnc:true, tarifas:0, seguro:0, renda:0, sched:null,
           mkt:197, stCar:null, stParc:0, stN:0, stBase:0, chk:{} };
 var cars = [
   { id:1, name:"Onix Plus Premier 1.0 Turbo", brand:"Chevrolet · 2026 · ref. FIPE", price:111007, color:"#EF9F27" },
@@ -567,9 +659,13 @@ var _nextId = 4, _blkE = false, _blkR = false, R = {}, SELLER = null;
 
 try {
   var sv = JSON.parse(localStorage.getItem(KEY) || "null");
-  if (sv && sv.S && sv.cars && sv.cars.length) { Object.assign(S, sv.S); cars = sv.cars; _nextId = sv.nid || 100; }
+  if (sv && sv.S && sv.cars && sv.cars.length) {
+    Object.assign(S, sv.S); cars = sv.cars; _nextId = sv.nid || 100;
+    if (sv.B) Object.keys(B).forEach(function (t) { Object.assign(B[t], sv.B[t]); });
+    if (!TIPOS[S.tipo] && S.tipo !== "carro") S.tipo = "carro";
+  }
 } catch (e) {}
-function save() { try { localStorage.setItem(KEY, JSON.stringify({ S:S, cars:cars, nid:_nextId })); } catch (e) {} }
+function save() { try { localStorage.setItem(KEY, JSON.stringify({ S:S, cars:cars, nid:_nextId, B:B })); } catch (e) {} }
 
 /* ═════════ TEXTOS DE AJUDA ═════════ */
 var GLOSS = [
@@ -589,6 +685,13 @@ var GLOSS = [
   ["amort", "Amortização e saldo devedor", "Amortização é a parte da parcela que realmente diminui a dívida. O que ainda falta pagar é o saldo devedor."],
   ["mkt", "Taxa média do mercado", "Média que o Banco Central divulga para financiamento de veículos de pessoas físicas. Serve de referência: quem tem bom histórico pode conseguir menos; quem tem score baixo, mais. Confira o dado mais recente no site do Banco Central."],
   ["renda", "Comprometimento da renda", "Quanto da sua renda mensal vai só para a parcela. Uma regra prática de mercado é não passar de cerca de 30%, para sobrar dinheiro para as outras contas. É uma recomendação, não uma lei."],
+  ["tr", "TR — Taxa Referencial", "Índice que corrige o saldo devedor de boa parte dos financiamentos de imóvel. Todo mês ela é somada à dívida antes dos juros, então eleva o total pago. Tem ficado perto de zero, mas pode subir; por isso o campo é editável (padrão 0)."],
+  ["mip", "Seguro MIP (morte e invalidez)", "Seguro exigido em financiamento de imóvel: quita a dívida se o morador morrer ou ficar inválido. O preço cresce com a idade e acompanha o saldo devedor, por isso diminui com o tempo. Os valores da tela são de referência."],
+  ["dfi", "Seguro DFI (danos ao imóvel)", "Seguro obrigatório que cobre danos físicos ao imóvel, como incêndio e desabamento. Varia com o valor do imóvel. O valor da tela é de referência: confira no contrato."],
+  ["adm", "Taxa de administração", "Valor fixo cobrado todo mês pelo banco para manter o contrato. Em referências pesquisadas fica perto de R$ 25 por mês, mas varia por banco."],
+  ["cota", "Cota de financiamento", "É a parte do imóvel que o banco aceita financiar. Em referência da Caixa no SFH, até 80% do valor no SAC e até 70% na Price; o resto é a sua entrada (20% e 30%). O SFH vale para imóveis de até R$ 2,25 milhões. Regras podem mudar."],
+  ["sacimovel", "SAC e Price no imóvel", "No imóvel o SAC costuma ser o padrão: a parcela começa mais alta e diminui, e o total de juros é menor. A Price tem parcela fixa e começa mais baixa, mas, pela referência, o banco financia menos (70%) e você paga mais juros no total."],
+  ["rendamin", "Renda mínima necessária", "Renda bruta mensal que o banco costuma pedir para a primeira parcela não passar de 30% dela: primeira parcela ÷ 0,30. Alguns bancos aceitam até 35%."],
   ["retorno", "Comissão da loja (“retorno”)", "Em muitos casos, a loja recebe uma comissão do banco por fechar o financiamento, e ela pode estar embutida na taxa que você paga. Por isso é bom comparar com a proposta do seu próprio banco antes de fechar."]
 ];
 var HELP = {}; GLOSS.forEach(function (g) { HELP[g[0]] = { t: g[1], d: g[2] }; });
@@ -614,34 +717,11 @@ function setTheme(t) {
 }
 
 /* ═════════ MATEMÁTICA ═════════ */
-function pmt(pv, i, n) {
-  if (i === 0) return pv / n;
-  var f = Math.pow(1 + i, n);
-  return pv * i * f / (f - 1);
-}
-function schedule(P, i, n, sac) {
-  var rows = [], saldo = P, a = P / n, p = pmt(P, i, n);
-  for (var k = 1; k <= n; k++) {
-    var j = saldo * i, am = sac ? a : p - j;
-    saldo -= am;
-    rows.push({ k:k, parc:j + am, j:j, am:am, saldo:Math.max(saldo, 0) });
-  }
-  return rows;
-}
+var pmt = Calc.pmt.bind(Calc), schedule = Calc.cronograma.bind(Calc);
 function iofFactor(i, n, sac) {
   var rows = schedule(1, i, n, sac), w = 0;
   rows.forEach(function(r){ w += r.am * Math.min(30 * r.k, IOF_DIAS_MAX); });
   return IOF_FIXO + IOF_DIA * w;
-}
-function irr(net, parcs) {
-  if (net <= 0) return null;
-  var lo = 0, hi = 1;
-  for (var t = 0; t < 100; t++) {
-    var mid = (lo + hi) / 2, v = 0;
-    for (var k = 0; k < parcs.length; k++) v += parcs[k] / Math.pow(1 + mid, k + 1);
-    if (v > net) lo = mid; else hi = mid;
-  }
-  return (lo + hi) / 2;
 }
 function solveRate(pv, pmtv, n) {
   if (pmtv <= 0 || pv <= 0 || n <= 0) return null;
@@ -668,7 +748,7 @@ function calc(car, n) {
   var rows    = schedule(P, i, n, S.sac);
   var totParc = rows.reduce(function(s, r){ return s + r.parc; }, 0);
   var parcs   = rows.map(function(r){ return r.parc; });
-  var cet     = irr(base - upfront, parcs);
+  var cet     = Calc.taxaInterna(base - upfront, parcs);
   return {
     id:car.id, name:car.name, brand:car.brand, price:car.price, color:car.color, inv:false,
     n:n, base:base, P:P, iof:iof, tarifas:S.tarifas, seguro:seguro, upfront:upfront,
@@ -860,6 +940,9 @@ function buildAlerts(valid, best) {
   if (SELLER && SELLER.lvl !== "ok") add(SELLER.lvl, "Proposta do vendedor: " + SELLER.title.toLowerCase(), SELLER.text);
   else if (SELLER) add("ok", "Proposta do vendedor: " + SELLER.title.toLowerCase(), SELLER.text);
 
+  return paintAlerts(L);
+}
+function paintAlerts(L) {
   var ord = { bad: 0, warn: 1, info: 2, ok: 3 };
   L.sort(function (a, b) { return ord[a.l] - ord[b.l]; });
   var sym = { ok: ic("check"), warn: ic("alert"), bad: ic("x"), info: ic("info") };
@@ -892,6 +975,9 @@ function syncControls() {
 }
 
 function render() {
+  applyTipo();
+  if (S.tipo !== "carro") { renderBem(); save(); return; }
+  $("cardsGrid").classList.remove("solo");
   syncControls();
   var n = S.prazo, res = cars.map(function(c){ return calc(c, n); });
   R = {}; res.forEach(function(r){ R[r.id] = r; });
@@ -1028,13 +1114,189 @@ function buildSchedSel() {
   if (!cars.some(function(c){ return c.id === S.sched; })) S.sched = cars[0].id;
   sel.innerHTML = cars.map(function(c){ return "<option value='" + c.id + "'" + (c.id === S.sched ? " selected" : "") + ">" + esc(c.name) + "</option>"; }).join("");
 }
+var TAB = null; /* tabela de amortização exibida: serve também para o CSV */
 function renderSched() {
-  var r = R[S.sched];
-  if (!r || r.inv) { $("schedTable").innerHTML = "<tbody><tr><td class='tr'>Entrada inválida</td></tr></tbody>"; return; }
-  $("schedTable").innerHTML = "<thead><tr><th>Mês</th><th class='r'>Parcela</th><th class='r'>Juros</th><th class='r'>Abate da dívida</th><th class='r'>Ainda deve</th></tr></thead><tbody>" +
-    r.rows.map(function(x){ return "<tr><td>" + x.k + "</td><td class='r'>" + brl(x.parc) + "</td><td class='r tr'>" + brl(x.j) + "</td><td class='r'>" + brl(x.am) + "</td><td class='r'>" + brl(x.saldo) + "</td></tr>"; }).join("") + "</tbody>";
+  var rows = null, tbl = $("schedTable");
+  if (S.tipo === "carro") { var r = R[S.sched]; if (r && !r.inv) rows = r.rows; }
+  else if (BEM) rows = BEM.rows;
+  if (!rows) { TAB = null; tbl.innerHTML = "<tbody><tr><td class='tr'>Entrada inválida</td></tr></tbody>"; return; }
+  var cols = [["Nº", "k"], ["Prestação", "parc"], ["Juros", "j"], ["Amortização", "am"]];
+  if (rows.some(function (x) { return x.tr > 0; })) cols.push(["TR", "tr"]);
+  cols.push(["Saldo devedor", "saldo"]);
+  if (rows[0].seg !== undefined) cols.push(["Seguros e taxa", "seg"], ["Total do mês", "mes"]);
+  TAB = { cols: cols, rows: rows };
+  tbl.innerHTML = "<thead><tr>" + cols.map(function (c, ci) { return "<th" + (ci ? " class='r'" : "") + ">" + c[0] + "</th>"; }).join("") + "</tr></thead><tbody>" +
+    rows.map(function (x) {
+      return "<tr>" + cols.map(function (c, ci) { return ci ? "<td class='r" + (c[1] === "j" ? " tr" : "") + "'>" + brl(x[c[1]]) + "</td>" : "<td>" + x.k + "</td>"; }).join("") + "</tr>";
+    }).join("") + "</tbody>";
+}
+/* CSV em formato brasileiro (separador ; e vírgula decimal), para colar no Excel ou no Planilhas */
+$("csvBtn").addEventListener("click", function () {
+  if (!TAB) return;
+  var txt = TAB.cols.map(function (c) { return c[0]; }).join(";") + "\n" + TAB.rows.map(function (x) {
+    return TAB.cols.map(function (c) { return c[1] === "k" ? x.k : x[c[1]].toFixed(2).replace(".", ","); }).join(";");
+  }).join("\n");
+  copiar(txt, this, "Copiado! Cole numa planilha");
+});
+
+/* ═════════ IMÓVEL E OUTRO BEM ═════════ */
+var BEM = null;
+function pctN(v, d) { return v.toFixed(d).replace(".", ","); }
+function applyTipo() {
+  document.querySelectorAll("[data-t]").forEach(function (el) { el.hidden = el.dataset.t.split(" ").indexOf(S.tipo) < 0; });
+  document.querySelectorAll("#tipoTabs .chip").forEach(function (b) { var on = b.dataset.tipo === S.tipo; b.classList.toggle("on", on); b.setAttribute("aria-pressed", on); });
+}
+/* Texto fixo de cada tipo e valores dos campos; só roda ao trocar de tipo (digitar não pode sobrescrever o campo) */
+function setBInputs() {
+  var L = TIPOS[S.tipo]; if (!L) return;
+  ["h1","d1","h2","d2","d3","h4","d4"].forEach(function (k) { $("bt_" + k).textContent = L[k]; });
+  $("bt_valor").textContent = L.valorL; $("bt_prazo").textContent = L.prazoL; $("bt_prazoUn").textContent = L.prazoUn;
+  $("bt_taxa").textContent = L.taxaL; $("bt_taxaUn").textContent = L.taxaUn;
+  $("bEChips").innerHTML = L.eChips.map(function (p) { return "<button class='chip' type='button' data-v='" + p + "'>" + (p === 0 ? "Sem entrada" : p + "% " + L.de) + "</button>"; }).join("");
+  $("bPChips").innerHTML = L.pChips.map(function (p) { return "<button class='chip' type='button' data-v='" + p + "'>" + p + " " + L.prazoUn + "</button>"; }).join("");
+  $("bRChips").innerHTML = L.rChips.map(function (p) { return "<button class='chip' type='button' data-v='" + p + "'>" + pctN(p, p % 1 ? 1 : 0) + L.taxaUn + "</button>"; }).join("");
+  var b = B[S.tipo];
+  document.querySelectorAll("[data-b]").forEach(function (el) { var v = b[el.dataset.b]; el.value = v === undefined || v === null ? "" : v; });
 }
 
+function calcBem() {
+  var im = S.tipo === "imovel", b = B[S.tipo];
+  var n = im ? Math.round(clamp(b.prazo, 1, REF.anosMax) * 12) : Math.round(clamp(b.prazo, 1, 360));
+  var dfi = im ? (b.dfi === null ? REF.dfi / 100 : b.dfi / 100) : 0;
+  var r = Calc.financiar({
+    valor: b.valor, entrada: b.entrada, n: n, sac: b.sac,
+    i: im ? Calc.taxaMensal(b.taxa / 100) : b.taxa / 100,
+    tr: im ? b.tr / 100 : 0,
+    mip: im ? (b.mip === null ? Calc.mipReferencia(b.idade) : b.mip / 100) : 0,
+    dfi: dfi, adm: im ? b.adm : 0,
+    tarifas: im ? 0 : b.tarifas
+  });
+  if (r && im) { r.admTot = b.adm * n; r.dfiTot = dfi * b.valor * n; r.mipTot = r.seguros - r.admTot - r.dfiTot; }
+  return r;
+}
+function refNote() {
+  return "Valores de referência (taxa, seguros, TR, cota e limites) conferidos em " + REF.data + " em fontes públicas e sujeitos a mudança. Mudam por banco, perfil e época: troque pelos da sua proposta. <b>A simulação oficial do banco é a que vale.</b>";
+}
+function syncBem() {
+  var t = S.tipo, b = B[t], L = TIPOS[t], im = t === "imovel";
+  document.querySelectorAll(".refnote").forEach(function (el) { el.innerHTML = refNote(); });
+  document.querySelectorAll("#bSist .chip").forEach(function (x) { var on = (x.dataset.s === "sac") === b.sac; x.classList.toggle("on", on); x.setAttribute("aria-pressed", on); });
+  document.querySelectorAll("#bEChips .chip").forEach(function (x) { x.classList.toggle("on", Math.abs(b.entrada - Math.round(b.valor * x.dataset.v / 100 / 100) * 100) < 1); });
+  document.querySelectorAll("#bPChips .chip").forEach(function (x) { x.classList.toggle("on", +x.dataset.v === b.prazo); });
+  document.querySelectorAll("#bRChips .chip").forEach(function (x) { x.classList.toggle("on", +x.dataset.v === b.taxa); });
+
+  var P = b.valor - b.entrada, ep = b.valor > 0 ? b.entrada / b.valor * 100 : 0;
+  var eI = "Você dá <b>" + brl0(b.entrada) + "</b> (" + pct1(ep) + " " + L.de + ")" + (P > 0 ? " e financia <b>" + brl0(P) + "</b> (" + pct1(100 - ep) + ")." : ".");
+  if (im) {
+    var cota = b.sac ? REF.cotaSac : REF.cotaPrice;
+    eI += " Pela " + hp("cota", "cota de financiamento") + " de referência, no " + (b.sac ? "SAC" : "Price") + " o banco financia até " + Math.round(cota * 100) + "%: entrada mínima de <b>" + brl0(b.valor * (1 - cota)) + "</b>.";
+  }
+  $("bEInfo").innerHTML = eI;
+
+  var n = b.prazo * (im ? 12 : 1), anos = n / 12;
+  $("bPInfo").className = "st-i" + (im && b.prazo > REF.anosMax ? " warn" : "");
+  $("bPInfo").innerHTML = im
+    ? (b.prazo > REF.anosMax ? "<b>Atenção:</b> o prazo máximo de referência é " + REF.anosMax + " anos (420 meses); a conta usa " + REF.anosMax + ". " : "") + Math.round(clamp(b.prazo, 1, REF.anosMax) * 12) + " parcelas mensais. Prazo maior deixa a parcela menor, mas <b>você paga bem mais juros no total</b>."
+    : b.prazo + " " + plural(b.prazo, "parcela", "parcelas") + " = " + (anos % 1 === 0 ? anos : pctN(anos, 1)) + " " + plural(anos, "ano", "anos") + " pagando. Mais parcelas deixam cada uma menor, mas <b>o total de juros sobe</b>.";
+
+  if (im) {
+    var m = Calc.taxaMensal(b.taxa / 100);
+    $("bRInfo").innerHTML = pctN(b.taxa, 2) + "% ao ano equivale a <b>" + pctN(m * 100, 4) + "% ao mês</b> (juros compostos: (1 + taxa anual)<sup>1/12</sup> − 1)." + (b.tr > 0 ? " A " + hp("tr", "TR") + " de " + pctN(b.tr, 3) + "% ao mês é somada ao saldo todo mês." : "");
+    $("mipHint").textContent = "Vazio = referência para a idade de " + b.idade + " anos: " + pctN(Calc.mipReferencia(b.idade) * 100, 4) + "% ao mês do saldo.";
+    $("b_mip").placeholder = pctN(Calc.mipReferencia(b.idade) * 100, 4);
+    $("dfiHint").textContent = "Vazio = referência de " + pctN(REF.dfi, 3) + "% ao mês do valor do imóvel.";
+    $("b_dfi").placeholder = pctN(REF.dfi, 3);
+  } else {
+    $("bRInfo").innerHTML = pctN(b.taxa, 2) + "% ao mês equivale a <b>" + pct1(aa(b.taxa / 100)) + " ao ano</b>. Para comparar propostas, use sempre a mesma medida.";
+  }
+}
+
+function buildAlertsBem(r, b) {
+  var L = [], im = S.tipo === "imovel";
+  function add(l, t, d) { L.push({ l: l, t: t, d: d }); }
+  if (im) {
+    var cota = b.sac ? REF.cotaSac : REF.cotaPrice, fin = r.P / b.valor;
+    if (fin > cota + 1e-9) add("warn", "Entrada abaixo do mínimo de referência", "Você financia " + pct1(fin * 100) + " do imóvel. Pela referência da Caixa no SFH, o limite é " + Math.round(cota * 100) + "% no " + (b.sac ? "SAC" : "Price") + " (entrada mínima de " + brl0(b.valor * (1 - cota)) + "). O banco pode recusar ou pedir mais entrada.");
+    else add("ok", "Entrada dentro da cota de referência", "Você financia " + pct1(fin * 100) + " do imóvel; o limite de referência é " + Math.round(cota * 100) + "% no " + (b.sac ? "SAC" : "Price") + ".");
+    if (b.valor > REF.teto) add("warn", "Imóvel acima do teto do SFH", "Acima de " + brl0(REF.teto) + " o financiamento sai do Sistema Financeiro da Habitação e tem outras regras e taxas. Confirme com o banco.");
+    if (b.prazo > REF.anosMax) add("warn", "Prazo acima do máximo de referência", "O prazo máximo de referência é " + REF.anosMax + " anos. A simulação usou " + REF.anosMax + ".");
+    if (b.renda > 0) {
+      var cp = r.p1 / b.renda * 100, lim = REF.rendaLim * 100;
+      if (cp > 35) add("bad", "A primeira parcela pesa demais na sua renda", "Ela consome " + pct1(cp) + " da renda bruta. O limite usual é " + lim + "% (alguns bancos aceitam até 35%).");
+      else if (cp > lim) add("warn", "A primeira parcela passa do limite de 30%", "Ela consome " + pct1(cp) + " da renda bruta. Só alguns bancos aceitam até 35%.");
+      else add("ok", "A primeira parcela cabe na sua renda", "Ela consome " + pct1(cp) + " da renda bruta (limite usual: " + lim + "%).");
+    } else add("info", "Informe sua renda para conferir o limite de 30%", "Sem a renda, mostramos só a renda mínima necessária: " + brl0(Calc.rendaMinima(r.p1, REF.rendaLim)) + " por mês.");
+    var jr = r.custo / r.P * 100;
+    if (jr >= 100) add("warn", "Você paga mais que o dobro do que financiou", "Juros, seguros e taxas somam " + brl0(r.custo) + " (" + pct1(jr) + " do financiado). Entrada maior ou prazo menor reduzem isso.");
+    else add("ok", "Juros e encargos moderados", "Custo de " + brl0(r.custo) + " além do valor (" + pct1(jr) + " do financiado).");
+    if (b.tr > 0) add("info", "A TR está elevando a dívida", "Ela soma " + brl0(r.correcao) + " ao saldo devedor ao longo do contrato.");
+    add("info", "Compare pelo CET, não pela taxa", "O CET desta simulação é " + (r.cet === null ? "—" : pct1(aa(r.cet)) + " ao ano") + ", contra " + pct1(b.taxa) + " ao ano de juros. A diferença vem de seguros e taxa. Uma taxa menor pode ter CET maior.");
+    add("info", "A simulação oficial do banco é a que vale", "Taxas, seguros e limites usados aqui são de referência (conferidos em " + REF.data + ").");
+  } else {
+    add("info", "Compare pelo CET, não pela taxa", "O CET desta simulação é " + (r.cet === null ? "—" : pct2(r.cet * 100) + " ao mês (" + pct1(aa(r.cet)) + " ao ano)") + ". " + (b.tarifas > 0 ? "Ele já inclui as tarifas." : "Sem tarifas, é igual à taxa de juros."));
+  }
+  return paintAlerts(L);
+}
+
+function renderBem() {
+  var t = S.tipo, b = B[t], L = TIPOS[t], im = t === "imovel", r = calcBem();
+  BEM = r;
+  syncBem();
+  $("cardsGrid").classList.add("solo"); $("cardsGrid").innerHTML = ""; $("verdict").innerHTML = "";
+  $("warnBox").style.display = r ? "none" : "block";
+  $("warnBox").textContent = "A entrada é maior ou igual ao valor. Diminua a entrada ou corrija o valor.";
+  $("stOut").innerHTML = ""; SELLER = null;
+  if (!r) {
+    $("alerts").innerHTML = "";
+    $("live").innerHTML = "<h3>Resumo ao vivo</h3><p style='margin-top:10px;color:var(--t2)'>Informe o valor e uma entrada menor que ele para ver o resultado.</p>";
+    $("livebar").innerHTML = "<div><small>Resumo</small><b>Revise a entrada</b></div>";
+    renderSched();
+    return;
+  }
+  var worst = buildAlertsBem(r, b), extra = r.total - b.valor, n = r.n;
+  var varia = b.sac || r.seguros > 0 || r.correcao > 0;
+  if (im) {
+    var vt = { ok: "Boa notícia: nada fora do normal", warn: "Atenção: dá para melhorar essa simulação", bad: "Cuidado: há pontos preocupantes nessa simulação" }[worst];
+    var vi = { ok: ic("check"), warn: ic("alert"), bad: ic("x") }[worst];
+    $("verdict").innerHTML = "<div class='verdict " + worst + "'><span class='v-ic' aria-hidden='true'>" + vi + "</span><div><h3>" + vt + "</h3><p>Você paga <b>" + brl0(r.total) + "</b> no total e <b class='red'>" + brl0(extra) + " a mais</b> que o valor do imóvel (" + pct1(extra / b.valor * 100) + "). <a href='#sec-alertas'>Ver pontos de atenção</a></p></div></div>";
+  }
+  var tot = r.total, a = b.entrada / tot * 100, f = r.P / tot * 100, c = r.custo / tot * 100;
+  var rows = [
+    ["Valor " + (im ? "do imóvel" : "do bem"), brl(b.valor), ""],
+    [hp("entrada", "Entrada") + " (" + pct1(b.entrada / b.valor * 100) + ")", brl(b.entrada), ""],
+    [hp("financiado", "Valor financiado"), brl(r.P), ""],
+    [hp("juros", "Juros pagos"), brl(r.juros), "red"]
+  ];
+  if (r.correcao > 0) rows.push([hp("tr", "TR somada à dívida"), brl(r.correcao), "red"]);
+  if (im) rows.push([hp("mip", "Seguro MIP") + " (total)", brl(r.mipTot), ""], [hp("dfi", "Seguro DFI") + " (total)", brl(r.dfiTot), ""], [hp("adm", "Taxa de administração") + " (total)", brl(r.admTot), ""]);
+  else if (b.tarifas > 0) rows.push([hp("tarifas", "Tarifas"), brl(b.tarifas), ""]);
+  rows.push([hp("cet", "CET (custo real)"), r.cet === null ? "—" : pct2(r.cet * 100) + " ao mês · " + pct1(aa(r.cet)) + " ao ano", ""]);
+  if (varia) rows.push(["1ª parcela" + (im ? " (com seguros e taxa)" : ""), brl(r.p1), ""], ["Última parcela", brl(r.pN), ""]);
+  rows.push([hp("total", "Total pago"), brl(r.total), ""]);
+  if (im) rows.push([hp("rendamin", "Renda mínima necessária"), brl(Calc.rendaMinima(r.p1, REF.rendaLim)), ""]);
+
+  $("cardsGrid").innerHTML = "<div class='card'><div class='c-top'><span class='c-dot' style='background:var(--green)'></span><span class='c-nm'>" + L.nome + "</span></div>" +
+    "<div class='c-pm'>" + brl(r.p1) + "<small>" + (varia ? "na 1ª parcela, diminuindo até " + brl(r.pN) + " · " : "por mês, durante ") + n + " meses" + (im ? ", já com seguros e taxa" : "") + "</small></div>" +
+    "<div class='stack' role='img' aria-label='Divisão do total pago'><span style='width:" + a.toFixed(1) + "%;background:var(--blue)'></span><span style='width:" + f.toFixed(1) + "%;background:var(--green)'></span><span style='width:" + c.toFixed(1) + "%;background:var(--red)'></span></div>" +
+    "<div class='stack-l'><span><i style='background:var(--blue)'></i>Sua entrada<b>" + brl0(b.entrada) + "</b></span><span><i style='background:var(--green)'></i>O valor financiado<b>" + brl0(r.P) + "</b></span><span><i style='background:var(--red)'></i>Juros e encargos<b>" + brl0(r.custo) + "</b></span></div>" +
+    "<div class='c-sum'>No final você terá pago <b>" + brl0(r.total) + "</b> por " + (im ? "um imóvel" : "um bem") + " de " + brl0(b.valor) + ".<div class='x'><b class='red'>" + brl0(extra) + " a mais</b> que o valor (" + pct1(extra / b.valor * 100) + ").</div>" +
+    (im ? "<div class='x'>" + hp("rendamin", "Renda mínima necessária") + ": <b>" + brl0(Calc.rendaMinima(r.p1, REF.rendaLim)) + "</b> por mês <span class='hint'>(1ª parcela ÷ 0,30)</span></div>" : "") +
+    "<button type='button' class='btn sec' id='verTab' style='margin-top:14px'>Ver a tabela de amortização</button></div>" +
+    "<details><summary>Ver como chegamos nesses números</summary>" + rows.map(function (x) { return "<div class='rw'><span>" + x[0] + "</span><b class='" + x[2] + "'>" + x[1] + "</b></div>"; }).join("") + "</details></div>";
+
+  $("live").innerHTML = "<h3>Resumo ao vivo</h3><div class='nm'>" + L.nome + "</div>" +
+    "<div class='big'>" + brl(r.p1) + "<small>" + (varia ? "na 1ª parcela, depois diminui · " : "por mês · ") + n + " meses</small></div><div style='height:10px'></div>" +
+    "<div class='row'><span>Total pago no fim</span><b>" + brl0(r.total) + "</b></div>" +
+    "<div class='row'><span>Valor " + (im ? "do imóvel" : "do bem") + "</span><b>" + brl0(b.valor) + "</b></div>" +
+    "<div class='row'><span>Você paga a mais</span><b class='red'>" + brl0(extra) + " (" + pct1(extra / b.valor * 100) + ")</b></div>" +
+    (im ? "<div class='row'><span>Renda mínima</span><b>" + brl0(Calc.rendaMinima(r.p1, REF.rendaLim)) + "</b></div>" : "") +
+    "<a class='btn' href='#sec-resultado'>Ver o resultado completo</a>";
+  $("livebar").innerHTML = "<div><small>Parcela</small><b>" + brl0(r.p1) + "</b></div><div><small>Total pago</small><b>" + brl0(r.total) + "</b></div><a class='btn' href='#sec-resultado'>Detalhes</a>";
+
+  $("noteEl").textContent = "Simulação de referência em " + (b.sac ? "SAC" : "Tabela Price") + ", com juros compostos de " + pct2((im ? Calc.taxaMensal(b.taxa / 100) * 100 : b.taxa)) + " ao mês" +
+    (im ? " (" + pct2(b.taxa) + " ao ano). Sem IOF. A parcela inclui seguros e taxa de administração. " + refNote().replace(/<\/?b>/g, "") : ". Sem IOF. " + (b.tarifas > 0 ? "As tarifas são pagas na contratação e entram no CET. " : "") + "Confirme tudo com a instituição antes de fechar.");
+  renderSched();
+}
 /* ═════════ CARROS (passo 1) ═════════ */
 function buildCarRows() {
   var box = $("carRows"); box.innerHTML = "";
@@ -1074,24 +1336,54 @@ function buildChecklist() {
     S.chk[i] = e.target.checked; save();
   });
 }
-$("copyBtn").addEventListener("click", function () {
-  var txt = "Perguntas para fazer ao vendedor:\n" + QUESTIONS.map(function (q, i) { return (i + 1) + ". " + q[0]; }).join("\n");
-  var btn = this, old = btn.textContent;
-  function ok() { btn.textContent = "Copiado! Cole no WhatsApp ou nas notas"; setTimeout(function(){ btn.textContent = old; }, 2500); }
+function copiar(txt, btn, msg) {
+  var old = btn.textContent;
+  function ok() { btn.textContent = msg; setTimeout(function(){ btn.textContent = old; }, 2500); }
   try {
     if (navigator.clipboard && navigator.clipboard.writeText) { navigator.clipboard.writeText(txt).then(ok, fallback); return; }
   } catch (e) {}
   fallback();
   function fallback() {
     try { var ta = document.createElement("textarea"); ta.value = txt; ta.style.position = "fixed"; ta.style.opacity = "0"; document.body.appendChild(ta); ta.select(); document.execCommand("copy"); document.body.removeChild(ta); ok(); }
-    catch (e) { btn.textContent = "Não deu para copiar — selecione a lista e copie"; }
+    catch (e) { btn.textContent = "Não deu para copiar — selecione e copie à mão"; }
   }
+}
+$("copyBtn").addEventListener("click", function () {
+  copiar("Perguntas para fazer ao vendedor:\n" + QUESTIONS.map(function (q, i) { return (i + 1) + ". " + q[0]; }).join("\n"), this, "Copiado! Cole no WhatsApp ou nas notas");
 });
 
 /* ═════════ GLOSSÁRIO ═════════ */
 $("gloss").innerHTML = GLOSS.map(function (g) {
   return "<details class='acc'><summary>" + esc(g[1]) + "</summary><div>" + esc(g[2]) + "</div></details>";
 }).join("");
+
+/* ═════════ CONTROLES: IMÓVEL E OUTRO BEM ═════════ */
+$("tipoTabs").addEventListener("click", function (e) {
+  var x = e.target.closest("[data-tipo]");
+  if (x && x.dataset.tipo !== S.tipo) { S.tipo = x.dataset.tipo; setBInputs(); render(); }
+});
+document.querySelectorAll("[data-b]").forEach(function (el) {
+  el.addEventListener("input", function () {
+    var v = parseFloat(el.value), k = el.dataset.b;
+    B[S.tipo][k] = isNaN(v) || v < 0 ? (el.value === "" && (k === "mip" || k === "dfi") ? null : 0) : v;
+    render();
+  });
+});
+function chipBem(id, onPick) {
+  $(id).addEventListener("click", function (e) {
+    var x = e.target.closest("[data-v]"); if (!x) return;
+    onPick(B[S.tipo], +x.dataset.v);
+    setBInputs(); render();
+  });
+}
+chipBem("bEChips", function (b, p) { b.entrada = Math.round(b.valor * p / 100 / 100) * 100; });
+chipBem("bPChips", function (b, p) { b.prazo = p; });
+chipBem("bRChips", function (b, p) { b.taxa = p; });
+$("bSist").addEventListener("click", function (e) { var x = e.target.closest("[data-s]"); if (x) { B[S.tipo].sac = x.dataset.s === "sac"; render(); } });
+$("cardsGrid").addEventListener("click", function (e) {
+  if (!e.target.closest("#verTab")) return;
+  $("amortBox").open = true; $("amortBox").scrollIntoView();
+});
 
 /* ═════════ INÍCIO ═════════ */
 setTheme(document.documentElement.getAttribute("data-theme") || "light");
@@ -1100,7 +1392,7 @@ rSlider.value = clamp(S.rate, 50, 400); rTyped.value = (S.rate / 100).toFixed(2)
 $("tarifas").value = S.tarifas || ""; $("seguro").value = S.seguro || ""; $("renda").value = S.renda || "";
 $("mkt").value = (S.mkt / 100).toFixed(2);
 $("stParc").value = S.stParc || ""; $("stN").value = S.stN || ""; $("stBase").value = S.stBase || "";
-buildCarRows(); buildChecklist(); render();
+setBInputs(); buildCarRows(); buildChecklist(); render();
 </script>
 <script src="../shared/motion.js"></script>
 <script>
