@@ -1,0 +1,163 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Contador de dias — Utilitários</title>
+<link rel="icon" type="image/svg+xml" href="../assets/mark.svg">
+<script src="../shared/tema.js"></script>
+<link rel="stylesheet" href="../shared/motion.css">
+<link rel="stylesheet" href="../shared/ui.css">
+<style>
+:root, :root[data-theme="dark"] { --accent: #0e7490; }
+.fix-sp { margin-top: var(--s4); }
+.modos { margin-bottom: var(--s4); }
+.opcoes { display: grid; gap: var(--s1); margin-top: var(--s4); }
+[hidden] { display: none !important; }
+</style>
+</head>
+<body>
+<script src="../shared/icones.js"></script>
+<header class="topo"><div class="wrap">
+  <a class="brand" href="../index.html" aria-label="Utilitários, início"><span class="mk"><svg class="i" aria-hidden="true"><use href="#i-grid"/></svg></span><span class="nm">Utilitários</span></a>
+  <nav class="crumb" aria-label="Você está em"><svg class="i" aria-hidden="true"><use href="#i-chev"/></svg><span>Contador de dias</span></nav>
+  <span class="sp"></span>
+  <button class="icon-btn" type="button" onclick="trocarTema()" aria-label="Alternar tema claro e escuro"><svg class="i i-moon" aria-hidden="true"><use href="#i-moon"/></svg><svg class="i i-sun" aria-hidden="true"><use href="#i-sun"/></svg></button>
+</div></header>
+<main class="wrap">
+<div class="pg-head"><span class="tile"><svg class="i" aria-hidden="true"><use href="#i-calendar"/></svg></span><div><p class="kick">Datas</p><h1>Contador de dias</h1><p>Quantos dias há entre duas datas, ou que data cai daqui a N dias.</p></div></div>
+<div class="split">
+  <div class="stack">
+    <div class="card">
+      <fieldset class="modos" style="border:0"><legend class="kick" style="margin-bottom:var(--s2)">O que você quer saber</legend>
+        <div class="chips">
+          <label><input type="radio" name="modo" value="entre" checked>Dias entre duas datas</label>
+          <label><input type="radio" name="modo" value="somar">Somar ou subtrair dias</label>
+        </div>
+      </fieldset>
+
+      <form id="f-entre" class="fields" novalidate>
+        <div class="field"><label for="ini">Data inicial</label>
+          <div class="field-row"><div class="in"><input id="ini" type="date" min="0001-01-01" max="9999-12-31"></div><button type="button" class="btn sec" data-hoje="ini">Hoje</button></div>
+          <span class="err" id="e-ini" role="alert"></span></div>
+        <div class="field"><label for="fim">Data final</label>
+          <div class="field-row"><div class="in"><input id="fim" type="date" min="0001-01-01" max="9999-12-31"></div><button type="button" class="btn sec" data-hoje="fim">Hoje</button></div>
+          <span class="err" id="e-fim" role="alert"></span></div>
+        <div><button type="button" class="btn sec" id="troca"><svg class="i" aria-hidden="true"><use href="#i-swap"/></svg>Trocar datas</button></div>
+        <div class="opcoes">
+          <label class="switch"><input type="checkbox" id="uteis"><i></i>Contar só dias úteis (sem sábado e domingo)</label>
+          <label class="switch"><input type="checkbox" id="incl"><i></i>Incluir o dia final na contagem</label>
+        </div>
+        <p class="hint">Feriados não são descontados: só sábados e domingos ficam de fora.</p>
+      </form>
+
+      <form id="f-somar" class="fields" novalidate hidden>
+        <div class="field"><label for="base">Data de partida</label>
+          <div class="field-row"><div class="in"><input id="base" type="date" min="0001-01-01" max="9999-12-31"></div><button type="button" class="btn sec" data-hoje="base">Hoje</button></div>
+          <span class="err" id="e-base" role="alert"></span></div>
+        <div class="cols2">
+          <div class="field"><label for="op">Operação</label><div class="in sel"><select id="op"><option value="1">Somar</option><option value="-1">Subtrair</option></select><svg class="i" aria-hidden="true"><use href="#i-down"/></svg></div></div>
+          <div class="field"><label for="n">Quantidade de dias</label><div class="in"><input id="n" inputmode="numeric" autocomplete="off" placeholder="90"><span class="suf">dias</span></div>
+            <span class="err" id="e-n" role="alert"></span></div>
+        </div>
+      </form>
+    </div>
+  </div>
+  <aside class="col-r" aria-label="Resultado"><div class="card result" id="r" aria-live="polite"></div></aside>
+</div>
+</main>
+<script src="dias.js"></script>
+<script>
+const $ = id => document.getElementById(id);
+const modo = () => document.querySelector('input[name="modo"]:checked').value;
+const plural = (n, um, varios) => `${n.toLocaleString("pt-BR")} ${n === 1 ? um : varios}`;
+const dataExtensa = n => `${Dias.br(n)}, ${Dias.nomeDia(n)}`;
+// "hoje" é a data do calendário do usuário; daí em diante tudo é só número de dias (UTC)
+const hoje = () => { const d = new Date(); return Dias.dias(d.getFullYear(), d.getMonth() + 1, d.getDate()); };
+const msg = (id, t) => { $(id).textContent = t; const c = $(id).closest(".field").querySelector("input"); c.setAttribute("aria-invalid", t ? "true" : "false"); };
+
+function vazio(icone, titulo, texto, erro) {
+  return `<div class="empty${erro ? " erro" : ""}"><span class="tile"><svg class="i" aria-hidden="true"><use href="#i-${icone}"/></svg></span><b></b><p></p></div>`;
+}
+function estado(icone, titulo, texto, erro) {
+  const r = $("r"); r.innerHTML = vazio(icone, titulo, texto, erro);
+  r.querySelector("b").textContent = titulo; r.querySelector("p").textContent = texto;
+}
+
+function lerData(id, nome) {
+  const v = $(id).value;
+  if (!v) { msg("e-" + id, ""); return NaN; }
+  const n = Dias.ler(v);
+  msg("e-" + id, Number.isNaN(n) ? `Use uma ${nome} válida.` : "");
+  return n;
+}
+
+function entre() {
+  const ini = lerData("ini", "data inicial"), fim = lerData("fim", "data final");
+  if (Number.isNaN(ini) || Number.isNaN(fim)) {
+    const faltando = !$("ini").value || !$("fim").value;
+    return faltando ? estado("calendar", "Escolha as duas datas", "A contagem aparece aqui, na hora. A data inicial já vem de hoje.") : estado("alert", "Data inválida", "Confira as datas informadas.", true);
+  }
+  const x = Dias.entre(ini, fim, { incluirFim: $("incl").checked }), so = $("uteis").checked;
+  const principal = so ? x.uteis : x.dias;
+  const outro = so ? ["Dias corridos", plural(x.dias, "dia", "dias")] : ["Dias úteis (seg a sex)", plural(x.uteis, "dia útil", "dias úteis")];
+  const r = $("r");
+  r.innerHTML = `<div class="res-top"><span class="kick">Resultado</span><span class="pill${x.invertido ? " warn" : ""}"><svg class="i" aria-hidden="true"><use href="#i-${x.invertido ? "warn" : "check"}"/></svg><span class="pt"></span></span></div>
+    <p class="num-xl"><span class="num cnt"></span><small class="de"></small></p>
+    <div class="rows"></div><p class="muted"></p>`;
+  r.querySelector(".pt").textContent = x.invertido ? "Datas invertidas" : so ? "Só dias úteis" : "Dias corridos";
+  r.querySelector(".num").textContent = plural(principal, so ? "dia útil" : "dia", so ? "dias úteis" : "dias");
+  r.querySelector(".de").textContent = `de ${dataExtensa(x.de)} até ${dataExtensa(x.ate)}${$("incl").checked ? ", contando o dia final" : ""}`;
+  const linhas = [
+    ["Semanas e dias", `${plural(x.semanas, "semana", "semanas")} e ${plural(x.diasSemana, "dia", "dias")}`],
+    ["Meses e dias", `${plural(x.meses, "mês", "meses")} e ${plural(x.diasMes, "dia", "dias")}`],
+    ["Anos, meses e dias", `${plural(x.anos, "ano", "anos")}, ${plural(x.mesesAno, "mês", "meses")} e ${plural(x.diasAno, "dia", "dias")}`],
+    outro,
+  ];
+  r.querySelector(".rows").append(...linhas.map(([k, v]) => { const d = document.createElement("div"), a = document.createElement("span"), b = document.createElement("b"); d.className = "row"; a.textContent = k; b.textContent = v; d.append(a, b); return d; }));
+  r.querySelector(".muted").textContent = (x.invertido ? "A data final vem antes da inicial; contei do dia menor para o maior. " : "") + "Semanas, meses e anos usam o calendário e não descontam fins de semana. Feriados não entram na conta.";
+}
+
+function somar() {
+  const base = lerData("base", "data de partida");
+  const txt = $("n").value.trim().replace(/\./g, "");
+  let n = NaN, erro = "";
+  if (!txt) erro = "";
+  else if (!/^\d+$/.test(txt)) erro = "Use só números inteiros, sem sinal (a operação está no campo ao lado).";
+  else if ((n = Number(txt)) > 3650000) erro = "O máximo são 3.650.000 dias (cerca de 10 mil anos).";
+  msg("e-n", erro);
+  if (Number.isNaN(base)) return estado(!$("base").value ? "calendar" : "alert", !$("base").value ? "Escolha a data de partida" : "Data inválida", !$("base").value ? "A nova data aparece aqui." : "Confira a data informada.", !!$("base").value);
+  if (erro) return estado("alert", "Quantidade inválida", erro, true);
+  if (!txt) return estado("calendar", "Informe quantos dias", "Digite a quantidade de dias para somar ou subtrair.");
+  const sinal = Number($("op").value), alvo = Dias.somar(base, sinal * n);
+  if (alvo < Dias.dias(1, 1, 1) || alvo > Dias.dias(9999, 12, 31)) return estado("alert", "Fora do calendário suportado", "O resultado ficaria antes do ano 1 ou depois do ano 9999.", true);
+  const r = $("r");
+  r.innerHTML = `<div class="res-top"><span class="kick">Resultado</span><span class="pill"><svg class="i" aria-hidden="true"><use href="#i-check"/></svg><span class="pt"></span></span></div>
+    <p class="num-xl"><span class="num"></span><small class="de"></small></p><p class="muted"></p>`;
+  r.querySelector(".pt").textContent = `${sinal > 0 ? "Somando" : "Subtraindo"} ${plural(n, "dia", "dias")}`;
+  r.querySelector(".num").textContent = Dias.br(alvo);
+  r.querySelector(".de").textContent = Dias.nomeDia(alvo);
+  r.querySelector(".muted").textContent = `${Dias.br(base)} (${Dias.nomeDia(base)}) ${sinal > 0 ? "+" : "−"} ${plural(n, "dia", "dias")}. Dias corridos, sem descontar fins de semana nem feriados.`;
+}
+
+const desenhar = () => modo() === "entre" ? entre() : somar();
+
+document.querySelectorAll('input[name="modo"]').forEach(i => i.addEventListener("change", () => {
+  $("f-entre").hidden = modo() !== "entre";
+  $("f-somar").hidden = modo() !== "somar";
+  desenhar();
+}));
+document.querySelectorAll("form").forEach(f => { f.addEventListener("input", desenhar); f.addEventListener("change", desenhar); f.addEventListener("submit", e => e.preventDefault()); });
+document.querySelectorAll("[data-hoje]").forEach(b => b.addEventListener("click", () => { $(b.dataset.hoje).value = Dias.iso(hoje()); desenhar(); }));
+$("troca").addEventListener("click", () => { const t = $("ini").value; $("ini").value = $("fim").value; $("fim").value = t; desenhar(); });
+
+$("ini").value = $("base").value = Dias.iso(hoje());
+desenhar();
+</script>
+<script src="../shared/motion.js"></script>
+<script>
+Motion.cascata("main.wrap");
+Motion.watch("#r", { num: "#r .num.cnt" });
+</script>
+</body>
+</html>

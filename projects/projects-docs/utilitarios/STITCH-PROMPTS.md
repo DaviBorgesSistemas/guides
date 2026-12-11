@@ -1,25 +1,25 @@
 # Utilitários — Prompts Stitch
 
-Prompts em inglês para o Google Stitch, gerados a partir do site atual ([index.html](index.html), as ferramentas em `combustivel/`, `parcelar/`, `rachar/`, [autofin/](autofin/) e [santo-novela/](santo-novela/)) e dos tokens de [design/design.json](design/design.json), [shared/base.css](shared/base.css) e [shared/ui.css](shared/ui.css): cores, componentes, textos e dados reais. Os rótulos e textos de interface citados nos prompts foram conferidos contra o HTML das páginas (o AutoFin, já com carro, imóvel e outro bem). Os números de exemplo vêm da própria página ou do `calc.js`.
+Prompts em inglês para o Google Stitch, gerados a partir do site atual ([index.html](index.html), as ferramentas em `combustivel/`, `parcelar/`, `rachar/`, `viagem/`, `contador-de-dias/`, `pomodoro/`, `sorteio/`, `dado/`, `imc/`, `conversor/`, [autofin/](autofin/) e [santo-novela/](santo-novela/)) e dos tokens de [design/design.json](design/design.json), [shared/base.css](shared/base.css) e [shared/ui.css](shared/ui.css): cores, componentes, textos e dados reais. Os rótulos e textos de interface citados nos prompts foram conferidos contra o HTML das páginas (o AutoFin, já com carro, imóvel e outro bem). Os números de exemplo vêm da própria página ou do `calc.js`.
 
-**Como usar:** cole primeiro o **Design System** em um projeto novo do Stitch; depois gere uma tela por vez. **O Stitch gera um tamanho de tela por vez**, então cada tela tem **dois prompts rotulados, "Mobile 375x812" e "Desktop 1280x800"**, e cada um descreve só o seu layout: gere os dois e compare. Cada prompt repete o essencial do estilo para funcionar isolado. No desktop (conteúdo de até 1120px) as ferramentas têm **duas colunas** (formulário à esquerda, resultado fixo à direita) e o início tem **grade de 3 colunas**; no celular tudo vira coluna única, com o resultado logo abaixo do formulário (no AutoFin, uma barra fixa no rodapé). Os ícones são **SVG de traço** (nada de emoji). O estilo de referência (verde, cartões brancos suaves, controle ativo em tinta escura) já está embutido nos prompts.
+**Como usar:** cole primeiro o **Design System** em um projeto novo do Stitch; depois gere uma tela por vez. **O Stitch gera um tamanho de tela por vez**, então cada tela tem **dois prompts rotulados, "Mobile 375x812" e "Desktop 1280x800"**, e cada um descreve só o seu layout: gere os dois e compare. Cada prompt repete o essencial do estilo para funcionar isolado. No desktop (conteúdo de até 1120px) as ferramentas têm **duas colunas** (formulário à esquerda, resultado fixo à direita) e o início tem **grade de 3 colunas em cinco seções**; no celular tudo vira coluna única, com o resultado logo abaixo do formulário (no AutoFin, uma barra fixa no rodapé). Os ícones são **SVG de traço** (nada de emoji). O estilo de referência (verde, cartões brancos suaves, controle ativo em tinta escura) já está embutido nos prompts.
 
-**Telas:** 1 Início · 2 AutoFin (2a Carro, com o seletor de tipo; 2b Imóvel; 2c Outro bem; 2d Resultado e tabela de amortização; 2e Conferir o vendedor) · 3 Álcool ou gasolina · 4 À vista ou parcelado · 5 Rachar a conta · 6 Santo, novela, literatura · 7 Estados e tema escuro.
+**Telas:** 1 Início · 2 AutoFin (2a Carro, com o seletor de tipo; 2b Imóvel; 2c Outro bem; 2d Resultado e tabela de amortização; 2e Conferir o vendedor) · 3 Álcool ou gasolina · 4 À vista ou parcelado · 5 Rachar a conta · 6 Santo, novela, literatura · 7 Custo da viagem · 8 Contador de dias · 9 Pomodoro · 10 Sorteio · 11 Dado online · 12 Cálculo de IMC · 13 Conversor de medidas · 14 Estados e tema escuro.
 
 ---
 
 ## Design System (colar primeiro)
 
 ```
-Create a responsive web design system (mobile-first 375px; desktop 1280px with a content width of up to 1120px) for "Utilitários", a small site of everyday money and decision tools: financing a car, a home or any other good (with a full amortization table), ethanol vs gasoline, cash vs installments, splitting a restaurant bill, baby names by birth date. No sign-up, no backend: everything is calculated in the browser, results appear instantly and are explained in plain Portuguese. All UI text in Brazilian Portuguese.
+Create a responsive web design system (mobile-first 375px; desktop 1280px with a content width of up to 1120px) for "Utilitários", a small site of everyday money and decision tools: financing a car, a home or any other good (with a full amortization table), ethanol vs gasoline, cash vs installments, splitting a restaurant bill, baby names by birth date, trip fuel cost, days between dates, a Pomodoro timer, raffles and dice, unit conversion and BMI. No sign-up, no backend: everything is calculated in the browser, results appear instantly and are explained in plain Portuguese. All UI text in Brazilian Portuguese.
 
-LOOK & FEEL: clean, calm and professional, like a pocket calculator that explains itself. Soft green-tinted page, white cards with a 1px hairline border and a gentle layered shadow, moderate rounded corners, a strict 4px spacing scale, large friendly numbers. Active controls and the primary button are filled in dark ink (not in the accent color); the accent color appears only as a thin top rule on the result card, the icon tile, the small uppercase kicker, the focus ring and the key number. Each of the five tools owns one accent color so the user always knows where they are. Light and dark themes, switched by a round icon button (moon / sun) in the header. NO emojis anywhere: all icons are consistent 24px stroke SVG icons (1.75px stroke, round caps and joins, Lucide-like): car, house, box (package), fuel pump, credit card, receipt, open book, arrow, check, alert, info, calendar, trash, plus, chevron.
+LOOK & FEEL: clean, calm and professional, like a pocket calculator that explains itself. Soft green-tinted page, white cards with a 1px hairline border and a gentle layered shadow, moderate rounded corners, a strict 4px spacing scale, large friendly numbers. Active controls and the primary button are filled in dark ink (not in the accent color); the accent color appears only as a thin top rule on the result card, the icon tile, the small uppercase kicker, the focus ring and the key number. Each of the twelve tools owns one accent color so the user always knows where they are. Light and dark themes, switched by a round icon button (moon / sun) in the header. NO emojis anywhere: all icons are consistent 24px stroke SVG icons (1.75px stroke, round caps and joins, Lucide-like): car, house, box (package), fuel pump, credit card, receipt, open book, arrow, check, alert, info, calendar, trash, plus, minus, chevron, magnifier, timer, play, pause, skip, reset, shuffle, eye, eye-off, copy, dice, ruler, swap arrows, BMI gauge (a rounded square with a small dial) and route (two dots joined by a winding path).
 
 COLORS (light)
 - Page background #EAF0EE; secondary fill #F3F6F5; cards #FFFFFF; hairline border #DCE5E2, stronger border #BCCAC6.
 - Text #1B2A2E; muted text #526367 (AA contrast on page and cards). Ink for active controls and primary button #1B2A2E with white text.
 - Site accent (home hero, brand) #0F7A5A to #0A4B3A gradient. Success #09723D, warning #A34A07, danger #B83550 (each also used as 13% tint backgrounds for pills and alerts).
-- Tool accents: AutoFin #0F9D54 (green), Combustível #D97706 on the home tile and #B45309 (darker, AA text contrast) on its own page (amber), Parcelar #2563EB (blue), Rachar #C2415B (rose), Santo-novela #7C5CD6 (violet). A tool page uses only its own accent for the icon tile (13% tint + 22% border), the kicker, the focus ring and the main result highlight.
+- Tool accents (twelve distinct hues, checked to stay apart for common color blindness and to pass AA text contrast in both themes): AutoFin #0F9D54 (green), Combustível #D97706 on the home tile and #B45309 (darker, AA text contrast) on its own page (amber), Parcelar #2563EB (blue), Rachar #C2415B (rose), Santo-novela #7C5CD6 (violet), Contador de dias #0E7490 (teal-cyan), Pomodoro #4338CA (indigo), Sorteio #A21CAF (magenta), Dado online #4D7C0F (olive green), Conversor de medidas #475569 (slate), Cálculo de IMC #A41F56 (wine), Custo da viagem #7C4521 (brown). Color is never the only cue: each tool also has its own icon and name. A tool page uses only its own accent for the icon tile (13% tint + 22% border), the kicker, the focus ring and the main result highlight.
 COLORS (dark)
 - Page #1F2A2F; cards #2A373D; secondary fill #34444B; borders #3D4E56 / #52656D; text #EEF3F2; muted #A8B8BD; success #35D585; warning #F5B44A; danger #FF8FA5; accents are lightened ~48% toward white for text. Ink for active controls is light #EEF3F2 with dark text. No shadows in dark, borders only.
 
@@ -31,8 +31,9 @@ LAYOUT: sticky header 64px (brand mark + "Utilitários", breadcrumb with the too
 
 COMPONENTS
 - Header: left a 32px ink rounded square with a 2x2 grid icon + "Utilitários" (name hidden on small mobile when a breadcrumb is shown), then "› Tool name", right the 44px round theme button.
-- Tool card (home): white card, 52px rounded icon tile tinted with the tool color and a stroked SVG icon, small uppercase category on the right, bold 22px title, one-line muted description, a hairline and a footer row with an action label and a 32px round arrow button that turns ink on hover. The first card (AutoFin) is wider (spans 2 of 3 columns on desktop) and shows three small tags in the footer.
-- Home hero: deep green gradient card with a faint 32px grid pattern, kicker, 48px title, one-line subtitle, three stats in tabular numerals (5 ferramentas · 0 cadastros · 100% no seu aparelho) and, on desktop, a loose cluster of five glass icon tiles on the right.
+- Tool card (home): white card, 52px rounded icon tile tinted with the tool color and a stroked SVG icon, small uppercase category on the right, bold 22px title, one-line muted description, a hairline and a footer row with an action label and a 32px round arrow button that turns ink on hover. Cards are grouped under small uppercase section labels with a hairline (Dinheiro e compras, Carro e viagem, Tempo e datas, Decisões e jogos, Saúde e medidas); a section with two cards stretches them over two columns on desktop, so the grid never has a gap.
+- Home hero: deep green gradient card with a faint 32px grid pattern, kicker, 48px title, one-line subtitle, three stats in tabular numerals (12 ferramentas · 0 cadastros · 100% no seu aparelho) and, on desktop, a loose cluster of five glass icon tiles on the right (car, timer, dice, BMI gauge, ruler).
+- Tool search (home): a labelled field "Buscar ferramenta" with a magnifier icon and the placeholder "Ex.: parcelas, dado, IMC"; typing hides non-matching cards and empty sections; with no match, an empty state "Nenhuma ferramenta encontrada".
 - Value strip: one white card divided into three columns (stacked on mobile), each with a 44px outlined icon tile (shield-check, phone, chat), a bold title and a muted sentence.
 - Form field: 14px semibold label above; 48px tall input with 10px radius, light fill, 1px border #BCCAC6, and inline prefix ("R$") and suffix ("/litro", "km/l", "% ao mês", "% ao ano", "anos", "meses", "x") in muted text; focus = accent border + 3px soft ring on white; error = rose border, rose tint and a message with an alert icon below; disabled = 55% opacity; helper text 13px muted under the field; optional fields say "(opcional)" in the label; numeric keypad on mobile.
 - Select: same field style with a chevron icon on the right.
@@ -49,6 +50,13 @@ COMPONENTS
 - Amortization table: a white card with a header row (columns Nº, Prestação, Juros, Amortização, Saldo devedor, plus Seguros e taxa and Total do mês for real estate), 12px uppercase muted headers, tabular numerals, right-aligned money, interest in rose, hairline row separators, sticky header and sticky first column, scrolling inside a box about 360px tall (also horizontally on mobile); a "Copiar tabela (CSV)" secondary pill button above it.
 - Accordion: white card with a chevron that rotates when open, 44px min height.
 - Glossary hint: underlined dotted term with a small "?" badge that opens a modal sheet (bottom sheet on mobile, centered dialog on desktop).
+- Mode chips (Contador de dias, Sorteio): a row of pill radio chips, 44px tall, the selected one filled in dark ink with a filled radio dot; the dice screen uses the same chips for "Quantos dados" (1 to 6) and "Tipo de dado" (d4, d6, d8, d10, d12, d20, d100).
+- Unit pair with swap (Conversor): "De" and "Para" selects side by side with a 44px round swap icon button between them (stacked on mobile, swap button centered between the two).
+- Progress ring (Pomodoro): a 320px circle, a 10px track in the hairline color and a round-capped arc in the accent that drains as time passes, the time "25:00" in huge tabular numerals at the center with a muted status line under it ("Pronto para começar"); break phases switch the arc to green. Below it a dark-ink pill "Iniciar" with a play icon, and secondary pills "Pular" and "Reiniciar"; a line of keyboard hints in small key caps (Espaço, P, R).
+- BMI meter (IMC): a horizontal scale split into six segments from light to full accent (abaixo do peso to obesidade grau III), thresholds 18,5 · 25 · 30 · 35 · 40 under it, a marker at the user's value; below it a legend with the six range names and values.
+- Dice faces and number balls: rounded 64px squares (dice) or 48px circles (raffle numbers) tinted 12% with the tool accent, with a 1-2px accent-tinted border and a bold monospaced number.
+- History list: a white card with a kicker ("Últimas rolagens" / "Histórico desta sessão"), a small secondary pill "Limpar" on the right and rows with a label on the left and the monospaced result on the right, separated by hairlines.
+- Stepper: a 44px round "−" button, a centered number field and a 44px round "+" button.
 - Footer line: "Utilitários · contas e decisões rápidas" and "Nada sai do seu aparelho", over a hairline.
 
 Tone: practical, plain-spoken, reassuring; never financial jargon without an explanation next to it.
@@ -63,17 +71,31 @@ Tone: practical, plain-spoken, reassuring; never financial jargon without an exp
 ```
 Design the home screen of "Utilitários" at 375x812 (mobile only, single column). Utilitários site (all UI text in Brazilian Portuguese): soft-green page #EAF0EE, white cards with 1px hairline borders (#DCE5E2) and gentle layered shadows, radii 10px (inputs) / 14px / 18px (cards) / 24px (hero), system sans-serif, tabular numerals, 24px stroke SVG icons (1.75px, no emojis), active controls and primary buttons filled in dark ink #1B2A2E with white text, a round moon/sun theme button in the header, touch targets of at least 44px.
 
-LAYOUT (mobile): everything in one column with 16px gutters. The hero is full width with the three stats in a row below the subtitle; no icon cluster. The five tool cards are stacked one per row, all the same width (AutoFin keeps its three tags in the footer, wrapping to two lines if needed). The value card stacks its three parts vertically with hairlines between them.
+LAYOUT (mobile): everything in one column with 16px gutters. The hero is full width with the three stats in a row below the subtitle; no icon cluster. The search field is full width. The twelve tool cards are stacked one per row, all the same width, under their five section labels. The value card stacks its three parts vertically with hairlines between them.
 
 Header (sticky): a 32px dark-ink rounded square with a 2x2 grid icon and the wordmark "Utilitários" on the left, the round theme button on the right.
-Hero: deep green gradient card (#0F7A5A to #0A4B3A) with a faint grid pattern; small uppercase kicker "Cinco ferramentas", big title "Contas e decisões rápidas", subtitle "Sem cadastro: os cálculos são feitos no seu navegador e o resultado vem explicado."; three stats in tabular numerals: "5 ferramentas", "0 cadastros", "100% no seu aparelho".
-Tool cards, each with a 52px icon tile tinted with the tool color, small uppercase category at the top right, bold title, muted one-liner, a hairline and a footer with an action label and a 32px round arrow button:
-- Car icon · FINANCIAMENTO · AutoFin - "Quanto o financiamento de carro, imóvel ou outro bem custa de verdade." (green #0F9D54); footer tags "Carro, imóvel e outros", "Price, SAC e CET", "Tabela de amortização"
-- Fuel pump icon · COMBUSTÍVEL · Álcool ou gasolina - "Qual compensa hoje no seu carro." (amber #D97706) · "Comparar"
+Hero: deep green gradient card (#0F7A5A to #0A4B3A) with a faint grid pattern; small uppercase kicker "Doze ferramentas", big title "Contas e decisões rápidas", subtitle "Do financiamento ao sorteio, do pomodoro ao IMC. Sem cadastro: tudo roda no seu navegador e o resultado vem explicado."; three stats in tabular numerals: "12 ferramentas", "0 cadastros", "100% no seu aparelho".
+Search: a labelled field "Buscar ferramenta" (magnifier icon inside, placeholder "Ex.: parcelas, dado, IMC", max width 440px) right under the hero.
+Twelve tool cards in five sections, each with a small uppercase section label and a hairline to its right. Every card has a 52px icon tile tinted with the tool color, a small uppercase category at the top right, a bold title, a muted one-liner, a hairline and a footer with an action label and a 32px round arrow button:
+DINHEIRO E COMPRAS
+- Car icon · FINANCIAMENTO · AutoFin - "Quanto o financiamento de carro, imóvel ou outro bem custa de verdade." (green #0F9D54) · "Simular"
 - Credit card icon · COMPRAS · À vista ou parcelado - "O juro escondido nas parcelas." (blue #2563EB) · "Comparar"
 - Receipt icon · CONTAS EM GRUPO · Rachar a conta - "Cada um paga o que consumiu." (rose #C2415B) · "Dividir"
+CARRO E VIAGEM
+- Fuel pump icon · COMBUSTÍVEL · Álcool ou gasolina - "Qual compensa hoje no seu carro." (amber #D97706) · "Comparar"
+- Route icon · VIAGEM · Custo da viagem - "Litros, custo e quanto cada pessoa paga." (brown #7C4521) · "Calcular"
+TEMPO E DATAS
+- Calendar icon · DATAS · Contador de dias - "Dias entre duas datas, ou a data daqui a N dias." (teal-cyan #0E7490) · "Contar"
+- Timer icon · FOCO · Pomodoro - "Blocos de foco com pausas curtas e uma longa." (indigo #4338CA) · "Focar"
 - Open book icon · NOMES DE BEBÊ · Santo, novela, literatura - "Nomes de bebê pela data de nascimento." (violet #7C5CD6) · "Descobrir"
-Below the cards, one white card in three parts, each with a 44px outlined icon tile: shield-check "Sem cadastro - Abriu, preencheu, viu o resultado. Nada para criar nem confirmar.", phone "Tudo no seu aparelho - Os cálculos rodam no navegador e nenhum dado sai do celular ou do computador.", chat "Em português simples - Cada resultado vem explicado, sem jargão e sem letras miúdas."
+DECISÕES E JOGOS
+- Shuffle icon · SORTE · Sorteio - "Números, nomes ou amigo secreto, sem viés." (magenta #A21CAF) · "Sortear"
+- Dice icon · JOGOS · Dado online - "De 1 a 6 dados, de d4 a d100, com histórico." (olive green #4D7C0F) · "Rolar"
+SAÚDE E MEDIDAS
+- BMI gauge icon · SAÚDE · Cálculo de IMC - "Seu índice de massa corporal e a faixa de referência." (wine #A41F56) · "Calcular"
+- Ruler icon · MEDIDAS · Conversor de medidas - "Comprimento, peso, volume, temperatura e mais." (slate #475569) · "Converter"
+Empty search state (shown only when nothing matches): dashed box, magnifier icon, "Nenhuma ferramenta encontrada", "Tente outra palavra, como "carro", "data" ou "peso"."
+Below the sections, one white card in three parts, each with a 44px outlined icon tile: shield-check "Sem cadastro - Abriu, preencheu, viu o resultado. Nada para criar nem confirmar.", phone "Tudo no seu aparelho - Os cálculos rodam no navegador e nenhum dado sai do celular ou do computador.", chat "Em português simples - Cada resultado vem explicado, sem jargão e sem letras miúdas."
 Footer over a hairline: "Utilitários · contas e decisões rápidas" and "Nada sai do seu aparelho".
 Press state of a card: lifts 3px, border takes a tint of the tool color, the arrow button turns dark ink.
 ```
@@ -83,17 +105,31 @@ Press state of a card: lifts 3px, border takes a tint of the tool color, the arr
 ```
 Design the home screen of "Utilitários" at 1280x800 (desktop only). Utilitários site (all UI text in Brazilian Portuguese): soft-green page #EAF0EE, white cards with 1px hairline borders (#DCE5E2) and gentle layered shadows, radii 10px (inputs) / 14px / 18px (cards) / 24px (hero), system sans-serif, tabular numerals, 24px stroke SVG icons (1.75px, no emojis), active controls and primary buttons filled in dark ink #1B2A2E with white text, a round moon/sun theme button in the header, touch targets of at least 44px.
 
-LAYOUT (desktop): content centered, 1120px wide. The hero is a wide card with the text on the left and, on the right, a loose cluster of five translucent glass icon tiles (car, fuel pump, credit card, receipt, open book). The tool cards sit in a 3-column grid: AutoFin spans 2 columns (wider), then Álcool ou gasolina, À vista ou parcelado, Rachar a conta and Santo, novela, literatura fill the next cells. The value card is split into three columns side by side.
+LAYOUT (desktop): content centered, 1120px wide. The hero is a wide card with the text on the left and, on the right, a loose cluster of five translucent glass icon tiles (car, timer, dice, BMI gauge, ruler). The search field is 440px wide, left-aligned. The tool cards sit in a 3-column grid per section: Dinheiro e compras has three cards in one row; Carro e viagem, Decisões e jogos and Saúde e medidas have two cards each, stretched over two columns so there is no gap; Tempo e datas has three cards in one row. The value card is split into three columns side by side.
 
 Header (sticky): a 32px dark-ink rounded square with a 2x2 grid icon and the wordmark "Utilitários" on the left, the round theme button on the right.
-Hero: deep green gradient card (#0F7A5A to #0A4B3A) with a faint grid pattern; small uppercase kicker "Cinco ferramentas", big title "Contas e decisões rápidas", subtitle "Sem cadastro: os cálculos são feitos no seu navegador e o resultado vem explicado."; three stats in tabular numerals: "5 ferramentas", "0 cadastros", "100% no seu aparelho".
-Tool cards, each with a 52px icon tile tinted with the tool color, small uppercase category at the top right, bold title, muted one-liner, a hairline and a footer with an action label and a 32px round arrow button:
-- Car icon · FINANCIAMENTO · AutoFin - "Quanto o financiamento de carro, imóvel ou outro bem custa de verdade." (green #0F9D54); footer tags "Carro, imóvel e outros", "Price, SAC e CET", "Tabela de amortização"
-- Fuel pump icon · COMBUSTÍVEL · Álcool ou gasolina - "Qual compensa hoje no seu carro." (amber #D97706) · "Comparar"
+Hero: deep green gradient card (#0F7A5A to #0A4B3A) with a faint grid pattern; small uppercase kicker "Doze ferramentas", big title "Contas e decisões rápidas", subtitle "Do financiamento ao sorteio, do pomodoro ao IMC. Sem cadastro: tudo roda no seu navegador e o resultado vem explicado."; three stats in tabular numerals: "12 ferramentas", "0 cadastros", "100% no seu aparelho".
+Search: a labelled field "Buscar ferramenta" (magnifier icon inside, placeholder "Ex.: parcelas, dado, IMC", max width 440px) right under the hero.
+Twelve tool cards in five sections, each with a small uppercase section label and a hairline to its right. Every card has a 52px icon tile tinted with the tool color, a small uppercase category at the top right, a bold title, a muted one-liner, a hairline and a footer with an action label and a 32px round arrow button:
+DINHEIRO E COMPRAS
+- Car icon · FINANCIAMENTO · AutoFin - "Quanto o financiamento de carro, imóvel ou outro bem custa de verdade." (green #0F9D54) · "Simular"
 - Credit card icon · COMPRAS · À vista ou parcelado - "O juro escondido nas parcelas." (blue #2563EB) · "Comparar"
 - Receipt icon · CONTAS EM GRUPO · Rachar a conta - "Cada um paga o que consumiu." (rose #C2415B) · "Dividir"
+CARRO E VIAGEM
+- Fuel pump icon · COMBUSTÍVEL · Álcool ou gasolina - "Qual compensa hoje no seu carro." (amber #D97706) · "Comparar"
+- Route icon · VIAGEM · Custo da viagem - "Litros, custo e quanto cada pessoa paga." (brown #7C4521) · "Calcular"
+TEMPO E DATAS
+- Calendar icon · DATAS · Contador de dias - "Dias entre duas datas, ou a data daqui a N dias." (teal-cyan #0E7490) · "Contar"
+- Timer icon · FOCO · Pomodoro - "Blocos de foco com pausas curtas e uma longa." (indigo #4338CA) · "Focar"
 - Open book icon · NOMES DE BEBÊ · Santo, novela, literatura - "Nomes de bebê pela data de nascimento." (violet #7C5CD6) · "Descobrir"
-Below the cards, one white card in three parts, each with a 44px outlined icon tile: shield-check "Sem cadastro - Abriu, preencheu, viu o resultado. Nada para criar nem confirmar.", phone "Tudo no seu aparelho - Os cálculos rodam no navegador e nenhum dado sai do celular ou do computador.", chat "Em português simples - Cada resultado vem explicado, sem jargão e sem letras miúdas."
+DECISÕES E JOGOS
+- Shuffle icon · SORTE · Sorteio - "Números, nomes ou amigo secreto, sem viés." (magenta #A21CAF) · "Sortear"
+- Dice icon · JOGOS · Dado online - "De 1 a 6 dados, de d4 a d100, com histórico." (olive green #4D7C0F) · "Rolar"
+SAÚDE E MEDIDAS
+- BMI gauge icon · SAÚDE · Cálculo de IMC - "Seu índice de massa corporal e a faixa de referência." (wine #A41F56) · "Calcular"
+- Ruler icon · MEDIDAS · Conversor de medidas - "Comprimento, peso, volume, temperatura e mais." (slate #475569) · "Converter"
+Empty search state (shown only when nothing matches): dashed box, magnifier icon, "Nenhuma ferramenta encontrada", "Tente outra palavra, como "carro", "data" ou "peso"."
+Below the sections, one white card in three parts, each with a 44px outlined icon tile: shield-check "Sem cadastro - Abriu, preencheu, viu o resultado. Nada para criar nem confirmar.", phone "Tudo no seu aparelho - Os cálculos rodam no navegador e nenhum dado sai do celular ou do computador.", chat "Em português simples - Cada resultado vem explicado, sem jargão e sem letras miúdas."
 Footer over a hairline: "Utilitários · contas e decisões rápidas" and "Nada sai do seu aparelho".
 Hover state of a card: lifts 3px, border takes a tint of the tool color, the arrow button turns dark ink.
 ```
@@ -392,7 +428,227 @@ Empty state in the result column: dashed box, calendar icon, 'Escolha o dia e o 
 
 ---
 
-## 7. Estados e tema escuro
+## 7. Custo da viagem
+
+**Mobile 375x812**
+
+```
+Design the "Custo da viagem" screen at 375x812 (mobile only). Utilitários site (all UI text in Brazilian Portuguese): soft-green page #EAF0EE, white cards with 1px hairline borders (#DCE5E2) and gentle layered shadows, radii 10px (inputs) / 14px / 18px (cards) / 24px (hero), system sans-serif, tabular numerals, 24px stroke SVG icons (1.75px, no emojis), active controls and primary buttons filled in dark ink #1B2A2E with white text, a round moon/sun theme button in the header, touch targets of at least 44px. Tool accent brown #7C4521 for the icon tile, kicker, focus ring and the result highlight.
+
+LAYOUT (mobile): single column with 16px gutters; sticky header with the ink grid mark, '› Custo da viagem' and the round theme button; card "A viagem" and card "Combustível" stacked, then the result card right below.
+
+Page head: 56px brown-tinted tile with a route stroke icon, kicker 'Viagem', title 'Custo de combustível da viagem', subtitle 'Quantos litros, quanto custa e quanto cada pessoa paga.' (the breadcrumb says 'Custo da viagem'). Under the header, a ghost pill button '← Utilitários' that goes back to the home.
+Card 'A viagem': field 'Distância' (suffix 'km', placeholder '450'); a switch 'Ida e volta' (off); field 'Pessoas para dividir' (value 1); field 'Pedágios (opcional)' (prefix 'R$', placeholder '0,00') with the helper 'Pedágios: o total da viagem inteira. Se for ida e volta, some os dois sentidos.'
+Card 'Combustível': fields 'Consumo do carro' (suffix 'km/l', placeholder '12') and 'Preço do litro' (prefix 'R$', placeholder '6,29'); a switch 'Comparar gasolina e etanol' (when on, the two fields are replaced by a gasoline pair, 12 km/l and R$ 6,29, and an ethanol pair, 8,5 km/l and R$ 4,19).
+Result card (4px brown rule): kicker 'RESULTADO' and a pill with a route icon '450 km (só ida)'; text 'Você vai precisar de 37,5 L'; huge brown 'R$ 235,88' with 'custo total'; stat boxes 'Combustível R$ 235,88', 'Por pessoa R$ 235,88', 'Por km rodado R$ 0,52'; muted note 'Estimativa com o consumo médio informado. Trânsito, ar-condicionado e carga mudam o consumo real.'
+Empty state in the result card: dashed box, route icon, 'Informe distância, consumo e preço', 'O resultado aparece aqui, na hora, conforme você digita.'
+```
+
+**Desktop 1280x800**
+
+```
+Design the "Custo da viagem" screen at 1280x800 (desktop only). Utilitários site (all UI text in Brazilian Portuguese): soft-green page #EAF0EE, white cards with 1px hairline borders (#DCE5E2) and gentle layered shadows, radii 10px (inputs) / 14px / 18px (cards) / 24px (hero), system sans-serif, tabular numerals, 24px stroke SVG icons (1.75px, no emojis), active controls and primary buttons filled in dark ink #1B2A2E with white text, a round moon/sun theme button in the header, touch targets of at least 44px. Tool accent brown #7C4521 for the icon tile, kicker, focus ring and the result highlight.
+
+LAYOUT (desktop): content 1120px wide; sticky 64px header; compact page head; two columns - card "A viagem" and card "Combustível" stacked on the left, a sticky result card (up to 440px) on the right.
+
+Page head: 56px brown-tinted tile with a route stroke icon, kicker 'Viagem', title 'Custo de combustível da viagem', subtitle 'Quantos litros, quanto custa e quanto cada pessoa paga.' (the breadcrumb says 'Custo da viagem'). Under the header, a ghost pill button '← Utilitários' that goes back to the home.
+Card 'A viagem': field 'Distância' (suffix 'km', placeholder '450'); a switch 'Ida e volta' (off); field 'Pessoas para dividir' (value 1); field 'Pedágios (opcional)' (prefix 'R$', placeholder '0,00') with the helper 'Pedágios: o total da viagem inteira. Se for ida e volta, some os dois sentidos.'
+Card 'Combustível': fields 'Consumo do carro' (suffix 'km/l', placeholder '12') and 'Preço do litro' (prefix 'R$', placeholder '6,29'); a switch 'Comparar gasolina e etanol' (when on, the two fields are replaced by a gasoline pair, 12 km/l and R$ 6,29, and an ethanol pair, 8,5 km/l and R$ 4,19).
+Result card (4px brown rule): kicker 'RESULTADO' and a pill with a route icon '450 km (só ida)'; text 'Você vai precisar de 37,5 L'; huge brown 'R$ 235,88' with 'custo total'; stat boxes 'Combustível R$ 235,88', 'Por pessoa R$ 235,88', 'Por km rodado R$ 0,52'; muted note 'Estimativa com o consumo médio informado. Trânsito, ar-condicionado e carga mudam o consumo real.'
+Empty state in the result card: dashed box, route icon, 'Informe distância, consumo e preço', 'O resultado aparece aqui, na hora, conforme você digita.'
+```
+
+---
+
+## 8. Contador de dias
+
+**Mobile 375x812**
+
+```
+Design the "Contador de dias" screen at 375x812 (mobile only). Utilitários site (all UI text in Brazilian Portuguese): soft-green page #EAF0EE, white cards with 1px hairline borders (#DCE5E2) and gentle layered shadows, radii 10px (inputs) / 14px / 18px (cards) / 24px (hero), system sans-serif, tabular numerals, 24px stroke SVG icons (1.75px, no emojis), active controls and primary buttons filled in dark ink #1B2A2E with white text, a round moon/sun theme button in the header, touch targets of at least 44px. Tool accent teal-cyan #0E7490 for the icon tile, kicker, focus ring and the result highlight.
+
+LAYOUT (mobile): single column with 16px gutters; sticky header with the ink grid mark, '› Contador de dias' and the round theme button; one card with the mode chips and the form, then the result card right below.
+
+Page head: 56px teal-tinted tile with a calendar stroke icon, kicker 'Datas', title 'Contador de dias', subtitle 'Quantos dias há entre duas datas, ou que data cai daqui a N dias.'
+Card: kicker-style legend 'O que você quer saber' above two pill radio chips ('Dias entre duas datas' selected in dark ink, 'Somar ou subtrair dias'). Mode 1 form: field 'Data inicial' (a date input with a secondary pill 'Hoje' beside it, pre-filled with today), field 'Data final' (date input plus 'Hoje'), a secondary pill with swap arrows 'Trocar datas', two switches 'Contar só dias úteis (sem sábado e domingo)' and 'Incluir o dia final na contagem', helper 'Feriados não são descontados: só sábados e domingos ficam de fora.' Mode 2 form: 'Data de partida' (date + 'Hoje'), a select 'Operação' (Somar / Subtrair) and a field 'Quantidade de dias' (suffix 'dias', placeholder '90') side by side.
+Result card, mode 1 (4px teal rule): kicker 'RESULTADO'; stat rows 'Dias corridos' huge teal '14 dias' with 'de 11/12/2026, sexta-feira até 25/12/2026, sexta-feira', 'Semanas e dias: 2 semanas e 0 dias', 'Meses e dias: 0 meses e 14 dias', 'Anos, meses e dias: 0 anos, 0 meses e 14 dias', 'Dias úteis (seg a sex): 10 dias úteis'; muted note 'Semanas, meses e anos usam o calendário e não descontam fins de semana. Feriados não entram na conta.'
+Result card, mode 2: 'Somando 90 dias' and a huge teal date '11/03/2027' with 'quinta-feira' and the muted line '11/12/2026 (sexta-feira) + 90 dias. Dias corridos, sem descontar fins de semana nem feriados.'
+Empty state: dashed box, calendar icon, 'Escolha as duas datas', 'A contagem aparece aqui, na hora. A data inicial já vem de hoje.' Error state: rose field border and a message under the date field, and a rose dashed result box.
+```
+
+**Desktop 1280x800**
+
+```
+Design the "Contador de dias" screen at 1280x800 (desktop only). Utilitários site (all UI text in Brazilian Portuguese): soft-green page #EAF0EE, white cards with 1px hairline borders (#DCE5E2) and gentle layered shadows, radii 10px (inputs) / 14px / 18px (cards) / 24px (hero), system sans-serif, tabular numerals, 24px stroke SVG icons (1.75px, no emojis), active controls and primary buttons filled in dark ink #1B2A2E with white text, a round moon/sun theme button in the header, touch targets of at least 44px. Tool accent teal-cyan #0E7490 for the icon tile, kicker, focus ring and the result highlight.
+
+LAYOUT (desktop): content 1120px wide; sticky 64px header; compact page head; two columns - one card with the mode chips and the form on the left, a sticky result card (up to 440px) on the right.
+
+Page head: 56px teal-tinted tile with a calendar stroke icon, kicker 'Datas', title 'Contador de dias', subtitle 'Quantos dias há entre duas datas, ou que data cai daqui a N dias.'
+Card: kicker-style legend 'O que você quer saber' above two pill radio chips ('Dias entre duas datas' selected in dark ink, 'Somar ou subtrair dias'). Mode 1 form: field 'Data inicial' (a date input with a secondary pill 'Hoje' beside it, pre-filled with today), field 'Data final' (date input plus 'Hoje'), a secondary pill with swap arrows 'Trocar datas', two switches 'Contar só dias úteis (sem sábado e domingo)' and 'Incluir o dia final na contagem', helper 'Feriados não são descontados: só sábados e domingos ficam de fora.' Mode 2 form: 'Data de partida' (date + 'Hoje'), a select 'Operação' (Somar / Subtrair) and a field 'Quantidade de dias' (suffix 'dias', placeholder '90') side by side.
+Result card, mode 1 (4px teal rule): kicker 'RESULTADO'; stat rows 'Dias corridos' huge teal '14 dias' with 'de 11/12/2026, sexta-feira até 25/12/2026, sexta-feira', 'Semanas e dias: 2 semanas e 0 dias', 'Meses e dias: 0 meses e 14 dias', 'Anos, meses e dias: 0 anos, 0 meses e 14 dias', 'Dias úteis (seg a sex): 10 dias úteis'; muted note 'Semanas, meses e anos usam o calendário e não descontam fins de semana. Feriados não entram na conta.'
+Result card, mode 2: 'Somando 90 dias' and a huge teal date '11/03/2027' with 'quinta-feira' and the muted line '11/12/2026 (sexta-feira) + 90 dias. Dias corridos, sem descontar fins de semana nem feriados.'
+Empty state: dashed box, calendar icon, 'Escolha as duas datas', 'A contagem aparece aqui, na hora. A data inicial já vem de hoje.' Error state: rose field border and a message under the date field, and a rose dashed result box.
+```
+
+---
+
+## 9. Pomodoro
+
+**Mobile 375x812**
+
+```
+Design the "Pomodoro" screen at 375x812 (mobile only). Utilitários site (all UI text in Brazilian Portuguese): soft-green page #EAF0EE, white cards with 1px hairline borders (#DCE5E2) and gentle layered shadows, radii 10px (inputs) / 14px / 18px (cards) / 24px (hero), system sans-serif, tabular numerals, 24px stroke SVG icons (1.75px, no emojis), active controls and primary buttons filled in dark ink #1B2A2E with white text, a round moon/sun theme button in the header, touch targets of at least 44px. Tool accent indigo #4338CA for the icon tile, kicker, focus ring and the result highlight.
+
+LAYOUT (mobile): single column with 16px gutters; sticky header with the ink grid mark, '› Pomodoro' and the round theme button; the timer card first (the ring scales down to fit, up to 320px), then the 'Hoje' card, then the 'Durações' card.
+
+Page head: 56px indigo-tinted tile with a timer stroke icon, kicker 'Foco', title 'Pomodoro', subtitle 'Trabalhe em blocos de foco com pausas curtas e uma pausa longa a cada quatro ciclos.'
+Timer card (4px indigo rule): top row with the kicker 'FOCO' (the current phase; 'Pausa curta' and 'Pausa longa' in green) and a muted pill 'Foco 1 de 4'; a progress ring about 320px wide (10px track, indigo round-capped arc) with '25:00' in huge tabular numerals and the muted line 'Pronto para começar' at its center; below it a centered row of a large dark-ink pill 'Iniciar' (play icon; it becomes 'Pausar' with a pause icon while running), a secondary pill 'Pular' (skip icon) and a secondary pill 'Reiniciar' (reset icon); under the row, small keyboard hints: 'Espaço inicia e pausa · P pula · R reinicia' with key-cap styling.
+Card 'Hoje': a big indigo '0' next to 'ciclos de foco concluídos' and the muted note 'A contagem zera quando o dia vira. Pular um foco não conta.'
+Card 'Durações': a 2x2 grid of fields 'Foco' (25, suffix 'min'), 'Pausa curta' (5, 'min'), 'Pausa longa' (15, 'min') and 'Focos até a longa' (4); two switches 'Aviso sonoro ao fim de cada etapa' (on) and 'Notificação do navegador' (off) with the helper 'Opcional. O navegador só pergunta se você ativar.'
+Show the running state in a second variant: ring partly drained showing '18:42', the button reading 'Pausar'.
+```
+
+**Desktop 1280x800**
+
+```
+Design the "Pomodoro" screen at 1280x800 (desktop only). Utilitários site (all UI text in Brazilian Portuguese): soft-green page #EAF0EE, white cards with 1px hairline borders (#DCE5E2) and gentle layered shadows, radii 10px (inputs) / 14px / 18px (cards) / 24px (hero), system sans-serif, tabular numerals, 24px stroke SVG icons (1.75px, no emojis), active controls and primary buttons filled in dark ink #1B2A2E with white text, a round moon/sun theme button in the header, touch targets of at least 44px. Tool accent indigo #4338CA for the icon tile, kicker, focus ring and the result highlight.
+
+LAYOUT (desktop): content 1120px wide; sticky 64px header; compact page head; two columns - the large timer card on the left (it carries the 4px indigo top rule), the 'Hoje' card and the 'Durações' card stacked on the right.
+
+Page head: 56px indigo-tinted tile with a timer stroke icon, kicker 'Foco', title 'Pomodoro', subtitle 'Trabalhe em blocos de foco com pausas curtas e uma pausa longa a cada quatro ciclos.'
+Timer card (4px indigo rule): top row with the kicker 'FOCO' (the current phase; 'Pausa curta' and 'Pausa longa' in green) and a muted pill 'Foco 1 de 4'; a progress ring about 320px wide (10px track, indigo round-capped arc) with '25:00' in huge tabular numerals and the muted line 'Pronto para começar' at its center; below it a centered row of a large dark-ink pill 'Iniciar' (play icon; it becomes 'Pausar' with a pause icon while running), a secondary pill 'Pular' (skip icon) and a secondary pill 'Reiniciar' (reset icon); under the row, small keyboard hints: 'Espaço inicia e pausa · P pula · R reinicia' with key-cap styling.
+Card 'Hoje': a big indigo '0' next to 'ciclos de foco concluídos' and the muted note 'A contagem zera quando o dia vira. Pular um foco não conta.'
+Card 'Durações': a 2x2 grid of fields 'Foco' (25, suffix 'min'), 'Pausa curta' (5, 'min'), 'Pausa longa' (15, 'min') and 'Focos até a longa' (4); two switches 'Aviso sonoro ao fim de cada etapa' (on) and 'Notificação do navegador' (off) with the helper 'Opcional. O navegador só pergunta se você ativar.'
+Show the running state in a second variant: ring partly drained showing '18:42', the button reading 'Pausar'.
+```
+
+---
+
+## 10. Sorteio
+
+**Mobile 375x812**
+
+```
+Design the "Sorteio" screen at 375x812 (mobile only). Utilitários site (all UI text in Brazilian Portuguese): soft-green page #EAF0EE, white cards with 1px hairline borders (#DCE5E2) and gentle layered shadows, radii 10px (inputs) / 14px / 18px (cards) / 24px (hero), system sans-serif, tabular numerals, 24px stroke SVG icons (1.75px, no emojis), active controls and primary buttons filled in dark ink #1B2A2E with white text, a round moon/sun theme button in the header, touch targets of at least 44px. Tool accent magenta #A21CAF for the icon tile, kicker, focus ring and the result highlight.
+
+LAYOUT (mobile): single column with 16px gutters; sticky header with the ink grid mark, '› Sorteio' and the round theme button; the mode card and the history card, then the result card right below and the history card under it.
+
+Page head: 56px magenta-tinted tile with a shuffle stroke icon, kicker 'Sorte', title 'Sorteio', subtitle 'Sorteie números, nomes de uma lista ou monte um amigo secreto, sem viés.'
+Card: legend 'O QUE SORTEAR' above three pill radio chips ('Números' selected in dark ink, 'Nomes', 'Amigo secreto'). Números: fields 'Mínimo' (1) and 'Máximo' (60) side by side, 'Quantos números' (6), a switch 'Permitir números repetidos' (off). Nomes: a textarea 'Nomes (um por linha)' with the placeholder 'Ana / Bruno / Carla' on three lines and a field 'Quantos vencedores' (1). Amigo secreto: a textarea 'Participantes (um por linha, no mínimo 2)' with the placeholder 'Ana / Bruno / Carla / Diego' and a switch 'Permitir copiar todos os pares' with the helper 'Desligado por padrão: quem copiar vê quem tirou quem.' The primary dark-ink button changes with the mode: 'Sortear números' (shuffle icon), 'Sortear nomes' or 'Gerar amigo secreto'.
+Result card (4px magenta rule): kicker 'RESULTADO'; for numbers, the title '6 números' and a row of round 48px magenta-tint balls '10 4 43 54 59 44' with the muted line 'Entre 1 e 60, sem repetição, na ordem sorteada.' For names, '1 vencedor' with the name in a large magenta line and 'Sorteado entre 3 nomes.' For amigo secreto, '4 pessoas' and the muted instruction 'Passe o aparelho de um em um: cada pessoa toca no próprio nome, anota quem tirou e oculta antes de passar adiante.' followed by one row per person with a 32px magenta-tint initial avatar (A, B, C, D), the name (Ana, Bruno, Carla, Diego) and a small secondary pill 'Ver meu amigo' with an eye icon; after tapping, the row shows the drawn name, an eye-off icon and the label 'Ocultar'.
+Card 'HISTÓRICO DESTA SESSÃO' with a small secondary pill 'Limpar' and rows such as 'Números · 16:56' with '10, 4, 43, 54, 59, 44' and 'Amigo secreto · 16:56' with '4 pessoas'.
+Empty state in the result card: dashed box, shuffle icon, 'Nenhum sorteio ainda', 'Escolha o tipo, preencha os campos e sorteie. O resultado aparece aqui.'
+```
+
+**Desktop 1280x800**
+
+```
+Design the "Sorteio" screen at 1280x800 (desktop only). Utilitários site (all UI text in Brazilian Portuguese): soft-green page #EAF0EE, white cards with 1px hairline borders (#DCE5E2) and gentle layered shadows, radii 10px (inputs) / 14px / 18px (cards) / 24px (hero), system sans-serif, tabular numerals, 24px stroke SVG icons (1.75px, no emojis), active controls and primary buttons filled in dark ink #1B2A2E with white text, a round moon/sun theme button in the header, touch targets of at least 44px. Tool accent magenta #A21CAF for the icon tile, kicker, focus ring and the result highlight.
+
+LAYOUT (desktop): content 1120px wide; sticky 64px header; compact page head; two columns - the mode card and the history card on the left, a sticky result card (up to 440px) on the right, with the history card under it.
+
+Page head: 56px magenta-tinted tile with a shuffle stroke icon, kicker 'Sorte', title 'Sorteio', subtitle 'Sorteie números, nomes de uma lista ou monte um amigo secreto, sem viés.'
+Card: legend 'O QUE SORTEAR' above three pill radio chips ('Números' selected in dark ink, 'Nomes', 'Amigo secreto'). Números: fields 'Mínimo' (1) and 'Máximo' (60) side by side, 'Quantos números' (6), a switch 'Permitir números repetidos' (off). Nomes: a textarea 'Nomes (um por linha)' with the placeholder 'Ana / Bruno / Carla' on three lines and a field 'Quantos vencedores' (1). Amigo secreto: a textarea 'Participantes (um por linha, no mínimo 2)' with the placeholder 'Ana / Bruno / Carla / Diego' and a switch 'Permitir copiar todos os pares' with the helper 'Desligado por padrão: quem copiar vê quem tirou quem.' The primary dark-ink button changes with the mode: 'Sortear números' (shuffle icon), 'Sortear nomes' or 'Gerar amigo secreto'.
+Result card (4px magenta rule): kicker 'RESULTADO'; for numbers, the title '6 números' and a row of round 48px magenta-tint balls '10 4 43 54 59 44' with the muted line 'Entre 1 e 60, sem repetição, na ordem sorteada.' For names, '1 vencedor' with the name in a large magenta line and 'Sorteado entre 3 nomes.' For amigo secreto, '4 pessoas' and the muted instruction 'Passe o aparelho de um em um: cada pessoa toca no próprio nome, anota quem tirou e oculta antes de passar adiante.' followed by one row per person with a 32px magenta-tint initial avatar (A, B, C, D), the name (Ana, Bruno, Carla, Diego) and a small secondary pill 'Ver meu amigo' with an eye icon; after tapping, the row shows the drawn name, an eye-off icon and the label 'Ocultar'.
+Card 'HISTÓRICO DESTA SESSÃO' with a small secondary pill 'Limpar' and rows such as 'Números · 16:56' with '10, 4, 43, 54, 59, 44' and 'Amigo secreto · 16:56' with '4 pessoas'.
+Empty state in the result card: dashed box, shuffle icon, 'Nenhum sorteio ainda', 'Escolha o tipo, preencha os campos e sorteie. O resultado aparece aqui.'
+```
+
+---
+
+## 11. Dado online
+
+**Mobile 375x812**
+
+```
+Design the "Dado online" screen at 375x812 (mobile only). Utilitários site (all UI text in Brazilian Portuguese): soft-green page #EAF0EE, white cards with 1px hairline borders (#DCE5E2) and gentle layered shadows, radii 10px (inputs) / 14px / 18px (cards) / 24px (hero), system sans-serif, tabular numerals, 24px stroke SVG icons (1.75px, no emojis), active controls and primary buttons filled in dark ink #1B2A2E with white text, a round moon/sun theme button in the header, touch targets of at least 44px. Tool accent olive green #4D7C0F for the icon tile, kicker, focus ring and the result highlight.
+
+LAYOUT (mobile): single column with 16px gutters; sticky header with the ink grid mark, '› Dado online' and the round theme button; the dice card, then the result card and the last-rolls card right below.
+
+Page head: 56px olive-tinted tile with a dice stroke icon, kicker 'Jogos', title 'Dado online', subtitle 'Role de 1 a 6 dados, de d4 a d100, com modificador e histórico.'
+Card: legend 'QUANTOS DADOS' above six pill radio chips (1 to 6, '3' selected in dark ink); legend 'TIPO DE DADO' above seven chips (d4, d6 selected, d8, d10, d12, d20, d100; wrapping onto a second line when needed); field group 'Modificador' as a stepper (a 44px round '−' button, a centered number field showing 2, a 44px round '+' button) with the helper 'Somado ao total. De −999 a +999.'; a primary dark-ink button 'Rolar' with a dice icon.
+Result card (4px olive rule): kicker 'RESULTADO' and a pill with a check icon '3d6 + 2'; a row of three rounded 64px dice tiles (olive tint, bold monospaced values 2, 3, 1); huge olive '8' with 'total'; rows 'Dados' '2 + 3 + 1 = 6' and 'Modificador' '+2'.
+Card 'ÚLTIMAS ROLAGENS' with a small secondary pill 'Limpar' and rows '3d6 + 2' / '8 (2, 3, 1)' and '3d6 + 2' / '15 (6, 4, 3)'.
+Empty state in the result card: dashed box, dice icon, 'Nenhuma rolagem ainda', 'Escolha os dados e toque em Rolar. O resultado aparece aqui.'
+```
+
+**Desktop 1280x800**
+
+```
+Design the "Dado online" screen at 1280x800 (desktop only). Utilitários site (all UI text in Brazilian Portuguese): soft-green page #EAF0EE, white cards with 1px hairline borders (#DCE5E2) and gentle layered shadows, radii 10px (inputs) / 14px / 18px (cards) / 24px (hero), system sans-serif, tabular numerals, 24px stroke SVG icons (1.75px, no emojis), active controls and primary buttons filled in dark ink #1B2A2E with white text, a round moon/sun theme button in the header, touch targets of at least 44px. Tool accent olive green #4D7C0F for the icon tile, kicker, focus ring and the result highlight.
+
+LAYOUT (desktop): content 1120px wide; sticky 64px header; compact page head; two columns - the dice card on the left, a sticky result card (up to 440px) with the last-rolls card under it on the right.
+
+Page head: 56px olive-tinted tile with a dice stroke icon, kicker 'Jogos', title 'Dado online', subtitle 'Role de 1 a 6 dados, de d4 a d100, com modificador e histórico.'
+Card: legend 'QUANTOS DADOS' above six pill radio chips (1 to 6, '3' selected in dark ink); legend 'TIPO DE DADO' above seven chips (d4, d6 selected, d8, d10, d12, d20, d100; wrapping onto a second line when needed); field group 'Modificador' as a stepper (a 44px round '−' button, a centered number field showing 2, a 44px round '+' button) with the helper 'Somado ao total. De −999 a +999.'; a primary dark-ink button 'Rolar' with a dice icon.
+Result card (4px olive rule): kicker 'RESULTADO' and a pill with a check icon '3d6 + 2'; a row of three rounded 64px dice tiles (olive tint, bold monospaced values 2, 3, 1); huge olive '8' with 'total'; rows 'Dados' '2 + 3 + 1 = 6' and 'Modificador' '+2'.
+Card 'ÚLTIMAS ROLAGENS' with a small secondary pill 'Limpar' and rows '3d6 + 2' / '8 (2, 3, 1)' and '3d6 + 2' / '15 (6, 4, 3)'.
+Empty state in the result card: dashed box, dice icon, 'Nenhuma rolagem ainda', 'Escolha os dados e toque em Rolar. O resultado aparece aqui.'
+```
+
+---
+
+## 12. Cálculo de IMC
+
+**Mobile 375x812**
+
+```
+Design the "Cálculo de IMC" screen at 375x812 (mobile only). Utilitários site (all UI text in Brazilian Portuguese): soft-green page #EAF0EE, white cards with 1px hairline borders (#DCE5E2) and gentle layered shadows, radii 10px (inputs) / 14px / 18px (cards) / 24px (hero), system sans-serif, tabular numerals, 24px stroke SVG icons (1.75px, no emojis), active controls and primary buttons filled in dark ink #1B2A2E with white text, a round moon/sun theme button in the header, touch targets of at least 44px. Tool accent wine #A41F56 for the icon tile, kicker, focus ring and the result highlight.
+
+LAYOUT (mobile): single column with 16px gutters; sticky header with the ink grid mark, '› Cálculo de IMC' and the round theme button; the form card, then the result card right below.
+
+Page head: 56px wine-tinted tile with a BMI gauge stroke icon, kicker 'Saúde', title 'Cálculo de IMC', subtitle 'Veja seu índice de massa corporal e a faixa de peso de referência para a sua altura.' Under the header, a ghost pill button '← Utilitários'.
+Card 'Seus dados': fields 'Peso' (suffix 'kg', placeholder '70') and 'Altura' (suffix 'cm ou m', placeholder '175 ou 1,75') side by side, with the helper 'Pode digitar em centímetros (175) ou em metros (1,75): a página entende.'; field 'Idade (opcional)' (suffix 'anos', placeholder '35') with the helper 'As faixas valem para adultos. Com a idade, a página avisa quando elas não se aplicam.'
+Result card (4px wine rule): kicker 'RESULTADO' and a green pill with a check icon 'Peso normal' (other ranges show an info icon in an amber pill); 'Faixa do seu IMC: Peso normal'; huge wine '22,9' with 'kg/m² · altura lida: 1,75 m'; the BMI meter: six segments from light wine to full wine with a marker at 22,9 and thresholds 18,5 · 25 · 30 · 35 · 40 beneath; a legend with six rows 'Abaixo do peso: abaixo de 18,5', 'Peso normal: 18,5 a 24,9', 'Sobrepeso: 25 a 29,9', 'Obesidade grau I: 30 a 34,9', 'Obesidade grau II: 35 a 39,9', 'Obesidade grau III: 40 ou mais' (the user's row highlighted); a stat box 'Peso de referência para 1,75 m' with '56,7 a 76,3 kg' and 'IMC de 18,5 a 24,9' plus the line 'Seu peso está dentro da faixa de referência.'; a wine-tint note box with an info icon: 'O IMC é uma triagem, não um diagnóstico. Ele não mede gordura nem massa muscular e não considera sexo, genética nem saúde geral. Converse com um profissional de saúde para uma avaliação completa.'
+Empty state in the result card: dashed box, BMI gauge icon, 'Informe peso e altura', 'O resultado aparece aqui, na hora, conforme você digita.' Age-outside-range state: an amber pill with an info icon 'Sem faixa de adulto' and an explanation instead of the scale.
+```
+
+**Desktop 1280x800**
+
+```
+Design the "Cálculo de IMC" screen at 1280x800 (desktop only). Utilitários site (all UI text in Brazilian Portuguese): soft-green page #EAF0EE, white cards with 1px hairline borders (#DCE5E2) and gentle layered shadows, radii 10px (inputs) / 14px / 18px (cards) / 24px (hero), system sans-serif, tabular numerals, 24px stroke SVG icons (1.75px, no emojis), active controls and primary buttons filled in dark ink #1B2A2E with white text, a round moon/sun theme button in the header, touch targets of at least 44px. Tool accent wine #A41F56 for the icon tile, kicker, focus ring and the result highlight.
+
+LAYOUT (desktop): content 1120px wide; sticky 64px header; compact page head; two columns - the form card on the left, a sticky result card (up to 440px) on the right.
+
+Page head: 56px wine-tinted tile with a BMI gauge stroke icon, kicker 'Saúde', title 'Cálculo de IMC', subtitle 'Veja seu índice de massa corporal e a faixa de peso de referência para a sua altura.' Under the header, a ghost pill button '← Utilitários'.
+Card 'Seus dados': fields 'Peso' (suffix 'kg', placeholder '70') and 'Altura' (suffix 'cm ou m', placeholder '175 ou 1,75') side by side, with the helper 'Pode digitar em centímetros (175) ou em metros (1,75): a página entende.'; field 'Idade (opcional)' (suffix 'anos', placeholder '35') with the helper 'As faixas valem para adultos. Com a idade, a página avisa quando elas não se aplicam.'
+Result card (4px wine rule): kicker 'RESULTADO' and a green pill with a check icon 'Peso normal' (other ranges show an info icon in an amber pill); 'Faixa do seu IMC: Peso normal'; huge wine '22,9' with 'kg/m² · altura lida: 1,75 m'; the BMI meter: six segments from light wine to full wine with a marker at 22,9 and thresholds 18,5 · 25 · 30 · 35 · 40 beneath; a legend with six rows 'Abaixo do peso: abaixo de 18,5', 'Peso normal: 18,5 a 24,9', 'Sobrepeso: 25 a 29,9', 'Obesidade grau I: 30 a 34,9', 'Obesidade grau II: 35 a 39,9', 'Obesidade grau III: 40 ou mais' (the user's row highlighted); a stat box 'Peso de referência para 1,75 m' with '56,7 a 76,3 kg' and 'IMC de 18,5 a 24,9' plus the line 'Seu peso está dentro da faixa de referência.'; a wine-tint note box with an info icon: 'O IMC é uma triagem, não um diagnóstico. Ele não mede gordura nem massa muscular e não considera sexo, genética nem saúde geral. Converse com um profissional de saúde para uma avaliação completa.'
+Empty state in the result card: dashed box, BMI gauge icon, 'Informe peso e altura', 'O resultado aparece aqui, na hora, conforme você digita.' Age-outside-range state: an amber pill with an info icon 'Sem faixa de adulto' and an explanation instead of the scale.
+```
+
+---
+
+## 13. Conversor de medidas
+
+**Mobile 375x812**
+
+```
+Design the "Conversor de medidas" screen at 375x812 (mobile only). Utilitários site (all UI text in Brazilian Portuguese): soft-green page #EAF0EE, white cards with 1px hairline borders (#DCE5E2) and gentle layered shadows, radii 10px (inputs) / 14px / 18px (cards) / 24px (hero), system sans-serif, tabular numerals, 24px stroke SVG icons (1.75px, no emojis), active controls and primary buttons filled in dark ink #1B2A2E with white text, a round moon/sun theme button in the header, touch targets of at least 44px. Tool accent slate #475569 for the icon tile, kicker, focus ring and the result highlight.
+
+LAYOUT (mobile): single column with 16px gutters; sticky header with the ink grid mark, '› Conversor de medidas' and the round theme button; the form card, then the result card right below.
+
+Page head: 56px slate-tinted tile with a ruler stroke icon, kicker 'Medidas', title 'Conversor de medidas', subtitle 'Comprimento, peso, volume, temperatura e mais, com o resultado na hora.' Under the header, a ghost pill button '← Utilitários'.
+Card 'O que converter': select 'Categoria' (Comprimento; options Comprimento, Massa, Volume, Área, Velocidade, Temperatura, Tempo, Dados, Energia, Pressão); field 'Valor' (placeholder '1') with the helper 'Vírgula ou ponto como decimal: 2,5 ou 2.5.'; a unit pair: select 'De' (quilômetro (km)) and select 'Para' (milha (mi)) side by side with a 44px round swap icon button between them (aria-label 'Trocar as unidades de lugar'); a muted note under them about the standard ('Polegada, pé, jarda e milha seguem o acordo internacional de 1959: 1 pol = 2,54 cm exatos, 1 pé = 12 pol, 1 jarda = 3 pés, 1 milha = 5.280 pés.'). In the Dados category, two pill radio chips for the base, 1024 and 1000, appear.
+Result card (4px slate rule): kicker 'RESULTADO'; '10 km equivale a'; huge slate '6,213711922 mi'; muted '10 quilômetro = 6,213711922 milha'; then a list '10 km em todas as unidades' with one row per unit (milímetro (mm) 10.000.000, centímetro (cm) 1.000.000, metro (m) 10.000, quilômetro (km) 10, polegada (pol) 393.700,7874, pé (pé) 32.808,39895, jarda (jd) 10.936,13298, milha (mi) 6,213711922), the target unit's row highlighted with a slate tint.
+Empty state in the result card: dashed box, ruler icon, 'Digite um valor', 'A conversão aparece aqui, na hora, conforme você digita.'
+```
+
+**Desktop 1280x800**
+
+```
+Design the "Conversor de medidas" screen at 1280x800 (desktop only). Utilitários site (all UI text in Brazilian Portuguese): soft-green page #EAF0EE, white cards with 1px hairline borders (#DCE5E2) and gentle layered shadows, radii 10px (inputs) / 14px / 18px (cards) / 24px (hero), system sans-serif, tabular numerals, 24px stroke SVG icons (1.75px, no emojis), active controls and primary buttons filled in dark ink #1B2A2E with white text, a round moon/sun theme button in the header, touch targets of at least 44px. Tool accent slate #475569 for the icon tile, kicker, focus ring and the result highlight.
+
+LAYOUT (desktop): content 1120px wide; sticky 64px header; compact page head; two columns - the form card on the left, a sticky result card (up to 440px) on the right.
+
+Page head: 56px slate-tinted tile with a ruler stroke icon, kicker 'Medidas', title 'Conversor de medidas', subtitle 'Comprimento, peso, volume, temperatura e mais, com o resultado na hora.' Under the header, a ghost pill button '← Utilitários'.
+Card 'O que converter': select 'Categoria' (Comprimento; options Comprimento, Massa, Volume, Área, Velocidade, Temperatura, Tempo, Dados, Energia, Pressão); field 'Valor' (placeholder '1') with the helper 'Vírgula ou ponto como decimal: 2,5 ou 2.5.'; a unit pair: select 'De' (quilômetro (km)) and select 'Para' (milha (mi)) side by side with a 44px round swap icon button between them (aria-label 'Trocar as unidades de lugar'); a muted note under them about the standard ('Polegada, pé, jarda e milha seguem o acordo internacional de 1959: 1 pol = 2,54 cm exatos, 1 pé = 12 pol, 1 jarda = 3 pés, 1 milha = 5.280 pés.'). In the Dados category, two pill radio chips for the base, 1024 and 1000, appear.
+Result card (4px slate rule): kicker 'RESULTADO'; '10 km equivale a'; huge slate '6,213711922 mi'; muted '10 quilômetro = 6,213711922 milha'; then a list '10 km em todas as unidades' with one row per unit (milímetro (mm) 10.000.000, centímetro (cm) 1.000.000, metro (m) 10.000, quilômetro (km) 10, polegada (pol) 393.700,7874, pé (pé) 32.808,39895, jarda (jd) 10.936,13298, milha (mi) 6,213711922), the target unit's row highlighted with a slate tint.
+Empty state in the result card: dashed box, ruler icon, 'Digite um valor', 'A conversão aparece aqui, na hora, conforme você digita.'
+```
+
+---
+
+## 14. Estados e tema escuro
 
 **Mobile 375x812**
 

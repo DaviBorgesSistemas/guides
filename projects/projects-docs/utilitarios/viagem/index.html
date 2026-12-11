@@ -1,0 +1,135 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Custo de combustível da viagem — Utilitários</title>
+<link rel="icon" type="image/svg+xml" href="../assets/mark.svg">
+<script src="../shared/tema.js"></script>
+<link rel="stylesheet" href="../shared/motion.css">
+<link rel="stylesheet" href="../shared/ui.css">
+<style>
+:root, :root[data-theme="dark"] { --accent: #7c4521; }
+.voltar { min-height: var(--hit); margin-top: var(--s4); text-decoration: none; }
+.num-xl .num { overflow-wrap: anywhere; }
+.stats dd { font-size: var(--fs-md); overflow-wrap: anywhere; }
+[hidden] { display: none !important; }
+</style>
+</head>
+<body>
+<script src="../shared/icones.js"></script>
+<header class="topo"><div class="wrap">
+  <a class="brand" href="../index.html" aria-label="Utilitários, início"><span class="mk"><svg class="i" aria-hidden="true"><use href="#i-grid"/></svg></span><span class="nm">Utilitários</span></a>
+  <nav class="crumb" aria-label="Você está em"><svg class="i" aria-hidden="true"><use href="#i-chev"/></svg><span>Custo da viagem</span></nav>
+  <span class="sp"></span>
+  <button class="icon-btn" type="button" onclick="trocarTema()" aria-label="Alternar tema claro e escuro"><svg class="i i-moon" aria-hidden="true"><use href="#i-moon"/></svg><svg class="i i-sun" aria-hidden="true"><use href="#i-sun"/></svg></button>
+</div></header>
+<main class="wrap">
+<a class="ghost voltar" href="../index.html"><svg class="i" aria-hidden="true"><use href="#i-back"/></svg>Utilitários</a>
+<div class="pg-head"><span class="tile"><svg class="i" aria-hidden="true"><use href="#i-route"/></svg></span><div><p class="kick">Viagem</p><h1>Custo de combustível da viagem</h1><p>Quantos litros, quanto custa e quanto cada pessoa paga.</p></div></div>
+<div class="split">
+  <form class="card" id="f" novalidate>
+    <div class="card-h"><h2>A viagem</h2></div>
+    <div class="fields">
+      <div class="field"><label for="km">Distância</label><div class="in"><input id="km" inputmode="decimal" autocomplete="off" placeholder="450" aria-describedby="km-e"><span class="suf">km</span></div><span class="err" id="km-e"></span></div>
+      <label class="switch"><input type="checkbox" id="iv"><i></i>Ida e volta</label>
+      <div class="cols2">
+        <div class="field"><label for="np">Pessoas para dividir</label><div class="in"><input id="np" inputmode="numeric" autocomplete="off" value="1" aria-describedby="np-e"></div><span class="err" id="np-e"></span></div>
+        <div class="field"><label for="pd">Pedágios <em>(opcional)</em></label><div class="in"><span class="pre">R$</span><input id="pd" inputmode="decimal" autocomplete="off" placeholder="0,00" aria-describedby="pd-h pd-e"></div><span class="err" id="pd-e"></span></div>
+      </div>
+      <p class="hint" id="pd-h" style="margin-top:calc(var(--s2) * -1)">Pedágios: o total da viagem inteira. Se for ida e volta, some os dois sentidos.</p>
+    </div>
+    <div class="card-h" style="margin-top:var(--s5)"><h2>Combustível</h2></div>
+    <div class="fields">
+      <div class="cols2" id="simples">
+        <div class="field"><label for="cs">Consumo do carro</label><div class="in"><input id="cs" inputmode="decimal" autocomplete="off" placeholder="12" aria-describedby="cs-e"><span class="suf">km/l</span></div><span class="err" id="cs-e"></span></div>
+        <div class="field"><label for="ps">Preço do litro</label><div class="in"><span class="pre">R$</span><input id="ps" inputmode="decimal" autocomplete="off" placeholder="6,29" aria-describedby="ps-e"></div><span class="err" id="ps-e"></span></div>
+      </div>
+      <label class="switch"><input type="checkbox" id="cmp"><i></i>Comparar gasolina e etanol</label>
+      <div id="duplo" hidden class="fields">
+        <div class="cols2">
+          <div class="field"><label for="cg">Gasolina: consumo</label><div class="in"><input id="cg" inputmode="decimal" autocomplete="off" placeholder="12" aria-describedby="cg-e"><span class="suf">km/l</span></div><span class="err" id="cg-e"></span></div>
+          <div class="field"><label for="pg">Gasolina: preço</label><div class="in"><span class="pre">R$</span><input id="pg" inputmode="decimal" autocomplete="off" placeholder="6,29" aria-describedby="pg-e"></div><span class="err" id="pg-e"></span></div>
+          <div class="field"><label for="ce">Etanol: consumo</label><div class="in"><input id="ce" inputmode="decimal" autocomplete="off" placeholder="8,5" aria-describedby="ce-e"><span class="suf">km/l</span></div><span class="err" id="ce-e"></span></div>
+          <div class="field"><label for="pe">Etanol: preço</label><div class="in"><span class="pre">R$</span><input id="pe" inputmode="decimal" autocomplete="off" placeholder="4,19" aria-describedby="pe-e"></div><span class="err" id="pe-e"></span></div>
+        </div>
+        <p class="hint">O consumo com etanol costuma ser uns 25% menor. Use o do seu carro, se souber.</p>
+      </div>
+    </div>
+  </form>
+  <aside class="col-r" aria-label="Resultado"><div class="card result" id="r" aria-live="polite"></div></aside>
+</div>
+</main>
+<script src="../shared/numero.js"></script>
+<script src="viagem.js"></script>
+<script>
+const $ = id => document.getElementById(id);
+const vazio = (icone, titulo, texto, erro) => `<div class="empty${erro ? " erro" : ""}"><span class="tile"><svg class="i" aria-hidden="true"><use href="#i-${icone}"/></svg></span><b>${titulo}</b><p>${texto}</p></div>`;
+const reais = n => n.toLocaleString("pt-BR", { style: "currency", currency: "BRL" });
+const litros = n => n.toLocaleString("pt-BR", { minimumFractionDigits: 1, maximumFractionDigits: 1 }) + " L";
+const km2 = n => n.toLocaleString("pt-BR", { maximumFractionDigits: 1 }) + " km";
+
+// Lê um campo: n = null se vazio; erro se o texto não vale. regra: "pos" (> 0), "zero" (>= 0), "pessoas" (inteiro >= 1)
+function ler(id, regra, milhar) {
+  const t = $(id).value.trim(), n = t ? Numero.ler(t, milhar) : null;
+  let erro = "";
+  if (t) {
+    if (Number.isNaN(n)) erro = "Use só números, como 6,29.";
+    else if (regra === "pessoas" && !(Number.isInteger(n) && n >= 1 && n <= 99)) erro = "Informe de 1 a 99 pessoas.";
+    else if (regra === "pos" && !(n > 0)) erro = "Informe um valor maior que zero.";
+    else if (regra === "zero" && n < 0) erro = "O valor não pode ser negativo.";
+  }
+  $(id).setAttribute("aria-invalid", erro ? "true" : "false");
+  $(id + "-e").textContent = erro;
+  return { n: erro ? null : n, erro: !!erro };
+}
+
+const linha = (rot, valor, extra) => `<div class="${extra || ""}"><dt>${rot}</dt><dd class="num">${valor}</dd></div>`;
+
+function atualizar() {
+  const comp = $("cmp").checked;
+  $("simples").hidden = comp;
+  $("duplo").hidden = !comp;
+  const c = { km: ler("km", "pos", true), np: ler("np", "pessoas"), pd: ler("pd", "zero", true) };
+  for (const id of comp ? ["cg", "pg", "ce", "pe"] : ["cs", "ps"]) c[id] = ler(id, "pos");
+  if (Object.values(c).some(x => x.erro)) return r.innerHTML = vazio("alert", "Confira os campos", "Algum valor não parece certo. Corrija o campo marcado em vermelho.", true);
+  const obrig = comp ? ["km", "np", "cg", "pg", "ce", "pe"] : ["km", "np", "cs", "ps"];
+  if (obrig.some(id => c[id].n === null)) return r.innerHTML = vazio("route", comp ? "Informe a distância e os dados dos dois combustíveis" : "Informe distância, consumo e preço", "O resultado aparece aqui, na hora, conforme você digita.");
+  const base = { km: c.km.n, idaVolta: $("iv").checked, pessoas: c.np.n, pedagio: c.pd.n || 0 };
+  const dist = $("iv").checked ? "ida e volta" : "só ida";
+
+  if (!comp) {
+    const x = Viagem.calcular({ ...base, consumo: c.cs.n, preco: c.ps.n });
+    return r.innerHTML = `<div class="res-top"><span class="kick">Resultado</span><span class="pill"><svg class="i" aria-hidden="true"><use href="#i-route"/></svg>${km2(x.kmTotal)} (${dist})</span></div>
+      <h2 class="verdict">Você vai precisar de ${litros(x.litros)}</h2>
+      <p class="num-xl"><span class="num">${reais(x.total)}</span><small>custo total${x.pedagio ? ", com pedágios" : ""}</small></p>
+      <dl class="stats">${linha("Combustível", reais(x.combustivel)) + (x.pedagio ? linha("Pedágios", reais(x.pedagio)) : "") + linha("Por pessoa" + (base.pessoas > 1 ? ` (${base.pessoas})` : ""), reais(x.porPessoa), "best") + linha("Por km rodado", reais(x.porKm))}</dl>
+      <p class="muted">Estimativa com o consumo médio informado. Trânsito, ar-condicionado e carga mudam o consumo real.</p>`;
+  }
+
+  const x = Viagem.comparar({ ...base, gasolina: { consumo: c.cg.n, preco: c.pg.n }, etanol: { consumo: c.ce.n, preco: c.pe.n } });
+  const empate = x.melhor === "empate", vence = empate ? x.gasolina : x[x.melhor];
+  const maxv = Math.max(x.gasolina.combustivel, x.etanol.combustivel), larg = v => (v / maxv * 100).toFixed(1) + "%";
+  const nome = empate ? "Empate" : x.melhor === "etanol" ? "Etanol" : "Gasolina";
+  r.innerHTML = `<div class="res-top"><span class="kick">Resultado</span><span class="pill${empate ? " warn" : ""}"><svg class="i" aria-hidden="true"><use href="#i-${empate ? "scale" : "check"}"/></svg>${empate ? "Empate" : nome + " compensa"}</span></div>
+    <h2 class="verdict">${empate ? "Os dois custam o mesmo nesta viagem" : nome + " sai mais barato nesta viagem"}</h2>
+    <p class="num-xl"><span class="num">${reais(x.economia)}</span><small>${empate ? "de diferença" : "de economia no combustível"} (${km2(vence.kmTotal)}, ${dist})</small></p>
+    <div class="bars">
+      <div class="row"><span><i class="dot alt"></i>Gasolina · ${litros(x.gasolina.litros)}</span><b>${reais(x.gasolina.combustivel)}</b><div class="bar"><i class="alt" style="width:${larg(x.gasolina.combustivel)}"></i></div></div>
+      <div class="row"><span><i class="dot"></i>Etanol · ${litros(x.etanol.litros)}</span><b>${reais(x.etanol.combustivel)}</b><div class="bar"><i style="width:${larg(x.etanol.combustivel)}"></i></div></div>
+    </div>
+    <dl class="stats">${linha(`Total com ${empate ? "qualquer um" : nome.toLowerCase()}` + (vence.pedagio ? " e pedágios" : ""), reais(vence.total)) + linha("Por pessoa" + (base.pessoas > 1 ? ` (${base.pessoas})` : ""), reais(vence.porPessoa), "best") + linha("Por km rodado", reais(vence.porKm))}</dl>
+    <p class="muted">Compara só o combustível; os pedágios são iguais nos dois. Estimativa com o consumo médio informado.</p>`;
+}
+f.addEventListener("input", atualizar);
+f.addEventListener("change", atualizar);
+f.addEventListener("submit", ev => ev.preventDefault());
+atualizar();
+</script>
+<script src="../shared/motion.js"></script>
+<script>
+Motion.cascata("main.wrap");
+Motion.watch("#r", { num: "#r .num", w: "#r .bar > i" });
+</script>
+</body>
+</html>

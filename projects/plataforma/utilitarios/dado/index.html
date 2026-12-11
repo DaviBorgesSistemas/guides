@@ -1,0 +1,154 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Dado online — Utilitários</title>
+<link rel="icon" type="image/svg+xml" href="../assets/mark.svg">
+<script src="../shared/tema.js"></script>
+<link rel="stylesheet" href="../shared/motion.css">
+<link rel="stylesheet" href="../shared/ui.css">
+<style>
+:root, :root[data-theme="dark"] { --accent: #4d7c0f; }
+.passo { display: flex; gap: var(--s2); align-items: flex-start; }
+.passo .in { flex: 1; max-width: 160px; }
+.passo .in input { text-align: center; }
+.passo .icon-btn { border-radius: var(--r-sm); height: 48px; }
+.dados { display: flex; flex-wrap: wrap; gap: var(--s3); margin: var(--s4) 0 var(--s2); }
+.dado { display: grid; place-items: center; min-width: 64px; height: 64px; padding: 0 var(--s2); border-radius: var(--r-md); background: color-mix(in srgb, var(--accent) 12%, var(--card)); border: 2px solid color-mix(in srgb, var(--accent) 45%, var(--bd)); color: var(--accent-fg); font: 700 26px var(--f-num); font-variant-numeric: tabular-nums; }
+.rolando .dado { animation: sacode .22s linear infinite; }
+@keyframes sacode { 25% { transform: rotate(-9deg) translateY(-3px); } 75% { transform: rotate(9deg) translateY(2px); } }
+.vh { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+.hist .row b { font-weight: 600; text-align: right; overflow-wrap: anywhere; max-width: 62%; }
+[hidden] { display: none !important; }
+</style>
+</head>
+<body>
+<script src="../shared/icones.js"></script>
+<header class="topo"><div class="wrap">
+  <a class="brand" href="../index.html" aria-label="Utilitários, início"><span class="mk"><svg class="i" aria-hidden="true"><use href="#i-grid"/></svg></span><span class="nm">Utilitários</span></a>
+  <nav class="crumb" aria-label="Você está em"><svg class="i" aria-hidden="true"><use href="#i-chev"/></svg><span>Dado online</span></nav>
+  <span class="sp"></span>
+  <button class="icon-btn" type="button" onclick="trocarTema()" aria-label="Alternar tema claro e escuro"><svg class="i i-moon" aria-hidden="true"><use href="#i-moon"/></svg><svg class="i i-sun" aria-hidden="true"><use href="#i-sun"/></svg></button>
+</div></header>
+<main class="wrap">
+<div class="pg-head"><span class="tile"><svg class="i" aria-hidden="true"><use href="#i-dice"/></svg></span><div><p class="kick">Jogos</p><h1>Dado online</h1><p>Role de 1 a 6 dados, de d4 a d100, com modificador e histórico.</p></div></div>
+<div class="split">
+  <form class="card" id="f" novalidate>
+    <div class="fields">
+      <fieldset style="border:0"><legend class="kick" style="margin-bottom:var(--s2)">Quantos dados</legend>
+        <div class="chips" id="qtd">
+          <label><input type="radio" name="qtd" value="1" checked>1</label><label><input type="radio" name="qtd" value="2">2</label><label><input type="radio" name="qtd" value="3">3</label>
+          <label><input type="radio" name="qtd" value="4">4</label><label><input type="radio" name="qtd" value="5">5</label><label><input type="radio" name="qtd" value="6">6</label>
+        </div></fieldset>
+      <fieldset style="border:0"><legend class="kick" style="margin-bottom:var(--s2)">Tipo de dado</legend>
+        <div class="chips" id="lados">
+          <label><input type="radio" name="lados" value="4">d4</label><label><input type="radio" name="lados" value="6" checked>d6</label><label><input type="radio" name="lados" value="8">d8</label>
+          <label><input type="radio" name="lados" value="10">d10</label><label><input type="radio" name="lados" value="12">d12</label><label><input type="radio" name="lados" value="20">d20</label><label><input type="radio" name="lados" value="100">d100</label>
+        </div></fieldset>
+      <div class="field"><label for="mod">Modificador</label>
+        <div class="passo">
+          <button type="button" class="icon-btn" id="menos" aria-label="Diminuir o modificador"><svg class="i" aria-hidden="true"><use href="#i-minus"/></svg></button>
+          <div class="in"><input id="mod" inputmode="numeric" autocomplete="off" value="0"></div>
+          <button type="button" class="icon-btn" id="mais" aria-label="Aumentar o modificador"><svg class="i" aria-hidden="true"><use href="#i-plus"/></svg></button>
+        </div>
+        <span class="hint" id="h-mod">Somado ao total. De −999 a +999.</span>
+        <span class="err" id="e-mod" role="alert"></span></div>
+    </div>
+    <button class="btn" style="margin-top:var(--s5)" id="rolar"><svg class="i" aria-hidden="true"><use href="#i-dice"/></svg>Rolar</button>
+  </form>
+  <aside class="col-r stack" aria-label="Resultado">
+    <div class="card result" id="r"></div>
+    <p class="vh" id="aviso" role="status" aria-live="polite"></p>
+    <div class="card hist" id="hist" hidden>
+      <div class="res-top"><span class="kick" style="color:var(--t2)">Últimas rolagens</span><button class="btn sec" type="button" id="limpa" style="min-height:36px;padding:4px 14px;font-size:var(--fs-sm)">Limpar</button></div>
+      <div id="hist-l"></div>
+    </div>
+  </aside>
+</div>
+</main>
+<script src="../shared/aleatorio.js"></script>
+<script>
+const $ = id => document.getElementById(id);
+const el = (tag, texto, classe) => Object.assign(document.createElement(tag), { textContent: texto ?? "", className: classe || "" });
+const icone = nome => { const s = document.createElementNS("http://www.w3.org/2000/svg", "svg"); s.setAttribute("class", "i"); s.setAttribute("aria-hidden", "true"); s.innerHTML = `<use href="#i-${nome}"/>`; return s; };
+const reduzido = matchMedia("(prefers-reduced-motion: reduce)");
+const escolha = nome => Number(document.querySelector(`input[name="${nome}"]:checked`).value);
+const sinal = n => (n < 0 ? "−" : "+") + Math.abs(n);
+const historico = [];
+let rolando = false;
+
+const lerMod = () => { const t = $("mod").value.trim().replace("−", "-").replace(/^\+/, ""); return /^-?\d{1,3}$/.test(t) ? Number(t) : NaN; };
+const expr = (q, l, m) => `${q}d${l}${m ? ` ${m < 0 ? "−" : "+"} ${Math.abs(m)}` : ""}`;
+
+function vazio() {
+  const d = el("div", "", "empty"), t = el("span", "", "tile");
+  t.append(icone("dice"));
+  d.append(t, el("b", "Nenhuma rolagem ainda"), el("p", "Escolha os dados e toque em Rolar. O resultado aparece aqui."));
+  return d;
+}
+const linha = (k, v) => { const d = el("div", "", "row"); d.append(el("span", k), el("b", v)); return d; };
+
+function desenhar(q, l, m, dados, final) {
+  const nos = [];
+  const pill = el("span", "", "pill");
+  let texto = expr(q, l, m);
+  if (final && q === 1 && l === 20 && (dados[0] === 20 || dados[0] === 1)) {
+    pill.classList.toggle("bad", dados[0] === 1);
+    texto = dados[0] === 20 ? "20 natural" : "1 natural";
+  }
+  pill.append(icone("check"), el("span", texto));
+  const topo = el("div", "", "res-top");
+  topo.append(el("span", "Resultado", "kick"), pill);
+  const box = el("div", "", "dados" + (final ? "" : " rolando"));
+  box.append(...dados.map(v => el("span", String(v), "dado" + (final ? " pop-in" : ""))));
+  nos.push(topo, box);
+  if (final) {
+    const soma = dados.reduce((a, b) => a + b, 0), total = soma + m;
+    const p = el("p", "", "num-xl");
+    p.append(el("span", String(total), "num cnt"), el("small", "total"));
+    nos.push(p, linha("Dados", dados.length > 1 ? `${dados.join(" + ")} = ${soma}` : String(soma)));
+    if (m) nos.push(linha("Modificador", sinal(m)));
+  }
+  $("r").replaceChildren(...nos);
+}
+
+function rolar(ev) {
+  ev.preventDefault();
+  if (rolando) return;
+  const q = escolha("qtd"), l = escolha("lados"), m = lerMod();
+  $("e-mod").textContent = Number.isNaN(m) ? "Use um número inteiro de −999 a +999." : "";
+  $("mod").setAttribute("aria-invalid", Number.isNaN(m) ? "true" : "false");
+  if (Number.isNaN(m)) return;
+  const r = Aleatorio.rolar(q, l, m);
+  const fim = () => {
+    rolando = false;
+    desenhar(q, l, m, r.dados, true);
+    $("aviso").textContent = `${expr(q, l, m)}: ${r.dados.join(", ")}. Total ${r.total}.`;
+    historico.unshift([expr(q, l, m), `${r.total} (${r.dados.join(", ")})`]);
+    historico.length = Math.min(historico.length, 10);
+    $("hist").hidden = false;
+    $("hist-l").replaceChildren(...historico.map(h => linha(h[0], h[1])));
+  };
+  if (reduzido.matches) return fim();
+  rolando = true;
+  const sorteio = () => Array.from({ length: q }, () => Aleatorio.inteiro(1, l));
+  desenhar(q, l, m, sorteio(), false);
+  const iv = setInterval(() => desenhar(q, l, m, sorteio(), false), 70);
+  setTimeout(() => { clearInterval(iv); fim(); }, 650);
+}
+
+const passo = d => { const m = lerMod(); $("mod").value = Math.max(-999, Math.min(999, (Number.isNaN(m) ? 0 : m) + d)); $("e-mod").textContent = ""; $("mod").setAttribute("aria-invalid", "false"); };
+$("menos").addEventListener("click", () => passo(-1));
+$("mais").addEventListener("click", () => passo(1));
+$("f").addEventListener("submit", rolar);
+$("limpa").addEventListener("click", () => { historico.length = 0; $("hist").hidden = true; });
+$("r").replaceChildren(vazio());
+</script>
+<script src="../shared/motion.js"></script>
+<script>
+Motion.cascata("main.wrap");
+Motion.watch("#r", { num: "#r .num.cnt" });
+</script>
+</body>
+</html>

@@ -5,70 +5,60 @@
 <div class="search"><input id="q" type="search" placeholder="Buscar em todos os projetos…" autocomplete="off"><div id="res" hidden></div></div>
 <button id="theme" type="button" title="Alternar claro/escuro">◐</button></header>
 <main class="wrap"><section class="phead"><img class="plogo" src="assets/logo.svg" alt=""><div><h1>Utilitários</h1><p>contas e decisões rápidas, num site só</p><div class="chips"><span class="chip estado e-prototipo">prototipo</span><span class="chip">Web</span></div></div></section>
-<nav class="tabs"><a href="index.html" class="on">Documentação</a><a href="_prototipos.html" class="">Protótipos <small>6</small></a><a href="_assets.html" class="">Assets <small>3</small></a><a href="_design.html" class="">Design</a></nav>
+<nav class="tabs"><a href="index.html" class="on">Documentação</a><a href="_prototipos.html" class="">Protótipos <small>13</small></a><a href="_assets.html" class="">Assets <small>3</small></a><a href="_design.html" class="">Design</a></nav>
 <div class="cols"><aside class="docs"><b>Documentos</b><a href="index.html" class="">Documentação<small>DOCUMENTACAO.md</small></a><a href="STITCH-PROMPTS.html" class="">Prompts do Stitch<small>STITCH-PROMPTS.md</small></a><a href="autofin/carro_financiamento-DOCUMENTACAO.html" class="">AutoFin: financiamento sem susto (carro_financiamento_facil.<small>autofin/carro_financiamento-DOCUMENTACAO.md</small></a><a href="README.html" class="on">Utilitários — o que foi feito e ideias futuras<small>README.md</small></a><a href="santo-novela/DOCUMENTACAO.html" class="">Santo, Novela, Literatura - sugestor de nomes por data de na<small>santo-novela/DOCUMENTACAO.md</small></a></aside>
 <article class="md"><h1 id="utilitários-o-que-foi-feito-e-ideias-futuras">Utilitários — o que foi feito e ideias futuras<a class="anchor" href="#utilitários-o-que-foi-feito-e-ideias-futuras" aria-label="link para esta seção">#</a></h1>
-<p>Duas partes: o que já foi feito a partir desta lista (a <strong>Versão 2 do AutoFin</strong>, abaixo) e as ideias que continuam para o futuro. <strong>As ideias da tabela não estão implementadas nem planejadas para agora</strong>; é só um lugar para guardar as referências e a análise de viabilidade. O que existe hoje está na <a href="index.html">DOCUMENTACAO.md</a>.</p>
-<p><strong>Critério de viabilidade:</strong> a ferramenta cabe no projeto se roda 100% no navegador, sem cadastro e sem servidor (os princípios da seção 1 da DOCUMENTACAO), e se a matemática pode ficar em <code>calc.js</code> com teste em <code>calc.test.js</code>.</p>
-<blockquote>
-<p><strong>Nota:</strong> a análise abaixo vem do nome de cada página e do que o projeto já tem. As páginas de referência não foram abertas; ao implementar, vale ver o que cada uma mostra para decidir o que copiar e o que simplificar.</p>
-</blockquote>
+<p>Três partes: as <strong>sete ferramentas</strong> que saíram da lista de ideias (dez/2026), a <strong>Versão 2 do AutoFin</strong> e as ideias que continuam para o futuro. O que existe hoje está na <a href="index.html">DOCUMENTACAO.md</a>.</p>
+<p><strong>Critério de viabilidade:</strong> a ferramenta cabe no projeto se roda 100% no navegador, sem cadastro e sem servidor (os princípios da seção 1 da DOCUMENTACAO), e se a matemática pode ficar num arquivo sem DOM, com teste em Node.</p>
+<h2 id="feito-sete-ferramentas-da-lista-de-ideias">Feito: sete ferramentas da lista de ideias<a class="anchor" href="#feito-sete-ferramentas-da-lista-de-ideias" aria-label="link para esta seção">#</a></h2>
+<p><strong>Estado: feito (dez/2026).</strong> A análise de viabilidade que estava aqui virou as decisões abaixo. Cada ferramenta tem <code>index.html</code>, um <code>.js</code> com as regras (sem DOM) e um <code>.test.js</code>; as páginas de referência do Invertexto foram só inspiração pelo nome, não foram copiadas.</p>
 <div class="tw"><table>
 <thead>
 <tr>
-<th>Ideia</th>
+<th>Ferramenta</th>
 <th>Referência</th>
-<th>Viabilidade</th>
-<th>Observação</th>
+<th>Decisão tomada</th>
 </tr>
 </thead>
 <tbody><tr>
-<td>Contador de dias (dias entre datas)</td>
+<td><a href="contador-de-dias/">Contador de dias</a></td>
 <td><a href="https://www.invertexto.com/contador-de-dias" target="_blank" rel="noopener">contador-de-dias</a></td>
-<td>Alta, esforço pequeno</td>
-<td>Conta de datas pura. Cuidado com fuso e horário de verão: calcular em UTC, só com a data. Já está na lista de ideias da DOCUMENTACAO</td>
+<td>Conta em UTC, só com a data (cada data vira um inteiro de dias), então fuso e horário de verão não interferem. Dias úteis são segunda a sexta; <strong>feriados não são descontados</strong> e a página avisa. Também soma e subtrai dias de uma data</td>
 </tr>
 <tr>
-<td>Timer Pomodoro</td>
+<td><a href="pomodoro/">Pomodoro</a></td>
 <td><a href="https://www.invertexto.com/pomodoro-timer" target="_blank" rel="noopener">pomodoro-timer</a></td>
-<td>Alta, esforço pequeno</td>
-<td>Não usa cálculo, é um relógio. Medir o tempo pela hora de término e não por contagem de <code>setInterval</code>, porque aba em segundo plano atrasa o intervalo. Aviso sonoro é simples; notificação do sistema pede permissão do navegador, então fica opcional</td>
+<td>O tempo vem da <strong>hora de término</strong>, não de contar <code>setInterval</code> (aba em segundo plano atrasa o intervalo). Aviso sonoro e notificação do navegador são opcionais; a notificação só pede permissão se o usuário ligar. Pular um foco não conta como ciclo</td>
 </tr>
 <tr>
-<td>Sorteio</td>
+<td><a href="sorteio/">Sorteio</a></td>
 <td><a href="https://www.invertexto.com/sorteio" target="_blank" rel="noopener">sorteio</a></td>
-<td>Alta, esforço pequeno</td>
-<td>Sortear números ou nomes sem repetição. Usar <code>crypto.getRandomValues</code> (não <code>Math.random</code>) e evitar viés de módulo. Já está na lista de ideias da DOCUMENTACAO (sorteador e amigo secreto)</td>
+<td><code>crypto.getRandomValues</code> com rejeição da faixa final (sem viés de módulo), em <code>shared/aleatorio.js</code>. Números (com ou sem repetição), nomes e <strong>amigo secreto</strong> sem ninguém tirar a si mesmo; copiar todos os pares fica desligado por padrão</td>
 </tr>
 <tr>
-<td>Dado online</td>
+<td><a href="dado/">Dado online</a></td>
 <td><a href="https://www.invertexto.com/dado-online" target="_blank" rel="noopener">dado-online</a></td>
-<td>Alta, esforço pequeno</td>
-<td>O mesmo sorteio, com faces e quantidade de dados. Dá para juntar com o Sorteio numa página só (&quot;Sorteios e dados&quot;)</td>
+<td><strong>Página separada</strong> do Sorteio, mas com o mesmo <code>shared/aleatorio.js</code> (em vez de juntar as duas): 1 a 6 dados de d4 a d100, modificador e histórico</td>
 </tr>
 <tr>
-<td>Conversor de medidas</td>
+<td><a href="conversor/">Conversor de medidas</a></td>
 <td><a href="https://www.invertexto.com/conversor-de-medidas" target="_blank" rel="noopener">conversor-de-medidas</a></td>
-<td>Alta, esforço pequeno a médio</td>
-<td>Tabela de fatores por categoria (comprimento, massa, volume, área, velocidade…) testada em <code>calc.test.js</code>. Temperatura é a exceção, porque não é só multiplicar. Já está na lista de ideias da DOCUMENTACAO</td>
+<td>Tabela de fatores por categoria (dez categorias), testada. Temperatura tem fórmula própria (via kelvin); fatores legais são exatos; em Dados o usuário escolhe base 1024 ou 1000</td>
 </tr>
 <tr>
-<td>Cálculo de IMC</td>
+<td><a href="imc/">Cálculo de IMC</a></td>
 <td><a href="https://www.invertexto.com/calcular-imc" target="_blank" rel="noopener">calcular-imc</a></td>
-<td>Alta, esforço pequeno</td>
-<td>Fórmula simples e faixas da OMS. Por ser saúde, mostrar um aviso de que o IMC é só uma triagem e não diagnóstico, e tratar bem crianças e idosos (as faixas de adulto não valem para eles)</td>
+<td>Faixas da OMS para adultos, com <strong>aviso de que é triagem, não diagnóstico</strong>. A idade é opcional e, quando informada, a página avisa que as faixas de adulto não valem para crianças e idosos (não calcula faixa para eles)</td>
+</tr>
+<tr>
+<td><a href="viagem/">Custo da viagem</a></td>
+<td><a href="https://www.invertexto.com/calculo-combustivel" target="_blank" rel="noopener">calculo-combustivel</a></td>
+<td>Virou <strong>página própria</strong>, e não aba do &quot;Álcool ou gasolina&quot;: distância, consumo e preço dão litros e custo; soma pedágios, divide por pessoa e compara gasolina e etanol. Casa com a ideia &quot;custo de viagem&quot; que estava na DOCUMENTACAO</td>
 </tr>
 <tr>
 <td>Cálculo gasolina ou etanol</td>
 <td><a href="https://www.invertexto.com/calculo-gasolina-etanol" target="_blank" rel="noopener">calculo-gasolina-etanol</a></td>
-<td><strong>Já existe</strong></td>
-<td>É o &quot;Álcool ou gasolina&quot; (<code>combustivel/</code>). Só comparar a página de referência com a nossa para ver se falta algo</td>
-</tr>
-<tr>
-<td>Cálculo de combustível</td>
-<td><a href="https://www.invertexto.com/calculo-combustivel" target="_blank" rel="noopener">calculo-combustivel</a></td>
-<td>Alta, esforço pequeno</td>
-<td>Provável custo de uma viagem: distância, consumo e preço do litro dão litros e gasto. Casa com a ideia &quot;custo de viagem&quot; da DOCUMENTACAO e pode virar uma aba do &quot;Álcool ou gasolina&quot;</td>
+<td><strong>Já existia:</strong> é o &quot;Álcool ou gasolina&quot; (<code>combustivel/</code>). Falta só comparar a página de referência com a nossa</td>
 </tr>
 </tbody></table></div>
 <h2 id="feito-versão-2-do-autofin-genérico-e-de-imóvel">Feito: Versão 2 do AutoFin (genérico e de imóvel)<a class="anchor" href="#feito-versão-2-do-autofin-genérico-e-de-imóvel" aria-label="link para esta seção">#</a></h2>
@@ -148,9 +138,38 @@
 <li><strong>Escopo:</strong> em vez de começar só pela tabela de amortização, entraram juntos a tabela (nos três tipos), o imóvel e o outro bem.</li>
 <li><strong>Pendência:</strong> só o MIP (dois exemplos) e a taxa de administração têm número nas fontes. O DFI de referência (0,007% ao mês do valor do imóvel) é uma estimativa nossa; conferir com uma fonte oficial.</li>
 </ul>
-<h2 id="o-que-sobra-de-duplicado">O que sobra de duplicado<a class="anchor" href="#o-que-sobra-de-duplicado" aria-label="link para esta seção">#</a></h2>
-<p>Três das ideias já tinham entrada na lista da DOCUMENTACAO (dias entre datas, sorteador, conversor de unidades) e uma se sobrepõe ao que existe (gasolina ou etanol). O simulador de financiamento já foi absorvido pelo AutoFin. Ao implementar, tirar da lista da DOCUMENTACAO o que passar a existir, para as duas listas não divergirem.</p>
-<p>Mais referências serão acrescentadas aqui.</p>
+<h2 id="ideias-para-depois">Ideias para depois<a class="anchor" href="#ideias-para-depois" aria-label="link para esta seção">#</a></h2>
+<p><strong>Nada aqui está implementado nem planejado para agora</strong>; é um lugar para guardar o que ainda poderia entrar.</p>
+<div class="tw"><table>
+<thead>
+<tr>
+<th>Ideia</th>
+<th>Viabilidade</th>
+<th>Observação</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Juros compostos</td>
+<td>Alta, esforço pequeno</td>
+<td>Matemática pura em arquivo sem DOM, com teste</td>
+</tr>
+<tr>
+<td>Material de obra</td>
+<td>Média</td>
+<td>Depende de tabelas de rendimento (tinta, piso, tijolo) que precisam de fonte confiável</td>
+</tr>
+<tr>
+<td>Feriados nacionais no Contador de dias</td>
+<td>Média</td>
+<td>Feriados móveis (Páscoa, Carnaval) exigem cálculo próprio, e os estaduais e municipais não cabem; decidir se vale</td>
+</tr>
+<tr>
+<td>Salário, férias e rescisão</td>
+<td>Baixa</td>
+<td>Exigem atualizar tabelas todo ano; cortado do MVP</td>
+</tr>
+</tbody></table></div>
+<p>Ao implementar uma ideia, passe-a para a seção &quot;Feito&quot; e tire-a daqui e da lista da DOCUMENTACAO, para as duas não divergirem.</p>
 <footer class="src">Origem: <code>projects-docs/utilitarios/README.md</code></footer></article>
-<aside class="toc"><b>Nesta página</b><a class="d2" href="#feito-versão-2-do-autofin-genérico-e-de-imóvel">Feito: Versão 2 do AutoFin (genérico e de imóvel)</a><a class="d3" href="#o-que-a-referência-faz">O que a referência faz</a><a class="d3" href="#o-que-muda-em-cada-tipo-implementado">O que muda em cada tipo (implementado)</a><a class="d3" href="#o-que-a-pesquisa-trouxe">O que a pesquisa trouxe</a><a class="d3" href="#decisões-tomadas-e-pendências">Decisões tomadas e pendências</a><a class="d2" href="#o-que-sobra-de-duplicado">O que sobra de duplicado</a></aside></div></main>
+<aside class="toc"><b>Nesta página</b><a class="d2" href="#feito-sete-ferramentas-da-lista-de-ideias">Feito: sete ferramentas da lista de ideias</a><a class="d2" href="#feito-versão-2-do-autofin-genérico-e-de-imóvel">Feito: Versão 2 do AutoFin (genérico e de imóvel)</a><a class="d3" href="#o-que-a-referência-faz">O que a referência faz</a><a class="d3" href="#o-que-muda-em-cada-tipo-implementado">O que muda em cada tipo (implementado)</a><a class="d3" href="#o-que-a-pesquisa-trouxe">O que a pesquisa trouxe</a><a class="d3" href="#decisões-tomadas-e-pendências">Decisões tomadas e pendências</a><a class="d2" href="#ideias-para-depois">Ideias para depois</a></aside></div></main>
 <script type="module">window.PD_MERMAID="https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.esm.min.mjs"</script><script>window.PD_ROOT="../"</script><script src="../_static/app.js"></script></body></html>

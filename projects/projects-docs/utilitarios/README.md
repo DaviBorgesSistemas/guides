@@ -1,21 +1,23 @@
 # Utilitários — o que foi feito e ideias futuras
 
-Duas partes: o que já foi feito a partir desta lista (a **Versão 2 do AutoFin**, abaixo) e as ideias que continuam para o futuro. **As ideias da tabela não estão implementadas nem planejadas para agora**; é só um lugar para guardar as referências e a análise de viabilidade. O que existe hoje está na [DOCUMENTACAO.md](DOCUMENTACAO.md).
+Três partes: as **sete ferramentas** que saíram da lista de ideias (dez/2026), a **Versão 2 do AutoFin** e as ideias que continuam para o futuro. O que existe hoje está na [DOCUMENTACAO.md](DOCUMENTACAO.md).
 
-**Critério de viabilidade:** a ferramenta cabe no projeto se roda 100% no navegador, sem cadastro e sem servidor (os princípios da seção 1 da DOCUMENTACAO), e se a matemática pode ficar em `calc.js` com teste em `calc.test.js`.
+**Critério de viabilidade:** a ferramenta cabe no projeto se roda 100% no navegador, sem cadastro e sem servidor (os princípios da seção 1 da DOCUMENTACAO), e se a matemática pode ficar num arquivo sem DOM, com teste em Node.
 
-> **Nota:** a análise abaixo vem do nome de cada página e do que o projeto já tem. As páginas de referência não foram abertas; ao implementar, vale ver o que cada uma mostra para decidir o que copiar e o que simplificar.
+## Feito: sete ferramentas da lista de ideias
 
-| Ideia | Referência | Viabilidade | Observação |
-|---|---|---|---|
-| Contador de dias (dias entre datas) | [contador-de-dias](https://www.invertexto.com/contador-de-dias) | Alta, esforço pequeno | Conta de datas pura. Cuidado com fuso e horário de verão: calcular em UTC, só com a data. Já está na lista de ideias da DOCUMENTACAO |
-| Timer Pomodoro | [pomodoro-timer](https://www.invertexto.com/pomodoro-timer) | Alta, esforço pequeno | Não usa cálculo, é um relógio. Medir o tempo pela hora de término e não por contagem de `setInterval`, porque aba em segundo plano atrasa o intervalo. Aviso sonoro é simples; notificação do sistema pede permissão do navegador, então fica opcional |
-| Sorteio | [sorteio](https://www.invertexto.com/sorteio) | Alta, esforço pequeno | Sortear números ou nomes sem repetição. Usar `crypto.getRandomValues` (não `Math.random`) e evitar viés de módulo. Já está na lista de ideias da DOCUMENTACAO (sorteador e amigo secreto) |
-| Dado online | [dado-online](https://www.invertexto.com/dado-online) | Alta, esforço pequeno | O mesmo sorteio, com faces e quantidade de dados. Dá para juntar com o Sorteio numa página só ("Sorteios e dados") |
-| Conversor de medidas | [conversor-de-medidas](https://www.invertexto.com/conversor-de-medidas) | Alta, esforço pequeno a médio | Tabela de fatores por categoria (comprimento, massa, volume, área, velocidade…) testada em `calc.test.js`. Temperatura é a exceção, porque não é só multiplicar. Já está na lista de ideias da DOCUMENTACAO |
-| Cálculo de IMC | [calcular-imc](https://www.invertexto.com/calcular-imc) | Alta, esforço pequeno | Fórmula simples e faixas da OMS. Por ser saúde, mostrar um aviso de que o IMC é só uma triagem e não diagnóstico, e tratar bem crianças e idosos (as faixas de adulto não valem para eles) |
-| Cálculo gasolina ou etanol | [calculo-gasolina-etanol](https://www.invertexto.com/calculo-gasolina-etanol) | **Já existe** | É o "Álcool ou gasolina" (`combustivel/`). Só comparar a página de referência com a nossa para ver se falta algo |
-| Cálculo de combustível | [calculo-combustivel](https://www.invertexto.com/calculo-combustivel) | Alta, esforço pequeno | Provável custo de uma viagem: distância, consumo e preço do litro dão litros e gasto. Casa com a ideia "custo de viagem" da DOCUMENTACAO e pode virar uma aba do "Álcool ou gasolina" |
+**Estado: feito (dez/2026).** A análise de viabilidade que estava aqui virou as decisões abaixo. Cada ferramenta tem `index.html`, um `.js` com as regras (sem DOM) e um `.test.js`; as páginas de referência do Invertexto foram só inspiração pelo nome, não foram copiadas.
+
+| Ferramenta | Referência | Decisão tomada |
+|---|---|---|
+| [Contador de dias](contador-de-dias/) | [contador-de-dias](https://www.invertexto.com/contador-de-dias) | Conta em UTC, só com a data (cada data vira um inteiro de dias), então fuso e horário de verão não interferem. Dias úteis são segunda a sexta; **feriados não são descontados** e a página avisa. Também soma e subtrai dias de uma data |
+| [Pomodoro](pomodoro/) | [pomodoro-timer](https://www.invertexto.com/pomodoro-timer) | O tempo vem da **hora de término**, não de contar `setInterval` (aba em segundo plano atrasa o intervalo). Aviso sonoro e notificação do navegador são opcionais; a notificação só pede permissão se o usuário ligar. Pular um foco não conta como ciclo |
+| [Sorteio](sorteio/) | [sorteio](https://www.invertexto.com/sorteio) | `crypto.getRandomValues` com rejeição da faixa final (sem viés de módulo), em `shared/aleatorio.js`. Números (com ou sem repetição), nomes e **amigo secreto** sem ninguém tirar a si mesmo; copiar todos os pares fica desligado por padrão |
+| [Dado online](dado/) | [dado-online](https://www.invertexto.com/dado-online) | **Página separada** do Sorteio, mas com o mesmo `shared/aleatorio.js` (em vez de juntar as duas): 1 a 6 dados de d4 a d100, modificador e histórico |
+| [Conversor de medidas](conversor/) | [conversor-de-medidas](https://www.invertexto.com/conversor-de-medidas) | Tabela de fatores por categoria (dez categorias), testada. Temperatura tem fórmula própria (via kelvin); fatores legais são exatos; em Dados o usuário escolhe base 1024 ou 1000 |
+| [Cálculo de IMC](imc/) | [calcular-imc](https://www.invertexto.com/calcular-imc) | Faixas da OMS para adultos, com **aviso de que é triagem, não diagnóstico**. A idade é opcional e, quando informada, a página avisa que as faixas de adulto não valem para crianças e idosos (não calcula faixa para eles) |
+| [Custo da viagem](viagem/) | [calculo-combustivel](https://www.invertexto.com/calculo-combustivel) | Virou **página própria**, e não aba do "Álcool ou gasolina": distância, consumo e preço dão litros e custo; soma pedágios, divide por pessoa e compara gasolina e etanol. Casa com a ideia "custo de viagem" que estava na DOCUMENTACAO |
+| Cálculo gasolina ou etanol | [calculo-gasolina-etanol](https://www.invertexto.com/calculo-gasolina-etanol) | **Já existia:** é o "Álcool ou gasolina" (`combustivel/`). Falta só comparar a página de referência com a nossa |
 
 ## Feito: Versão 2 do AutoFin (genérico e de imóvel)
 
@@ -59,8 +61,15 @@ Fontes: [10 regras para financiar um imóvel pela Caixa em 2026 (CNN Brasil)](ht
 - **Escopo:** em vez de começar só pela tabela de amortização, entraram juntos a tabela (nos três tipos), o imóvel e o outro bem.
 - **Pendência:** só o MIP (dois exemplos) e a taxa de administração têm número nas fontes. O DFI de referência (0,007% ao mês do valor do imóvel) é uma estimativa nossa; conferir com uma fonte oficial.
 
-## O que sobra de duplicado
+## Ideias para depois
 
-Três das ideias já tinham entrada na lista da DOCUMENTACAO (dias entre datas, sorteador, conversor de unidades) e uma se sobrepõe ao que existe (gasolina ou etanol). O simulador de financiamento já foi absorvido pelo AutoFin. Ao implementar, tirar da lista da DOCUMENTACAO o que passar a existir, para as duas listas não divergirem.
+**Nada aqui está implementado nem planejado para agora**; é um lugar para guardar o que ainda poderia entrar.
 
-Mais referências serão acrescentadas aqui.
+| Ideia | Viabilidade | Observação |
+|---|---|---|
+| Juros compostos | Alta, esforço pequeno | Matemática pura em arquivo sem DOM, com teste |
+| Material de obra | Média | Depende de tabelas de rendimento (tinta, piso, tijolo) que precisam de fonte confiável |
+| Feriados nacionais no Contador de dias | Média | Feriados móveis (Páscoa, Carnaval) exigem cálculo próprio, e os estaduais e municipais não cabem; decidir se vale |
+| Salário, férias e rescisão | Baixa | Exigem atualizar tabelas todo ano; cortado do MVP |
+
+Ao implementar uma ideia, passe-a para a seção "Feito" e tire-a daqui e da lista da DOCUMENTACAO, para as duas não divergirem.

@@ -1,0 +1,134 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Cálculo de IMC — Utilitários</title>
+<link rel="icon" type="image/svg+xml" href="../assets/mark.svg">
+<script src="../shared/tema.js"></script>
+<link rel="stylesheet" href="../shared/motion.css">
+<link rel="stylesheet" href="../shared/ui.css">
+<style>
+:root, :root[data-theme="dark"] { --accent: #a41f56; }
+.voltar { min-height: var(--hit); margin-top: var(--s4); text-decoration: none; }
+.num-xl .num { overflow-wrap: anywhere; }
+.imc-meter { position: relative; margin: var(--s6) 0 var(--s6); }
+.imc-meter .seg { display: flex; gap: 2px; height: 14px; }
+.imc-meter .seg span { border-radius: 4px; }
+.imc-meter .seg span:first-child { border-radius: 99px 4px 4px 99px; }
+.imc-meter .seg span:last-child { border-radius: 4px 99px 99px 4px; }
+.s0 { background: color-mix(in srgb, var(--accent) 30%, var(--bd2)); }
+.s1 { background: var(--ok); }
+.s2 { background: color-mix(in srgb, var(--accent) 45%, var(--bd2)); }
+.s3 { background: color-mix(in srgb, var(--accent) 65%, var(--bd2)); }
+.s4 { background: color-mix(in srgb, var(--accent) 85%, var(--bd2)); }
+.s5 { background: var(--accent); }
+.imc-meter .pin { position: absolute; top: -9px; width: 4px; height: 32px; margin-left: -2px; border-radius: 2px; background: var(--ink); box-shadow: 0 0 0 2px var(--card); }
+.imc-meter .ticks { position: relative; height: 18px; margin-top: var(--s2); font: 12px var(--f-num); color: var(--t2); }
+.imc-meter .ticks span { position: absolute; transform: translateX(-50%); }
+.legenda { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: var(--s2) var(--s4); margin-top: var(--s2); font-size: 13px; color: var(--t2); }
+.legenda li { display: flex; align-items: center; gap: var(--s2); list-style: none; }
+.legenda li i { width: 12px; height: 12px; border-radius: 3px; flex: none; }
+.legenda li.atual { color: var(--t1); font-weight: 700; }
+.aviso { display: flex; gap: var(--s2); align-items: flex-start; margin-top: var(--s4); padding: var(--s3); border-radius: var(--r-sm); background: var(--bg2); border: 1px solid var(--bd); font-size: var(--fs-sm); color: var(--t1); }
+.aviso svg.i { width: 18px; height: 18px; margin-top: 2px; color: var(--accent-fg); }
+.aviso.dest { background: color-mix(in srgb, var(--accent) 9%, var(--card)); border-color: color-mix(in srgb, var(--accent) 35%, var(--bd)); }
+.stats .larga { grid-column: 1 / -1; }
+.stats .larga { grid-column: 1 / -1; }
+.stats dd small { font-size: 13px; font-weight: 400; color: var(--t2); display: block; letter-spacing: 0; }
+</style>
+</head>
+<body>
+<script src="../shared/icones.js"></script>
+<header class="topo"><div class="wrap">
+  <a class="brand" href="../index.html" aria-label="Utilitários, início"><span class="mk"><svg class="i" aria-hidden="true"><use href="#i-grid"/></svg></span><span class="nm">Utilitários</span></a>
+  <nav class="crumb" aria-label="Você está em"><svg class="i" aria-hidden="true"><use href="#i-chev"/></svg><span>Cálculo de IMC</span></nav>
+  <span class="sp"></span>
+  <button class="icon-btn" type="button" onclick="trocarTema()" aria-label="Alternar tema claro e escuro"><svg class="i i-moon" aria-hidden="true"><use href="#i-moon"/></svg><svg class="i i-sun" aria-hidden="true"><use href="#i-sun"/></svg></button>
+</div></header>
+<main class="wrap">
+<a class="ghost voltar" href="../index.html"><svg class="i" aria-hidden="true"><use href="#i-back"/></svg>Utilitários</a>
+<div class="pg-head"><span class="tile"><svg class="i" aria-hidden="true"><use href="#i-scaleimc"/></svg></span><div><p class="kick">Saúde</p><h1>Cálculo de IMC</h1><p>Veja seu índice de massa corporal e a faixa de peso de referência para a sua altura.</p></div></div>
+<div class="split">
+  <form class="card" id="f" novalidate>
+    <div class="card-h"><h2>Seus dados</h2></div>
+    <div class="fields">
+      <div class="cols2">
+        <div class="field"><label for="p">Peso</label><div class="in"><input id="p" inputmode="decimal" autocomplete="off" placeholder="70" aria-describedby="p-e"><span class="suf">kg</span></div><span class="err" id="p-e"></span></div>
+        <div class="field"><label for="a">Altura</label><div class="in"><input id="a" inputmode="decimal" autocomplete="off" placeholder="175 ou 1,75" aria-describedby="a-h a-e"><span class="suf">cm ou m</span></div><span class="err" id="a-e"></span></div>
+      </div>
+      <p class="hint" id="a-h" style="margin-top:calc(var(--s2) * -1)">Pode digitar em centímetros (175) ou em metros (1,75): a página entende.</p>
+      <div class="field"><label for="i">Idade <em>(opcional)</em></label><div class="in"><input id="i" inputmode="numeric" autocomplete="off" placeholder="35" aria-describedby="i-h i-e"><span class="suf">anos</span></div><span class="hint" id="i-h">As faixas valem para adultos. Com a idade, a página avisa quando elas não se aplicam.</span><span class="err" id="i-e"></span></div>
+    </div>
+  </form>
+  <aside class="col-r" aria-label="Resultado"><div class="card result" id="r" aria-live="polite"></div></aside>
+</div>
+</main>
+<script src="../shared/numero.js"></script>
+<script src="imc.js"></script>
+<script>
+const $ = id => document.getElementById(id);
+const vazio = (icone, titulo, texto, erro) => `<div class="empty${erro ? " erro" : ""}"><span class="tile"><svg class="i" aria-hidden="true"><use href="#i-${icone}"/></svg></span><b>${titulo}</b><p>${texto}</p></div>`;
+const f1 = n => n.toLocaleString("pt-BR", { minimumFractionDigits: 1, maximumFractionDigits: 1 });
+const f2 = n => n.toLocaleString("pt-BR", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+const marcar = (id, msg) => { $(id).setAttribute("aria-invalid", msg ? "true" : "false"); $(id + "-e").textContent = msg; return !!msg; };
+const aviso = (icone, texto, dest) => `<p class="aviso${dest ? " dest" : ""}"><svg class="i" aria-hidden="true"><use href="#i-${icone}"/></svg><span>${texto}</span></p>`;
+const TRIAGEM = aviso("info", "O IMC é uma triagem, não um diagnóstico. Ele não mede gordura nem massa muscular e não considera sexo, genética nem saúde geral. Converse com um profissional de saúde para uma avaliação completa.");
+const LIMITES = ["abaixo de 18,5", "18,5 a 24,9", "25 a 29,9", "30 a 34,9", "35 a 39,9", "40 ou mais"];
+// larguras na escala de 15 a 45 (cada faixa pelo seu intervalo; a última vai até 45)
+const LARGURAS = [3.5, 6.5, 5, 5, 5, 5];
+const TICKS = [18.5, 25, 30, 35, 40];
+
+function medidor(imc, atual) {
+  const x = Imc.posicao(imc) * 100;
+  return `<div class="imc-meter"><div class="seg" role="img" aria-label="IMC ${f1(Imc.arredondar(imc))} na escala de 15 a 45, faixa: ${Imc.faixas[atual].nome}">${LARGURAS.map((w, k) => `<span class="s${k}" style="flex:${w}"></span>`).join("")}</div>
+    <i class="pin" style="left:${x.toFixed(1)}%"></i>
+    <div class="ticks" aria-hidden="true">${TICKS.map(t => `<span style="left:${((t - 15) / 30 * 100).toFixed(2)}%">${String(t).replace(".", ",")}</span>`).join("")}</div></div>
+    <ul class="legenda">${Imc.faixas.map((fx, k) => `<li class="${k === atual ? "atual" : ""}"><i class="s${k}"></i>${fx.nome}: ${LIMITES[k]}</li>`).join("")}</ul>`;
+}
+
+function atualizar() {
+  const tp = $("p").value.trim(), ta = $("a").value.trim(), ti = $("i").value.trim();
+  const peso = tp ? Numero.ler(tp) : null, alt = ta ? Numero.ler(ta) : null, idade = ti ? Numero.ler(ti) : null;
+  const m = alt === null || Number.isNaN(alt) ? null : Imc.altura(alt);
+  const ruim = [
+    marcar("p", tp && !(peso >= 2 && peso <= 500) ? "Informe o peso em kg, entre 2 e 500. Exemplo: 70 ou 70,5." : ""),
+    marcar("a", ta && m === null ? "Altura fora do esperado. Use centímetros (de 50 a 250) ou metros (de 0,5 a 2,5)." : ""),
+    marcar("i", ti && !(Number.isInteger(idade) && idade >= 0 && idade <= 120) ? "Informe a idade em anos inteiros, de 0 a 120." : ""),
+  ].some(Boolean);
+  if (ruim) return r.innerHTML = vazio("alert", "Confira os campos", "Algum valor não parece certo. Corrija o campo marcado em vermelho.", true);
+  if (peso === null || alt === null) return r.innerHTML = vazio("scaleimc", "Informe peso e altura", "O resultado aparece aqui, na hora, conforme você digita.");
+
+  const imc = Imc.calcular(peso, m), perfil = Imc.perfil(idade), fx = Imc.faixa(imc), k = Imc.faixas.indexOf(fx);
+  const lida = `altura lida: ${f2(m)} m`;
+  if (perfil === "jovem") {
+    return r.innerHTML = `<div class="res-top"><span class="kick">Resultado</span><span class="pill warn"><svg class="i" aria-hidden="true"><use href="#i-info"/></svg>Sem faixa de adulto</span></div>
+      <h2 class="verdict">Para menores de 20 anos, o IMC não usa estas faixas</h2>
+      <p class="num-xl"><span class="num">${f1(Imc.arredondar(imc))}</span><small>kg/m² · ${lida}</small></p>
+      ${aviso("info", "Crianças e adolescentes são avaliados por curvas de percentil de IMC para a idade e o sexo. Um pediatra ou profissional de saúde faz essa leitura. Por isso não classificamos este valor.", true)}${TRIAGEM}`;
+  }
+  const { min, max } = Imc.faixaSaudavel(m), falta = Imc.quantoFalta(peso, m);
+  const kg = n => f1(n) + " kg";
+  const faltaTxt = falta === 0 ? "Seu peso está dentro da faixa de referência." : falta < 0
+    ? `O limite de cima da faixa é ${kg(max)}. Seriam ${kg(-falta)} a menos que o peso atual.`
+    : `O limite de baixo da faixa é ${kg(min)}. Seriam ${kg(falta)} a mais que o peso atual.`;
+  r.innerHTML = `<div class="res-top"><span class="kick">Resultado</span><span class="pill${k === 1 ? "" : " warn"}"><svg class="i" aria-hidden="true"><use href="#i-${k === 1 ? "check" : "info"}"/></svg>${fx.nome}</span></div>
+    <h2 class="verdict">Faixa do seu IMC: ${fx.nome}</h2>
+    <p class="num-xl"><span class="num">${f1(Imc.arredondar(imc))}</span><small>kg/m² · ${lida}</small></p>
+    ${medidor(imc, k)}
+    <dl class="stats"><div class="best larga"><dt>Peso de referência para ${f2(m)} m</dt><dd class="num">${f1(min)} a ${f1(max)} kg<small>IMC de 18,5 a 24,9</small></dd></div>
+    ${falta === 0 ? "" : `<div><dt>Distância até a faixa</dt><dd class="num">${kg(Math.abs(falta))}<small>${falta < 0 ? "a menos" : "a mais"}</small></dd></div>`}</dl>
+    <p class="expl">${faltaTxt}</p>
+    ${perfil === "idoso" ? aviso("info", `A partir de 65 anos, as faixas de adulto podem não se aplicar: para idosos, um IMC um pouco mais alto pode ser adequado. Como referência apenas informativa, alguns serviços de saúde usam de ${Imc.refIdoso.min} a ${Imc.refIdoso.max} para idosos. Quem avalia é um profissional de saúde.`, true) : ""}${TRIAGEM}`;
+}
+f.addEventListener("input", atualizar);
+f.addEventListener("submit", ev => ev.preventDefault());
+atualizar();
+</script>
+<script src="../shared/motion.js"></script>
+<script>
+Motion.cascata("main.wrap");
+Motion.watch("#r", { num: "#r .num" });
+</script>
+</body>
+</html>
