@@ -3,50 +3,84 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Álcool ou gasolina</title>
+<title>Álcool ou gasolina — Utilitários</title>
+<link rel="icon" type="image/svg+xml" href="../assets/mark.svg">
 <script src="../shared/tema.js"></script>
 <link rel="stylesheet" href="../shared/motion.css">
 <link rel="stylesheet" href="../shared/ui.css">
 <style>:root, :root[data-theme="dark"] { --accent: #b45309; }</style>
 </head>
 <body>
-<div class="wrap">
-<header><a href="../index.html">Utilitários</a><button class="ghost" type="button" onclick="trocarTema()">Tema</button></header>
-<div class="hero"><p class="kick">Combustível</p><h1>⛽ Álcool ou gasolina?</h1><p>Informe os dois preços e veja qual compensa abastecer.</p></div>
-<form class="card" id="f">
-  <div class="grid">
-    <label>Gasolina (R$/litro)<input id="g" inputmode="decimal" placeholder="6,29"></label>
-    <label>Etanol (R$/litro)<input id="e" inputmode="decimal" placeholder="4,19"></label>
-    <label>Km/l com gasolina (opcional)<input id="kg" inputmode="decimal" placeholder="12"></label>
-    <label>Km/l com etanol (opcional)<input id="ke" inputmode="decimal" placeholder="8,5"></label>
-  </div>
-</form>
-<div class="card" id="r" aria-live="polite"></div>
+<script src="../shared/icones.js"></script>
+<header class="topo"><div class="wrap">
+  <a class="brand" href="../index.html" aria-label="Utilitários, início"><span class="mk"><svg class="i" aria-hidden="true"><use href="#i-grid"/></svg></span><span class="nm">Utilitários</span></a>
+  <nav class="crumb" aria-label="Você está em"><svg class="i" aria-hidden="true"><use href="#i-chev"/></svg><span>Álcool ou gasolina</span></nav>
+  <span class="sp"></span>
+  <button class="icon-btn" type="button" onclick="trocarTema()" aria-label="Alternar tema claro e escuro"><svg class="i i-moon" aria-hidden="true"><use href="#i-moon"/></svg><svg class="i i-sun" aria-hidden="true"><use href="#i-sun"/></svg></button>
+</div></header>
+<main class="wrap">
+<div class="pg-head"><span class="tile"><svg class="i" aria-hidden="true"><use href="#i-fuel"/></svg></span><div><p class="kick">Combustível</p><h1>Álcool ou gasolina?</h1><p>Informe os dois preços e veja qual compensa abastecer.</p></div></div>
+<div class="split">
+  <form class="card" id="f" novalidate>
+    <div class="card-h"><h2>Preços no posto</h2></div>
+    <div class="cols2">
+      <div class="field"><label for="g">Gasolina</label><div class="in"><span class="pre">R$</span><input id="g" inputmode="decimal" autocomplete="off" placeholder="6,29" aria-describedby="g-e"><span class="suf">/litro</span></div><span class="err" id="g-e"></span></div>
+      <div class="field"><label for="e">Etanol</label><div class="in"><span class="pre">R$</span><input id="e" inputmode="decimal" autocomplete="off" placeholder="4,19" aria-describedby="e-e"><span class="suf">/litro</span></div><span class="err" id="e-e"></span></div>
+    </div>
+    <div class="card-h"><h2>Consumo do carro <em class="hint" style="display:inline">(opcional)</em></h2></div>
+    <div class="cols2">
+      <div class="field"><label for="kg">Com gasolina</label><div class="in"><input id="kg" inputmode="decimal" autocomplete="off" placeholder="12" aria-describedby="kg-e"><span class="suf">km/l</span></div><span class="err" id="kg-e"></span></div>
+      <div class="field"><label for="ke">Com etanol</label><div class="in"><input id="ke" inputmode="decimal" autocomplete="off" placeholder="8,5" aria-describedby="ke-e"><span class="suf">km/l</span></div><span class="err" id="ke-e"></span></div>
+    </div>
+    <p class="hint" style="margin-top:var(--s4)">Sem o consumo, usamos a regra dos 70%: etanol compensa quando custa menos que 70% da gasolina.</p>
+  </form>
+  <aside class="col-r" aria-label="Resultado"><div class="card result" id="r" aria-live="polite"></div></aside>
+</div>
+</main>
 <script src="../calc.js"></script>
 <script>
+const vazio = (icone, titulo, texto, erro) => `<div class="empty${erro ? " erro" : ""}"><span class="tile"><svg class="i" aria-hidden="true"><use href="#i-${icone}"/></svg></span><b>${titulo}</b><p>${texto}</p></div>`;
+const pct = n => (n * 100).toFixed(1).replace(".", ",") + "%";
+const campos = ["g", "e", "kg", "ke"];
+
+// Texto digitado que não vira número (letras, só símbolos) marca o campo com erro.
+function validar() {
+  let ruim = false;
+  for (const id of campos) {
+    const el = document.getElementById(id), txt = el.value.trim();
+    const erro = txt && !/\d/.test(txt);
+    el.setAttribute("aria-invalid", erro ? "true" : "false");
+    document.getElementById(id + "-e").textContent = erro ? "Use só números, como 6,29." : "";
+    ruim = ruim || erro;
+  }
+  return ruim;
+}
+
 function atualizar() {
+  const ruim = validar();
   const v = id => Calc.numero(document.getElementById(id).value, false);
   const g = v("g"), e = v("e"), kg = v("kg"), ke = v("ke");
-  if (!g || !e) return r.innerHTML = '<p class="muted">Informe os dois preços.</p>';
-  const x = Calc.combustivel(g, e, kg, ke);
-  const pct = n => (n * 100).toFixed(1).replace(".", ",") + "%";
-  r.innerHTML = `<p class="kick">Resultado</p><p class="big">Abasteça com ${x.melhor}</p>
-    <p>O etanol custa <b>${pct(x.razao)}</b> da gasolina. Ele compensa abaixo de <b>${pct(x.limite)}</b>.</p>
-    <div class="meter"><div class="bar" role="img" aria-label="Preço do etanol em relação à gasolina"><i class="${x.melhor === "etanol" ? "" : "warn"}" style="width:${Math.min(x.razao * 100, 100).toFixed(1)}%"></i><span class="tick" style="left:${Math.min(x.limite * 100, 100).toFixed(1)}%"></span></div>
+  if (ruim) return r.innerHTML = vazio("alert", "Confira os campos", "Algum valor não parece um número. Corrija o campo marcado em vermelho.", true);
+  if (!g || !e) return r.innerHTML = vazio("fuel", "Informe os dois preços", "O resultado aparece aqui, na hora, conforme você digita.");
+  const x = Calc.combustivel(g, e, kg, ke), eta = x.melhor === "etanol";
+  r.innerHTML = `<div class="res-top"><span class="kick">Resultado</span><span class="pill${eta ? "" : " warn"}"><svg class="i" aria-hidden="true"><use href="#i-check"/></svg>${eta ? "Etanol compensa" : "Gasolina compensa"}</span></div>
+    <h2 class="verdict">Abasteça com ${x.melhor}</h2>
+    <p class="num-xl"><span class="num">${pct(x.razao)}</span><small>é quanto o etanol custa da gasolina</small></p>
+    <p class="expl">O etanol compensa quando custa menos de <b>${pct(x.limite)}</b> da gasolina.</p>
+    <div class="meter"><div class="bar" role="img" aria-label="Preço do etanol em relação à gasolina: ${pct(x.razao)}; limite ${pct(x.limite)}"><span class="zone" style="width:${Math.min(x.limite * 100, 100).toFixed(1)}%"></span><i class="${eta ? "" : "warn"}" style="width:${Math.min(x.razao * 100, 100).toFixed(1)}%"></i><span class="tick" style="left:${Math.min(x.limite * 100, 100).toFixed(1)}%"></span></div>
     <div class="scale"><span>0%</span><span>limite ${pct(x.limite)}</span><span>100%</span></div></div>` +
-    (kg && ke ? `<div class="row"><span>Gasolina por 100 km</span><b>${Calc.reais(g / kg * 100)}</b></div>
-    <div class="row"><span>Etanol por 100 km</span><b>${Calc.reais(e / ke * 100)}</b></div>`
+    (kg && ke ? `<dl class="stats"><div class="${g / kg <= e / ke ? "best" : ""}"><dt>Gasolina a cada 100 km</dt><dd class="num">${Calc.reais(g / kg * 100)}</dd></div>
+    <div class="${e / ke < g / kg ? "best" : ""}"><dt>Etanol a cada 100 km</dt><dd class="num">${Calc.reais(e / ke * 100)}</dd></div></dl>`
     : '<p class="muted">Sem o consumo do carro, usamos a regra dos 70%.</p>');
 }
 f.addEventListener("input", atualizar);
 f.addEventListener("submit", ev => ev.preventDefault());
 atualizar();
 </script>
-</div>
 <script src="../shared/motion.js"></script>
 <script>
-Motion.cascata(".wrap");
-Motion.watch("#r", { num: "#r p b, #r .row b", w: "#r .bar > i" });
+Motion.cascata("main.wrap");
+Motion.watch("#r", { num: "#r .num", w: "#r .bar > i" });
 </script>
 </body>
 </html>

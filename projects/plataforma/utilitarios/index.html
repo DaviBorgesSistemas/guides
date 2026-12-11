@@ -22,7 +22,7 @@
 </tr>
 <tr>
 <td>Atualizado em</td>
-<td>2026-12-10</td>
+<td>2026-12-11</td>
 </tr>
 <tr>
 <td>Plataforma</td>
@@ -38,7 +38,7 @@
 </tr>
 </tbody></table></div>
 <blockquote>
-<p><strong>Fonte:</strong> o código desta pasta e as duas documentações das ferramentas que já existiam, o <a href="autofin/carro_financiamento-DOCUMENTACAO.html">AutoFin</a> e o <a href="santo-novela/DOCUMENTACAO.html">Santo, novela, literatura</a>. Foi lido o <code>index.html</code>, o <code>calc.js</code>, o <code>calc.test.js</code>, o <code>shared/tema.js</code> e o <code>shared/ui.css</code>; das três ferramentas novas, li o código de cálculo, não a página inteira. &quot;Utilitários&quot; é um nome de trabalho. A triagem da seção 2 é <strong>proposta</strong>.</p>
+<p><strong>Fonte:</strong> o código desta pasta e as duas documentações das ferramentas que já existiam, o <a href="autofin/carro_financiamento-DOCUMENTACAO.html">AutoFin</a> e o <a href="santo-novela/DOCUMENTACAO.html">Santo, novela, literatura</a>. Foram lidos o <code>index.html</code>, as três ferramentas novas, o <code>calc.js</code>, o <code>calc.test.js</code> e a pasta <code>shared/</code>; o AutoFin e o Santo, novela, literatura foram relidos só no CSS, no cabeçalho e nos pontos que o redesenho tocou. &quot;Utilitários&quot; é um nome de trabalho. A triagem da seção 2 é <strong>proposta</strong>.</p>
 </blockquote>
 <h2 id="1-visão">1. Visão<a class="anchor" href="#1-visão" aria-label="link para esta seção">#</a></h2>
 <p><strong>Em uma frase:</strong> um site com ferramentas pequenas para contas do dia a dia, que calculam no próprio navegador, sem cadastro.</p>
@@ -114,7 +114,7 @@
 </thead>
 <tbody><tr>
 <td>Início (<code>index.html</code>)</td>
-<td>Escolher uma das cinco ferramentas num cartão; trocar o tema</td>
+<td>Escolher uma das cinco ferramentas numa grade de cartões (3 colunas no computador, AutoFin em destaque); trocar o tema</td>
 </tr>
 <tr>
 <td>AutoFin</td>
@@ -142,7 +142,7 @@
     D -.-&gt; A">flowchart LR
     A[&quot;Início&quot;] --&gt; B[&quot;Escolhe a ferramenta&quot;] --&gt; C[&quot;Preenche os campos&quot;] --&gt; D[&quot;Resultado na hora, sem enviar nada&quot;]
     D -.-&gt; A</pre>
-<p>Cada ferramenta nova tem um link &quot;← Utilitários&quot; no topo e o botão de tema.</p>
+<p>As seis páginas têm o mesmo cabeçalho fixo: marca e &quot;Utilitários&quot; (voltam ao início), o nome da ferramenta e o botão redondo de tema. As ferramentas pequenas e o Santo, novela, literatura usam <strong>duas colunas no computador</strong> (formulário à esquerda, resultado fixo à direita, com número grande, veredito, comparação visual e explicação curta) e coluna única no celular, com o resultado logo abaixo do formulário. Cada resultado tem estado vazio (caixa tracejada com ícone) e de erro (campo com borda e mensagem, e caixa de erro no resultado).</p>
 <h2 id="4-regras-de-negócio">4. Regras de negócio<a class="anchor" href="#4-regras-de-negócio" aria-label="link para esta seção">#</a></h2>
 <p>As regras estão em <a href="calc.js">calc.js</a> e testadas em <a href="calc.test.js">calc.test.js</a>.</p>
 <ol>
@@ -154,16 +154,18 @@
 <li><strong>Imposto sobre o rendimento</strong> do dinheiro não entra no cálculo (o resultado avisa).</li>
 </ol>
 <h2 id="5-dados-e-arquitetura">5. Dados e arquitetura<a class="anchor" href="#5-dados-e-arquitetura" aria-label="link para esta seção">#</a></h2>
-<p>Sem backend nem banco. As páginas importam <code>calc.js</code> (funções puras, também exportadas para o Node), <code>shared/tema.js</code> e <code>shared/ui.css</code>. A única persistência é o tema, em <code>localStorage</code> (chave <code>carro_theme</code>, compartilhada com o AutoFin). O AutoFin e o Santo, novela, literatura são arquivos autocontidos, com o próprio CSS, e ainda não usam o <code>shared/ui.css</code> (só o movimento de <code>shared/motion.*</code>).</p>
+<p>Sem backend nem banco. As páginas importam <code>calc.js</code> (funções puras, também exportadas para o Node), <code>shared/tema.js</code>, <code>shared/icones.js</code> e o CSS comum. A única persistência é o tema, em <code>localStorage</code> (chave <code>carro_theme</code>, compartilhada com o AutoFin). O Santo, novela, literatura usa <code>shared/ui.css</code> inteiro (só o CSS do que é só dele fica na página). O AutoFin continua com o próprio CSS de componentes, mas já usa <code>shared/base.css</code> (tokens, cabeçalho, hero e ícones), então tem o mesmo visual e o mesmo tema. Os ícones são um sprite SVG em <code>shared/icones.js</code> (e não um <code>.svg</code>, porque <code>&lt;use href=&quot;arquivo.svg#id&quot;&gt;</code> não funciona abrindo a página do disco).</p>
 <pre><code>utilitarios/
   index.html           # início com os cinco cartões
-  shared/ui.css  tema.js     # visual e tema do início e das três ferramentas novas
+  shared/base.css            # tokens (espaço, tipografia, raios, cores), cabeçalho, hero; usado por todas
+  shared/ui.css              # componentes (cartão, campo, resultado, grade de ferramentas); importa base.css
+  shared/icones.js  tema.js  # sprite de ícones SVG e tema
   shared/motion.css  motion.js  # movimento comum às cinco páginas
   calc.js  calc.test.js
   combustivel/  parcelar/  rachar/        # uma página cada
-  autofin/  santo-novela/                  # arquivos autocontidos e suas documentações</code></pre>
+  autofin/  santo-novela/                  # páginas únicas e suas documentações</code></pre>
 <h2 id="6-identidade-visual">6. Identidade visual<a class="anchor" href="#6-identidade-visual" aria-label="link para esta seção">#</a></h2>
-<p><strong>Estilo:</strong> limpo, em verde, com cartões de fio de 1px e sombras em camadas, raios de 10/14/18 px, controles ativos em tinta escura, rótulos pequenos em caixa-alta e números tabulares em mono. Uma cor de destaque por ferramenta. <strong>Movimento:</strong> entrada em cascata, revelação ao rolar, números que contam até o valor, barras que crescem, tudo desligado em <code>prefers-reduced-motion</code>. Tema claro e escuro; o Santo, novela, literatura mantém o visual roxo e dourado, só com o mesmo movimento.</p>
+<p><strong>Estilo:</strong> limpo, em verde, com cartões de fio de 1px e sombras em camadas, controles ativos e botão principal em tinta escura, rótulos pequenos em caixa-alta e números tabulares. Uma cor de destaque por ferramenta, usada só no ícone, no rótulo, no foco e no número do resultado. <strong>Sistema:</strong> espaço em escala de 4 em 4 (4, 8, 12, 16, 24, 32, 48, 64), tipografia de 12 a 48 px, raios de 10/14/18/24 px, alvos de toque de 44 px, foco visível de 2 px, contraste AA nos dois temas. <strong>Ícones:</strong> SVG de traço de 1,75 px (sem emoji). <strong>Movimento:</strong> entrada em cascata, revelação ao rolar, números que contam até o valor, barras que crescem, tudo desligado em <code>prefers-reduced-motion</code>. Tema claro e escuro nas seis páginas, inclusive no Santo, novela, literatura, que deixou o visual roxo e dourado escuro.</p>
 <p><img src="assets/logo.svg" alt="O logo do Utilitários" loading="lazy"></p>
 <p><strong>Logo:</strong> cinco blocos arredondados arrumados como uma caixa de ferramentas (três em cima, dois embaixo) sobre o verde da página. Cada bloco é uma ferramenta; na versão colorida (<a href="assets/mark.svg">mark.svg</a>) cada um usa a cor do seu cartão. Arquivos: <a href="assets/logo.svg">logo.svg</a>, <a href="assets/mark.svg">mark.svg</a> e <a href="assets/banner.svg">banner.svg</a>.</p>
 <div class="tw"><table>
@@ -191,10 +193,14 @@
 </tr>
 <tr>
 <td>AutoFin / Combustível / Parcelar / Rachar / Santo-novela</td>
-<td><code>#0f9d54</code> / <code>#d97706</code> / <code>#2563eb</code> / <code>#c2415b</code> / <code>#7c5cd6</code></td>
+<td><code>#0f9d54</code> / <code>#d97706</code> / <code>#2563eb</code> / <code>#c2415b</code> / <code>#7c5cd6</code> (nas páginas, o combustível usa <code>#b45309</code> para o texto passar no contraste)</td>
+</tr>
+<tr>
+<td>Sucesso / atenção / erro</td>
+<td><code>#09723d</code> / <code>#a34a07</code> / <code>#b83550</code> (<code>#35d585</code> / <code>#f5b44a</code> / <code>#ff8fa5</code> no escuro)</td>
 </tr>
 </tbody></table></div>
-<p>Tipografia do sistema; ícones em emoji (🚗 ⛽ 💳 🍕 👶) nos cartões.</p>
+<p>Tipografia do sistema (sem fonte externa); ícones SVG: carro, bomba de combustível, cartão, recibo e livro aberto nos cartões. Os prompts para o Google Stitch estão em <a href="STITCH-PROMPTS.html">STITCH-PROMPTS.md</a>.</p>
 <h2 id="7-como-rodar-ou-visualizar">7. Como rodar ou visualizar<a class="anchor" href="#7-como-rodar-ou-visualizar" aria-label="link para esta seção">#</a></h2>
 <p>Abrir <a href="index.html" target="_blank" rel="noopener">index.html</a> no navegador, sem servidor. Os cálculos se conferem com <code>node calc.test.js</code>, que imprime <code>ok</code>.</p>
 <h2 id="8-roteiro">8. Roteiro<a class="anchor" href="#8-roteiro" aria-label="link para esta seção">#</a></h2>
@@ -217,8 +223,8 @@
 <td>Seção de lacunas das duas fechada</td>
 </tr>
 <tr>
-<td>3. Unificar o visual</td>
-<td>AutoFin e Santo/Novela usando <code>shared/ui.css</code> e <code>shared/tema.js</code></td>
+<td>3. Unificar o visual (feito)</td>
+<td>AutoFin e Santo/Novela com <code>shared/base.css</code>, cabeçalho e tema comuns</td>
 <td>Mesmo cabeçalho e tema nas cinco</td>
 </tr>
 <tr>
@@ -232,7 +238,9 @@
 <ul>
 <li><input disabled="" type="checkbox"> Revisar a triagem da seção 2.</li>
 <li><input disabled="" type="checkbox"> Testar no celular e publicar.</li>
-<li><input disabled="" type="checkbox"> Unificar o visual do AutoFin e do Santo/Novela com as outras três.</li>
+<li><input checked="" disabled="" type="checkbox"> Unificar o visual do AutoFin e do Santo/Novela com as outras três (cabeçalho, tokens, tema e ícones; o AutoFin ainda tem CSS de componentes próprio).</li>
+<li><input disabled="" type="checkbox"> Gerar as telas no Stitch com o <a href="STITCH-PROMPTS.html">STITCH-PROMPTS.md</a> e comparar com o código.</li>
+<li><input disabled="" type="checkbox"> Conferir o visual em celular e leitor de tela de verdade; só foi visto no navegador de testes (375 e 1280 px).</li>
 <li><input disabled="" type="checkbox"> Corrigir as inconsistências listadas nas documentações do <a href="autofin/carro_financiamento-DOCUMENTACAO.html">AutoFin</a> e do <a href="santo-novela/DOCUMENTACAO.html">Santo, novela, literatura</a>; não as reli aqui.</li>
 <li><input disabled="" type="checkbox"> Nome do site e domínio; &quot;Utilitários&quot; é provisório.</li>
 <li><input disabled="" type="checkbox"> Aprovar o logo proposto.</li>
@@ -249,7 +257,7 @@
 </thead>
 <tbody><tr>
 <td><a href="index.html" target="_blank" rel="noopener">index.html</a></td>
-<td>Página inicial com os cinco cartões</td>
+<td>Página inicial: hero, grade com os cinco cartões e três provas de valor</td>
 </tr>
 <tr>
 <td><a href="calc.js">calc.js</a> e <a href="calc.test.js">calc.test.js</a></td>
@@ -257,11 +265,15 @@
 </tr>
 <tr>
 <td><a href="shared/">shared/</a></td>
-<td><code>ui.css</code> e <code>tema.js</code> (visual e tema) e <code>motion.css</code> e <code>motion.js</code> (movimento) compartilhados</td>
+<td><code>base.css</code> e <code>ui.css</code> (visual), <code>icones.js</code> (ícones SVG), <code>tema.js</code> (tema) e <code>motion.css</code> e <code>motion.js</code> (movimento) compartilhados</td>
 </tr>
 <tr>
 <td><a href="combustivel/">combustivel/</a>, <a href="parcelar/">parcelar/</a>, <a href="rachar/">rachar/</a></td>
 <td>As três ferramentas novas</td>
+</tr>
+<tr>
+<td><a href="STITCH-PROMPTS.html">STITCH-PROMPTS.md</a></td>
+<td>Prompts em inglês para gerar as telas no Google Stitch</td>
 </tr>
 <tr>
 <td><a href="autofin/">autofin/</a></td>

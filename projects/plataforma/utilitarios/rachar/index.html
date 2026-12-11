@@ -3,88 +3,112 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Rachar a conta</title>
+<title>Rachar a conta — Utilitários</title>
+<link rel="icon" type="image/svg+xml" href="../assets/mark.svg">
 <script src="../shared/tema.js"></script>
 <link rel="stylesheet" href="../shared/motion.css">
 <link rel="stylesheet" href="../shared/ui.css">
 <style>:root, :root[data-theme="dark"] { --accent: #c2415b; }</style>
 </head>
 <body>
-<div class="wrap">
-<header><a href="../index.html">Utilitários</a><button class="ghost" type="button" onclick="trocarTema()">Tema</button></header>
-<div class="hero"><p class="kick">Contas em grupo</p><h1>🍕 Rachar a conta</h1><p>Cada um paga só o que consumiu, sem perder nem sobrar centavo.</p></div>
-<form class="card" id="fp">
-  <h2>1. Quem estava na mesa</h2>
-  <label>Nome<input id="nome" autocomplete="off" maxlength="30"></label>
-  <p style="margin-top:10px"><button class="btn">Adicionar pessoa</button></p>
-  <div class="chips" id="pessoas"></div>
-</form>
-<form class="card" id="fi">
-  <h2>2. O que foi pedido</h2>
-  <div class="grid">
-    <label>Item<input id="item" autocomplete="off" maxlength="40" placeholder="Pizza"></label>
-    <label>Valor (R$)<input id="valor" inputmode="decimal" placeholder="68,00"></label>
+<script src="../shared/icones.js"></script>
+<header class="topo"><div class="wrap">
+  <a class="brand" href="../index.html" aria-label="Utilitários, início"><span class="mk"><svg class="i" aria-hidden="true"><use href="#i-grid"/></svg></span><span class="nm">Utilitários</span></a>
+  <nav class="crumb" aria-label="Você está em"><svg class="i" aria-hidden="true"><use href="#i-chev"/></svg><span>Rachar a conta</span></nav>
+  <span class="sp"></span>
+  <button class="icon-btn" type="button" onclick="trocarTema()" aria-label="Alternar tema claro e escuro"><svg class="i i-moon" aria-hidden="true"><use href="#i-moon"/></svg><svg class="i i-sun" aria-hidden="true"><use href="#i-sun"/></svg></button>
+</div></header>
+<main class="wrap">
+<div class="pg-head"><span class="tile"><svg class="i" aria-hidden="true"><use href="#i-receipt"/></svg></span><div><p class="kick">Contas em grupo</p><h1>Rachar a conta</h1><p>Cada um paga só o que consumiu, sem perder nem sobrar centavo.</p></div></div>
+<div class="split">
+  <div class="stack">
+    <form class="card" id="fp">
+      <div class="card-h"><span class="n">1</span><h2>Quem estava na mesa</h2></div>
+      <div class="field"><label for="nome">Nome</label>
+        <div class="field-row"><div class="in txt"><input id="nome" autocomplete="off" maxlength="30" placeholder="Ana"></div><button class="btn">Adicionar</button></div></div>
+      <div class="chips" id="pessoas" style="margin-top:var(--s3)"></div>
+    </form>
+    <form class="card" id="fi">
+      <div class="card-h"><span class="n">2</span><h2>O que foi pedido</h2></div>
+      <div class="cols2">
+        <div class="field"><label for="item">Item</label><div class="in txt"><input id="item" autocomplete="off" maxlength="40" placeholder="Pizza"></div></div>
+        <div class="field"><label for="valor">Valor</label><div class="in"><span class="pre">R$</span><input id="valor" inputmode="decimal" autocomplete="off" placeholder="68,00"></div></div>
+      </div>
+      <fieldset style="border:0;margin-top:var(--s4)"><legend class="hint" style="margin:0 0 var(--s2);font-size:14px;font-weight:600;color:var(--t1)">Quem dividiu este item</legend>
+        <div class="chips" id="quem"><span class="hint" id="quem-vazio">Adicione pessoas no passo 1.</span></div></fieldset>
+      <p class="alert" id="erro" role="alert"></p>
+      <button class="btn" style="margin-top:var(--s4)"><svg class="i" aria-hidden="true"><use href="#i-plus"/></svg>Adicionar item</button>
+      <div class="list" id="itens"></div>
+    </form>
   </div>
-  <p class="muted" style="margin-top:10px">Quem dividiu este item:</p>
-  <div class="chips" id="quem"></div>
-  <p style="margin-top:10px"><button class="btn">Adicionar item</button></p>
-  <p class="muted" id="erro" role="alert"></p>
-  <div id="itens"></div>
-</form>
-<div class="card">
-  <h2>3. Quanto cada um paga</h2>
-  <div class="chips"><label><input type="checkbox" id="servico" checked> Incluir 10% de serviço</label></div>
-  <div id="r" aria-live="polite"></div>
+  <aside class="col-r" aria-label="Resultado"><div class="card result">
+    <div class="res-top"><span class="kick">3 · Quanto cada um paga</span></div>
+    <label class="switch"><input type="checkbox" id="servico" checked><i></i>Incluir 10% de serviço</label>
+    <div id="r" aria-live="polite" style="margin-top:var(--s3)"></div>
+  </div></aside>
 </div>
+</main>
 <script src="../calc.js"></script>
 <script>
 const nomes = [], pedidos = [];
 const $ = id => document.getElementById(id);
 const el = (tag, texto, classe) => Object.assign(document.createElement(tag), { textContent: texto, className: classe || "" });
-const linha = (a, b, parte) => {
-  const d = el("div", "", "row");
-  d.append(el("span", a), b);
-  if (parte !== undefined) {
-    const barra = el("div", "", "bar"), i = el("i", "");
-    i.style.width = (parte * 100).toFixed(1) + "%";
-    barra.append(i);
-    d.append(barra);
-  }
+const icone = nome => { const s = document.createElementNS("http://www.w3.org/2000/svg", "svg"); s.setAttribute("class", "i"); s.setAttribute("aria-hidden", "true"); s.innerHTML = `<use href="#i-${nome}"/>`; return s; };
+const vazio = () => { const d = el("div", "", "empty"), t = el("span", "", "tile"), b = el("b", "Nada para dividir ainda"); t.append(icone("receipt")); d.append(t, b, el("p", "Adicione as pessoas e o que foi pedido. A divisão aparece aqui.")); return d; };
+const pessoa = (n, valor, parte) => {
+  const d = el("div", "", "row who"), s = el("span", ""), barra = el("div", "", "bar"), i = el("i", "");
+  s.append(el("span", n.charAt(0).toUpperCase(), "av"), el("span", n));
+  i.style.width = (parte * 100).toFixed(1) + "%";
+  barra.append(i);
+  d.append(s, valor, barra);
   return d;
 };
 
 function desenhar() {
   $("pessoas").replaceChildren(...nomes.map(n => el("span", n, "ghost")));
   $("itens").replaceChildren(...pedidos.map((p, i) => {
-    const x = el("button", "Remover", "ghost");
+    const x = el("button", "", "icon-btn"), d = el("div", ""), t = el("b", ""), q = el("small", p.quem.map(k => nomes[k]).join(", "));
     x.type = "button";
+    x.setAttribute("aria-label", `Remover ${p.nome}`);
+    x.append(icone("trash"));
     x.onclick = () => { pedidos.splice(i, 1); desenhar(); };
-    return linha(`${p.nome} · ${Calc.reais(p.centavos / 100)} · ${p.quem.map(q => nomes[q]).join(", ")}`, x);
+    t.append(el("span", p.nome), el("span", Calc.reais(p.centavos / 100)));
+    d.append(t, q);
+    const li = el("div", "", "item");
+    li.append(d, x);
+    return li;
   }));
   const partes = Calc.conta(nomes.length, pedidos, $("servico").checked ? 10 : 0);
   const total = partes.reduce((a, b) => a + b, 0);
-  $("r").replaceChildren(...(pedidos.length
-    ? [...nomes.map((n, i) => linha(n, el("b", Calc.reais(partes[i] / 100)), partes[i] / (Math.max(...partes) || 1))), linha("Total", el("b", Calc.reais(total / 100)))]
-    : [el("p", "Adicione pessoas e itens.", "muted")]));
+  if (!pedidos.length) return $("r").replaceChildren(vazio());
+  const topo = el("p", "", "num-xl"), valor = el("span", Calc.reais(total / 100), "num");
+  topo.append(valor, el("small", `total da mesa, para ${nomes.length} ${nomes.length === 1 ? "pessoa" : "pessoas"}`));
+  const soma = el("div", "", "row sum");
+  soma.append(el("span", "Total"), el("b", Calc.reais(total / 100)));
+  $("r").replaceChildren(topo, ...nomes.map((n, i) => pessoa(n, el("b", Calc.reais(partes[i] / 100)), partes[i] / (Math.max(...partes) || 1))), soma);
 }
 
 $("fp").addEventListener("submit", ev => {
   ev.preventDefault();
   const n = $("nome").value.trim();
   if (!n) return;
+  $("quem-vazio")?.remove();
   const marca = el("label", ""), box = Object.assign(document.createElement("input"), { type: "checkbox", checked: true, value: nomes.length });
   marca.append(box, n);
   $("quem").append(marca);
   nomes.push(n);
   $("nome").value = "";
+  $("nome").focus();
   desenhar();
 });
 $("fi").addEventListener("submit", ev => {
   ev.preventDefault();
   const centavos = Math.round(Calc.numero($("valor").value) * 100);
   const quem = [...$("quem").querySelectorAll("input:checked")].map(b => Number(b.value));
-  $("erro").textContent = !centavos ? "Informe o valor." : !quem.length ? "Adicione e marque pelo menos uma pessoa." : "";
-  if ($("erro").textContent) return;
+  const msg = !centavos ? "Informe o valor." : !quem.length ? "Adicione e marque pelo menos uma pessoa." : "";
+  $("erro").replaceChildren(...(msg ? [icone("alert"), el("span", msg)] : []));
+  $("valor").setAttribute("aria-invalid", !centavos ? "true" : "false");
+  if (msg) return;
   pedidos.push({ nome: $("item").value.trim() || "Item", centavos, quem });
   $("item").value = $("valor").value = "";
   desenhar();
@@ -92,11 +116,10 @@ $("fi").addEventListener("submit", ev => {
 $("servico").addEventListener("change", desenhar);
 desenhar();
 </script>
-</div>
 <script src="../shared/motion.js"></script>
 <script>
-Motion.cascata(".wrap");
-Motion.watch("#r", { num: "#r .row b", w: "#r .bar > i" });
+Motion.cascata("main.wrap");
+Motion.watch("#r", { num: "#r .num, #r .row b", w: "#r .bar > i" });
 </script>
 </body>
 </html>

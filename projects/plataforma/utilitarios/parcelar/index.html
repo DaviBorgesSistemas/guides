@@ -3,56 +3,87 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>À vista ou parcelado</title>
+<title>À vista ou parcelado — Utilitários</title>
+<link rel="icon" type="image/svg+xml" href="../assets/mark.svg">
 <script src="../shared/tema.js"></script>
 <link rel="stylesheet" href="../shared/motion.css">
 <link rel="stylesheet" href="../shared/ui.css">
 <style>:root, :root[data-theme="dark"] { --accent: #2563eb; }</style>
 </head>
 <body>
-<div class="wrap">
-<header><a href="../index.html">Utilitários</a><button class="ghost" type="button" onclick="trocarTema()">Tema</button></header>
-<div class="hero"><p class="kick">Compras</p><h1>💳 À vista ou parcelado?</h1><p>Descubra o juro escondido e qual opção compensa de verdade.</p></div>
-<form class="card" id="f">
-  <div class="grid">
-    <label>Preço à vista, com desconto (R$)<input id="v" inputmode="decimal" placeholder="900,00"></label>
-    <label>Número de parcelas<input id="n" inputmode="numeric" value="10"></label>
-    <label>Valor de cada parcela (R$)<input id="p" inputmode="decimal" placeholder="100,00"></label>
-    <label>Primeira parcela<select id="a"><option value="0">daqui a 30 dias</option><option value="1">no ato da compra</option></select></label>
-    <label>Seu dinheiro rende (% ao mês)<input id="i" inputmode="decimal" value="0,8"></label>
-  </div>
-</form>
-<div class="card" id="r" aria-live="polite"></div>
+<script src="../shared/icones.js"></script>
+<header class="topo"><div class="wrap">
+  <a class="brand" href="../index.html" aria-label="Utilitários, início"><span class="mk"><svg class="i" aria-hidden="true"><use href="#i-grid"/></svg></span><span class="nm">Utilitários</span></a>
+  <nav class="crumb" aria-label="Você está em"><svg class="i" aria-hidden="true"><use href="#i-chev"/></svg><span>À vista ou parcelado</span></nav>
+  <span class="sp"></span>
+  <button class="icon-btn" type="button" onclick="trocarTema()" aria-label="Alternar tema claro e escuro"><svg class="i i-moon" aria-hidden="true"><use href="#i-moon"/></svg><svg class="i i-sun" aria-hidden="true"><use href="#i-sun"/></svg></button>
+</div></header>
+<main class="wrap">
+<div class="pg-head"><span class="tile"><svg class="i" aria-hidden="true"><use href="#i-card"/></svg></span><div><p class="kick">Compras</p><h1>À vista ou parcelado?</h1><p>Descubra o juro escondido e qual opção compensa de verdade.</p></div></div>
+<div class="split">
+  <form class="card" id="f" novalidate>
+    <div class="card-h"><h2>A compra</h2></div>
+    <div class="cols2">
+      <div class="field wide"><label for="v">Preço à vista, com desconto</label><div class="in"><span class="pre">R$</span><input id="v" inputmode="decimal" autocomplete="off" placeholder="900,00" aria-describedby="v-e"></div><span class="err" id="v-e"></span></div>
+      <div class="field"><label for="n">Número de parcelas</label><div class="in"><input id="n" inputmode="numeric" autocomplete="off" value="10" aria-describedby="n-e"><span class="suf">x</span></div><span class="err" id="n-e"></span></div>
+      <div class="field"><label for="p">Valor de cada parcela</label><div class="in"><span class="pre">R$</span><input id="p" inputmode="decimal" autocomplete="off" placeholder="100,00" aria-describedby="p-e"></div><span class="err" id="p-e"></span></div>
+      <div class="field wide"><label for="a">Primeira parcela</label><div class="in sel"><select id="a"><option value="0">daqui a 30 dias</option><option value="1">no ato da compra</option></select><svg class="i" aria-hidden="true"><use href="#i-down"/></svg></div></div>
+    </div>
+    <div class="card-h"><h2>Seu dinheiro</h2></div>
+    <div class="field"><label for="i">Quanto ele rende</label><div class="in"><input id="i" inputmode="decimal" autocomplete="off" value="0,8" aria-describedby="i-h i-e"><span class="suf">% ao mês</span></div><span class="hint" id="i-h">Se você deixasse o valor à vista aplicado. Poupança e CDB costumam render entre 0,6% e 1%.</span><span class="err" id="i-e"></span></div>
+  </form>
+  <aside class="col-r" aria-label="Resultado"><div class="card result" id="r" aria-live="polite"></div></aside>
+</div>
+</main>
 <script src="../calc.js"></script>
 <script>
+const vazio = (icone, titulo, texto, erro) => `<div class="empty${erro ? " erro" : ""}"><span class="tile"><svg class="i" aria-hidden="true"><use href="#i-${icone}"/></svg></span><b>${titulo}</b><p>${texto}</p></div>`;
+const marcar = (id, msg) => {
+  document.getElementById(id).setAttribute("aria-invalid", msg ? "true" : "false");
+  document.getElementById(id + "-e").textContent = msg;
+  return !!msg;
+};
+
+const naoNumero = t => t && !/\d/.test(t);
+
 function atualizar() {
-  const v = Calc.numero(document.getElementById("v").value), p = Calc.numero(document.getElementById("p").value);
-  const n = Math.min(Math.floor(Calc.numero(document.getElementById("n").value)), 420);
-  const i = Calc.numero(document.getElementById("i").value, false) / 100, noAto = a.value === "1";
-  if (!v || !p || !n) return r.innerHTML = '<p class="muted">Informe o preço à vista e as parcelas.</p>';
+  const txt = id => document.getElementById(id).value.trim();
+  const v = Calc.numero(txt("v")), p = Calc.numero(txt("p"));
+  const n = Math.min(Math.floor(Calc.numero(txt("n"))), 420);
+  const i = Calc.numero(txt("i"), false) / 100, noAto = a.value === "1";
+  // erros só para o que foi digitado e não vale; campo vazio é estado vazio, não erro
+  const ruim = [
+    marcar("v", naoNumero(txt("v")) ? "Use só números, como 900,00." : ""),
+    marcar("p", naoNumero(txt("p")) ? "Use só números, como 100,00." : ""),
+    marcar("n", txt("n") && !n ? "Informe de 1 a 420 parcelas." : ""),
+    marcar("i", naoNumero(txt("i")) ? "Use só números, como 0,8." : ""),
+  ].some(Boolean);
+  if (ruim) return r.innerHTML = vazio("alert", "Confira os campos", "Algum valor não parece um número válido. Corrija o campo marcado em vermelho.", true);
+  if (!v || !p || !n) return r.innerHTML = vazio("card", "Informe o preço e as parcelas", "O resultado aparece aqui, na hora, conforme você digita.");
   const hoje = Calc.valorPresente(p, n, i, noAto), juros = Calc.jurosEmbutidos(v, p, n, noAto);
-  const dif = Math.abs(v - hoje);
-  const melhor = dif < 0.005 ? "Tanto faz" : hoje < v ? "Parcele" : "Pague à vista";
+  const dif = Math.abs(v - hoje), igual = dif < 0.005;
+  const melhor = igual ? "Tanto faz" : hoje < v ? "Parcele" : "Pague à vista";
   const maxv = Math.max(v, hoje, p * n), larg = x => (x / maxv * 100).toFixed(1) + "%";
-  r.innerHTML = `<p class="kick">Resultado</p><p class="big">${melhor}</p>
-    <p>${dif < 0.005 ? "As duas opções se equivalem." : `Vantagem de ${Calc.reais(dif)} em dinheiro de hoje.`}</p>
+  r.innerHTML = `<div class="res-top"><span class="kick">Resultado</span><span class="pill${igual ? " warn" : ""}"><svg class="i" aria-hidden="true"><use href="#i-${igual ? "scale" : "check"}"/></svg>${igual ? "Empate" : "Melhor escolha"}</span></div>
+    <h2 class="verdict">${melhor}</h2>
+    <p class="num-xl"><span class="num">${Calc.reais(dif)}</span><small>${igual ? "de diferença: as duas opções se equivalem" : "de vantagem, em dinheiro de hoje"}</small></p>
     <div class="bars">
-      <div class="row"><span>Preço à vista</span><b>${Calc.reais(v)}</b><div class="bar"><i class="alt" style="width:${larg(v)}"></i></div></div>
-      <div class="row"><span>As parcelas valem hoje</span><b>${Calc.reais(hoje)}</b><div class="bar"><i style="width:${larg(hoje)}"></i></div></div>
-      <div class="row"><span>Total das parcelas</span><b>${Calc.reais(p * n)}</b><div class="bar"><i class="warn" style="width:${larg(p * n)}"></i></div></div>
+      <div class="row"><span><i class="dot alt"></i>Preço à vista</span><b>${Calc.reais(v)}</b><div class="bar"><i class="alt" style="width:${larg(v)}"></i></div></div>
+      <div class="row"><span><i class="dot"></i>As parcelas valem hoje</span><b>${Calc.reais(hoje)}</b><div class="bar"><i style="width:${larg(hoje)}"></i></div></div>
+      <div class="row"><span><i class="dot warn"></i>Total das parcelas</span><b>${Calc.reais(p * n)}</b><div class="bar"><i class="warn" style="width:${larg(p * n)}"></i></div></div>
     </div>
-    <div class="row"><span>Juro embutido</span><b>${juros === null ? "não calculável" : (juros * 100).toFixed(2).replace(".", ",") + "% ao mês"}</b></div>
+    <dl class="stats"><div><dt>Juro embutido</dt><dd class="num">${juros === null ? "não calculável" : (juros * 100).toFixed(2).replace(".", ",") + "% ao mês"}</dd></div></dl>
     <p class="muted">Considera que você tem o dinheiro à vista e o deixaria rendendo. Impostos sobre o rendimento não entram.</p>`;
 }
 f.addEventListener("input", atualizar);
+f.addEventListener("change", atualizar);
 f.addEventListener("submit", ev => ev.preventDefault());
 atualizar();
 </script>
-</div>
 <script src="../shared/motion.js"></script>
 <script>
-Motion.cascata(".wrap");
-Motion.watch("#r", { num: "#r .row b", w: "#r .bar > i" });
+Motion.cascata("main.wrap");
+Motion.watch("#r", { num: "#r .num, #r .row b", w: "#r .bar > i" });
 </script>
 </body>
 </html>

@@ -1,0 +1,71 @@
+/* Utilitários — base comum a todas as páginas (inclusive AutoFin, que tem CSS próprio): tokens, cabeçalho e hero.
+   Escalas em tokens (espaço de 4 em 4, tipografia, raios, sombras); cada ferramenta define só o próprio --accent.
+   Os componentes (cartão, campo, botão, resultado...) ficam em ui.css. Ícones: shared/icones.js. */
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+:root {
+  --page:#eaf0ee; --card:#fff; --bg2:#f3f6f5; --t1:#1b2a2e; --t2:#526367; --bd:#dce5e2; --bd2:#bccac6;
+  --ink:#1b2a2e; --on-ink:#fff;
+  --green:#0f7a5a; --accent:#0f7a5a; --accent-fg:color-mix(in srgb, var(--accent) 80%, #000); --ring:var(--accent);
+  --ok:#09723d; --warn:#a34a07; --bad:#b83550;
+  /* espaço */
+  --s1:4px; --s2:8px; --s3:12px; --s4:16px; --s5:24px; --s6:32px; --s7:48px; --s8:64px; --gut:16px;
+  /* tipografia */
+  --fs-xs:12px; --fs-sm:14px; --fs-md:16px; --fs-lg:18px; --fs-xl:22px; --fs-2xl:30px; --fs-3xl:clamp(30px, 5vw, 48px);
+  --f-num:ui-monospace, "SF Mono", "Cascadia Mono", Consolas, monospace;
+  /* forma */
+  --r-sm:10px; --r-md:14px; --r-lg:18px; --r-xl:24px;
+  --sh-sm:0 1px 2px rgba(20,50,40,.05), 0 6px 14px -8px rgba(20,50,40,.14);
+  --sh:0 2px 4px rgba(20,50,40,.05), 0 18px 32px -18px rgba(20,50,40,.28);
+  --hit:44px;
+  color-scheme: light;
+}
+:root[data-theme="dark"] {
+  --page:#1f2a2f; --card:#2a373d; --bg2:#34444b; --t1:#eef3f2; --t2:#a8b8bd; --bd:#3d4e56; --bd2:#52656d;
+  --ink:#eef3f2; --on-ink:#1b2a2e;
+  --green:#35d585; --accent-fg:color-mix(in srgb, var(--accent) 52%, #fff); --ring:var(--accent-fg);
+  --ok:#35d585; --warn:#f5b44a; --bad:#ff8fa5;
+  --sh-sm:none; --sh:0 18px 32px -16px rgba(0,0,0,.6);
+  color-scheme: dark;
+}
+html { -webkit-text-size-adjust: 100%; }
+body {
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", system-ui, sans-serif; background: var(--page); color: var(--t1);
+  font-size: var(--fs-md); line-height: 1.55; min-height: 100vh; overflow-x: hidden; -webkit-font-smoothing: antialiased;
+}
+.wrap { max-width: 1120px; margin: 0 auto; padding: 0 var(--gut); }
+main.wrap { padding-bottom: var(--s8); }
+button, input, select { font: inherit; color: inherit; }
+button { -webkit-tap-highlight-color: transparent; cursor: pointer; }
+a { color: inherit; }
+:focus-visible { outline: 2px solid var(--ring); outline-offset: 2px; }
+svg.i { width: 20px; height: 20px; flex: none; }
+.num, .row b, dd { font-family: var(--f-num); font-variant-numeric: tabular-nums; }
+
+/* cabeçalho comum (início, ferramentas, AutoFin) */
+.topo { position: sticky; top: 0; z-index: 30; background: color-mix(in srgb, var(--page) 88%, transparent); -webkit-backdrop-filter: blur(12px); backdrop-filter: blur(12px); border-bottom: 1px solid var(--bd); }
+.topo > .wrap { display: flex; align-items: center; gap: var(--s3); min-height: 64px; }
+.brand { display: inline-flex; align-items: center; gap: 10px; min-height: var(--hit); color: var(--t1); text-decoration: none; font-weight: 700; letter-spacing: -.01em; flex: none; }
+.brand .mk { display: grid; place-items: center; width: 32px; height: 32px; border-radius: var(--r-sm); background: var(--ink); color: var(--on-ink); transition: transform .3s var(--spring); }
+.brand:hover .mk { transform: rotate(-8deg) scale(1.06); }
+.brand svg.i { width: 18px; height: 18px; }
+.crumb { display: flex; align-items: center; gap: var(--s1); min-width: 0; color: var(--t2); font-weight: 600; font-size: var(--fs-sm); }
+.crumb svg.i { width: 16px; height: 16px; }
+.crumb span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: var(--t1); }
+.topo .sp { flex: 1; }
+.icon-btn { display: grid; place-items: center; width: var(--hit); height: var(--hit); flex: none; border: 1px solid var(--bd2); border-radius: 50%; background: var(--card); color: var(--t1); transition: background-color .2s var(--ease), border-color .2s var(--ease), transform .2s var(--ease); }
+.icon-btn:hover { border-color: var(--t2); background: var(--bg2); }
+.icon-btn:active { transform: scale(.94); }
+.icon-btn .i-sun { display: none; }
+:root[data-theme="dark"] .icon-btn .i-sun { display: block; }
+:root[data-theme="dark"] .icon-btn .i-moon { display: none; }
+
+.kick { font-size: var(--fs-xs); font-weight: 700; letter-spacing: .1em; text-transform: uppercase; color: var(--t2); }
+
+/* hero (início e AutoFin) */
+.hero { position: relative; overflow: hidden; margin-top: var(--s5); padding: clamp(24px, 5vw, 56px); border-radius: var(--r-xl); color: #fff; background: linear-gradient(135deg, #0f7a5a 0%, #0a4b3a 100%); box-shadow: var(--sh); }
+.hero::before { content: ""; position: absolute; inset: 0; pointer-events: none; background-image: linear-gradient(rgba(255,255,255,.07) 1px, transparent 1px), linear-gradient(90deg, rgba(255,255,255,.07) 1px, transparent 1px); background-size: 32px 32px; -webkit-mask-image: linear-gradient(100deg, transparent 20%, #000); mask-image: linear-gradient(100deg, transparent 20%, #000); }
+.hero > * { position: relative; }
+.hero .kick { margin-top: 0; color: rgba(255,255,255,.86); }
+.hero h1 { margin-top: var(--s3); max-width: 22ch; font-size: var(--fs-3xl); line-height: 1.06; letter-spacing: -.035em; text-wrap: balance; }
+.hero p { margin-top: var(--s3); max-width: 52ch; font-size: var(--fs-lg); color: rgba(255,255,255,.92); }
+@media (max-width: 719px) { .crumb span { max-width: 52vw; } .topo:has(.crumb) .brand .nm { display: none; } }
