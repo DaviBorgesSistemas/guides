@@ -85,17 +85,24 @@ async function login(site) {
   console.log('Sessão salva.');
 }
 
-/** Rola a página e junta imagens via `coletar(page)` até ter n ou parar de aparecer coisa nova. */
-async function rolarColetando(page, achados, n, coletar) {
+/** Rola a página e junta imagens via `coletar(page)` até ter n, `acabou()` dizer que não há mais,
+ *  ou passar `paciencia` rodadas sem nada novo. Travou? Sobe e desce para forçar a próxima página. */
+async function rolarColetando(page, achados, n, coletar, { acabou = () => false, paciencia = 12 } = {}) {
   const progresso = barra('Coletando ', n);
   let semNovidade = 0;
-  while (achados.size < n && semNovidade < 12) {
+  while (achados.size < n && semNovidade < paciencia && !acabou()) {
     const antes = achados.size;
     await coletar(page);
     progresso.set(achados.size);
     semNovidade = achados.size === antes ? semNovidade + 1 : 0;
-    if (achados.size >= n) break;
-    await page.mouse.wheel(0, 800); // passo menor que a viewport: o conteúdo é virtualizado/carregado sob demanda
+    if (achados.size >= n || acabou()) break;
+    if (semNovidade > 0 && semNovidade % 4 === 0) { // tranco: o carregamento só dispara ao entrar de novo no fim da página
+      await page.mouse.wheel(0, -3000);
+      await page.waitForTimeout(600);
+      await page.keyboard.press('End');
+    } else {
+      await page.mouse.wheel(0, 800); // passo menor que a viewport: o conteúdo é virtualizado/carregado sob demanda
+    }
     await page.waitForTimeout(1200);
   }
   progresso.set(Math.min(achados.size, n));
@@ -108,12 +115,15 @@ async function coletarPinterest(query, n, headless) {
   const achados = new Set(); // Set preserva a ordem de aparição
   const ctx = await contexto('pinterest', headless, VIEWPORT);
   const page = ctx.pages()[0] ?? await ctx.newPage();
+  let fim = false, bloqueado = false;
 
   page.on('response', async (resp) => {
     // a paginação vem em JSON (BaseSearchResource); pega tudo, mesmo o que não foi renderizado
     if (!resp.url().includes('resource/BaseSearchResource/')) return; // outros resources trazem recomendações/anúncios fora da busca
+    if (resp.status() === 429) { bloqueado = true; return; } // limite de requisições
     let texto;
     try { texto = (await resp.text()).replaceAll('\\/', '/'); } catch { return; }
+    if (texto.includes('"bookmark":"-end-"')) fim = true; // última página da busca
     for (const m of texto.matchAll(/pinimg\.com\/(?:236x|474x|564x|736x)\/([^"\\\s]+)/g)) achados.add(m[1]);
   });
   await page.goto(`https://www.pinterest.com/search/pins/?q=${encodeURIComponent(query)}`, { waitUntil: 'domcontentloaded' });
@@ -126,10 +136,10 @@ async function coletarPinterest(query, n, headless) {
       const m = TAMANHOS_OK.exec(src); // ignora avatares e ícones
       if (m) achados.add(m[2]);
     }
-  });
+  }, { acabou: () => fim, paciencia: 30 }); // ~40s sem novidade antes de desistir
   const semLogin = await page.locator('[data-test-id="login-button"]').count() > 0; // botão "Entrar" só aparece deslogado
   await ctx.close();
-  return { caminhos: [...achados].slice(0, n), semLogin };
+  return { caminhos: [...achados].slice(0, n), semLogin, fim, bloqueado };
 }
 
 /** Tenta a versão original; se falhar, cai para 736x. */
@@ -139,14 +149,17 @@ async function pinterest(a) {
   if (!a.busca || !a.quantidade) sair('Informe busca e quantidade: image_downloader.mjs pinterest "busca" 30');
   const pasta = a.saida ? resolve(a.saida) : join(DOWNLOADS, nomePasta(a.busca, /[^\p{L}\p{N}_]+/gu));
   console.log(`Buscando '${a.busca}'...`);
-  const { caminhos, semLogin } = await coletarPinterest(a.busca, a.quantidade, !a.ver);
+  const { caminhos, semLogin, fim, bloqueado } = await coletarPinterest(a.busca, a.quantidade, !a.ver);
   if (!caminhos.length) sair('Nada encontrado. Tente --ver (pode ser tela de login/captcha).');
   const ok = await baixarUrls(caminhos.map(candidatosPinterest), pasta);
   console.log(`Pronto: ${ok} imagens em ${pasta}`);
   if (ok < a.quantidade) {
-    console.log(semLogin
-      ? 'Veio menos que o pedido: sem sessão, o Pinterest bloqueia a rolagem com um pedido de login (só a primeira leva, ~25 imagens).\nRode uma vez: node image_downloader.mjs login pinterest   e tente de novo.'
-      : 'Veio menos que o pedido: os resultados dessa busca acabaram.');
+    console.log(
+      semLogin ? 'Veio menos que o pedido: sem sessão, o Pinterest bloqueia a rolagem com um pedido de login (só a primeira leva, ~25 imagens).\nRode uma vez: node image_downloader.mjs login pinterest   e tente de novo.'
+      : bloqueado ? 'Veio menos que o pedido: o Pinterest limitou as requisições (HTTP 429). Espere alguns minutos e tente de novo.'
+      : caminhos.length < a.quantidade && !fim ? 'Veio menos que o pedido: o Pinterest parou de mandar resultados (sem sinal de fim da busca). Tente de novo, ou use --ver para ver o que aconteceu.'
+      : caminhos.length < a.quantidade ? 'Veio menos que o pedido: os resultados dessa busca acabaram.'
+      : 'Veio menos que o pedido: algumas imagens falharam no download.');
   }
 }
 
