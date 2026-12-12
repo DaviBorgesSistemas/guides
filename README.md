@@ -139,7 +139,7 @@ guides/
     │   └── 04-versoes/                                # Sistemas existentes que quero recriar (Skoob, Oku, sistemashugo)
     └── projects-docs/                                 # Um projeto por pasta: docs, protótipo, design e código (status em ORDEM-PROJETOS.md)
         ├── evolift/  tagfit/  vistoria/  folio/  meeplar/  finance/  utilitarios/  nexus-core/
-        └── estante/  cafe/  anil/  geracaosonora/  music-school-admin/  Anagennesi/  beatspan/  progride/
+        └── estante/  cafe/  anil/  geracaosonora/  music-school-admin/  anagennesi/  beatspan/  progride/
 ```
 
 ## Conteúdo Detalhado

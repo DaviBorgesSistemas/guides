@@ -10,7 +10,7 @@
 | Stack | Proposta: Flutter, Riverpod, Drift (SQLite) e Supabase. O protótipo é HTML puro com `localStorage` |
 | Código | ainda não há (só protótipos HTML e prompts de design) |
 
-> **Fonte:** o [prototipo-estante.html](prototipo-estante.html), a [PESQUISA-MERCADO.md](PESQUISA-MERCADO.md) e o [STITCH-PROMPTS.md](STITCH-PROMPTS.md). App que une a **comunidade e a estante completa do Skoob** com a **interface limpa e o foco em progresso do Oku**. O estado `prototipo` vale porque as seções 3 a 5 já têm tela navegável, mas a arquitetura (seções 6 a 8) é só proposta, sem `ARQUITETURA.md` próprio. O nome "Estante" é provisório. Origem da ideia: backlog da [trilha Flutter](../../ideias/01-estudo/trilha-flutter.md) e [sistemas-para-recriar.md](../../ideias/04-versoes/sistemas-para-recriar.md).
+> **Fonte:** o [prototipo/estante.html](prototipo/estante.html), a [PESQUISA.md](PESQUISA.md) e o [STITCH-PROMPTS.md](STITCH-PROMPTS.md). App que une a **comunidade e a estante completa do Skoob** com a **interface limpa e o foco em progresso do Oku**. O estado `prototipo` vale porque as seções 3 a 5 já têm tela navegável, mas a arquitetura (seções 6 a 8) é só proposta, sem `ARQUITETURA.md` próprio. O nome "Estante" é provisório. Origem da ideia: backlog da [trilha Flutter](../../ideias/01-estudo/trilha-flutter.md) e [sistemas-para-recriar.md](../../ideias/04-versoes/sistemas-para-recriar.md).
 
 **Fluxo principal**
 
@@ -247,21 +247,21 @@ Três opções: **Claro**, **Escuro** e **Automático** (segue o sistema, que é
 | Arquivo | Para que serve |
 |---|---|
 | `DOCUMENTACAO.md` | Este documento |
-| `PESQUISA-MERCADO.md` | Comparativo com Skoob, Goodreads, StoryGraph, Hardcover, Literal, Oku, Fable, Bookly, Bookmory: funcionalidades, lacunas do Estante e roadmap sugerido |
+| `PESQUISA.md` | Comparativo com Skoob, Goodreads, StoryGraph, Hardcover, Literal, Oku, Fable, Bookly, Bookmory: funcionalidades, lacunas do Estante e roadmap sugerido |
 | `STITCH-PROMPTS.md` | Prompts em inglês para o Google Stitch (projeto inteiro + telas individuais) |
 | `assets/` | Logo, símbolo e banner |
 | [design/design-system.html](design/design-system.html) e [design/storybook.html](design/storybook.html) | Design system e catálogo de componentes, gerados de [design/design.json](design/design.json) com `node scripts/gtw proto projeto <pasta>` |
-| `TBR/` | Protótipo à parte, "Frasco de Leitura" (`index.html`, `style.css`, `script.js`, `jar.svg`): visualiza os livros lidos como um frasco que enche. Não é citado nas outras seções; o vínculo com o app está em aberto |
-| `prototipo-estante.html` | Protótipo HTML de arquivo único, interativo e responsivo (celular até 599px, tablet de 600 a 899px com barra inferior centralizada, web a partir de 900px com barra lateral; testado em 320, 360, 700, 1000 e 1280px): estante, busca, progresso, metas e camada social; dados em `localStorage` |
+| `prototipo/frasco-de-leitura/` | Protótipo à parte, "Frasco de Leitura" (`index.html`, `style.css`, `script.js`, `jar.svg`): visualiza os livros lidos como um frasco que enche. Não é citado nas outras seções; o vínculo com o app está em aberto |
+| `prototipo/estante.html` | Protótipo HTML de arquivo único, interativo e responsivo (celular até 599px, tablet de 600 a 899px com barra inferior centralizada, web a partir de 900px com barra lateral; testado em 320, 360, 700, 1000 e 1280px): estante, busca, progresso, metas e camada social; dados em `localStorage` |
 
 ## 12. Pontos em aberto
 
-- As lacunas de prioridade 1 da [pesquisa de mercado](PESQUISA-MERCADO.md) (privacidade em três níveis, Relendo, cronômetro, exportação e empréstimo com prazo) já estão no protótipo. Falta decidir as de prioridade 2: buddy read nos clubes, várias metas por período e importação real de CSV.
+- As lacunas de prioridade 1 da [pesquisa de mercado](PESQUISA.md) (privacidade em três níveis, Relendo, cronômetro, exportação e empréstimo com prazo) já estão no protótipo. Falta decidir as de prioridade 2: buddy read nos clubes, várias metas por período e importação real de CSV.
 - Importar de CSV, ainda só simulado no protótipo, e a privacidade "Seguidores" precisam de aprovação de seguidores quando houver backend.
 
 - Nome definitivo do app ("Estante" é provisório) e disponibilidade da marca **(não verificado)**.
 - Revisar a triagem de escopo: a camada social é cara; a [ORDEM-PROJETOS.md](../../ORDEM-PROJETOS.md) recomenda MVP offline e social como evolução.
-- Decidir o que fazer com o protótipo `TBR/` (Frasco de Leitura): integrar à Início ou descartar.
+- Decidir o que fazer com o protótipo `prototipo/frasco-de-leitura/` (Frasco de Leitura): integrar à Início ou descartar.
 - Web é espelho completo ou só leitura/estatísticas? (o protótipo assume espelho completo)
 - Catálogo: Open Library tem boa cobertura de ISBN brasileiro? Testar com 30 livros reais antes de fechar.
 - Importação do Skoob: não há API oficial; depende de exportação do usuário ou de colar a lista.

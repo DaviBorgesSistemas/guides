@@ -173,7 +173,7 @@ Retomada, na ordem sugerida pelos débitos. As versões de produto estão no [RO
 | [GERAR-SHA1.md](GERAR-SHA1.md) | Impressão digital do keystore de debug |
 | [ferramentas/prensa-beatspan.html](ferramentas/prensa-beatspan.html) | Monta e imprime o baralho |
 | [ferramentas/gerador-qr-teste.html](ferramentas/gerador-qr-teste.html) | Mostra o QR de uma carta na tela, para testar sem imprimir |
-| [prototipo/index.html](prototipo/index.html) | Protótipo navegável com as 30 telas do Stitch (só o celular, navega pelos botões; `index.html#<tela>` abre uma tela direto; precisa de internet para o Tailwind) |
+| [prototipo/index.html](prototipo/index.html) | Protótipo navegável com as telas do Stitch: celular + painel lateral no padrão do Folio (atalhos e todos os estados); `index.html#<tela>` abre uma tela direto; precisa de internet para o Tailwind |
 | [prototipo/fluxo.json](prototipo/fluxo.json) | Ligação entre as telas, usada para regenerar o protótipo |
 | [assets/icon.png](assets/icon.png) | Ícone do app |
 | [design/design-system.html](design/design-system.html) e [design/storybook.html](design/storybook.html) | Design system (cores, fontes, formas) e catálogo de componentes, gerados de [design/design.json](design/design.json) com `node scripts/gtw proto projeto <pasta>` |

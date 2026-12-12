@@ -10,7 +10,7 @@
 | Stack | Flutter (destino). Referência: React, TypeScript e Tailwind, sem backend |
 | Código | ainda não há app Flutter. Os repositórios citados no [ESTADO-ATUAL.md](ESTADO-ATUAL.md) (`nexus_core` e `Visual-Reskin-Proposal-layout`) **não estão** em `C:\Projetos\mine` (não verificado) |
 
-> **Fonte:** o [nexus-core.html](nexus-core.html), o [ESTADO-ATUAL.md](ESTADO-ATUAL.md), o [ROADMAP.md](ROADMAP.md) e o [STITCH-PROMPTS.md](STITCH-PROMPTS.md). Segundo a [ORDEM-PROJETOS.md](../../ORDEM-PROJETOS.md), o projeto **será refeito do zero**: o que existe é referência, não base de código. A triagem da seção 2 é **proposta**.
+> **Fonte:** o [prototipo/nexus-core.html](prototipo/nexus-core.html), o [ESTADO-ATUAL.md](ESTADO-ATUAL.md), o [ROADMAP.md](ROADMAP.md) e o [STITCH-PROMPTS.md](STITCH-PROMPTS.md). Segundo a [ORDEM-PROJETOS.md](../../ORDEM-PROJETOS.md), o projeto **será refeito do zero**: o que existe é referência, não base de código. A triagem da seção 2 é **proposta**.
 
 ## 1. Visão
 
@@ -120,7 +120,7 @@ Fonte: `DESIGN_GUIDELINES.md`, citado pelo [ESTADO-ATUAL.md](ESTADO-ATUAL.md) ma
 
 ## 7. Como rodar ou visualizar
 
-Abrir [nexus-core.html](nexus-core.html) no navegador (sem build; a internet só serve às Google Fonts). Fluxo: Home, engrenagem, Login, "Entrar", Dashboard, "Sair". Para colar os prompts no Google Stitch, ver o [STITCH-PROMPTS.md](STITCH-PROMPTS.md).
+Abrir [prototipo/nexus-core.html](prototipo/nexus-core.html) no navegador (sem build; a internet só serve às Google Fonts). Fluxo: Home, engrenagem, Login, "Entrar", Dashboard, "Sair". Para colar os prompts no Google Stitch, ver o [STITCH-PROMPTS.md](STITCH-PROMPTS.md).
 
 ## 8. Roteiro
 
@@ -155,7 +155,7 @@ Resumo do [ROADMAP.md](ROADMAP.md), que é referência histórica e não plano v
 | [ESTADO-ATUAL.md](ESTADO-ATUAL.md) | Levantamento dos dois repositórios, design definido, modelo de dados, telas do protótipo React e lacunas |
 | [ROADMAP.md](ROADMAP.md) | Prioridades 0 a 4 até um app Flutter publicável (referência histórica) |
 | [STITCH-PROMPTS.md](STITCH-PROMPTS.md) | Design system, 3 telas atuais com abas e modais, e 20 prompts da expansão v2 |
-| [nexus-core.html](nexus-core.html) | Protótipo navegável de uma página: Home, Login e Dashboard (identidade blueprint) |
-| [mockup-perfil-admin.png](mockup-perfil-admin.png) | Mockup conceitual da aba Perfil com pré-visualização ao vivo (gerado por IA, não corresponde ao HTML) |
+| [prototipo/nexus-core.html](prototipo/nexus-core.html) | Protótipo navegável de uma página: Home, Login e Dashboard (identidade blueprint) |
+| [assets/mockup-perfil-admin.png](assets/mockup-perfil-admin.png) | Mockup conceitual da aba Perfil com pré-visualização ao vivo (gerado por IA, não corresponde ao HTML) |
 | [assets/](assets/) | Logo, símbolo e banner |
 | [design/design-system.html](design/design-system.html) e [design/storybook.html](design/storybook.html) | Design system (cores, fontes, formas) e catálogo de componentes, gerados de [design/design.json](design/design.json) com `node scripts/gtw proto projeto <pasta>` |

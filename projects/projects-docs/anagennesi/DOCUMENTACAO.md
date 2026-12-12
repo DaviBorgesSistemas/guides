@@ -10,7 +10,7 @@
 | Stack | Não definida. O Google Stitch gera só a aparência (HTML e Tailwind estático) |
 | Código | protótipo HTML navegável em [prototipo/anagennisi.html](prototipo/anagennisi.html) (sem código de produção) |
 
-> **Fonte:** o [STITCH-PROMPTS.md](STITCH-PROMPTS.md), gerado pela skill `/gerar-prompt-stitch`. É um pacote de prompts que redesenha (2018 para 2026) e expande o app de uma comunidade de igreja. **Não há telas geradas nem código na pasta.** A pasta se chama `Anagennesi`, mas os prompts e a [ORDEM-PROJETOS.md](../../ORDEM-PROJETOS.md) usam `Anagennisi`; este documento segue a grafia dos prompts. A triagem da seção 2 é **proposta**.
+> **Fonte:** o [STITCH-PROMPTS.md](STITCH-PROMPTS.md), gerado pela skill `/gerar-prompt-stitch`. É um pacote de prompts que redesenha (2018 para 2026) e expande o app de uma comunidade de igreja. **Não há telas geradas nem código na pasta.** A pasta se chama `anagennesi` (kebab-case), mas os prompts e a [ORDEM-PROJETOS.md](../../ORDEM-PROJETOS.md) usam `Anagennisi`; este documento segue a grafia dos prompts. A triagem da seção 2 é **proposta**.
 
 ## 1. Visão
 
@@ -114,7 +114,7 @@ Sem roteiro no material. Proposta mínima:
 ## 9. Pontos em aberto
 
 - [ ] Revisar a triagem da seção 2.
-- [ ] **Grafia:** pasta `Anagennesi`, nome `Anagennisi`; padronizar (a pasta, o README e a ORDEM-PROJETOS).
+- [ ] **Grafia:** pasta `anagennesi`, nome `Anagennisi`; decidir a grafia final do nome.
 - [ ] Aprovar o logo e os hex propostos; falta a identidade real da igreja.
 - [ ] Os insumos citados não estão aqui: `projects/xyz/*.png` (protótipo de 2018) e `.claude/estilo-referencia/`.
 - [ ] Referências cruzadas erradas nos prompts: a seção 10 liga o QR à "seção 13" (é a 15), a 7 liga o chat à "12" (é a 16) e a 2 liga o filtro de campus à "8" (é a 11).

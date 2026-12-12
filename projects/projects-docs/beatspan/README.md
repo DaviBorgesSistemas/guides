@@ -129,7 +129,7 @@ O número impresso no QR é a posição da faixa na playlist "Beatspan" do Spoti
 1. `scripts/spotify_playlist_sync.py`: monta a playlist a partir de `assets/lista_corrigida_apenas_musicas.txt` (ver `scripts/spotify_playlist_sync_README.md`).
 2. `scripts/firestore_musicas_import.py`: grava a coleção `musicas` na ordem da playlist.
 3. `scripts/generate_prensa_bulk.py`: gera `scripts/prensa_bulk.txt` (`código;ano;artista;música`).
-4. [prensa-beatspan.html](prensa-beatspan.html): cole o lote e imprima frente e verso.
+4. [prensa-beatspan.html](ferramentas/prensa-beatspan.html): cole o lote e imprima frente e verso.
 
 ## Convenção de commits
 

@@ -8,7 +8,7 @@
 | Atualizado em | 2026-12-10 |
 | Plataforma | Web: um protótipo em moldura de celular e um site responsivo |
 | Stack | HTML, CSS e JavaScript puros, arquivo único cada, dados em `localStorage` (`progride.v1`) |
-| Código | nesta pasta ([index.html](index.html) e [site.html](site.html)); sem repositório próprio |
+| Código | em `prototipo/` ([prototipo/index.html](prototipo/index.html) e [prototipo/site.html](prototipo/site.html)); sem repositório próprio |
 
 > **Fonte:** os dois arquivos HTML, lidos pelo código (as telas são montadas por JavaScript, então li os dados, as funções de plano e o armazenamento, não cada tela renderizada). **Nunca foi testado num navegador real**, segundo a [ORDEM-PROJETOS.md](../../ORDEM-PROJETOS.md), e este documento também não o abriu num navegador. O projeto está pausado: "talvez um dia". Se voltar, avaliar se vira uma evolução do [Evolift](../../projects-docs/evolift/DOCUMENTACAO.md). A triagem da seção 2 é **proposta**.
 
@@ -101,7 +101,7 @@ Sem backend. Um objeto `PR` descreve os 6 programas (id, nome, tipo `reps`, `run
 
 ## 7. Como rodar ou visualizar
 
-Abrir [index.html](index.html) (protótipo em moldura de celular 375×812) ou [site.html](site.html) (versão responsiva) no navegador. As fontes vêm do Google Fonts; sem internet, usa as do sistema.
+Abrir [prototipo/index.html](prototipo/index.html) (protótipo em moldura de celular 375×812) ou [prototipo/site.html](prototipo/site.html) (versão responsiva) no navegador. As fontes vêm do Google Fonts; sem internet, usa as do sistema.
 
 ## 8. Roteiro
 
@@ -126,7 +126,7 @@ O projeto está pausado, sem roteiro. Para retomar:
 
 | Arquivo | Conteúdo |
 |---|---|
-| [index.html](index.html) | Protótipo em moldura de celular, 6 telas, ~64 KB |
-| [site.html](site.html) | Versão em site responsivo, mesmo motor, ~73 KB |
+| [prototipo/index.html](prototipo/index.html) | Protótipo em moldura de celular, 6 telas, ~64 KB |
+| [prototipo/site.html](prototipo/site.html) | Versão em site responsivo, mesmo motor, ~73 KB |
 | [assets/](assets/) | Logo, símbolo e banner |
 | [design/design-system.html](design/design-system.html) e [design/storybook.html](design/storybook.html) | Design system (cores, fontes, formas) e catálogo de componentes, gerados de [design/design.json](design/design.json) com `node scripts/gtw proto projeto <pasta>` |

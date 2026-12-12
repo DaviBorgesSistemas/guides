@@ -22,7 +22,7 @@ Revisão de 23/11/2026, **tratando cada item como se nada estivesse feito**. Os 
 | 8 | Imaji (café) | fila | `projects-docs/cafe/` | Domínio simples e tempo real (pedido na mesa → painel) é um bom demo, mas precisa de backend | Médio |
 | 9 | Anil (antes Instagram Clone) | fila | `projects-docs/anil/` | Grande escopo e pouca diferenciação ("mais um clone"). Só vale pelo tempo real e pelo storage de mídia | Muito grande |
 | 10 | Escola de Música | fila | `projects-docs/geracaosonora/` + `projects-docs/music-school-admin/` | Dois produtos e uma stack nova (Next.js + NestJS). Antes, decidir o escopo: só o painel, ou o painel com PWA | Muito grande |
-| 11 | Anagennisi | fila | `projects-docs/Anagennesi/` | Só prompts de design, sem arquitetura nem backend definidos | Grande |
+| 11 | Anagennisi | fila | `projects-docs/anagennesi/` | Só prompts de design, sem arquitetura nem backend definidos | Grande |
 | 12 | Um Micro-SaaS | fila | [ideias/02-saas/catalogo.md](ideias/02-saas/catalogo.md) | Só depois de tudo acima | Pequeno |
 
 **Fora da fila (status pausado):** [Beatspan](projects-docs/beatspan/) (v1 lançada; v2 depois dos demais) e [Progride](projects-docs/progride/) (protótipo de desafios de treino em casa).
@@ -100,7 +100,7 @@ Ferramentas pequenas num só site, em HTML/CSS/JS puros, sem build e sem backend
 
 Portfólio pessoal: a vitrine que apresenta os outros projetos conforme ficam prontos.
 
-- Já existe: protótipo HTML navegável em [nexus-core.html](projects-docs/nexus-core/nexus-core.html), [DOCUMENTACAO.md](projects-docs/nexus-core/DOCUMENTACAO.md), levantamento em [ESTADO-ATUAL.md](projects-docs/nexus-core/ESTADO-ATUAL.md), [prompts do Stitch](projects-docs/nexus-core/STITCH-PROMPTS.md) e o `DESIGN_GUIDELINES.md` (no repositório `Visual-Reskin-Proposal-layout`, fora deste repo). O app Flutter `nexus_core` ainda é boilerplate.
+- Já existe: protótipo HTML navegável em [nexus-core.html](projects-docs/nexus-core/prototipo/nexus-core.html), [DOCUMENTACAO.md](projects-docs/nexus-core/DOCUMENTACAO.md), levantamento em [ESTADO-ATUAL.md](projects-docs/nexus-core/ESTADO-ATUAL.md), [prompts do Stitch](projects-docs/nexus-core/STITCH-PROMPTS.md) e o `DESIGN_GUIDELINES.md` (no repositório `Visual-Reskin-Proposal-layout`, fora deste repo). O app Flutter `nexus_core` ainda é boilerplate.
 - Falta: será refeito do zero. [ROADMAP.md](projects-docs/nexus-core/ROADMAP.md) fica como referência histórica, não como plano vigente.
 - Por que aqui: faz sentido quando já existem Folio, Evolift, Tagfit, a Fase 1 da Vistoria, o Contador e os utilitários para listar. Antes disso, a vitrine ficaria vazia.
 
@@ -108,7 +108,7 @@ Portfólio pessoal: a vitrine que apresenta os outros projetos conforme ficam pr
 
 App (Flutter, com versão web) que une a comunidade e a estante completa do Skoob com a interface limpa e o foco em progresso do Oku. Princípios: registro de leitura em 2 toques, offline-first, social opcional, sem anúncios.
 
-- Já existe: [DOCUMENTACAO.md](projects-docs/estante/DOCUMENTACAO.md) (visão, personas, MVP, regras de negócio), [PESQUISA-MERCADO.md](projects-docs/estante/PESQUISA-MERCADO.md), [STITCH-PROMPTS.md](projects-docs/estante/STITCH-PROMPTS.md) e o protótipo [prototipo-estante.html](projects-docs/estante/prototipo-estante.html) (mobile e web). Funciona com 5 estados de leitura, busca por título/autor/ISBN com scanner por câmera, progresso e cronômetro, prateleiras, empréstimos com prazo e releitura.
+- Já existe: [DOCUMENTACAO.md](projects-docs/estante/DOCUMENTACAO.md) (visão, personas, MVP, regras de negócio), [PESQUISA.md](projects-docs/estante/PESQUISA.md), [STITCH-PROMPTS.md](projects-docs/estante/STITCH-PROMPTS.md) e o protótipo [estante.html](projects-docs/estante/prototipo/estante.html) (mobile e web). Funciona com 5 estados de leitura, busca por título/autor/ISBN com scanner por câmera, progresso e cronômetro, prateleiras, empréstimos com prazo e releitura.
 - Falta: arquitetura (modelo de dados, sync, escolha de backend para a camada social) e implementação. A documentação ainda não fecha o stack.
 - Escopo recomendado: MVP **offline, sem camada social**. Empréstimos e releitura entram como evolução se sobrar fôlego.
 - Por que aqui: documentação e pesquisa são as melhores do backlog, mas a camada social é cara e não diferencia o MVP.
@@ -117,7 +117,7 @@ App (Flutter, com versão web) que une a comunidade e a estante completa do Skoo
 
 App de pedidos de café na mesa + dashboard da gerência.
 
-- Já existe: [imaji-customer-app.html](projects-docs/cafe/imaji-customer-app.html) + [imaji-dashboard.html](projects-docs/cafe/imaji-dashboard.html) + [DOCUMENTACAO.md](projects-docs/cafe/DOCUMENTACAO.md).
+- Já existe: [imaji-customer-app.html](projects-docs/cafe/prototipo/imaji-customer-app.html) + [imaji-dashboard.html](projects-docs/cafe/prototipo/imaji-dashboard.html) + [DOCUMENTACAO.md](projects-docs/cafe/DOCUMENTACAO.md).
 - Falta: documento de arquitetura (usar [TEMPLATE.md](TEMPLATE.md)); hoje os dois HTMLs não se comunicam. Precisa de um backend com tempo real (pedido na mesa aparece no painel).
 - Por que aqui: domínio simples, mas é um produto de dois lados com backend; só compensa depois dos apps offline.
 
@@ -133,7 +133,7 @@ Rede social completa: Flutter + Go, feed, stories, direct (WebSocket), notifica�
 Os dois lados do mesmo produto: o app mobile do aluno e o painel administrativo da escola.
 
 - Já existe:
-  - **App do aluno:** [geracao-sonora-prototipo.html](projects-docs/geracaosonora/geracao-sonora-prototipo.html) (17 telas: agenda, notificações, materiais, perfil), [DOCUMENTACAO.md](projects-docs/geracaosonora/DOCUMENTACAO.md) + [prompts do Stitch](projects-docs/geracaosonora/STITCH-PROMPTS.md) (design "Sonora Aurora").
+  - **App do aluno:** [geracaosonora.html](projects-docs/geracaosonora/prototipo/geracaosonora.html) (17 telas: agenda, notificações, materiais, perfil), [DOCUMENTACAO.md](projects-docs/geracaosonora/DOCUMENTACAO.md) + [prompts do Stitch](projects-docs/geracaosonora/STITCH-PROMPTS.md) (design "Sonora Aurora").
   - **Painel:** [ARQUITETURA.md](projects-docs/music-school-admin/ARQUITETURA.md) (Next.js + NestJS + PostgreSQL, RBAC admin/instrutor/aluno/responsável, 11 sprints, 14 tabelas), [DOCUMENTACAO.md](projects-docs/music-school-admin/DOCUMENTACAO.md) + [STITCH.md](projects-docs/music-school-admin/STITCH-PROMPTS.md) (design "Melodic Enterprise").
 - Falta: unificar os dois. O painel já prevê o papel `student`/`guardian` e uma versão mobile mínima via PWA; decidir se o app do aluno é esse PWA ou um app Flutter consumindo a API do NestJS, e alinhar os dois design systems (hoje são diferentes).
 - Por que aqui: maior escopo de backend do backlog e stack ainda não usada (Next.js/NestJS). Se for feito, começar só pelo painel com PWA.
@@ -142,7 +142,7 @@ Os dois lados do mesmo produto: o app mobile do aluno e o painel administrativo 
 
 Redesign (2018 → 2026) e expansão do app de uma comunidade de igreja: eventos, doações, pedidos de oração, grupos, sermões, devocional, check-in por QR.
 
-- Já existe: só os prompts do Stitch em [STITCH-PROMPTS.md](projects-docs/Anagennesi/STITCH-PROMPTS.md) e a [DOCUMENTACAO.md](projects-docs/Anagennesi/DOCUMENTACAO.md). Sem telas geradas nem código.
+- Já existe: só os prompts do Stitch em [STITCH-PROMPTS.md](projects-docs/anagennesi/STITCH-PROMPTS.md) e a [DOCUMENTACAO.md](projects-docs/anagennesi/DOCUMENTACAO.md). Sem telas geradas nem código.
 - Falta: gerar as telas, escrever a arquitetura e definir o backend.
 - Por que aqui: ainda é só especificação de design, sem arquitetura. Antes de subir na fila, confirmar se há uma comunidade real esperando o app, como no caso da Vistoria.
 
