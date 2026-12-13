@@ -162,6 +162,6 @@ Abrir cada arquivo no navegador; precisa de internet para as fontes e, no painel
 | [prototipo/imaji-dashboard.html](prototipo/imaji-dashboard.html) | Painel responsivo da gerência (v3) |
 | [prototipo/img/](prototipo/img/) | 12 fotos de produto (Unsplash, 640×640); créditos em [CREDITOS.md](prototipo/img/CREDITOS.md) |
 | [prototipo/v1/](prototipo/v1/) | Versão 1, tema escuro, mantida como referência |
-| [STITCH-PROMPTS.md](STITCH-PROMPTS.md) | Prompts do Google Stitch (design system e 13 telas: app do cliente e painel), gerados dos protótipos v3 |
+| [STITCH-PROMPTS.md](STITCH-PROMPTS.md) | Prompts do Google Stitch (design system e 19 telas: app do cliente no mobile, painel no desktop e no mobile), gerados dos protótipos v3 |
 | [assets/](assets/) | Logo, símbolo e banner |
 | [design/design-system.html](design/design-system.html) e [design/storybook.html](design/storybook.html) | Design system (cores, fontes, formas) e catálogo de componentes, gerados de [design/design.json](design/design.json) com `node scripts/gtw proto projeto <pasta>` |
