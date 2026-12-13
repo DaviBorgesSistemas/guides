@@ -2,7 +2,7 @@
 
 > Baseado no gap real entre o design já pronto e validado ([ESTADO-ATUAL.md](ESTADO-ATUAL.md)) e um app Flutter publicável. O design não precisa ser reinventado — `DESIGN_GUIDELINES.md` já tem paleta, tipografia, espaçamento e até nomes de classe Flutter sugeridos. O trabalho é construir a partir dele.
 >
-> Protótipo de UI: [prototipo/nexus-core.html](prototipo/nexus-core.html) — Home pública, login e dashboard admin (Perfil, Projetos, Experiências, Habilidades) num único arquivo navegável, fiel ao design system existente. O ícone de engrenagem no header da Home leva ao login; "Entrar" leva ao dashboard; "Voltar ao portfólio"/"Sair" retornam à Home.
+> Protótipo de UI: [prototipo/index.html](prototipo/index.html) — as 29 telas do Stitch (site público, cadastro e painel admin) ligadas pelos botões e links, em moldura de navegador com atalhos para cada tela.
 
 ## Prioridade 0 — Conteúdo real antes de código
 

@@ -252,7 +252,7 @@ Três opções: **Claro**, **Escuro** e **Automático** (segue o sistema, que é
 | `assets/` | Logo, símbolo e banner |
 | [design/design-system.html](design/design-system.html) e [design/storybook.html](design/storybook.html) | Design system e catálogo de componentes, gerados de [design/design.json](design/design.json) com `node scripts/gtw proto projeto <pasta>` |
 | `prototipo/frasco-de-leitura/` | Protótipo à parte, "Frasco de Leitura" (`index.html`, `style.css`, `script.js`, `jar.svg`): visualiza os livros lidos como um frasco que enche. Não é citado nas outras seções; o vínculo com o app está em aberto |
-| `prototipo/estante.html` | Protótipo HTML de arquivo único, interativo e responsivo (celular até 599px, tablet de 600 a 899px com barra inferior centralizada, web a partir de 900px com barra lateral; testado em 320, 360, 700, 1000 e 1280px): estante, busca, progresso, metas e camada social; dados em `localStorage` |
+| `prototipo/estante.html` | Protótipo HTML de arquivo único, interativo e responsivo, com o visual das telas do Stitch (`prototipo/stitch_estante_reading_tracker_app/`: verde floresta `#2F5D46`, fundo `#F4F1EA`, Poppins + Lora, tema escuro próprio) (celular até 599px, tablet de 600 a 899px com barra inferior centralizada, web a partir de 900px com barra lateral; testado em 320, 360, 700, 1000 e 1280px): estante, busca, progresso, metas e camada social; dados em `localStorage` |
 
 ## 12. Pontos em aberto
 

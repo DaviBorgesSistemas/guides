@@ -1,0 +1,360 @@
+<!DOCTYPE html><html lang="pt-BR"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Nova Experiência — Painel Administrativo · Nexus Core</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'primary': '#1e3a8a',
+        'on-primary': '#ffffff',
+        'primary-light': '#3b82f6',
+        'primary-container': '#dce1ff',
+        'on-primary-container': '#00164e',
+        'accent': '#f97316',
+        'on-accent': '#0f172a',
+        'accent-container': '#ffdbca',
+        'on-accent-container': '#341100',
+        'secondary': '#475569',
+        'on-secondary': '#ffffff',
+        'foreground': '#0f172a',
+        'background': '#ffffff',
+        'surface': '#ffffff',
+        'on-surface': '#0f172a',
+        'surface-subtle': '#f8fafc',
+        'border': '#e2e8f0',
+        'border-hover': '#cbd5e1',
+        'destructive': '#dc2626',
+        'on-destructive': '#ffffff',
+        'slate-50': '#f8fafc',
+        'slate-100': '#f1f5f9',
+        'slate-200': '#e2e8f0',
+        'slate-300': '#cbd5e1',
+        'slate-400': '#94a3b8',
+        'slate-500': '#64748b',
+        'slate-600': '#475569',
+        'slate-700': '#334155',
+        'slate-800': '#1e293b',
+        'slate-900': '#0f172a',
+      },
+      borderRadius: {
+        'sm': '8px',
+        'md': '10px',
+        'DEFAULT': '12px',
+        'lg': '12px',
+        'xl': '16px',
+        'full': '9999px',
+      },
+      spacing: {
+        'micro': '4px',
+        'xs': '8px',
+        'sm': '16px',
+        'md': '24px',
+        'lg': '32px',
+        'xl': '48px',
+        '2xl': '64px',
+        'section': '96px',
+        'page-margin': '24px',
+      },
+      fontFamily: {
+        'h1': ['"Space Grotesk"', 'sans-serif'],
+        'h2': ['"Space Grotesk"', 'sans-serif'],
+        'h3': ['"Space Grotesk"', 'sans-serif'],
+        'title': ['"Space Grotesk"', 'sans-serif'],
+        'body': ['"Inter"', 'sans-serif'],
+        'small': ['"Inter"', 'sans-serif'],
+        'label': ['"Inter"', 'sans-serif'],
+        'code': ['"Space Mono"', 'monospace'],
+      },
+      fontSize: {
+        'h1-hero': ['72px', { lineHeight: '79px', letterSpacing: '-1.44px', fontWeight: '700' }],
+        'h1-hero-mobile': ['32px', { lineHeight: '38px', letterSpacing: '-0.64px', fontWeight: '700' }],
+        'h2-section': ['48px', { lineHeight: '55px', letterSpacing: '-0.96px', fontWeight: '700' }],
+        'h2-section-mobile': ['28px', { lineHeight: '34px', letterSpacing: '-0.56px', fontWeight: '700' }],
+        'h3-card': ['24px', { lineHeight: '29px', letterSpacing: '-0.24px', fontWeight: '600' }],
+        'h4-title': ['20px', { lineHeight: '24px', letterSpacing: '-0.1px', fontWeight: '600' }],
+        'body-lg': ['20px', { lineHeight: '32px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-md': ['16px', { lineHeight: '26px', letterSpacing: '0px', fontWeight: '400' }],
+        'small-md': ['14px', { lineHeight: '21px', letterSpacing: '0px', fontWeight: '500' }],
+        'label-sm': ['12px', { lineHeight: '16px', letterSpacing: '0.2px', fontWeight: '500' }],
+        'code-sm': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '400' }],
+      },
+      transitionDuration: {
+        'state-change': '150ms',
+        'surface-enter': '250ms',
+        'surface-exit': '180ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'surface-enter': '0ms',
+        'surface-exit': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'cubic-bezier(0.4, 0, 0.2, 1)',
+        'surface-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+        'surface-exit': 'cubic-bezier(0.4, 0, 1, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&amp;family=Space+Grotesk:wght@500;600;700&amp;family=Space+Mono:wght@400;700&amp;display=swap" rel="stylesheet">
+  <script src="https://unpkg.com/lucide@latest"></script>
+  <script>document.addEventListener('DOMContentLoaded', () => lucide.createIcons());</script>
+  <style>
+    [hidden] { display: none !important; }
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after { animation-duration: 0.01ms !important; transition-duration: 0.01ms !important; }
+    }
+  </style>
+</head>
+<body class="bg-slate-50 text-foreground font-body antialiased selection:bg-primary-container selection:text-on-primary-container">
+
+  <!-- Contexto de fundo (shell Experiências sutilmente visível atrás do overlay) -->
+  <div aria-hidden="true" class="min-h-[1024px] bg-slate-50" data-stitch-vh="min-h-[1024px]===min-h-screen">
+    <div class="h-[64px] bg-background border-b border-border px-md lg:px-xl flex items-center justify-between">
+      <div class="flex items-center gap-sm">
+        <span class="font-h3 text-h4-title text-foreground">Painel Administrativo</span>
+        <span class="inline-flex items-center px-sm py-micro rounded-full bg-primary-container text-on-primary-container font-label text-label-sm">Admin</span>
+      </div>
+    </div>
+    <div class="max-w-[1280px] mx-auto px-md lg:px-xl py-lg grid grid-cols-1 lg:grid-cols-[208px_1fr] gap-lg">
+      <div class="hidden lg:flex flex-col gap-xs">
+        <div class="px-sm py-sm rounded-lg text-secondary font-small text-small-md">Perfil</div>
+        <div class="px-sm py-sm rounded-lg text-secondary font-small text-small-md">Projetos</div>
+        <div class="px-sm py-sm rounded-lg bg-primary text-on-primary font-small text-small-md">Experiências</div>
+        <div class="px-sm py-sm rounded-lg text-secondary font-small text-small-md">Habilidades</div>
+      </div>
+      <div class="flex flex-col gap-md">
+        <div class="h-12 bg-surface border border-border rounded-lg"></div>
+        <div class="h-32 bg-surface border border-border rounded-lg"></div>
+        <div class="h-24 bg-surface border border-border rounded-lg"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- OVERLAY ESCURO SEMI-TRANSPARENTE (~50%) -->
+  <div role="dialog" aria-modal="true" aria-labelledby="modal-title" class="fixed inset-0 z-50 bg-slate-900/50 flex items-center justify-center p-md">
+    <!-- MODAL CARD CENTRALIZADO (~560px, 16px radius, 32px padding, scroll interno) -->
+    <div class="w-full max-w-[560px] max-h-[921px] overflow-y-auto bg-surface border border-border rounded-xl p-lg shadow-[0_20px_25px_-5px_rgba(0,0,0,0.1)] flex flex-col gap-lg" data-stitch-vh="max-h-[921px]===max-h-[90vh]">
+
+      <!-- Cabeçalho -->
+      <header class="flex items-center justify-between gap-md pb-sm border-b border-border">
+        <h1 id="modal-title" class="font-h1 text-h3-card text-foreground">Nova Experiência</h1>
+        <a href="../admin-experiencias/AdminExperiencias.html" aria-label="Fechar modal" class="inline-flex items-center justify-center w-lg h-lg rounded-md text-secondary hover:text-primary hover:bg-slate-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary-light transition-colors duration-state-change">
+          <i data-lucide="x" aria-hidden="true" class="w-[20px] h-[20px] stroke-[1.75]"></i>
+        </a>
+      </header>
+
+      <!-- Formulário -->
+      <form id="experience-modal-form" class="flex flex-col gap-md">
+        <!-- Grid de 2 colunas para campos curtos -->
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-md">
+          <label data-component-id="input-field-text" data-component-type="input-field" data-component-variant="text" class="flex flex-col gap-xs">
+            <span data-design-text-token="small-md" class="font-small text-small-md text-foreground">Cargo</span>
+            <input type="text" required value="Engenheiro Full Stack Sênior" placeholder="Ex.: Desenvolvedor Full Stack" class="w-full px-sm py-xs rounded-sm bg-surface border border-border text-foreground font-body text-body-md placeholder:text-slate-400 hover:border-border-hover focus:border-primary focus:ring-2 focus:ring-primary-container focus-visible:ring-2 focus-visible:ring-primary focus:outline-none transition-all duration-state-change">
+          </label>
+
+          <label data-component-id="input-field-text" data-component-type="input-field" data-component-variant="text" class="flex flex-col gap-xs">
+            <span data-design-text-token="small-md" class="font-small text-small-md text-foreground">Empresa</span>
+            <input type="text" required value="Vértice Cloud Systems" placeholder="Nome da empresa" class="w-full px-sm py-xs rounded-sm bg-surface border border-border text-foreground font-body text-body-md placeholder:text-slate-400 hover:border-border-hover focus:border-primary focus:ring-2 focus:ring-primary-container focus-visible:ring-2 focus-visible:ring-primary focus:outline-none transition-all duration-state-change">
+          </label>
+
+          <label data-component-id="input-field-text" data-component-type="input-field" data-component-variant="text" class="flex flex-col gap-xs">
+            <span data-design-text-token="small-md" class="font-small text-small-md text-foreground">Localização</span>
+            <input type="text" value="São Paulo, SP · Remoto" placeholder="Cidade, UF · Modelo" class="w-full px-sm py-xs rounded-sm bg-surface border border-border text-foreground font-body text-body-md placeholder:text-slate-400 hover:border-border-hover focus:border-primary focus:ring-2 focus:ring-primary-container focus-visible:ring-2 focus-visible:ring-primary focus:outline-none transition-all duration-state-change">
+          </label>
+
+          <label data-component-id="input-field-text" data-component-type="input-field" data-component-variant="text" class="flex flex-col gap-xs">
+            <span data-design-text-token="small-md" class="font-small text-small-md text-foreground">Período</span>
+            <input type="text" value="2024 — Atual" placeholder="Ex.: 2022 — Atual" class="w-full px-sm py-xs rounded-sm bg-surface border border-border text-foreground font-body text-body-md placeholder:text-slate-400 hover:border-border-hover focus:border-primary focus:ring-2 focus:ring-primary-container focus-visible:ring-2 focus-visible:ring-primary focus:outline-none transition-all duration-state-change">
+          </label>
+        </div>
+
+        <!-- Toggle switch "Emprego atual" -->
+        <div class="flex items-center justify-between gap-md p-sm rounded-md bg-slate-50 border border-border">
+          <span id="current-job-label" data-design-text-token="small-md" class="font-small text-small-md text-foreground">Emprego atual</span>
+          <button id="current-job-toggle" type="button" role="switch" aria-checked="true" aria-labelledby="current-job-label" class="relative inline-flex items-center w-12 h-6 p-micro rounded-full bg-primary transition-colors duration-state-change focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary-light focus-visible:ring-offset-2 shrink-0">
+            <span id="current-job-knob" class="inline-block w-4 h-4 rounded-full bg-surface shadow-[0_1px_3px_rgba(0,0,0,0.1)] translate-x-6 transition-transform duration-state-change"></span>
+          </button>
+        </div>
+
+        <!-- Descrição (3 linhas, largura total) -->
+        <label class="flex flex-col gap-xs">
+          <span data-design-text-token="small-md" class="font-small text-small-md text-foreground">Descrição</span>
+          <textarea rows="3" placeholder="Descreva suas responsabilidades e escopo técnico..." class="w-full px-sm py-xs rounded-sm bg-surface border border-border text-foreground font-body text-body-md placeholder:text-slate-400 hover:border-border-hover focus:border-primary focus:ring-2 focus:ring-primary-container focus-visible:ring-2 focus-visible:ring-primary focus:outline-none transition-all duration-state-change">Liderança técnica na arquitetura da plataforma de observabilidade e faturamento para clientes corporativos, conectando painéis React a serviços em Go e Node.js.</textarea>
+        </label>
+
+        <!-- Lista editável "Principais conquistas" -->
+        <div class="flex flex-col gap-xs">
+          <span data-design-text-token="small-md" class="font-small text-small-md text-foreground">Principais conquistas</span>
+          <ul id="achievements-list" class="flex flex-col gap-xs">
+            <li class="flex items-center justify-between gap-sm px-sm py-xs rounded-sm bg-slate-50 border border-border">
+              <span class="font-body text-small-md text-slate-700 min-w-0">Redução de 42% na latência p95 das consultas analíticas.</span>
+              <button type="button" aria-label="Remover conquista" class="text-slate-500 hover:text-destructive shrink-0 focus-visible:outline-none">
+                <i data-lucide="x" aria-hidden="true" class="w-4 h-4 stroke-[2]"></i>
+              </button>
+            </li>
+            <li class="flex items-center justify-between gap-sm px-sm py-xs rounded-sm bg-slate-50 border border-border">
+              <span class="font-body text-small-md text-slate-700 min-w-0">Padronização de CI/CD e design system interno, acelerando entregas em 30%.</span>
+              <button type="button" aria-label="Remover conquista" class="text-slate-500 hover:text-destructive shrink-0 focus-visible:outline-none">
+                <i data-lucide="x" aria-hidden="true" class="w-4 h-4 stroke-[2]"></i>
+              </button>
+            </li>
+          </ul>
+
+          <div class="flex items-center gap-xs pt-micro">
+            <input id="new-achievement-input" type="text" placeholder="Nova conquista ou resultado" aria-label="Nova conquista" class="flex-1 px-sm py-xs rounded-sm bg-surface border border-border text-foreground font-body text-body-md placeholder:text-slate-400 hover:border-border-hover focus:border-primary focus:ring-2 focus:ring-primary-container focus-visible:ring-2 focus-visible:ring-primary focus:outline-none transition-all duration-state-change">
+            <button id="add-achievement-btn" type="button" class="inline-flex items-center justify-center px-sm py-xs rounded-sm bg-slate-100 border border-border text-primary hover:border-primary hover:bg-slate-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary transition-colors duration-state-change shrink-0">
+              <span data-design-text-token="small-md" class="font-small text-small-md">Adicionar</span>
+            </button>
+          </div>
+        </div>
+
+        <!-- Lista editável "Tecnologias" -->
+        <div class="flex flex-col gap-xs">
+          <span data-design-text-token="small-md" class="font-small text-small-md text-foreground">Tecnologias</span>
+          <div id="tech-list" class="flex flex-wrap gap-xs">
+            <span class="inline-flex items-center gap-xs px-sm py-micro rounded-full bg-slate-100 text-slate-800 border border-border font-code text-label-sm">
+              <span>Next.js</span>
+              <button type="button" aria-label="Remover tecnologia Next.js" class="text-slate-500 hover:text-destructive focus-visible:outline-none">
+                <i data-lucide="x" aria-hidden="true" class="w-4 h-4 stroke-[2]"></i>
+              </button>
+            </span>
+            <span class="inline-flex items-center gap-xs px-sm py-micro rounded-full bg-slate-100 text-slate-800 border border-border font-code text-label-sm">
+              <span>Go</span>
+              <button type="button" aria-label="Remover tecnologia Go" class="text-slate-500 hover:text-destructive focus-visible:outline-none">
+                <i data-lucide="x" aria-hidden="true" class="w-4 h-4 stroke-[2]"></i>
+              </button>
+            </span>
+            <span class="inline-flex items-center gap-xs px-sm py-micro rounded-full bg-slate-100 text-slate-800 border border-border font-code text-label-sm">
+              <span>PostgreSQL</span>
+              <button type="button" aria-label="Remover tecnologia PostgreSQL" class="text-slate-500 hover:text-destructive focus-visible:outline-none">
+                <i data-lucide="x" aria-hidden="true" class="w-4 h-4 stroke-[2]"></i>
+              </button>
+            </span>
+          </div>
+
+          <div class="flex items-center gap-xs pt-micro">
+            <input id="new-tech-input" type="text" placeholder="Nova tecnologia" aria-label="Nova tecnologia" class="flex-1 px-sm py-xs rounded-sm bg-surface border border-border text-foreground font-body text-body-md placeholder:text-slate-400 hover:border-border-hover focus:border-primary focus:ring-2 focus:ring-primary-container focus-visible:ring-2 focus-visible:ring-primary focus:outline-none transition-all duration-state-change">
+            <button id="add-tech-btn" type="button" aria-label="Adicionar tecnologia" class="inline-flex items-center justify-center w-10 h-10 rounded-sm bg-slate-100 border border-border text-primary hover:border-primary hover:bg-slate-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary transition-colors duration-state-change shrink-0">
+              <i data-lucide="plus" aria-hidden="true" class="w-[20px] h-[20px] stroke-[1.75]"></i>
+            </button>
+          </div>
+        </div>
+
+        <!-- Rodapé -->
+        <footer class="flex flex-col-reverse sm:flex-row sm:items-center sm:justify-end gap-sm pt-md border-t border-border">
+          <a href="../admin-experiencias/AdminExperiencias.html" data-component-id="button-secondary" data-component-type="button" data-component-variant="secondary" class="inline-flex items-center justify-center px-md py-sm rounded-md bg-surface text-foreground border border-border hover:border-border-hover hover:bg-slate-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary-light transition-colors duration-state-change">
+            <span data-design-text-token="small-md" class="font-small text-small-md">Cancelar</span>
+          </a>
+
+          <button type="submit" data-component-id="button-primary" data-component-type="button" data-component-variant="primary" class="inline-flex items-center justify-center px-md py-sm rounded-md bg-primary text-on-primary shadow-[0_1px_3px_rgba(0,0,0,0.1)] hover:bg-primary-light active:scale-[0.98] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary-light focus-visible:ring-offset-2 transition-all duration-state-change">
+            <span data-design-text-token="small-md" class="font-small text-small-md">Salvar experiência</span>
+          </button>
+        </footer>
+      </form>
+    </div>
+  </div>
+
+  <script>
+    const jobToggle = document.getElementById('current-job-toggle');
+    const jobKnob = document.getElementById('current-job-knob');
+    if (jobToggle && jobKnob) {
+      jobToggle.addEventListener('click', () => {
+        const isChecked = jobToggle.getAttribute('aria-checked') === 'true';
+        const nextChecked = !isChecked;
+        jobToggle.setAttribute('aria-checked', String(nextChecked));
+        if (nextChecked) {
+          jobToggle.classList.remove('bg-slate-300');
+          jobToggle.classList.add('bg-primary');
+          jobKnob.classList.add('translate-x-6');
+        } else {
+          jobToggle.classList.remove('bg-primary');
+          jobToggle.classList.add('bg-slate-300');
+          jobKnob.classList.remove('translate-x-6');
+        }
+      });
+    }
+
+    const achievementsList = document.getElementById('achievements-list');
+    const newAchievementInput = document.getElementById('new-achievement-input');
+    const addAchievementBtn = document.getElementById('add-achievement-btn');
+
+    function bindRemove(container) {
+      if (!container) return;
+      container.querySelectorAll('button').forEach((btn) => {
+        btn.onclick = () => btn.parentElement?.remove();
+      });
+    }
+
+    if (addAchievementBtn && newAchievementInput && achievementsList) {
+      addAchievementBtn.addEventListener('click', () => {
+        const val = newAchievementInput.value.trim();
+        if (!val) return;
+        const li = document.createElement('li');
+        li.className = 'flex items-center justify-between gap-sm px-sm py-xs rounded-sm bg-slate-50 border border-border';
+        li.innerHTML = `<span class="font-body text-small-md text-slate-700 min-w-0"></span><button type="button" aria-label="Remover conquista" class="text-slate-500 hover:text-destructive shrink-0 focus-visible:outline-none"><i data-lucide="x" aria-hidden="true" class="w-4 h-4 stroke-[2]"></i></button>`;
+        li.querySelector('span').textContent = val;
+        achievementsList.appendChild(li);
+        newAchievementInput.value = '';
+        lucide.createIcons();
+        bindRemove(achievementsList);
+      });
+    }
+
+    const techList = document.getElementById('tech-list');
+    const newTechInput = document.getElementById('new-tech-input');
+    const addTechBtn = document.getElementById('add-tech-btn');
+
+    function addTech() {
+      if (!techList || !newTechInput) return;
+      const val = newTechInput.value.trim();
+      if (!val) return;
+      const chip = document.createElement('span');
+      chip.className = 'inline-flex items-center gap-xs px-sm py-micro rounded-full bg-slate-100 text-slate-800 border border-border font-code text-label-sm';
+      const label = document.createElement('span');
+      label.textContent = val;
+      const btn = document.createElement('button');
+      btn.type = 'button';
+      btn.setAttribute('aria-label', `Remover tecnologia ${val}`);
+      btn.className = 'text-slate-500 hover:text-destructive focus-visible:outline-none';
+      btn.innerHTML = '<i data-lucide="x" aria-hidden="true" class="w-4 h-4 stroke-[2]"></i>';
+      chip.appendChild(label);
+      chip.appendChild(btn);
+      techList.appendChild(chip);
+      newTechInput.value = '';
+      lucide.createIcons();
+      bindRemove(techList);
+    }
+
+    if (addTechBtn) addTechBtn.addEventListener('click', addTech);
+    if (newTechInput) {
+      newTechInput.addEventListener('keydown', (e) => {
+        if (e.key === 'Enter') {
+          e.preventDefault();
+          addTech();
+        }
+      });
+    }
+
+    bindRemove(achievementsList);
+    bindRemove(techList);
+  </script>
+
+
+<style>html,body{scrollbar-width:none;-ms-overflow-style:none}::-webkit-scrollbar{display:none;width:0;height:0}</style><script>(function(){
+var R=[["salvar experiencia","back"],["portfoliohome.html","portf_lio_full_stack"],["portfolioblog.html","blog_p_blico"],["portfoliocasestudy.html","case_study_de_projeto"],["pricing.html","planos_e_pre_os"],["adminlogin.html","login_administrativo"],["adminsignup.html","criar_conta"],["adminforgotpassword.html","recuperar_senha"],["adminonboarding.html","onboarding_wizard"],["adminperfil.html","admin_perfil"],["adminprojetos.html","admin_projetos"],["adminexperiencias.html","admin_experi_ncias"],["adminhabilidades.html","admin_habilidades"],["adminconta.html","admin_conta_e_seguran_a"],["adminequipe.html","admin_equipe"],["adminanalytics.html","admin_analytics"],["adminblog.html","admin_blog"],["admindepoimentos.html","admin_depoimentos"],["adminmidia.html","admin_biblioteca_de_m_dia"],["configuracoes","admin_configura_es_do_site"]],A=null;
+function n(s){return (s||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/\s+/g,' ').trim().toLowerCase()}
+function go(t){if(parent!==window)parent.postMessage({beatspan:'go',to:t},'*');else if(t!=='back')location.href=t+'.html';else history.back()}
+document.addEventListener('click',function(e){var el=e.target.closest('button,a');if(!el)return;
+ var t=n(el.textContent)+' '+n(el.getAttribute('href')||'');
+ for(var i=0;i<R.length;i++){if(t.indexOf(n(R[i][0]))>=0){e.preventDefault();go(R[i][1]);return}}
+ var hr=el.getAttribute('href')||'';if(el.tagName==='A'&&!(hr.length>1&&hr[0]==='#'))e.preventDefault()});
+if(A)addEventListener("load",function(){setTimeout(function(){go(A[1])},A[0])});
+})()</script></body></html>

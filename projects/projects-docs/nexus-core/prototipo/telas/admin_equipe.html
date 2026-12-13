@@ -1,0 +1,458 @@
+<!DOCTYPE html><html lang="pt-BR"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Equipe — Painel Administrativo · Nexus Core</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'primary': '#1e3a8a',
+        'on-primary': '#ffffff',
+        'primary-light': '#3b82f6',
+        'primary-container': '#dce1ff',
+        'on-primary-container': '#00164e',
+        'accent': '#f97316',
+        'on-accent': '#0f172a',
+        'accent-container': '#ffdbca',
+        'on-accent-container': '#341100',
+        'secondary': '#475569',
+        'on-secondary': '#ffffff',
+        'foreground': '#0f172a',
+        'background': '#ffffff',
+        'surface': '#ffffff',
+        'on-surface': '#0f172a',
+        'surface-subtle': '#f8fafc',
+        'border': '#e2e8f0',
+        'border-hover': '#cbd5e1',
+        'destructive': '#dc2626',
+        'on-destructive': '#ffffff',
+        'slate-50': '#f8fafc',
+        'slate-100': '#f1f5f9',
+        'slate-200': '#e2e8f0',
+        'slate-300': '#cbd5e1',
+        'slate-400': '#94a3b8',
+        'slate-500': '#64748b',
+        'slate-600': '#475569',
+        'slate-700': '#334155',
+        'slate-800': '#1e293b',
+        'slate-900': '#0f172a',
+      },
+      borderRadius: {
+        'sm': '8px',
+        'md': '10px',
+        'DEFAULT': '12px',
+        'lg': '12px',
+        'xl': '16px',
+        'full': '9999px',
+      },
+      spacing: {
+        'micro': '4px',
+        'xs': '8px',
+        'sm': '16px',
+        'md': '24px',
+        'lg': '32px',
+        'xl': '48px',
+        '2xl': '64px',
+        'section': '96px',
+        'page-margin': '24px',
+      },
+      fontFamily: {
+        'h1': ['"Space Grotesk"', 'sans-serif'],
+        'h2': ['"Space Grotesk"', 'sans-serif'],
+        'h3': ['"Space Grotesk"', 'sans-serif'],
+        'title': ['"Space Grotesk"', 'sans-serif'],
+        'body': ['"Inter"', 'sans-serif'],
+        'small': ['"Inter"', 'sans-serif'],
+        'label': ['"Inter"', 'sans-serif'],
+        'code': ['"Space Mono"', 'monospace'],
+      },
+      fontSize: {
+        'h1-hero': ['72px', { lineHeight: '79px', letterSpacing: '-1.44px', fontWeight: '700' }],
+        'h1-hero-mobile': ['32px', { lineHeight: '38px', letterSpacing: '-0.64px', fontWeight: '700' }],
+        'h2-section': ['48px', { lineHeight: '55px', letterSpacing: '-0.96px', fontWeight: '700' }],
+        'h2-section-mobile': ['28px', { lineHeight: '34px', letterSpacing: '-0.56px', fontWeight: '700' }],
+        'h3-card': ['24px', { lineHeight: '29px', letterSpacing: '-0.24px', fontWeight: '600' }],
+        'h4-title': ['20px', { lineHeight: '24px', letterSpacing: '-0.1px', fontWeight: '600' }],
+        'body-lg': ['20px', { lineHeight: '32px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-md': ['16px', { lineHeight: '26px', letterSpacing: '0px', fontWeight: '400' }],
+        'small-md': ['14px', { lineHeight: '21px', letterSpacing: '0px', fontWeight: '500' }],
+        'label-sm': ['12px', { lineHeight: '16px', letterSpacing: '0.2px', fontWeight: '500' }],
+        'code-sm': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '400' }],
+      },
+      transitionDuration: {
+        'state-change': '150ms',
+        'surface-enter': '250ms',
+        'surface-exit': '180ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'surface-enter': '0ms',
+        'surface-exit': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'cubic-bezier(0.4, 0, 0.2, 1)',
+        'surface-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+        'surface-exit': 'cubic-bezier(0.4, 0, 1, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&amp;family=Space+Grotesk:wght@500;600;700&amp;family=Space+Mono:wght@400;700&amp;display=swap" rel="stylesheet">
+  <script src="https://unpkg.com/lucide@latest"></script>
+  <script>document.addEventListener('DOMContentLoaded', () => lucide.createIcons());</script>
+  <style>
+    [hidden] { display: none !important; }
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after { animation-duration: 0.01ms !important; transition-duration: 0.01ms !important; }
+    }
+  </style>
+</head>
+<body class="bg-slate-50 text-foreground font-body antialiased selection:bg-primary-container selection:text-on-primary-container">
+
+  <!-- HEADER FIXO (64px, fundo branco translúcido com blur) -->
+  <header class="sticky top-0 z-40 h-[64px] bg-background/85 backdrop-blur-md border-b border-border">
+    <div class="max-w-[1280px] mx-auto h-full px-md lg:px-xl flex items-center justify-between gap-md">
+      <div class="flex items-center gap-sm min-w-0">
+        <span class="font-h3 text-h4-title text-foreground truncate">Painel Administrativo</span>
+        <span data-component-id="badge-admin" data-component-type="badge" data-component-variant="status" class="inline-flex items-center px-sm py-micro rounded-full bg-primary-container text-on-primary-container shrink-0">
+          <span data-design-text-token="label-sm" class="font-label text-label-sm">Admin</span>
+        </span>
+      </div>
+
+      <div class="flex items-center gap-sm shrink-0">
+        <a href="../portfolio-home/PortfolioHome.html" class="inline-flex items-center gap-xs px-sm py-xs rounded-md font-small text-small-md text-secondary hover:text-primary hover:bg-slate-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary-light transition-colors duration-state-change">
+          <i data-lucide="external-link" aria-hidden="true" class="w-[20px] h-[20px] stroke-[1.75]"></i>
+          <span class="hidden sm:inline">Ver portfólio</span>
+        </a>
+
+        <a href="../admin-login/AdminLogin.html" class="inline-flex items-center gap-xs px-sm py-xs rounded-md border border-border bg-surface font-small text-small-md text-foreground hover:border-border-hover hover:text-destructive focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary-light transition-colors duration-state-change">
+          <i data-lucide="log-out" aria-hidden="true" class="w-[20px] h-[20px] stroke-[1.75]"></i>
+          <span>Sair</span>
+        </a>
+      </div>
+    </div>
+  </header>
+
+  <!-- LAYOUT SIDEBAR + CONTEÚDO -->
+  <div class="max-w-[1280px] mx-auto min-h-[calc(1024px-64px)] px-md lg:px-xl py-lg grid grid-cols-1 lg:grid-cols-[208px_1fr] gap-lg items-start" data-stitch-vh="min-h-[calc(1024px-64px)]===min-h-[calc(100vh-64px)]">
+
+    <!-- SIDEBAR ESQUERDA FIXA (~208px) -->
+    <aside aria-label="Menu do painel administrativo" class="lg:sticky lg:top-[88px] w-full">
+      <nav class="flex lg:flex-col gap-xs overflow-x-auto lg:overflow-visible pb-xs lg:pb-0">
+        <a href="../admin-perfil/AdminPerfil.html" class="inline-flex items-center gap-sm px-sm py-sm rounded-lg bg-transparent text-secondary hover:bg-slate-100 hover:text-foreground shrink-0 transition-colors duration-state-change">
+          <i data-lucide="user" aria-hidden="true" class="w-[20px] h-[20px] stroke-[1.75]"></i>
+          <span data-design-text-token="small-md" class="font-small text-small-md">Perfil</span>
+        </a>
+
+        <a href="../admin-projetos/AdminProjetos.html" class="inline-flex items-center gap-sm px-sm py-sm rounded-lg bg-transparent text-secondary hover:bg-slate-100 hover:text-foreground shrink-0 transition-colors duration-state-change">
+          <i data-lucide="folder" aria-hidden="true" class="w-[20px] h-[20px] stroke-[1.75]"></i>
+          <span data-design-text-token="small-md" class="font-small text-small-md">Projetos</span>
+        </a>
+
+        <a href="../admin-experiencias/AdminExperiencias.html" class="inline-flex items-center gap-sm px-sm py-sm rounded-lg bg-transparent text-secondary hover:bg-slate-100 hover:text-foreground shrink-0 transition-colors duration-state-change">
+          <i data-lucide="briefcase" aria-hidden="true" class="w-[20px] h-[20px] stroke-[1.75]"></i>
+          <span data-design-text-token="small-md" class="font-small text-small-md">Experiências</span>
+        </a>
+
+        <a href="../admin-habilidades/AdminHabilidades.html" class="inline-flex items-center gap-sm px-sm py-sm rounded-lg bg-transparent text-secondary hover:bg-slate-100 hover:text-foreground shrink-0 transition-colors duration-state-change">
+          <i data-lucide="zap" aria-hidden="true" class="w-[20px] h-[20px] stroke-[1.75]"></i>
+          <span data-design-text-token="small-md" class="font-small text-small-md">Habilidades</span>
+        </a>
+
+        <a href="../admin-conta/AdminConta.html" class="inline-flex items-center gap-sm px-sm py-sm rounded-lg bg-transparent text-secondary hover:bg-slate-100 hover:text-foreground shrink-0 transition-colors duration-state-change">
+          <i data-lucide="shield" aria-hidden="true" class="w-[20px] h-[20px] stroke-[1.75]"></i>
+          <span data-design-text-token="small-md" class="font-small text-small-md">Conta</span>
+        </a>
+
+        <a href="#equipe" aria-current="page" class="inline-flex items-center gap-sm px-sm py-sm rounded-lg bg-primary text-on-primary shadow-[0_1px_3px_rgba(0,0,0,0.1)] shrink-0 transition-colors duration-state-change">
+          <i data-lucide="users" aria-hidden="true" class="w-[20px] h-[20px] stroke-[1.75]"></i>
+          <span data-design-text-token="small-md" class="font-small text-small-md">Equipe</span>
+        </a>
+      </nav>
+    </aside>
+
+    <!-- ÁREA DE CONTEÚDO -->
+    <main id="equipe" class="min-w-0 flex flex-col gap-lg">
+      <!-- Barra superior: H1 "Equipe" + botão "Convidar pessoa" -->
+      <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-md pb-md border-b border-border">
+        <div class="flex flex-col gap-micro">
+          <h1 class="font-h1 text-h2-section-mobile md:text-h3-card text-foreground">Equipe</h1>
+          <p class="font-body text-body-md text-secondary">
+            Gerencie colaboradores e permissões de edição do seu portfólio.
+          </p>
+        </div>
+
+        <button id="open-invite-btn" type="button" data-component-id="button-primary" data-component-type="button" data-component-variant="primary" class="inline-flex items-center justify-center gap-xs px-md py-sm rounded-md bg-primary text-on-primary shadow-[0_1px_3px_rgba(0,0,0,0.1)] hover:bg-primary-light active:scale-[0.98] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary-light focus-visible:ring-offset-2 transition-all duration-state-change shrink-0">
+          <i data-lucide="plus" aria-hidden="true" class="w-4 h-4 stroke-[2]"></i>
+          <span data-design-text-token="small-md" class="font-small text-small-md">Convidar pessoa</span>
+        </button>
+      </div>
+
+      <!-- Tabela de membros (cantos arredondados 12px, linhas zebradas sutis) -->
+      <section aria-label="Membros da equipe" class="rounded-lg border border-border bg-surface shadow-[0_1px_3px_rgba(0,0,0,0.1)] overflow-x-auto">
+        <table class="w-full text-left border-collapse min-w-[680px]">
+          <thead>
+            <tr class="border-b border-border bg-slate-50">
+              <th scope="col" class="px-md py-sm font-label text-label-sm text-secondary uppercase tracking-wider">Membro</th>
+              <th scope="col" class="px-md py-sm font-label text-label-sm text-secondary uppercase tracking-wider">E-mail</th>
+              <th scope="col" class="px-md py-sm font-label text-label-sm text-secondary uppercase tracking-wider">Papel</th>
+              <th scope="col" class="px-md py-sm font-label text-label-sm text-secondary uppercase tracking-wider">Status</th>
+              <th scope="col" class="px-md py-sm font-label text-label-sm text-secondary uppercase tracking-wider text-right">Ações</th>
+            </tr>
+          </thead>
+          <tbody class="divide-y divide-border">
+            <!-- Linha 1: Proprietário -->
+            <tr class="odd:bg-surface even:bg-slate-50">
+              <td class="px-md py-sm">
+                <div class="flex items-center gap-sm">
+                  <img src="https://lh3.googleusercontent.com/aida/ALJJyrDAkneYPfm3xamiTtUV_Ma1jV7H3Hm2adxtYyLyw0Plt_b1OpmhLrv6KMX0Jd-Yrl1hGGapUoIpb2S3dz9tOD2FNNNi_5v3UND9TDrGw9j4qvzbXRrcBY8LZU5ocO9Oj4sawMOC9mdycxm7Ypo5Fa8kS-5XRLOtRr7_HNPevThuG9bklCHD5tc5xydxkutDp13zTBzKpN9dxbQXQ0d5h_HP10RtPswC2iT_Cg9m4AXlpU2XJ8ke" alt="Lucas Andrade" class="w-9 h-9 rounded-full object-cover border border-border shrink-0">
+                  <span class="font-small text-small-md text-foreground">Lucas Andrade</span>
+                </div>
+              </td>
+              <td class="px-md py-sm font-small text-small-md text-secondary">lucas@nexuscore.app</td>
+              <td class="px-md py-sm">
+                <span class="inline-flex items-center px-sm py-micro rounded-full bg-primary-container text-on-primary-container font-label text-label-sm">
+                  Proprietário
+                </span>
+              </td>
+              <td class="px-md py-sm">
+                <span class="inline-flex items-center gap-micro px-sm py-micro rounded-full font-label text-label-sm" style="background-color: #dcfce7; color: #166534;">
+                  <span class="w-1.5 h-1.5 rounded-full" style="background-color: #16a34a;" aria-hidden="true"></span>
+                  <span>Ativo</span>
+                </span>
+              </td>
+              <td class="px-md py-sm text-right">
+                <span class="font-label text-label-sm text-secondary">—</span>
+              </td>
+            </tr>
+
+            <!-- Linha 2: Editor Ativo -->
+            <tr class="odd:bg-surface even:bg-slate-50">
+              <td class="px-md py-sm">
+                <div class="flex items-center gap-sm">
+                  <span class="w-9 h-9 rounded-full bg-primary-container text-on-primary-container font-label text-label-sm inline-flex items-center justify-center shrink-0">MC</span>
+                  <span class="font-small text-small-md text-foreground">Mariana Costa</span>
+                </div>
+              </td>
+              <td class="px-md py-sm font-small text-small-md text-secondary">mariana@nexuscore.app</td>
+              <td class="px-md py-sm">
+                <div class="inline-flex items-center gap-xs">
+                  <span class="inline-flex items-center px-sm py-micro rounded-full bg-slate-200 text-slate-800 font-label text-label-sm">Editor</span>
+                  <select aria-label="Alterar papel de Mariana Costa" class="px-xs py-micro rounded-sm border border-border bg-surface font-label text-label-sm text-foreground focus:border-primary focus:ring-1 focus:ring-primary">
+                    <option value="editor" selected>Editor</option>
+                    <option value="visualizador">Visualizador</option>
+                  </select>
+                </div>
+              </td>
+              <td class="px-md py-sm">
+                <span class="inline-flex items-center gap-micro px-sm py-micro rounded-full font-label text-label-sm" style="background-color: #dcfce7; color: #166534;">
+                  <span class="w-1.5 h-1.5 rounded-full" style="background-color: #16a34a;" aria-hidden="true"></span>
+                  <span>Ativo</span>
+                </span>
+              </td>
+              <td class="px-md py-sm text-right">
+                <button type="button" aria-label="Remover Mariana Costa" class="inline-flex items-center gap-micro px-xs py-micro rounded-sm font-label text-label-sm text-destructive hover:bg-slate-100 transition-colors duration-state-change">
+                  <i data-lucide="trash-2" aria-hidden="true" class="w-4 h-4 stroke-[1.75]"></i>
+                  <span>Remover</span>
+                </button>
+              </td>
+            </tr>
+
+            <!-- Linha 3: Visualizador Ativo -->
+            <tr class="odd:bg-surface even:bg-slate-50">
+              <td class="px-md py-sm">
+                <div class="flex items-center gap-sm">
+                  <span class="w-9 h-9 rounded-full bg-slate-200 text-slate-800 font-label text-label-sm inline-flex items-center justify-center shrink-0">RM</span>
+                  <span class="font-small text-small-md text-foreground">Rafael Mendes</span>
+                </div>
+              </td>
+              <td class="px-md py-sm font-small text-small-md text-secondary">rafael@estudio.dev</td>
+              <td class="px-md py-sm">
+                <div class="inline-flex items-center gap-xs">
+                  <span class="inline-flex items-center px-sm py-micro rounded-full bg-slate-100 text-slate-700 border border-border font-label text-label-sm">Visualizador</span>
+                  <select aria-label="Alterar papel de Rafael Mendes" class="px-xs py-micro rounded-sm border border-border bg-surface font-label text-label-sm text-foreground focus:border-primary focus:ring-1 focus:ring-primary">
+                    <option value="editor">Editor</option>
+                    <option value="visualizador" selected>Visualizador</option>
+                  </select>
+                </div>
+              </td>
+              <td class="px-md py-sm">
+                <span class="inline-flex items-center gap-micro px-sm py-micro rounded-full font-label text-label-sm" style="background-color: #dcfce7; color: #166534;">
+                  <span class="w-1.5 h-1.5 rounded-full" style="background-color: #16a34a;" aria-hidden="true"></span>
+                  <span>Ativo</span>
+                </span>
+              </td>
+              <td class="px-md py-sm text-right">
+                <button type="button" aria-label="Remover Rafael Mendes" class="inline-flex items-center gap-micro px-xs py-micro rounded-sm font-label text-label-sm text-destructive hover:bg-slate-100 transition-colors duration-state-change">
+                  <i data-lucide="trash-2" aria-hidden="true" class="w-4 h-4 stroke-[1.75]"></i>
+                  <span>Remover</span>
+                </button>
+              </td>
+            </tr>
+
+            <!-- Linha 4: Convite pendente (Editor) -->
+            <tr class="odd:bg-surface even:bg-slate-50">
+              <td class="px-md py-sm">
+                <div class="flex items-center gap-sm">
+                  <span class="w-9 h-9 rounded-full bg-accent-container text-on-accent-container font-label text-label-sm inline-flex items-center justify-center shrink-0">CN</span>
+                  <span class="font-small text-small-md text-foreground">Camila Nogueira</span>
+                </div>
+              </td>
+              <td class="px-md py-sm font-small text-small-md text-secondary">camila@agencia.br</td>
+              <td class="px-md py-sm">
+                <div class="inline-flex items-center gap-xs">
+                  <span class="inline-flex items-center px-sm py-micro rounded-full bg-slate-200 text-slate-800 font-label text-label-sm">Editor</span>
+                  <select aria-label="Alterar papel de Camila Nogueira" class="px-xs py-micro rounded-sm border border-border bg-surface font-label text-label-sm text-foreground focus:border-primary focus:ring-1 focus:ring-primary">
+                    <option value="editor" selected>Editor</option>
+                    <option value="visualizador">Visualizador</option>
+                  </select>
+                </div>
+              </td>
+              <td class="px-md py-sm">
+                <span class="inline-flex items-center gap-micro px-sm py-micro rounded-full bg-accent-container text-on-accent-container font-label text-label-sm">
+                  <span class="w-1.5 h-1.5 rounded-full bg-accent" aria-hidden="true"></span>
+                  <span>Convite pendente</span>
+                </span>
+              </td>
+              <td class="px-md py-sm text-right">
+                <div class="inline-flex items-center justify-end gap-xs">
+                  <button type="button" class="inline-flex items-center gap-micro px-xs py-micro rounded-sm font-label text-label-sm text-primary hover:bg-slate-100 transition-colors duration-state-change">
+                    <i data-lucide="send" aria-hidden="true" class="w-4 h-4 stroke-[1.75]"></i>
+                    <span>Reenviar</span>
+                  </button>
+                  <button type="button" aria-label="Remover convite de Camila Nogueira" class="inline-flex items-center justify-center w-8 h-8 rounded-sm text-destructive hover:bg-slate-100 transition-colors duration-state-change">
+                    <i data-lucide="trash-2" aria-hidden="true" class="w-4 h-4 stroke-[1.75]"></i>
+                  </button>
+                </div>
+              </td>
+            </tr>
+
+            <!-- Linha 5: Convite pendente (Visualizador) -->
+            <tr class="odd:bg-surface even:bg-slate-50">
+              <td class="px-md py-sm">
+                <div class="flex items-center gap-sm">
+                  <span class="w-9 h-9 rounded-full bg-slate-200 text-slate-800 font-label text-label-sm inline-flex items-center justify-center shrink-0">TO</span>
+                  <span class="font-small text-small-md text-foreground">Thiago Oliveira</span>
+                </div>
+              </td>
+              <td class="px-md py-sm font-small text-small-md text-secondary">thiago@dev.io</td>
+              <td class="px-md py-sm">
+                <div class="inline-flex items-center gap-xs">
+                  <span class="inline-flex items-center px-sm py-micro rounded-full bg-slate-100 text-slate-700 border border-border font-label text-label-sm">Visualizador</span>
+                  <select aria-label="Alterar papel de Thiago Oliveira" class="px-xs py-micro rounded-sm border border-border bg-surface font-label text-label-sm text-foreground focus:border-primary focus:ring-1 focus:ring-primary">
+                    <option value="editor">Editor</option>
+                    <option value="visualizador" selected>Visualizador</option>
+                  </select>
+                </div>
+              </td>
+              <td class="px-md py-sm">
+                <span class="inline-flex items-center gap-micro px-sm py-micro rounded-full bg-accent-container text-on-accent-container font-label text-label-sm">
+                  <span class="w-1.5 h-1.5 rounded-full bg-accent" aria-hidden="true"></span>
+                  <span>Convite pendente</span>
+                </span>
+              </td>
+              <td class="px-md py-sm text-right">
+                <div class="inline-flex items-center justify-end gap-xs">
+                  <button type="button" class="inline-flex items-center gap-micro px-xs py-micro rounded-sm font-label text-label-sm text-primary hover:bg-slate-100 transition-colors duration-state-change">
+                    <i data-lucide="send" aria-hidden="true" class="w-4 h-4 stroke-[1.75]"></i>
+                    <span>Reenviar</span>
+                  </button>
+                  <button type="button" aria-label="Remover convite de Thiago Oliveira" class="inline-flex items-center justify-center w-8 h-8 rounded-sm text-destructive hover:bg-slate-100 transition-colors duration-state-change">
+                    <i data-lucide="trash-2" aria-hidden="true" class="w-4 h-4 stroke-[1.75]"></i>
+                  </button>
+                </div>
+              </td>
+            </tr>
+          </tbody>
+        </table>
+      </section>
+    </main>
+  </div>
+
+  <!-- MODAL OVERLAY: "Convidar pessoa" -->
+  <div id="invite-modal" role="dialog" aria-modal="true" aria-labelledby="invite-modal-title" class="fixed inset-0 z-50 bg-slate-900/50 flex items-center justify-center p-md">
+    <div class="w-full max-w-[440px] bg-surface border border-border rounded-xl p-lg shadow-[0_20px_25px_-5px_rgba(0,0,0,0.15)] flex flex-col gap-md">
+      <!-- Cabeçalho do modal -->
+      <div class="flex items-center justify-between gap-sm">
+        <h2 id="invite-modal-title" class="font-h3 text-h3-card text-foreground">Convidar pessoa</h2>
+        <button id="close-invite-btn" type="button" aria-label="Fechar modal" class="w-8 h-8 rounded-sm inline-flex items-center justify-center text-secondary hover:text-foreground hover:bg-slate-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary transition-colors duration-state-change">
+          <i data-lucide="x" aria-hidden="true" class="w-5 h-5 stroke-[1.75]"></i>
+        </button>
+      </div>
+
+      <form id="invite-form" class="flex flex-col gap-md">
+        <label class="flex flex-col gap-xs">
+          <span class="font-small text-small-md text-foreground">E-mail</span>
+          <input type="email" required placeholder="colega@empresa.com" class="w-full px-sm py-xs rounded-sm bg-surface border border-border text-foreground font-body text-body-md placeholder:text-slate-400 hover:border-border-hover focus:border-primary focus:ring-2 focus:ring-primary-container focus:outline-none transition-all duration-state-change">
+        </label>
+
+        <label class="flex flex-col gap-xs">
+          <span class="font-small text-small-md text-foreground">Papel</span>
+          <select class="w-full px-sm py-xs rounded-sm bg-surface border border-border text-foreground font-body text-body-md hover:border-border-hover focus:border-primary focus:ring-2 focus:ring-primary-container focus:outline-none transition-all duration-state-change">
+            <option value="editor" selected>Editor — pode editar projetos e textos</option>
+            <option value="visualizador">Visualizador — apenas leitura e métricas</option>
+          </select>
+        </label>
+
+        <div class="pt-sm border-t border-border flex items-center justify-end gap-sm">
+          <button id="cancel-invite-btn" type="button" class="px-md py-xs rounded-md border border-border bg-surface text-foreground font-small text-small-md hover:border-border-hover hover:bg-slate-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary transition-colors duration-state-change">
+            Cancelar
+          </button>
+          <button type="submit" data-component-id="button-primary" data-component-type="button" data-component-variant="primary" class="px-md py-xs rounded-md bg-primary text-on-primary shadow-[0_1px_3px_rgba(0,0,0,0.1)] hover:bg-primary-light focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary-light focus-visible:ring-offset-2 transition-colors duration-state-change">
+            <span data-design-text-token="small-md" class="font-small text-small-md">Enviar convite</span>
+          </button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <script>
+    (function () {
+      const modal = document.getElementById('invite-modal');
+      const openBtn = document.getElementById('open-invite-btn');
+      const closeBtn = document.getElementById('close-invite-btn');
+      const cancelBtn = document.getElementById('cancel-invite-btn');
+      const form = document.getElementById('invite-form');
+
+      function closeModal() {
+        modal.hidden = true;
+      }
+
+      if (openBtn) {
+        openBtn.addEventListener('click', () => {
+          modal.hidden = false;
+        });
+      }
+      if (closeBtn) closeBtn.addEventListener('click', closeModal);
+      if (cancelBtn) cancelBtn.addEventListener('click', closeModal);
+      if (modal) {
+        modal.addEventListener('click', (e) => {
+          if (e.target === modal) closeModal();
+        });
+      }
+      if (form) {
+        form.addEventListener('submit', (e) => {
+          e.preventDefault();
+          closeModal();
+        });
+      }
+    })();
+  </script>
+
+
+<style>html,body{scrollbar-width:none;-ms-overflow-style:none}::-webkit-scrollbar{display:none;width:0;height:0}</style><script>(function(){
+var R=[["portfoliohome.html","portf_lio_full_stack"],["portfolioblog.html","blog_p_blico"],["portfoliocasestudy.html","case_study_de_projeto"],["pricing.html","planos_e_pre_os"],["adminlogin.html","login_administrativo"],["adminsignup.html","criar_conta"],["adminforgotpassword.html","recuperar_senha"],["adminonboarding.html","onboarding_wizard"],["adminperfil.html","admin_perfil"],["adminprojetos.html","admin_projetos"],["adminexperiencias.html","admin_experi_ncias"],["adminhabilidades.html","admin_habilidades"],["adminconta.html","admin_conta_e_seguran_a"],["adminequipe.html","admin_equipe"],["adminanalytics.html","admin_analytics"],["adminblog.html","admin_blog"],["admindepoimentos.html","admin_depoimentos"],["adminmidia.html","admin_biblioteca_de_m_dia"],["configuracoes","admin_configura_es_do_site"]],A=null;
+function n(s){return (s||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/\s+/g,' ').trim().toLowerCase()}
+function go(t){if(parent!==window)parent.postMessage({beatspan:'go',to:t},'*');else if(t!=='back')location.href=t+'.html';else history.back()}
+document.addEventListener('click',function(e){var el=e.target.closest('button,a');if(!el)return;
+ var t=n(el.textContent)+' '+n(el.getAttribute('href')||'');
+ for(var i=0;i<R.length;i++){if(t.indexOf(n(R[i][0]))>=0){e.preventDefault();go(R[i][1]);return}}
+ var hr=el.getAttribute('href')||'';if(el.tagName==='A'&&!(hr.length>1&&hr[0]==='#'))e.preventDefault()});
+if(A)addEventListener("load",function(){setTimeout(function(){go(A[1])},A[0])});
+})()</script></body></html>

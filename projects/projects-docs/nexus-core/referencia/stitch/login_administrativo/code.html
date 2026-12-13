@@ -1,0 +1,219 @@
+<!DOCTYPE html><html lang="pt-BR"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Área Administrativa — Nexus Core</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'primary': '#1e3a8a',
+        'on-primary': '#ffffff',
+        'primary-light': '#3b82f6',
+        'primary-container': '#dce1ff',
+        'on-primary-container': '#00164e',
+        'accent': '#f97316',
+        'on-accent': '#0f172a',
+        'accent-container': '#ffdbca',
+        'on-accent-container': '#341100',
+        'secondary': '#475569',
+        'on-secondary': '#ffffff',
+        'foreground': '#0f172a',
+        'background': '#ffffff',
+        'surface': '#ffffff',
+        'on-surface': '#0f172a',
+        'surface-subtle': '#f8fafc',
+        'border': '#e2e8f0',
+        'border-hover': '#cbd5e1',
+        'destructive': '#dc2626',
+        'on-destructive': '#ffffff',
+        'slate-50': '#f8fafc',
+        'slate-100': '#f1f5f9',
+        'slate-200': '#e2e8f0',
+        'slate-300': '#cbd5e1',
+        'slate-400': '#94a3b8',
+        'slate-500': '#64748b',
+        'slate-600': '#475569',
+        'slate-700': '#334155',
+        'slate-800': '#1e293b',
+        'slate-900': '#0f172a',
+      },
+      borderRadius: {
+        'sm': '8px',
+        'md': '10px',
+        'DEFAULT': '12px',
+        'lg': '12px',
+        'xl': '16px',
+        'full': '9999px',
+      },
+      spacing: {
+        'micro': '4px',
+        'xs': '8px',
+        'sm': '16px',
+        'md': '24px',
+        'lg': '32px',
+        'xl': '48px',
+        '2xl': '64px',
+        'section': '96px',
+        'page-margin': '24px',
+      },
+      fontFamily: {
+        'h1': ['"Space Grotesk"', 'sans-serif'],
+        'h2': ['"Space Grotesk"', 'sans-serif'],
+        'h3': ['"Space Grotesk"', 'sans-serif'],
+        'title': ['"Space Grotesk"', 'sans-serif'],
+        'body': ['"Inter"', 'sans-serif'],
+        'small': ['"Inter"', 'sans-serif'],
+        'label': ['"Inter"', 'sans-serif'],
+        'code': ['"Space Mono"', 'monospace'],
+      },
+      fontSize: {
+        'h1-hero': ['72px', { lineHeight: '79px', letterSpacing: '-1.44px', fontWeight: '700' }],
+        'h1-hero-mobile': ['32px', { lineHeight: '38px', letterSpacing: '-0.64px', fontWeight: '700' }],
+        'h2-section': ['48px', { lineHeight: '55px', letterSpacing: '-0.96px', fontWeight: '700' }],
+        'h2-section-mobile': ['28px', { lineHeight: '34px', letterSpacing: '-0.56px', fontWeight: '700' }],
+        'h3-card': ['24px', { lineHeight: '29px', letterSpacing: '-0.24px', fontWeight: '600' }],
+        'h4-title': ['20px', { lineHeight: '24px', letterSpacing: '-0.1px', fontWeight: '600' }],
+        'body-lg': ['20px', { lineHeight: '32px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-md': ['16px', { lineHeight: '26px', letterSpacing: '0px', fontWeight: '400' }],
+        'small-md': ['14px', { lineHeight: '21px', letterSpacing: '0px', fontWeight: '500' }],
+        'label-sm': ['12px', { lineHeight: '16px', letterSpacing: '0.2px', fontWeight: '500' }],
+        'code-sm': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '400' }],
+      },
+      transitionDuration: {
+        'state-change': '150ms',
+        'surface-enter': '250ms',
+        'surface-exit': '180ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'surface-enter': '0ms',
+        'surface-exit': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'cubic-bezier(0.4, 0, 0.2, 1)',
+        'surface-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+        'surface-exit': 'cubic-bezier(0.4, 0, 1, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&amp;family=Space+Grotesk:wght@500;600;700&amp;family=Space+Mono:wght@400;700&amp;display=swap" rel="stylesheet">
+  <script src="https://unpkg.com/lucide@latest"></script>
+  <script>document.addEventListener('DOMContentLoaded', () => lucide.createIcons());</script>
+  <style>
+    [hidden] { display: none !important; }
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after { animation-duration: 0.01ms !important; transition-duration: 0.01ms !important; }
+    }
+  </style>
+</head>
+<body class="bg-slate-50 text-foreground font-body antialiased selection:bg-primary-container selection:text-on-primary-container">
+
+  <!-- Header fixo minimalista (mesma altura 64px do header público) -->
+  <header class="sticky top-0 z-50 h-[64px] bg-background/85 backdrop-blur-md border-b border-border">
+    <div class="max-w-[1200px] mx-auto h-full px-md lg:px-xl flex items-center">
+      <a href="../portfolio-home/PortfolioHome.html" class="inline-flex items-center gap-xs px-sm py-xs rounded-md font-small text-small-md text-secondary hover:text-primary hover:bg-slate-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary-light transition-colors duration-state-change">
+        <i data-lucide="arrow-left" aria-hidden="true" class="w-[20px] h-[20px] stroke-[1.75]"></i>
+        <span>Voltar ao portfólio</span>
+      </a>
+    </div>
+  </header>
+
+  <!-- Conteúdo centralizado vertical e horizontalmente -->
+  <main class="min-h-[calc(1024px-64px)] flex flex-col items-center justify-center px-md py-xl" data-stitch-vh="min-h-[calc(1024px-64px)]===min-h-[calc(100vh-64px)]">
+    <div class="w-full max-w-[400px] flex flex-col items-center gap-md">
+
+      <!-- Card branco central -->
+      <section aria-labelledby="admin-login-title" class="w-full bg-surface border border-border rounded-xl p-lg shadow-[0_20px_25px_-5px_rgba(0,0,0,0.1)] flex flex-col gap-lg">
+        <!-- Topo do card -->
+        <div class="flex flex-col items-center text-center gap-sm">
+          <div class="w-14 h-14 rounded-lg bg-primary text-on-primary flex items-center justify-center shadow-[0_1px_3px_rgba(0,0,0,0.1)]">
+            <i data-lucide="settings" aria-hidden="true" class="w-[24px] h-[24px] stroke-[1.75]"></i>
+          </div>
+          <div class="flex flex-col gap-micro">
+            <h1 id="admin-login-title" class="font-h1 text-h2-section-mobile text-foreground">
+              Área Administrativa
+            </h1>
+            <p class="font-body text-body-md text-secondary">
+              Faça login para acessar o painel
+            </p>
+          </div>
+        </div>
+
+        <!-- Formulário vertical -->
+        <form id="admin-login-form" novalidate class="flex flex-col gap-md">
+          <label data-component-id="input-field-text" data-component-type="input-field" data-component-variant="text" class="flex flex-col gap-xs">
+            <span data-design-text-token="small-md" class="font-small text-small-md text-foreground">Usuário</span>
+            <input id="admin-username" type="text" autocomplete="username" placeholder="admin" class="w-full px-sm py-xs rounded-sm bg-surface border border-border text-foreground font-body text-body-md placeholder:text-slate-400 hover:border-border-hover focus:border-primary focus:ring-2 focus:ring-primary-container focus-visible:ring-2 focus-visible:ring-primary focus:outline-none transition-all duration-state-change">
+          </label>
+
+          <label data-component-id="input-field-password" data-component-type="input-field" data-component-variant="password" class="flex flex-col gap-xs">
+            <span data-design-text-token="small-md" class="font-small text-small-md text-foreground">Senha</span>
+            <div class="relative flex items-center">
+              <input id="admin-password" type="password" autocomplete="current-password" placeholder="••••••••" class="w-full pl-sm pr-xl py-xs rounded-sm bg-surface border border-border text-foreground font-body text-body-md placeholder:text-slate-400 hover:border-border-hover focus:border-primary focus:ring-2 focus:ring-primary-container focus-visible:ring-2 focus-visible:ring-primary focus:outline-none transition-all duration-state-change">
+              <button id="toggle-password" type="button" aria-label="Mostrar senha" aria-pressed="false" class="absolute right-xs inline-flex items-center justify-center w-lg h-lg rounded-sm text-slate-500 hover:text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary transition-colors duration-state-change">
+                <i id="eye-icon" data-lucide="eye" aria-hidden="true" class="w-[20px] h-[20px] stroke-[1.75]"></i>
+              </button>
+            </div>
+          </label>
+
+          <!-- Mensagem de erro condicional acima do botão -->
+          <div id="login-error" role="alert" hidden class="flex items-center gap-xs px-sm py-xs rounded-sm bg-slate-50 border border-destructive text-destructive">
+            <i data-lucide="alert-circle" aria-hidden="true" class="w-[20px] h-[20px] stroke-[1.75] shrink-0"></i>
+            <span data-design-text-token="small-md" class="font-small text-small-md">Usuário ou senha inválidos.</span>
+          </div>
+
+          <button type="submit" data-component-id="button-primary" data-component-type="button" data-component-variant="primary" class="w-full inline-flex items-center justify-center gap-xs px-lg py-sm rounded-md bg-primary text-on-primary shadow-[0_1px_3px_rgba(0,0,0,0.1)] hover:bg-primary-light active:scale-[0.98] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary-light focus-visible:ring-offset-2 transition-all duration-state-change ease-state-change">
+            <span data-design-text-token="small-md" class="font-small text-small-md">Entrar</span>
+          </button>
+        </form>
+      </section>
+
+      <!-- Texto pequeno e discreto abaixo do card -->
+      <p class="font-label text-label-sm text-slate-600 text-center">
+        Acesso restrito ao administrador do portfólio
+      </p>
+    </div>
+  </main>
+
+  <script>
+    const passwordInput = document.getElementById('admin-password');
+    const toggleBtn = document.getElementById('toggle-password');
+    const loginForm = document.getElementById('admin-login-form');
+    const usernameInput = document.getElementById('admin-username');
+    const loginError = document.getElementById('login-error');
+
+    if (toggleBtn && passwordInput) {
+      toggleBtn.addEventListener('click', () => {
+        const isPassword = passwordInput.type === 'password';
+        passwordInput.type = isPassword ? 'text' : 'password';
+        toggleBtn.setAttribute('aria-pressed', String(isPassword));
+        toggleBtn.setAttribute('aria-label', isPassword ? 'Ocultar senha' : 'Mostrar senha');
+        const icon = toggleBtn.querySelector('svg, i');
+        if (icon) {
+          icon.setAttribute('data-lucide', isPassword ? 'eye-off' : 'eye');
+          lucide.createIcons();
+        }
+      });
+    }
+
+    if (loginForm && loginError && usernameInput && passwordInput) {
+      loginForm.addEventListener('submit', (e) => {
+        e.preventDefault();
+        if (!usernameInput.value.trim() || !passwordInput.value.trim()) {
+          loginError.removeAttribute('hidden');
+        } else {
+          loginError.setAttribute('hidden', '');
+        }
+      });
+    }
+  </script>
+
+
+</body></html>

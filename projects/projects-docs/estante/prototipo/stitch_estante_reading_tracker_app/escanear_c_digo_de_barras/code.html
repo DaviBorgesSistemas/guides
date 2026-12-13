@@ -1,0 +1,251 @@
+<!DOCTYPE html><html lang="pt-BR"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Escanear código de barras — Estante</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'primary': '#2F5D46',
+        'on-primary': '#FFFFFF',
+        'primary-container': '#E3EDE6',
+        'on-primary-container': '#1F2A24',
+        'accent-amber': '#D98E3F',
+        'amber-container': '#FDF3E7',
+        'on-amber-container': '#6A3B00',
+        'surface': '#F4F1EA',
+        'surface-card': '#FFFFFF',
+        'surface-subtle': '#ECE8DF',
+        'on-surface': '#1F2A24',
+        'on-surface-variant': '#5A655E',
+        'outline': '#C9C6C0',
+        'outline-variant': '#E5E2DB',
+        'error': '#B84A39',
+        'on-error': '#FFFFFF',
+        'error-container': '#FCECE9',
+        'on-error-container': '#7A271B',
+        'dark-primary': '#6DBA93',
+        'dark-on-primary': '#0E1A13',
+        'dark-primary-container': '#2A4436',
+        'dark-on-primary-container': '#E8EEEA',
+        'dark-accent-amber': '#E5A55A',
+        'dark-amber-container': '#2D2316',
+        'dark-on-amber-container': '#E5A55A',
+        'dark-surface': '#121714',
+        'dark-surface-card': '#1C2420',
+        'dark-surface-subtle': '#171E1A',
+        'dark-on-surface': '#E8EEEA',
+        'dark-on-surface-variant': '#98A59D',
+        'dark-outline': '#2B3630',
+        'dark-outline-variant': '#2B3630',
+        'dark-error': '#E27D70',
+        'dark-on-error': '#0E1A13',
+      },
+      borderRadius: {
+        'sm': '6px',
+        'cover': '10px',
+        'md': '12px',
+        'lg': '16px',
+        'card': '20px',
+        'full': '9999px',
+      },
+      spacing: {
+        'xs': '4px',
+        'sm': '8px',
+        'card-gap': '12px',
+        'page-margin': '16px',
+        'section-gap': '20px',
+        'lg': '24px',
+        'xl': '32px',
+      },
+      fontFamily: {
+        'headline': ['"Poppins"', 'sans-serif'],
+        'serif': ['"Lora"', 'sans-serif'],
+        'body': ['"Poppins"', 'sans-serif'],
+        'label': ['"Poppins"', 'sans-serif'],
+      },
+      fontSize: {
+        'headline-lg': ['22px', { lineHeight: '28px', letterSpacing: '-0.3px', fontWeight: '700' }],
+        'headline-md': ['17px', { lineHeight: '24px', letterSpacing: '-0.2px', fontWeight: '600' }],
+        'headline-sm': ['15px', { lineHeight: '20px', fontWeight: '600' }],
+        'serif-lg': ['18px', { lineHeight: '24px', fontWeight: '600' }],
+        'serif-md': ['15px', { lineHeight: '20px', fontWeight: '600' }],
+        'serif-sm': ['12px', { lineHeight: '16px', fontWeight: '600' }],
+        'body-lg': ['15px', { lineHeight: '22px', fontWeight: '400' }],
+        'body-md': ['13px', { lineHeight: '18px', fontWeight: '400' }],
+        'body-sm': ['12px', { lineHeight: '16px', fontWeight: '400' }],
+        'label-lg': ['13px', { lineHeight: '18px', fontWeight: '600' }],
+        'label-md': ['12px', { lineHeight: '16px', fontWeight: '500' }],
+        'label-sm': ['11px', { lineHeight: '14px', fontWeight: '500' }],
+      },
+      transitionDuration: {
+        'state-change': '150ms',
+        'progress-fill': '350ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'progress-fill': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'progress-fill': 'cubic-bezier(0.2, 0, 0, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Lora:ital,wght@0,500;0,600;0,700;1,500&amp;family=Poppins:wght@400;500;600;700&amp;display=swap" rel="stylesheet">
+  <style>
+    [hidden] { display: none !important; }
+    .viewfinder-box { border-radius: 18px; }
+    @media (min-width: 1024px) {
+      .scanner-sheet { max-width: 520px; border-radius: 28px; }
+    }
+    @keyframes scanSweep {
+      0%, 100% { transform: translateY(-28px); opacity: 0.85; }
+      50% { transform: translateY(28px); opacity: 1; }
+    }
+    .scan-line {
+      animation: scanSweep 2.4s ease-in-out infinite;
+    }
+  </style>
+</head>
+<body class="bg-surface text-on-surface font-body antialiased selection:bg-primary-container selection:text-on-primary-container">
+  <!-- Background Context (Buscar screen dimmed underneath) -->
+  <div class="min-h-[884px] w-full relative flex flex-col" data-stitch-vh="min-h-[884px]===min-h-screen">
+    <div class="max-w-2xl w-full mx-auto px-page-margin pt-page-margin flex flex-col gap-card-gap opacity-40 pointer-events-none select-none" aria-hidden="true">
+      <div class="flex items-center gap-sm bg-surface-card rounded-full pl-page-margin pr-sm py-sm">
+        <span class="text-body-md text-on-surface-variant">Título, autor ou ISBN</span>
+      </div>
+      <div class="bg-surface-card rounded-card p-page-margin h-24"></div>
+      <div class="bg-surface-card rounded-card p-page-margin h-24"></div>
+    </div>
+
+    <!-- Bottom Sheet (Mobile) / Centered Modal (Desktop) -->
+    <div class="fixed inset-0 z-40 bg-on-surface/40 flex items-end justify-center lg:items-center lg:p-page-margin" role="dialog" aria-modal="true" aria-labelledby="scanner-title">
+      <div class="scanner-sheet w-full bg-surface-card rounded-t-card p-page-margin pb-lg shadow-[0_-8px_32px_rgba(31,42,36,0.16)] flex flex-col gap-card-gap">
+
+        <!-- Drag handle (mobile) -->
+        <div class="w-10 h-1 rounded-full bg-outline mx-auto lg:hidden" aria-hidden="true"></div>
+
+        <!-- Header: Title, Subtitle, Close -->
+        <div class="flex items-start justify-between gap-sm">
+          <div class="flex flex-col gap-xs">
+            <h1 id="scanner-title" data-design-text-token="headline-md" class="font-headline text-headline-md text-on-surface">
+              Escanear código de barras
+            </h1>
+            <p data-design-text-token="body-sm" class="font-body text-body-sm text-on-surface-variant text-pretty">
+              Aponte a câmera para o código de barras (ISBN) da contracapa.
+            </p>
+          </div>
+          <a href="../buscar/Buscar.html" aria-label="Fechar leitor de código de barras" class="w-8 h-8 rounded-full bg-surface text-on-surface-variant flex items-center justify-center shrink-0 hover:text-on-surface focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary">
+            <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M18 6 6 18M6 6l12 12"></path>
+            </svg>
+          </a>
+        </div>
+
+        <!-- 4:3 Camera Viewfinder (18px radius, dark background, white rounded guide frame, amber scan line) -->
+        <div id="camera-viewfinder-wrap" class="flex flex-col gap-sm">
+          <div class="viewfinder-box relative w-full aspect-[4/3] bg-on-surface overflow-hidden flex items-center justify-center p-lg">
+            <!-- Subtle corner barcode texture hint -->
+            <div class="w-56 h-32 rounded-lg border-2 border-on-primary/80 flex items-center justify-center relative">
+              <!-- Amber Horizontal Scan Line -->
+              <div class="scan-line w-48 h-0.5 rounded-full bg-accent-amber shadow-[0_0_8px_rgba(217,142,63,0.8)]"></div>
+            </div>
+          </div>
+
+          <div class="flex items-center justify-between gap-sm">
+            <p id="scanner-status" data-design-text-token="body-sm" class="font-body text-body-sm text-on-surface-variant">
+              Procurando código…
+            </p>
+            <button id="toggle-camera-fallback" type="button" data-design-text-token="label-sm" class="font-label text-label-sm text-primary hover:underline">
+              Sem câmera?
+            </button>
+          </div>
+        </div>
+
+        <!-- Fallback State (no camera or permission denied) -->
+        <div id="camera-fallback" hidden class="bg-surface rounded-lg p-card-gap flex items-start justify-between gap-sm">
+          <div class="flex items-start gap-sm">
+            <svg class="w-5 h-5 text-on-surface-variant shrink-0 mt-0.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M14.5 4h-5L7 7H4a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V9a2 2 0 0 0-2-2h-3l-2.5-3z"></path>
+              <line x1="2" y1="2" x2="22" y2="22"></line>
+            </svg>
+            <p data-design-text-token="body-sm" class="font-body text-body-sm text-on-surface-variant text-pretty">
+              Não foi possível abrir a câmera. Digite o ISBN abaixo.
+            </p>
+          </div>
+          <button id="retry-camera-btn" type="button" data-design-text-token="label-sm" class="font-label text-label-sm text-primary hover:underline shrink-0">
+            Tentar câmera
+          </button>
+        </div>
+
+        <!-- Manual ISBN Input + Buscar Green Pill -->
+        <form id="isbn-form" class="flex flex-col gap-xs">
+          <label for="isbn-input" data-design-text-token="label-md" class="font-label text-label-md text-on-surface">
+            Ou digite o ISBN
+          </label>
+          <div class="flex items-center gap-sm">
+            <input id="isbn-input" type="text" inputmode="numeric" placeholder="9786580309313" class="flex-1 min-w-0 rounded-full bg-surface border-0 px-page-margin py-sm text-body-md text-on-surface placeholder:text-on-surface-variant tabular-nums focus:ring-2 focus:ring-primary">
+            <button type="submit" data-component-id="button-primary" data-component-type="button" data-component-variant="primary" class="shrink-0 px-page-margin py-sm rounded-full bg-primary text-on-primary transition-opacity duration-state-change hover:opacity-90 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary">
+              <span data-design-text-token="label-lg" class="font-label text-label-lg">Buscar</span>
+            </button>
+          </div>
+
+          <!-- Not Found Error Message -->
+          <p id="isbn-error" hidden data-design-text-token="body-sm" class="font-body text-body-sm text-error bg-error-container px-card-gap py-xs rounded-lg mt-xs">
+            ISBN não está no catálogo
+          </p>
+        </form>
+
+      </div>
+    </div>
+  </div>
+
+  <script>
+    (function () {
+      var viewfinder = document.getElementById('camera-viewfinder-wrap');
+      var fallback = document.getElementById('camera-fallback');
+      var toggleFallback = document.getElementById('toggle-camera-fallback');
+      var retryCamera = document.getElementById('retry-camera-btn');
+      var form = document.getElementById('isbn-form');
+      var input = document.getElementById('isbn-input');
+      var errorMsg = document.getElementById('isbn-error');
+
+      if (toggleFallback) {
+        toggleFallback.addEventListener('click', function () {
+          viewfinder.hidden = true;
+          fallback.hidden = false;
+        });
+      }
+
+      if (retryCamera) {
+        retryCamera.addEventListener('click', function () {
+          fallback.hidden = true;
+          viewfinder.hidden = false;
+        });
+      }
+
+      if (form) {
+        form.addEventListener('submit', function (e) {
+          e.preventDefault();
+          var code = (input.value || '').replace(/[^0-9Xx]/g, '');
+          if (code === '9786580309313' || code === '6580309313') {
+            errorMsg.hidden = true;
+            window.location.href = '../detalhe-livro/DetalheDoLivro.html';
+          } else {
+            errorMsg.hidden = false;
+          }
+        });
+      }
+    })();
+  </script>
+
+
+</body></html>

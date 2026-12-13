@@ -8,7 +8,7 @@
 | Atualizado em | 2026-12-10 |
 | Plataforma | App de campo Android e iOS; site, portal e painel na web |
 | Stack | Flutter (campo) e Next.js (web), Supabase/Postgres, serviço Node/TypeScript para PDF (planejado); o protótipo é HTML, CSS e JS puros |
-| Código | ainda não há (só o [protótipo](prototipo/index.html)) |
+| Código | ainda não há (só o [protótipo](prototipo/vistoria.html)) |
 
 > **Fonte:** o escopo de 2026-10-30 (que estava em `escopo-plataforma.md` e foi absorvido por este arquivo), a [ARQUITETURA.md](ARQUITETURA.md), a [PESQUISA.md](PESQUISA.md) e o protótipo. Em 2026-12-07 foram conferidos no navegador o site e a tela de entrada; o portal e o painel logados **não foram reabertos (não verificado)**.
 
@@ -104,7 +104,7 @@ A identidade é a **da cliente**, Fidelix & Cavalcante: azul-marinho e dourado d
 
 ## 7. Como rodar ou visualizar
 
-Abra [prototipo/index.html](prototipo/index.html) no navegador (HTML, CSS e JS puros, sem build; dados no `localStorage`). A barra "Ver como", no rodapé, troca entre site, portal do cliente, painel da equipe, app de campo e mapa de telas sem login, e "Reiniciar dados" volta ao estado inicial. As regras estão em `prototipo/dados.js`.
+Abra [prototipo/vistoria.html](prototipo/vistoria.html) no navegador (HTML, CSS e JS puros, sem build; dados no `localStorage`). É a apresentação no padrão dos outros protótipos: o painel lateral leva direto a cada superfície e a cada estado do Stitch (rotas em `prototipo/rotas.js`); site, portal e painel abrem numa janela de navegador e o app de campo, num celular. "Reiniciar dados" volta ao estado inicial. Abrir uma página sozinha (ex.: [prototipo/index.html](prototipo/index.html)) também funciona; aí a barra "Ver como", no rodapé, faz a troca entre as superfícies. As regras estão em `prototipo/dados.js`.
 
 **Arquivos do protótipo**
 
@@ -118,7 +118,8 @@ Abra [prototipo/index.html](prototipo/index.html) no navegador (HTML, CSS e JS p
 | `prancha.html` | Prancha visual do design system da web |
 | `telas.html` | Mapa de telas: cada pasta do Stitch com o link da sua rota |
 | `dados.js`, `integrado.css`, `css/`, `shared/` | Dados e regras compartilhados, estilos, tokens, ícones e movimento |
-| `telas_web/`, `telas_app/` | Telas geradas no Stitch (referência; não são usadas pelo protótipo) |
+| `vistoria.html` | Apresentação: painel de atalhos + moldura de navegador ou celular, conforme a tela |
+| `rotas.js` | Rota direta de cada tela do Stitch, usada pela apresentação e pelo `telas.html` |
 
 **Integração entre as peças.** O app grava apontamentos em `vistoria_app_v1` e publica no `prumo_apontamentos_v1` o que já foi sincronizado; o laudo do painel lê dessa chave ("Apontamentos do app de campo"). Ao encerrar a vistoria, o app avança a situação em `dados.js` e registra a atividade "Campo" no painel.
 
@@ -200,5 +201,6 @@ As decisões de produto ficam em [ARQUITETURA.md](ARQUITETURA.md#pendências-de-
 | [STITCH-PROMPTS.md](STITCH-PROMPTS.md) | Design system e 7 prompts do app de campo, mais design system e 10 prompts da web (site, login, portal e as 7 telas do painel) |
 | [REFERENCIAS-WEB.md](REFERENCIAS-WEB.md) | 16 sites de referência para o site institucional |
 | [prototipo/](prototipo/) | Site, portal, painel e app de campo navegáveis, com a identidade da cliente e atalhos de hash para cada tela do Stitch |
+| [referencia/stitch/](referencia/stitch/) | Telas geradas no Stitch (`web/` e `app/`), referência do protótipo; não são usadas por ele |
 | [assets/](assets/) | Banner desta documentação e ícone do app de campo |
 | [design/design-system.html](design/design-system.html) e [design/storybook.html](design/storybook.html) | Design system (cores, fontes, formas) e catálogo de componentes, gerados de [design/design.json](design/design.json) com `node scripts/gtw proto projeto <pasta>` |

@@ -10,9 +10,14 @@
 //     "telas": { "<id>": { "nome": "Home", "ir": [["jogar agora", "leitor_de_qr_code"], ["arrow_back", "back"]], "auto": [2500, "home"] } } }
 // "ir": [texto do botão/link (sem acento ou caixa), destino]. Destino "back" volta uma tela.
 // "auto": [ms, destino] avança sozinho.
+// "global": [[texto ou trecho do href, destino], ...] regras que valem em todas as telas, depois das regras da tela
+//   (útil quando o Stitch deixa hrefs como "../admin-perfil/AdminPerfil.html": a regra "adminperfil.html" casa com o href).
+// "url" (por tela, opcional): o que a barra da moldura de navegador mostra depois de painel.endereco; padrão: o id.
+// "moldura": "celular" (padrão) ou "navegador" (janela de desktop 1440×900, reduzida para caber; para telas web).
 // "painel" (opcional): { "logo": "../assets/icon.png", "nome": "Beatspan", "titulo": "Texto com *destaque*.", "texto": "...",
 //   "destaques": [["qr", "Lê o QR da carta"], ...] (ícones: qr, music, timeline, check, lock, wand), "atalhos": ["home", ...],
-//   "cores": { "fundo": "#08050d", "texto": "#f8f7fc", "suave": "#b9b3c7", "destaque": "#ff469e", "brilho": "rgba(108,43,255,.25)" }, "fonte": "Montserrat" }
+//   "cores": { "fundo": "#08050d", "texto": "#f8f7fc", "suave": "#b9b3c7", "destaque": "#ff469e", "brilho": "rgba(108,43,255,.25)",
+//              "vidro": "rgba(255,255,255,.06)", "vidroBorda": "rgba(255,255,255,.13)" }, "fonte": "Montserrat", "endereco": "beatspan.app/" }
 import { readFileSync, writeFileSync, mkdirSync, readdirSync, existsSync } from 'node:fs';
 import { join, resolve } from 'node:path';
 
@@ -35,7 +40,7 @@ const nome = (id) => telasCfg[id]?.nome ?? id.replace(/_/g, ' ');
 // script injetado em cada tela
 const injetar = (id) => {
   const cfg = telasCfg[id] ?? {};
-  const regras = JSON.stringify(cfg.ir ?? []);
+  const regras = JSON.stringify([...(cfg.ir ?? []), ...(fluxo.global ?? [])]);
   const auto = JSON.stringify(cfg.auto ?? null);
   return `<style>html,body{scrollbar-width:none;-ms-overflow-style:none}::-webkit-scrollbar{display:none;width:0;height:0}</style><script>(function(){
 var R=${regras},A=${auto};
@@ -44,7 +49,7 @@ function go(t){if(parent!==window)parent.postMessage({beatspan:'go',to:t},'*');e
 document.addEventListener('click',function(e){var el=e.target.closest('button,a');if(!el)return;
  var t=n(el.textContent)+' '+n(el.getAttribute('href')||'');
  for(var i=0;i<R.length;i++){if(t.indexOf(n(R[i][0]))>=0){e.preventDefault();go(R[i][1]);return}}
- if(el.tagName==='A')e.preventDefault()});
+ var hr=el.getAttribute('href')||'';if(el.tagName==='A'&&!(hr.length>1&&hr[0]==='#'))e.preventDefault()});
 if(A)addEventListener("load",function(){setTimeout(function(){go(A[1])},A[0])});
 })()</script>`;
 };
@@ -58,7 +63,9 @@ if (!soMoldura) for (const id of ids) {
 
 const titulo = fluxo.titulo ?? 'Protótipo';
 const pn = fluxo.painel ?? null;
-const cor = { fundo: '#08050d', texto: '#f8f7fc', suave: '#b9b3c7', destaque: '#ff469e', brilho: 'rgba(108,43,255,.25)', ...(pn?.cores ?? {}) };
+const cor = { fundo: '#08050d', texto: '#f8f7fc', suave: '#b9b3c7', destaque: '#ff469e', brilho: 'rgba(108,43,255,.25)', vidro: 'rgba(255,255,255,.06)', vidroBorda: 'rgba(255,255,255,.13)', ...(pn?.cores ?? {}) };
+const web = fluxo.moldura === 'navegador';
+const claro = /^#(?:[ef]|[cd][0-9a-f])/i.test(cor.fundo);
 const ICONES = {
   qr: '<path d="M4 4h6v6H4zM14 4h6v6h-6zM4 14h6v6H4zM14 14h2v2h-2zM18 14h2v2h-2zM14 18h2v2h-2zM18 18h2v2h-2z"/>',
   music: '<path d="M9 18V5l11-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="17" cy="16" r="3"/>',
@@ -82,15 +89,22 @@ const painel = pn ? `<aside class="brandp" aria-label="Sobre o ${esc(pn.nome ?? 
 
 const index = `<!DOCTYPE html><html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>${esc(titulo)}</title>${pn ? `<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=${encodeURIComponent(fonte)}:wght@400;600;700;800&display=swap">` : ''}<style>
-:root{color-scheme:dark;--bg:${cor.fundo};--text:${cor.texto};--muted:${cor.suave};--accent:${cor.destaque};--glass:rgba(255,255,255,.06);--glass-line:rgba(255,255,255,.13);--ease:cubic-bezier(.22,1,.36,1)}*{box-sizing:border-box}
-html,body{height:100%}body{margin:0;background:radial-gradient(circle at 70% 40%,${cor.brilho},transparent 55%),var(--bg);color:var(--text);font-family:'${fonte}',system-ui,sans-serif;display:flex;align-items:center;justify-content:center;gap:120px;overflow:hidden}
+:root{color-scheme:${claro ? 'light' : 'dark'};--bg:${cor.fundo};--text:${cor.texto};--muted:${cor.suave};--accent:${cor.destaque};--glass:${cor.vidro};--glass-line:${cor.vidroBorda};--ease:cubic-bezier(.22,1,.36,1)}*{box-sizing:border-box}
+html,body{height:100%}body{margin:0;background:radial-gradient(circle at 70% 40%,${cor.brilho},transparent 55%),var(--bg);color:var(--text);font-family:'${fonte}',system-ui,sans-serif;display:flex;align-items:center;justify-content:center;gap:${web ? '56px;padding:0 40px' : '120px'};overflow:hidden}
 .phone{width:410px;height:870px;max-height:96vh;flex:none;border-radius:44px;background:#000;padding:10px;box-shadow:0 0 0 2px #342d3e,0 20px 60px ${cor.brilho}}
 iframe{width:100%;height:100%;border:0;border-radius:34px;background:var(--bg)}
-.brandp{display:none;width:400px;flex:none;max-height:96vh;overflow-y:auto;scrollbar-width:none}
+.browser{flex:1;min-width:0;max-width:min(1180px,calc((94vh - 42px) * 1.6));border-radius:14px;overflow:hidden;background:#fff;border:1px solid var(--glass-line);box-shadow:0 2px 6px rgba(15,23,42,.06),0 30px 70px -20px ${cor.brilho}}
+.bbar{height:42px;display:flex;align-items:center;gap:8px;padding:0 14px;background:${claro ? '#f1f5f9' : '#1a1622'};border-bottom:1px solid var(--glass-line)}
+.bbar i{width:11px;height:11px;border-radius:50%;background:#cbd5e1}.bbar i:nth-child(1){background:#f87171}.bbar i:nth-child(2){background:#fbbf24}.bbar i:nth-child(3){background:#34d399}
+.bbar button{border:0;background:none;color:var(--muted);font-size:18px;cursor:pointer;padding:0 4px;margin-left:8px}
+.burl{flex:1;max-width:560px;margin:0 auto;padding:5px 14px;border-radius:8px;background:${claro ? '#fff' : '#0e0b14'};border:1px solid var(--glass-line);font:12px ui-monospace,monospace;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.bview{position:relative;width:100%;aspect-ratio:1440/900;overflow:hidden}
+.bview iframe{position:absolute;inset:0 auto auto 0;width:1440px;height:900px;border-radius:0;background:#fff;transform-origin:0 0;transform:scale(var(--s,.5))}
+.brandp{display:none;width:${web ? 360 : 400}px;flex:none;max-height:96vh;overflow-y:auto;scrollbar-width:none;padding:24px;margin:-24px;box-sizing:content-box}
 .brandp>*{animation:rise .8s var(--ease) backwards}.brandp>:nth-child(2){animation-delay:.1s}.brandp>:nth-child(3){animation-delay:.18s}.brandp>:nth-child(4){animation-delay:.26s}.brandp>:nth-child(5){animation-delay:.34s}
 @keyframes rise{from{opacity:0;transform:translateY(14px)}}
 .bp-logo{display:flex;align-items:center;gap:14px;font-size:24px;font-weight:800;letter-spacing:-.03em}
-.bp-logo img{width:48px;height:48px;border-radius:12px;filter:drop-shadow(0 8px 16px rgba(0,0,0,.4))}
+.bp-logo img{width:48px;height:48px;border-radius:12px;filter:drop-shadow(0 8px 16px ${claro ? 'rgba(15,23,42,.18)' : 'rgba(0,0,0,.4)'})}
 .brandp h2{margin:36px 0 14px;font-size:40px;line-height:1.08;font-weight:800;letter-spacing:-.04em;text-wrap:balance}
 .brandp h2 em{font-style:normal;color:var(--accent)}
 .brandp p{margin:0 0 26px;max-width:380px;font-size:15px;line-height:1.65;color:var(--muted)}
@@ -108,15 +122,21 @@ iframe{width:100%;height:100%;border:0;border-radius:34px;background:var(--bg)}
 @media(min-width:980px){.brandp{display:block}}
 @media(max-width:600px){.phone{width:100%;height:100vh;max-height:none;border-radius:0;padding:0;box-shadow:none}iframe{border-radius:0}}
 </style></head><body>
-${painel}<div class="phone"><iframe id="f" title="Tela"></iframe></div>
+${painel}${web
+  ? `<div class="browser"><div class="bbar"><i></i><i></i><i></i><button id="voltar" title="Voltar" aria-label="Voltar">‹</button><div class="burl" id="url"></div></div><div class="bview" id="view"><iframe id="f" title="Tela"></iframe></div></div>`
+  : '<div class="phone"><iframe id="f" title="Tela"></iframe></div>'}
 <script>
-var NOMES=${JSON.stringify(Object.fromEntries(ids.map((i) => [i, nome(i)])))},INICIO=${JSON.stringify(fluxo.inicio ?? ids[0])};
+var NOMES=${JSON.stringify(Object.fromEntries(ids.map((i) => [i, nome(i)])))},URLS=${JSON.stringify(Object.fromEntries(ids.filter((i) => telasCfg[i]?.url != null).map((i) => [i, telasCfg[i].url])))},INICIO=${JSON.stringify(fluxo.inicio ?? ids[0])};
 var f=document.getElementById('f'),hist=[],cur=null;
 function show(id,push){if(!NOMES[id])return;if(push&&cur)hist.push(cur);cur=id;f.src='telas/'+id+'.html';document.title=NOMES[id]+' — ${esc(titulo)}';history.replaceState(null,'','#'+id);
- document.querySelectorAll('[data-go]').forEach(function(b){b.classList.toggle('on',b.dataset.go===id)})}
+ document.querySelectorAll('[data-go]').forEach(function(b){b.classList.toggle('on',b.dataset.go===id)});
+ var u=document.getElementById('url');if(u)u.textContent=${JSON.stringify(pn?.endereco ?? '')}+(id in URLS?URLS[id]:id.replace(/_/g,'-'))}
+var view=document.getElementById('view');if(view){var fit=function(){view.style.setProperty('--s',view.clientWidth/1440)};addEventListener('resize',fit);fit();
+ document.getElementById('voltar').onclick=function(){if(hist.length)show(hist.pop(),false)}}
 window.addEventListener('message',function(e){var d=e.data;if(!d||d.beatspan!=='go')return;
  if(d.to==='back'){if(hist.length)show(hist.pop(),false)}else show(d.to,true)});
 document.addEventListener('click',function(e){var b=e.target.closest('[data-go]');if(!b)return;hist=[];show(b.dataset.go,false)});
+addEventListener('hashchange',function(){var id=location.hash.slice(1);if(id&&id!==cur){hist=[];show(id,false)}});
 show(location.hash.slice(1)||INICIO,false);
 </script></body></html>`;
 writeFileSync(join(OUT, 'index.html'), index);

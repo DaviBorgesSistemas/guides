@@ -1,0 +1,131 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Vistoria | Protótipo</title>
+<meta name="theme-color" content="#0C2543">
+<link rel="icon" href="shared/img/simbolo.png">
+<link rel="stylesheet" href="shared/tokens.css">
+<style>
+/* Apresentação do protótipo no padrão do Folio: painel de atalhos à esquerda e a tela numa moldura à direita.
+   Site, portal e painel abrem numa janela de navegador (1440×900 reduzida); o app de campo, num celular. */
+*{box-sizing:border-box}
+html,body{height:100%}
+body{margin:0;background:radial-gradient(circle at 72% 42%,rgba(42,85,145,.16),transparent 58%),#DDE4EE;color:var(--texto);font-family:var(--f-corpo);display:flex;align-items:center;justify-content:center;gap:56px;padding:0 40px;overflow:hidden}
+.lado{display:none;width:370px;flex:none;max-height:96vh;overflow-y:auto;scrollbar-width:none;padding:24px;margin:-24px;box-sizing:content-box}
+.lado>*{animation:sobe .8s var(--ease) backwards}.lado>:nth-child(2){animation-delay:.08s}.lado>:nth-child(3){animation-delay:.16s}.lado>:nth-child(4){animation-delay:.24s}.lado>:nth-child(5){animation-delay:.32s}
+@keyframes sobe{from{opacity:0;transform:translateY(14px)}}
+.marca-app{display:flex;align-items:center;gap:.8rem}
+.marca-app img{width:52px;height:52px;border-radius:14px;background:var(--navy-900);padding:6px;box-shadow:var(--sombra)}
+.sobre-app{display:block;font-family:var(--f-titulo);font-size:.68rem;font-weight:700;letter-spacing:.14em;text-transform:uppercase;color:var(--texto-2)}
+.marca-app b{font-family:var(--f-titulo);font-size:1.3rem;font-weight:800;color:var(--navy-900)}
+.lado h1{margin:1.8rem 0 .8rem;font-size:2.3rem;line-height:1.1;text-wrap:balance}
+.lado h1 em{font-style:italic;color:var(--ouro-texto)}
+.lado p{margin:0 0 1.4rem;font-size:.95rem;line-height:1.6;color:var(--texto-2)}
+.lado ul{list-style:none;margin:0 0 1.6rem;padding:0;display:grid;gap:.7rem}
+.lado li{display:flex;align-items:center;gap:.75rem;font-size:.88rem;font-weight:600}
+.lado li i{width:30px;height:30px;border-radius:10px;display:grid;place-items:center;flex:none;color:var(--ouro-escuro);background:#fff;border:1px solid var(--linha);font-style:normal}
+.rotulo,.lado summary{font-family:var(--f-titulo);font-size:.7rem;font-weight:700;letter-spacing:.14em;text-transform:uppercase;color:var(--ouro-texto);margin:0 0 .6rem}
+.lado nav{display:flex;flex-wrap:wrap;gap:.4rem}
+.lado nav button{padding:.42rem .8rem;border-radius:999px;background:#fff;border:1px solid var(--linha);font:500 .8rem var(--f-corpo);color:var(--navy-900);cursor:pointer;transition:.2s var(--ease)}
+.lado nav button:hover,.lado nav button.on{background:var(--navy-900);border-color:var(--navy-900);color:#fff;transform:translateY(-2px)}
+.lado details{margin-top:1.3rem}.lado summary{cursor:pointer}
+.lado details nav{max-height:250px;overflow-y:auto;scrollbar-width:thin}
+.lado details h3{width:100%;margin:.6rem 0 .1rem;font:600 .72rem var(--f-corpo);color:var(--texto-3)}
+.lado details nav button{padding:.32rem .65rem;font-size:.74rem}
+.zerar{margin-top:1.2rem;padding:0;border:0;background:none;font:500 .8rem var(--f-corpo);color:var(--texto-2);text-decoration:underline;cursor:pointer}
+.lado button:focus-visible{outline:2px solid var(--ouro);outline-offset:2px}
+@media(min-width:980px){.lado{display:block}}
+
+.moldura{flex:1;min-width:0;display:flex;justify-content:center}
+.janela{width:100%;max-width:min(1180px,calc((94vh - 42px) * 1.6));border-radius:14px;overflow:hidden;background:#fff;border:1px solid var(--linha-forte);box-shadow:var(--sombra-l)}
+.barra{height:42px;display:flex;align-items:center;gap:8px;padding:0 14px;background:var(--navy-50);border-bottom:1px solid var(--linha)}
+.barra i{width:11px;height:11px;border-radius:50%;background:#f87171}.barra i+i{background:#fbbf24}.barra i+i+i{background:#34d399}
+.barra button{border:0;background:none;color:var(--texto-2);font-size:18px;cursor:pointer;padding:0 4px;margin-left:8px}
+.url{flex:1;max-width:560px;margin:0 auto;padding:5px 14px;border-radius:8px;background:#fff;border:1px solid var(--linha);font:12px ui-monospace,monospace;color:var(--texto-2);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.vista{position:relative;width:100%;aspect-ratio:1440/900;overflow:hidden}
+.vista iframe{position:absolute;inset:0 auto auto 0;width:1440px;height:900px;border:0;transform-origin:0 0;transform:scale(var(--s,.5));background:#fff}
+.fone{width:395px;height:min(812px,94vh);flex:none;border-radius:46px;border:9px solid #0a1626;background:var(--fundo);box-shadow:0 40px 80px -30px rgba(6,22,41,.6);overflow:hidden}
+.fone iframe{width:100%;height:100%;border:0;display:block}
+.moldura[data-tipo="fone"] .janela,.moldura[data-tipo="janela"] .fone{display:none}
+@media(max-width:600px){body{padding:0}.fone{width:100%;height:100vh;border:0;border-radius:0}}
+</style>
+</head>
+<body>
+<aside class="lado" aria-label="Sobre o protótipo">
+  <div class="marca-app"><img src="shared/img/simbolo.png" alt=""><div><span class="sobre-app">Fidelix &amp; Cavalcante</span><b>Vistoria</b></div></div>
+  <h1>Da vistoria ao <em>laudo</em>, num só sistema.</h1>
+  <p>Protótipo navegável: o site da empresa, o portal onde o cliente aprova e assina, o painel da equipe e o app de campo, que funciona sem internet. Todos usam os mesmos dados de exemplo.</p>
+  <ul>
+    <li><i>⌂</i>Site e portal do cliente com proposta, contrato e Pix</li>
+    <li><i>▤</i>Painel da equipe: vistorias, laudos, clientes e financeiro</li>
+    <li><i>◉</i>App de campo offline, com fotos anotadas e sincronização</li>
+  </ul>
+  <div class="rotulo">Ir direto para</div>
+  <nav id="atalhos"></nav>
+  <details><summary id="todas-tit"></summary><nav id="todas"></nav></details>
+  <button type="button" class="zerar" id="zerar">Reiniciar dados da demonstração</button>
+</aside>
+
+<div class="moldura" id="moldura" data-tipo="janela">
+  <div class="janela"><div class="barra"><i></i><i></i><i></i><button id="voltar" title="Voltar" aria-label="Voltar">‹</button><div class="url" id="url"></div></div>
+    <div class="vista" id="vista"><iframe id="fj" title="Tela"></iframe></div></div>
+  <div class="fone"><iframe id="ff" title="Tela do app"></iframe></div>
+</div>
+
+<script src="rotas.js"></script>
+<script>
+const ATALHOS = [
+  ['Site', 'index.html'], ['Entrar', 'entrar.html'], ['Painel', 'admin.html#painel'], ['Vistorias', 'admin.html#vistorias'],
+  ['Laudo VST-021', 'admin.html#laudo/VST-021'], ['Propostas', 'admin.html#propostas'], ['Financeiro', 'admin.html#financeiro'],
+  ['Portal do cliente', 'portal.html#cliente/aurora'], ['Portal no celular', 'portal.html#mobile'],
+  ['App: agenda', 'app.html#agenda'], ['App: vistoria em andamento', 'app.html#andamento'], ['App: anotar foto', 'app.html#foto'],
+];
+// O app de campo e a versão mobile do portal abrem no celular; o resto, na janela de navegador.
+const noFone = href => /^app\.html/.test(href) || href === 'portal.html#mobile';
+const total = grupos.reduce((n, g) => n + g[1].length, 0);
+const $ = id => document.getElementById(id);
+const botao = (nome, href) => `<button type="button" data-href="${href}">${nome}</button>`;
+$('atalhos').innerHTML = ATALHOS.map(([n, h]) => botao(n, h)).join('');
+$('todas-tit').textContent = `Todos os estados do Stitch (${total})`;
+$('todas').innerHTML = grupos.map(([g, l]) => `<h3>${g}</h3>` + l.map(([, n, h]) => botao(n, h)).join('')).join('') + `<h3>Outros</h3>` + botao('Mapa de telas', 'telas.html') + botao('Prancha visual', 'prancha.html');
+
+let atual = '', hist = [];
+function marcar(href) {
+  atual = href;
+  $('url').textContent = 'fidelixcavalcante.com.br/' + href.replace(/\.html/, '').replace(/^index/, '');
+  document.querySelectorAll('[data-href]').forEach(b => b.classList.toggle('on', b.dataset.href === href));
+  history.replaceState(null, '', '#' + href);
+}
+function abrir(href, guardar) {
+  if (guardar && atual) hist.push(atual);
+  const fone = noFone(href);
+  $('moldura').dataset.tipo = fone ? 'fone' : 'janela';
+  const outro = fone ? $('fj') : $('ff'); outro.removeAttribute('src');
+  // O "?v=" força recarregar mesmo quando só o hash muda: cada atalho começa do estado da rota.
+  const [pag, hash] = href.split('#');
+  (fone ? $('ff') : $('fj')).src = pag + '?v=' + Date.now() + (hash ? '#' + hash : '');
+  marcar(href);
+}
+document.addEventListener('click', e => { const b = e.target.closest('[data-href]'); if (b) { hist = []; abrir(b.dataset.href, false); } });
+$('voltar').onclick = () => { if (hist.length) abrir(hist.pop(), false); };
+$('zerar').onclick = () => {
+  if (!confirm('Apagar o que foi feito na demonstração e voltar aos dados de exemplo?')) return;
+  [$('fj'), $('ff')].forEach(f => f.src && f.contentWindow.postMessage({ vistoria: 'zerar' }, '*'));
+};
+// Navegação dentro da tela: a página avisa a rota (dados.js) e a moldura acompanha.
+addEventListener('message', e => {
+  const d = e.data; if (!d || d.vistoria !== 'rota') return;
+  const href = d.pagina + d.hash;
+  if (href === atual) return;
+  if (noFone(href) !== ($('moldura').dataset.tipo === 'fone')) { abrir(href, true); return; }
+  hist.push(atual); marcar(href);
+});
+const vista = $('vista'), ajustar = () => vista.style.setProperty('--s', vista.clientWidth / 1440);
+addEventListener('resize', ajustar); new ResizeObserver(ajustar).observe(vista);
+addEventListener('hashchange', () => { const h = decodeURIComponent(location.hash.slice(1)); if (h && h !== atual) { hist = []; abrir(h, false); } });
+abrir(decodeURIComponent(location.hash.slice(1)) || 'index.html', false);
+</script>
+</body>
+</html>

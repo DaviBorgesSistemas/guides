@@ -100,7 +100,7 @@ Ferramentas pequenas num só site, em HTML/CSS/JS puros, sem build e sem backend
 
 Portfólio pessoal: a vitrine que apresenta os outros projetos conforme ficam prontos.
 
-- Já existe: protótipo HTML navegável em [nexus-core.html](projects-docs/nexus-core/prototipo/nexus-core.html), [DOCUMENTACAO.md](projects-docs/nexus-core/DOCUMENTACAO.md), levantamento em [ESTADO-ATUAL.md](projects-docs/nexus-core/ESTADO-ATUAL.md), [prompts do Stitch](projects-docs/nexus-core/STITCH-PROMPTS.md) e o `DESIGN_GUIDELINES.md` (no repositório `Visual-Reskin-Proposal-layout`, fora deste repo). O app Flutter `nexus_core` ainda é boilerplate.
+- Já existe: protótipo navegável com as telas do Stitch em [prototipo/index.html](projects-docs/nexus-core/prototipo/index.html), [DOCUMENTACAO.md](projects-docs/nexus-core/DOCUMENTACAO.md), levantamento em [ESTADO-ATUAL.md](projects-docs/nexus-core/ESTADO-ATUAL.md), [prompts do Stitch](projects-docs/nexus-core/STITCH-PROMPTS.md) e o `DESIGN_GUIDELINES.md` (no repositório `Visual-Reskin-Proposal-layout`, fora deste repo). O app Flutter `nexus_core` ainda é boilerplate.
 - Falta: será refeito do zero. [ROADMAP.md](projects-docs/nexus-core/ROADMAP.md) fica como referência histórica, não como plano vigente.
 - Por que aqui: faz sentido quando já existem Folio, Evolift, Tagfit, a Fase 1 da Vistoria, o Contador e os utilitários para listar. Antes disso, a vitrine ficaria vazia.
 

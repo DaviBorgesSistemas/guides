@@ -1,0 +1,670 @@
+<!DOCTYPE html><html lang="pt-BR"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Detalhe do livro — Estante</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'primary': '#2F5D46',
+        'on-primary': '#FFFFFF',
+        'primary-container': '#E3EDE6',
+        'on-primary-container': '#1F2A24',
+        'accent-amber': '#D98E3F',
+        'amber-container': '#FDF3E7',
+        'on-amber-container': '#6A3B00',
+        'surface': '#F4F1EA',
+        'surface-card': '#FFFFFF',
+        'surface-subtle': '#ECE8DF',
+        'on-surface': '#1F2A24',
+        'on-surface-variant': '#5A655E',
+        'outline': '#C9C6C0',
+        'outline-variant': '#E5E2DB',
+        'error': '#B84A39',
+        'on-error': '#FFFFFF',
+        'error-container': '#FCECE9',
+        'on-error-container': '#7A271B',
+        'dark-primary': '#6DBA93',
+        'dark-on-primary': '#0E1A13',
+        'dark-primary-container': '#2A4436',
+        'dark-on-primary-container': '#E8EEEA',
+        'dark-accent-amber': '#E5A55A',
+        'dark-amber-container': '#2D2316',
+        'dark-on-amber-container': '#E5A55A',
+        'dark-surface': '#121714',
+        'dark-surface-card': '#1C2420',
+        'dark-surface-subtle': '#171E1A',
+        'dark-on-surface': '#E8EEEA',
+        'dark-on-surface-variant': '#98A59D',
+        'dark-outline': '#2B3630',
+        'dark-outline-variant': '#2B3630',
+        'dark-error': '#E27D70',
+        'dark-on-error': '#0E1A13',
+      },
+      borderRadius: {
+        'sm': '6px',
+        'cover': '10px',
+        'md': '12px',
+        'lg': '16px',
+        'card': '20px',
+        'full': '9999px',
+      },
+      spacing: {
+        'xs': '4px',
+        'sm': '8px',
+        'card-gap': '12px',
+        'page-margin': '16px',
+        'section-gap': '20px',
+        'lg': '24px',
+        'xl': '32px',
+      },
+      fontFamily: {
+        'headline': ['"Poppins"', 'sans-serif'],
+        'serif': ['"Lora"', 'sans-serif'],
+        'body': ['"Poppins"', 'sans-serif'],
+        'label': ['"Poppins"', 'sans-serif'],
+      },
+      fontSize: {
+        'headline-lg': ['22px', { lineHeight: '28px', letterSpacing: '-0.3px', fontWeight: '700' }],
+        'headline-md': ['17px', { lineHeight: '24px', letterSpacing: '-0.2px', fontWeight: '600' }],
+        'headline-sm': ['15px', { lineHeight: '20px', fontWeight: '600' }],
+        'serif-lg': ['18px', { lineHeight: '24px', fontWeight: '600' }],
+        'serif-md': ['15px', { lineHeight: '20px', fontWeight: '600' }],
+        'serif-sm': ['12px', { lineHeight: '16px', fontWeight: '600' }],
+        'body-lg': ['15px', { lineHeight: '22px', fontWeight: '400' }],
+        'body-md': ['13px', { lineHeight: '18px', fontWeight: '400' }],
+        'body-sm': ['12px', { lineHeight: '16px', fontWeight: '400' }],
+        'label-lg': ['13px', { lineHeight: '18px', fontWeight: '600' }],
+        'label-md': ['12px', { lineHeight: '16px', fontWeight: '500' }],
+        'label-sm': ['11px', { lineHeight: '14px', fontWeight: '500' }],
+      },
+      transitionDuration: {
+        'state-change': '150ms',
+        'progress-fill': '350ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'progress-fill': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'progress-fill': 'cubic-bezier(0.2, 0, 0, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Lora:ital,wght@0,500;0,600;0,700;1,500&amp;family=Poppins:wght@400;500;600;700&amp;display=swap" rel="stylesheet">
+  <style>
+    [hidden] { display: none !important; }
+    input[type="range"].estante-slider {
+      -webkit-appearance: none;
+      appearance: none;
+      height: 8px;
+      border-radius: 9999px;
+      background: linear-gradient(to right, #2F5D46 0%, #2F5D46 58%, #E3EDE6 58%, #E3EDE6 100%);
+      outline: none;
+    }
+    input[type="range"].estante-slider::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 20px;
+      height: 20px;
+      border-radius: 9999px;
+      background: #2F5D46;
+      border: 3px solid #FFFFFF;
+      box-shadow: 0 2px 6px rgba(31, 42, 36, 0.22);
+      cursor: pointer;
+    }
+  </style>
+</head>
+<body class="bg-surface text-on-surface font-body antialiased selection:bg-primary-container selection:text-on-primary-container">
+  <!-- Full-height sheet container -->
+  <div class="min-h-[884px] w-full max-w-xl mx-auto bg-surface flex flex-col" data-stitch-vh="min-h-[884px]===min-h-screen">
+
+    <!-- Sheet Top Bar -->
+    <header class="sticky top-0 z-20 bg-surface/95 px-page-margin pt-sm pb-sm flex flex-col gap-sm">
+      <div class="w-10 h-1 rounded-full bg-outline mx-auto lg:hidden" aria-hidden="true"></div>
+      <div class="flex items-center justify-between">
+        <a href="../inicio/Inicio.html" aria-label="Fechar detalhes do livro" class="inline-flex items-center justify-center w-10 h-10 rounded-full bg-surface-card text-on-surface shadow-[0_2px_10px_rgba(31,42,36,0.06)] transition-colors duration-state-change hover:bg-primary-container focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary">
+          <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="m15 18-6-6 6-6"></path>
+          </svg>
+        </a>
+
+        <span data-design-text-token="label-md" class="font-label text-label-md text-on-surface-variant">
+          Detalhes do livro
+        </span>
+
+        <button type="button" aria-label="Compartilhar livro" class="inline-flex items-center justify-center w-10 h-10 rounded-full bg-surface-card text-on-surface shadow-[0_2px_10px_rgba(31,42,36,0.06)] transition-colors duration-state-change hover:bg-primary-container focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary">
+          <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M4 12v8a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-8"></path>
+            <polyline points="16 6 12 2 8 6"></polyline>
+            <line x1="12" y1="2" x2="12" y2="15"></line>
+          </svg>
+        </button>
+      </div>
+    </header>
+
+    <!-- Sheet Body -->
+    <main class="flex-1 px-page-margin pb-xl flex flex-col gap-card-gap">
+
+      <!-- 1. Centered Large Cover + Title + Author + Community Block + Tag Pills -->
+      <section class="flex flex-col items-center text-center gap-card-gap pt-xs pb-xs">
+        <div class="w-36 aspect-[2/3] rounded-cover overflow-hidden shadow-[0_12px_28px_rgba(31,42,36,0.18)] bg-surface-subtle">
+          <img src="https://lh3.googleusercontent.com/aida/ALJJyrDLytGopAtLaxc0lDretN4F949p0AWxCj7-6h_JFNy-UYnz98k-Z5XyemOA_V4N816MrIM_N-B9JYmYl4dlpa6gJuFDEdw0qgSSBY_7LPodIHM4f94b7mpf_1bG5Z8gdkBLuZ28Knfe0vcmO6sOo7V3L91VvbFR2Yp00BjeNKXRsLouTUtJi3VPEDIkoMgQtKtm59Mp3rRdq5h_AHZgQGIjDtvXgNw8XG0vwpBv-w6TVLxNoix7jbu8zoyt" alt="Capa de Torto Arado" class="w-full h-full object-cover">
+        </div>
+
+        <div class="flex flex-col gap-xs">
+          <h1 data-design-text-token="headline-lg" class="font-serif text-headline-lg text-on-surface text-balance">
+            Torto Arado
+          </h1>
+          <p data-design-text-token="body-md" class="font-body text-body-md text-on-surface-variant">
+            Itamar Vieira Junior
+          </p>
+        </div>
+
+        <!-- Community Block -->
+        <div class="flex flex-col items-center gap-xs">
+          <div class="inline-flex items-center gap-xs">
+            <div class="flex items-center gap-0.5" aria-label="4,3 de 5 estrelas">
+              <svg class="w-4 h-4 text-accent-amber" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z"></path></svg>
+              <svg class="w-4 h-4 text-accent-amber" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z"></path></svg>
+              <svg class="w-4 h-4 text-accent-amber" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z"></path></svg>
+              <svg class="w-4 h-4 text-accent-amber" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z"></path></svg>
+              <svg class="w-4 h-4 text-accent-amber" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+                <defs><clipPath id="half-star-comm"><rect x="0" y="0" width="12" height="24"></rect></clipPath></defs>
+                <path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z" fill="currentColor" clip-path="url(#half-star-comm)"></path>
+                <path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"></path>
+              </svg>
+            </div>
+            <span data-design-text-token="label-md" class="font-label text-label-md text-on-surface tabular-nums">4,3 · comunidade</span>
+          </div>
+          <p data-design-text-token="body-sm" class="font-body text-body-sm text-on-surface-variant tabular-nums">
+            1.240 lendo · 18,4 mil leram · 6,8 mil querem
+          </p>
+        </div>
+
+        <!-- Tag Pills (Pages, Year, Genre) -->
+        <div class="flex flex-wrap items-center justify-center gap-xs">
+          <span data-design-text-token="label-sm" class="font-label text-label-sm px-card-gap py-xs rounded-full bg-surface-card text-on-surface-variant shadow-[0_1px_4px_rgba(31,42,36,0.04)] tabular-nums">
+            368 páginas
+          </span>
+          <span data-design-text-token="label-sm" class="font-label text-label-sm px-card-gap py-xs rounded-full bg-surface-card text-on-surface-variant shadow-[0_1px_4px_rgba(31,42,36,0.04)] tabular-nums">
+            2019
+          </span>
+          <span data-design-text-token="label-sm" class="font-label text-label-sm px-card-gap py-xs rounded-full bg-surface-card text-on-surface-variant shadow-[0_1px_4px_rgba(31,42,36,0.04)]">
+            Literatura Brasileira
+          </span>
+        </div>
+      </section>
+
+      <!-- 2. Status Selector (Segmented Control, wraps to 2 lines on mobile) -->
+      <section aria-label="Status de leitura" class="bg-surface-card rounded-card p-xs shadow-[0_4px_20px_-2px_rgba(31,42,36,0.06),0_1px_4px_rgba(31,42,36,0.03)] flex flex-wrap justify-center gap-xs">
+        <button type="button" aria-pressed="true" class="status-pill px-card-gap py-xs rounded-full bg-primary text-on-primary transition-colors duration-state-change">
+          <span data-design-text-token="label-md" class="font-label text-label-md">Lendo</span>
+        </button>
+        <button type="button" aria-pressed="false" class="status-pill px-card-gap py-xs rounded-full text-on-surface-variant hover:bg-surface-subtle transition-colors duration-state-change">
+          <span data-design-text-token="label-md" class="font-label text-label-md">Relendo</span>
+        </button>
+        <button type="button" aria-pressed="false" class="status-pill px-card-gap py-xs rounded-full text-on-surface-variant hover:bg-surface-subtle transition-colors duration-state-change">
+          <span data-design-text-token="label-md" class="font-label text-label-md">Quero ler</span>
+        </button>
+        <button type="button" aria-pressed="false" class="status-pill px-card-gap py-xs rounded-full text-on-surface-variant hover:bg-surface-subtle transition-colors duration-state-change">
+          <span data-design-text-token="label-md" class="font-label text-label-md">Lido</span>
+        </button>
+        <button type="button" aria-pressed="false" class="status-pill px-card-gap py-xs rounded-full text-on-surface-variant hover:bg-surface-subtle transition-colors duration-state-change">
+          <span data-design-text-token="label-md" class="font-label text-label-md">Abandonado</span>
+        </button>
+      </section>
+
+      <!-- 3. Card Progresso -->
+      <article data-component-id="card-action" data-component-type="card" data-component-variant="action" class="bg-surface-card rounded-card p-page-margin shadow-[0_4px_20px_-2px_rgba(31,42,36,0.06),0_1px_4px_rgba(31,42,36,0.03)] flex flex-col gap-card-gap">
+        <div class="flex items-baseline justify-between">
+          <h2 data-design-text-token="headline-sm" class="font-headline text-headline-sm text-on-surface">Progresso</h2>
+          <span id="detail-progress-label" data-design-text-token="body-sm" class="font-body text-body-sm text-on-surface-variant tabular-nums">
+            Página 212 de 368 · 58%
+          </span>
+        </div>
+
+        <label for="progress-slider" class="sr-only">Página atual</label>
+        <input id="progress-slider" type="range" min="0" max="368" value="212" class="estante-slider w-full">
+
+        <div class="flex flex-wrap items-center justify-between gap-sm">
+          <div class="flex items-center gap-sm">
+            <button type="button" data-delta="10" class="quick-page-btn px-card-gap py-xs rounded-full bg-primary-container text-primary transition-opacity duration-state-change hover:opacity-90">
+              <span data-design-text-token="label-md" class="font-label text-label-md tabular-nums">+10</span>
+            </button>
+            <button type="button" data-delta="25" class="quick-page-btn px-card-gap py-xs rounded-full bg-primary-container text-primary transition-opacity duration-state-change hover:opacity-90">
+              <span data-design-text-token="label-md" class="font-label text-label-md tabular-nums">+25</span>
+            </button>
+            <button type="button" class="px-card-gap py-xs rounded-full bg-surface text-on-surface-variant hover:text-on-surface transition-colors duration-state-change">
+              <span data-design-text-token="label-md" class="font-label text-label-md">Editar</span>
+            </button>
+          </div>
+
+          <button id="btn-start-timer" type="button" class="inline-flex items-center gap-xs px-card-gap py-xs rounded-full bg-primary text-on-primary transition-opacity duration-state-change hover:opacity-90">
+            <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><polygon points="6 4 20 12 6 20 6 4"></polygon></svg>
+            <span data-design-text-token="label-md" class="font-label text-label-md">Iniciar</span>
+          </button>
+
+          <span id="chip-running-timer" hidden class="inline-flex items-center gap-xs px-card-gap py-xs rounded-full bg-primary-container text-primary">
+            <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="13" r="8"></circle><path d="M12 9v4l2.5 1.5"></path><path d="M10 3h4"></path></svg>
+            <span data-design-text-token="label-md" class="font-label text-label-md">em andamento</span>
+          </span>
+        </div>
+
+        <a href="../registrar-sessao/RegistrarSessao.html" data-component-id="button-primary" data-component-type="button" data-component-variant="primary" class="w-full py-card-gap rounded-full bg-primary text-on-primary text-center transition-opacity duration-state-change hover:opacity-90 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary">
+          <span data-design-text-token="label-lg" class="font-label text-label-lg">Registrar sessão de leitura</span>
+        </a>
+      </article>
+
+      <!-- 3b. Card Sessões de leitura -->
+      <article data-component-id="card-elevated" data-component-type="card" data-component-variant="elevated" class="bg-surface-card rounded-card p-page-margin shadow-[0_4px_20px_-2px_rgba(31,42,36,0.06),0_1px_4px_rgba(31,42,36,0.03)] flex flex-col gap-card-gap">
+        <div class="flex items-baseline justify-between gap-sm">
+          <h2 data-design-text-token="headline-sm" class="font-headline text-headline-sm text-on-surface">Sessões de leitura</h2>
+          <span class="inline-flex items-center gap-xs text-primary">
+            <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M4 19.5v-15A2.5 2.5 0 0 1 6.5 2H20v20H6.5a2.5 2.5 0 0 1 0-5H20"></path>
+            </svg>
+            <span data-design-text-token="label-sm" class="font-label text-label-sm">Lido 2 vezes</span>
+          </span>
+        </div>
+
+        <div class="flex flex-col gap-sm">
+          <div class="flex items-center justify-between gap-sm">
+            <span data-design-text-token="body-sm" class="font-body text-body-sm text-on-surface">12 de dez</span>
+            <span data-design-text-token="body-sm" class="font-body text-body-sm text-on-surface-variant tabular-nums">28 min · 20 págs</span>
+          </div>
+          <div class="flex items-center justify-between gap-sm">
+            <span data-design-text-token="body-sm" class="font-body text-body-sm text-on-surface">10 de dez</span>
+            <span data-design-text-token="body-sm" class="font-body text-body-sm text-on-surface-variant tabular-nums">35 min · 26 págs</span>
+          </div>
+          <div class="flex items-center justify-between gap-sm">
+            <span data-design-text-token="body-sm" class="font-body text-body-sm text-on-surface">08 de dez</span>
+            <span data-design-text-token="body-sm" class="font-body text-body-sm text-on-surface-variant tabular-nums">19 min · 14 págs</span>
+          </div>
+        </div>
+      </article>
+
+      <!-- 4. Card Sua nota -->
+      <article data-component-id="card-elevated" data-component-type="card" data-component-variant="elevated" class="bg-surface-card rounded-card p-page-margin shadow-[0_4px_20px_-2px_rgba(31,42,36,0.06),0_1px_4px_rgba(31,42,36,0.03)] flex flex-col gap-card-gap">
+        <div class="flex items-center justify-between gap-sm">
+          <h2 data-design-text-token="headline-sm" class="font-headline text-headline-sm text-on-surface">Sua nota</h2>
+          <!-- 5 Amber Stars with Half-Star Support (4.5/5) -->
+          <div class="flex items-center gap-xs" aria-label="Sua avaliação: 4,5 de 5 estrelas">
+            <svg class="w-5 h-5 text-accent-amber" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z"></path></svg>
+            <svg class="w-5 h-5 text-accent-amber" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z"></path></svg>
+            <svg class="w-5 h-5 text-accent-amber" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z"></path></svg>
+            <svg class="w-5 h-5 text-accent-amber" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z"></path></svg>
+            <svg class="w-5 h-5 text-accent-amber" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+              <defs><clipPath id="half-star-user"><rect x="0" y="0" width="12" height="24"></rect></clipPath></defs>
+              <path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z" fill="currentColor" clip-path="url(#half-star-user)"></path>
+              <path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"></path>
+            </svg>
+          </div>
+        </div>
+
+        <label for="review-textarea" class="sr-only">Escreva sua resenha</label>
+        <textarea id="review-textarea" rows="3" placeholder="Escreva sua resenha" class="w-full rounded-lg bg-surface border-0 p-card-gap text-body-md text-on-surface placeholder:text-on-surface-variant focus:ring-2 focus:ring-primary resize-none"></textarea>
+
+        <div class="flex flex-col gap-xs">
+          <p data-design-text-token="body-sm" class="font-body text-body-sm text-on-surface-variant">
+            Quem pode ver sua nota e resenha
+          </p>
+          <div role="group" aria-label="Visibilidade da resenha" class="inline-flex flex-wrap gap-xs bg-surface p-xs rounded-full self-start">
+            <button type="button" aria-pressed="true" class="vis-pill px-card-gap py-xs rounded-full bg-primary-container text-on-primary-container transition-colors duration-state-change">
+              <span data-design-text-token="label-sm" class="font-label text-label-sm">🌍 Público</span>
+            </button>
+            <button type="button" aria-pressed="false" class="vis-pill px-card-gap py-xs rounded-full text-on-surface-variant hover:text-on-surface transition-colors duration-state-change">
+              <span data-design-text-token="label-sm" class="font-label text-label-sm">👥 Seguidores</span>
+            </button>
+            <button type="button" aria-pressed="false" class="vis-pill px-card-gap py-xs rounded-full text-on-surface-variant hover:text-on-surface transition-colors duration-state-change">
+              <span data-design-text-token="label-sm" class="font-label text-label-sm">🔒 Privado</span>
+            </button>
+          </div>
+        </div>
+      </article>
+
+      <!-- 5. Card Anotações e trechos -->
+      <article data-component-id="card-elevated" data-component-type="card" data-component-variant="elevated" class="bg-surface-card rounded-card p-page-margin shadow-[0_4px_20px_-2px_rgba(31,42,36,0.06),0_1px_4px_rgba(31,42,36,0.03)] flex flex-col gap-card-gap">
+        <div class="flex items-baseline justify-between gap-sm">
+          <h2 data-design-text-token="headline-sm" class="font-headline text-headline-sm text-on-surface">Anotações e trechos</h2>
+          <button type="button" data-design-text-token="label-md" class="font-label text-label-md text-primary hover:underline">
+            + Adicionar anotação
+          </button>
+        </div>
+
+        <div class="flex flex-col gap-sm">
+          <blockquote class="bg-surface rounded-lg p-card-gap flex flex-col gap-xs">
+            <p data-design-text-token="body-md" class="font-serif italic text-body-md text-on-surface text-pretty">
+              “O trabalho na terra era o que nos mantinha vivos, mesmo quando tudo parecia seco.”
+            </p>
+            <span data-design-text-token="label-sm" class="font-label text-label-sm text-on-surface-variant tabular-nums">Pág. 84</span>
+          </blockquote>
+
+          <blockquote class="bg-surface rounded-lg p-card-gap flex flex-col gap-xs">
+            <p data-design-text-token="body-md" class="font-serif italic text-body-md text-on-surface text-pretty">
+              “A palavra tem peso de pedra quando é guardada por tempo demais.”
+            </p>
+            <span data-design-text-token="label-sm" class="font-label text-label-sm text-on-surface-variant tabular-nums">Pág. 167</span>
+          </blockquote>
+        </div>
+      </article>
+
+      <!-- 6. Card Sinopse -->
+      <article data-component-id="card-elevated" data-component-type="card" data-component-variant="elevated" class="bg-surface-card rounded-card p-page-margin shadow-[0_4px_20px_-2px_rgba(31,42,36,0.06),0_1px_4px_rgba(31,42,36,0.03)] flex flex-col gap-sm">
+        <h2 data-design-text-token="headline-sm" class="font-headline text-headline-sm text-on-surface">Sinopse</h2>
+        <p data-design-text-token="body-md" class="font-body text-body-md text-on-surface-variant text-pretty">
+          Nas profundezas do sertão baiano, as irmãs Bibiana e Belonísia encontram uma antiga faca escondida sob a cama da avó. O acidente que marca suas infâncias une as duas para sempre em uma história sobre terra, memória e resistência.
+        </p>
+      </article>
+
+      <!-- 7. Card Prateleiras -->
+      <article data-component-id="card-elevated" data-component-type="card" data-component-variant="elevated" class="bg-surface-card rounded-card p-page-margin shadow-[0_4px_20px_-2px_rgba(31,42,36,0.06),0_1px_4px_rgba(31,42,36,0.03)] flex flex-col gap-sm">
+        <h2 data-design-text-token="headline-sm" class="font-headline text-headline-sm text-on-surface">Prateleiras</h2>
+        <div class="flex flex-wrap gap-sm">
+          <button type="button" aria-pressed="true" class="shelf-toggle px-card-gap py-xs rounded-full bg-primary-container text-on-primary-container transition-colors duration-state-change">
+            <span data-design-text-token="label-md" class="font-label text-label-md">Favoritos</span>
+          </button>
+          <button type="button" aria-pressed="true" class="shelf-toggle px-card-gap py-xs rounded-full bg-primary-container text-on-primary-container transition-colors duration-state-change">
+            <span data-design-text-token="label-md" class="font-label text-label-md">Tenho</span>
+          </button>
+          <button type="button" aria-pressed="false" class="shelf-toggle px-card-gap py-xs rounded-full bg-surface text-on-surface-variant hover:text-on-surface transition-colors duration-state-change">
+            <span data-design-text-token="label-md" class="font-label text-label-md">Troco</span>
+          </button>
+          <button type="button" aria-pressed="false" class="shelf-toggle px-card-gap py-xs rounded-full bg-surface text-on-surface-variant hover:text-on-surface transition-colors duration-state-change">
+            <span data-design-text-token="label-md" class="font-label text-label-md">Emprestado</span>
+          </button>
+        </div>
+      </article>
+
+      <!-- 7b. Card Empréstimo (Empty, Form, and Active/Overdue states) -->
+      <article data-component-id="card-elevated" data-component-type="card" data-component-variant="elevated" class="bg-surface-card rounded-card p-page-margin shadow-[0_4px_20px_-2px_rgba(31,42,36,0.06),0_1px_4px_rgba(31,42,36,0.03)] flex flex-col gap-card-gap">
+        <div class="flex items-center justify-between gap-sm">
+          <h2 data-design-text-token="headline-sm" class="font-headline text-headline-sm text-on-surface">Empréstimo</h2>
+          <button id="loan-demo-overdue" type="button" class="text-on-surface-variant hover:text-primary transition-colors">
+            <span data-design-text-token="label-sm" class="font-label text-label-sm">Simular atraso</span>
+          </button>
+        </div>
+
+        <!-- Empty State -->
+        <div id="loan-empty" hidden>
+          <button id="btn-open-loan-form" type="button" class="px-card-gap py-xs rounded-full bg-primary-container text-primary transition-opacity hover:opacity-90">
+            <span data-design-text-token="label-md" class="font-label text-label-md">+ Registrar empréstimo</span>
+          </button>
+        </div>
+
+        <!-- Form State -->
+        <form id="loan-form" hidden class="flex flex-col gap-card-gap">
+          <p data-design-text-token="label-md" class="font-label text-label-md text-on-surface">Registrar empréstimo</p>
+
+          <div role="group" aria-label="Tipo de empréstimo" class="grid grid-cols-2 gap-xs p-xs rounded-full bg-surface">
+            <button type="button" data-dir="out" aria-pressed="true" class="loan-dir-btn py-xs px-sm rounded-full bg-primary-container text-primary transition-colors">
+              <span data-design-text-token="label-sm" class="font-label text-label-sm">Emprestei a</span>
+            </button>
+            <button type="button" data-dir="in" aria-pressed="false" class="loan-dir-btn py-xs px-sm rounded-full text-on-surface-variant transition-colors">
+              <span data-design-text-token="label-sm" class="font-label text-label-sm">Peguei emprestado de</span>
+            </button>
+          </div>
+
+          <div class="flex flex-col gap-xs">
+            <label for="loan-person" data-design-text-token="label-sm" class="font-label text-label-sm text-on-surface-variant">Pessoa ou biblioteca</label>
+            <input id="loan-person" type="text" value="Marina" placeholder="Nome da pessoa ou biblioteca" class="w-full rounded-md bg-surface border-0 px-card-gap py-xs font-body text-body-md text-on-surface focus:ring-2 focus:ring-primary">
+          </div>
+
+          <div class="flex flex-col gap-xs">
+            <label for="loan-due" data-design-text-token="label-sm" class="font-label text-label-sm text-on-surface-variant">Devolver até</label>
+            <input id="loan-due" type="date" value="2026-11-05" class="w-full rounded-md bg-surface border-0 px-card-gap py-xs font-body text-body-md text-on-surface tabular-nums focus:ring-2 focus:ring-primary">
+          </div>
+
+          <div class="flex items-center gap-sm">
+            <button type="submit" class="px-card-gap py-xs rounded-full bg-primary text-on-primary transition-opacity hover:opacity-90">
+              <span data-design-text-token="label-md" class="font-label text-label-md">Salvar</span>
+            </button>
+            <button id="btn-cancel-loan" type="button" class="px-card-gap py-xs rounded-full bg-primary-container text-on-primary-container transition-opacity hover:opacity-90">
+              <span data-design-text-token="label-md" class="font-label text-label-md">Cancelar</span>
+            </button>
+          </div>
+        </form>
+
+        <!-- Active Loan State -->
+        <div id="loan-active" class="flex flex-col gap-card-gap">
+          <div class="flex flex-col gap-xs">
+            <p id="loan-active-person" data-design-text-token="body-md" class="font-body text-body-md text-on-surface">
+              Emprestado a <strong class="font-semibold">Marina</strong>
+            </p>
+            <p id="loan-active-due" data-design-text-token="body-sm" class="font-body text-body-sm text-on-surface-variant tabular-nums">
+              Devolver em 2 dia(s) · 05/11
+            </p>
+          </div>
+
+          <div class="flex flex-wrap items-center gap-sm">
+            <button id="btn-return-loan" type="button" class="px-card-gap py-xs rounded-full bg-primary text-on-primary transition-opacity hover:opacity-90">
+              <span data-design-text-token="label-md" class="font-label text-label-md">Marcar como devolvido</span>
+            </button>
+            <button id="btn-remove-loan" type="button" class="px-card-gap py-xs rounded-full bg-primary-container text-on-primary-container transition-opacity hover:opacity-90">
+              <span data-design-text-token="label-md" class="font-label text-label-md">Remover</span>
+            </button>
+          </div>
+        </div>
+      </article>
+
+      <!-- 8. Card Resenhas da comunidade -->
+      <article data-component-id="card-elevated" data-component-type="card" data-component-variant="elevated" class="bg-surface-card rounded-card p-page-margin shadow-[0_4px_20px_-2px_rgba(31,42,36,0.06),0_1px_4px_rgba(31,42,36,0.03)] flex flex-col gap-card-gap">
+        <div class="flex items-baseline justify-between">
+          <h2 data-design-text-token="headline-sm" class="font-headline text-headline-sm text-on-surface">Resenhas da comunidade</h2>
+          <a href="#resenhas" data-design-text-token="label-md" class="font-label text-label-md text-primary hover:underline">Ver todas</a>
+        </div>
+
+        <div class="flex flex-col divide-y divide-outline-variant">
+          <!-- Review 1 -->
+          <div class="pb-card-gap flex flex-col gap-xs">
+            <div class="flex items-center justify-between gap-sm">
+              <div class="flex items-center gap-sm">
+                <img src="https://lh3.googleusercontent.com/aida/ALJJyrBhuxlj9cLE5KJPRP_Bo6k4aJD-jFewZqGk3SxLAUY126V11qcR9BH997n1_SYhC_LGlHX7nf6Eok5zoHZiEs0pLcTdvi9i0FianVko_i_gj5eDJZ7MXOkV7t6CTUGtxxeB3NH6EGXq4pPsvY-JEQmYoMMEtB7qhM6MuQr-FZ_EK1kzwPKsNhzt1CsPtwMI_ge9of1wGz8uvjzo9G9YzKkaoTG5tnTgqVwnv8TTNIYMXO7kS-uBXw" alt="Marina" class="w-8 h-8 rounded-full object-cover bg-primary-container">
+                <div>
+                  <p data-design-text-token="label-md" class="font-label text-label-md text-on-surface">Marina Costa</p>
+                  <div class="flex items-center gap-0.5" aria-label="5 estrelas">
+                    <svg class="w-3 h-3 text-accent-amber" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z"></path></svg>
+                    <svg class="w-3 h-3 text-accent-amber" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z"></path></svg>
+                    <svg class="w-3 h-3 text-accent-amber" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z"></path></svg>
+                    <svg class="w-3 h-3 text-accent-amber" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z"></path></svg>
+                    <svg class="w-3 h-3 text-accent-amber" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z"></path></svg>
+                  </div>
+                </div>
+              </div>
+              <button type="button" class="inline-flex items-center gap-xs text-on-surface-variant hover:text-error transition-colors duration-state-change">
+                <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <path d="M19 14c1.49-1.46 3-3.21 3-5.5A5.5 5.5 0 0 0 16.5 3c-1.76 0-3 .5-4.5 2-1.5-1.5-2.74-2-4.5-2A5.5 5.5 0 0 0 2 8.5c0 2.3 1.5 4.05 3 5.5l7 7Z"></path>
+                </svg>
+                <span data-design-text-token="label-sm" class="font-label text-label-sm tabular-nums">24</span>
+              </button>
+            </div>
+            <p data-design-text-token="body-sm" class="font-body text-body-sm text-on-surface text-pretty">
+              Uma prosa poética e cortante. A última parte do livro me deixou sem fôlego por dias.
+            </p>
+          </div>
+
+          <!-- Review 2 -->
+          <div class="pt-card-gap flex flex-col gap-xs">
+            <div class="flex items-center justify-between gap-sm">
+              <div class="flex items-center gap-sm">
+                <img src="https://lh3.googleusercontent.com/aida/ALJJyrDlQ7nWyR_DEn7kI_xTddyS9RnmA14wokj9xZP3bJSESTKnKi8XcLA48BAYrsjEL1YyPKFSZxHbbahu2AXsYNygzFC6dgOoUqT87OggXjsE_BF2lc0YmduPT1GLZS3uz51tbT2PVsfqpOVNeZRhVC8vGSOBJlOX0bjV3JQLgj9LDGHmsbx-ymUpLH8fopWiVquAe54V4tF2t96zhbBTOF1vmFomdEbD6JGiVnO2yWNeYtjUz2w" alt="Lucas" class="w-8 h-8 rounded-full object-cover bg-primary-container">
+                <div>
+                  <p data-design-text-token="label-md" class="font-label text-label-md text-on-surface">Lucas Almeida</p>
+                  <div class="flex items-center gap-0.5" aria-label="4 estrelas">
+                    <svg class="w-3 h-3 text-accent-amber" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z"></path></svg>
+                    <svg class="w-3 h-3 text-accent-amber" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z"></path></svg>
+                    <svg class="w-3 h-3 text-accent-amber" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z"></path></svg>
+                    <svg class="w-3 h-3 text-accent-amber" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z"></path></svg>
+                    <svg class="w-3 h-3 text-outline" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round" aria-hidden="true"><path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z"></path></svg>
+                  </div>
+                </div>
+              </div>
+              <button type="button" class="inline-flex items-center gap-xs text-on-surface-variant hover:text-error transition-colors duration-state-change">
+                <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <path d="M19 14c1.49-1.46 3-3.21 3-5.5A5.5 5.5 0 0 0 16.5 3c-1.76 0-3 .5-4.5 2-1.5-1.5-2.74-2-4.5-2A5.5 5.5 0 0 0 2 8.5c0 2.3 1.5 4.05 3 5.5l7 7Z"></path>
+                </svg>
+                <span data-design-text-token="label-sm" class="font-label text-label-sm tabular-nums">11</span>
+              </button>
+            </div>
+            <p data-design-text-token="body-sm" class="font-body text-body-sm text-on-surface text-pretty">
+              Leitura essencial para entender o Brasil profundo. Personagens muito humanas.
+            </p>
+          </div>
+        </div>
+      </article>
+
+      <!-- 9. Section Edições e leituras anteriores -->
+      <article data-component-id="card-elevated" data-component-type="card" data-component-variant="elevated" class="bg-surface-card rounded-card p-page-margin shadow-[0_4px_20px_-2px_rgba(31,42,36,0.06),0_1px_4px_rgba(31,42,36,0.03)] flex flex-col gap-sm">
+        <h2 data-design-text-token="headline-sm" class="font-headline text-headline-sm text-on-surface">Edições e leituras anteriores</h2>
+        <div class="flex items-center justify-between gap-sm">
+          <div>
+            <p data-design-text-token="body-md" class="font-body text-body-md text-on-surface">Todavia · 2019 · Brochura</p>
+            <p data-design-text-token="body-sm" class="font-body text-body-sm text-on-surface-variant tabular-nums">ISBN 978-65-80309-31-3 · 368 páginas</p>
+          </div>
+          <a href="#edicoes" data-design-text-token="label-md" class="font-label text-label-md text-primary hover:underline shrink-0">
+            Trocar edição
+          </a>
+        </div>
+      </article>
+
+    </main>
+  </div>
+
+  <script>
+    (function () {
+      var slider = document.getElementById('progress-slider');
+      var label = document.getElementById('detail-progress-label');
+      var total = 368;
+
+      function updateSlider(val) {
+        var clamped = Math.max(0, Math.min(total, val));
+        var pct = Math.round((clamped / total) * 100);
+        slider.value = clamped;
+        slider.style.background = 'linear-gradient(to right, #2F5D46 0%, #2F5D46 ' + pct + '%, #E3EDE6 ' + pct + '%, #E3EDE6 100%)';
+        label.textContent = 'Página ' + clamped + ' de ' + total + ' · ' + pct + '%';
+      }
+
+      if (slider) {
+        slider.addEventListener('input', function () {
+          updateSlider(parseInt(slider.value, 10));
+        });
+      }
+
+      document.querySelectorAll('.quick-page-btn').forEach(function (btn) {
+        btn.addEventListener('click', function () {
+          var delta = parseInt(btn.dataset.delta, 10);
+          updateSlider(parseInt(slider.value, 10) + delta);
+        });
+      });
+
+      function wireToggleGroup(selector, activeClasses, inactiveClasses) {
+        document.querySelectorAll(selector).forEach(function (el) {
+          el.addEventListener('click', function () {
+            document.querySelectorAll(selector).forEach(function (other) {
+              other.setAttribute('aria-pressed', 'false');
+              activeClasses.forEach(function (c) { other.classList.remove(c); });
+              inactiveClasses.forEach(function (c) { other.classList.add(c); });
+            });
+            el.setAttribute('aria-pressed', 'true');
+            inactiveClasses.forEach(function (c) { el.classList.remove(c); });
+            activeClasses.forEach(function (c) { el.classList.add(c); });
+          });
+        });
+      }
+
+      wireToggleGroup('.status-pill', ['bg-primary', 'text-on-primary'], ['text-on-surface-variant']);
+      wireToggleGroup('.vis-pill', ['bg-primary-container', 'text-on-primary-container'], ['text-on-surface-variant']);
+
+      document.querySelectorAll('.shelf-toggle').forEach(function (el) {
+        el.addEventListener('click', function () {
+          var pressed = el.getAttribute('aria-pressed') === 'true';
+          el.setAttribute('aria-pressed', pressed ? 'false' : 'true');
+          el.classList.toggle('bg-primary-container', !pressed);
+          el.classList.toggle('text-on-primary-container', !pressed);
+          el.classList.toggle('bg-surface', pressed);
+          el.classList.toggle('text-on-surface-variant', pressed);
+        });
+      });
+
+      var startTimerBtn = document.getElementById('btn-start-timer');
+      var runningTimerChip = document.getElementById('chip-running-timer');
+      if (startTimerBtn && runningTimerChip) {
+        startTimerBtn.addEventListener('click', function () {
+          startTimerBtn.hidden = true;
+          runningTimerChip.hidden = false;
+        });
+      }
+
+      var loanEmpty = document.getElementById('loan-empty');
+      var loanForm = document.getElementById('loan-form');
+      var loanActive = document.getElementById('loan-active');
+      var openLoanBtn = document.getElementById('btn-open-loan-form');
+      var cancelLoanBtn = document.getElementById('btn-cancel-loan');
+      var returnLoanBtn = document.getElementById('btn-return-loan');
+      var removeLoanBtn = document.getElementById('btn-remove-loan');
+      var overdueBtn = document.getElementById('loan-demo-overdue');
+      var loanDueEl = document.getElementById('loan-active-due');
+      var loanPersonEl = document.getElementById('loan-active-person');
+      var loanPersonInput = document.getElementById('loan-person');
+      var loanDir = 'out';
+      var isOverdue = false;
+
+      function setLoanState(state) {
+        if (loanEmpty) loanEmpty.hidden = state !== 'empty';
+        if (loanForm) loanForm.hidden = state !== 'form';
+        if (loanActive) loanActive.hidden = state !== 'active';
+      }
+
+      if (openLoanBtn) openLoanBtn.addEventListener('click', function () { setLoanState('form'); });
+      if (cancelLoanBtn) cancelLoanBtn.addEventListener('click', function () { setLoanState('empty'); });
+      if (returnLoanBtn) returnLoanBtn.addEventListener('click', function () { setLoanState('empty'); });
+      if (removeLoanBtn) removeLoanBtn.addEventListener('click', function () { setLoanState('empty'); });
+
+      document.querySelectorAll('.loan-dir-btn').forEach(function (btn) {
+        btn.addEventListener('click', function () {
+          loanDir = btn.dataset.dir;
+          document.querySelectorAll('.loan-dir-btn').forEach(function (b) {
+            var active = b === btn;
+            b.setAttribute('aria-pressed', active ? 'true' : 'false');
+            b.classList.toggle('bg-primary-container', active);
+            b.classList.toggle('text-primary', active);
+            b.classList.toggle('text-on-surface-variant', !active);
+          });
+        });
+      });
+
+      if (loanForm) {
+        loanForm.addEventListener('submit', function (e) {
+          e.preventDefault();
+          var person = (loanPersonInput && loanPersonInput.value.trim()) || 'Marina';
+          if (loanPersonEl) {
+            loanPersonEl.innerHTML = (loanDir === 'out' ? 'Emprestado a ' : 'Peguei emprestado de ') +
+              '<strong class="font-semibold"></strong>';
+            loanPersonEl.querySelector('strong').textContent = person;
+          }
+          setLoanState('active');
+        });
+      }
+
+      if (overdueBtn && loanDueEl) {
+        overdueBtn.addEventListener('click', function () {
+          isOverdue = !isOverdue;
+          loanDueEl.textContent = isOverdue ? 'Atrasado há 3 dia(s)' : 'Devolver em 2 dia(s) · 05/11';
+          loanDueEl.classList.toggle('text-error', isOverdue);
+          loanDueEl.classList.toggle('text-on-surface-variant', !isOverdue);
+          setLoanState('active');
+        });
+      }
+    })();
+  </script>
+
+
+</body></html>
