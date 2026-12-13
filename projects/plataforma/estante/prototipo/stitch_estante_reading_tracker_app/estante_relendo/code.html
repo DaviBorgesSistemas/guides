@@ -1,0 +1,353 @@
+<!DOCTYPE html><html lang="pt-BR"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Estante — Relendo</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'primary': '#2F5D46',
+        'on-primary': '#FFFFFF',
+        'primary-container': '#E3EDE6',
+        'on-primary-container': '#1F2A24',
+        'accent-amber': '#D98E3F',
+        'amber-container': '#FDF3E7',
+        'on-amber-container': '#6A3B00',
+        'surface': '#F4F1EA',
+        'surface-card': '#FFFFFF',
+        'surface-subtle': '#ECE8DF',
+        'on-surface': '#1F2A24',
+        'on-surface-variant': '#5A655E',
+        'outline': '#C9C6C0',
+        'outline-variant': '#E5E2DB',
+        'error': '#B84A39',
+        'on-error': '#FFFFFF',
+        'error-container': '#FCECE9',
+        'on-error-container': '#7A271B',
+        'dark-primary': '#6DBA93',
+        'dark-on-primary': '#0E1A13',
+        'dark-primary-container': '#2A4436',
+        'dark-on-primary-container': '#E8EEEA',
+        'dark-accent-amber': '#E5A55A',
+        'dark-amber-container': '#2D2316',
+        'dark-on-amber-container': '#E5A55A',
+        'dark-surface': '#121714',
+        'dark-surface-card': '#1C2420',
+        'dark-surface-subtle': '#171E1A',
+        'dark-on-surface': '#E8EEEA',
+        'dark-on-surface-variant': '#98A59D',
+        'dark-outline': '#2B3630',
+        'dark-outline-variant': '#2B3630',
+        'dark-error': '#E27D70',
+        'dark-on-error': '#0E1A13',
+      },
+      borderRadius: {
+        'sm': '6px',
+        'cover': '10px',
+        'md': '12px',
+        'lg': '16px',
+        'card': '20px',
+        'full': '9999px',
+      },
+      spacing: {
+        'xs': '4px',
+        'sm': '8px',
+        'card-gap': '12px',
+        'page-margin': '16px',
+        'section-gap': '20px',
+        'lg': '24px',
+        'xl': '32px',
+      },
+      fontFamily: {
+        'headline': ['"Poppins"', 'sans-serif'],
+        'serif': ['"Lora"', 'sans-serif'],
+        'body': ['"Poppins"', 'sans-serif'],
+        'label': ['"Poppins"', 'sans-serif'],
+      },
+      fontSize: {
+        'headline-lg': ['22px', { lineHeight: '28px', letterSpacing: '-0.3px', fontWeight: '700' }],
+        'headline-md': ['17px', { lineHeight: '24px', letterSpacing: '-0.2px', fontWeight: '600' }],
+        'headline-sm': ['15px', { lineHeight: '20px', fontWeight: '600' }],
+        'serif-lg': ['18px', { lineHeight: '24px', fontWeight: '600' }],
+        'serif-md': ['15px', { lineHeight: '20px', fontWeight: '600' }],
+        'serif-sm': ['12px', { lineHeight: '16px', fontWeight: '600' }],
+        'body-lg': ['15px', { lineHeight: '22px', fontWeight: '400' }],
+        'body-md': ['13px', { lineHeight: '18px', fontWeight: '400' }],
+        'body-sm': ['12px', { lineHeight: '16px', fontWeight: '400' }],
+        'label-lg': ['13px', { lineHeight: '18px', fontWeight: '600' }],
+        'label-md': ['12px', { lineHeight: '16px', fontWeight: '500' }],
+        'label-sm': ['11px', { lineHeight: '14px', fontWeight: '500' }],
+      },
+      transitionDuration: {
+        'state-change': '150ms',
+        'progress-fill': '350ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'progress-fill': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'progress-fill': 'cubic-bezier(0.2, 0, 0, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Lora:ital,wght@0,500;0,600;0,700;1,500&amp;family=Poppins:wght@400;500;600;700&amp;display=swap" rel="stylesheet">
+  <style>
+    [hidden] { display: none !important; }
+    .no-scrollbar::-webkit-scrollbar { display: none; }
+    .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+  </style>
+</head>
+<body class="bg-surface text-on-surface font-body antialiased selection:bg-primary-container selection:text-on-primary-container">
+  <div class="min-h-[884px] flex flex-col lg:flex-row" data-stitch-vh="min-h-[884px]===min-h-screen">
+
+    <!-- Desktop Sidebar (>=1024px) — Shell Parity -->
+    <aside class="hidden lg:flex lg:flex-col lg:w-64 lg:shrink-0 lg:sticky lg:top-0 lg:h-[884px] bg-surface-card p-lg justify-between shadow-[4px_0_24px_rgba(31,42,36,0.04)] z-20" data-stitch-vh="lg:h-[884px]===lg:h-screen">
+      <div class="flex flex-col gap-lg">
+        <div class="flex items-center gap-sm px-xs">
+          <div class="w-9 h-9 rounded-md bg-primary text-on-primary flex items-center justify-center">
+            <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M4 19.5v-15A2.5 2.5 0 0 1 6.5 2H20v20H6.5a2.5 2.5 0 0 1 0-5H20"></path>
+              <path d="M8 7h8"></path>
+            </svg>
+          </div>
+          <span data-design-text-token="headline-md" class="font-headline text-headline-md text-on-surface">Estante</span>
+        </div>
+
+        <a href="../buscar/Buscar.html" class="w-full inline-flex items-center justify-center gap-sm px-page-margin py-card-gap rounded-full bg-primary text-on-primary shadow-[0_6px_16px_rgba(47,93,70,0.22)] transition-opacity duration-state-change hover:opacity-90">
+          <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <circle cx="11" cy="11" r="7"></circle>
+            <path d="m20 20-3.5-3.5"></path>
+          </svg>
+          <span data-design-text-token="label-lg" class="font-label text-label-lg">Buscar livro</span>
+        </a>
+
+        <nav aria-label="Navegação principal" class="flex flex-col gap-xs">
+          <a href="../inicio/Inicio.html" class="flex items-center gap-card-gap px-card-gap py-sm rounded-full text-on-surface-variant hover:bg-surface-subtle transition-colors duration-state-change font-label text-label-lg">
+            <svg class="w-6 h-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m3 9 9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"></path><polyline points="9 22 9 12 15 12 15 22"></polyline></svg>
+            <span data-design-text-token="label-lg">Início</span>
+          </a>
+          <a href="#estante" aria-current="page" class="flex items-center gap-card-gap px-card-gap py-sm rounded-full bg-primary-container text-primary font-label text-label-lg">
+            <svg class="w-6 h-6" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M4.5 3.75A2.25 2.25 0 0 1 6.75 1.5h12A2.25 2.25 0 0 1 21 3.75v16.5a.75.75 0 0 1-.75.75H6.75A2.25 2.25 0 0 1 4.5 18.75V3.75Zm2.25 13.5a.75.75 0 0 0 0 1.5H19.5v-1.5H6.75Z"></path></svg>
+            <span data-design-text-token="label-lg">Estante</span>
+          </a>
+          <a href="../social/Social.html" class="flex items-center gap-card-gap px-card-gap py-sm rounded-full text-on-surface-variant hover:bg-surface-subtle transition-colors duration-state-change font-label text-label-lg">
+            <svg class="w-6 h-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"></path><circle cx="9" cy="7" r="4"></circle><path d="M22 21v-2a4 4 0 0 0-3-3.87"></path><path d="M16 3.13a4 4 0 0 1 0 7.75"></path></svg>
+            <span data-design-text-token="label-lg">Social</span>
+          </a>
+          <a href="../metas/Metas.html" class="flex items-center gap-card-gap px-card-gap py-sm rounded-full text-on-surface-variant hover:bg-surface-subtle transition-colors duration-state-change font-label text-label-lg">
+            <svg class="w-6 h-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"></circle><circle cx="12" cy="12" r="5"></circle><circle cx="12" cy="12" r="1"></circle></svg>
+            <span data-design-text-token="label-lg">Metas</span>
+          </a>
+          <a href="../perfil/Perfil.html" class="flex items-center gap-card-gap px-card-gap py-sm rounded-full text-on-surface-variant hover:bg-surface-subtle transition-colors duration-state-change font-label text-label-lg">
+            <svg class="w-6 h-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="8" r="4"></circle><path d="M20 21a8 8 0 0 0-16 0"></path></svg>
+            <span data-design-text-token="label-lg">Perfil</span>
+          </a>
+        </nav>
+      </div>
+    </aside>
+
+    <!-- Main Content Area -->
+    <main class="flex-1 w-full max-w-2xl mx-auto px-page-margin pt-page-margin pb-28 lg:py-lg flex flex-col gap-card-gap">
+
+      <!-- 1. Header -->
+      <header class="flex items-center justify-between gap-sm">
+        <h1 data-design-text-token="headline-lg" class="font-headline text-headline-lg text-on-surface">
+          Minha estante
+        </h1>
+
+        <div class="flex items-center gap-sm shrink-0">
+          <button type="button" aria-label="Buscar na estante" class="inline-flex items-center justify-center w-10 h-10 rounded-full bg-surface-card text-on-surface shadow-[0_2px_10px_rgba(31,42,36,0.06)] transition-colors duration-state-change hover:bg-primary-container">
+            <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <circle cx="11" cy="11" r="7"></circle>
+              <path d="m20 20-3.5-3.5"></path>
+            </svg>
+          </button>
+          <button type="button" aria-label="Alternar visualização em grade ou lista" class="inline-flex items-center justify-center w-10 h-10 rounded-full bg-surface-card text-primary shadow-[0_2px_10px_rgba(31,42,36,0.06)] transition-colors duration-state-change hover:bg-primary-container">
+            <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <rect x="3" y="3" width="7" height="7" rx="1.5"></rect>
+              <rect x="14" y="3" width="7" height="7" rx="1.5"></rect>
+              <rect x="3" y="14" width="7" height="7" rx="1.5"></rect>
+              <rect x="14" y="14" width="7" height="7" rx="1.5"></rect>
+            </svg>
+          </button>
+        </div>
+      </header>
+
+      <!-- 2. Segmented Pill Tabs ("Relendo (3)" selected) -->
+      <div role="tablist" aria-label="Status de leitura" class="flex items-center gap-sm overflow-x-auto no-scrollbar -mx-page-margin px-page-margin py-xs">
+        <a href="../estante/Estante.html" role="tab" aria-selected="false" class="shrink-0 px-card-gap py-sm rounded-full bg-surface-card text-on-surface-variant shadow-[0_2px_8px_rgba(31,42,36,0.04)] hover:text-on-surface">
+          <span data-design-text-token="label-md" class="font-label text-label-md tabular-nums">Lendo (3)</span>
+        </a>
+
+        <button role="tab" aria-selected="true" type="button" class="shrink-0 px-card-gap py-sm rounded-full bg-primary text-on-primary shadow-[0_2px_10px_rgba(47,93,70,0.2)]">
+          <span data-design-text-token="label-md" class="font-label text-label-md tabular-nums">Relendo (3)</span>
+        </button>
+
+        <a href="../estante-tbr/EstanteTbr.html" role="tab" aria-selected="false" class="shrink-0 px-card-gap py-sm rounded-full bg-surface-card text-on-surface-variant shadow-[0_2px_8px_rgba(31,42,36,0.04)] hover:text-on-surface">
+          <span data-design-text-token="label-md" class="font-label text-label-md tabular-nums">Quero ler (4)</span>
+        </a>
+
+        <a href="../estante/Estante.html" role="tab" aria-selected="false" class="shrink-0 px-card-gap py-sm rounded-full bg-surface-card text-on-surface-variant shadow-[0_2px_8px_rgba(31,42,36,0.04)] hover:text-on-surface">
+          <span data-design-text-token="label-md" class="font-label text-label-md tabular-nums">Lidos (42)</span>
+        </a>
+
+        <a href="../estante/Estante.html" role="tab" aria-selected="false" class="shrink-0 px-card-gap py-sm rounded-full bg-surface-card text-on-surface-variant shadow-[0_2px_8px_rgba(31,42,36,0.04)] hover:text-on-surface">
+          <span data-design-text-token="label-md" class="font-label text-label-md tabular-nums">Abandonados (2)</span>
+        </a>
+      </div>
+
+      <!-- 3. Custom Shelf Chips -->
+      <div aria-label="Prateleiras personalizadas" class="flex items-center gap-sm overflow-x-auto no-scrollbar -mx-page-margin px-page-margin pb-xs">
+        <button type="button" aria-pressed="true" class="shrink-0 inline-flex items-center gap-xs px-card-gap py-xs rounded-full bg-primary-container text-on-primary-container">
+          <span data-design-text-token="label-md" class="font-label text-label-md">Todas as prateleiras</span>
+        </button>
+        <button type="button" aria-pressed="false" class="shrink-0 inline-flex items-center gap-xs px-card-gap py-xs rounded-full bg-surface-card text-on-surface-variant shadow-[0_1px_4px_rgba(31,42,36,0.05)]">
+          <span data-design-text-token="label-md" class="font-label text-label-md tabular-nums">Favoritos (12)</span>
+        </button>
+        <button type="button" aria-pressed="false" class="shrink-0 inline-flex items-center gap-xs px-card-gap py-xs rounded-full bg-surface-card text-on-surface-variant shadow-[0_1px_4px_rgba(31,42,36,0.05)]">
+          <span data-design-text-token="label-md" class="font-label text-label-md tabular-nums">Tenho (38)</span>
+        </button>
+      </div>
+
+      <!-- 4. Sort Dropdown & Grid/List Toggle -->
+      <div class="flex items-center justify-between gap-sm">
+        <div class="relative inline-flex items-center">
+          <label for="sort-select" class="sr-only">Ordenar livros por</label>
+          <select id="sort-select" class="appearance-none bg-surface-card text-on-surface font-label text-label-md pl-card-gap pr-lg py-xs rounded-full border-0 shadow-[0_2px_8px_rgba(31,42,36,0.05)] focus:ring-2 focus:ring-primary cursor-pointer">
+            <option value="padrao">Ordem padrão</option>
+            <option value="titulo">Título</option>
+            <option value="autor">Autor</option>
+          </select>
+          <svg class="w-4 h-4 text-on-surface-variant pointer-events-none absolute right-2.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="m6 9 6 6 6-6"></path>
+          </svg>
+        </div>
+
+        <div role="group" aria-label="Modo de exibição" class="inline-flex items-center p-xs rounded-full bg-surface-card shadow-[0_2px_8px_rgba(31,42,36,0.05)] gap-xs">
+          <button type="button" aria-label="Visualização em grade" aria-pressed="true" class="w-7 h-7 rounded-full bg-primary-container text-primary flex items-center justify-center">
+            <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <rect x="3" y="3" width="7" height="7" rx="1.5"></rect><rect x="14" y="3" width="7" height="7" rx="1.5"></rect>
+              <rect x="3" y="14" width="7" height="7" rx="1.5"></rect><rect x="14" y="14" width="7" height="7" rx="1.5"></rect>
+            </svg>
+          </button>
+          <button type="button" aria-label="Visualização em lista" aria-pressed="false" class="w-7 h-7 rounded-full text-on-surface-variant flex items-center justify-center">
+            <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <line x1="8" y1="6" x2="21" y2="6"></line><line x1="8" y1="12" x2="21" y2="12"></line><line x1="8" y1="18" x2="21" y2="18"></line>
+              <line x1="3" y1="6" x2="3.01" y2="6"></line><line x1="3" y1="12" x2="3.01" y2="12"></line><line x1="3" y1="18" x2="3.01" y2="18"></line>
+            </svg>
+          </button>
+        </div>
+      </div>
+
+      <!-- 5. 3-Column Book Grid: Relendo (0% progress bars + non-public visibility icons) -->
+      <section aria-label="Livros em releitura" class="grid grid-cols-3 gap-card-gap pt-xs">
+        <!-- Book 1: Private (Lock icon) -->
+        <a href="../detalhe-livro/DetalheDoLivro.html" class="flex flex-col gap-xs group">
+          <div class="w-full aspect-[2/3] rounded-cover overflow-hidden shadow-[0_4px_12px_rgba(31,42,36,0.12)] bg-surface-subtle transition-transform duration-state-change group-hover:-translate-y-0.5">
+            <img src="https://lh3.googleusercontent.com/aida/ALJJyrCBAXju4kHKeZBhQ1XYQS471UIIxElycW4ak6B3r8bKi1UlEBgm5SG9idVyYWkl9Ai4LbOJh0_CHQ_a5bmNMGMizbRAIBub6KreyeAR0gbNoOf8n6BdZj5e0exTHwNwclKuLhuQswH0xnZn5WKUowp1iulJ6fE7wbCv7U5XgmgPV1AEGlqzwXYBVcV-zH5ZC_M54aE7O2GfktR05SD5_vAEMpFYESlaM864nNigfgTGm3MLl_1F-uk3Ak2FDv1H695o" alt="A Hora da Estrela" class="w-full h-full object-cover">
+          </div>
+          <div class="flex items-center gap-xs pt-xs">
+            <div class="flex-1 h-1.5 rounded-full bg-primary-container overflow-hidden">
+              <div class="h-full rounded-full bg-primary" style="width: 0%;"></div>
+            </div>
+            <span data-design-text-token="label-sm" class="font-label text-label-sm text-on-surface-variant tabular-nums">0%</span>
+            <svg class="w-3.5 h-3.5 text-on-surface-variant shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-label="Visibilidade privada">
+              <rect x="3" y="11" width="18" height="11" rx="2" ry="2"></rect><path d="M7 11V7a5 5 0 0 1 10 0v4"></path>
+            </svg>
+          </div>
+          <h2 data-design-text-token="serif-sm" class="font-serif text-serif-sm text-on-surface line-clamp-2 text-pretty">
+            A Hora da Estrela
+          </h2>
+          <p data-design-text-token="body-sm" class="font-body text-body-sm text-on-surface-variant truncate">
+            Clarice Lispector
+          </p>
+        </a>
+
+        <!-- Book 2: Followers-only (People icon) -->
+        <a href="../detalhe-livro/DetalheDoLivro.html" class="flex flex-col gap-xs group">
+          <div class="w-full aspect-[2/3] rounded-cover overflow-hidden shadow-[0_4px_12px_rgba(31,42,36,0.12)] bg-surface-subtle transition-transform duration-state-change group-hover:-translate-y-0.5">
+            <img src="https://lh3.googleusercontent.com/aida/ALJJyrCU2E6j-4QyU-PL022LU8Sld8Q7v9RpZKTatJyAWwoE_QVq8Z4FLxvH9EKnKQ7CQjoaTsigP4why_igd4R2YT2jUMu7dYp7yIC42B2gBO0QQ2Q3SPqTE45e3V7--16LUm2BEqurHbL4yBAfxGIVMLc6HdutN2p-SA8MaaIi1Hc7ur6tc70A823LEkO3MST0OC7Q1YrHiacz4XYjus-RfhxwE_JWpBAHP63rLvLP5_BIGjcIyFRccSs" alt="Cem Anos de Solidão" class="w-full h-full object-cover">
+          </div>
+          <div class="flex items-center gap-xs pt-xs">
+            <div class="flex-1 h-1.5 rounded-full bg-primary-container overflow-hidden">
+              <div class="h-full rounded-full bg-primary" style="width: 0%;"></div>
+            </div>
+            <span data-design-text-token="label-sm" class="font-label text-label-sm text-on-surface-variant tabular-nums">0%</span>
+            <svg class="w-3.5 h-3.5 text-on-surface-variant shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-label="Visível para seguidores">
+              <path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"></path><circle cx="9" cy="7" r="4"></circle><path d="M22 21v-2a4 4 0 0 0-3-3.87"></path><path d="M16 3.13a4 4 0 0 1 0 7.75"></path>
+            </svg>
+          </div>
+          <h2 data-design-text-token="serif-sm" class="font-serif text-serif-sm text-on-surface line-clamp-2 text-pretty">
+            Cem Anos de Solidão
+          </h2>
+          <p data-design-text-token="body-sm" class="font-body text-body-sm text-on-surface-variant truncate">
+            Gabriel García Márquez
+          </p>
+        </a>
+
+        <!-- Book 3: Public (no non-public icon) -->
+        <a href="../detalhe-livro/DetalheDoLivro.html" class="flex flex-col gap-xs group">
+          <div class="w-full aspect-[2/3] rounded-cover overflow-hidden shadow-[0_4px_12px_rgba(31,42,36,0.12)] bg-surface-subtle transition-transform duration-state-change group-hover:-translate-y-0.5">
+            <img src="https://lh3.googleusercontent.com/aida/ALJJyrDROdn41mhpYI0Hde7jcXHkBnUoSmzRHBOEershCv6uo9j4ahCHkhCyXaDqO8kt2K01TJL123H4aDOvkCbzw6ASwuWmdoN2Ct5SrCoQVN6fcnLiaEYhwNXYhpBDDh9KagRivaKtvfCAxGFDfQb9lGySx2_Uo73QcWJcg7KWQbuu5v6b9axWVpawwc5CJ1UvHPBe_GhFHPxRVYp2easF9aoK5t8AUsPgtUIaSJV46REaYavVz_H6v6G-I5Gr" alt="Vidas Secas" class="w-full h-full object-cover">
+          </div>
+          <div class="flex items-center gap-xs pt-xs">
+            <div class="flex-1 h-1.5 rounded-full bg-primary-container overflow-hidden">
+              <div class="h-full rounded-full bg-primary" style="width: 0%;"></div>
+            </div>
+            <span data-design-text-token="label-sm" class="font-label text-label-sm text-on-surface-variant tabular-nums">0%</span>
+          </div>
+          <h2 data-design-text-token="serif-sm" class="font-serif text-serif-sm text-on-surface line-clamp-2 text-pretty">
+            Vidas Secas
+          </h2>
+          <p data-design-text-token="body-sm" class="font-body text-body-sm text-on-surface-variant truncate">
+            Graciliano Ramos
+          </p>
+        </a>
+      </section>
+
+    </main>
+
+    <!-- 6. Mobile Bottom Navigation (6 slots, Estante active) — Shell Parity -->
+    <nav aria-label="Navegação inferior" class="lg:hidden fixed bottom-0 inset-x-0 z-30 bg-surface-card shadow-[0_-4px_20px_rgba(31,42,36,0.06)] px-sm pt-sm pb-card-gap">
+      <div class="grid grid-cols-6 items-end max-w-md mx-auto">
+        <a href="../inicio/Inicio.html" class="flex flex-col items-center gap-xs text-on-surface-variant hover:text-primary transition-colors duration-state-change">
+          <svg class="w-6 h-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m3 9 9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"></path><polyline points="9 22 9 12 15 12 15 22"></polyline></svg>
+          <span data-design-text-token="label-sm" class="font-label text-label-sm">Início</span>
+        </a>
+        <a href="#estante" aria-current="page" class="flex flex-col items-center gap-xs text-primary">
+          <svg class="w-6 h-6" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M4.5 3.75A2.25 2.25 0 0 1 6.75 1.5h12A2.25 2.25 0 0 1 21 3.75v16.5a.75.75 0 0 1-.75.75H6.75A2.25 2.25 0 0 1 4.5 18.75V3.75Zm2.25 13.5a.75.75 0 0 0 0 1.5H19.5v-1.5H6.75Z"></path></svg>
+          <span data-design-text-token="label-sm" class="font-label text-label-sm">Estante</span>
+        </a>
+        <div class="flex flex-col items-center -mt-6">
+          <a href="../buscar/Buscar.html" aria-label="Buscar livro" class="w-12 h-12 rounded-full bg-primary text-on-primary flex items-center justify-center shadow-[0_6px_16px_rgba(47,93,70,0.32)]">
+            <svg class="w-6 h-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="7"></circle><path d="m20 20-3.5-3.5"></path></svg>
+          </a>
+          <span data-design-text-token="label-sm" class="font-label text-label-sm text-primary mt-xs">Buscar</span>
+        </div>
+        <a href="../social/Social.html" class="flex flex-col items-center gap-xs text-on-surface-variant hover:text-primary transition-colors duration-state-change">
+          <svg class="w-6 h-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"></path><circle cx="9" cy="7" r="4"></circle><path d="M22 21v-2a4 4 0 0 0-3-3.87"></path><path d="M16 3.13a4 4 0 0 1 0 7.75"></path></svg>
+          <span data-design-text-token="label-sm" class="font-label text-label-sm">Social</span>
+        </a>
+        <a href="../metas/Metas.html" class="flex flex-col items-center gap-xs text-on-surface-variant hover:text-primary transition-colors duration-state-change">
+          <svg class="w-6 h-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"></circle><circle cx="12" cy="12" r="5"></circle><circle cx="12" cy="12" r="1"></circle></svg>
+          <span data-design-text-token="label-sm" class="font-label text-label-sm">Metas</span>
+        </a>
+        <a href="../perfil/Perfil.html" class="flex flex-col items-center gap-xs text-on-surface-variant hover:text-primary transition-colors duration-state-change">
+          <svg class="w-6 h-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="8" r="4"></circle><path d="M20 21a8 8 0 0 0-16 0"></path></svg>
+          <span data-design-text-token="label-sm" class="font-label text-label-sm">Perfil</span>
+        </a>
+      </div>
+    </nav>
+  </div>
+
+
+</body></html>

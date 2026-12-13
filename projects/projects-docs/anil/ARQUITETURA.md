@@ -831,7 +831,7 @@ jobs:
 
 > Copie o bloco abaixo integralmente para o Google Stitch (ou Figma AI) para gerar as telas do Instagram Clone.
 >
-> **Nota**: a paleta e a tipografia abaixo refletem o design system "Vibrant Social System" já gerado no Google Stitch (26 telas produzidas — ver [STITCH.md](STITCH-PROMPTS.md)), e não mais um ponto de partida hipotético. Use este prompt como referência para replicar/estender o design existente com consistência.
+> **Nota**: a paleta e a tipografia abaixo refletem o design system "Vibrant Social System" já gerado no Google Stitch (26 telas produzidas — ver [STITCH-PROMPTS.md](STITCH-PROMPTS.md), que agora traz também os prompts por tela em inglês), e não mais um ponto de partida hipotético. Use este prompt como referência para replicar/estender o design existente com consistência.
 
 ```
 Crie o design completo de um aplicativo mobile-first (com adaptação responsiva para tablet e web) chamado "Instagram Clone", inspirado visualmente no Instagram mas com identidade própria.

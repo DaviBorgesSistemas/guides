@@ -1,0 +1,352 @@
+<!DOCTYPE html><html lang="pt-BR"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Perfil — Painel Administrativo · Nexus Core</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'primary': '#1e3a8a',
+        'on-primary': '#ffffff',
+        'primary-light': '#3b82f6',
+        'primary-container': '#dce1ff',
+        'on-primary-container': '#00164e',
+        'accent': '#f97316',
+        'on-accent': '#0f172a',
+        'accent-container': '#ffdbca',
+        'on-accent-container': '#341100',
+        'secondary': '#475569',
+        'on-secondary': '#ffffff',
+        'foreground': '#0f172a',
+        'background': '#ffffff',
+        'surface': '#ffffff',
+        'on-surface': '#0f172a',
+        'surface-subtle': '#f8fafc',
+        'border': '#e2e8f0',
+        'border-hover': '#cbd5e1',
+        'destructive': '#dc2626',
+        'on-destructive': '#ffffff',
+        'slate-50': '#f8fafc',
+        'slate-100': '#f1f5f9',
+        'slate-200': '#e2e8f0',
+        'slate-300': '#cbd5e1',
+        'slate-400': '#94a3b8',
+        'slate-500': '#64748b',
+        'slate-600': '#475569',
+        'slate-700': '#334155',
+        'slate-800': '#1e293b',
+        'slate-900': '#0f172a',
+      },
+      borderRadius: {
+        'sm': '8px',
+        'md': '10px',
+        'DEFAULT': '12px',
+        'lg': '12px',
+        'xl': '16px',
+        'full': '9999px',
+      },
+      spacing: {
+        'micro': '4px',
+        'xs': '8px',
+        'sm': '16px',
+        'md': '24px',
+        'lg': '32px',
+        'xl': '48px',
+        '2xl': '64px',
+        'section': '96px',
+        'page-margin': '24px',
+      },
+      fontFamily: {
+        'h1': ['"Space Grotesk"', 'sans-serif'],
+        'h2': ['"Space Grotesk"', 'sans-serif'],
+        'h3': ['"Space Grotesk"', 'sans-serif'],
+        'title': ['"Space Grotesk"', 'sans-serif'],
+        'body': ['"Inter"', 'sans-serif'],
+        'small': ['"Inter"', 'sans-serif'],
+        'label': ['"Inter"', 'sans-serif'],
+        'code': ['"Space Mono"', 'monospace'],
+      },
+      fontSize: {
+        'h1-hero': ['72px', { lineHeight: '79px', letterSpacing: '-1.44px', fontWeight: '700' }],
+        'h1-hero-mobile': ['32px', { lineHeight: '38px', letterSpacing: '-0.64px', fontWeight: '700' }],
+        'h2-section': ['48px', { lineHeight: '55px', letterSpacing: '-0.96px', fontWeight: '700' }],
+        'h2-section-mobile': ['28px', { lineHeight: '34px', letterSpacing: '-0.56px', fontWeight: '700' }],
+        'h3-card': ['24px', { lineHeight: '29px', letterSpacing: '-0.24px', fontWeight: '600' }],
+        'h4-title': ['20px', { lineHeight: '24px', letterSpacing: '-0.1px', fontWeight: '600' }],
+        'body-lg': ['20px', { lineHeight: '32px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-md': ['16px', { lineHeight: '26px', letterSpacing: '0px', fontWeight: '400' }],
+        'small-md': ['14px', { lineHeight: '21px', letterSpacing: '0px', fontWeight: '500' }],
+        'label-sm': ['12px', { lineHeight: '16px', letterSpacing: '0.2px', fontWeight: '500' }],
+        'code-sm': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '400' }],
+      },
+      transitionDuration: {
+        'state-change': '150ms',
+        'surface-enter': '250ms',
+        'surface-exit': '180ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'surface-enter': '0ms',
+        'surface-exit': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'cubic-bezier(0.4, 0, 0.2, 1)',
+        'surface-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+        'surface-exit': 'cubic-bezier(0.4, 0, 1, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&amp;family=Space+Grotesk:wght@500;600;700&amp;family=Space+Mono:wght@400;700&amp;display=swap" rel="stylesheet">
+  <script src="https://unpkg.com/lucide@latest"></script>
+  <script>document.addEventListener('DOMContentLoaded', () => lucide.createIcons());</script>
+  <style>
+    [hidden] { display: none !important; }
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after { animation-duration: 0.01ms !important; transition-duration: 0.01ms !important; }
+    }
+  </style>
+</head>
+<body class="bg-slate-50 text-foreground font-body antialiased selection:bg-primary-container selection:text-on-primary-container">
+
+  <!-- HEADER FIXO (64px, fundo branco translúcido com blur) -->
+  <header class="sticky top-0 z-50 h-[64px] bg-background/85 backdrop-blur-md border-b border-border">
+    <div class="max-w-[1280px] mx-auto h-full px-md lg:px-xl flex items-center justify-between gap-md">
+      <!-- Esquerda: título + badge pill azul pequeno "Admin" -->
+      <div class="flex items-center gap-sm min-w-0">
+        <span class="font-h3 text-h4-title text-foreground truncate">Painel Administrativo</span>
+        <span data-component-id="badge-admin" data-component-type="badge" data-component-variant="status" class="inline-flex items-center px-sm py-micro rounded-full bg-primary-container text-on-primary-container shrink-0">
+          <span data-design-text-token="label-sm" class="font-label text-label-sm">Admin</span>
+        </span>
+      </div>
+
+      <!-- Direita: link "Ver portfólio" + botão "Sair" -->
+      <div class="flex items-center gap-sm shrink-0">
+        <a href="../portfolio-home/PortfolioHome.html" class="inline-flex items-center gap-xs px-sm py-xs rounded-md font-small text-small-md text-secondary hover:text-primary hover:bg-slate-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary-light transition-colors duration-state-change">
+          <i data-lucide="external-link" aria-hidden="true" class="w-[20px] h-[20px] stroke-[1.75]"></i>
+          <span class="hidden sm:inline">Ver portfólio</span>
+        </a>
+
+        <a href="../admin-login/AdminLogin.html" class="inline-flex items-center gap-xs px-sm py-xs rounded-md border border-border bg-surface font-small text-small-md text-foreground hover:border-border-hover hover:text-destructive focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary-light transition-colors duration-state-change">
+          <i data-lucide="log-out" aria-hidden="true" class="w-[20px] h-[20px] stroke-[1.75]"></i>
+          <span>Sair</span>
+        </a>
+      </div>
+    </div>
+  </header>
+
+  <!-- LAYOUT SIDEBAR + CONTEÚDO -->
+  <div class="max-w-[1280px] mx-auto min-h-[calc(1024px-64px)] px-md lg:px-xl py-lg grid grid-cols-1 lg:grid-cols-[208px_1fr] gap-lg items-start" data-stitch-vh="min-h-[calc(1024px-64px)]===min-h-[calc(100vh-64px)]">
+
+    <!-- SIDEBAR ESQUERDA FIXA (~208px, sticky no scroll) -->
+    <aside aria-label="Menu do painel administrativo" class="lg:sticky lg:top-[88px] w-full">
+      <nav class="flex lg:flex-col gap-xs overflow-x-auto lg:overflow-visible pb-xs lg:pb-0">
+        <a href="#perfil" aria-current="page" class="inline-flex items-center gap-sm px-sm py-sm rounded-lg bg-primary text-on-primary shadow-[0_1px_3px_rgba(0,0,0,0.1)] shrink-0 transition-colors duration-state-change">
+          <i data-lucide="user" aria-hidden="true" class="w-[20px] h-[20px] stroke-[1.75]"></i>
+          <span data-design-text-token="small-md" class="font-small text-small-md">Perfil</span>
+        </a>
+
+        <a href="#projetos" class="inline-flex items-center gap-sm px-sm py-sm rounded-lg bg-transparent text-secondary hover:bg-slate-100 hover:text-foreground shrink-0 transition-colors duration-state-change">
+          <i data-lucide="folder" aria-hidden="true" class="w-[20px] h-[20px] stroke-[1.75]"></i>
+          <span data-design-text-token="small-md" class="font-small text-small-md">Projetos</span>
+        </a>
+
+        <a href="#experiencias" class="inline-flex items-center gap-sm px-sm py-sm rounded-lg bg-transparent text-secondary hover:bg-slate-100 hover:text-foreground shrink-0 transition-colors duration-state-change">
+          <i data-lucide="briefcase" aria-hidden="true" class="w-[20px] h-[20px] stroke-[1.75]"></i>
+          <span data-design-text-token="small-md" class="font-small text-small-md">Experiências</span>
+        </a>
+
+        <a href="#habilidades" class="inline-flex items-center gap-sm px-sm py-sm rounded-lg bg-transparent text-secondary hover:bg-slate-100 hover:text-foreground shrink-0 transition-colors duration-state-change">
+          <i data-lucide="zap" aria-hidden="true" class="w-[20px] h-[20px] stroke-[1.75]"></i>
+          <span data-design-text-token="small-md" class="font-small text-small-md">Habilidades</span>
+        </a>
+      </nav>
+    </aside>
+
+    <!-- ÁREA DE CONTEÚDO À DIREITA DA SIDEBAR -->
+    <main class="min-w-0 flex flex-col gap-lg">
+      <!-- Barra superior da aba ativa -->
+      <div class="flex items-center justify-between gap-md pb-md border-b border-border">
+        <div class="flex flex-col gap-micro">
+          <h1 class="font-h1 text-h2-section-mobile md:text-h2-section text-foreground">Perfil</h1>
+          <p class="font-body text-body-md text-secondary">
+            Gerencie as informações públicas exibidas no cabeçalho e na seção inicial do portfólio.
+          </p>
+        </div>
+
+        <button id="save-btn" type="button" data-component-id="button-primary" data-component-type="button" data-component-variant="primary" class="inline-flex items-center justify-center gap-xs px-md py-sm rounded-md bg-primary text-on-primary shadow-[0_1px_3px_rgba(0,0,0,0.1)] hover:bg-primary-light active:scale-[0.98] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary-light focus-visible:ring-offset-2 shrink-0 transition-all duration-state-change">
+          <i id="save-icon" data-lucide="save" aria-hidden="true" class="w-[20px] h-[20px] stroke-[1.75]"></i>
+          <span id="save-label" data-design-text-token="small-md" class="font-small text-small-md">Salvar</span>
+        </button>
+      </div>
+
+      <!-- Formulário principal (largura média max ~640px) -->
+      <div class="w-full max-w-[640px] flex flex-col gap-lg">
+        <section aria-label="Dados do perfil" class="bg-surface border border-border rounded-lg p-lg shadow-[0_1px_3px_rgba(0,0,0,0.1)] flex flex-col gap-md">
+          <label data-component-id="input-field-text" data-component-type="input-field" data-component-variant="text" class="flex flex-col gap-xs">
+            <span data-design-text-token="small-md" class="font-small text-small-md text-foreground">Nome</span>
+            <input type="text" value="Lucas Andrade" class="w-full px-sm py-xs rounded-sm bg-surface border border-border text-foreground font-body text-body-md hover:border-border-hover focus:border-primary focus:ring-2 focus:ring-primary-container focus-visible:ring-2 focus-visible:ring-primary focus:outline-none transition-all duration-state-change">
+          </label>
+
+          <label class="flex flex-col gap-xs">
+            <span data-design-text-token="small-md" class="font-small text-small-md text-foreground">Título profissional</span>
+            <textarea rows="2" class="w-full px-sm py-xs rounded-sm bg-surface border border-border text-foreground font-body text-body-md hover:border-border-hover focus:border-primary focus:ring-2 focus:ring-primary-container focus-visible:ring-2 focus-visible:ring-primary focus:outline-none transition-all duration-state-change">Desenvolvedor Full Stack</textarea>
+          </label>
+
+          <label class="flex flex-col gap-xs">
+            <span data-design-text-token="small-md" class="font-small text-small-md text-foreground">Subtítulo</span>
+            <textarea rows="3" class="w-full px-sm py-xs rounded-sm bg-surface border border-border text-foreground font-body text-body-md hover:border-border-hover focus:border-primary focus:ring-2 focus:ring-primary-container focus-visible:ring-2 focus-visible:ring-primary focus:outline-none transition-all duration-state-change">Projeto e construo aplicações web rápidas, APIs distribuídas resilientes e interfaces claras que transformam complexidade técnica em produtos confiáveis.</textarea>
+          </label>
+
+          <label data-component-id="input-field-icon" data-component-type="input-field" data-component-variant="with-icon" class="flex flex-col gap-xs">
+            <span data-design-text-token="small-md" class="font-small text-small-md text-foreground">GitHub URL</span>
+            <div class="relative flex items-center">
+              <span aria-hidden="true" class="absolute left-sm text-primary pointer-events-none flex items-center">
+                <i data-lucide="github" class="w-[20px] h-[20px] stroke-[1.75]"></i>
+              </span>
+              <input type="url" value="https://github.com/lucasandrade-dev" class="w-full pl-xl pr-sm py-xs rounded-sm bg-surface border border-border text-foreground font-body text-body-md hover:border-border-hover focus:border-primary focus:ring-2 focus:ring-primary-container focus-visible:ring-2 focus-visible:ring-primary focus:outline-none transition-all duration-state-change">
+            </div>
+          </label>
+
+          <label data-component-id="input-field-icon" data-component-type="input-field" data-component-variant="with-icon" class="flex flex-col gap-xs">
+            <span data-design-text-token="small-md" class="font-small text-small-md text-foreground">LinkedIn URL</span>
+            <div class="relative flex items-center">
+              <span aria-hidden="true" class="absolute left-sm text-primary pointer-events-none flex items-center">
+                <i data-lucide="linkedin" class="w-[20px] h-[20px] stroke-[1.75]"></i>
+              </span>
+              <input type="url" value="https://linkedin.com/in/lucasandrade" class="w-full pl-xl pr-sm py-xs rounded-sm bg-surface border border-border text-foreground font-body text-body-md hover:border-border-hover focus:border-primary focus:ring-2 focus:ring-primary-container focus-visible:ring-2 focus-visible:ring-primary focus:outline-none transition-all duration-state-change">
+            </div>
+          </label>
+
+          <label data-component-id="input-field-icon" data-component-type="input-field" data-component-variant="with-icon" class="flex flex-col gap-xs">
+            <span data-design-text-token="small-md" class="font-small text-small-md text-foreground">E-mail</span>
+            <div class="relative flex items-center">
+              <span aria-hidden="true" class="absolute left-sm text-primary pointer-events-none flex items-center">
+                <i data-lucide="mail" class="w-[20px] h-[20px] stroke-[1.75]"></i>
+              </span>
+              <input type="email" value="lucas@nexuscore.dev" inputmode="email" class="w-full pl-xl pr-sm py-xs rounded-sm bg-surface border border-border text-foreground font-body text-body-md hover:border-border-hover focus:border-primary focus:ring-2 focus:ring-primary-container focus-visible:ring-2 focus-visible:ring-primary focus:outline-none transition-all duration-state-change">
+            </div>
+          </label>
+
+          <label data-component-id="input-field-icon" data-component-type="input-field" data-component-variant="with-icon" class="flex flex-col gap-xs">
+            <span data-design-text-token="small-md" class="font-small text-small-md text-foreground">Localização</span>
+            <div class="relative flex items-center">
+              <span aria-hidden="true" class="absolute left-sm text-primary pointer-events-none flex items-center">
+                <i data-lucide="map-pin" class="w-[20px] h-[20px] stroke-[1.75]"></i>
+              </span>
+              <input type="text" value="São Paulo, Brasil · Remoto" class="w-full pl-xl pr-sm py-xs rounded-sm bg-surface border border-border text-foreground font-body text-body-md hover:border-border-hover focus:border-primary focus:ring-2 focus:ring-primary-container focus-visible:ring-2 focus-visible:ring-primary focus:outline-none transition-all duration-state-change">
+            </div>
+          </label>
+
+          <!-- Toggle switch "Disponível para novos projetos" -->
+          <div class="flex items-center justify-between gap-md pt-sm border-t border-border">
+            <div class="flex flex-col gap-micro">
+              <span id="availability-label" data-design-text-token="small-md" class="font-small text-small-md text-foreground">Disponível para novos projetos</span>
+              <span data-design-text-token="label-sm" class="font-label text-label-sm text-secondary">Exibe o indicador de disponibilidade no portfólio público.</span>
+            </div>
+            <button id="availability-toggle" type="button" role="switch" aria-checked="true" aria-labelledby="availability-label" class="relative inline-flex items-center w-12 h-6 p-micro rounded-full bg-primary transition-colors duration-state-change focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary-light focus-visible:ring-offset-2 shrink-0">
+              <span id="availability-knob" class="inline-block w-4 h-4 rounded-full bg-surface shadow-[0_1px_3px_rgba(0,0,0,0.1)] translate-x-6 transition-transform duration-state-change"></span>
+            </button>
+          </div>
+        </section>
+
+        <!-- Seção "Estatísticas" -->
+        <section aria-labelledby="stats-heading" class="bg-surface border border-border rounded-lg p-lg shadow-[0_1px_3px_rgba(0,0,0,0.1)] flex flex-col gap-md">
+          <h3 id="stats-heading" class="font-h3 text-h3-card text-foreground">Estatísticas</h3>
+          <div class="grid grid-cols-1 md:grid-cols-3 gap-md">
+            <div class="p-sm rounded-lg bg-slate-50 border border-border flex flex-col gap-sm">
+              <label class="flex flex-col gap-micro">
+                <span data-design-text-token="label-sm" class="font-label text-label-sm text-secondary">Valor</span>
+                <input type="text" value="5+" class="w-full px-sm py-xs rounded-sm bg-surface border border-border text-foreground font-body text-body-md tabular-nums hover:border-border-hover focus:border-primary focus:ring-2 focus:ring-primary-container focus-visible:ring-2 focus-visible:ring-primary focus:outline-none transition-all duration-state-change">
+              </label>
+              <label class="flex flex-col gap-micro">
+                <span data-design-text-token="label-sm" class="font-label text-label-sm text-secondary">Label</span>
+                <input type="text" value="Anos de experiência" class="w-full px-sm py-xs rounded-sm bg-surface border border-border text-foreground font-body text-body-md hover:border-border-hover focus:border-primary focus:ring-2 focus:ring-primary-container focus-visible:ring-2 focus-visible:ring-primary focus:outline-none transition-all duration-state-change">
+              </label>
+            </div>
+
+            <div class="p-sm rounded-lg bg-slate-50 border border-border flex flex-col gap-sm">
+              <label class="flex flex-col gap-micro">
+                <span data-design-text-token="label-sm" class="font-label text-label-sm text-secondary">Valor</span>
+                <input type="text" value="50+" class="w-full px-sm py-xs rounded-sm bg-surface border border-border text-foreground font-body text-body-md tabular-nums hover:border-border-hover focus:border-primary focus:ring-2 focus:ring-primary-container focus-visible:ring-2 focus-visible:ring-primary focus:outline-none transition-all duration-state-change">
+              </label>
+              <label class="flex flex-col gap-micro">
+                <span data-design-text-token="label-sm" class="font-label text-label-sm text-secondary">Label</span>
+                <input type="text" value="Projetos concluídos" class="w-full px-sm py-xs rounded-sm bg-surface border border-border text-foreground font-body text-body-md hover:border-border-hover focus:border-primary focus:ring-2 focus:ring-primary-container focus-visible:ring-2 focus-visible:ring-primary focus:outline-none transition-all duration-state-change">
+              </label>
+            </div>
+
+            <div class="p-sm rounded-lg bg-slate-50 border border-border flex flex-col gap-sm">
+              <label class="flex flex-col gap-micro">
+                <span data-design-text-token="label-sm" class="font-label text-label-sm text-secondary">Valor</span>
+                <input type="text" value="20+" class="w-full px-sm py-xs rounded-sm bg-surface border border-border text-foreground font-body text-body-md tabular-nums hover:border-border-hover focus:border-primary focus:ring-2 focus:ring-primary-container focus-visible:ring-2 focus-visible:ring-primary focus:outline-none transition-all duration-state-change">
+              </label>
+              <label class="flex flex-col gap-micro">
+                <span data-design-text-token="label-sm" class="font-label text-label-sm text-secondary">Label</span>
+                <input type="text" value="Clientes satisfeitos" class="w-full px-sm py-xs rounded-sm bg-surface border border-border text-foreground font-body text-body-md hover:border-border-hover focus:border-primary focus:ring-2 focus:ring-primary-container focus-visible:ring-2 focus-visible:ring-primary focus:outline-none transition-all duration-state-change">
+              </label>
+            </div>
+          </div>
+        </section>
+      </div>
+    </main>
+  </div>
+
+  <script>
+    const saveBtn = document.getElementById('save-btn');
+    const saveLabel = document.getElementById('save-label');
+    let saveTimer = null;
+
+    if (saveBtn && saveLabel) {
+      saveBtn.addEventListener('click', () => {
+        if (saveTimer) clearTimeout(saveTimer);
+        saveBtn.style.backgroundColor = '#16a34a';
+        saveBtn.style.color = '#ffffff';
+        saveLabel.textContent = 'Salvo!';
+        const icon = saveBtn.querySelector('svg, i');
+        if (icon) {
+          icon.setAttribute('data-lucide', 'check');
+          lucide.createIcons();
+        }
+
+        saveTimer = setTimeout(() => {
+          saveBtn.style.backgroundColor = '';
+          saveBtn.style.color = '';
+          saveLabel.textContent = 'Salvar';
+          const currentIcon = saveBtn.querySelector('svg, i');
+          if (currentIcon) {
+            currentIcon.setAttribute('data-lucide', 'save');
+            lucide.createIcons();
+          }
+        }, 2500);
+      });
+    }
+
+    const toggleBtn = document.getElementById('availability-toggle');
+    const toggleKnob = document.getElementById('availability-knob');
+    if (toggleBtn && toggleKnob) {
+      toggleBtn.addEventListener('click', () => {
+        const isChecked = toggleBtn.getAttribute('aria-checked') === 'true';
+        const nextChecked = !isChecked;
+        toggleBtn.setAttribute('aria-checked', String(nextChecked));
+        if (nextChecked) {
+          toggleBtn.classList.remove('bg-slate-300');
+          toggleBtn.classList.add('bg-primary');
+          toggleKnob.classList.add('translate-x-6');
+        } else {
+          toggleBtn.classList.remove('bg-primary');
+          toggleBtn.classList.add('bg-slate-300');
+          toggleKnob.classList.remove('translate-x-6');
+        }
+      });
+    }
+  </script>
+
+
+</body></html>

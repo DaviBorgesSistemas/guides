@@ -1,0 +1,402 @@
+<!DOCTYPE html><html lang="pt-BR"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Configurações do site — Painel Administrativo · Nexus Core</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'primary': '#1e3a8a',
+        'on-primary': '#ffffff',
+        'primary-light': '#3b82f6',
+        'primary-container': '#dce1ff',
+        'on-primary-container': '#00164e',
+        'accent': '#f97316',
+        'on-accent': '#0f172a',
+        'accent-container': '#ffdbca',
+        'on-accent-container': '#341100',
+        'secondary': '#475569',
+        'on-secondary': '#ffffff',
+        'foreground': '#0f172a',
+        'background': '#ffffff',
+        'surface': '#ffffff',
+        'on-surface': '#0f172a',
+        'surface-subtle': '#f8fafc',
+        'border': '#e2e8f0',
+        'border-hover': '#cbd5e1',
+        'destructive': '#dc2626',
+        'on-destructive': '#ffffff',
+        'slate-50': '#f8fafc',
+        'slate-100': '#f1f5f9',
+        'slate-200': '#e2e8f0',
+        'slate-300': '#cbd5e1',
+        'slate-400': '#94a3b8',
+        'slate-500': '#64748b',
+        'slate-600': '#475569',
+        'slate-700': '#334155',
+        'slate-800': '#1e293b',
+        'slate-900': '#0f172a',
+      },
+      borderRadius: {
+        'sm': '8px',
+        'md': '10px',
+        'DEFAULT': '12px',
+        'lg': '12px',
+        'xl': '16px',
+        'full': '9999px',
+      },
+      spacing: {
+        'micro': '4px',
+        'xs': '8px',
+        'sm': '16px',
+        'md': '24px',
+        'lg': '32px',
+        'xl': '48px',
+        '2xl': '64px',
+        'section': '96px',
+        'page-margin': '24px',
+      },
+      fontFamily: {
+        'h1': ['"Space Grotesk"', 'sans-serif'],
+        'h2': ['"Space Grotesk"', 'sans-serif'],
+        'h3': ['"Space Grotesk"', 'sans-serif'],
+        'title': ['"Space Grotesk"', 'sans-serif'],
+        'body': ['"Inter"', 'sans-serif'],
+        'small': ['"Inter"', 'sans-serif'],
+        'label': ['"Inter"', 'sans-serif'],
+        'code': ['"Space Mono"', 'monospace'],
+      },
+      fontSize: {
+        'h1-hero': ['72px', { lineHeight: '79px', letterSpacing: '-1.44px', fontWeight: '700' }],
+        'h1-hero-mobile': ['32px', { lineHeight: '38px', letterSpacing: '-0.64px', fontWeight: '700' }],
+        'h2-section': ['48px', { lineHeight: '55px', letterSpacing: '-0.96px', fontWeight: '700' }],
+        'h2-section-mobile': ['28px', { lineHeight: '34px', letterSpacing: '-0.56px', fontWeight: '700' }],
+        'h3-card': ['24px', { lineHeight: '29px', letterSpacing: '-0.24px', fontWeight: '600' }],
+        'h4-title': ['20px', { lineHeight: '24px', letterSpacing: '-0.1px', fontWeight: '600' }],
+        'body-lg': ['20px', { lineHeight: '32px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-md': ['16px', { lineHeight: '26px', letterSpacing: '0px', fontWeight: '400' }],
+        'small-md': ['14px', { lineHeight: '21px', letterSpacing: '0px', fontWeight: '500' }],
+        'label-sm': ['12px', { lineHeight: '16px', letterSpacing: '0.2px', fontWeight: '500' }],
+        'code-sm': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '400' }],
+      },
+      transitionDuration: {
+        'state-change': '150ms',
+        'surface-enter': '250ms',
+        'surface-exit': '180ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'surface-enter': '0ms',
+        'surface-exit': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'cubic-bezier(0.4, 0, 0.2, 1)',
+        'surface-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+        'surface-exit': 'cubic-bezier(0.4, 0, 1, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&amp;family=Space+Grotesk:wght@500;600;700&amp;family=Space+Mono:wght@400;700&amp;display=swap" rel="stylesheet">
+  <script src="https://unpkg.com/lucide@latest"></script>
+  <script>document.addEventListener('DOMContentLoaded', () => lucide.createIcons());</script>
+  <style>
+    [hidden] { display: none !important; }
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after { animation-duration: 0.01ms !important; transition-duration: 0.01ms !important; }
+    }
+  </style>
+</head>
+<body class="bg-slate-50 text-foreground font-body antialiased selection:bg-primary-container selection:text-on-primary-container">
+
+  <!-- HEADER FIXO (64px, fundo branco translúcido com blur) -->
+  <header class="sticky top-0 z-40 h-[64px] bg-background/85 backdrop-blur-md border-b border-border">
+    <div class="max-w-[1280px] mx-auto h-full px-md lg:px-xl flex items-center justify-between gap-md">
+      <div class="flex items-center gap-sm min-w-0">
+        <span class="font-h3 text-h4-title text-foreground truncate">Painel Administrativo</span>
+        <span data-component-id="badge-admin" data-component-type="badge" data-component-variant="status" class="inline-flex items-center px-sm py-micro rounded-full bg-primary-container text-on-primary-container shrink-0">
+          <span data-design-text-token="label-sm" class="font-label text-label-sm">Admin</span>
+        </span>
+      </div>
+
+      <div class="flex items-center gap-sm shrink-0">
+        <a href="../portfolio-home/PortfolioHome.html" class="inline-flex items-center gap-xs px-sm py-xs rounded-md font-small text-small-md text-secondary hover:text-primary hover:bg-slate-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary-light transition-colors duration-state-change">
+          <i data-lucide="external-link" aria-hidden="true" class="w-[20px] h-[20px] stroke-[1.75]"></i>
+          <span class="hidden sm:inline">Ver portfólio</span>
+        </a>
+
+        <a href="../admin-login/AdminLogin.html" class="inline-flex items-center gap-xs px-sm py-xs rounded-md border border-border bg-surface font-small text-small-md text-foreground hover:border-border-hover hover:text-destructive focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary-light transition-colors duration-state-change">
+          <i data-lucide="log-out" aria-hidden="true" class="w-[20px] h-[20px] stroke-[1.75]"></i>
+          <span>Sair</span>
+        </a>
+      </div>
+    </div>
+  </header>
+
+  <!-- LAYOUT SIDEBAR + CONTEÚDO -->
+  <div class="max-w-[1280px] mx-auto min-h-[calc(1024px-64px)] px-md lg:px-xl py-lg grid grid-cols-1 lg:grid-cols-[208px_1fr] gap-lg items-start" data-stitch-vh="min-h-[calc(1024px-64px)]===min-h-[calc(100vh-64px)]">
+
+    <!-- SIDEBAR ESQUERDA FIXA (~208px) -->
+    <aside aria-label="Menu do painel administrativo" class="lg:sticky lg:top-[88px] w-full">
+      <nav class="flex lg:flex-col gap-xs overflow-x-auto lg:overflow-visible pb-xs lg:pb-0">
+        <a href="../admin-perfil/AdminPerfil.html" class="inline-flex items-center gap-sm px-sm py-sm rounded-lg bg-transparent text-secondary hover:bg-slate-100 hover:text-foreground shrink-0 transition-colors duration-state-change">
+          <i data-lucide="user" aria-hidden="true" class="w-[20px] h-[20px] stroke-[1.75]"></i>
+          <span data-design-text-token="small-md" class="font-small text-small-md">Perfil</span>
+        </a>
+
+        <a href="../admin-projetos/AdminProjetos.html" class="inline-flex items-center gap-sm px-sm py-sm rounded-lg bg-transparent text-secondary hover:bg-slate-100 hover:text-foreground shrink-0 transition-colors duration-state-change">
+          <i data-lucide="folder" aria-hidden="true" class="w-[20px] h-[20px] stroke-[1.75]"></i>
+          <span data-design-text-token="small-md" class="font-small text-small-md">Projetos</span>
+        </a>
+
+        <a href="../admin-experiencias/AdminExperiencias.html" class="inline-flex items-center gap-sm px-sm py-sm rounded-lg bg-transparent text-secondary hover:bg-slate-100 hover:text-foreground shrink-0 transition-colors duration-state-change">
+          <i data-lucide="briefcase" aria-hidden="true" class="w-[20px] h-[20px] stroke-[1.75]"></i>
+          <span data-design-text-token="small-md" class="font-small text-small-md">Experiências</span>
+        </a>
+
+        <a href="../admin-habilidades/AdminHabilidades.html" class="inline-flex items-center gap-sm px-sm py-sm rounded-lg bg-transparent text-secondary hover:bg-slate-100 hover:text-foreground shrink-0 transition-colors duration-state-change">
+          <i data-lucide="zap" aria-hidden="true" class="w-[20px] h-[20px] stroke-[1.75]"></i>
+          <span data-design-text-token="small-md" class="font-small text-small-md">Habilidades</span>
+        </a>
+
+        <a href="../admin-conta/AdminConta.html" class="inline-flex items-center gap-sm px-sm py-sm rounded-lg bg-transparent text-secondary hover:bg-slate-100 hover:text-foreground shrink-0 transition-colors duration-state-change">
+          <i data-lucide="shield" aria-hidden="true" class="w-[20px] h-[20px] stroke-[1.75]"></i>
+          <span data-design-text-token="small-md" class="font-small text-small-md">Conta</span>
+        </a>
+
+        <a href="../admin-equipe/AdminEquipe.html" class="inline-flex items-center gap-sm px-sm py-sm rounded-lg bg-transparent text-secondary hover:bg-slate-100 hover:text-foreground shrink-0 transition-colors duration-state-change">
+          <i data-lucide="users" aria-hidden="true" class="w-[20px] h-[20px] stroke-[1.75]"></i>
+          <span data-design-text-token="small-md" class="font-small text-small-md">Equipe</span>
+        </a>
+
+        <a href="../admin-analytics/AdminAnalytics.html" class="inline-flex items-center gap-sm px-sm py-sm rounded-lg bg-transparent text-secondary hover:bg-slate-100 hover:text-foreground shrink-0 transition-colors duration-state-change">
+          <i data-lucide="bar-chart-2" aria-hidden="true" class="w-[20px] h-[20px] stroke-[1.75]"></i>
+          <span data-design-text-token="small-md" class="font-small text-small-md">Analytics</span>
+        </a>
+
+        <a href="../admin-blog/AdminBlog.html" class="inline-flex items-center gap-sm px-sm py-sm rounded-lg bg-transparent text-secondary hover:bg-slate-100 hover:text-foreground shrink-0 transition-colors duration-state-change">
+          <i data-lucide="file-text" aria-hidden="true" class="w-[20px] h-[20px] stroke-[1.75]"></i>
+          <span data-design-text-token="small-md" class="font-small text-small-md">Blog</span>
+        </a>
+
+        <a href="../admin-depoimentos/AdminDepoimentos.html" class="inline-flex items-center gap-sm px-sm py-sm rounded-lg bg-transparent text-secondary hover:bg-slate-100 hover:text-foreground shrink-0 transition-colors duration-state-change">
+          <i data-lucide="quote" aria-hidden="true" class="w-[20px] h-[20px] stroke-[1.75]"></i>
+          <span data-design-text-token="small-md" class="font-small text-small-md">Depoimentos</span>
+        </a>
+
+        <a href="../admin-midia/AdminMidia.html" class="inline-flex items-center gap-sm px-sm py-sm rounded-lg bg-transparent text-secondary hover:bg-slate-100 hover:text-foreground shrink-0 transition-colors duration-state-change">
+          <i data-lucide="image" aria-hidden="true" class="w-[20px] h-[20px] stroke-[1.75]"></i>
+          <span data-design-text-token="small-md" class="font-small text-small-md">Mídia</span>
+        </a>
+
+        <a href="#configuracoes" aria-current="page" class="inline-flex items-center gap-sm px-sm py-sm rounded-lg bg-primary text-on-primary shadow-[0_1px_3px_rgba(0,0,0,0.1)] shrink-0 transition-colors duration-state-change">
+          <i data-lucide="settings" aria-hidden="true" class="w-[20px] h-[20px] stroke-[1.75]"></i>
+          <span data-design-text-token="small-md" class="font-small text-small-md">Configurações</span>
+        </a>
+      </nav>
+    </aside>
+
+    <!-- ÁREA DE CONTEÚDO -->
+    <main id="configuracoes" class="min-w-0 flex flex-col gap-lg">
+
+      <!-- Cabeçalho + Abas horizontais -->
+      <div class="flex flex-col gap-md">
+        <div class="flex flex-col gap-micro">
+          <h1 class="font-h1 text-h2-section-mobile md:text-h3-card text-foreground">Configurações do site</h1>
+          <p class="font-body text-body-md text-secondary">
+            Gerencie o endereço público, domínio personalizado, SEO e integrações do portfólio.
+          </p>
+        </div>
+
+        <!-- Navegação secundária em abas horizontais -->
+        <div role="tablist" aria-label="Seções de configuração" class="flex items-center gap-lg border-b border-border overflow-x-auto">
+          <button type="button" role="tab" data-tab="geral" aria-selected="false" class="pb-sm border-b-2 border-transparent font-small text-small-md text-secondary hover:text-foreground whitespace-nowrap transition-colors duration-state-change focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary">
+            Geral
+          </button>
+          <button type="button" role="tab" data-tab="dominio" aria-selected="true" class="pb-sm border-b-2 border-primary font-small text-small-md text-primary whitespace-nowrap transition-colors duration-state-change focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary">
+            Domínio
+          </button>
+          <button type="button" role="tab" data-tab="seo" aria-selected="false" class="pb-sm border-b-2 border-transparent font-small text-small-md text-secondary hover:text-foreground whitespace-nowrap transition-colors duration-state-change focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary">
+            SEO
+          </button>
+          <button type="button" role="tab" data-tab="integracoes" aria-selected="false" class="pb-sm border-b-2 border-transparent font-small text-small-md text-secondary hover:text-foreground whitespace-nowrap transition-colors duration-state-change focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary">
+            Integrações
+          </button>
+        </div>
+      </div>
+
+      <!-- ABA ATIVA: DOMÍNIO -->
+      <div id="tab-panel-dominio" role="tabpanel" class="w-full max-w-[760px] flex flex-col gap-lg">
+
+        <!-- Card 1: Domínio padrão -->
+        <section aria-labelledby="default-domain-title" class="rounded-lg border border-border bg-surface p-lg shadow-[0_1px_3px_rgba(0,0,0,0.1)] flex flex-col gap-md">
+          <div class="flex flex-col gap-micro">
+            <h2 id="default-domain-title" class="font-h3 text-h4-title text-foreground">Domínio padrão</h2>
+            <p class="font-body text-body-md text-secondary">
+              Seu portfólio fica disponível gratuitamente neste endereço desde a publicação.
+            </p>
+          </div>
+
+          <div class="rounded-md border border-border bg-slate-50 p-sm flex flex-col sm:flex-row sm:items-center justify-between gap-sm">
+            <div class="flex items-center gap-xs min-w-0">
+              <i data-lucide="globe" aria-hidden="true" class="w-4 h-4 text-primary shrink-0 stroke-[1.75]"></i>
+              <span class="font-code text-code-sm text-foreground truncate">nexuscore.app/davi-borges</span>
+            </div>
+
+            <div class="flex items-center gap-xs shrink-0">
+              <button id="copy-domain-btn" type="button" class="inline-flex items-center gap-micro px-sm py-xs rounded-sm border border-border bg-surface font-small text-small-md text-foreground hover:border-border-hover hover:bg-slate-100 transition-colors duration-state-change">
+                <i data-lucide="copy" aria-hidden="true" class="w-4 h-4 text-secondary stroke-[1.75]"></i>
+                <span id="copy-domain-label">Copiar link</span>
+              </button>
+
+              <button type="button" class="inline-flex items-center px-sm py-xs rounded-sm border border-border bg-surface font-small text-small-md text-foreground hover:border-border-hover hover:bg-slate-100 transition-colors duration-state-change">
+                Alterar slug
+              </button>
+            </div>
+          </div>
+        </section>
+
+        <!-- Card 2: Domínio customizado (Pro) -->
+        <section aria-labelledby="custom-domain-title" class="rounded-lg border border-border bg-surface p-lg shadow-[0_1px_3px_rgba(0,0,0,0.1)] flex flex-col gap-md">
+          <div class="flex flex-wrap items-center justify-between gap-sm">
+            <div class="flex items-center gap-xs">
+              <h2 id="custom-domain-title" class="font-h3 text-h4-title text-foreground">Domínio customizado</h2>
+              <span class="inline-flex items-center px-xs py-micro rounded-full bg-accent text-on-accent font-label text-label-sm">
+                Pro
+              </span>
+            </div>
+
+            <!-- Status badge -->
+            <span id="dns-status-pending" class="inline-flex items-center gap-micro px-sm py-micro rounded-full bg-accent-container text-on-accent-container font-label text-label-sm">
+              <span class="w-1.5 h-1.5 rounded-full bg-accent" aria-hidden="true"></span>
+              <span>Aguardando verificação</span>
+            </span>
+            <span id="dns-status-connected" hidden class="inline-flex items-center gap-micro px-sm py-micro rounded-full font-label text-label-sm" style="background-color: #dcfce7; color: #166534;">
+              <span class="w-1.5 h-1.5 rounded-full" style="background-color: #16a34a;" aria-hidden="true"></span>
+              <span>Conectado</span>
+            </span>
+          </div>
+
+          <p class="font-body text-body-md text-secondary">
+            Conecte seu próprio domínio com certificado SSL automático incluído.
+          </p>
+
+          <!-- Campo domínio + Verificar -->
+          <div class="flex flex-col sm:flex-row items-stretch sm:items-center gap-sm">
+            <input type="text" aria-label="Domínio customizado" value="www.daviborges.dev" placeholder="www.seudominio.com" class="flex-1 px-sm py-xs rounded-sm bg-surface border border-border text-foreground font-code text-code-sm placeholder:text-slate-400 hover:border-border-hover focus:border-primary focus:ring-2 focus:ring-primary-container focus:outline-none transition-all duration-state-change">
+            <button id="verify-dns-btn" type="button" data-component-id="button-primary" data-component-type="button" data-component-variant="primary" class="inline-flex items-center justify-center px-md py-xs rounded-md bg-primary text-on-primary shadow-[0_1px_3px_rgba(0,0,0,0.1)] hover:bg-primary-light focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary-light focus-visible:ring-offset-2 transition-colors duration-state-change shrink-0">
+              <span data-design-text-token="small-md" class="font-small text-small-md">Verificar</span>
+            </button>
+          </div>
+
+          <!-- Instruções DNS + Tabela -->
+          <div class="pt-sm border-t border-border flex flex-col gap-sm">
+            <div class="flex flex-col gap-micro">
+              <h3 class="font-small text-small-md text-foreground">Passo a passo para configurar o DNS</h3>
+              <p class="font-label text-label-sm text-secondary">
+                1. Acesse o painel do seu provedor de domínio (Registro.br, Cloudflare, GoDaddy). 2. Adicione os registros abaixo e clique em Verificar.
+              </p>
+            </div>
+
+            <div class="rounded-md border border-border overflow-x-auto">
+              <table class="w-full text-left border-collapse min-w-[460px]">
+                <thead>
+                  <tr class="bg-slate-50 border-b border-border">
+                    <th scope="col" class="px-sm py-xs font-label text-label-sm text-secondary uppercase tracking-wider">Tipo</th>
+                    <th scope="col" class="px-sm py-xs font-label text-label-sm text-secondary uppercase tracking-wider">Nome</th>
+                    <th scope="col" class="px-sm py-xs font-label text-label-sm text-secondary uppercase tracking-wider">Valor</th>
+                  </tr>
+                </thead>
+                <tbody class="divide-y divide-border">
+                  <tr>
+                    <td class="px-sm py-xs font-code text-code-sm text-primary">CNAME</td>
+                    <td class="px-sm py-xs font-code text-code-sm text-foreground">www</td>
+                    <td class="px-sm py-xs font-code text-code-sm text-foreground">cname.nexuscore.app</td>
+                  </tr>
+                  <tr>
+                    <td class="px-sm py-xs font-code text-code-sm text-primary">A</td>
+                    <td class="px-sm py-xs font-code text-code-sm text-foreground">@</td>
+                    <td class="px-sm py-xs font-code text-code-sm text-foreground">76.76.21.21</td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </section>
+      </div>
+
+      <!-- Abas navegáveis secundárias (placeholder simples) -->
+      <div id="tab-panel-geral" role="tabpanel" hidden class="w-full max-w-[760px] rounded-lg border border-border bg-surface p-lg shadow-[0_1px_3px_rgba(0,0,0,0.1)]">
+        <h2 class="font-h3 text-h4-title text-foreground">Configurações gerais</h2>
+        <p class="font-body text-body-md text-secondary mt-xs">Idioma padrão, fuso horário e visibilidade do portfólio.</p>
+      </div>
+
+      <div id="tab-panel-seo" role="tabpanel" hidden class="w-full max-w-[760px] rounded-lg border border-border bg-surface p-lg shadow-[0_1px_3px_rgba(0,0,0,0.1)]">
+        <h2 class="font-h3 text-h4-title text-foreground">SEO e compartilhamento</h2>
+        <p class="font-body text-body-md text-secondary mt-xs">Título global, meta descrição, Open Graph e indexação nos buscadores.</p>
+      </div>
+
+      <div id="tab-panel-integracoes" role="tabpanel" hidden class="w-full max-w-[760px] rounded-lg border border-border bg-surface p-lg shadow-[0_1px_3px_rgba(0,0,0,0.1)]">
+        <h2 class="font-h3 text-h4-title text-foreground">Integrações</h2>
+        <p class="font-body text-body-md text-secondary mt-xs">Conecte Google Analytics, webhooks de contato e GitHub.</p>
+      </div>
+    </main>
+  </div>
+
+  <script>
+    (function () {
+      const tabs = document.querySelectorAll('[data-tab]');
+      const panels = {
+        geral: document.getElementById('tab-panel-geral'),
+        dominio: document.getElementById('tab-panel-dominio'),
+        seo: document.getElementById('tab-panel-seo'),
+        integracoes: document.getElementById('tab-panel-integracoes'),
+      };
+
+      tabs.forEach((tab) => {
+        tab.addEventListener('click', () => {
+          const target = tab.getAttribute('data-tab');
+          tabs.forEach((t) => {
+            const active = t.getAttribute('data-tab') === target;
+            t.setAttribute('aria-selected', String(active));
+            t.className = active
+              ? 'pb-sm border-b-2 border-primary font-small text-small-md text-primary whitespace-nowrap transition-colors duration-state-change focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary'
+              : 'pb-sm border-b-2 border-transparent font-small text-small-md text-secondary hover:text-foreground whitespace-nowrap transition-colors duration-state-change focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary';
+          });
+
+          Object.keys(panels).forEach((key) => {
+            if (panels[key]) panels[key].hidden = key !== target;
+          });
+        });
+      });
+
+      const copyBtn = document.getElementById('copy-domain-btn');
+      const copyLabel = document.getElementById('copy-domain-label');
+      if (copyBtn && copyLabel) {
+        copyBtn.addEventListener('click', () => {
+          copyLabel.textContent = 'Copiado!';
+          setTimeout(() => { copyLabel.textContent = 'Copiar link'; }, 1800);
+        });
+      }
+
+      const verifyBtn = document.getElementById('verify-dns-btn');
+      const pendingBadge = document.getElementById('dns-status-pending');
+      const connectedBadge = document.getElementById('dns-status-connected');
+      if (verifyBtn && pendingBadge && connectedBadge) {
+        verifyBtn.addEventListener('click', () => {
+          const isPending = !pendingBadge.hidden;
+          pendingBadge.hidden = isPending;
+          connectedBadge.hidden = !isPending;
+        });
+      }
+    })();
+  </script>
+
+
+</body></html>

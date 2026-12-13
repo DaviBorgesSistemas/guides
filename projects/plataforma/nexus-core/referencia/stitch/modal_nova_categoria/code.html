@@ -1,0 +1,291 @@
+<!DOCTYPE html><html lang="pt-BR"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Nova Categoria de Habilidades — Painel Administrativo · Nexus Core</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'primary': '#1e3a8a',
+        'on-primary': '#ffffff',
+        'primary-light': '#3b82f6',
+        'primary-container': '#dce1ff',
+        'on-primary-container': '#00164e',
+        'accent': '#f97316',
+        'on-accent': '#0f172a',
+        'accent-container': '#ffdbca',
+        'on-accent-container': '#341100',
+        'secondary': '#475569',
+        'on-secondary': '#ffffff',
+        'foreground': '#0f172a',
+        'background': '#ffffff',
+        'surface': '#ffffff',
+        'on-surface': '#0f172a',
+        'surface-subtle': '#f8fafc',
+        'border': '#e2e8f0',
+        'border-hover': '#cbd5e1',
+        'destructive': '#dc2626',
+        'on-destructive': '#ffffff',
+        'slate-50': '#f8fafc',
+        'slate-100': '#f1f5f9',
+        'slate-200': '#e2e8f0',
+        'slate-300': '#cbd5e1',
+        'slate-400': '#94a3b8',
+        'slate-500': '#64748b',
+        'slate-600': '#475569',
+        'slate-700': '#334155',
+        'slate-800': '#1e293b',
+        'slate-900': '#0f172a',
+      },
+      borderRadius: {
+        'sm': '8px',
+        'md': '10px',
+        'DEFAULT': '12px',
+        'lg': '12px',
+        'xl': '16px',
+        'full': '9999px',
+      },
+      spacing: {
+        'micro': '4px',
+        'xs': '8px',
+        'sm': '16px',
+        'md': '24px',
+        'lg': '32px',
+        'xl': '48px',
+        '2xl': '64px',
+        'section': '96px',
+        'page-margin': '24px',
+      },
+      fontFamily: {
+        'h1': ['"Space Grotesk"', 'sans-serif'],
+        'h2': ['"Space Grotesk"', 'sans-serif'],
+        'h3': ['"Space Grotesk"', 'sans-serif'],
+        'title': ['"Space Grotesk"', 'sans-serif'],
+        'body': ['"Inter"', 'sans-serif'],
+        'small': ['"Inter"', 'sans-serif'],
+        'label': ['"Inter"', 'sans-serif'],
+        'code': ['"Space Mono"', 'monospace'],
+      },
+      fontSize: {
+        'h1-hero': ['72px', { lineHeight: '79px', letterSpacing: '-1.44px', fontWeight: '700' }],
+        'h1-hero-mobile': ['32px', { lineHeight: '38px', letterSpacing: '-0.64px', fontWeight: '700' }],
+        'h2-section': ['48px', { lineHeight: '55px', letterSpacing: '-0.96px', fontWeight: '700' }],
+        'h2-section-mobile': ['28px', { lineHeight: '34px', letterSpacing: '-0.56px', fontWeight: '700' }],
+        'h3-card': ['24px', { lineHeight: '29px', letterSpacing: '-0.24px', fontWeight: '600' }],
+        'h4-title': ['20px', { lineHeight: '24px', letterSpacing: '-0.1px', fontWeight: '600' }],
+        'body-lg': ['20px', { lineHeight: '32px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-md': ['16px', { lineHeight: '26px', letterSpacing: '0px', fontWeight: '400' }],
+        'small-md': ['14px', { lineHeight: '21px', letterSpacing: '0px', fontWeight: '500' }],
+        'label-sm': ['12px', { lineHeight: '16px', letterSpacing: '0.2px', fontWeight: '500' }],
+        'code-sm': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '400' }],
+      },
+      transitionDuration: {
+        'state-change': '150ms',
+        'surface-enter': '250ms',
+        'surface-exit': '180ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'surface-enter': '0ms',
+        'surface-exit': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'cubic-bezier(0.4, 0, 0.2, 1)',
+        'surface-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+        'surface-exit': 'cubic-bezier(0.4, 0, 1, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&amp;family=Space+Grotesk:wght@500;600;700&amp;family=Space+Mono:wght@400;700&amp;display=swap" rel="stylesheet">
+  <script src="https://unpkg.com/lucide@latest"></script>
+  <script>document.addEventListener('DOMContentLoaded', () => lucide.createIcons());</script>
+  <style>
+    [hidden] { display: none !important; }
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after { animation-duration: 0.01ms !important; transition-duration: 0.01ms !important; }
+    }
+  </style>
+</head>
+<body class="bg-slate-50 text-foreground font-body antialiased selection:bg-primary-container selection:text-on-primary-container">
+
+  <!-- Contexto de fundo (shell Habilidades sutilmente visível atrás do overlay) -->
+  <div aria-hidden="true" class="min-h-[1024px] bg-slate-50" data-stitch-vh="min-h-[1024px]===min-h-screen">
+    <div class="h-[64px] bg-background border-b border-border px-md lg:px-xl flex items-center justify-between">
+      <div class="flex items-center gap-sm">
+        <span class="font-h3 text-h4-title text-foreground">Painel Administrativo</span>
+        <span class="inline-flex items-center px-sm py-micro rounded-full bg-primary-container text-on-primary-container font-label text-label-sm">Admin</span>
+      </div>
+    </div>
+    <div class="max-w-[1280px] mx-auto px-md lg:px-xl py-lg grid grid-cols-1 lg:grid-cols-[208px_1fr] gap-lg">
+      <div class="hidden lg:flex flex-col gap-xs">
+        <div class="px-sm py-sm rounded-lg text-secondary font-small text-small-md">Perfil</div>
+        <div class="px-sm py-sm rounded-lg text-secondary font-small text-small-md">Projetos</div>
+        <div class="px-sm py-sm rounded-lg text-secondary font-small text-small-md">Experiências</div>
+        <div class="px-sm py-sm rounded-lg bg-primary text-on-primary font-small text-small-md">Habilidades</div>
+      </div>
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-md">
+        <div class="h-44 bg-surface border border-border rounded-lg"></div>
+        <div class="h-44 bg-surface border border-border rounded-lg"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- OVERLAY ESCURO SEMI-TRANSPARENTE (~50%) -->
+  <div role="dialog" aria-modal="true" aria-labelledby="modal-title" class="fixed inset-0 z-50 bg-slate-900/50 flex items-center justify-center p-md">
+    <!-- MODAL CARD CENTRALIZADO (~440px, 16px radius, 32px padding) -->
+    <div class="w-full max-w-[440px] max-h-[921px] overflow-y-auto bg-surface border border-border rounded-xl p-lg shadow-[0_20px_25px_-5px_rgba(0,0,0,0.1)] flex flex-col gap-lg" data-stitch-vh="max-h-[921px]===max-h-[90vh]">
+
+      <!-- Cabeçalho -->
+      <header class="flex items-start justify-between gap-md pb-sm border-b border-border">
+        <h1 id="modal-title" class="font-h1 text-h3-card text-foreground">Nova Categoria de Habilidades</h1>
+        <a href="../admin-habilidades/AdminHabilidades.html" aria-label="Fechar modal" class="inline-flex items-center justify-center w-lg h-lg rounded-md text-secondary hover:text-primary hover:bg-slate-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary-light shrink-0 transition-colors duration-state-change">
+          <i data-lucide="x" aria-hidden="true" class="w-[20px] h-[20px] stroke-[1.75]"></i>
+        </a>
+      </header>
+
+      <!-- Formulário -->
+      <form id="category-modal-form" class="flex flex-col gap-md">
+        <label data-component-id="input-field-text" data-component-type="input-field" data-component-variant="text" class="flex flex-col gap-xs">
+          <span data-design-text-token="small-md" class="font-small text-small-md text-foreground">Nome da categoria</span>
+          <input type="text" required placeholder="Ex.: Frontend" class="w-full px-sm py-xs rounded-sm bg-surface border border-border text-foreground font-body text-body-md placeholder:text-slate-400 hover:border-border-hover focus:border-primary focus:ring-2 focus:ring-primary-container focus-visible:ring-2 focus-visible:ring-primary focus:outline-none transition-all duration-state-change">
+        </label>
+
+        <!-- Seletor de ícone da categoria (grid 6 opções) -->
+        <div class="flex flex-col gap-xs">
+          <span data-design-text-token="small-md" class="font-small text-small-md text-foreground">Ícone da categoria</span>
+          <div id="icon-picker" role="radiogroup" aria-label="Ícone da categoria" class="grid grid-cols-6 gap-xs">
+            <button type="button" role="radio" aria-checked="true" aria-label="Ícone Code" data-icon-option="code-2" class="h-12 rounded-md border border-primary bg-primary-container text-primary flex items-center justify-center focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary transition-colors duration-state-change">
+              <i data-lucide="code-2" aria-hidden="true" class="w-[20px] h-[20px] stroke-[1.75]"></i>
+            </button>
+
+            <button type="button" role="radio" aria-checked="false" aria-label="Ícone Terminal" data-icon-option="terminal" class="h-12 rounded-md border border-border bg-surface text-secondary hover:border-border-hover hover:text-primary flex items-center justify-center focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary transition-colors duration-state-change">
+              <i data-lucide="terminal" aria-hidden="true" class="w-[20px] h-[20px] stroke-[1.75]"></i>
+            </button>
+
+            <button type="button" role="radio" aria-checked="false" aria-label="Ícone Rocket" data-icon-option="rocket" class="h-12 rounded-md border border-border bg-surface text-secondary hover:border-border-hover hover:text-primary flex items-center justify-center focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary transition-colors duration-state-change">
+              <i data-lucide="rocket" aria-hidden="true" class="w-[20px] h-[20px] stroke-[1.75]"></i>
+            </button>
+
+            <button type="button" role="radio" aria-checked="false" aria-label="Ícone Zap" data-icon-option="zap" class="h-12 rounded-md border border-border bg-surface text-secondary hover:border-border-hover hover:text-primary flex items-center justify-center focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary transition-colors duration-state-change">
+              <i data-lucide="zap" aria-hidden="true" class="w-[20px] h-[20px] stroke-[1.75]"></i>
+            </button>
+
+            <button type="button" role="radio" aria-checked="false" aria-label="Ícone Layers" data-icon-option="layers" class="h-12 rounded-md border border-border bg-surface text-secondary hover:border-border-hover hover:text-primary flex items-center justify-center focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary transition-colors duration-state-change">
+              <i data-lucide="layers" aria-hidden="true" class="w-[20px] h-[20px] stroke-[1.75]"></i>
+            </button>
+
+            <button type="button" role="radio" aria-checked="false" aria-label="Ícone Database" data-icon-option="database" class="h-12 rounded-md border border-border bg-surface text-secondary hover:border-border-hover hover:text-primary flex items-center justify-center focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary transition-colors duration-state-change">
+              <i data-lucide="database" aria-hidden="true" class="w-[20px] h-[20px] stroke-[1.75]"></i>
+            </button>
+          </div>
+        </div>
+
+        <!-- Editor de habilidades iniciais -->
+        <div class="flex flex-col gap-xs">
+          <span data-design-text-token="small-md" class="font-small text-small-md text-foreground">Habilidades iniciais</span>
+          <div class="flex items-center gap-xs">
+            <input id="new-skill-input" type="text" placeholder="Ex.: TypeScript" aria-label="Nova habilidade" class="flex-1 min-w-0 px-sm py-xs rounded-sm bg-surface border border-border text-foreground font-body text-body-md placeholder:text-slate-400 hover:border-border-hover focus:border-primary focus:ring-2 focus:ring-primary-container focus-visible:ring-2 focus-visible:ring-primary focus:outline-none transition-all duration-state-change">
+            <button id="add-skill-btn" type="button" class="inline-flex items-center justify-center px-sm py-xs rounded-sm bg-slate-100 border border-border text-primary hover:border-primary hover:bg-slate-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary shrink-0 transition-colors duration-state-change">
+              <span data-design-text-token="small-md" class="font-small text-small-md">Adicionar</span>
+            </button>
+          </div>
+
+          <div id="skills-empty" class="py-sm px-sm rounded-sm bg-slate-50 border border-border text-center">
+            <p class="font-label text-label-sm text-secondary">Nenhuma habilidade adicionada ainda</p>
+          </div>
+
+          <div id="skills-chips" hidden class="flex flex-wrap gap-xs pt-micro"></div>
+        </div>
+
+        <!-- Rodapé -->
+        <footer class="flex flex-col-reverse sm:flex-row sm:items-center sm:justify-end gap-sm pt-md border-t border-border">
+          <a href="../admin-habilidades/AdminHabilidades.html" data-component-id="button-secondary" data-component-type="button" data-component-variant="secondary" class="inline-flex items-center justify-center px-md py-sm rounded-md bg-surface text-foreground border border-border hover:border-border-hover hover:bg-slate-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary-light transition-colors duration-state-change">
+            <span data-design-text-token="small-md" class="font-small text-small-md">Cancelar</span>
+          </a>
+
+          <button type="submit" data-component-id="button-primary" data-component-type="button" data-component-variant="primary" class="inline-flex items-center justify-center px-md py-sm rounded-md bg-primary text-on-primary shadow-[0_1px_3px_rgba(0,0,0,0.1)] hover:bg-primary-light active:scale-[0.98] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary-light focus-visible:ring-offset-2 transition-all duration-state-change">
+            <span data-design-text-token="small-md" class="font-small text-small-md">Criar categoria</span>
+          </button>
+        </footer>
+      </form>
+    </div>
+  </div>
+
+  <script>
+    const iconPicker = document.getElementById('icon-picker');
+    if (iconPicker) {
+      iconPicker.querySelectorAll('[data-icon-option]').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          iconPicker.querySelectorAll('[data-icon-option]').forEach((other) => {
+            other.setAttribute('aria-checked', 'false');
+            other.classList.remove('border-primary', 'bg-primary-container', 'text-primary');
+            other.classList.add('border-border', 'bg-surface', 'text-secondary');
+          });
+          btn.setAttribute('aria-checked', 'true');
+          btn.classList.remove('border-border', 'bg-surface', 'text-secondary');
+          btn.classList.add('border-primary', 'bg-primary-container', 'text-primary');
+        });
+      });
+    }
+
+    const skillInput = document.getElementById('new-skill-input');
+    const addSkillBtn = document.getElementById('add-skill-btn');
+    const skillsEmpty = document.getElementById('skills-empty');
+    const skillsChips = document.getElementById('skills-chips');
+
+    function syncEmptyState() {
+      if (!skillsEmpty || !skillsChips) return;
+      if (skillsChips.children.length === 0) {
+        skillsEmpty.removeAttribute('hidden');
+        skillsChips.setAttribute('hidden', '');
+      } else {
+        skillsEmpty.setAttribute('hidden', '');
+        skillsChips.removeAttribute('hidden');
+      }
+    }
+
+    function addSkill() {
+      if (!skillInput || !skillsChips) return;
+      const val = skillInput.value.trim();
+      if (!val) return;
+      const chip = document.createElement('span');
+      chip.className = 'inline-flex items-center gap-xs px-sm py-micro rounded-full bg-slate-100 text-slate-700 border border-border font-small text-label-sm';
+      const label = document.createElement('span');
+      label.textContent = val;
+      const removeBtn = document.createElement('button');
+      removeBtn.type = 'button';
+      removeBtn.setAttribute('aria-label', `Remover ${val}`);
+      removeBtn.className = 'text-slate-500 hover:text-destructive focus-visible:outline-none';
+      removeBtn.innerHTML = '<i data-lucide="x" aria-hidden="true" class="w-4 h-4 stroke-[2]"></i>';
+      removeBtn.addEventListener('click', () => {
+        chip.remove();
+        syncEmptyState();
+      });
+      chip.appendChild(label);
+      chip.appendChild(removeBtn);
+      skillsChips.appendChild(chip);
+      skillInput.value = '';
+      syncEmptyState();
+      lucide.createIcons();
+    }
+
+    if (addSkillBtn) addSkillBtn.addEventListener('click', addSkill);
+    if (skillInput) {
+      skillInput.addEventListener('keydown', (e) => {
+        if (e.key === 'Enter') {
+          e.preventDefault();
+          addSkill();
+        }
+      });
+    }
+  </script>
+
+
+</body></html>

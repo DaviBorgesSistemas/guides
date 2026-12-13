@@ -1,0 +1,510 @@
+<!DOCTYPE html><html lang="pt-BR"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Criar novo portfólio — Nexus Core</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'primary': '#1e3a8a',
+        'on-primary': '#ffffff',
+        'primary-light': '#3b82f6',
+        'primary-container': '#dce1ff',
+        'on-primary-container': '#00164e',
+        'accent': '#f97316',
+        'on-accent': '#0f172a',
+        'accent-container': '#ffdbca',
+        'on-accent-container': '#341100',
+        'secondary': '#475569',
+        'on-secondary': '#ffffff',
+        'foreground': '#0f172a',
+        'background': '#ffffff',
+        'surface': '#ffffff',
+        'on-surface': '#0f172a',
+        'surface-subtle': '#f8fafc',
+        'border': '#e2e8f0',
+        'border-hover': '#cbd5e1',
+        'destructive': '#dc2626',
+        'on-destructive': '#ffffff',
+        'slate-50': '#f8fafc',
+        'slate-100': '#f1f5f9',
+        'slate-200': '#e2e8f0',
+        'slate-300': '#cbd5e1',
+        'slate-400': '#94a3b8',
+        'slate-500': '#64748b',
+        'slate-600': '#475569',
+        'slate-700': '#334155',
+        'slate-800': '#1e293b',
+        'slate-900': '#0f172a',
+      },
+      borderRadius: {
+        'sm': '8px',
+        'md': '10px',
+        'DEFAULT': '12px',
+        'lg': '12px',
+        'xl': '16px',
+        'full': '9999px',
+      },
+      spacing: {
+        'micro': '4px',
+        'xs': '8px',
+        'sm': '16px',
+        'md': '24px',
+        'lg': '32px',
+        'xl': '48px',
+        '2xl': '64px',
+        'section': '96px',
+        'page-margin': '24px',
+      },
+      fontFamily: {
+        'h1': ['"Space Grotesk"', 'sans-serif'],
+        'h2': ['"Space Grotesk"', 'sans-serif'],
+        'h3': ['"Space Grotesk"', 'sans-serif'],
+        'title': ['"Space Grotesk"', 'sans-serif'],
+        'body': ['"Inter"', 'sans-serif'],
+        'small': ['"Inter"', 'sans-serif'],
+        'label': ['"Inter"', 'sans-serif'],
+        'code': ['"Space Mono"', 'monospace'],
+      },
+      fontSize: {
+        'h1-hero': ['72px', { lineHeight: '79px', letterSpacing: '-1.44px', fontWeight: '700' }],
+        'h1-hero-mobile': ['32px', { lineHeight: '38px', letterSpacing: '-0.64px', fontWeight: '700' }],
+        'h2-section': ['48px', { lineHeight: '55px', letterSpacing: '-0.96px', fontWeight: '700' }],
+        'h2-section-mobile': ['28px', { lineHeight: '34px', letterSpacing: '-0.56px', fontWeight: '700' }],
+        'h3-card': ['24px', { lineHeight: '29px', letterSpacing: '-0.24px', fontWeight: '600' }],
+        'h4-title': ['20px', { lineHeight: '24px', letterSpacing: '-0.1px', fontWeight: '600' }],
+        'body-lg': ['20px', { lineHeight: '32px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-md': ['16px', { lineHeight: '26px', letterSpacing: '0px', fontWeight: '400' }],
+        'small-md': ['14px', { lineHeight: '21px', letterSpacing: '0px', fontWeight: '500' }],
+        'label-sm': ['12px', { lineHeight: '16px', letterSpacing: '0.2px', fontWeight: '500' }],
+        'code-sm': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '400' }],
+      },
+      transitionDuration: {
+        'state-change': '150ms',
+        'surface-enter': '250ms',
+        'surface-exit': '180ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'surface-enter': '0ms',
+        'surface-exit': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'cubic-bezier(0.4, 0, 0.2, 1)',
+        'surface-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+        'surface-exit': 'cubic-bezier(0.4, 0, 1, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&amp;family=Space+Grotesk:wght@500;600;700&amp;family=Space+Mono:wght@400;700&amp;display=swap" rel="stylesheet">
+  <script src="https://unpkg.com/lucide@latest"></script>
+  <script>document.addEventListener('DOMContentLoaded', () => lucide.createIcons());</script>
+  <style>
+    [hidden] { display: none !important; }
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after { animation-duration: 0.01ms !important; transition-duration: 0.01ms !important; }
+    }
+  </style>
+</head>
+<body class="bg-slate-50 text-foreground font-body antialiased selection:bg-primary-container selection:text-on-primary-container">
+
+  <div class="relative min-h-[1024px] flex flex-col overflow-x-clip" data-stitch-vh="min-h-[1024px]===min-h-screen">
+    <!-- Blobs decorativos sutis (6% a 8% de opacidade, estilo landing) -->
+    <div aria-hidden="true" class="pointer-events-none absolute -top-2xl -left-2xl w-96 h-96 rounded-full bg-primary opacity-[0.07] blur-3xl"></div>
+    <div aria-hidden="true" class="pointer-events-none absolute bottom-0 -right-2xl w-96 h-96 rounded-full bg-accent opacity-[0.06] blur-3xl"></div>
+
+    <!-- Header minimalista com marca -->
+    <header class="relative z-10 h-16 bg-surface border-b border-border">
+      <div class="max-w-[1200px] mx-auto h-full px-md lg:px-xl flex items-center justify-between gap-sm">
+        <a href="../portfolio-home/PortfolioHome.html" class="inline-flex items-center gap-xs font-title text-h4-title text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary rounded-sm">
+          <span class="w-8 h-8 rounded-sm bg-primary text-on-primary inline-flex items-center justify-center">
+            <i data-lucide="layers" aria-hidden="true" class="w-4 h-4 stroke-[2]"></i>
+          </span>
+          <span>Nexus Core</span>
+        </a>
+        <a href="../admin-login/AdminLogin.html" class="font-small text-small-md text-secondary hover:text-primary transition-colors duration-state-change">
+          Sair
+        </a>
+      </div>
+    </header>
+
+    <!-- Área principal centralizada -->
+    <main class="relative z-10 flex-1 flex flex-col items-center justify-center px-md py-xl gap-lg">
+
+      <!-- Barra de progresso com 3 passos -->
+      <nav aria-label="Progresso de criação do portfólio" class="w-full max-w-[640px]">
+        <ol class="grid grid-cols-3 items-start gap-xs sm:gap-sm">
+          <!-- Passo 1: Concluído (check verde) -->
+          <li>
+            <button type="button" data-step-trigger="1" class="w-full flex flex-col items-center gap-xs text-center group focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary rounded-sm p-micro">
+              <div class="w-full flex items-center justify-center relative">
+                <span id="step-badge-1" class="relative z-10 w-8 h-8 rounded-full inline-flex items-center justify-center font-small text-small-md transition-colors duration-state-change" style="background-color: #16a34a; color: #ffffff;">
+                  <i data-lucide="check" aria-hidden="true" class="w-4 h-4 stroke-[2.25]"></i>
+                </span>
+                <span id="step-line-1" aria-hidden="true" class="hidden sm:block absolute left-1/2 right-0 top-1/2 -translate-y-1/2 h-0.5" style="background-color: #16a34a;"></span>
+              </div>
+              <span id="step-label-1" class="font-small text-small-md text-foreground">Sobre você</span>
+            </button>
+          </li>
+
+          <!-- Passo 2: Ativo principal (azul) -->
+          <li>
+            <button type="button" data-step-trigger="2" aria-current="step" class="w-full flex flex-col items-center gap-xs text-center group focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary rounded-sm p-micro">
+              <div class="w-full flex items-center justify-center relative">
+                <span id="step-line-2a" aria-hidden="true" class="hidden sm:block absolute left-0 right-1/2 top-1/2 -translate-y-1/2 h-0.5" style="background-color: #16a34a;"></span>
+                <span id="step-badge-2" class="relative z-10 w-8 h-8 rounded-full bg-primary text-on-primary inline-flex items-center justify-center font-small text-small-md ring-4 ring-primary-container transition-colors duration-state-change">
+                  2
+                </span>
+                <span id="step-line-2b" aria-hidden="true" class="hidden sm:block absolute left-1/2 right-0 top-1/2 -translate-y-1/2 h-0.5 bg-slate-200"></span>
+              </div>
+              <span id="step-label-2" class="font-small text-small-md text-primary">Escolha seu endereço</span>
+            </button>
+          </li>
+
+          <!-- Passo 3: Futuro (cinza claro) -->
+          <li>
+            <button type="button" data-step-trigger="3" class="w-full flex flex-col items-center gap-xs text-center group focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary rounded-sm p-micro">
+              <div class="w-full flex items-center justify-center relative">
+                <span id="step-line-3" aria-hidden="true" class="hidden sm:block absolute left-0 right-1/2 top-1/2 -translate-y-1/2 h-0.5 bg-slate-200"></span>
+                <span id="step-badge-3" class="relative z-10 w-8 h-8 rounded-full bg-slate-200 text-slate-600 inline-flex items-center justify-center font-small text-small-md transition-colors duration-state-change">
+                  3
+                </span>
+              </div>
+              <span id="step-label-3" class="font-small text-small-md text-secondary">Escolha um template</span>
+            </button>
+          </li>
+        </ol>
+      </nav>
+
+      <!-- Card central largo (~640px) -->
+      <section aria-label="Assistente de criação do portfólio" class="w-full max-w-[640px] bg-surface border border-border rounded-xl shadow-[0_20px_25px_-5px_rgba(0,0,0,0.1)] overflow-hidden flex flex-col">
+
+        <!-- PASSO 1: Sobre você -->
+        <div id="step-panel-1" hidden class="p-lg flex flex-col gap-md">
+          <div class="flex flex-col gap-micro">
+            <h1 class="font-h1 text-h3-card text-foreground">Sobre você</h1>
+            <p class="font-body text-body-md text-secondary text-pretty">
+              Preencha seus dados iniciais para montar o cabeçalho do seu portfólio.
+            </p>
+          </div>
+
+          <!-- Upload circular de foto com ícone de câmera sobreposto -->
+          <div class="flex items-center gap-md">
+            <div class="relative shrink-0">
+              <img src="https://lh3.googleusercontent.com/aida/ALJJyrDZwt82krptc3co1JWfBSdkopvcYcLWlAyJVphDEmzETybqEfKBKsgW6JjoNfvCGU5AP9m--_L75pcUeW_Ul44Bb3ySr4-8J6v40BD7HGQhW7h6kUNEkyZwQYosSSpqbR-G3xDVrZwZ_nWV6x35VLMDD3F4g95Dpc8V_gUZyFPO9R_FtGAYnz7_lsc9B7Lcqvkb3DGm5-dPVbflx-NoMY-_IX7pwezRn2hKZJIWIH0IYKV-f_Q4" alt="Foto de perfil de Davi Borges" class="w-24 h-24 rounded-full object-cover border-2 border-border">
+              <label for="avatar-upload" class="absolute bottom-0 right-0 w-8 h-8 rounded-full bg-primary text-on-primary border-2 border-surface inline-flex items-center justify-center cursor-pointer hover:bg-primary-light shadow-[0_1px_3px_rgba(0,0,0,0.1)] transition-colors duration-state-change" title="Alterar foto de perfil">
+                <i data-lucide="camera" aria-hidden="true" class="w-4 h-4 stroke-[1.75]"></i>
+                <input id="avatar-upload" type="file" accept="image/*" class="sr-only">
+              </label>
+            </div>
+            <div class="flex flex-col gap-micro">
+              <span class="font-small text-small-md text-foreground">Foto de perfil</span>
+              <span class="font-label text-label-sm text-secondary">JPG ou PNG até 2 MB. Recomendado 400×400px.</span>
+            </div>
+          </div>
+
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-sm">
+            <label data-component-id="input-field-text" data-component-type="input-field" data-component-variant="text" class="flex flex-col gap-xs">
+              <span data-design-text-token="small-md" class="font-small text-small-md text-foreground">Nome</span>
+              <input type="text" value="Davi Borges" placeholder="Seu nome completo" class="w-full px-sm py-xs rounded-sm bg-surface border border-border text-foreground font-body text-body-md placeholder:text-slate-400 hover:border-border-hover focus:border-primary focus:ring-2 focus:ring-primary-container focus:outline-none transition-all duration-state-change">
+            </label>
+
+            <label data-component-id="input-field-text" data-component-type="input-field" data-component-variant="text" class="flex flex-col gap-xs">
+              <span data-design-text-token="small-md" class="font-small text-small-md text-foreground">Profissão / título</span>
+              <input type="text" value="Desenvolvedor Full Stack" placeholder="Ex: Engenheiro de Software" class="w-full px-sm py-xs rounded-sm bg-surface border border-border text-foreground font-body text-body-md placeholder:text-slate-400 hover:border-border-hover focus:border-primary focus:ring-2 focus:ring-primary-container focus:outline-none transition-all duration-state-change">
+            </label>
+          </div>
+        </div>
+
+        <!-- PASSO 2: Escolha seu endereço (Estado ativo principal) -->
+        <div id="step-panel-2" class="p-lg flex flex-col gap-md">
+          <div class="flex flex-col gap-micro">
+            <h1 class="font-h1 text-h3-card text-foreground">Escolha seu endereço</h1>
+            <p class="font-body text-body-md text-secondary text-pretty">
+              Defina um endereço curto e fácil de compartilhar com recrutadores e clientes.
+            </p>
+          </div>
+
+          <!-- Campo de slug -->
+          <div class="flex flex-col gap-xs">
+            <label for="slug-input" class="font-small text-small-md text-foreground">Endereço do portfólio</label>
+            <div class="flex items-stretch rounded-sm border border-border bg-surface hover:border-border-hover focus-within:border-primary focus-within:ring-2 focus-within:ring-primary-container transition-all duration-state-change overflow-hidden">
+              <span class="px-sm py-xs bg-slate-50 border-r border-border font-code text-code-sm text-secondary flex items-center select-none">
+                nexuscore.app/
+              </span>
+              <input id="slug-input" type="text" value="davi-borges" placeholder="seu-nome" aria-describedby="slug-live-preview" class="flex-1 min-w-0 px-sm py-xs border-0 bg-transparent text-foreground font-code text-code-sm placeholder:text-slate-400 focus:ring-0 focus:outline-none">
+            </div>
+          </div>
+
+          <!-- Preview ao vivo + indicador de disponibilidade -->
+          <div id="slug-live-preview" class="rounded-lg bg-slate-50 border border-border p-sm flex flex-wrap items-center justify-between gap-sm">
+            <div class="flex items-center gap-xs min-w-0">
+              <i data-lucide="globe" aria-hidden="true" class="w-4 h-4 text-primary shrink-0 stroke-[1.75]"></i>
+              <span class="font-code text-code-sm text-secondary truncate">
+                nexuscore.app/<strong id="slug-preview-text" class="text-primary font-semibold">davi-borges</strong>
+              </span>
+            </div>
+
+            <!-- Indicador de disponibilidade -->
+            <div id="slug-available" class="inline-flex items-center gap-micro font-small text-small-md" style="color: #166534;">
+              <i data-lucide="check-circle-2" aria-hidden="true" class="w-4 h-4 stroke-[2]"></i>
+              <span>Disponível!</span>
+            </div>
+            <div id="slug-taken" hidden class="inline-flex items-center gap-micro font-small text-small-md text-destructive">
+              <i data-lucide="x-circle" aria-hidden="true" class="w-4 h-4 stroke-[2]"></i>
+              <span>Já em uso</span>
+            </div>
+          </div>
+
+          <!-- Miniatura de preview do próximo passo (Escolha um template) -->
+          <div class="pt-xs border-t border-border flex flex-col gap-xs">
+            <div class="flex items-center justify-between">
+              <span class="font-label text-label-sm text-secondary">Próxima etapa: escolha o visual inicial</span>
+              <button type="button" data-step-trigger="3" class="font-label text-label-sm text-primary hover:text-primary-light transition-colors duration-state-change">
+                Ver templates →
+              </button>
+            </div>
+            <div class="grid grid-cols-3 gap-xs">
+              <div class="rounded-sm border border-primary bg-surface p-xs flex items-center gap-xs">
+                <span class="w-4 h-4 rounded-full bg-primary inline-flex items-center justify-center shrink-0">
+                  <i data-lucide="check" aria-hidden="true" class="w-3 h-3 text-on-primary stroke-[2.5]"></i>
+                </span>
+                <span class="font-label text-label-sm text-foreground truncate">Clássico</span>
+              </div>
+              <div class="rounded-sm border border-border bg-slate-50 p-xs flex items-center gap-xs">
+                <span class="w-4 h-4 rounded-full border border-slate-300 bg-surface shrink-0"></span>
+                <span class="font-label text-label-sm text-secondary truncate">Minimalista</span>
+              </div>
+              <div class="rounded-sm border border-border bg-slate-50 p-xs flex items-center gap-xs">
+                <span class="w-4 h-4 rounded-full border border-slate-300 bg-surface shrink-0"></span>
+                <span class="font-label text-label-sm text-secondary truncate">Criativo</span>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- PASSO 3: Escolha um template -->
+        <div id="step-panel-3" hidden class="p-lg flex flex-col gap-md">
+          <div class="flex flex-col gap-micro">
+            <h1 class="font-h1 text-h3-card text-foreground">Escolha um template</h1>
+            <p class="font-body text-body-md text-secondary text-pretty">
+              Selecione a estrutura base do seu portfólio. Você poderá personalizar tudo depois.
+            </p>
+          </div>
+
+          <div class="grid grid-cols-1 sm:grid-cols-3 gap-sm" role="radiogroup" aria-label="Templates de portfólio">
+            <!-- Template 1: Clássico (selecionado) -->
+            <button type="button" role="radio" aria-checked="true" data-template-card="classico" class="text-left rounded-lg border-2 border-primary bg-surface p-xs flex flex-col gap-xs shadow-[0_1px_3px_rgba(0,0,0,0.1)] transition-all duration-state-change focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary">
+              <!-- Thumbnail de preview -->
+              <div class="w-full h-24 rounded-sm bg-slate-50 border border-border p-xs flex flex-col justify-between overflow-hidden">
+                <div class="flex items-center justify-between">
+                  <span class="w-8 h-1.5 rounded-full bg-primary"></span>
+                  <span class="w-4 h-1.5 rounded-full bg-accent"></span>
+                </div>
+                <div class="flex flex-col gap-micro">
+                  <span class="w-3/4 h-2 rounded-full bg-slate-800"></span>
+                  <span class="w-1/2 h-1.5 rounded-full bg-slate-300"></span>
+                </div>
+                <div class="grid grid-cols-2 gap-micro">
+                  <span class="h-5 rounded-sm bg-surface border border-border"></span>
+                  <span class="h-5 rounded-sm bg-surface border border-border"></span>
+                </div>
+              </div>
+              <div class="flex items-center justify-between px-micro pb-micro">
+                <span class="font-small text-small-md text-foreground">Clássico</span>
+                <span data-template-radio class="w-5 h-5 rounded-full bg-primary text-on-primary inline-flex items-center justify-center">
+                  <i data-lucide="check" aria-hidden="true" class="w-3 h-3 stroke-[2.5]"></i>
+                </span>
+              </div>
+            </button>
+
+            <!-- Template 2: Minimalista -->
+            <button type="button" role="radio" aria-checked="false" data-template-card="minimalista" class="text-left rounded-lg border border-border bg-surface p-xs flex flex-col gap-xs hover:border-border-hover transition-all duration-state-change focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary">
+              <!-- Thumbnail de preview -->
+              <div class="w-full h-24 rounded-sm bg-slate-50 border border-border p-xs flex flex-col justify-between overflow-hidden">
+                <div class="flex items-center gap-micro">
+                  <span class="w-3 h-3 rounded-full bg-slate-300"></span>
+                  <span class="w-10 h-1.5 rounded-full bg-slate-400"></span>
+                </div>
+                <div class="flex flex-col items-center gap-micro my-auto">
+                  <span class="w-2/3 h-2 rounded-full bg-slate-800"></span>
+                  <span class="w-1/2 h-1.5 rounded-full bg-slate-300"></span>
+                </div>
+                <div class="flex justify-center">
+                  <span class="w-10 h-2.5 rounded-full bg-slate-800"></span>
+                </div>
+              </div>
+              <div class="flex items-center justify-between px-micro pb-micro">
+                <span class="font-small text-small-md text-foreground">Minimalista</span>
+                <span data-template-radio class="w-5 h-5 rounded-full border-2 border-slate-300 bg-surface inline-flex items-center justify-center"></span>
+              </div>
+            </button>
+
+            <!-- Template 3: Criativo -->
+            <button type="button" role="radio" aria-checked="false" data-template-card="criativo" class="text-left rounded-lg border border-border bg-surface p-xs flex flex-col gap-xs hover:border-border-hover transition-all duration-state-change focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary">
+              <!-- Thumbnail de preview -->
+              <div class="w-full h-24 rounded-sm bg-slate-50 border border-border p-xs flex flex-col justify-between overflow-hidden">
+                <div class="flex items-center justify-between">
+                  <span class="w-6 h-1.5 rounded-full bg-accent"></span>
+                  <span class="w-3 h-3 rounded-sm bg-primary"></span>
+                </div>
+                <div class="grid grid-cols-3 gap-micro items-center">
+                  <span class="col-span-2 h-8 rounded-sm bg-primary-container border border-primary/20"></span>
+                  <span class="h-8 rounded-sm bg-accent-container border border-accent/20"></span>
+                </div>
+                <span class="w-full h-2 rounded-sm bg-surface border border-border"></span>
+              </div>
+              <div class="flex items-center justify-between px-micro pb-micro">
+                <span class="font-small text-small-md text-foreground">Criativo</span>
+                <span data-template-radio class="w-5 h-5 rounded-full border-2 border-slate-300 bg-surface inline-flex items-center justify-center"></span>
+              </div>
+            </button>
+          </div>
+        </div>
+
+        <!-- Rodapé fixo do wizard -->
+        <footer class="px-lg py-sm bg-slate-50 border-t border-border flex items-center justify-between gap-sm">
+          <button id="btn-prev" type="button" class="inline-flex items-center justify-center gap-xs px-md py-xs rounded-md border border-border bg-surface text-foreground font-small text-small-md hover:border-border-hover hover:bg-slate-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary transition-all duration-state-change">
+            <i data-lucide="arrow-left" aria-hidden="true" class="w-4 h-4 stroke-[1.75]"></i>
+            <span>Voltar</span>
+          </button>
+
+          <button id="btn-next" type="button" data-component-id="button-primary" data-component-type="button" data-component-variant="primary" class="inline-flex items-center justify-center gap-xs px-lg py-xs rounded-md bg-primary text-on-primary shadow-[0_1px_3px_rgba(0,0,0,0.1)] hover:bg-primary-light active:scale-[0.98] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary-light focus-visible:ring-offset-2 transition-all duration-state-change ease-state-change">
+            <span id="btn-next-label" data-design-text-token="small-md" class="font-small text-small-md">Continuar</span>
+            <i id="btn-next-icon" data-lucide="arrow-right" aria-hidden="true" class="w-4 h-4 stroke-[1.75]"></i>
+          </button>
+        </footer>
+      </section>
+    </main>
+  </div>
+
+  <script>
+    (function () {
+      let currentStep = 2;
+      const takenSlugs = new Set(['admin', 'nexus', 'teste', 'joao', 'suporte']);
+
+      const panels = {
+        1: document.getElementById('step-panel-1'),
+        2: document.getElementById('step-panel-2'),
+        3: document.getElementById('step-panel-3'),
+      };
+
+      const btnPrev = document.getElementById('btn-prev');
+      const btnNext = document.getElementById('btn-next');
+      const btnNextLabel = document.getElementById('btn-next-label');
+
+      function updateProgressUI() {
+        for (let s = 1; s <= 3; s++) {
+          const panel = panels[s];
+          const badge = document.getElementById('step-badge-' + s);
+          const label = document.getElementById('step-label-' + s);
+          const trigger = document.querySelector('[data-step-trigger="' + s + '"]');
+
+          if (panel) panel.hidden = s !== currentStep;
+          if (trigger) {
+            if (s === currentStep) trigger.setAttribute('aria-current', 'step');
+            else trigger.removeAttribute('aria-current');
+          }
+
+          if (s < currentStep) {
+            badge.className = 'relative z-10 w-8 h-8 rounded-full inline-flex items-center justify-center font-small text-small-md transition-colors duration-state-change';
+            badge.style.backgroundColor = '#16a34a';
+            badge.style.color = '#ffffff';
+            badge.innerHTML = '<i data-lucide="check" aria-hidden="true" class="w-4 h-4 stroke-[2.25]"></i>';
+            label.className = 'font-small text-small-md text-foreground';
+          } else if (s === currentStep) {
+            badge.className = 'relative z-10 w-8 h-8 rounded-full bg-primary text-on-primary inline-flex items-center justify-center font-small text-small-md ring-4 ring-primary-container transition-colors duration-state-change';
+            badge.removeAttribute('style');
+            badge.textContent = String(s);
+            label.className = 'font-small text-small-md text-primary';
+          } else {
+            badge.className = 'relative z-10 w-8 h-8 rounded-full bg-slate-200 text-slate-600 inline-flex items-center justify-center font-small text-small-md transition-colors duration-state-change';
+            badge.removeAttribute('style');
+            badge.textContent = String(s);
+            label.className = 'font-small text-small-md text-secondary';
+          }
+        }
+
+        btnPrev.disabled = currentStep === 1;
+        btnPrev.classList.toggle('opacity-50', currentStep === 1);
+        btnPrev.classList.toggle('cursor-not-allowed', currentStep === 1);
+
+        btnNextLabel.textContent = currentStep === 3 ? 'Criar meu portfólio' : 'Continuar';
+        if (window.lucide) lucide.createIcons();
+      }
+
+      document.querySelectorAll('[data-step-trigger]').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          currentStep = Number(btn.getAttribute('data-step-trigger'));
+          updateProgressUI();
+        });
+      });
+
+      btnPrev.addEventListener('click', () => {
+        if (currentStep > 1) {
+          currentStep -= 1;
+          updateProgressUI();
+        }
+      });
+
+      btnNext.addEventListener('click', () => {
+        if (currentStep < 3) {
+          currentStep += 1;
+          updateProgressUI();
+        } else {
+          window.location.href = '../admin-perfil/AdminPerfil.html';
+        }
+      });
+
+      // Live slug preview + availability check
+      const slugInput = document.getElementById('slug-input');
+      const slugPreview = document.getElementById('slug-preview-text');
+      const slugAvailable = document.getElementById('slug-available');
+      const slugTaken = document.getElementById('slug-taken');
+
+      if (slugInput) {
+        slugInput.addEventListener('input', () => {
+          const clean = slugInput.value
+            .toLowerCase()
+            .replace(/[^a-z0-9-]/g, '-')
+            .replace(/-+/g, '-')
+            .replace(/^-|-$/g, '');
+          slugPreview.textContent = clean || 'seu-nome';
+          const isTaken = !clean || takenSlugs.has(clean);
+          slugAvailable.hidden = isTaken;
+          slugTaken.hidden = !isTaken;
+        });
+      }
+
+      // Template selection
+      const templateCards = document.querySelectorAll('[data-template-card]');
+      templateCards.forEach((card) => {
+        card.addEventListener('click', () => {
+          templateCards.forEach((c) => {
+            c.setAttribute('aria-checked', 'false');
+            c.className = 'text-left rounded-lg border border-border bg-surface p-xs flex flex-col gap-xs hover:border-border-hover transition-all duration-state-change focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary';
+            const radio = c.querySelector('[data-template-radio]');
+            radio.className = 'w-5 h-5 rounded-full border-2 border-slate-300 bg-surface inline-flex items-center justify-center';
+            radio.innerHTML = '';
+          });
+
+          card.setAttribute('aria-checked', 'true');
+          card.className = 'text-left rounded-lg border-2 border-primary bg-surface p-xs flex flex-col gap-xs shadow-[0_1px_3px_rgba(0,0,0,0.1)] transition-all duration-state-change focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary';
+          const activeRadio = card.querySelector('[data-template-radio]');
+          activeRadio.className = 'w-5 h-5 rounded-full bg-primary text-on-primary inline-flex items-center justify-center';
+          activeRadio.innerHTML = '<i data-lucide="check" aria-hidden="true" class="w-3 h-3 stroke-[2.5]"></i>';
+          if (window.lucide) lucide.createIcons();
+        });
+      });
+    })();
+  </script>
+
+
+</body></html>

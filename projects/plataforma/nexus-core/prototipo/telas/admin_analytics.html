@@ -1,0 +1,520 @@
+<!DOCTYPE html><html lang="pt-BR"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Analytics — Painel Administrativo · Nexus Core</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'primary': '#1e3a8a',
+        'on-primary': '#ffffff',
+        'primary-light': '#3b82f6',
+        'primary-container': '#dce1ff',
+        'on-primary-container': '#00164e',
+        'accent': '#f97316',
+        'on-accent': '#0f172a',
+        'accent-container': '#ffdbca',
+        'on-accent-container': '#341100',
+        'secondary': '#475569',
+        'on-secondary': '#ffffff',
+        'foreground': '#0f172a',
+        'background': '#ffffff',
+        'surface': '#ffffff',
+        'on-surface': '#0f172a',
+        'surface-subtle': '#f8fafc',
+        'border': '#e2e8f0',
+        'border-hover': '#cbd5e1',
+        'destructive': '#dc2626',
+        'on-destructive': '#ffffff',
+        'slate-50': '#f8fafc',
+        'slate-100': '#f1f5f9',
+        'slate-200': '#e2e8f0',
+        'slate-300': '#cbd5e1',
+        'slate-400': '#94a3b8',
+        'slate-500': '#64748b',
+        'slate-600': '#475569',
+        'slate-700': '#334155',
+        'slate-800': '#1e293b',
+        'slate-900': '#0f172a',
+      },
+      borderRadius: {
+        'sm': '8px',
+        'md': '10px',
+        'DEFAULT': '12px',
+        'lg': '12px',
+        'xl': '16px',
+        'full': '9999px',
+      },
+      spacing: {
+        'micro': '4px',
+        'xs': '8px',
+        'sm': '16px',
+        'md': '24px',
+        'lg': '32px',
+        'xl': '48px',
+        '2xl': '64px',
+        'section': '96px',
+        'page-margin': '24px',
+      },
+      fontFamily: {
+        'h1': ['"Space Grotesk"', 'sans-serif'],
+        'h2': ['"Space Grotesk"', 'sans-serif'],
+        'h3': ['"Space Grotesk"', 'sans-serif'],
+        'title': ['"Space Grotesk"', 'sans-serif'],
+        'body': ['"Inter"', 'sans-serif'],
+        'small': ['"Inter"', 'sans-serif'],
+        'label': ['"Inter"', 'sans-serif'],
+        'code': ['"Space Mono"', 'monospace'],
+      },
+      fontSize: {
+        'h1-hero': ['72px', { lineHeight: '79px', letterSpacing: '-1.44px', fontWeight: '700' }],
+        'h1-hero-mobile': ['32px', { lineHeight: '38px', letterSpacing: '-0.64px', fontWeight: '700' }],
+        'h2-section': ['48px', { lineHeight: '55px', letterSpacing: '-0.96px', fontWeight: '700' }],
+        'h2-section-mobile': ['28px', { lineHeight: '34px', letterSpacing: '-0.56px', fontWeight: '700' }],
+        'h3-card': ['24px', { lineHeight: '29px', letterSpacing: '-0.24px', fontWeight: '600' }],
+        'h4-title': ['20px', { lineHeight: '24px', letterSpacing: '-0.1px', fontWeight: '600' }],
+        'body-lg': ['20px', { lineHeight: '32px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-md': ['16px', { lineHeight: '26px', letterSpacing: '0px', fontWeight: '400' }],
+        'small-md': ['14px', { lineHeight: '21px', letterSpacing: '0px', fontWeight: '500' }],
+        'label-sm': ['12px', { lineHeight: '16px', letterSpacing: '0.2px', fontWeight: '500' }],
+        'code-sm': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '400' }],
+      },
+      transitionDuration: {
+        'state-change': '150ms',
+        'surface-enter': '250ms',
+        'surface-exit': '180ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'surface-enter': '0ms',
+        'surface-exit': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'cubic-bezier(0.4, 0, 0.2, 1)',
+        'surface-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+        'surface-exit': 'cubic-bezier(0.4, 0, 1, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&amp;family=Space+Grotesk:wght@500;600;700&amp;family=Space+Mono:wght@400;700&amp;display=swap" rel="stylesheet">
+  <script src="https://unpkg.com/lucide@latest"></script>
+  <script>document.addEventListener('DOMContentLoaded', () => lucide.createIcons());</script>
+  <style>
+    [hidden] { display: none !important; }
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after { animation-duration: 0.01ms !important; transition-duration: 0.01ms !important; }
+    }
+  </style>
+</head>
+<body class="bg-slate-50 text-foreground font-body antialiased selection:bg-primary-container selection:text-on-primary-container">
+
+  <!-- HEADER FIXO (64px, fundo branco translúcido com blur) -->
+  <header class="sticky top-0 z-40 h-[64px] bg-background/85 backdrop-blur-md border-b border-border">
+    <div class="max-w-[1280px] mx-auto h-full px-md lg:px-xl flex items-center justify-between gap-md">
+      <div class="flex items-center gap-sm min-w-0">
+        <span class="font-h3 text-h4-title text-foreground truncate">Painel Administrativo</span>
+        <span data-component-id="badge-admin" data-component-type="badge" data-component-variant="status" class="inline-flex items-center px-sm py-micro rounded-full bg-primary-container text-on-primary-container shrink-0">
+          <span data-design-text-token="label-sm" class="font-label text-label-sm">Admin</span>
+        </span>
+      </div>
+
+      <div class="flex items-center gap-sm shrink-0">
+        <a href="../portfolio-home/PortfolioHome.html" class="inline-flex items-center gap-xs px-sm py-xs rounded-md font-small text-small-md text-secondary hover:text-primary hover:bg-slate-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary-light transition-colors duration-state-change">
+          <i data-lucide="external-link" aria-hidden="true" class="w-[20px] h-[20px] stroke-[1.75]"></i>
+          <span class="hidden sm:inline">Ver portfólio</span>
+        </a>
+
+        <a href="../admin-login/AdminLogin.html" class="inline-flex items-center gap-xs px-sm py-xs rounded-md border border-border bg-surface font-small text-small-md text-foreground hover:border-border-hover hover:text-destructive focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary-light transition-colors duration-state-change">
+          <i data-lucide="log-out" aria-hidden="true" class="w-[20px] h-[20px] stroke-[1.75]"></i>
+          <span>Sair</span>
+        </a>
+      </div>
+    </div>
+  </header>
+
+  <!-- LAYOUT SIDEBAR + CONTEÚDO -->
+  <div class="max-w-[1280px] mx-auto min-h-[calc(1024px-64px)] px-md lg:px-xl py-lg grid grid-cols-1 lg:grid-cols-[208px_1fr] gap-lg items-start" data-stitch-vh="min-h-[calc(1024px-64px)]===min-h-[calc(100vh-64px)]">
+
+    <!-- SIDEBAR ESQUERDA FIXA (~208px) -->
+    <aside aria-label="Menu do painel administrativo" class="lg:sticky lg:top-[88px] w-full">
+      <nav class="flex lg:flex-col gap-xs overflow-x-auto lg:overflow-visible pb-xs lg:pb-0">
+        <a href="../admin-perfil/AdminPerfil.html" class="inline-flex items-center gap-sm px-sm py-sm rounded-lg bg-transparent text-secondary hover:bg-slate-100 hover:text-foreground shrink-0 transition-colors duration-state-change">
+          <i data-lucide="user" aria-hidden="true" class="w-[20px] h-[20px] stroke-[1.75]"></i>
+          <span data-design-text-token="small-md" class="font-small text-small-md">Perfil</span>
+        </a>
+
+        <a href="../admin-projetos/AdminProjetos.html" class="inline-flex items-center gap-sm px-sm py-sm rounded-lg bg-transparent text-secondary hover:bg-slate-100 hover:text-foreground shrink-0 transition-colors duration-state-change">
+          <i data-lucide="folder" aria-hidden="true" class="w-[20px] h-[20px] stroke-[1.75]"></i>
+          <span data-design-text-token="small-md" class="font-small text-small-md">Projetos</span>
+        </a>
+
+        <a href="../admin-experiencias/AdminExperiencias.html" class="inline-flex items-center gap-sm px-sm py-sm rounded-lg bg-transparent text-secondary hover:bg-slate-100 hover:text-foreground shrink-0 transition-colors duration-state-change">
+          <i data-lucide="briefcase" aria-hidden="true" class="w-[20px] h-[20px] stroke-[1.75]"></i>
+          <span data-design-text-token="small-md" class="font-small text-small-md">Experiências</span>
+        </a>
+
+        <a href="../admin-habilidades/AdminHabilidades.html" class="inline-flex items-center gap-sm px-sm py-sm rounded-lg bg-transparent text-secondary hover:bg-slate-100 hover:text-foreground shrink-0 transition-colors duration-state-change">
+          <i data-lucide="zap" aria-hidden="true" class="w-[20px] h-[20px] stroke-[1.75]"></i>
+          <span data-design-text-token="small-md" class="font-small text-small-md">Habilidades</span>
+        </a>
+
+        <a href="../admin-conta/AdminConta.html" class="inline-flex items-center gap-sm px-sm py-sm rounded-lg bg-transparent text-secondary hover:bg-slate-100 hover:text-foreground shrink-0 transition-colors duration-state-change">
+          <i data-lucide="shield" aria-hidden="true" class="w-[20px] h-[20px] stroke-[1.75]"></i>
+          <span data-design-text-token="small-md" class="font-small text-small-md">Conta</span>
+        </a>
+
+        <a href="../admin-equipe/AdminEquipe.html" class="inline-flex items-center gap-sm px-sm py-sm rounded-lg bg-transparent text-secondary hover:bg-slate-100 hover:text-foreground shrink-0 transition-colors duration-state-change">
+          <i data-lucide="users" aria-hidden="true" class="w-[20px] h-[20px] stroke-[1.75]"></i>
+          <span data-design-text-token="small-md" class="font-small text-small-md">Equipe</span>
+        </a>
+
+        <a href="#analytics" aria-current="page" class="inline-flex items-center gap-sm px-sm py-sm rounded-lg bg-primary text-on-primary shadow-[0_1px_3px_rgba(0,0,0,0.1)] shrink-0 transition-colors duration-state-change">
+          <i data-lucide="bar-chart-2" aria-hidden="true" class="w-[20px] h-[20px] stroke-[1.75]"></i>
+          <span data-design-text-token="small-md" class="font-small text-small-md">Analytics</span>
+        </a>
+      </nav>
+    </aside>
+
+    <!-- ÁREA DE CONTEÚDO -->
+    <main id="analytics" class="min-w-0 flex flex-col gap-lg">
+
+      <!-- Barra superior: H1 "Analytics" + seletor de período -->
+      <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-md pb-md border-b border-border">
+        <div class="flex flex-col gap-micro">
+          <h1 class="font-h1 text-h2-section-mobile md:text-h3-card text-foreground">Analytics</h1>
+          <p class="font-body text-body-md text-secondary">
+            Acompanhe visitas, origem do tráfego e conversões do seu portfólio.
+          </p>
+        </div>
+
+        <label class="inline-flex items-center gap-xs shrink-0">
+          <span class="sr-only">Selecionar período</span>
+          <select id="period-select" class="px-sm py-xs rounded-md border border-border bg-surface font-small text-small-md text-foreground hover:border-border-hover focus:border-primary focus:ring-2 focus:ring-primary-container focus:outline-none transition-all duration-state-change">
+            <option value="7">Últimos 7 dias</option>
+            <option value="30" selected>Últimos 30 dias</option>
+            <option value="90">Últimos 90 dias</option>
+          </select>
+        </label>
+      </div>
+
+      <!-- Linha de 4 cards KPI -->
+      <section aria-label="Indicadores principais" class="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-md">
+        <!-- KPI 1 -->
+        <article class="rounded-lg border border-border bg-surface p-md shadow-[0_1px_3px_rgba(0,0,0,0.1)] flex flex-col gap-sm">
+          <div class="flex items-center justify-between gap-xs">
+            <span class="font-small text-small-md text-secondary">Visitas totais</span>
+            <span class="w-8 h-8 rounded-sm bg-primary-container text-primary inline-flex items-center justify-center shrink-0">
+              <i data-lucide="eye" aria-hidden="true" class="w-4 h-4 stroke-[1.75]"></i>
+            </span>
+          </div>
+          <div class="flex items-baseline justify-between gap-xs">
+            <span id="kpi-visits" class="font-h2 text-h3-card text-foreground tabular-nums">14.820</span>
+            <span class="inline-flex items-center gap-micro font-label text-label-sm tabular-nums" style="color: #166534;">
+              <i data-lucide="arrow-up-right" aria-hidden="true" class="w-4 h-4 stroke-[2]"></i>
+              <span>+18,4%</span>
+            </span>
+          </div>
+        </article>
+
+        <!-- KPI 2 -->
+        <article class="rounded-lg border border-border bg-surface p-md shadow-[0_1px_3px_rgba(0,0,0,0.1)] flex flex-col gap-sm">
+          <div class="flex items-center justify-between gap-xs">
+            <span class="font-small text-small-md text-secondary">Visitantes únicos</span>
+            <span class="w-8 h-8 rounded-sm bg-primary-container text-primary inline-flex items-center justify-center shrink-0">
+              <i data-lucide="users" aria-hidden="true" class="w-4 h-4 stroke-[1.75]"></i>
+            </span>
+          </div>
+          <div class="flex items-baseline justify-between gap-xs">
+            <span id="kpi-unique" class="font-h2 text-h3-card text-foreground tabular-nums">9.340</span>
+            <span class="inline-flex items-center gap-micro font-label text-label-sm tabular-nums" style="color: #166534;">
+              <i data-lucide="arrow-up-right" aria-hidden="true" class="w-4 h-4 stroke-[2]"></i>
+              <span>+12,1%</span>
+            </span>
+          </div>
+        </article>
+
+        <!-- KPI 3 -->
+        <article class="rounded-lg border border-border bg-surface p-md shadow-[0_1px_3px_rgba(0,0,0,0.1)] flex flex-col gap-sm">
+          <div class="flex items-center justify-between gap-xs">
+            <span class="font-small text-small-md text-secondary">Cliques em projetos</span>
+            <span class="w-8 h-8 rounded-sm bg-accent-container text-on-accent-container inline-flex items-center justify-center shrink-0">
+              <i data-lucide="mouse-pointer-click" aria-hidden="true" class="w-4 h-4 stroke-[1.75]"></i>
+            </span>
+          </div>
+          <div class="flex items-baseline justify-between gap-xs">
+            <span id="kpi-clicks" class="font-h2 text-h3-card text-foreground tabular-nums">2.615</span>
+            <span class="inline-flex items-center gap-micro font-label text-label-sm tabular-nums" style="color: #166534;">
+              <i data-lucide="arrow-up-right" aria-hidden="true" class="w-4 h-4 stroke-[2]"></i>
+              <span>+24,6%</span>
+            </span>
+          </div>
+        </article>
+
+        <!-- KPI 4 -->
+        <article class="rounded-lg border border-border bg-surface p-md shadow-[0_1px_3px_rgba(0,0,0,0.1)] flex flex-col gap-sm">
+          <div class="flex items-center justify-between gap-xs">
+            <span class="font-small text-small-md text-secondary">Conversão do contato</span>
+            <span class="w-8 h-8 rounded-sm bg-slate-100 text-secondary inline-flex items-center justify-center shrink-0">
+              <i data-lucide="mail" aria-hidden="true" class="w-4 h-4 stroke-[1.75]"></i>
+            </span>
+          </div>
+          <div class="flex items-baseline justify-between gap-xs">
+            <span id="kpi-conv" class="font-h2 text-h3-card text-foreground tabular-nums">4,8%</span>
+            <span class="inline-flex items-center gap-micro font-label text-label-sm text-destructive tabular-nums">
+              <i data-lucide="arrow-down-right" aria-hidden="true" class="w-4 h-4 stroke-[2]"></i>
+              <span>-1,2%</span>
+            </span>
+          </div>
+        </article>
+      </section>
+
+      <!-- Gráfico de linha grande (largura total) -->
+      <section aria-labelledby="chart-visits-title" class="rounded-lg border border-border bg-surface p-lg shadow-[0_1px_3px_rgba(0,0,0,0.1)] flex flex-col gap-md">
+        <div class="flex flex-wrap items-center justify-between gap-sm">
+          <div>
+            <h2 id="chart-visits-title" class="font-h3 text-h4-title text-foreground">Visitas ao longo do tempo</h2>
+            <p class="font-label text-label-sm text-secondary">Passe o mouse sobre os pontos para ver o total diário</p>
+          </div>
+          <div class="inline-flex items-center gap-xs font-label text-label-sm text-secondary">
+            <span class="w-2.5 h-2.5 rounded-full bg-primary" aria-hidden="true"></span>
+            <span>Visitas diárias</span>
+          </div>
+        </div>
+
+        <div class="relative w-full">
+          <!-- Tooltip interativo -->
+          <div id="chart-tooltip" class="pointer-events-none absolute top-2 right-4 px-sm py-xs rounded-md bg-slate-900 text-on-primary font-label text-label-sm shadow-[0_10px_25px_-5px_rgba(0,0,0,0.2)] tabular-nums transition-opacity duration-state-change">
+            22 Nov · 742 visitas
+          </div>
+
+          <svg viewBox="0 0 880 260" class="w-full h-auto overflow-visible" role="img" aria-label="Gráfico de linha de visitas ao longo do tempo">
+            <defs>
+              <linearGradient id="visitsGradient" x1="0" y1="0" x2="0" y2="1">
+                <stop offset="0%" stop-color="#1e3a8a" stop-opacity="0.18"></stop>
+                <stop offset="100%" stop-color="#1e3a8a" stop-opacity="0.0"></stop>
+              </linearGradient>
+            </defs>
+
+            <!-- Grid horizontal discreto -->
+            <g stroke="#e2e8f0" stroke-width="1" stroke-dasharray="4 4">
+              <line x1="48" y1="24" x2="860" y2="24"></line>
+              <line x1="48" y1="74" x2="860" y2="74"></line>
+              <line x1="48" y1="124" x2="860" y2="124"></line>
+              <line x1="48" y1="174" x2="860" y2="174"></line>
+              <line x1="48" y1="224" x2="860" y2="224" stroke-dasharray="0"></line>
+            </g>
+
+            <!-- Eixo Y -->
+            <g fill="#475569" font-family="Inter, sans-serif" font-size="11" text-anchor="end">
+              <text x="38" y="28">800</text>
+              <text x="38" y="78">600</text>
+              <text x="38" y="128">400</text>
+              <text x="38" y="178">200</text>
+              <text x="38" y="228">0</text>
+            </g>
+
+            <!-- Área preenchida em gradiente azul sutil -->
+            <path d="M 48 164 L 150 140 L 252 152 L 354 108 L 456 118 L 558 76 L 660 39 L 762 68 L 860 52 L 860 224 L 48 224 Z" fill="url(#visitsGradient)"></path>
+
+            <!-- Linha azul principal -->
+            <path d="M 48 164 L 150 140 L 252 152 L 354 108 L 456 118 L 558 76 L 660 39 L 762 68 L 860 52" fill="none" stroke="#1e3a8a" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"></path>
+
+            <!-- Pontos interativos -->
+            <g>
+              <circle cx="48" cy="164" r="5" fill="#ffffff" stroke="#1e3a8a" stroke-width="2.5" data-point="01 Nov · 240 visitas" class="cursor-pointer"></circle>
+              <circle cx="150" cy="140" r="5" fill="#ffffff" stroke="#1e3a8a" stroke-width="2.5" data-point="05 Nov · 336 visitas" class="cursor-pointer"></circle>
+              <circle cx="252" cy="152" r="5" fill="#ffffff" stroke="#1e3a8a" stroke-width="2.5" data-point="09 Nov · 288 visitas" class="cursor-pointer"></circle>
+              <circle cx="354" cy="108" r="5" fill="#ffffff" stroke="#1e3a8a" stroke-width="2.5" data-point="13 Nov · 464 visitas" class="cursor-pointer"></circle>
+              <circle cx="456" cy="118" r="5" fill="#ffffff" stroke="#1e3a8a" stroke-width="2.5" data-point="16 Nov · 424 visitas" class="cursor-pointer"></circle>
+              <circle cx="558" cy="76" r="5" fill="#ffffff" stroke="#1e3a8a" stroke-width="2.5" data-point="19 Nov · 592 visitas" class="cursor-pointer"></circle>
+              <circle cx="660" cy="39" r="6" fill="#f97316" stroke="#ffffff" stroke-width="2.5" data-point="22 Nov · 742 visitas" class="cursor-pointer"></circle>
+              <circle cx="762" cy="68" r="5" fill="#ffffff" stroke="#1e3a8a" stroke-width="2.5" data-point="26 Nov · 624 visitas" class="cursor-pointer"></circle>
+              <circle cx="860" cy="52" r="5" fill="#ffffff" stroke="#1e3a8a" stroke-width="2.5" data-point="30 Nov · 688 visitas" class="cursor-pointer"></circle>
+            </g>
+
+            <!-- Eixo X -->
+            <g fill="#475569" font-family="Inter, sans-serif" font-size="11" text-anchor="middle">
+              <text x="48" y="246">01 Nov</text>
+              <text x="252" y="246">09 Nov</text>
+              <text x="456" y="246">16 Nov</text>
+              <text x="660" y="246">22 Nov</text>
+              <text x="860" y="246">30 Nov</text>
+            </g>
+          </svg>
+        </div>
+      </section>
+
+      <!-- Duas colunas abaixo -->
+      <div class="grid grid-cols-1 lg:grid-cols-2 gap-lg items-stretch">
+
+        <!-- Esquerda: Páginas mais visitadas -->
+        <section aria-labelledby="top-pages-title" class="rounded-lg border border-border bg-surface p-lg shadow-[0_1px_3px_rgba(0,0,0,0.1)] flex flex-col gap-md">
+          <h2 id="top-pages-title" class="font-h3 text-h4-title text-foreground">Páginas mais visitadas</h2>
+
+          <div class="flex flex-col gap-md">
+            <div class="flex flex-col gap-xs">
+              <div class="flex items-center justify-between font-small text-small-md">
+                <span class="text-foreground">Projetos</span>
+                <span class="text-secondary tabular-nums">6.140 visitas</span>
+              </div>
+              <div class="w-full h-2.5 rounded-full bg-slate-100 overflow-hidden">
+                <div class="h-full rounded-full bg-primary" style="width: 86%;"></div>
+              </div>
+            </div>
+
+            <div class="flex flex-col gap-xs">
+              <div class="flex items-center justify-between font-small text-small-md">
+                <span class="text-foreground">Sobre</span>
+                <span class="text-secondary tabular-nums">4.280 visitas</span>
+              </div>
+              <div class="w-full h-2.5 rounded-full bg-slate-100 overflow-hidden">
+                <div class="h-full rounded-full bg-primary-light" style="width: 62%;"></div>
+              </div>
+            </div>
+
+            <div class="flex flex-col gap-xs">
+              <div class="flex items-center justify-between font-small text-small-md">
+                <span class="text-foreground">Contato</span>
+                <span class="text-secondary tabular-nums">2.190 visitas</span>
+              </div>
+              <div class="w-full h-2.5 rounded-full bg-slate-100 overflow-hidden">
+                <div class="h-full rounded-full bg-accent" style="width: 34%;"></div>
+              </div>
+            </div>
+
+            <div class="flex flex-col gap-xs">
+              <div class="flex items-center justify-between font-small text-small-md">
+                <span class="text-foreground">Experiência</span>
+                <span class="text-secondary tabular-nums">1.410 visitas</span>
+              </div>
+              <div class="w-full h-2.5 rounded-full bg-slate-100 overflow-hidden">
+                <div class="h-full rounded-full bg-slate-400" style="width: 22%;"></div>
+              </div>
+            </div>
+
+            <div class="flex flex-col gap-xs">
+              <div class="flex items-center justify-between font-small text-small-md">
+                <span class="text-foreground">Habilidades</span>
+                <span class="text-secondary tabular-nums">800 visitas</span>
+              </div>
+              <div class="w-full h-2.5 rounded-full bg-slate-100 overflow-hidden">
+                <div class="h-full rounded-full bg-slate-300" style="width: 14%;"></div>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- Direita: Origem do tráfego (Donut chart) -->
+        <section aria-labelledby="traffic-source-title" class="rounded-lg border border-border bg-surface p-lg shadow-[0_1px_3px_rgba(0,0,0,0.1)] flex flex-col gap-md">
+          <h2 id="traffic-source-title" class="font-h3 text-h4-title text-foreground">Origem do tráfego</h2>
+
+          <div class="flex flex-col sm:flex-row items-center gap-lg my-auto">
+            <!-- Gráfico de rosca SVG (circunferência = 2 * pi * 60 ≈ 377) -->
+            <div class="relative w-44 h-44 shrink-0 flex items-center justify-center">
+              <svg viewBox="0 0 160 160" class="w-full h-full -rotate-90" role="img" aria-label="Gráfico de rosca de origem do tráfego">
+                <!-- Direto: 42% (158.3) -->
+                <circle cx="80" cy="80" r="60" fill="none" stroke="#1e3a8a" stroke-width="22" stroke-dasharray="158.3 377" stroke-dashoffset="0"></circle>
+                <!-- Busca orgânica: 31% (116.9) -->
+                <circle cx="80" cy="80" r="60" fill="none" stroke="#3b82f6" stroke-width="22" stroke-dasharray="116.9 377" stroke-dashoffset="-158.3"></circle>
+                <!-- Redes sociais: 18% (67.9) -->
+                <circle cx="80" cy="80" r="60" fill="none" stroke="#f97316" stroke-width="22" stroke-dasharray="67.9 377" stroke-dashoffset="-275.2"></circle>
+                <!-- Referência: 9% (33.9) -->
+                <circle cx="80" cy="80" r="60" fill="none" stroke="#cbd5e1" stroke-width="22" stroke-dasharray="33.9 377" stroke-dashoffset="-343.1"></circle>
+              </svg>
+              <div class="absolute inset-0 flex flex-col items-center justify-center text-center pointer-events-none">
+                <span class="font-h3 text-h4-title text-foreground tabular-nums">14.820</span>
+                <span class="font-label text-label-sm text-secondary">visitas</span>
+              </div>
+            </div>
+
+            <!-- Legendas coloridas -->
+            <ul class="flex-1 w-full flex flex-col gap-sm">
+              <li class="flex items-center justify-between gap-sm font-small text-small-md">
+                <div class="flex items-center gap-xs">
+                  <span class="w-3 h-3 rounded-full bg-primary shrink-0" aria-hidden="true"></span>
+                  <span class="text-foreground">Direto</span>
+                </div>
+                <span class="text-secondary tabular-nums">42%</span>
+              </li>
+
+              <li class="flex items-center justify-between gap-sm font-small text-small-md">
+                <div class="flex items-center gap-xs">
+                  <span class="w-3 h-3 rounded-full bg-primary-light shrink-0" aria-hidden="true"></span>
+                  <span class="text-foreground">Busca orgânica</span>
+                </div>
+                <span class="text-secondary tabular-nums">31%</span>
+              </li>
+
+              <li class="flex items-center justify-between gap-sm font-small text-small-md">
+                <div class="flex items-center gap-xs">
+                  <span class="w-3 h-3 rounded-full bg-accent shrink-0" aria-hidden="true"></span>
+                  <span class="text-foreground">Redes sociais</span>
+                </div>
+                <span class="text-secondary tabular-nums">18%</span>
+              </li>
+
+              <li class="flex items-center justify-between gap-sm font-small text-small-md">
+                <div class="flex items-center gap-xs">
+                  <span class="w-3 h-3 rounded-full bg-slate-300 shrink-0" aria-hidden="true"></span>
+                  <span class="text-foreground">Referência</span>
+                </div>
+                <span class="text-secondary tabular-nums">9%</span>
+              </li>
+            </ul>
+          </div>
+        </section>
+      </div>
+    </main>
+  </div>
+
+  <script>
+    (function () {
+      const periodSelect = document.getElementById('period-select');
+      const kpiVisits = document.getElementById('kpi-visits');
+      const kpiUnique = document.getElementById('kpi-unique');
+      const kpiClicks = document.getElementById('kpi-clicks');
+      const kpiConv = document.getElementById('kpi-conv');
+
+      const dataByPeriod = {
+        '7': { visits: '3.910', unique: '2.480', clicks: '712', conv: '5,1%' },
+        '30': { visits: '14.820', unique: '9.340', clicks: '2.615', conv: '4,8%' },
+        '90': { visits: '41.290', unique: '25.810', clicks: '7.480', conv: '4,9%' },
+      };
+
+      if (periodSelect) {
+        periodSelect.addEventListener('change', () => {
+          const d = dataByPeriod[periodSelect.value] || dataByPeriod['30'];
+          kpiVisits.textContent = d.visits;
+          kpiUnique.textContent = d.unique;
+          kpiClicks.textContent = d.clicks;
+          kpiConv.textContent = d.conv;
+        });
+      }
+
+      const tooltip = document.getElementById('chart-tooltip');
+      document.querySelectorAll('[data-point]').forEach((circle) => {
+        circle.addEventListener('mouseenter', () => {
+          if (tooltip) tooltip.textContent = circle.getAttribute('data-point');
+        });
+      });
+    })();
+  </script>
+
+
+<style>html,body{scrollbar-width:none;-ms-overflow-style:none}::-webkit-scrollbar{display:none;width:0;height:0}</style><script>(function(){
+var R=[["portfoliohome.html","portf_lio_full_stack"],["portfolioblog.html","blog_p_blico"],["portfoliocasestudy.html","case_study_de_projeto"],["pricing.html","planos_e_pre_os"],["adminlogin.html","login_administrativo"],["adminsignup.html","criar_conta"],["adminforgotpassword.html","recuperar_senha"],["adminonboarding.html","onboarding_wizard"],["adminperfil.html","admin_perfil"],["adminprojetos.html","admin_projetos"],["adminexperiencias.html","admin_experi_ncias"],["adminhabilidades.html","admin_habilidades"],["adminconta.html","admin_conta_e_seguran_a"],["adminequipe.html","admin_equipe"],["adminanalytics.html","admin_analytics"],["adminblog.html","admin_blog"],["admindepoimentos.html","admin_depoimentos"],["adminmidia.html","admin_biblioteca_de_m_dia"],["configuracoes","admin_configura_es_do_site"]],A=null;
+function n(s){return (s||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/\s+/g,' ').trim().toLowerCase()}
+function go(t){if(parent!==window)parent.postMessage({beatspan:'go',to:t},'*');else if(t!=='back')location.href=t+'.html';else history.back()}
+document.addEventListener('click',function(e){var el=e.target.closest('button,a');if(!el)return;
+ var t=n(el.textContent)+' '+n(el.getAttribute('href')||'');
+ for(var i=0;i<R.length;i++){if(t.indexOf(n(R[i][0]))>=0){e.preventDefault();go(R[i][1]);return}}
+ var hr=el.getAttribute('href')||'';if(el.tagName==='A'&&!(hr.length>1&&hr[0]==='#'))e.preventDefault()});
+if(A)addEventListener("load",function(){setTimeout(function(){go(A[1])},A[0])});
+})()</script></body></html>

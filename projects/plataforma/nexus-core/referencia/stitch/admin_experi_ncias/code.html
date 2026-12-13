@@ -1,0 +1,425 @@
+<!DOCTYPE html><html lang="pt-BR"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Experiências — Painel Administrativo · Nexus Core</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'primary': '#1e3a8a',
+        'on-primary': '#ffffff',
+        'primary-light': '#3b82f6',
+        'primary-container': '#dce1ff',
+        'on-primary-container': '#00164e',
+        'accent': '#f97316',
+        'on-accent': '#0f172a',
+        'accent-container': '#ffdbca',
+        'on-accent-container': '#341100',
+        'secondary': '#475569',
+        'on-secondary': '#ffffff',
+        'foreground': '#0f172a',
+        'background': '#ffffff',
+        'surface': '#ffffff',
+        'on-surface': '#0f172a',
+        'surface-subtle': '#f8fafc',
+        'border': '#e2e8f0',
+        'border-hover': '#cbd5e1',
+        'destructive': '#dc2626',
+        'on-destructive': '#ffffff',
+        'slate-50': '#f8fafc',
+        'slate-100': '#f1f5f9',
+        'slate-200': '#e2e8f0',
+        'slate-300': '#cbd5e1',
+        'slate-400': '#94a3b8',
+        'slate-500': '#64748b',
+        'slate-600': '#475569',
+        'slate-700': '#334155',
+        'slate-800': '#1e293b',
+        'slate-900': '#0f172a',
+      },
+      borderRadius: {
+        'sm': '8px',
+        'md': '10px',
+        'DEFAULT': '12px',
+        'lg': '12px',
+        'xl': '16px',
+        'full': '9999px',
+      },
+      spacing: {
+        'micro': '4px',
+        'xs': '8px',
+        'sm': '16px',
+        'md': '24px',
+        'lg': '32px',
+        'xl': '48px',
+        '2xl': '64px',
+        'section': '96px',
+        'page-margin': '24px',
+      },
+      fontFamily: {
+        'h1': ['"Space Grotesk"', 'sans-serif'],
+        'h2': ['"Space Grotesk"', 'sans-serif'],
+        'h3': ['"Space Grotesk"', 'sans-serif'],
+        'title': ['"Space Grotesk"', 'sans-serif'],
+        'body': ['"Inter"', 'sans-serif'],
+        'small': ['"Inter"', 'sans-serif'],
+        'label': ['"Inter"', 'sans-serif'],
+        'code': ['"Space Mono"', 'monospace'],
+      },
+      fontSize: {
+        'h1-hero': ['72px', { lineHeight: '79px', letterSpacing: '-1.44px', fontWeight: '700' }],
+        'h1-hero-mobile': ['32px', { lineHeight: '38px', letterSpacing: '-0.64px', fontWeight: '700' }],
+        'h2-section': ['48px', { lineHeight: '55px', letterSpacing: '-0.96px', fontWeight: '700' }],
+        'h2-section-mobile': ['28px', { lineHeight: '34px', letterSpacing: '-0.56px', fontWeight: '700' }],
+        'h3-card': ['24px', { lineHeight: '29px', letterSpacing: '-0.24px', fontWeight: '600' }],
+        'h4-title': ['20px', { lineHeight: '24px', letterSpacing: '-0.1px', fontWeight: '600' }],
+        'body-lg': ['20px', { lineHeight: '32px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-md': ['16px', { lineHeight: '26px', letterSpacing: '0px', fontWeight: '400' }],
+        'small-md': ['14px', { lineHeight: '21px', letterSpacing: '0px', fontWeight: '500' }],
+        'label-sm': ['12px', { lineHeight: '16px', letterSpacing: '0.2px', fontWeight: '500' }],
+        'code-sm': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '400' }],
+      },
+      transitionDuration: {
+        'state-change': '150ms',
+        'surface-enter': '250ms',
+        'surface-exit': '180ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'surface-enter': '0ms',
+        'surface-exit': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'cubic-bezier(0.4, 0, 0.2, 1)',
+        'surface-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+        'surface-exit': 'cubic-bezier(0.4, 0, 1, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&amp;family=Space+Grotesk:wght@500;600;700&amp;family=Space+Mono:wght@400;700&amp;display=swap" rel="stylesheet">
+  <script src="https://unpkg.com/lucide@latest"></script>
+  <script>document.addEventListener('DOMContentLoaded', () => lucide.createIcons());</script>
+  <style>
+    [hidden] { display: none !important; }
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after { animation-duration: 0.01ms !important; transition-duration: 0.01ms !important; }
+    }
+  </style>
+</head>
+<body class="bg-slate-50 text-foreground font-body antialiased selection:bg-primary-container selection:text-on-primary-container">
+
+  <!-- HEADER FIXO (64px, fundo branco translúcido com blur) -->
+  <header class="sticky top-0 z-50 h-[64px] bg-background/85 backdrop-blur-md border-b border-border">
+    <div class="max-w-[1280px] mx-auto h-full px-md lg:px-xl flex items-center justify-between gap-md">
+      <div class="flex items-center gap-sm min-w-0">
+        <span class="font-h3 text-h4-title text-foreground truncate">Painel Administrativo</span>
+        <span data-component-id="badge-admin" data-component-type="badge" data-component-variant="status" class="inline-flex items-center px-sm py-micro rounded-full bg-primary-container text-on-primary-container shrink-0">
+          <span data-design-text-token="label-sm" class="font-label text-label-sm">Admin</span>
+        </span>
+      </div>
+
+      <div class="flex items-center gap-sm shrink-0">
+        <a href="../portfolio-home/PortfolioHome.html" class="inline-flex items-center gap-xs px-sm py-xs rounded-md font-small text-small-md text-secondary hover:text-primary hover:bg-slate-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary-light transition-colors duration-state-change">
+          <i data-lucide="external-link" aria-hidden="true" class="w-[20px] h-[20px] stroke-[1.75]"></i>
+          <span class="hidden sm:inline">Ver portfólio</span>
+        </a>
+
+        <a href="../admin-login/AdminLogin.html" class="inline-flex items-center gap-xs px-sm py-xs rounded-md border border-border bg-surface font-small text-small-md text-foreground hover:border-border-hover hover:text-destructive focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary-light transition-colors duration-state-change">
+          <i data-lucide="log-out" aria-hidden="true" class="w-[20px] h-[20px] stroke-[1.75]"></i>
+          <span>Sair</span>
+        </a>
+      </div>
+    </div>
+  </header>
+
+  <!-- LAYOUT SIDEBAR + CONTEÚDO -->
+  <div class="max-w-[1280px] mx-auto min-h-[calc(1024px-64px)] px-md lg:px-xl py-lg grid grid-cols-1 lg:grid-cols-[208px_1fr] gap-lg items-start" data-stitch-vh="min-h-[calc(1024px-64px)]===min-h-[calc(100vh-64px)]">
+
+    <!-- SIDEBAR ESQUERDA FIXA (~208px) -->
+    <aside aria-label="Menu do painel administrativo" class="lg:sticky lg:top-[88px] w-full">
+      <nav class="flex lg:flex-col gap-xs overflow-x-auto lg:overflow-visible pb-xs lg:pb-0">
+        <a href="../admin-perfil/AdminPerfil.html" class="inline-flex items-center gap-sm px-sm py-sm rounded-lg bg-transparent text-secondary hover:bg-slate-100 hover:text-foreground shrink-0 transition-colors duration-state-change">
+          <i data-lucide="user" aria-hidden="true" class="w-[20px] h-[20px] stroke-[1.75]"></i>
+          <span data-design-text-token="small-md" class="font-small text-small-md">Perfil</span>
+        </a>
+
+        <a href="../admin-projetos/AdminProjetos.html" class="inline-flex items-center gap-sm px-sm py-sm rounded-lg bg-transparent text-secondary hover:bg-slate-100 hover:text-foreground shrink-0 transition-colors duration-state-change">
+          <i data-lucide="folder" aria-hidden="true" class="w-[20px] h-[20px] stroke-[1.75]"></i>
+          <span data-design-text-token="small-md" class="font-small text-small-md">Projetos</span>
+        </a>
+
+        <a href="#experiencias" aria-current="page" class="inline-flex items-center gap-sm px-sm py-sm rounded-lg bg-primary text-on-primary shadow-[0_1px_3px_rgba(0,0,0,0.1)] shrink-0 transition-colors duration-state-change">
+          <i data-lucide="briefcase" aria-hidden="true" class="w-[20px] h-[20px] stroke-[1.75]"></i>
+          <span data-design-text-token="small-md" class="font-small text-small-md">Experiências</span>
+        </a>
+
+        <a href="#habilidades" class="inline-flex items-center gap-sm px-sm py-sm rounded-lg bg-transparent text-secondary hover:bg-slate-100 hover:text-foreground shrink-0 transition-colors duration-state-change">
+          <i data-lucide="zap" aria-hidden="true" class="w-[20px] h-[20px] stroke-[1.75]"></i>
+          <span data-design-text-token="small-md" class="font-small text-small-md">Habilidades</span>
+        </a>
+      </nav>
+    </aside>
+
+    <!-- ÁREA DE CONTEÚDO -->
+    <main class="min-w-0 flex flex-col gap-lg">
+      <!-- Barra superior: H1 "Experiências" + botão secundário "Nova experiência" + botão "Salvar" -->
+      <div class="flex flex-wrap items-center justify-between gap-md pb-md border-b border-border">
+        <div class="flex flex-col gap-micro">
+          <h1 class="font-h1 text-h2-section-mobile md:text-h2-section text-foreground">Experiências</h1>
+          <p class="font-body text-body-md text-secondary">
+            Gerencie sua trajetória profissional, conquistas e tecnologias aplicadas em cada cargo.
+          </p>
+        </div>
+
+        <div class="flex items-center gap-sm shrink-0">
+          <button type="button" data-component-id="button-secondary" data-component-type="button" data-component-variant="secondary" class="inline-flex items-center justify-center gap-xs px-md py-sm rounded-md bg-surface text-primary border border-primary hover:bg-slate-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary-light focus-visible:ring-offset-2 transition-colors duration-state-change">
+            <i data-lucide="plus" aria-hidden="true" class="w-[20px] h-[20px] stroke-[1.75]"></i>
+            <span data-design-text-token="small-md" class="font-small text-small-md">Nova experiência</span>
+          </button>
+
+          <button id="save-btn" type="button" data-component-id="button-primary" data-component-type="button" data-component-variant="primary" class="inline-flex items-center justify-center gap-xs px-md py-sm rounded-md bg-primary text-on-primary shadow-[0_1px_3px_rgba(0,0,0,0.1)] hover:bg-primary-light active:scale-[0.98] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary-light focus-visible:ring-offset-2 transition-all duration-state-change">
+            <i data-lucide="save" aria-hidden="true" class="w-[20px] h-[20px] stroke-[1.75]"></i>
+            <span id="save-label" data-design-text-token="small-md" class="font-small text-small-md">Salvar</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- Lista vertical de cards em ordem cronológica decrescente -->
+      <div class="flex flex-col gap-md">
+
+        <!-- Card 1 (EXPANDIDO por padrão — Atual) -->
+        <article class="bg-surface border border-border rounded-lg shadow-[0_1px_3px_rgba(0,0,0,0.1)] overflow-hidden">
+          <div class="p-md flex flex-wrap sm:flex-nowrap items-center justify-between gap-sm">
+            <button type="button" data-accordion-toggle="exp-1" aria-expanded="true" aria-controls="exp-1" class="flex flex-wrap items-center gap-sm min-w-0 flex-1 text-left focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary rounded-sm">
+              <span class="w-10 h-10 rounded-md bg-slate-100 border border-border flex items-center justify-center text-primary shrink-0">
+                <i data-lucide="briefcase" aria-hidden="true" class="w-[20px] h-[20px] stroke-[1.75]"></i>
+              </span>
+              <div class="min-w-0 flex flex-wrap items-center gap-x-sm gap-y-micro">
+                <h2 class="font-h3 text-h4-title text-foreground">Engenheiro Full Stack Sênior @ Vértice Cloud Systems</h2>
+                <span class="font-small text-small-md text-secondary">2024 — Atual</span>
+                <span class="inline-flex items-center px-sm py-micro rounded-full bg-accent text-on-accent font-label text-label-sm font-semibold">Atual</span>
+              </div>
+            </button>
+
+            <div class="flex items-center gap-xs shrink-0">
+              <button type="button" aria-label="Editar Engenheiro Full Stack Sênior" class="inline-flex items-center justify-center w-lg h-lg rounded-sm text-secondary hover:text-primary hover:bg-slate-100 transition-colors duration-state-change">
+                <i data-lucide="pencil" aria-hidden="true" class="w-[20px] h-[20px] stroke-[1.75]"></i>
+              </button>
+              <button type="button" aria-label="Excluir Engenheiro Full Stack Sênior" class="inline-flex items-center justify-center w-lg h-lg rounded-sm text-secondary hover:text-destructive hover:bg-slate-100 transition-colors duration-state-change">
+                <i data-lucide="trash-2" aria-hidden="true" class="w-[20px] h-[20px] stroke-[1.75]"></i>
+              </button>
+              <button type="button" data-accordion-toggle="exp-1" aria-label="Expandir ou recolher detalhes" aria-expanded="true" aria-controls="exp-1" class="inline-flex items-center justify-center w-lg h-lg rounded-sm text-primary hover:bg-slate-100 transition-colors duration-state-change">
+                <i data-lucide="chevron-up" aria-hidden="true" class="w-[20px] h-[20px] stroke-[1.75]"></i>
+              </button>
+            </div>
+          </div>
+
+          <!-- Detalhes expandidos -->
+          <div id="exp-1" class="px-md pb-md pt-sm border-t border-border bg-slate-50 flex flex-col gap-md">
+            <div class="flex items-center gap-xs font-small text-small-md text-secondary">
+              <i data-lucide="map-pin" aria-hidden="true" class="w-[16px] h-[16px] stroke-[1.75] text-primary shrink-0"></i>
+              <span>São Paulo, SP · Remoto</span>
+            </div>
+
+            <p class="font-body text-body-md text-slate-700 max-w-3xl text-pretty">
+              Liderança técnica na arquitetura da plataforma de observabilidade e faturamento para clientes corporativos, conectando painéis React de baixa latência a serviços distribuídos em Go e Node.js.
+            </p>
+
+            <div class="flex flex-col gap-xs">
+              <h3 class="font-small text-small-md text-foreground">Principais conquistas</h3>
+              <ul class="flex flex-col gap-xs font-body text-body-md text-slate-700">
+                <li class="flex items-start gap-xs"><span class="w-xs h-xs rounded-full bg-accent mt-xs shrink-0"></span><span>Redução de 42% na latência p95 das consultas analíticas após particionamento em PostgreSQL e cache em Redis.</span></li>
+                <li class="flex items-start gap-xs"><span class="w-xs h-xs rounded-full bg-accent mt-xs shrink-0"></span><span>Estruturação do design system interno e padronização de CI/CD, acelerando entregas em 30%.</span></li>
+              </ul>
+            </div>
+
+            <div class="flex flex-col gap-xs">
+              <h3 class="font-small text-small-md text-foreground">Tecnologias</h3>
+              <div class="flex flex-wrap gap-xs">
+                <span class="px-sm py-micro rounded-full bg-slate-100 text-slate-800 border border-border font-code text-label-sm">Next.js</span>
+                <span class="px-sm py-micro rounded-full bg-slate-100 text-slate-800 border border-border font-code text-label-sm">TypeScript</span>
+                <span class="px-sm py-micro rounded-full bg-slate-100 text-slate-800 border border-border font-code text-label-sm">Go</span>
+                <span class="px-sm py-micro rounded-full bg-slate-100 text-slate-800 border border-border font-code text-label-sm">PostgreSQL</span>
+                <span class="px-sm py-micro rounded-full bg-slate-100 text-slate-800 border border-border font-code text-label-sm">Kubernetes</span>
+              </div>
+            </div>
+          </div>
+        </article>
+
+        <!-- Card 2 -->
+        <article class="bg-surface border border-border rounded-lg shadow-[0_1px_3px_rgba(0,0,0,0.1)] overflow-hidden">
+          <div class="p-md flex flex-wrap sm:flex-nowrap items-center justify-between gap-sm">
+            <button type="button" data-accordion-toggle="exp-2" aria-expanded="false" aria-controls="exp-2" class="flex flex-wrap items-center gap-sm min-w-0 flex-1 text-left focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary rounded-sm">
+              <span class="w-10 h-10 rounded-md bg-slate-100 border border-border flex items-center justify-center text-primary shrink-0">
+                <i data-lucide="briefcase" aria-hidden="true" class="w-[20px] h-[20px] stroke-[1.75]"></i>
+              </span>
+              <div class="min-w-0 flex flex-wrap items-center gap-x-sm gap-y-micro">
+                <h2 class="font-h3 text-h4-title text-foreground">Desenvolvedor Full Stack Pleno @ Kora Pagamentos Digitais</h2>
+                <span class="font-small text-small-md text-secondary">2022 — 2024</span>
+              </div>
+            </button>
+
+            <div class="flex items-center gap-xs shrink-0">
+              <button type="button" aria-label="Editar Desenvolvedor Full Stack Pleno" class="inline-flex items-center justify-center w-lg h-lg rounded-sm text-secondary hover:text-primary hover:bg-slate-100 transition-colors duration-state-change">
+                <i data-lucide="pencil" aria-hidden="true" class="w-[20px] h-[20px] stroke-[1.75]"></i>
+              </button>
+              <button type="button" aria-label="Excluir Desenvolvedor Full Stack Pleno" class="inline-flex items-center justify-center w-lg h-lg rounded-sm text-secondary hover:text-destructive hover:bg-slate-100 transition-colors duration-state-change">
+                <i data-lucide="trash-2" aria-hidden="true" class="w-[20px] h-[20px] stroke-[1.75]"></i>
+              </button>
+              <button type="button" data-accordion-toggle="exp-2" aria-label="Expandir ou recolher detalhes" aria-expanded="false" aria-controls="exp-2" class="inline-flex items-center justify-center w-lg h-lg rounded-sm text-primary hover:bg-slate-100 transition-colors duration-state-change">
+                <i data-lucide="chevron-down" aria-hidden="true" class="w-[20px] h-[20px] stroke-[1.75]"></i>
+              </button>
+            </div>
+          </div>
+
+          <div id="exp-2" hidden class="px-md pb-md pt-sm border-t border-border bg-slate-50 flex flex-col gap-md">
+            <div class="flex items-center gap-xs font-small text-small-md text-secondary">
+              <i data-lucide="map-pin" aria-hidden="true" class="w-[16px] h-[16px] stroke-[1.75] text-primary shrink-0"></i>
+              <span>Florianópolis, SC · Híbrido</span>
+            </div>
+            <p class="font-body text-body-md text-slate-700 max-w-3xl text-pretty">
+              Desenvolvimento de fluxos de checkout transparente, conciliação financeira e painel administrativo para mais de 1.800 lojistas ativos.
+            </p>
+            <div class="flex flex-col gap-xs">
+              <h3 class="font-small text-small-md text-foreground">Principais conquistas</h3>
+              <ul class="flex flex-col gap-xs font-body text-body-md text-slate-700">
+                <li class="flex items-start gap-xs"><span class="w-xs h-xs rounded-full bg-accent mt-xs shrink-0"></span><span>Implementação de webhooks idempotentes processando mais de 120 mil transações diárias com 99,97% de disponibilidade.</span></li>
+                <li class="flex items-start gap-xs"><span class="w-xs h-xs rounded-full bg-accent mt-xs shrink-0"></span><span>Elevação da cobertura de testes de integração de 48% para 89%.</span></li>
+              </ul>
+            </div>
+            <div class="flex flex-col gap-xs">
+              <h3 class="font-small text-small-md text-foreground">Tecnologias</h3>
+              <div class="flex flex-wrap gap-xs">
+                <span class="px-sm py-micro rounded-full bg-slate-100 text-slate-800 border border-border font-code text-label-sm">React</span>
+                <span class="px-sm py-micro rounded-full bg-slate-100 text-slate-800 border border-border font-code text-label-sm">NestJS</span>
+                <span class="px-sm py-micro rounded-full bg-slate-100 text-slate-800 border border-border font-code text-label-sm">Redis</span>
+                <span class="px-sm py-micro rounded-full bg-slate-100 text-slate-800 border border-border font-code text-label-sm">AWS</span>
+              </div>
+            </div>
+          </div>
+        </article>
+
+        <!-- Card 3 -->
+        <article class="bg-surface border border-border rounded-lg shadow-[0_1px_3px_rgba(0,0,0,0.1)] overflow-hidden">
+          <div class="p-md flex flex-wrap sm:flex-nowrap items-center justify-between gap-sm">
+            <button type="button" data-accordion-toggle="exp-3" aria-expanded="false" aria-controls="exp-3" class="flex flex-wrap items-center gap-sm min-w-0 flex-1 text-left focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary rounded-sm">
+              <span class="w-10 h-10 rounded-md bg-slate-100 border border-border flex items-center justify-center text-primary shrink-0">
+                <i data-lucide="briefcase" aria-hidden="true" class="w-[20px] h-[20px] stroke-[1.75]"></i>
+              </span>
+              <div class="min-w-0 flex flex-wrap items-center gap-x-sm gap-y-micro">
+                <h2 class="font-h3 text-h4-title text-foreground">Desenvolvedor Web Full Stack @ Studio Pulse Engenharia</h2>
+                <span class="font-small text-small-md text-secondary">2020 — 2021</span>
+              </div>
+            </button>
+
+            <div class="flex items-center gap-xs shrink-0">
+              <button type="button" aria-label="Editar Desenvolvedor Web Full Stack" class="inline-flex items-center justify-center w-lg h-lg rounded-sm text-secondary hover:text-primary hover:bg-slate-100 transition-colors duration-state-change">
+                <i data-lucide="pencil" aria-hidden="true" class="w-[20px] h-[20px] stroke-[1.75]"></i>
+              </button>
+              <button type="button" aria-label="Excluir Desenvolvedor Web Full Stack" class="inline-flex items-center justify-center w-lg h-lg rounded-sm text-secondary hover:text-destructive hover:bg-slate-100 transition-colors duration-state-change">
+                <i data-lucide="trash-2" aria-hidden="true" class="w-[20px] h-[20px] stroke-[1.75]"></i>
+              </button>
+              <button type="button" data-accordion-toggle="exp-3" aria-label="Expandir ou recolher detalhes" aria-expanded="false" aria-controls="exp-3" class="inline-flex items-center justify-center w-lg h-lg rounded-sm text-primary hover:bg-slate-100 transition-colors duration-state-change">
+                <i data-lucide="chevron-down" aria-hidden="true" class="w-[20px] h-[20px] stroke-[1.75]"></i>
+              </button>
+            </div>
+          </div>
+
+          <div id="exp-3" hidden class="px-md pb-md pt-sm border-t border-border bg-slate-50 flex flex-col gap-md">
+            <div class="flex items-center gap-xs font-small text-small-md text-secondary">
+              <i data-lucide="map-pin" aria-hidden="true" class="w-[16px] h-[16px] stroke-[1.75] text-primary shrink-0"></i>
+              <span>Curitiba, PR · Presencial</span>
+            </div>
+            <p class="font-body text-body-md text-slate-700 max-w-3xl text-pretty">
+              Construção de aplicações web sob medida, portais de conteúdo e integrações com ERPs para empresas de logística e saúde.
+            </p>
+            <div class="flex flex-col gap-xs">
+              <h3 class="font-small text-small-md text-foreground">Principais conquistas</h3>
+              <ul class="flex flex-col gap-xs font-body text-body-md text-slate-700">
+                <li class="flex items-start gap-xs"><span class="w-xs h-xs rounded-full bg-accent mt-xs shrink-0"></span><span>Migração de monólito legado para API REST modularizada, reduzindo o tempo de deploy de 40 para 6 minutos.</span></li>
+              </ul>
+            </div>
+            <div class="flex flex-col gap-xs">
+              <h3 class="font-small text-small-md text-foreground">Tecnologias</h3>
+              <div class="flex flex-wrap gap-xs">
+                <span class="px-sm py-micro rounded-full bg-slate-100 text-slate-800 border border-border font-code text-label-sm">Vue.js</span>
+                <span class="px-sm py-micro rounded-full bg-slate-100 text-slate-800 border border-border font-code text-label-sm">Node.js</span>
+                <span class="px-sm py-micro rounded-full bg-slate-100 text-slate-800 border border-border font-code text-label-sm">Docker</span>
+              </div>
+            </div>
+          </div>
+        </article>
+
+        <!-- Botão "Adicionar experiência" tracejado azul full width -->
+        <button type="button" class="w-full inline-flex items-center justify-center gap-xs py-md px-lg rounded-lg border-2 border-dashed border-primary/40 bg-surface text-primary hover:border-primary hover:bg-slate-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary-light transition-colors duration-state-change">
+          <i data-lucide="plus" aria-hidden="true" class="w-[20px] h-[20px] stroke-[1.75]"></i>
+          <span data-design-text-token="small-md" class="font-small text-small-md">Adicionar experiência</span>
+        </button>
+
+      </div>
+    </main>
+  </div>
+
+  <script>
+    const saveBtn = document.getElementById('save-btn');
+    const saveLabel = document.getElementById('save-label');
+    let saveTimer = null;
+
+    if (saveBtn && saveLabel) {
+      saveBtn.addEventListener('click', () => {
+        if (saveTimer) clearTimeout(saveTimer);
+        saveBtn.style.backgroundColor = '#16a34a';
+        saveBtn.style.color = '#ffffff';
+        saveLabel.textContent = 'Salvo!';
+        const icon = saveBtn.querySelector('svg, i');
+        if (icon) {
+          icon.setAttribute('data-lucide', 'check');
+          lucide.createIcons();
+        }
+
+        saveTimer = setTimeout(() => {
+          saveBtn.style.backgroundColor = '';
+          saveBtn.style.color = '';
+          saveLabel.textContent = 'Salvar';
+          const currentIcon = saveBtn.querySelector('svg, i');
+          if (currentIcon) {
+            currentIcon.setAttribute('data-lucide', 'save');
+            lucide.createIcons();
+          }
+        }, 2500);
+      });
+    }
+
+    document.querySelectorAll('[data-accordion-toggle]').forEach((trigger) => {
+      trigger.addEventListener('click', () => {
+        const targetId = trigger.getAttribute('data-accordion-toggle');
+        const panel = document.getElementById(targetId);
+        if (!panel) return;
+        const isHidden = panel.hasAttribute('hidden');
+        if (isHidden) {
+          panel.removeAttribute('hidden');
+        } else {
+          panel.setAttribute('hidden', '');
+        }
+        const nextExpanded = String(isHidden);
+        document.querySelectorAll(`[data-accordion-toggle="${targetId}"]`).forEach((btn) => {
+          btn.setAttribute('aria-expanded', nextExpanded);
+          const chevron = btn.querySelector('[data-lucide="chevron-up"], [data-lucide="chevron-down"]');
+          if (chevron) {
+            chevron.setAttribute('data-lucide', isHidden ? 'chevron-up' : 'chevron-down');
+          }
+        });
+        lucide.createIcons();
+      });
+    });
+  </script>
+
+
+</body></html>

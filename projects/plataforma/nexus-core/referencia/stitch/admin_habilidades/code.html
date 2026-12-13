@@ -1,0 +1,435 @@
+<!DOCTYPE html><html lang="pt-BR"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Habilidades — Painel Administrativo · Nexus Core</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'primary': '#1e3a8a',
+        'on-primary': '#ffffff',
+        'primary-light': '#3b82f6',
+        'primary-container': '#dce1ff',
+        'on-primary-container': '#00164e',
+        'accent': '#f97316',
+        'on-accent': '#0f172a',
+        'accent-container': '#ffdbca',
+        'on-accent-container': '#341100',
+        'secondary': '#475569',
+        'on-secondary': '#ffffff',
+        'foreground': '#0f172a',
+        'background': '#ffffff',
+        'surface': '#ffffff',
+        'on-surface': '#0f172a',
+        'surface-subtle': '#f8fafc',
+        'border': '#e2e8f0',
+        'border-hover': '#cbd5e1',
+        'destructive': '#dc2626',
+        'on-destructive': '#ffffff',
+        'slate-50': '#f8fafc',
+        'slate-100': '#f1f5f9',
+        'slate-200': '#e2e8f0',
+        'slate-300': '#cbd5e1',
+        'slate-400': '#94a3b8',
+        'slate-500': '#64748b',
+        'slate-600': '#475569',
+        'slate-700': '#334155',
+        'slate-800': '#1e293b',
+        'slate-900': '#0f172a',
+      },
+      borderRadius: {
+        'sm': '8px',
+        'md': '10px',
+        'DEFAULT': '12px',
+        'lg': '12px',
+        'xl': '16px',
+        'full': '9999px',
+      },
+      spacing: {
+        'micro': '4px',
+        'xs': '8px',
+        'sm': '16px',
+        'md': '24px',
+        'lg': '32px',
+        'xl': '48px',
+        '2xl': '64px',
+        'section': '96px',
+        'page-margin': '24px',
+      },
+      fontFamily: {
+        'h1': ['"Space Grotesk"', 'sans-serif'],
+        'h2': ['"Space Grotesk"', 'sans-serif'],
+        'h3': ['"Space Grotesk"', 'sans-serif'],
+        'title': ['"Space Grotesk"', 'sans-serif'],
+        'body': ['"Inter"', 'sans-serif'],
+        'small': ['"Inter"', 'sans-serif'],
+        'label': ['"Inter"', 'sans-serif'],
+        'code': ['"Space Mono"', 'monospace'],
+      },
+      fontSize: {
+        'h1-hero': ['72px', { lineHeight: '79px', letterSpacing: '-1.44px', fontWeight: '700' }],
+        'h1-hero-mobile': ['32px', { lineHeight: '38px', letterSpacing: '-0.64px', fontWeight: '700' }],
+        'h2-section': ['48px', { lineHeight: '55px', letterSpacing: '-0.96px', fontWeight: '700' }],
+        'h2-section-mobile': ['28px', { lineHeight: '34px', letterSpacing: '-0.56px', fontWeight: '700' }],
+        'h3-card': ['24px', { lineHeight: '29px', letterSpacing: '-0.24px', fontWeight: '600' }],
+        'h4-title': ['20px', { lineHeight: '24px', letterSpacing: '-0.1px', fontWeight: '600' }],
+        'body-lg': ['20px', { lineHeight: '32px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-md': ['16px', { lineHeight: '26px', letterSpacing: '0px', fontWeight: '400' }],
+        'small-md': ['14px', { lineHeight: '21px', letterSpacing: '0px', fontWeight: '500' }],
+        'label-sm': ['12px', { lineHeight: '16px', letterSpacing: '0.2px', fontWeight: '500' }],
+        'code-sm': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '400' }],
+      },
+      transitionDuration: {
+        'state-change': '150ms',
+        'surface-enter': '250ms',
+        'surface-exit': '180ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'surface-enter': '0ms',
+        'surface-exit': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'cubic-bezier(0.4, 0, 0.2, 1)',
+        'surface-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+        'surface-exit': 'cubic-bezier(0.4, 0, 1, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&amp;family=Space+Grotesk:wght@500;600;700&amp;family=Space+Mono:wght@400;700&amp;display=swap" rel="stylesheet">
+  <script src="https://unpkg.com/lucide@latest"></script>
+  <script>document.addEventListener('DOMContentLoaded', () => lucide.createIcons());</script>
+  <style>
+    [hidden] { display: none !important; }
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after { animation-duration: 0.01ms !important; transition-duration: 0.01ms !important; }
+    }
+  </style>
+</head>
+<body class="bg-slate-50 text-foreground font-body antialiased selection:bg-primary-container selection:text-on-primary-container">
+
+  <!-- HEADER FIXO (64px, fundo branco translúcido com blur) -->
+  <header class="sticky top-0 z-50 h-[64px] bg-background/85 backdrop-blur-md border-b border-border">
+    <div class="max-w-[1280px] mx-auto h-full px-md lg:px-xl flex items-center justify-between gap-md">
+      <div class="flex items-center gap-sm min-w-0">
+        <span class="font-h3 text-h4-title text-foreground truncate">Painel Administrativo</span>
+        <span data-component-id="badge-admin" data-component-type="badge" data-component-variant="status" class="inline-flex items-center px-sm py-micro rounded-full bg-primary-container text-on-primary-container shrink-0">
+          <span data-design-text-token="label-sm" class="font-label text-label-sm">Admin</span>
+        </span>
+      </div>
+
+      <div class="flex items-center gap-sm shrink-0">
+        <a href="../portfolio-home/PortfolioHome.html" class="inline-flex items-center gap-xs px-sm py-xs rounded-md font-small text-small-md text-secondary hover:text-primary hover:bg-slate-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary-light transition-colors duration-state-change">
+          <i data-lucide="external-link" aria-hidden="true" class="w-[20px] h-[20px] stroke-[1.75]"></i>
+          <span class="hidden sm:inline">Ver portfólio</span>
+        </a>
+
+        <a href="../admin-login/AdminLogin.html" class="inline-flex items-center gap-xs px-sm py-xs rounded-md border border-border bg-surface font-small text-small-md text-foreground hover:border-border-hover hover:text-destructive focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary-light transition-colors duration-state-change">
+          <i data-lucide="log-out" aria-hidden="true" class="w-[20px] h-[20px] stroke-[1.75]"></i>
+          <span>Sair</span>
+        </a>
+      </div>
+    </div>
+  </header>
+
+  <!-- LAYOUT SIDEBAR + CONTEÚDO -->
+  <div class="max-w-[1280px] mx-auto min-h-[calc(1024px-64px)] px-md lg:px-xl py-lg grid grid-cols-1 lg:grid-cols-[208px_1fr] gap-lg items-start" data-stitch-vh="min-h-[calc(1024px-64px)]===min-h-[calc(100vh-64px)]">
+
+    <!-- SIDEBAR ESQUERDA FIXA (~208px) -->
+    <aside aria-label="Menu do painel administrativo" class="lg:sticky lg:top-[88px] w-full">
+      <nav class="flex lg:flex-col gap-xs overflow-x-auto lg:overflow-visible pb-xs lg:pb-0">
+        <a href="../admin-perfil/AdminPerfil.html" class="inline-flex items-center gap-sm px-sm py-sm rounded-lg bg-transparent text-secondary hover:bg-slate-100 hover:text-foreground shrink-0 transition-colors duration-state-change">
+          <i data-lucide="user" aria-hidden="true" class="w-[20px] h-[20px] stroke-[1.75]"></i>
+          <span data-design-text-token="small-md" class="font-small text-small-md">Perfil</span>
+        </a>
+
+        <a href="../admin-projetos/AdminProjetos.html" class="inline-flex items-center gap-sm px-sm py-sm rounded-lg bg-transparent text-secondary hover:bg-slate-100 hover:text-foreground shrink-0 transition-colors duration-state-change">
+          <i data-lucide="folder" aria-hidden="true" class="w-[20px] h-[20px] stroke-[1.75]"></i>
+          <span data-design-text-token="small-md" class="font-small text-small-md">Projetos</span>
+        </a>
+
+        <a href="../admin-experiencias/AdminExperiencias.html" class="inline-flex items-center gap-sm px-sm py-sm rounded-lg bg-transparent text-secondary hover:bg-slate-100 hover:text-foreground shrink-0 transition-colors duration-state-change">
+          <i data-lucide="briefcase" aria-hidden="true" class="w-[20px] h-[20px] stroke-[1.75]"></i>
+          <span data-design-text-token="small-md" class="font-small text-small-md">Experiências</span>
+        </a>
+
+        <a href="#habilidades" aria-current="page" class="inline-flex items-center gap-sm px-sm py-sm rounded-lg bg-primary text-on-primary shadow-[0_1px_3px_rgba(0,0,0,0.1)] shrink-0 transition-colors duration-state-change">
+          <i data-lucide="zap" aria-hidden="true" class="w-[20px] h-[20px] stroke-[1.75]"></i>
+          <span data-design-text-token="small-md" class="font-small text-small-md">Habilidades</span>
+        </a>
+      </nav>
+    </aside>
+
+    <!-- ÁREA DE CONTEÚDO -->
+    <main class="min-w-0 flex flex-col gap-lg">
+      <!-- Barra superior: H1 "Habilidades" + botão secundário "Nova categoria" + botão "Salvar" -->
+      <div class="flex flex-wrap items-center justify-between gap-md pb-md border-b border-border">
+        <div class="flex flex-col gap-micro">
+          <h1 class="font-h1 text-h2-section-mobile md:text-h2-section text-foreground">Habilidades</h1>
+          <p class="font-body text-body-md text-secondary">
+            Edite as categorias técnicas e gerencie as competências exibidas no portfólio público.
+          </p>
+        </div>
+
+        <div class="flex flex-wrap items-center gap-sm shrink-0">
+          <button type="button" data-component-id="button-secondary" data-component-type="button" data-component-variant="secondary" class="inline-flex items-center justify-center gap-xs px-md py-sm rounded-md bg-surface text-primary border border-primary hover:bg-slate-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary-light focus-visible:ring-offset-2 transition-colors duration-state-change">
+            <i data-lucide="plus" aria-hidden="true" class="w-[20px] h-[20px] stroke-[1.75]"></i>
+            <span data-design-text-token="small-md" class="font-small text-small-md">Nova categoria</span>
+          </button>
+
+          <button id="save-btn" type="button" data-component-id="button-primary" data-component-type="button" data-component-variant="primary" class="inline-flex items-center justify-center gap-xs px-md py-sm rounded-md bg-primary text-on-primary shadow-[0_1px_3px_rgba(0,0,0,0.1)] hover:bg-primary-light active:scale-[0.98] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary-light focus-visible:ring-offset-2 transition-all duration-state-change">
+            <i data-lucide="save" aria-hidden="true" class="w-[20px] h-[20px] stroke-[1.75]"></i>
+            <span id="save-label" data-design-text-token="small-md" class="font-small text-small-md">Salvar</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- Grid de cards de categoria (não colapsáveis) -->
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-md items-stretch">
+
+        <!-- Categoria 1: Frontend -->
+        <article data-skill-card class="h-full bg-surface border border-border rounded-lg p-md shadow-[0_1px_3px_rgba(0,0,0,0.1)] flex flex-col justify-between gap-md">
+          <div class="flex flex-col gap-md">
+            <div class="flex items-center justify-between gap-sm">
+              <input type="text" aria-label="Título da categoria" value="Frontend" class="flex-1 min-w-0 px-sm py-xs rounded-sm bg-slate-50 border border-border font-h3 text-h4-title text-foreground hover:border-border-hover focus:bg-surface focus:border-primary focus:ring-2 focus:ring-primary-container focus-visible:ring-2 focus-visible:ring-primary focus:outline-none transition-all duration-state-change">
+              <button type="button" aria-label="Excluir categoria Frontend" class="inline-flex items-center justify-center w-lg h-lg rounded-sm text-secondary hover:text-destructive hover:bg-slate-100 shrink-0 transition-colors duration-state-change">
+                <i data-lucide="trash-2" aria-hidden="true" class="w-[20px] h-[20px] stroke-[1.75]"></i>
+              </button>
+            </div>
+
+            <div data-chips-container class="flex flex-wrap gap-xs">
+              <span class="inline-flex items-center gap-xs px-sm py-micro rounded-full bg-slate-100 text-slate-700 border border-border font-small text-label-sm">
+                <span>React</span>
+                <button type="button" aria-label="Remover React" class="text-slate-500 hover:text-destructive focus-visible:outline-none"><i data-lucide="x" aria-hidden="true" class="w-4 h-4 stroke-[2]"></i></button>
+              </span>
+              <span class="inline-flex items-center gap-xs px-sm py-micro rounded-full bg-slate-100 text-slate-700 border border-border font-small text-label-sm">
+                <span>Next.js</span>
+                <button type="button" aria-label="Remover Next.js" class="text-slate-500 hover:text-destructive focus-visible:outline-none"><i data-lucide="x" aria-hidden="true" class="w-4 h-4 stroke-[2]"></i></button>
+              </span>
+              <span class="inline-flex items-center gap-xs px-sm py-micro rounded-full bg-slate-100 text-slate-700 border border-border font-small text-label-sm">
+                <span>TypeScript</span>
+                <button type="button" aria-label="Remover TypeScript" class="text-slate-500 hover:text-destructive focus-visible:outline-none"><i data-lucide="x" aria-hidden="true" class="w-4 h-4 stroke-[2]"></i></button>
+              </span>
+              <span class="inline-flex items-center gap-xs px-sm py-micro rounded-full bg-slate-100 text-slate-700 border border-border font-small text-label-sm">
+                <span>Tailwind CSS</span>
+                <button type="button" aria-label="Remover Tailwind CSS" class="text-slate-500 hover:text-destructive focus-visible:outline-none"><i data-lucide="x" aria-hidden="true" class="w-4 h-4 stroke-[2]"></i></button>
+              </span>
+            </div>
+          </div>
+
+          <div class="flex items-center gap-xs pt-sm border-t border-border">
+            <input type="text" data-new-skill-input placeholder="Nova habilidade" aria-label="Nova habilidade em Frontend" class="flex-1 min-w-0 px-sm py-xs rounded-sm bg-surface border border-border text-foreground font-body text-body-md placeholder:text-slate-400 hover:border-border-hover focus:border-primary focus:ring-2 focus:ring-primary-container focus-visible:ring-2 focus-visible:ring-primary focus:outline-none transition-all duration-state-change">
+            <button type="button" data-add-skill-btn aria-label="Adicionar habilidade em Frontend" class="inline-flex items-center justify-center w-10 h-10 rounded-sm bg-slate-100 border border-border text-primary hover:border-primary hover:bg-slate-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary shrink-0 transition-colors duration-state-change">
+              <i data-lucide="plus" aria-hidden="true" class="w-[20px] h-[20px] stroke-[1.75]"></i>
+            </button>
+          </div>
+        </article>
+
+        <!-- Categoria 2: Backend -->
+        <article data-skill-card class="h-full bg-surface border border-border rounded-lg p-md shadow-[0_1px_3px_rgba(0,0,0,0.1)] flex flex-col justify-between gap-md">
+          <div class="flex flex-col gap-md">
+            <div class="flex items-center justify-between gap-sm">
+              <input type="text" aria-label="Título da categoria" value="Backend" class="flex-1 min-w-0 px-sm py-xs rounded-sm bg-slate-50 border border-border font-h3 text-h4-title text-foreground hover:border-border-hover focus:bg-surface focus:border-primary focus:ring-2 focus:ring-primary-container focus-visible:ring-2 focus-visible:ring-primary focus:outline-none transition-all duration-state-change">
+              <button type="button" aria-label="Excluir categoria Backend" class="inline-flex items-center justify-center w-lg h-lg rounded-sm text-secondary hover:text-destructive hover:bg-slate-100 shrink-0 transition-colors duration-state-change">
+                <i data-lucide="trash-2" aria-hidden="true" class="w-[20px] h-[20px] stroke-[1.75]"></i>
+              </button>
+            </div>
+
+            <div data-chips-container class="flex flex-wrap gap-xs">
+              <span class="inline-flex items-center gap-xs px-sm py-micro rounded-full bg-slate-100 text-slate-700 border border-border font-small text-label-sm">
+                <span>Node.js</span>
+                <button type="button" aria-label="Remover Node.js" class="text-slate-500 hover:text-destructive focus-visible:outline-none"><i data-lucide="x" aria-hidden="true" class="w-4 h-4 stroke-[2]"></i></button>
+              </span>
+              <span class="inline-flex items-center gap-xs px-sm py-micro rounded-full bg-slate-100 text-slate-700 border border-border font-small text-label-sm">
+                <span>NestJS</span>
+                <button type="button" aria-label="Remover NestJS" class="text-slate-500 hover:text-destructive focus-visible:outline-none"><i data-lucide="x" aria-hidden="true" class="w-4 h-4 stroke-[2]"></i></button>
+              </span>
+              <span class="inline-flex items-center gap-xs px-sm py-micro rounded-full bg-slate-100 text-slate-700 border border-border font-small text-label-sm">
+                <span>Go</span>
+                <button type="button" aria-label="Remover Go" class="text-slate-500 hover:text-destructive focus-visible:outline-none"><i data-lucide="x" aria-hidden="true" class="w-4 h-4 stroke-[2]"></i></button>
+              </span>
+              <span class="inline-flex items-center gap-xs px-sm py-micro rounded-full bg-slate-100 text-slate-700 border border-border font-small text-label-sm">
+                <span>PostgreSQL</span>
+                <button type="button" aria-label="Remover PostgreSQL" class="text-slate-500 hover:text-destructive focus-visible:outline-none"><i data-lucide="x" aria-hidden="true" class="w-4 h-4 stroke-[2]"></i></button>
+              </span>
+              <span class="inline-flex items-center gap-xs px-sm py-micro rounded-full bg-slate-100 text-slate-700 border border-border font-small text-label-sm">
+                <span>Redis</span>
+                <button type="button" aria-label="Remover Redis" class="text-slate-500 hover:text-destructive focus-visible:outline-none"><i data-lucide="x" aria-hidden="true" class="w-4 h-4 stroke-[2]"></i></button>
+              </span>
+            </div>
+          </div>
+
+          <div class="flex items-center gap-xs pt-sm border-t border-border">
+            <input type="text" data-new-skill-input placeholder="Nova habilidade" aria-label="Nova habilidade em Backend" class="flex-1 min-w-0 px-sm py-xs rounded-sm bg-surface border border-border text-foreground font-body text-body-md placeholder:text-slate-400 hover:border-border-hover focus:border-primary focus:ring-2 focus:ring-primary-container focus-visible:ring-2 focus-visible:ring-primary focus:outline-none transition-all duration-state-change">
+            <button type="button" data-add-skill-btn aria-label="Adicionar habilidade em Backend" class="inline-flex items-center justify-center w-10 h-10 rounded-sm bg-slate-100 border border-border text-primary hover:border-primary hover:bg-slate-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary shrink-0 transition-colors duration-state-change">
+              <i data-lucide="plus" aria-hidden="true" class="w-[20px] h-[20px] stroke-[1.75]"></i>
+            </button>
+          </div>
+        </article>
+
+        <!-- Categoria 3: DevOps -->
+        <article data-skill-card class="h-full bg-surface border border-border rounded-lg p-md shadow-[0_1px_3px_rgba(0,0,0,0.1)] flex flex-col justify-between gap-md">
+          <div class="flex flex-col gap-md">
+            <div class="flex items-center justify-between gap-sm">
+              <input type="text" aria-label="Título da categoria" value="DevOps" class="flex-1 min-w-0 px-sm py-xs rounded-sm bg-slate-50 border border-border font-h3 text-h4-title text-foreground hover:border-border-hover focus:bg-surface focus:border-primary focus:ring-2 focus:ring-primary-container focus-visible:ring-2 focus-visible:ring-primary focus:outline-none transition-all duration-state-change">
+              <button type="button" aria-label="Excluir categoria DevOps" class="inline-flex items-center justify-center w-lg h-lg rounded-sm text-secondary hover:text-destructive hover:bg-slate-100 shrink-0 transition-colors duration-state-change">
+                <i data-lucide="trash-2" aria-hidden="true" class="w-[20px] h-[20px] stroke-[1.75]"></i>
+              </button>
+            </div>
+
+            <div data-chips-container class="flex flex-wrap gap-xs">
+              <span class="inline-flex items-center gap-xs px-sm py-micro rounded-full bg-slate-100 text-slate-700 border border-border font-small text-label-sm">
+                <span>Docker</span>
+                <button type="button" aria-label="Remover Docker" class="text-slate-500 hover:text-destructive focus-visible:outline-none"><i data-lucide="x" aria-hidden="true" class="w-4 h-4 stroke-[2]"></i></button>
+              </span>
+              <span class="inline-flex items-center gap-xs px-sm py-micro rounded-full bg-slate-100 text-slate-700 border border-border font-small text-label-sm">
+                <span>Kubernetes</span>
+                <button type="button" aria-label="Remover Kubernetes" class="text-slate-500 hover:text-destructive focus-visible:outline-none"><i data-lucide="x" aria-hidden="true" class="w-4 h-4 stroke-[2]"></i></button>
+              </span>
+              <span class="inline-flex items-center gap-xs px-sm py-micro rounded-full bg-slate-100 text-slate-700 border border-border font-small text-label-sm">
+                <span>AWS</span>
+                <button type="button" aria-label="Remover AWS" class="text-slate-500 hover:text-destructive focus-visible:outline-none"><i data-lucide="x" aria-hidden="true" class="w-4 h-4 stroke-[2]"></i></button>
+              </span>
+              <span class="inline-flex items-center gap-xs px-sm py-micro rounded-full bg-slate-100 text-slate-700 border border-border font-small text-label-sm">
+                <span>GitHub Actions</span>
+                <button type="button" aria-label="Remover GitHub Actions" class="text-slate-500 hover:text-destructive focus-visible:outline-none"><i data-lucide="x" aria-hidden="true" class="w-4 h-4 stroke-[2]"></i></button>
+              </span>
+            </div>
+          </div>
+
+          <div class="flex items-center gap-xs pt-sm border-t border-border">
+            <input type="text" data-new-skill-input placeholder="Nova habilidade" aria-label="Nova habilidade em DevOps" class="flex-1 min-w-0 px-sm py-xs rounded-sm bg-surface border border-border text-foreground font-body text-body-md placeholder:text-slate-400 hover:border-border-hover focus:border-primary focus:ring-2 focus:ring-primary-container focus-visible:ring-2 focus-visible:ring-primary focus:outline-none transition-all duration-state-change">
+            <button type="button" data-add-skill-btn aria-label="Adicionar habilidade em DevOps" class="inline-flex items-center justify-center w-10 h-10 rounded-sm bg-slate-100 border border-border text-primary hover:border-primary hover:bg-slate-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary shrink-0 transition-colors duration-state-change">
+              <i data-lucide="plus" aria-hidden="true" class="w-[20px] h-[20px] stroke-[1.75]"></i>
+            </button>
+          </div>
+        </article>
+
+        <!-- Categoria 4: Soft Skills -->
+        <article data-skill-card class="h-full bg-surface border border-border rounded-lg p-md shadow-[0_1px_3px_rgba(0,0,0,0.1)] flex flex-col justify-between gap-md">
+          <div class="flex flex-col gap-md">
+            <div class="flex items-center justify-between gap-sm">
+              <input type="text" aria-label="Título da categoria" value="Soft Skills" class="flex-1 min-w-0 px-sm py-xs rounded-sm bg-slate-50 border border-border font-h3 text-h4-title text-foreground hover:border-border-hover focus:bg-surface focus:border-primary focus:ring-2 focus:ring-primary-container focus-visible:ring-2 focus-visible:ring-primary focus:outline-none transition-all duration-state-change">
+              <button type="button" aria-label="Excluir categoria Soft Skills" class="inline-flex items-center justify-center w-lg h-lg rounded-sm text-secondary hover:text-destructive hover:bg-slate-100 shrink-0 transition-colors duration-state-change">
+                <i data-lucide="trash-2" aria-hidden="true" class="w-[20px] h-[20px] stroke-[1.75]"></i>
+              </button>
+            </div>
+
+            <div data-chips-container class="flex flex-wrap gap-xs">
+              <span class="inline-flex items-center gap-xs px-sm py-micro rounded-full bg-slate-100 text-slate-700 border border-border font-small text-label-sm">
+                <span>Liderança técnica</span>
+                <button type="button" aria-label="Remover Liderança técnica" class="text-slate-500 hover:text-destructive focus-visible:outline-none"><i data-lucide="x" aria-hidden="true" class="w-4 h-4 stroke-[2]"></i></button>
+              </span>
+              <span class="inline-flex items-center gap-xs px-sm py-micro rounded-full bg-slate-100 text-slate-700 border border-border font-small text-label-sm">
+                <span>Mentoria</span>
+                <button type="button" aria-label="Remover Mentoria" class="text-slate-500 hover:text-destructive focus-visible:outline-none"><i data-lucide="x" aria-hidden="true" class="w-4 h-4 stroke-[2]"></i></button>
+              </span>
+              <span class="inline-flex items-center gap-xs px-sm py-micro rounded-full bg-slate-100 text-slate-700 border border-border font-small text-label-sm">
+                <span>Code review</span>
+                <button type="button" aria-label="Remover Code review" class="text-slate-500 hover:text-destructive focus-visible:outline-none"><i data-lucide="x" aria-hidden="true" class="w-4 h-4 stroke-[2]"></i></button>
+              </span>
+            </div>
+          </div>
+
+          <div class="flex items-center gap-xs pt-sm border-t border-border">
+            <input type="text" data-new-skill-input placeholder="Nova habilidade" aria-label="Nova habilidade em Soft Skills" class="flex-1 min-w-0 px-sm py-xs rounded-sm bg-surface border border-border text-foreground font-body text-body-md placeholder:text-slate-400 hover:border-border-hover focus:border-primary focus:ring-2 focus:ring-primary-container focus-visible:ring-2 focus-visible:ring-primary focus:outline-none transition-all duration-state-change">
+            <button type="button" data-add-skill-btn aria-label="Adicionar habilidade em Soft Skills" class="inline-flex items-center justify-center w-10 h-10 rounded-sm bg-slate-100 border border-border text-primary hover:border-primary hover:bg-slate-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary shrink-0 transition-colors duration-state-change">
+              <i data-lucide="plus" aria-hidden="true" class="w-[20px] h-[20px] stroke-[1.75]"></i>
+            </button>
+          </div>
+        </article>
+      </div>
+
+      <!-- Botão "Adicionar categoria" tracejado azul full width -->
+      <button type="button" class="w-full inline-flex items-center justify-center gap-xs py-md px-lg rounded-lg border-2 border-dashed border-primary/40 bg-surface text-primary hover:border-primary hover:bg-slate-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary-light transition-colors duration-state-change">
+        <i data-lucide="plus" aria-hidden="true" class="w-[20px] h-[20px] stroke-[1.75]"></i>
+        <span data-design-text-token="small-md" class="font-small text-small-md">Adicionar categoria</span>
+      </button>
+    </main>
+  </div>
+
+  <script>
+    const saveBtn = document.getElementById('save-btn');
+    const saveLabel = document.getElementById('save-label');
+    let saveTimer = null;
+
+    if (saveBtn && saveLabel) {
+      saveBtn.addEventListener('click', () => {
+        if (saveTimer) clearTimeout(saveTimer);
+        saveBtn.style.backgroundColor = '#16a34a';
+        saveBtn.style.color = '#ffffff';
+        saveLabel.textContent = 'Salvo!';
+        const icon = saveBtn.querySelector('svg, i');
+        if (icon) {
+          icon.setAttribute('data-lucide', 'check');
+          lucide.createIcons();
+        }
+
+        saveTimer = setTimeout(() => {
+          saveBtn.style.backgroundColor = '';
+          saveBtn.style.color = '';
+          saveLabel.textContent = 'Salvar';
+          const currentIcon = saveBtn.querySelector('svg, i');
+          if (currentIcon) {
+            currentIcon.setAttribute('data-lucide', 'save');
+            lucide.createIcons();
+          }
+        }, 2500);
+      });
+    }
+
+    document.querySelectorAll('[data-skill-card]').forEach((card) => {
+      const container = card.querySelector('[data-chips-container]');
+      const input = card.querySelector('[data-new-skill-input]');
+      const addBtn = card.querySelector('[data-add-skill-btn]');
+
+      function bindChips() {
+        if (!container) return;
+        container.querySelectorAll('button').forEach((btn) => {
+          btn.onclick = () => btn.parentElement?.remove();
+        });
+      }
+
+      function addChip() {
+        if (!container || !input) return;
+        const val = input.value.trim();
+        if (!val) return;
+        const chip = document.createElement('span');
+        chip.className = 'inline-flex items-center gap-xs px-sm py-micro rounded-full bg-slate-100 text-slate-700 border border-border font-small text-label-sm';
+        const label = document.createElement('span');
+        label.textContent = val;
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.setAttribute('aria-label', `Remover ${val}`);
+        btn.className = 'text-slate-500 hover:text-destructive focus-visible:outline-none';
+        btn.innerHTML = '<i data-lucide="x" aria-hidden="true" class="w-4 h-4 stroke-[2]"></i>';
+        chip.appendChild(label);
+        chip.appendChild(btn);
+        container.appendChild(chip);
+        input.value = '';
+        lucide.createIcons();
+        bindChips();
+      }
+
+      if (addBtn) addBtn.addEventListener('click', addChip);
+      if (input) {
+        input.addEventListener('keydown', (e) => {
+          if (e.key === 'Enter') {
+            e.preventDefault();
+            addChip();
+          }
+        });
+      }
+      bindChips();
+    });
+  </script>
+
+
+</body></html>

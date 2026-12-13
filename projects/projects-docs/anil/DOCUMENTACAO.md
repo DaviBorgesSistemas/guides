@@ -149,6 +149,6 @@ Sprints de 7 dias, 10 no total (0 a 9), cerca de 70 dias (inferido).
 | Arquivo | Conteúdo |
 |---|---|
 | [ARQUITETURA.md](ARQUITETURA.md) | Decisões tecnológicas, arquitetura, schema SQL, API, boas práticas, 10 sprints e o prompt de UI |
-| [STITCH-PROMPTS.md](STITCH-PROMPTS.md) | Registro do projeto de UI no Google Stitch e o design system "Vibrant Social System" |
+| [STITCH-PROMPTS.md](STITCH-PROMPTS.md) | Prompts do Google Stitch (Design System + 12 telas) e registro do projeto de UI já gerado |
 | [assets/](assets/) | Logo, símbolo e banner |
 | [design/design-system.html](design/design-system.html) e [design/storybook.html](design/storybook.html) | Design system (cores, fontes, formas) e catálogo de componentes, gerados de [design/design.json](design/design.json) com `node scripts/gtw proto projeto <pasta>` |

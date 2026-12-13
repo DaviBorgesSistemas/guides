@@ -1,0 +1,280 @@
+<!DOCTYPE html><html lang="pt-BR"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Criar clube do livro — Estante</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'primary': '#2F5D46',
+        'on-primary': '#FFFFFF',
+        'primary-container': '#E3EDE6',
+        'on-primary-container': '#1F2A24',
+        'accent-amber': '#D98E3F',
+        'amber-container': '#FDF3E7',
+        'on-amber-container': '#6A3B00',
+        'surface': '#F4F1EA',
+        'surface-card': '#FFFFFF',
+        'surface-subtle': '#ECE8DF',
+        'on-surface': '#1F2A24',
+        'on-surface-variant': '#5A655E',
+        'outline': '#C9C6C0',
+        'outline-variant': '#E5E2DB',
+        'error': '#B84A39',
+        'on-error': '#FFFFFF',
+        'error-container': '#FCECE9',
+        'on-error-container': '#7A271B',
+        'dark-primary': '#6DBA93',
+        'dark-on-primary': '#0E1A13',
+        'dark-primary-container': '#2A4436',
+        'dark-on-primary-container': '#E8EEEA',
+        'dark-accent-amber': '#E5A55A',
+        'dark-amber-container': '#2D2316',
+        'dark-on-amber-container': '#E5A55A',
+        'dark-surface': '#121714',
+        'dark-surface-card': '#1C2420',
+        'dark-surface-subtle': '#171E1A',
+        'dark-on-surface': '#E8EEEA',
+        'dark-on-surface-variant': '#98A59D',
+        'dark-outline': '#2B3630',
+        'dark-outline-variant': '#2B3630',
+        'dark-error': '#E27D70',
+        'dark-on-error': '#0E1A13',
+      },
+      borderRadius: {
+        'sm': '6px',
+        'cover': '10px',
+        'md': '12px',
+        'lg': '16px',
+        'card': '20px',
+        'full': '9999px',
+      },
+      spacing: {
+        'xs': '4px',
+        'sm': '8px',
+        'card-gap': '12px',
+        'page-margin': '16px',
+        'section-gap': '20px',
+        'lg': '24px',
+        'xl': '32px',
+      },
+      fontFamily: {
+        'headline': ['"Poppins"', 'sans-serif'],
+        'serif': ['"Lora"', 'sans-serif'],
+        'body': ['"Poppins"', 'sans-serif'],
+        'label': ['"Poppins"', 'sans-serif'],
+      },
+      fontSize: {
+        'headline-lg': ['22px', { lineHeight: '28px', letterSpacing: '-0.3px', fontWeight: '700' }],
+        'headline-md': ['17px', { lineHeight: '24px', letterSpacing: '-0.2px', fontWeight: '600' }],
+        'headline-sm': ['15px', { lineHeight: '20px', fontWeight: '600' }],
+        'serif-lg': ['18px', { lineHeight: '24px', fontWeight: '600' }],
+        'serif-md': ['15px', { lineHeight: '20px', fontWeight: '600' }],
+        'serif-sm': ['12px', { lineHeight: '16px', fontWeight: '600' }],
+        'body-lg': ['15px', { lineHeight: '22px', fontWeight: '400' }],
+        'body-md': ['13px', { lineHeight: '18px', fontWeight: '400' }],
+        'body-sm': ['12px', { lineHeight: '16px', fontWeight: '400' }],
+        'label-lg': ['13px', { lineHeight: '18px', fontWeight: '600' }],
+        'label-md': ['12px', { lineHeight: '16px', fontWeight: '500' }],
+        'label-sm': ['11px', { lineHeight: '14px', fontWeight: '500' }],
+      },
+      transitionDuration: {
+        'state-change': '150ms',
+        'progress-fill': '350ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'progress-fill': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'progress-fill': 'cubic-bezier(0.2, 0, 0, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Lora:ital,wght@0,500;0,600;0,700;1,500&amp;family=Poppins:wght@400;500;600;700&amp;display=swap" rel="stylesheet">
+  <style>
+    [hidden] { display: none !important; }
+    .no-scrollbar::-webkit-scrollbar { display: none; }
+    .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+  </style>
+</head>
+<body class="bg-surface text-on-surface font-body antialiased selection:bg-primary-container selection:text-on-primary-container">
+
+  <!-- Dimmed Backdrop + Bottom Sheet (Mobile) / Centered Modal (Desktop) -->
+  <div class="min-h-[884px] w-full bg-on-surface/40 flex items-end sm:items-center justify-center sm:p-page-margin" data-stitch-vh="min-h-[884px]===min-h-screen">
+
+    <section role="dialog" aria-modal="true" aria-labelledby="create-club-title" class="w-full sm:max-w-lg bg-surface-card rounded-t-card sm:rounded-card p-page-margin sm:p-lg shadow-[0_16px_48px_rgba(31,42,36,0.22)] flex flex-col gap-card-gap">
+      <!-- Mobile Drag Handle -->
+      <div class="w-10 h-1 rounded-full bg-outline-variant mx-auto sm:hidden"></div>
+
+      <!-- Header -->
+      <header class="flex items-start justify-between gap-sm">
+        <div class="flex flex-col gap-xs">
+          <h1 id="create-club-title" data-design-text-token="headline-lg" class="font-headline text-headline-lg text-on-surface">
+            Criar clube do livro
+          </h1>
+          <p data-design-text-token="body-md" class="font-body text-body-md text-on-surface-variant text-pretty">
+            Escolha o livro, defina o prazo e convide seus amigos.
+          </p>
+        </div>
+
+        <a href="../social-grupos/SocialGrupos.html" aria-label="Fechar" class="w-9 h-9 rounded-full bg-surface flex items-center justify-center text-on-surface-variant hover:text-on-surface shrink-0 transition-colors">
+          <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M18 6 6 18"></path><path d="m6 6 12 12"></path>
+          </svg>
+        </a>
+      </header>
+
+      <!-- Form -->
+      <form action="../clube-detalhe-admin/ClubeDetalheAdmin.html" class="flex flex-col gap-card-gap">
+
+        <!-- 1. Ícone (row of 8 icon chips, one selected with soft green tint) -->
+        <div class="flex flex-col gap-xs">
+          <span data-design-text-token="label-md" class="font-label text-label-md text-on-surface">Ícone</span>
+          <div role="radiogroup" aria-label="Ícone do clube" class="grid grid-cols-8 gap-xs">
+            <button type="button" aria-checked="true" class="icon-chip h-10 rounded-md bg-primary-container text-primary flex items-center justify-center transition-colors">
+              <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 19.5v-15A2.5 2.5 0 0 1 6.5 2H20v20H6.5a2.5 2.5 0 0 1 0-5H20"></path></svg>
+            </button>
+            <button type="button" aria-checked="false" class="icon-chip h-10 rounded-md bg-surface text-on-surface-variant hover:text-on-surface flex items-center justify-center transition-colors">
+              <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M17 8h1a4 4 0 1 1 0 8h-1"></path><path d="M3 8h14v9a4 4 0 0 1-4 4H7a4 4 0 0 1-4-4Z"></path><line x1="6" y1="2" x2="6" y2="4"></line><line x1="10" y1="2" x2="10" y2="4"></line><line x1="14" y1="2" x2="14" y2="4"></line></svg>
+            </button>
+            <button type="button" aria-checked="false" class="icon-chip h-10 rounded-md bg-surface text-on-surface-variant hover:text-on-surface flex items-center justify-center transition-colors">
+              <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"></path></svg>
+            </button>
+            <button type="button" aria-checked="false" class="icon-chip h-10 rounded-md bg-surface text-on-surface-variant hover:text-on-surface flex items-center justify-center transition-colors">
+              <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m12 3-1.9 5.8a2 2 0 0 1-1.3 1.3L3 12l5.8 1.9a2 2 0 0 1 1.3 1.3L12 21l1.9-5.8a2 2 0 0 1 1.3-1.3L21 12l-5.8-1.9a2 2 0 0 1-1.3-1.3L12 3Z"></path></svg>
+            </button>
+            <button type="button" aria-checked="false" class="icon-chip h-10 rounded-md bg-surface text-on-surface-variant hover:text-on-surface flex items-center justify-center transition-colors">
+              <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M11 20A7 7 0 0 1 9.8 6.1C15.5 5 17 4.48 19 2c1 2 2 4.18 2 8 0 5.5-4.78 10-10 10Z"></path><path d="M2 21c0-3 1.85-5.36 5.08-6C9.5 14.52 12 13 13 12"></path></svg>
+            </button>
+            <button type="button" aria-checked="false" class="icon-chip h-10 rounded-md bg-surface text-on-surface-variant hover:text-on-surface flex items-center justify-center transition-colors">
+              <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="6" cy="15" r="4"></circle><circle cx="18" cy="15" r="4"></circle><path d="M14 15a2 2 0 0 0-2-2 2 2 0 0 0-2 2"></path><path d="M2.5 13 5 7c.7-1.3 1.4-2 3-2"></path><path d="M21.5 13 19 7c-.7-1.3-1.5-2-3-2"></path></svg>
+            </button>
+            <button type="button" aria-checked="false" class="icon-chip h-10 rounded-md bg-surface text-on-surface-variant hover:text-on-surface flex items-center justify-center transition-colors">
+              <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"></circle><polygon points="16.24 7.76 14.12 14.12 7.76 16.24 9.88 9.88 16.24 7.76"></polygon></svg>
+            </button>
+            <button type="button" aria-checked="false" class="icon-chip h-10 rounded-md bg-surface text-on-surface-variant hover:text-on-surface flex items-center justify-center transition-colors">
+              <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 2.5l2.9 5.9 6.5.9-4.7 4.6 1.1 6.5L12 17.3l-5.8 3.1 1.1-6.5L2.6 9.3l6.5-.9L12 2.5z"></path></svg>
+            </button>
+          </div>
+        </div>
+
+        <!-- 2. Nome do clube -->
+        <div class="flex flex-col gap-xs">
+          <label for="club-name" data-design-text-token="label-md" class="font-label text-label-md text-on-surface">
+            Nome do clube
+          </label>
+          <input id="club-name" type="text" value="Clube da Quinta" placeholder="Ex: Clube da Quinta" class="w-full rounded-md bg-surface border-0 px-card-gap py-sm font-body text-body-md text-on-surface placeholder:text-on-surface-variant focus:ring-2 focus:ring-primary">
+        </div>
+
+        <!-- 3. Descrição (2-line text area) -->
+        <div class="flex flex-col gap-xs">
+          <label for="club-desc" data-design-text-token="label-md" class="font-label text-label-md text-on-surface">
+            Descrição
+          </label>
+          <textarea id="club-desc" rows="2" placeholder="Sobre o que vocês vão conversar e o ritmo de leitura..." class="w-full rounded-md bg-surface border-0 px-card-gap py-sm font-body text-body-md text-on-surface placeholder:text-on-surface-variant focus:ring-2 focus:ring-primary resize-none">Leitura mensal de ficção contemporânea brasileira com encontros toda quinta-feira.</textarea>
+        </div>
+
+        <!-- 4. Livro do mês (dropdown listing Título — Autor) -->
+        <div class="flex flex-col gap-xs">
+          <label for="club-book" data-design-text-token="label-md" class="font-label text-label-md text-on-surface">
+            Livro do mês
+          </label>
+          <div class="relative">
+            <select id="club-book" class="w-full appearance-none rounded-md bg-surface border-0 pl-card-gap pr-lg py-sm font-body text-body-md text-on-surface focus:ring-2 focus:ring-primary cursor-pointer">
+              <option value="torto-arado" selected>Torto Arado — Itamar Vieira Junior</option>
+              <option value="duna">Duna — Frank Herbert</option>
+              <option value="pachinko">Pachinko — Min Jin Lee</option>
+              <option value="tudo-e-rio">Tudo é Rio — Carla Madeira</option>
+            </select>
+            <svg class="w-4 h-4 text-on-surface-variant pointer-events-none absolute right-card-gap top-1/2 -translate-y-1/2" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <polyline points="6 9 12 15 18 9"></polyline>
+            </svg>
+          </div>
+        </div>
+
+        <!-- 5. Side-by-side date fields: Início & Término -->
+        <div class="grid grid-cols-2 gap-sm">
+          <div class="flex flex-col gap-xs">
+            <label for="date-start" data-design-text-token="label-md" class="font-label text-label-md text-on-surface">
+              Início
+            </label>
+            <input id="date-start" type="date" value="2026-11-03" class="w-full rounded-md bg-surface border-0 px-card-gap py-sm font-body text-body-md text-on-surface tabular-nums focus:ring-2 focus:ring-primary">
+          </div>
+          <div class="flex flex-col gap-xs">
+            <label for="date-end" data-design-text-token="label-md" class="font-label text-label-md text-on-surface">
+              Término
+            </label>
+            <input id="date-end" type="date" value="2026-11-30" class="w-full rounded-md bg-surface border-0 px-card-gap py-sm font-body text-body-md text-on-surface tabular-nums focus:ring-2 focus:ring-primary">
+          </div>
+        </div>
+
+        <!-- 6. Visibilidade (two-option segmented control) -->
+        <div class="flex flex-col gap-xs">
+          <span data-design-text-token="label-md" class="font-label text-label-md text-on-surface">Visibilidade</span>
+          <div role="radiogroup" aria-label="Visibilidade do clube" class="grid grid-cols-2 gap-xs p-xs rounded-full bg-surface">
+            <button type="button" aria-checked="true" class="vis-btn inline-flex items-center justify-center gap-xs py-sm px-card-gap rounded-full bg-primary-container text-primary transition-colors">
+              <svg class="w-4 h-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <circle cx="12" cy="12" r="10"></circle><path d="M12 2a14.5 14.5 0 0 0 0 20 14.5 14.5 0 0 0 0-20"></path><path d="M2 12h20"></path>
+              </svg>
+              <span data-design-text-token="label-md" class="font-label text-label-md">Público</span>
+            </button>
+            <button type="button" aria-checked="false" class="vis-btn inline-flex items-center justify-center gap-xs py-sm px-card-gap rounded-full text-on-surface-variant hover:text-on-surface transition-colors">
+              <svg class="w-4 h-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <rect x="3" y="11" width="18" height="11" rx="2"></rect><path d="M7 11V7a5 5 0 0 1 10 0v4"></path>
+              </svg>
+              <span data-design-text-token="label-md" class="font-label text-label-md">Só por convite</span>
+            </button>
+          </div>
+        </div>
+
+        <!-- 7. Primary Button: Criar clube -->
+        <button type="submit" data-component-id="button-primary" data-component-type="button" data-component-variant="primary" class="w-full py-card-gap px-page-margin rounded-full bg-primary text-on-primary shadow-[0_6px_16px_rgba(47,93,70,0.22)] transition-opacity duration-state-change hover:opacity-90 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary">
+          <span data-design-text-token="label-lg" class="font-label text-label-lg">Criar clube</span>
+        </button>
+
+      </form>
+    </section>
+  </div>
+
+  <script>
+    (function () {
+      var iconChips = document.querySelectorAll('.icon-chip');
+      iconChips.forEach(function (chip) {
+        chip.addEventListener('click', function () {
+          iconChips.forEach(function (c) {
+            var active = c === chip;
+            c.setAttribute('aria-checked', active ? 'true' : 'false');
+            c.classList.toggle('bg-primary-container', active);
+            c.classList.toggle('text-primary', active);
+            c.classList.toggle('bg-surface', !active);
+            c.classList.toggle('text-on-surface-variant', !active);
+          });
+        });
+      });
+
+      var visBtns = document.querySelectorAll('.vis-btn');
+      visBtns.forEach(function (btn) {
+        btn.addEventListener('click', function () {
+          visBtns.forEach(function (b) {
+            var active = b === btn;
+            b.setAttribute('aria-checked', active ? 'true' : 'false');
+            b.classList.toggle('bg-primary-container', active);
+            b.classList.toggle('text-primary', active);
+            b.classList.toggle('text-on-surface-variant', !active);
+          });
+        });
+      });
+    })();
+  </script>
+
+
+</body></html>

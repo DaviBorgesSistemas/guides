@@ -209,6 +209,7 @@ function toast(msg) {
 
 // Barra da demonstração: troca de papel sem passar pelo login.
 function barraDemo(atual) {
+  if (EMBUTIDO) return; // dentro da apresentação (vistoria.html) o painel lateral faz esse papel
   const itens = [
     ['site', 'index.html', 'Site'],
     ['portal', 'portal.html', 'Portal do cliente'],
@@ -229,4 +230,15 @@ function barraDemo(atual) {
     reiniciarDb();
     location.reload();
   });
+}
+
+// Dentro da apresentação (vistoria.html): avisa a moldura de cada rota e atende o "Reiniciar dados" do painel.
+// Em file:// a página de fora não lê a URL do iframe, por isso a conversa é por postMessage.
+var EMBUTIDO = window.parent !== window;
+if (EMBUTIDO) {
+  document.documentElement.classList.add('embutido'); // sem a barra, o rodapé não precisa de folga (integrado.css)
+  const avisar = () => parent.postMessage({ vistoria: 'rota', pagina: location.pathname.split('/').pop() || 'index.html', hash: location.hash }, '*');
+  window.addEventListener('load', avisar);
+  window.addEventListener('hashchange', avisar);
+  window.addEventListener('message', e => { if (e.data && e.data.vistoria === 'zerar') { reiniciarDb(); location.reload(); } });
 }

@@ -1,0 +1,357 @@
+<!DOCTYPE html><html lang="pt-BR"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Redefinir senha — Nexus Core</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'primary': '#1e3a8a',
+        'on-primary': '#ffffff',
+        'primary-light': '#3b82f6',
+        'primary-container': '#dce1ff',
+        'on-primary-container': '#00164e',
+        'accent': '#f97316',
+        'on-accent': '#0f172a',
+        'accent-container': '#ffdbca',
+        'on-accent-container': '#341100',
+        'secondary': '#475569',
+        'on-secondary': '#ffffff',
+        'foreground': '#0f172a',
+        'background': '#ffffff',
+        'surface': '#ffffff',
+        'on-surface': '#0f172a',
+        'surface-subtle': '#f8fafc',
+        'border': '#e2e8f0',
+        'border-hover': '#cbd5e1',
+        'destructive': '#dc2626',
+        'on-destructive': '#ffffff',
+        'slate-50': '#f8fafc',
+        'slate-100': '#f1f5f9',
+        'slate-200': '#e2e8f0',
+        'slate-300': '#cbd5e1',
+        'slate-400': '#94a3b8',
+        'slate-500': '#64748b',
+        'slate-600': '#475569',
+        'slate-700': '#334155',
+        'slate-800': '#1e293b',
+        'slate-900': '#0f172a',
+      },
+      borderRadius: {
+        'sm': '8px',
+        'md': '10px',
+        'DEFAULT': '12px',
+        'lg': '12px',
+        'xl': '16px',
+        'full': '9999px',
+      },
+      spacing: {
+        'micro': '4px',
+        'xs': '8px',
+        'sm': '16px',
+        'md': '24px',
+        'lg': '32px',
+        'xl': '48px',
+        '2xl': '64px',
+        'section': '96px',
+        'page-margin': '24px',
+      },
+      fontFamily: {
+        'h1': ['"Space Grotesk"', 'sans-serif'],
+        'h2': ['"Space Grotesk"', 'sans-serif'],
+        'h3': ['"Space Grotesk"', 'sans-serif'],
+        'title': ['"Space Grotesk"', 'sans-serif'],
+        'body': ['"Inter"', 'sans-serif'],
+        'small': ['"Inter"', 'sans-serif'],
+        'label': ['"Inter"', 'sans-serif'],
+        'code': ['"Space Mono"', 'monospace'],
+      },
+      fontSize: {
+        'h1-hero': ['72px', { lineHeight: '79px', letterSpacing: '-1.44px', fontWeight: '700' }],
+        'h1-hero-mobile': ['32px', { lineHeight: '38px', letterSpacing: '-0.64px', fontWeight: '700' }],
+        'h2-section': ['48px', { lineHeight: '55px', letterSpacing: '-0.96px', fontWeight: '700' }],
+        'h2-section-mobile': ['28px', { lineHeight: '34px', letterSpacing: '-0.56px', fontWeight: '700' }],
+        'h3-card': ['24px', { lineHeight: '29px', letterSpacing: '-0.24px', fontWeight: '600' }],
+        'h4-title': ['20px', { lineHeight: '24px', letterSpacing: '-0.1px', fontWeight: '600' }],
+        'body-lg': ['20px', { lineHeight: '32px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-md': ['16px', { lineHeight: '26px', letterSpacing: '0px', fontWeight: '400' }],
+        'small-md': ['14px', { lineHeight: '21px', letterSpacing: '0px', fontWeight: '500' }],
+        'label-sm': ['12px', { lineHeight: '16px', letterSpacing: '0.2px', fontWeight: '500' }],
+        'code-sm': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '400' }],
+      },
+      transitionDuration: {
+        'state-change': '150ms',
+        'surface-enter': '250ms',
+        'surface-exit': '180ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'surface-enter': '0ms',
+        'surface-exit': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'cubic-bezier(0.4, 0, 0.2, 1)',
+        'surface-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+        'surface-exit': 'cubic-bezier(0.4, 0, 1, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&amp;family=Space+Grotesk:wght@500;600;700&amp;family=Space+Mono:wght@400;700&amp;display=swap" rel="stylesheet">
+  <script src="https://unpkg.com/lucide@latest"></script>
+  <script>document.addEventListener('DOMContentLoaded', () => lucide.createIcons());</script>
+  <style>
+    [hidden] { display: none !important; }
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after { animation-duration: 0.01ms !important; transition-duration: 0.01ms !important; }
+    }
+  </style>
+</head>
+<body class="bg-slate-50 text-foreground font-body antialiased selection:bg-primary-container selection:text-on-primary-container">
+
+  <!-- Header fixo minimalista (64px) -->
+  <header class="sticky top-0 z-50 h-[64px] bg-background/85 backdrop-blur-md border-b border-border">
+    <div class="max-w-[1200px] mx-auto h-full px-md lg:px-xl flex items-center">
+      <a href="../portfolio-home/PortfolioHome.html" class="inline-flex items-center gap-xs px-sm py-xs rounded-md font-small text-small-md text-secondary hover:text-primary hover:bg-slate-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary-light transition-colors duration-state-change">
+        <i data-lucide="arrow-left" aria-hidden="true" class="w-[20px] h-[20px] stroke-[1.75]"></i>
+        <span>Voltar ao portfólio</span>
+      </a>
+    </div>
+  </header>
+
+  <!-- Conteúdo centralizado vertical e horizontalmente -->
+  <main class="min-h-[calc(1024px-64px)] flex flex-col items-center justify-center px-md py-xl" data-stitch-vh="min-h-[calc(1024px-64px)]===min-h-[calc(100vh-64px)]">
+    <div class="w-full max-w-[400px] flex flex-col items-center gap-md">
+
+      <!-- Card branco central (~400px, 16px radius, sombra grande, padding 32px) -->
+      <section aria-labelledby="reset-title" class="w-full bg-surface border border-border rounded-xl p-lg shadow-[0_20px_25px_-5px_rgba(0,0,0,0.1)] flex flex-col gap-lg">
+
+        <!-- Estado 1: Formulário de redefinição -->
+        <div id="state-form" class="flex flex-col gap-lg">
+          <div class="flex flex-col items-center text-center gap-sm">
+            <div class="w-14 h-14 rounded-full bg-primary text-on-primary flex items-center justify-center shadow-[0_1px_3px_rgba(0,0,0,0.1)]">
+              <i data-lucide="lock-open" aria-hidden="true" class="w-[24px] h-[24px] stroke-[1.75]"></i>
+            </div>
+            <div class="flex flex-col gap-micro">
+              <h1 id="reset-title" class="font-h1 text-h2-section-mobile text-foreground">
+                Criar nova senha
+              </h1>
+              <p class="font-body text-body-md text-secondary text-pretty">
+                Escolha uma senha forte para proteger sua conta
+              </p>
+            </div>
+          </div>
+
+          <form id="reset-form" class="flex flex-col gap-md">
+            <!-- Nova senha com toggle + indicador de força -->
+            <div class="flex flex-col gap-xs">
+              <label for="new-password" class="font-small text-small-md text-foreground">Nova senha</label>
+              <div class="relative flex items-center">
+                <input id="new-password" type="password" required autocomplete="new-password" placeholder="Digite sua nova senha" class="w-full pl-sm pr-xl py-xs rounded-sm bg-surface border border-border text-foreground font-body text-body-md placeholder:text-slate-400 hover:border-border-hover focus:border-primary focus:ring-2 focus:ring-primary-container focus-visible:ring-2 focus-visible:ring-primary focus:outline-none transition-all duration-state-change">
+                <button id="toggle-password" type="button" aria-label="Mostrar senha" aria-pressed="false" class="absolute right-xs inline-flex items-center justify-center w-lg h-lg rounded-sm text-slate-500 hover:text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary transition-colors duration-state-change">
+                  <i data-lucide="eye" aria-hidden="true" class="w-[20px] h-[20px] stroke-[1.75]"></i>
+                </button>
+              </div>
+
+              <!-- Barra de força -->
+              <div class="flex flex-col gap-micro pt-micro">
+                <div class="grid grid-cols-3 gap-xs" aria-hidden="true">
+                  <span id="strength-bar-1" class="h-micro rounded-full bg-slate-200"></span>
+                  <span id="strength-bar-2" class="h-micro rounded-full bg-slate-200"></span>
+                  <span id="strength-bar-3" class="h-micro rounded-full bg-slate-200"></span>
+                </div>
+                <div class="flex items-center justify-between">
+                  <span class="font-label text-label-sm text-slate-500">Força da senha</span>
+                  <span id="strength-label" class="font-label text-label-sm text-slate-500">Aguardando</span>
+                </div>
+              </div>
+            </div>
+
+            <!-- Confirmar nova senha -->
+            <label data-component-id="input-field-password" data-component-type="input-field" data-component-variant="password" class="flex flex-col gap-xs">
+              <span data-design-text-token="small-md" class="font-small text-small-md text-foreground">Confirmar nova senha</span>
+              <input id="confirm-password" type="password" required autocomplete="new-password" placeholder="Repita sua nova senha" class="w-full px-sm py-xs rounded-sm bg-surface border border-border text-foreground font-body text-body-md placeholder:text-slate-400 hover:border-border-hover focus:border-primary focus:ring-2 focus:ring-primary-container focus-visible:ring-2 focus-visible:ring-primary focus:outline-none transition-all duration-state-change">
+            </label>
+
+            <!-- Lista de requisitos de senha -->
+            <ul class="flex flex-col gap-xs p-sm rounded-md bg-slate-50 border border-border">
+              <li id="req-length" class="flex items-center gap-xs font-label text-label-sm text-slate-600">
+                <i data-lucide="check" aria-hidden="true" class="w-4 h-4 stroke-[2] text-slate-400 shrink-0"></i>
+                <span>Mínimo de 8 caracteres</span>
+              </li>
+              <li id="req-upper" class="flex items-center gap-xs font-label text-label-sm text-slate-600">
+                <i data-lucide="check" aria-hidden="true" class="w-4 h-4 stroke-[2] text-slate-400 shrink-0"></i>
+                <span>Uma letra maiúscula</span>
+              </li>
+              <li id="req-number" class="flex items-center gap-xs font-label text-label-sm text-slate-600">
+                <i data-lucide="check" aria-hidden="true" class="w-4 h-4 stroke-[2] text-slate-400 shrink-0"></i>
+                <span>Um número</span>
+              </li>
+              <li id="req-special" class="flex items-center gap-xs font-label text-label-sm text-slate-600">
+                <i data-lucide="check" aria-hidden="true" class="w-4 h-4 stroke-[2] text-slate-400 shrink-0"></i>
+                <span>Um caractere especial</span>
+              </li>
+            </ul>
+
+            <!-- Botão Redefinir senha (desabilitado até requisitos atendidos) -->
+            <button id="reset-submit" type="submit" disabled data-component-id="button-primary" data-component-type="button" data-component-variant="primary" class="w-full inline-flex items-center justify-center px-lg py-sm rounded-md bg-primary text-on-primary shadow-[0_1px_3px_rgba(0,0,0,0.1)] hover:bg-primary-light disabled:bg-slate-200 disabled:text-slate-500 disabled:shadow-none disabled:cursor-not-allowed focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary-light focus-visible:ring-offset-2 transition-all duration-state-change ease-state-change">
+              <span data-design-text-token="small-md" class="font-small text-small-md">Redefinir senha</span>
+            </button>
+          </form>
+        </div>
+
+        <!-- Estado 2: Erro alternativo (link expirado ou inválido) -->
+        <div id="state-expired" hidden class="flex flex-col items-center text-center gap-md py-xs">
+          <div class="w-14 h-14 rounded-full bg-destructive text-on-destructive flex items-center justify-center shadow-[0_1px_3px_rgba(0,0,0,0.1)]">
+            <i data-lucide="alert-circle" aria-hidden="true" class="w-[24px] h-[24px] stroke-[1.75]"></i>
+          </div>
+          <div class="flex flex-col gap-micro">
+            <h2 class="font-h1 text-h3-card text-foreground">
+              Link inválido
+            </h2>
+            <p class="font-body text-body-md text-secondary text-pretty">
+              Este link expirou ou é inválido.
+            </p>
+          </div>
+          <a href="../admin-forgot-password/AdminForgotPassword.html" data-component-id="button-primary" data-component-type="button" data-component-variant="primary" class="w-full inline-flex items-center justify-center px-lg py-sm rounded-md bg-primary text-on-primary shadow-[0_1px_3px_rgba(0,0,0,0.1)] hover:bg-primary-light focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary-light focus-visible:ring-offset-2 transition-colors duration-state-change">
+            <span data-design-text-token="small-md" class="font-small text-small-md">Solicitar novo link</span>
+          </a>
+        </div>
+
+        <!-- Rodapé -->
+        <footer class="pt-sm border-t border-border flex items-center justify-between gap-sm">
+          <a href="../admin-login/AdminLogin.html" class="inline-flex items-center gap-xs font-small text-small-md text-primary hover:text-primary-light hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary-light rounded-sm">
+            <i data-lucide="arrow-left" aria-hidden="true" class="w-[20px] h-[20px] stroke-[1.75]"></i>
+            <span>Voltar para o login</span>
+          </a>
+
+          <button id="preview-toggle" type="button" class="font-label text-label-sm text-slate-600 hover:text-primary underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary-light rounded-sm">
+            Ver estado expirado
+          </button>
+        </footer>
+      </section>
+    </div>
+  </main>
+
+  <script>
+    const newPass = document.getElementById('new-password');
+    const confirmPass = document.getElementById('confirm-password');
+    const toggleBtn = document.getElementById('toggle-password');
+    const submitBtn = document.getElementById('reset-submit');
+    const bar1 = document.getElementById('strength-bar-1');
+    const bar2 = document.getElementById('strength-bar-2');
+    const bar3 = document.getElementById('strength-bar-3');
+    const strengthLabel = document.getElementById('strength-label');
+
+    const reqLength = document.getElementById('req-length');
+    const reqUpper = document.getElementById('req-upper');
+    const reqNumber = document.getElementById('req-number');
+    const reqSpecial = document.getElementById('req-special');
+
+    if (toggleBtn && newPass) {
+      toggleBtn.addEventListener('click', () => {
+        const isPassword = newPass.type === 'password';
+        newPass.type = isPassword ? 'text' : 'password';
+        toggleBtn.setAttribute('aria-pressed', String(isPassword));
+        toggleBtn.setAttribute('aria-label', isPassword ? 'Ocultar senha' : 'Mostrar senha');
+        const icon = toggleBtn.querySelector('svg, i');
+        if (icon) {
+          icon.setAttribute('data-lucide', isPassword ? 'eye-off' : 'eye');
+          lucide.createIcons();
+        }
+      });
+    }
+
+    function setReqState(el, met) {
+      if (!el) return;
+      const icon = el.querySelector('svg, i');
+      if (met) {
+        el.classList.remove('text-slate-600');
+        el.classList.add('text-foreground');
+        if (icon) icon.style.color = '#16a34a';
+      } else {
+        el.classList.remove('text-foreground');
+        el.classList.add('text-slate-600');
+        if (icon) icon.style.color = '';
+      }
+    }
+
+    function validatePassword() {
+      if (!newPass || !confirmPass || !submitBtn) return;
+      const val = newPass.value;
+      const hasLength = val.length >= 8;
+      const hasUpper = /[A-Z]/.test(val);
+      const hasNumber = /[0-9]/.test(val);
+      const hasSpecial = /[^A-Za-z0-9]/.test(val);
+
+      setReqState(reqLength, hasLength);
+      setReqState(reqUpper, hasUpper);
+      setReqState(reqNumber, hasNumber);
+      setReqState(reqSpecial, hasSpecial);
+
+      const metCount = [hasLength, hasUpper, hasNumber, hasSpecial].filter(Boolean).length;
+      if (bar1 && bar2 && bar3 && strengthLabel) {
+        bar1.style.backgroundColor = '';
+        bar2.style.backgroundColor = '';
+        bar3.style.backgroundColor = '';
+        if (val.length === 0) {
+          strengthLabel.textContent = 'Aguardando';
+        } else if (metCount <= 2) {
+          bar1.style.backgroundColor = '#dc2626';
+          strengthLabel.textContent = 'Fraca';
+        } else if (metCount === 3) {
+          bar1.style.backgroundColor = '#f97316';
+          bar2.style.backgroundColor = '#f97316';
+          strengthLabel.textContent = 'Média';
+        } else {
+          bar1.style.backgroundColor = '#16a34a';
+          bar2.style.backgroundColor = '#16a34a';
+          bar3.style.backgroundColor = '#16a34a';
+          strengthLabel.textContent = 'Forte';
+        }
+      }
+
+      const allMet = hasLength && hasUpper && hasNumber && hasSpecial && val === confirmPass.value;
+      submitBtn.disabled = !allMet;
+    }
+
+    if (newPass) newPass.addEventListener('input', validatePassword);
+    if (confirmPass) confirmPass.addEventListener('input', validatePassword);
+
+    const stateForm = document.getElementById('state-form');
+    const stateExpired = document.getElementById('state-expired');
+    const previewToggle = document.getElementById('preview-toggle');
+    if (previewToggle && stateForm && stateExpired) {
+      previewToggle.addEventListener('click', () => {
+        const isExpiredVisible = !stateExpired.hasAttribute('hidden');
+        if (isExpiredVisible) {
+          stateExpired.setAttribute('hidden', '');
+          stateForm.removeAttribute('hidden');
+          previewToggle.textContent = 'Ver estado expirado';
+        } else {
+          stateForm.setAttribute('hidden', '');
+          stateExpired.removeAttribute('hidden');
+          previewToggle.textContent = 'Ver formulário';
+        }
+        lucide.createIcons();
+      });
+    }
+  </script>
+
+
+<style>html,body{scrollbar-width:none;-ms-overflow-style:none}::-webkit-scrollbar{display:none;width:0;height:0}</style><script>(function(){
+var R=[["portfoliohome.html","portf_lio_full_stack"],["portfolioblog.html","blog_p_blico"],["portfoliocasestudy.html","case_study_de_projeto"],["pricing.html","planos_e_pre_os"],["adminlogin.html","login_administrativo"],["adminsignup.html","criar_conta"],["adminforgotpassword.html","recuperar_senha"],["adminonboarding.html","onboarding_wizard"],["adminperfil.html","admin_perfil"],["adminprojetos.html","admin_projetos"],["adminexperiencias.html","admin_experi_ncias"],["adminhabilidades.html","admin_habilidades"],["adminconta.html","admin_conta_e_seguran_a"],["adminequipe.html","admin_equipe"],["adminanalytics.html","admin_analytics"],["adminblog.html","admin_blog"],["admindepoimentos.html","admin_depoimentos"],["adminmidia.html","admin_biblioteca_de_m_dia"],["configuracoes","admin_configura_es_do_site"]],A=null;
+function n(s){return (s||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/\s+/g,' ').trim().toLowerCase()}
+function go(t){if(parent!==window)parent.postMessage({beatspan:'go',to:t},'*');else if(t!=='back')location.href=t+'.html';else history.back()}
+document.addEventListener('click',function(e){var el=e.target.closest('button,a');if(!el)return;
+ var t=n(el.textContent)+' '+n(el.getAttribute('href')||'');
+ for(var i=0;i<R.length;i++){if(t.indexOf(n(R[i][0]))>=0){e.preventDefault();go(R[i][1]);return}}
+ var hr=el.getAttribute('href')||'';if(el.tagName==='A'&&!(hr.length>1&&hr[0]==='#'))e.preventDefault()});
+if(A)addEventListener("load",function(){setTimeout(function(){go(A[1])},A[0])});
+})()</script></body></html>
