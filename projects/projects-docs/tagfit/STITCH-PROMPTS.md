@@ -1,5 +1,7 @@
 # Tagfit — Prompts Stitch
 
+![Tagfit: aproxime, treine, evolua](assets/banner.svg)
+
 Prompts em inglês para o Google Stitch, gerados a partir do protótipo [tagfit.html](prototipo/tagfit.html) (cores, fontes, componentes, telas e dados reais do app).
 
 **Como usar:** cole primeiro o **Design System** (abaixo) em uma conversa/projeto novo do Stitch; depois gere uma tela por vez colando o prompt da tela. Cada prompt de tela já repete o essencial do estilo para funcionar isolado.

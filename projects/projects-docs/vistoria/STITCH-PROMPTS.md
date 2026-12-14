@@ -1,5 +1,7 @@
 # Vistoria — Prompts Stitch (app de campo e web)
 
+![Vistoria: da vistoria em campo ao laudo, sem retrabalho](assets/banner.svg)
+
 Prompts em inglês para o Google Stitch, para o **app de campo** (Flutter) da Fidelix & Cavalcante, Engenharia Diagnóstica. A parte web (site, portal e painel) vem depois das telas do app, na seção "Parte web". Conteúdo, campos e dados vêm de [ARQUITETURA.md](ARQUITETURA.md) (2.3 modelagem, 2.4 regras, 2.5 sincronização offline) e de [prototipo/dados.js](prototipo/dados.js). Cores e fontes vêm do [tokens.css](prototipo/shared/tokens.css) (identidade da cliente: azul-marinho e dourado). O estilo de componentes (cartões arredondados, sombra suave, barra inferior flutuante com botão central, pílulas) segue as referências visuais da pasta `.claude/estilo-referencia/`.
 
 **Como usar:** cole primeiro o **Design System** em um projeto novo do Stitch; depois gere uma tela por vez. Cada prompt de tela repete o essencial do estilo para funcionar isolado.

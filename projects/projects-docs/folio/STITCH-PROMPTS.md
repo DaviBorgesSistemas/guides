@@ -1,5 +1,7 @@
 # Folio — Prompts Stitch
 
+![Folio: sua galeria, organizada por pasta](assets/banner.svg)
+
 Prompts em inglês para o Google Stitch que reproduzem o app Flutter **como está finalizado**: mesmas cores, fonte, medidas, textos e estados. O protótipo [folio.html](prototipo/folio.html) mostra as mesmas telas funcionando (abra com `#pastas` no fim do endereço para pular o onboarding). Todos os textos da interface ficam em português do Brasil, exatamente como no app.
 
 **Como usar:** cole primeiro o **Design System** em um projeto novo do Stitch, depois gere uma tela por vez. Cada prompt de tela repete o essencial para funcionar isolado. Gere em **mobile**, tema **escuro** (o claro está no último prompt).

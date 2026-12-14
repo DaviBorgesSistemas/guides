@@ -1,5 +1,7 @@
 # Meeplar — Prompts Stitch (v2, identidades por jogo)
 
+![Meeplar: placar para jogos de tabuleiro](assets/banner.svg)
+
 > **Nome:** Meeplar (meeple + placar), antes "Game Counter" / codinome "Tabletop Chronical". Os textos de interface dos prompts estão em inglês porque o Stitch responde melhor, mas o app final é pt-BR. Logo, paleta e temas: [DOCUMENTACAO.md](DOCUMENTACAO.md#6-identidade-visual) e [assets/](assets/).
 
 A paleta anterior usava tons de dourado/oliva em todos os jogos, então os destaques se misturavam. Abaixo está uma paleta mais ampla e separada (um jogo por região da roda de cores) mais um **prompt completo e independente por jogo** — sem template compartilhado com placeholder `[COLOR]` desta vez.

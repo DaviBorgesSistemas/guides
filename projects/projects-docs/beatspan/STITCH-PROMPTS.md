@@ -1,5 +1,7 @@
 # Beatspan — Prompts Stitch
 
+![Beatspan: escaneie a carta, ouça e posicione na linha do tempo](assets/banner.svg)
+
 Prompts em inglês para o Google Stitch, gerados a partir do app em `C:\Projetos\mine\Beatspan` (`color_manager.dart`, fontes, telas, textos e imagens). A identidade é a do próprio app; as imagens de `.claude/estilo-referencia/` **não** foram usadas, porque o Beatspan já tem estilo definido.
 
 **Referências visuais:** as capturas reais do app, o logo, o wordmark e os SVGs estão em [referencia/](referencia/). Os prompts abaixo foram conferidos contra elas (splash, primeira vez, conexão Spotify, sem Premium, privacidade, câmera, scanner, vire o telefone, players, erros, offline, configurações, como jogar e FAQ).

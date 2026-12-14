@@ -1,5 +1,7 @@
 # Anagennisi — Prompts Stitch (atualização visual 2018 → 2026 + expansão)
 
+![Anagennisi: app da comunidade da igreja](assets/banner.svg)
+
 Prompt em inglês gerado pela skill `/gerar-prompt-stitch`, a partir do protótipo antigo em `projects/xyz/*.png` (app de igreja "Anagennisi", Material Design clássico de 2018: AppBar sólida verde-teal escura, drawer com fundo teal sólido, botões roxo/púrpura, cards de radius pequeno com sombra padrão, tipografia Roboto do sistema) e do estilo claro/moderno extraído de `.claude/estilo-referencia/` (fundo claro, cards arredondados 18-24px com sombra suave, tipografia sans bold, ícones outline finos, uma cor de destaque viva contra neutros).
 
 ## O que este documento cobre

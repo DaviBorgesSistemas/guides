@@ -8,7 +8,7 @@
 | Atualizado em | 2026-12-10 |
 | Plataforma | Web desktop-first, com PWA responsivo para instrutor, aluno e responsável |
 | Stack | Next.js 14+ (React, TypeScript), NestJS com Fastify, PostgreSQL, Prisma, Redis e Socket.IO |
-| Código | só o protótipo navegável em [prototipo/music-school-admin.html](prototipo/music-school-admin.html); o produto ainda não tem código (há também ~30 telas geradas no Google Stitch) |
+| Código | só o protótipo navegável em [prototipo/music-school-admin.html](prototipo/music-school-admin.html); o produto ainda não tem código (telas geradas no Google Stitch a partir do [STITCH-PROMPTS.md](STITCH-PROMPTS.md); ainda não exportadas para a pasta) |
 
 > **Fonte:** a [ARQUITETURA.md](ARQUITETURA.md) (1.185 linhas, 5 partes: decisões, arquitetura, boas práticas, roteiro, prompt de UI) e o [STITCH-PROMPTS.md](STITCH-PROMPTS.md). Este arquivo é a porta de entrada; o detalhe técnico (schema SQL completo, rotas, Dockerfile, CI) mora na ARQUITETURA. É o lado administrativo do mesmo produto do app do aluno, o [Geração Sonora](../geracaosonora/DOCUMENTACAO.md). A triagem da seção 2 é **proposta**.
 
@@ -44,12 +44,17 @@ Triagem **proposta**: a ARQUITETURA define 14 telas e 11 sprints, sem separar MV
 | Notificações em tempo real | depois | Socket.IO com Redis |
 | Portal do aluno e do responsável (PWA) | depois | "Versão reduzida", sem escopo claro |
 | Repasse a instrutores (`hourly_rate`) | cortar do MVP | O campo existe, sem fluxo |
+| Aula online: sala virtual, lista de aulas online e histórico de aulas gravadas | depois | Vem da versão anterior (seção 3.1); exige vídeo (WebRTC ou serviço de terceiros) e armazenamento das gravações |
+| Biblioteca musical: acervo, coleções, visualizador e envio de material | depois | Amplia "Materiais didáticos" (acima) de upload por turma para um acervo pesquisável |
+| Perfil e painel do instrutor | depois | Teacher Profile e Teacher Dashboard; o perfil `instructor` já existe, falta a tela própria |
+| Apps por perfil (instrutor e aluno), com Home, Aulas, Biblioteca, Progresso e Perfil | depois | Une-se ao ponto em aberto de unificação com o Geração Sonora |
+| Onboarding do aluno | depois | Primeiro acesso, depois do e-mail de definição de senha |
 
 **MVP:** do Sprint 0 ao 6: ambiente, auth, alunos, instrutores, turmas, matrículas, agenda e financeiro com jobs. **Pronto quando** a secretaria matricula um aluno numa turma, a primeira cobrança nasce junto e o relatório de inadimplência funciona.
 
 ## 3. Telas e fluxos
 
-14 telas previstas (Parte 5 da ARQUITETURA); o Stitch já gerou cerca de 30, sem mapeamento entre as duas contagens.
+14 telas previstas (Parte 5 da ARQUITETURA); os prompts do Stitch cobrem 22 (as 14, mais Relatórios e 7 telas extras da seção 3.1).
 
 | Tela | O que se faz nela |
 |---|---|
@@ -71,6 +76,22 @@ Triagem **proposta**: a ARQUITETURA define 14 telas e 11 sprints, sem separar MV
 flowchart LR
     A["Cadastrar aluno e responsável"] --> B["Escolher turma com vaga"] --> C["Matrícula + 1ª cobrança + vaga, numa transação"] --> D["Sessões e presença"] --> E["Cobrança mensal"] --> F["Pago ou inadimplente"]
 ```
+
+### 3.1 Telas extras da versão anterior (L'Harmonie)
+
+Uma versão anterior do design, chamada **L'Harmonie** (36 telas PNG), está em [design/referencia/](design/referencia/). O painel admin dela usa o mesmo "Melodic Enterprise" (EB Garamond, indigo e dourado, sidebar escura), então **o layout atual não precisa ser refeito**. O que ela tem a mais que o escopo atual:
+
+| Grupo | Telas | Referência |
+|---|---|---|
+| Aula online | Sala virtual, lista de aulas online, histórico de aulas gravadas | [virtual-classroom](design/referencia/virtual-classroom.png), [online-classes-list](design/referencia/online-classes-list.png), [recorded-classes-history](design/referencia/recorded-classes-history.png) |
+| Biblioteca musical | Acervo, minhas coleções, visualizador de material, envio de material | [music-library](design/referencia/music-library.png), [my-collections](design/referencia/my-collections.png), [material-viewer](design/referencia/material-viewer.png), [upload-material](design/referencia/upload-material.png) |
+| Instrutor | Perfil e painel do instrutor, lista de instrutores | [teacher-profile](design/referencia/teacher-profile.png), [teacher-dashboard](design/referencia/teacher-dashboard.png), [teachers-list](design/referencia/teachers-list.png) |
+| App do instrutor | Home, agenda, alunos, biblioteca, perfil | [home](design/referencia/home-teacher-app.png), [agenda](design/referencia/agenda-teacher-app.png), [alunos](design/referencia/students-teacher-app.png), [biblioteca](design/referencia/library-teacher-app.png), [perfil](design/referencia/profile-teacher-app.png) |
+| App do aluno | Home, aulas, biblioteca, progresso, perfil | [home](design/referencia/home-student-app.png), [aulas](design/referencia/my-classes-student-app.png), [biblioteca](design/referencia/my-library-student-app.png), [progresso](design/referencia/my-progress-student-app.png), [perfil](design/referencia/profile-student-app.png) |
+| Portal do aluno (web) | Início, aulas, biblioteca, progresso, mensagens, minha conta | [início](design/referencia/home-dashboard-student-portal.png), [aulas](design/referencia/my-classes-student-portal.png), [biblioteca](design/referencia/my-library-student-portal.png), [progresso](design/referencia/my-progress-student-portal.png), [mensagens](design/referencia/messages-student-portal.png), [conta](design/referencia/my-account-student-portal.png) |
+| Entrada | Login e onboarding do aluno | [login](design/referencia/login-escola.png), [onboarding](design/referencia/student-onboarding-escola.png) |
+
+As demais (dashboard admin, alunos, perfil do aluno, agenda, financeiro, relatórios e configurações) já têm correspondente nas telas da tabela acima. Ao reaproveitar, corrigir o que a versão anterior tinha de ruim: valores dos KPIs estourando os cards, nomes cortados nas listas, textos em inglês e moeda em euro.
 
 ## 4. Regras de negócio
 
@@ -115,7 +136,7 @@ Relações centrais: `users` 1:1 com `students` e `instructors` (aluno menor pod
 | Títulos / corpo | EB Garamond (500 e 600) / Inter (400 a 600) |
 | Layout | Sidebar fixa de 280 px em indigo com borda esquerda dourada no item ativo, container de até 1440 px, cards com raio 16 px e botões e campos com 8 px, grid de 8 px |
 
-Responsividade: desktop a partir de 1440 px; tablet de 768 a 1439 px com sidebar compacta de 72 px; mobile até 767 px com navegação inferior. O projeto de UI no Stitch (dispositivo desktop, última atualização 2026-08-14) está registrado no [STITCH-PROMPTS.md](STITCH-PROMPTS.md), e o prompt único de UI é a Parte 5 da ARQUITETURA.
+Responsividade: desktop a partir de 1440 px; tablet de 768 a 1439 px com sidebar compacta de 72 px; mobile até 767 px com navegação inferior. Os prompts de tela para o Stitch estão no [STITCH-PROMPTS.md](STITCH-PROMPTS.md) (22 telas); o prompt único original é a Parte 5 da ARQUITETURA.
 
 ## 7. Como rodar ou visualizar
 
@@ -151,7 +172,8 @@ Sprints de 7 dias, 11 no total (0 a 10), cerca de 77 dias (inferido).
 - [ ] Pagamento: `pix`, `boleto` e `card` sem gateway; "dia da cobrança" e "N dias" de inadimplência sem onde configurar.
 - [ ] `notifications.type` não cobre lembretes de aula; preferências de notificação não são modeladas.
 - [ ] Compatibilidade do adapter Fastify com o gateway Socket.IO não foi discutida; hospedagem do back (Railway ou Render) em aberto.
-- [ ] Mapear as ~30 telas do Stitch para as 14 do prompt.
+- [ ] Exportar as telas geradas no Stitch para `design/telas/` e registrar o link do projeto no [STITCH-PROMPTS.md](STITCH-PROMPTS.md).
+- [ ] Decidir quais telas extras da seção 3.1 entram: **aula online** muda o produto (vídeo, gravações, custo); a biblioteca e os perfis de instrutor cabem como "depois". Os apps de aluno e instrutor entram na decisão de unificação com o Geração Sonora.
 - [ ] Repasse a instrutores (`hourly_rate`) sem fluxo.
 
 ## 10. Arquivos e fontes
@@ -159,6 +181,7 @@ Sprints de 7 dias, 11 no total (0 a 10), cerca de 77 dias (inferido).
 | Arquivo | Conteúdo |
 |---|---|
 | [ARQUITETURA.md](ARQUITETURA.md) | Decisões tecnológicas, arquitetura, schema SQL, API, boas práticas, 11 sprints e o prompt de UI |
-| [STITCH-PROMPTS.md](STITCH-PROMPTS.md) | Registro do projeto de UI no Google Stitch e o design system "Melodic Enterprise" |
+| [STITCH-PROMPTS.md](STITCH-PROMPTS.md) | Design system "Melodic Enterprise" e 22 prompts de tela para o Google Stitch |
+| [design/referencia/](design/referencia/) | 36 telas PNG da versão anterior (L'Harmonie), com as telas extras da seção 3.1 |
 | [assets/](assets/) | Logo, símbolo e banner |
 | [design/design-system.html](design/design-system.html) e [design/storybook.html](design/storybook.html) | Design system (cores, fontes, formas) e catálogo de componentes, gerados de [design/design.json](design/design.json) com `node scripts/gtw proto projeto <pasta>` |

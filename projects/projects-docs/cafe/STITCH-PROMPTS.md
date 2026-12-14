@@ -1,5 +1,7 @@
 # Imaji Coffee — Prompts Stitch
 
+![Imaji Coffee: pedido na mesa e painel da cafeteria](assets/banner.svg)
+
 Prompts em inglês para o Google Stitch, gerados a partir dos protótipos v3 [imaji-customer-app.html](prototipo/imaji-customer-app.html) e [imaji-dashboard.html](prototipo/imaji-dashboard.html) (cores, fontes, componentes, telas e dados reais). A cafeteria "Imaji Coffee Co." é fictícia.
 
 **Como usar:** cole primeiro o **Design System** (abaixo) em um projeto novo do Stitch; depois gere uma tela por vez colando o prompt da tela. Cada prompt de tela repete o essencial do estilo para funcionar isolado.

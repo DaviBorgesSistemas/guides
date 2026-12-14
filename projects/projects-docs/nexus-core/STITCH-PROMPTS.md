@@ -1,5 +1,7 @@
 # Nexus Core — Prompts para Google Stitch
 
+![Nexus Core: portfólio com painel próprio](assets/banner.svg)
+
 Prompts prontos para colar no Google Stitch, extraídos do layout do projeto atual (Visual Reskin Proposal) e da expansão planejada (Nexus Core v2).
 
 **Paleta:** Primary `#1e3a8a` · Primary Light `#3b82f6` · Accent `#f97316` · Secondary `#475569` · Foreground `#0f172a` · Background `#ffffff`

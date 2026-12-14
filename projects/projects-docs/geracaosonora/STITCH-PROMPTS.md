@@ -1,5 +1,7 @@
 # Geração Sonora — Prompts para o Google Stitch
 
+![Geração Sonora: app da escola de música](assets/banner.svg)
+
 **Como usar:** no Stitch escolha o modo **App** e anexe a logo indicada em cada tela (assets/logo-completo.png no Splash/Login, assets/logo-nome.png na Home); sem anexo ele redesenha a logo em texto. Cole primeiro o bloco "Design System" (uma vez, para o Stitch fixar o estilo) e, em seguida, gere cada tela colando o prompt correspondente. Os prompts estão em inglês porque geradores de UI por IA costumam responder com mais qualidade e consistência nesse idioma — mas todo o conteúdo de texto das telas já vem em português, exatamente como deve aparecer no app.
 
 Todos os prompts referenciam o mesmo sistema visual ("Sonora Aurora"), então repita a paleta/tipografia em cada um — isso ajuda o modelo a manter consistência mesmo gerando telas em conversas separadas.

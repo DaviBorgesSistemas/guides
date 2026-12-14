@@ -1,5 +1,7 @@
 # Evolift — Prompts Stitch
 
+![Evolift: um toque por série, evolução à vista](assets/banner.svg)
+
 Prompts em inglês para o Google Stitch, gerados a partir do protótipo [evolift.html](prototipo/evolift.html) e do recorte de MVP da [DOCUMENTACAO.md](DOCUMENTACAO.md).
 
 **Como usar:** cole primeiro o **Design System** em um projeto novo do Stitch; depois gere uma tela por vez. O logo (também em [logo.svg](assets/logo.svg)), o splash e as telas 1 a 10 são o MVP; a 11 e a 12 ficam para depois.

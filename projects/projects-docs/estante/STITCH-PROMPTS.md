@@ -1,5 +1,7 @@
 # Prompts do Google Stitch — Estante
 
+![Estante: rastreador de leitura com comunidade](assets/banner.svg)
+
 Cole o **Prompt 1** primeiro para criar o projeto com o sistema visual. Depois use os prompts de tela (2 a 22) um a um, no mesmo projeto, para manter a consistência. Estilo derivado das imagens de `.claude/estilo-referencia/` (apenas visual: paleta, cantos, densidade).
 
 ## Prompt 1 — Projeto completo (design system + tela inicial)
