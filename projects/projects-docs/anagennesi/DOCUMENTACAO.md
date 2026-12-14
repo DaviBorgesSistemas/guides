@@ -10,7 +10,7 @@
 | Stack | Não definida. O Google Stitch gera só a aparência (HTML e Tailwind estático) |
 | Código | protótipo HTML navegável em [prototipo/anagennisi.html](prototipo/anagennisi.html) (sem código de produção) |
 
-> **Fonte:** o [STITCH-PROMPTS.md](STITCH-PROMPTS.md), gerado pela skill `/gerar-prompt-stitch`. É um pacote de prompts que redesenha (2018 para 2026) e expande o app de uma comunidade de igreja. **Não há telas geradas nem código na pasta.** A pasta se chama `anagennesi` (kebab-case), mas os prompts e a [ORDEM-PROJETOS.md](../../ORDEM-PROJETOS.md) usam `Anagennisi`; este documento segue a grafia dos prompts. A triagem da seção 2 é **proposta**.
+> **Fonte:** o [STITCH-PROMPTS.md](STITCH-PROMPTS.md), gerado pela skill `/gerar-prompt-stitch`. É um pacote de prompts que redesenha (2018 para 2026) e expande o app de uma comunidade de igreja. **As telas geradas no Stitch (25 PNG) estão em [design/telas/](design/telas/); não há código de produção.** A pasta se chama `anagennesi` (kebab-case), mas os prompts e a [ORDEM-PROJETOS.md](../../ORDEM-PROJETOS.md) usam `Anagennisi`; este documento segue a grafia dos prompts. A triagem da seção 2 é **proposta**.
 
 ## 1. Visão
 
@@ -107,7 +107,7 @@ Sem roteiro no material. Proposta mínima:
 
 | Etapa | Entrega | Pronto quando |
 |---|---|---|
-| 1. Telas | As 18 peças geradas no Stitch | Telas navegáveis |
+| 1. Telas | As 25 telas geradas no Stitch (em [design/telas/](design/telas/)) | Telas navegáveis |
 | 2. Definição | Stack, backend e modelo de dados em `ARQUITETURA.md` | Estado `especificado` |
 | 3. MVP | Home, eventos, schedule, oração, login e perfil | Seção 2 cumprida |
 
@@ -128,5 +128,6 @@ Sem roteiro no material. Proposta mínima:
 | Arquivo | Conteúdo |
 |---|---|
 | [STITCH-PROMPTS.md](STITCH-PROMPTS.md) | Prompt Mestre (sistema visual) e um prompt em inglês por tela, com texto explicativo em português |
+| [STITCH-PROMPTS-V2.md](STITCH-PROMPTS-V2.md) | Prompts reconstruídos a partir das 25 telas de [design/telas/](design/telas/) (os originais foram perdidos) |
 | [assets/](assets/) | Logo, símbolo e banner |
 | [design/design-system.html](design/design-system.html) e [design/storybook.html](design/storybook.html) | Design system (cores, fontes, formas) e catálogo de componentes, gerados de [design/design.json](design/design.json) com `node scripts/gtw proto projeto <pasta>` |

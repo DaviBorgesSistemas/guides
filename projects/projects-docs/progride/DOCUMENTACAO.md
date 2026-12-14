@@ -99,6 +99,17 @@ Sem backend. Um objeto `PR` descreve os 6 programas (id, nome, tipo `reps`, `run
 | Estados | `#e5487d` (rosa), `#f29a2e` (âmbar), `#1fb57a` (verde), `#3d7bf2` (azul) |
 | Tipografia | Poppins (400 a 700) e DM Mono |
 
+**Tema por exercício:** ao abrir um desafio ou treinar, o app e o site trocam a cor de destaque (botões, degradê, anel, brilho de fundo) pela do exercício; nas demais telas volta o roxo. No código, `THEMES` e `theme()` (nos dois HTML) trocam as variáveis `--acc`, `--acc2`, `--grad`, `--tint`, `--accrgb` e `--acc2rgb`.
+
+| Exercício | Cor | Destaque e degradê |
+|---|---|---|
+| Flexões | Roxo (padrão) | `#6c3ce0` → `#c13cb4` |
+| Barras | Azul | `#2f6bf0` → `#27b3e6` |
+| Agachamentos | Âmbar | `#e0771a` → `#f2b02e` |
+| Abdominais | Rosa-coral | `#e5487d` → `#f2765e` |
+| Corrida | Verde | `#139a68` → `#2fc9a0` |
+| Alongamento | Magenta | `#a63cc1` → `#e0589e` |
+
 ## 7. Como rodar ou visualizar
 
 Abrir [prototipo/index.html](prototipo/index.html) (protótipo em moldura de celular 375×812) ou [prototipo/site.html](prototipo/site.html) (versão responsiva) no navegador. As fontes vêm do Google Fonts; sem internet, usa as do sistema.
@@ -128,5 +139,6 @@ O projeto está pausado, sem roteiro. Para retomar:
 |---|---|
 | [prototipo/index.html](prototipo/index.html) | Protótipo em moldura de celular, 6 telas, ~64 KB |
 | [prototipo/site.html](prototipo/site.html) | Versão em site responsivo, mesmo motor, ~73 KB |
+| [STITCH-PROMPTS.md](STITCH-PROMPTS.md) | Design system e 7 prompts de tela para o Google Stitch |
 | [assets/](assets/) | Logo, símbolo e banner |
 | [design/design-system.html](design/design-system.html) e [design/storybook.html](design/storybook.html) | Design system (cores, fontes, formas) e catálogo de componentes, gerados de [design/design.json](design/design.json) com `node scripts/gtw proto projeto <pasta>` |

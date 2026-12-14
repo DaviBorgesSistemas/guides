@@ -17,8 +17,8 @@ Uma linha por projeto de `projects-docs/`. A ordem e o status de fila ficam na [
 | 11 | Anil | [anil](anil/) | especificado | sim | sim | não | não | não tem | não | sim | não |
 | 12 | Geração Sonora | [geracaosonora](geracaosonora/) | prototipo | sim | sim | não | não | [geracaosonora.html](geracaosonora/prototipo/geracaosonora.html) | não | não | não |
 | 13 | Music School Admin | [music-school-admin](music-school-admin/) | especificado | sim | sim | não | não | [music-school-admin.html](music-school-admin/prototipo/music-school-admin.html) | não | sim | não |
-| 14 | Anagennisi | [anagennesi](anagennesi/) | ideia | sim | sim | não | não | [anagennisi.html](anagennesi/prototipo/anagennisi.html) | não | não | não |
-| 15 | Progride | [progride](progride/) | pausado | não | não | não | não | [index.html](progride/prototipo/index.html) | não | não | no protótipo |
+| 14 | Anagennisi | [anagennesi](anagennesi/) | ideia | sim | sim | sim | não | [anagennisi.html](anagennesi/prototipo/anagennisi.html) | não | não | não |
+| 15 | Progride | [progride](progride/) | pausado | sim | sim | não | não | [index.html](progride/prototipo/index.html) | não | não | no protótipo |
 
 ## Como ler as colunas
 
