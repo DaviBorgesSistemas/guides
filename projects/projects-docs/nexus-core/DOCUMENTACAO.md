@@ -157,7 +157,7 @@ Resumo do [ROADMAP.md](ROADMAP.md), que é referência histórica e não plano v
 | [STITCH-PROMPTS.md](STITCH-PROMPTS.md) | Design system, 3 telas atuais com abas e modais, e 20 prompts da expansão v2 |
 | [prototipo/index.html](prototipo/index.html) | Protótipo navegável com as 29 telas do Stitch (site público, cadastro e painel admin) em moldura de navegador, com painel lateral de atalhos; `index.html#<tela>` abre uma tela direto; precisa de internet para o Tailwind |
 | [prototipo/fluxo.json](prototipo/fluxo.json) | Ligação entre as telas, usada para regenerar o protótipo com `scripts/prototipo/stitch-proto.mjs` |
-| [referencia/stitch/](referencia/stitch/) | Exportação do Stitch (uma pasta por tela com `code.html`) e o [design_system.md](referencia/stitch/design_system.md) |
+| [referencia/stitch/](referencia/stitch/) | Exportação do Stitch (uma pasta por tela com `code.html`) e o `nexus_core_design_system.md` |
 | [assets/mockup-perfil-admin.png](assets/mockup-perfil-admin.png) | Mockup conceitual da aba Perfil com pré-visualização ao vivo (gerado por IA, não corresponde ao HTML) |
 | [assets/](assets/) | Logo, símbolo e banner |
 | [design/design-system.html](design/design-system.html) e [design/storybook.html](design/storybook.html) | Design system (cores, fontes, formas) e catálogo de componentes, gerados de [design/design.json](design/design.json) com `node scripts/gtw proto projeto <pasta>` |

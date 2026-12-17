@@ -1,0 +1,350 @@
+<!DOCTYPE html><html lang="en"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Terraforming Mars — Mission Control HUD — Meeplar</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'parchment': '#f2e8cc',
+        'on-parchment': '#1e1b19',
+        'kraft': '#ede4d0',
+        'on-kraft': '#1e1b19',
+        'wood': '#3d2410',
+        'on-wood': '#f2e8cc',
+        'ink': '#1e1b19',
+        'brass': '#b8860b',
+        'on-brass': '#1e1b19',
+        'puerto-rico': '#0a2540',
+        'on-puerto-rico': '#FFFFFF',
+        'puerto-rico-trim': '#b8860b',
+        'viticulture': '#6b1029',
+        'on-viticulture': '#FFFFFF',
+        'viticulture-accent': '#c9a13b',
+        'terraforming-mars': '#c1440e',
+        'on-terraforming-mars': '#FFFFFF',
+        'terraforming-mars-accent': '#1f7a6c',
+        'maracaibo': '#0f8b8d',
+        'on-maracaibo': '#151211',
+        'maracaibo-accent': '#e0b354',
+        'munchkin': '#9b1fb0',
+        'on-munchkin': '#FFFFFF',
+        'munchkin-contrast': '#2b2b2b',
+        'carcassonne': '#37552c',
+        'on-carcassonne': '#FFFFFF',
+        'carcassonne-accent': '#b5533c',
+        'nucleum': '#232323',
+        'on-nucleum': '#FFFFFF',
+        'nucleum-glow': '#39ff88',
+        'light-primary': '#3d2410',
+        'light-on-primary': '#f2e8cc',
+        'light-secondary': '#b8860b',
+        'light-on-secondary': '#1e1b19',
+        'light-surface': '#f2e8cc',
+        'light-on-surface': '#1e1b19',
+        'light-surface-container': '#ede4d0',
+        'light-on-surface-variant': '#50453e',
+        'light-outline': '#3d2410',
+        'light-error': '#ba1a1a',
+        'light-on-error': '#ffffff',
+      },
+      borderRadius: {
+        'sm': '4px',
+        'DEFAULT': '8px',
+        'md': '8px',
+        'lg': '12px',
+      },
+      spacing: {
+        'xs': '4px',
+        'sm': '8px',
+        'md': '12px',
+        'lg': '16px',
+        'xl': '24px',
+        '2xl': '32px',
+        'page-margin': '16px',
+        'touch-min': '48px',
+      },
+      fontFamily: {
+        'display': ['"Cinzel"', 'sans-serif'],
+        'score': ['"Cinzel"', 'sans-serif'],
+        'headline': ['"Cinzel"', 'sans-serif'],
+        'title': ['"Inter"', 'sans-serif'],
+        'body': ['"Inter"', 'sans-serif'],
+        'label': ['"Inter"', 'sans-serif'],
+      },
+      fontSize: {
+        'display-lg': ['44px', { lineHeight: '48px', letterSpacing: '0.5px', fontWeight: '700' }],
+        'display-lg-mobile': ['32px', { lineHeight: '36px', letterSpacing: '0.25px', fontWeight: '700' }],
+        'score-hero': ['40px', { lineHeight: '44px', letterSpacing: '0.5px', fontWeight: '700' }],
+        'score-hero-mobile': ['30px', { lineHeight: '34px', letterSpacing: '0.25px', fontWeight: '700' }],
+        'headline-lg': ['24px', { lineHeight: '30px', letterSpacing: '0.5px', fontWeight: '700' }],
+        'headline-md': ['18px', { lineHeight: '24px', letterSpacing: '0.75px', fontWeight: '700' }],
+        'title-md': ['16px', { lineHeight: '22px', letterSpacing: '0px', fontWeight: '600' }],
+        'body-md': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '400' }],
+        'label-lg': ['14px', { lineHeight: '18px', letterSpacing: '0.25px', fontWeight: '600' }],
+        'label-sm': ['12px', { lineHeight: '16px', letterSpacing: '0.25px', fontWeight: '500' }],
+      },
+      transitionDuration: {
+        'state-change': '100ms',
+        'surface-enter': '220ms',
+        'surface-exit': '150ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'surface-enter': '0ms',
+        'surface-exit': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'surface-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+        'surface-exit': 'cubic-bezier(0.3, 0, 1, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;700&amp;family=Inter:wght@400;500;600;700&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>
+    .material-symbols-outlined {
+      display: inline-block;
+      width: 1em;
+      height: 1em;
+      line-height: 1 !important;
+      box-sizing: content-box;
+      overflow: hidden;
+      white-space: nowrap;
+      direction: ltr;
+      vertical-align: middle;
+    }
+    [hidden] { display: none !important; }
+    /* Mars topographic contour-line pattern */
+    .mars-topo {
+      background-color: #1c1411;
+      background-image:
+        repeating-radial-gradient(ellipse at 20% 25%, transparent 0, transparent 22px, rgba(193, 68, 14, 0.08) 23px, transparent 24px),
+        repeating-radial-gradient(ellipse at 80% 70%, transparent 0, transparent 28px, rgba(193, 68, 14, 0.06) 29px, transparent 30px);
+    }
+    .rust-glow {
+      text-shadow: 0 0 10px rgba(193, 68, 14, 0.65);
+    }
+    .teal-glow {
+      text-shadow: 0 0 10px rgba(31, 122, 108, 0.75);
+    }
+    .hud-bezel {
+      background-color: #251a16;
+      box-shadow: inset 0 2px 6px rgba(0, 0, 0, 0.7), 0 3px 0 #0f0a08;
+    }
+  </style>
+</head>
+<body class="bg-ink text-white font-body antialiased">
+  <div class="min-h-[884px] w-full max-w-[390px] mx-auto mars-topo flex flex-col relative" data-stitch-vh="min-h-[884px]===min-h-screen">
+
+    <!-- Fixed HUD TopAppBar -->
+    <header class="sticky top-0 z-30 bg-ink text-white border-b-2 border-terraforming-mars px-md py-sm shadow-[0_3px_0_#0f0a08] flex items-center justify-between min-h-[60px]">
+      <button data-component-id="button-icon" data-component-type="button" data-component-variant="icon" type="button" aria-label="Open menu" class="w-touch-min h-touch-min rounded-sm text-terraforming-mars hover:bg-white/10 active:translate-y-[1px] transition-transform duration-state-change ease-state-change inline-flex items-center justify-center shrink-0">
+        <span class="material-symbols-outlined text-[24px]" aria-hidden="true">menu</span>
+      </button>
+
+      <div class="inline-flex items-center gap-xs min-w-0">
+        <span class="material-symbols-outlined text-terraforming-mars text-[20px] shrink-0" aria-hidden="true">public</span>
+        <h1 data-design-text-token="headline-lg" class="font-headline text-headline-lg text-terraforming-mars rust-glow uppercase tracking-wider truncate">Terraforming Mars</h1>
+      </div>
+
+      <button data-component-id="button-icon" data-component-type="button" data-component-variant="icon" type="button" aria-label="Open match history" class="w-touch-min h-touch-min rounded-sm text-terraforming-mars hover:bg-white/10 active:translate-y-[1px] transition-transform duration-state-change ease-state-change inline-flex items-center justify-center shrink-0">
+        <span class="material-symbols-outlined text-[24px]" aria-hidden="true">history</span>
+      </button>
+    </header>
+
+    <!-- Fixed Ambient Audio Mini Player (Dark Rust HUD) -->
+    <aside aria-label="Ambient audio player" class="sticky top-[60px] z-20 bg-ink/95 text-white border-b border-terraforming-mars/70 px-md py-xs shadow-[0_3px_0_#0f0a08] flex items-center justify-between gap-sm min-h-[56px]">
+      <div class="flex items-center gap-sm min-w-0">
+        <span class="material-symbols-outlined text-terraforming-mars text-[20px] shrink-0" aria-hidden="true">music_note</span>
+        <div class="min-w-0">
+          <span data-design-text-token="label-lg" class="font-label text-label-lg text-white block truncate">Tharsis Telemetry.mp3</span>
+          <span data-design-text-token="label-sm" class="font-label text-label-sm text-parchment block">Orbital Audio • 04:02</span>
+        </div>
+      </div>
+      <div class="flex items-center gap-xs shrink-0">
+        <button id="play-pause-btn" type="button" aria-label="Pause ambient audio" onclick="togglePlay()" class="w-touch-min h-touch-min rounded-sm bg-terraforming-mars text-on-terraforming-mars border border-ink inline-flex items-center justify-center active:translate-y-[1px]">
+          <span id="play-icon" class="material-symbols-outlined text-[22px]" aria-hidden="true">pause</span>
+        </button>
+        <button type="button" aria-label="Next track" class="w-touch-min h-touch-min rounded-sm text-terraforming-mars hover:bg-white/10 inline-flex items-center justify-center active:translate-y-[1px]">
+          <span class="material-symbols-outlined text-[22px]" aria-hidden="true">skip_next</span>
+        </button>
+      </div>
+    </aside>
+
+    <!-- Main Mission Control Content -->
+    <main class="flex-1 px-page-margin py-lg flex flex-col gap-lg pb-24">
+
+      <!-- Player Summary Circular TR Gauge / Dial -->
+      <section aria-label="Terraform rating dial" class="hud-bezel rounded border-2 border-terraforming-mars/80 p-lg flex flex-col items-center gap-md">
+        <div class="w-full flex items-center justify-between">
+          <button type="button" aria-label="Previous corporation" onclick="cyclePlayer(-1)" class="w-touch-min h-touch-min rounded-sm border border-terraforming-mars/50 text-terraforming-mars hover:bg-white/10 inline-flex items-center justify-center">
+            <span class="material-symbols-outlined text-[22px]" aria-hidden="true">chevron_left</span>
+          </button>
+          <div class="text-center">
+            <span data-design-text-token="label-sm" class="font-label text-label-sm text-parchment uppercase tracking-widest block">Corp Telemetry</span>
+            <h2 id="active-corp" data-design-text-token="headline-md" class="font-headline text-headline-md text-white uppercase">Ana • Ecoline</h2>
+          </div>
+          <button type="button" aria-label="Next corporation" onclick="cyclePlayer(1)" class="w-touch-min h-touch-min rounded-sm border border-terraforming-mars/50 text-terraforming-mars hover:bg-white/10 inline-flex items-center justify-center">
+            <span class="material-symbols-outlined text-[22px]" aria-hidden="true">chevron_right</span>
+          </button>
+        </div>
+
+        <!-- Circular Gauge Dial with SVG Tick Marks + Needle -->
+        <div class="relative w-44 h-44 flex items-center justify-center">
+          <svg viewBox="0 0 180 180" class="w-full h-full" aria-hidden="true">
+            <circle cx="90" cy="90" r="82" fill="#140e0c" stroke="#c1440e" stroke-width="3"></circle>
+            <circle cx="90" cy="90" r="72" fill="none" stroke="#c1440e" stroke-width="6" stroke-dasharray="3 9" opacity="0.65"></circle>
+            <circle cx="90" cy="90" r="56" fill="none" stroke="#1f7a6c" stroke-width="2" stroke-dasharray="60 300" stroke-dashoffset="-190"></circle>
+            <!-- Needle indicator -->
+            <g id="dial-needle" style="transform: rotate(35deg); transform-origin: 90px 90px;">
+              <line x1="90" y1="90" x2="90" y2="20" stroke="#c1440e" stroke-width="3" stroke-linecap="round"></line>
+              <circle cx="90" cy="90" r="5" fill="#c1440e"></circle>
+            </g>
+          </svg>
+          <div class="absolute inset-0 flex flex-col items-center justify-center pt-lg">
+            <span data-design-text-token="label-sm" class="font-label text-label-sm text-parchment uppercase tracking-widest">TR</span>
+            <span id="dial-tr-val" data-design-text-token="display-lg-mobile" class="font-score text-display-lg-mobile text-terraforming-mars rust-glow tabular-nums leading-none">34</span>
+            <span id="dial-total-vp" data-design-text-token="label-sm" class="font-label text-label-sm text-white pt-xs tabular-nums">Total: 82 VP</span>
+          </div>
+        </div>
+      </section>
+
+      <!-- 2-Column Console Grid of Individual Gauge Panels -->
+      <section aria-label="Scoring gauge panels" id="gauge-grid" class="grid grid-cols-2 gap-md"></section>
+
+    </main>
+
+    <!-- Fixed Bottom Navigation -->
+    <nav aria-label="Match navigation" class="fixed bottom-0 left-1/2 -translate-x-1/2 w-full max-w-[390px] z-30 bg-ink text-white border-t-2 border-terraforming-mars px-sm py-xs grid grid-cols-3 gap-xs">
+      <button type="button" class="min-h-touch-min flex flex-col items-center justify-center gap-xs text-parchment/80 hover:text-white rounded">
+        <span class="material-symbols-outlined text-[22px]" aria-hidden="true">groups</span>
+        <span data-design-text-token="label-sm" class="font-label text-label-sm">Players</span>
+      </button>
+      <button type="button" aria-current="page" class="min-h-touch-min flex flex-col items-center justify-center gap-xs rounded bg-terraforming-mars text-on-terraforming-mars shadow-[0_2px_0_#0f0a08]">
+        <span class="material-symbols-outlined text-[22px]" aria-hidden="true">scoreboard</span>
+        <span data-design-text-token="label-sm" class="font-label text-label-sm">Scores</span>
+      </button>
+      <button type="button" class="min-h-touch-min flex flex-col items-center justify-center gap-xs text-parchment/80 hover:text-white rounded">
+        <span class="material-symbols-outlined text-[22px]" aria-hidden="true">leaderboard</span>
+        <span data-design-text-token="label-sm" class="font-label text-label-sm">Leaderboard</span>
+      </button>
+    </nav>
+
+  </div>
+
+  <script>
+    const corps = [
+      { name: 'Ana • Ecoline', scores: { tr: 34, milestones: 10, awards: 5, greeneries: 14, cities: 11, cards: 8 } },
+      { name: 'Bruno • Tharsis', scores: { tr: 29, milestones: 5, awards: 10, greeneries: 9, cities: 15, cards: 6 } },
+      { name: 'Carla • CrediCor', scores: { tr: 31, milestones: 5, awards: 5, greeneries: 10, cities: 9, cards: 14 } }
+    ];
+    let activeIdx = 0;
+
+    const gauges = [
+      { key: 'tr', icon: 'speed', label: 'TR Track', isTeal: false },
+      { key: 'milestones', icon: 'emoji_events', label: 'Milestones', isTeal: false },
+      { key: 'awards', icon: 'military_tech', label: 'Awards', isTeal: false },
+      { key: 'greeneries', icon: 'eco', label: 'Greeneries', isTeal: true },
+      { key: 'cities', icon: 'location_city', label: 'Cities', isTeal: false },
+      { key: 'cards', icon: 'style', label: 'Cards & Bonuses', isTeal: false }
+    ];
+
+    function totalVP(c) {
+      return Object.values(c.scores).reduce((sum, v) => sum + v, 0);
+    }
+
+    function cyclePlayer(dir) {
+      activeIdx = (activeIdx + dir + corps.length) % corps.length;
+      render();
+    }
+
+    function stepGauge(key, delta) {
+      const c = corps[activeIdx];
+      c.scores[key] = Math.max(0, c.scores[key] + delta);
+      render();
+    }
+
+    function render() {
+      const c = corps[activeIdx];
+      document.getElementById('active-corp').textContent = c.name;
+      document.getElementById('dial-tr-val').textContent = c.scores.tr;
+      document.getElementById('dial-total-vp').textContent = `Total: ${totalVP(c)} VP`;
+
+      const deg = -110 + Math.min(220, c.scores.tr * 4.5);
+      document.getElementById('dial-needle').style.transform = `rotate(${deg}deg)`;
+
+      const grid = document.getElementById('gauge-grid');
+      grid.innerHTML = '';
+
+      gauges.forEach((g) => {
+        const panel = document.createElement('article');
+        const borderCls = g.isTeal ? 'border-terraforming-mars-accent' : 'border-terraforming-mars/70';
+        const ledColor = g.isTeal ? '#1f7a6c' : '#c1440e';
+        const iconCls = g.isTeal ? 'text-terraforming-mars-accent teal-glow' : 'text-terraforming-mars';
+        const btnBg = g.isTeal ? 'bg-terraforming-mars-accent text-white' : 'bg-terraforming-mars text-on-terraforming-mars';
+
+        panel.className = `hud-bezel rounded border-2 ${borderCls} p-sm flex flex-col justify-between gap-sm`;
+        panel.innerHTML = `
+          <div class="flex items-center justify-between gap-xs">
+            <div class="flex items-center gap-xs min-w-0">
+              <span class="w-2 h-2 rounded-full shrink-0" style="background-color: ${ledColor}; box-shadow: 0 0 6px ${ledColor};"></span>
+              <span class="material-symbols-outlined text-[18px] ${iconCls} shrink-0" aria-hidden="true">${g.icon}</span>
+            </div>
+            <span data-design-text-token="headline-lg" class="font-score text-headline-lg text-white tabular-nums">${c.scores[g.key]}</span>
+          </div>
+
+          <span data-design-text-token="label-sm" class="font-label text-label-sm text-parchment truncate">${g.label}</span>
+
+          <!-- Physical Toggle Switch Stepper -->
+          <div class="grid grid-cols-2 gap-xs pt-xs border-t border-white/10">
+            <button
+              type="button"
+              aria-label="Decrease ${g.label}"
+              onclick="stepGauge('${g.key}', -1)"
+              class="min-h-touch-min rounded-sm bg-ink border border-white/20 text-white inline-flex items-center justify-center active:translate-y-[1px]"
+            >
+              <span class="material-symbols-outlined text-[20px]" aria-hidden="true">remove</span>
+            </button>
+            <button
+              type="button"
+              aria-label="Increase ${g.label}"
+              onclick="stepGauge('${g.key}', 1)"
+              class="min-h-touch-min rounded-sm ${btnBg} border border-ink shadow-[0_2px_0_#0f0a08] inline-flex items-center justify-center active:translate-y-[1px]"
+            >
+              <span class="material-symbols-outlined text-[20px]" aria-hidden="true">add</span>
+            </button>
+          </div>
+        `;
+        grid.appendChild(panel);
+      });
+    }
+
+    let isPlaying = true;
+    function togglePlay() {
+      isPlaying = !isPlaying;
+      document.getElementById('play-icon').textContent = isPlaying ? 'pause' : 'play_arrow';
+    }
+
+    render();
+  </script>
+
+
+<style>html,body{scrollbar-width:none;-ms-overflow-style:none}::-webkit-scrollbar{display:none;width:0;height:0}</style><script>(function(){
+var R=[["history","history"],["leaderboard","final_standings"],["players","players"],["pause","end_match_modal"],["skip_next","finish_match_modal"]],A=null;
+function n(s){return (s||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/\s+/g,' ').trim().toLowerCase()}
+function go(t){if(parent!==window)parent.postMessage({beatspan:'go',to:t},'*');else if(t!=='back')location.href=t+'.html';else history.back()}
+document.addEventListener('click',function(e){var el=e.target.closest('button,a');if(!el)return;
+ var t=n(el.textContent)+' '+n(el.getAttribute('href')||'');
+ for(var i=0;i<R.length;i++){if(t.indexOf(n(R[i][0]))>=0){e.preventDefault();go(R[i][1]);return}}
+ var hr=el.getAttribute('href')||'';if(el.tagName==='A'&&!(hr.length>1&&hr[0]==='#'))e.preventDefault()});
+if(A)addEventListener("load",function(){setTimeout(function(){go(A[1])},A[0])});
+})()</script></body></html>

@@ -1,0 +1,375 @@
+<!DOCTYPE html><html lang="pt-BR"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Escanear código de barras — Estante</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'primary': '#143A7A',
+        'on-primary': '#FFFFFF',
+        'primary-container': '#DCE6F8',
+        'on-primary-container': '#143A7A',
+        'surface': '#FFFFFF',
+        'on-surface': '#1A2744',
+        'surface-container': '#EEF3FC',
+        'on-surface-variant': '#5A667E',
+        'outline': '#E2E9F5',
+        'outline-variant': '#E2E9F5',
+        'icon-muted': '#7A869E',
+        'accent': '#F0A23B',
+        'on-accent': '#1A2744',
+        'accent-container': '#FDEFD9',
+        'on-accent-container': '#663E00',
+        'error': '#C2412D',
+        'on-error': '#FFFFFF',
+        'dark-primary': '#8EB1F3',
+        'dark-on-primary': '#0A1734',
+        'dark-primary-container': '#1D2D4F',
+        'dark-on-primary-container': '#8EB1F3',
+        'dark-surface': '#0A1120',
+        'dark-on-surface': '#E5EBF7',
+        'dark-surface-container': '#131D31',
+        'dark-on-surface-variant': '#93A0BA',
+        'dark-outline': '#22304B',
+        'dark-icon-muted': '#93A0BA',
+        'dark-accent': '#F5B35A',
+        'dark-accent-container': '#3A2E14',
+        'dark-on-accent-container': '#F5B35A',
+        'dark-error': '#EF8A78',
+      },
+      borderRadius: {
+        'sm': '6px',
+        'md': '10px',
+        'lg': '16px',
+        'xl': '20px',
+        'full': '9999px',
+      },
+      spacing: {
+        'gutter-xs': '4px',
+        'gutter-sm': '8px',
+        'card-gap': '12px',
+        'page-margin': '16px',
+        'gutter-md': '16px',
+        'gutter-lg': '24px',
+        'gutter-xl': '32px',
+      },
+      fontFamily: {
+        'headline': ['"Plus Jakarta Sans"', 'sans-serif'],
+        'title': ['"Lora"', 'sans-serif'],
+        'body': ['"Plus Jakarta Sans"', 'sans-serif'],
+        'label': ['"Plus Jakarta Sans"', 'sans-serif'],
+      },
+      fontSize: {
+        'headline-lg': ['24px', { lineHeight: '32px', letterSpacing: '-0.4px', fontWeight: '700' }],
+        'book-title-lg': ['20px', { lineHeight: '26px', letterSpacing: '-0.2px', fontWeight: '700' }],
+        'book-title-sm': ['14px', { lineHeight: '19px', letterSpacing: '0px', fontWeight: '600' }],
+        'title-md': ['17px', { lineHeight: '24px', letterSpacing: '-0.2px', fontWeight: '700' }],
+        'body-lg': ['15px', { lineHeight: '22px', letterSpacing: '0px', fontWeight: '500' }],
+        'body-md': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-sm': ['13px', { lineHeight: '18px', letterSpacing: '0px', fontWeight: '500' }],
+        'label-lg': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '600' }],
+        'label-md': ['12px', { lineHeight: '16px', letterSpacing: '0px', fontWeight: '600' }],
+        'label-sm': ['11px', { lineHeight: '14px', letterSpacing: '0.7px', fontWeight: '700' }],
+      },
+      transitionDuration: {
+        'state-change': '150ms',
+        'surface-enter': '250ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'surface-enter': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'surface-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Lora:ital,wght@0,600;0,700;1,600&amp;family=Plus+Jakarta+Sans:wght@400;500;600;700;800&amp;display=swap" rel="stylesheet">
+  <style>
+    [hidden] { display: none !important; }
+    @keyframes scan-sweep {
+      0%, 100% { transform: translateY(-48px); }
+      50% { transform: translateY(48px); }
+    }
+    .scan-line {
+      animation: scan-sweep 2.4s ease-in-out infinite;
+    }
+    @media (prefers-reduced-motion: reduce) {
+      .scan-line { animation: none; }
+    }
+  </style>
+</head>
+<body class="bg-surface text-on-surface font-body antialiased selection:bg-primary-container selection:text-primary">
+
+  <div class="relative min-h-[884px] w-full max-w-md mx-auto bg-surface overflow-hidden flex flex-col justify-between" data-stitch-vh="min-h-[884px]===min-h-screen">
+
+    <!-- Underlying Buscar Screen (dimmed context) -->
+    <div aria-hidden="true" class="px-page-margin pt-gutter-md pb-24 flex flex-col gap-gutter-md select-none pointer-events-none opacity-60">
+      <header class="flex items-center justify-between pt-gutter-xs">
+        <span class="font-headline text-headline-lg text-primary">Buscar livros</span>
+        <span class="font-label text-label-md text-primary">Limpar</span>
+      </header>
+      <div class="flex items-center gap-gutter-sm rounded-full bg-surface-container border border-outline px-gutter-md py-gutter-sm">
+        <svg class="w-5 h-5 text-icon-muted shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+          <circle cx="11" cy="11" r="7"></circle>
+          <path d="m20 20-3.5-3.5"></path>
+        </svg>
+        <span class="flex-1 font-body text-body-md text-on-surface-variant">Título, autor ou ISBN</span>
+        <span class="inline-flex items-center gap-1.5 rounded-full bg-primary-container text-primary px-gutter-sm py-1 font-label text-label-md">
+          Escanear
+        </span>
+      </div>
+      <div class="flex items-center gap-gutter-sm">
+        <span class="rounded-full bg-primary text-on-primary px-gutter-md py-1.5 font-label text-label-md">Tudo</span>
+        <span class="rounded-full bg-surface-container border border-outline text-on-surface-variant px-gutter-md py-1.5 font-label text-label-md">Título</span>
+        <span class="rounded-full bg-surface-container border border-outline text-on-surface-variant px-gutter-md py-1.5 font-label text-label-md">Autor</span>
+        <span class="rounded-full bg-surface-container border border-outline text-on-surface-variant px-gutter-md py-1.5 font-label text-label-md">ISBN</span>
+      </div>
+      <div class="rounded-lg bg-surface-container border border-outline p-gutter-md flex items-center gap-gutter-md">
+        <img src="img/escanear_c_digo_de_barras/image_1.webp" alt class="w-14 aspect-[2/3] object-cover rounded-md shrink-0">
+        <div class="flex flex-col gap-1 min-w-0">
+          <span class="font-title text-book-title-sm text-on-surface">Torto Arado</span>
+          <span class="font-body text-body-sm text-on-surface-variant">Itamar Vieira Junior</span>
+          <span class="font-body text-body-sm text-on-surface-variant">2019 · 264 pág.</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- Dimmed Backdrop + State Switcher -->
+    <div class="fixed inset-0 bg-on-surface/50 z-20 flex flex-col justify-between max-w-md mx-auto">
+
+      <!-- Subtle State Preview Bar -->
+      <div class="px-page-margin pt-gutter-md flex items-center justify-center gap-gutter-xs">
+        <button type="button" data-state-btn="camera" class="rounded-full bg-surface text-primary px-gutter-sm py-1 font-label text-label-md shadow-sm transition-colors duration-state-change ease-state-change">
+          <span data-design-text-token="label-md">Câmera ativa</span>
+        </button>
+        <button type="button" data-state-btn="denied" class="rounded-full bg-surface/80 text-on-surface-variant px-gutter-sm py-1 font-label text-label-md transition-colors duration-state-change ease-state-change">
+          <span data-design-text-token="label-md">Sem câmera</span>
+        </button>
+        <button type="button" data-state-btn="not-found" class="rounded-full bg-surface/80 text-on-surface-variant px-gutter-sm py-1 font-label text-label-md transition-colors duration-state-change ease-state-change">
+          <span data-design-text-token="label-md">Não encontrado</span>
+        </button>
+      </div>
+
+      <!-- Bottom Sheet: Escanear código de barras -->
+      <section id="scanner-sheet" role="dialog" aria-modal="true" aria-labelledby="scanner-title" class="w-full bg-surface rounded-t-3xl border-t border-outline px-gutter-md pt-gutter-sm pb-gutter-lg flex flex-col gap-gutter-md shadow-2xl">
+        <!-- Drag Handle -->
+        <div class="w-10 h-1 rounded-full bg-outline mx-auto"></div>
+
+        <!-- Sheet Header -->
+        <div class="flex items-start justify-between gap-gutter-sm">
+          <div class="flex flex-col gap-gutter-xs">
+            <h1 id="scanner-title" data-design-text-token="headline-lg" class="font-headline text-headline-lg text-primary text-balance">Escanear código de barras</h1>
+            <p data-design-text-token="body-md" class="font-body text-body-md text-on-surface-variant text-pretty">Aponte a câmera para o código de barras (ISBN) da contracapa.</p>
+          </div>
+          <button id="btn-close-scanner" type="button" aria-label="Fechar leitor" class="w-9 h-9 rounded-full bg-surface-container border border-outline text-on-surface-variant hover:text-on-surface flex items-center justify-center shrink-0 transition-colors duration-state-change ease-state-change">
+            <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M18 6 6 18"></path>
+              <path d="m6 6 12 12"></path>
+            </svg>
+          </button>
+        </div>
+
+        <!-- 4:3 Camera Viewfinder (18px radius) -->
+        <div id="viewfinder-block" class="flex flex-col gap-gutter-sm">
+          <div class="relative w-full bg-on-surface overflow-hidden flex items-center justify-center" style="aspect-ratio: 4 / 3; border-radius: 18px;">
+            <!-- Subtle dark vignette + barcode hint lines -->
+            <div class="w-4/5 h-3/5 rounded-lg border-2 border-surface/90 relative flex items-center justify-center px-gutter-lg">
+              <!-- Faint barcode pattern inside guide -->
+              <div aria-hidden="true" class="flex items-center justify-center gap-1 opacity-25">
+                <span class="w-1 h-14 bg-surface rounded-sm"></span>
+                <span class="w-0.5 h-14 bg-surface rounded-sm"></span>
+                <span class="w-1.5 h-14 bg-surface rounded-sm"></span>
+                <span class="w-0.5 h-14 bg-surface rounded-sm"></span>
+                <span class="w-1 h-14 bg-surface rounded-sm"></span>
+                <span class="w-2 h-14 bg-surface rounded-sm"></span>
+                <span class="w-0.5 h-14 bg-surface rounded-sm"></span>
+                <span class="w-1 h-14 bg-surface rounded-sm"></span>
+                <span class="w-0.5 h-14 bg-surface rounded-sm"></span>
+                <span class="w-1.5 h-14 bg-surface rounded-sm"></span>
+                <span class="w-1 h-14 bg-surface rounded-sm"></span>
+                <span class="w-0.5 h-14 bg-surface rounded-sm"></span>
+                <span class="w-1.5 h-14 bg-surface rounded-sm"></span>
+              </div>
+              <!-- Amber Horizontal Scan Line -->
+              <div class="scan-line absolute inset-x-3 h-0.5 bg-accent rounded-full shadow-sm"></div>
+            </div>
+          </div>
+
+          <!-- Status Text -->
+          <div class="flex items-center justify-center gap-gutter-sm">
+            <span class="w-2 h-2 rounded-full bg-accent"></span>
+            <p data-design-text-token="body-sm" class="font-body text-body-sm text-on-surface-variant">Procurando código…</p>
+          </div>
+        </div>
+
+        <!-- Fallback State (no camera / permission denied) -->
+        <div id="camera-fallback" hidden class="rounded-lg bg-surface-container border border-outline p-gutter-md flex items-start gap-gutter-sm">
+          <div class="w-9 h-9 rounded-full bg-primary-container text-primary flex items-center justify-center shrink-0">
+            <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M14.5 4h-5L7 7H4a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V9a2 2 0 0 0-2-2h-3l-2.5-3z"></path>
+              <path d="m2 2 20 20"></path>
+            </svg>
+          </div>
+          <p data-design-text-token="body-md" class="font-body text-body-md text-on-surface text-pretty pt-1">Não foi possível abrir a câmera. Digite o ISBN abaixo.</p>
+        </div>
+
+        <!-- Manual ISBN Input -->
+        <form id="isbn-form" class="flex flex-col gap-gutter-sm pt-gutter-xs border-t border-outline">
+          <label for="isbn-input" data-design-text-token="label-lg" class="font-label text-label-lg text-on-surface">Ou digite o ISBN</label>
+          <div class="flex items-center gap-gutter-sm">
+            <input id="isbn-input" type="text" inputmode="numeric" pattern="[0-9Xx\-]*" placeholder="9788535932966" class="flex-1 min-w-0 rounded-full bg-surface-container border border-outline px-gutter-md py-gutter-sm font-body text-body-md text-on-surface placeholder:text-icon-muted focus:border-primary focus:ring-1 focus:ring-primary tabular-nums">
+            <button type="submit" data-component-id="button-primary" data-component-type="button" data-component-variant="primary" class="rounded-full bg-primary text-on-primary px-gutter-lg py-gutter-sm font-label text-label-lg hover:brightness-90 transition-all duration-state-change ease-state-change shrink-0">
+              <span data-design-text-token="label-lg">Buscar</span>
+            </button>
+          </div>
+
+          <!-- Not Found Error -->
+          <p id="isbn-error" hidden role="alert" data-design-text-token="body-sm" class="font-body text-body-sm text-error">ISBN não está no catálogo</p>
+        </form>
+      </section>
+
+      <!-- Book Detail Preview Sheet (shown when ISBN matches) -->
+      <section id="book-detail-sheet" hidden role="dialog" aria-modal="true" aria-labelledby="detail-book-title" class="w-full bg-surface rounded-t-3xl border-t border-outline px-gutter-md pt-gutter-sm pb-gutter-lg flex flex-col gap-gutter-md shadow-2xl">
+        <div class="w-10 h-1 rounded-full bg-outline mx-auto"></div>
+        <div class="flex items-center justify-between">
+          <span data-design-text-token="label-md" class="rounded-full bg-primary-container text-primary px-gutter-sm py-1 font-label text-label-md">ISBN encontrado</span>
+          <button id="btn-back-scanner" type="button" class="font-label text-label-md text-primary hover:underline">
+            <span data-design-text-token="label-md">Voltar ao leitor</span>
+          </button>
+        </div>
+        <div class="rounded-lg bg-surface-container border border-outline p-gutter-md flex items-center gap-gutter-md">
+          <img id="detail-cover" src="img/escanear_c_digo_de_barras/image_1.webp" alt="Capa do livro" class="w-20 aspect-[2/3] object-cover rounded-md shrink-0 shadow-sm">
+          <div class="flex flex-col gap-1 min-w-0">
+            <h2 id="detail-book-title" data-design-text-token="book-title-lg" class="font-title text-book-title-lg text-on-surface">Torto Arado</h2>
+            <p id="detail-author" data-design-text-token="body-md" class="font-body text-body-md text-on-surface-variant">Itamar Vieira Junior</p>
+            <p id="detail-meta" data-design-text-token="body-sm" class="font-body text-body-sm text-on-surface-variant tabular-nums">2019 · 264 pág. · Ficção</p>
+          </div>
+        </div>
+        <a href="../detalhe-livro/DetalheDoLivro.html" class="w-full inline-flex items-center justify-center rounded-full bg-primary text-on-primary px-gutter-lg py-gutter-sm font-label text-label-lg hover:brightness-90 transition-all duration-state-change ease-state-change">
+          <span data-design-text-token="label-lg">Abrir detalhes do livro</span>
+        </a>
+      </section>
+
+    </div>
+
+  </div>
+
+  <script data-stitch-original-script="b0031a1afb3e9f5a===../../images/cover_torto_arado.jpg|||ec518726b021923b===../../images/cover_amiga_genial.jpg|||6e224978def20e4d===../../images/cover_tudo_e_rio.jpg">
+    (function () {
+      const catalog = {
+        '9788535932966': {
+          title: 'Torto Arado',
+          author: 'Itamar Vieira Junior',
+          meta: '2019 · 264 pág. · Ficção',
+          cover: 'https://lh3.googleusercontent.com/aida/ALJJyrDiG0qigsNsCjVLF7KrKCS_xkro_kjbP_6P69imXsJVrx99WV8RVi-wIJAhUjNa3SWcMQLwHi5gqu_CNbQD20AVVYDN6t9Vra8gc1C9j_wqRAvXollZBPxGut52VE0lKrvEcdv8ehg1CkmeJ_UF0CCEkJcBHLmvf_iS7Nsuk9kdXxL-F6Y6b-orizYVZoTHIr_OKAqNi4QPci9QKcCD2BkPYazOw58anVsHX0DYw3KU9W4RNP0ur84Vchs'
+        },
+        '9788525060648': {
+          title: 'A Amiga Genial',
+          author: 'Elena Ferrante',
+          meta: '2015 · 368 pág. · Ficção',
+          cover: 'https://lh3.googleusercontent.com/aida/ALJJyrAYswVozeOMhnmMPgvJeVZNPwc-giZGqjqAdVixYEIfzdeg8ikC4GH92wcc9AOAlmfxLqxb-PFqDbfxBhDf3-9WZ2cSHWOghYpuJ7HCi5D-vMugn8LEQtU5uRbHjvmKjmM0YT9FFS_F8htyUj7epnc4eUjYfjeCwyH15bylPmh-JRly2AHJP4wX4Z6oB4CHQgoCCe3PAgE4MXXgepBV0kscxFCDdonpblaURXSWlskPArVVvcI5ak9T6aHx'
+        },
+        '9786555601534': {
+          title: 'Tudo é Rio',
+          author: 'Carla Madeira',
+          meta: '2021 · 210 pág. · Ficção',
+          cover: 'https://lh3.googleusercontent.com/aida/ALJJyrA3bIFxwJfVii2Lr8tj5PfGF0ZP_E0lY-HOAV31IPSpeLrnaLIweOL5jqOtMWkwBVwaavHMbp0zuPY7tWQWrDhQT0E0JVvYK81PMICOaeGE_0l6g4jCDFUdB_UnLfhh_jUUL2N2E8lc36_3kiBWgt-94n39hsC5fYKWeSIwUgrCnRBFykqfwHqt5m0huGYgHAAn9PWgeoUQjNxtx-VAzJ4uz8xSbqKGMeU_TzAUqNEdFJGWUNbrGSFysuM'
+        }
+      };
+
+      const viewfinder = document.getElementById('viewfinder-block');
+      const fallback = document.getElementById('camera-fallback');
+      const isbnInput = document.getElementById('isbn-input');
+      const isbnError = document.getElementById('isbn-error');
+      const isbnForm = document.getElementById('isbn-form');
+      const scannerSheet = document.getElementById('scanner-sheet');
+      const detailSheet = document.getElementById('book-detail-sheet');
+      const stateButtons = document.querySelectorAll('[data-state-btn]');
+
+      function setState(mode) {
+        stateButtons.forEach(function (btn) {
+          const active = btn.getAttribute('data-state-btn') === mode;
+          btn.className = active
+            ? 'rounded-full bg-surface text-primary px-gutter-sm py-1 font-label text-label-md shadow-sm transition-colors duration-state-change ease-state-change'
+            : 'rounded-full bg-surface/80 text-on-surface-variant px-gutter-sm py-1 font-label text-label-md transition-colors duration-state-change ease-state-change';
+        });
+
+        scannerSheet.hidden = false;
+        detailSheet.hidden = true;
+
+        if (mode === 'camera') {
+          viewfinder.hidden = false;
+          fallback.hidden = true;
+          isbnError.hidden = true;
+          isbnInput.value = '';
+        } else if (mode === 'denied') {
+          viewfinder.hidden = true;
+          fallback.hidden = false;
+          isbnError.hidden = true;
+        } else if (mode === 'not-found') {
+          viewfinder.hidden = false;
+          fallback.hidden = true;
+          isbnInput.value = '9780000000000';
+          isbnError.hidden = false;
+        }
+      }
+
+      stateButtons.forEach(function (btn) {
+        btn.addEventListener('click', function () {
+          setState(btn.getAttribute('data-state-btn'));
+        });
+      });
+
+      isbnForm.addEventListener('submit', function (e) {
+        e.preventDefault();
+        const cleaned = isbnInput.value.replace(/[^0-9Xx]/g, '');
+        if (!cleaned) {
+          isbnError.hidden = false;
+          return;
+        }
+        const match = catalog[cleaned];
+        if (match) {
+          isbnError.hidden = true;
+          document.getElementById('detail-book-title').textContent = match.title;
+          document.getElementById('detail-author').textContent = match.author;
+          document.getElementById('detail-meta').textContent = match.meta;
+          document.getElementById('detail-cover').src = match.cover;
+          scannerSheet.hidden = true;
+          detailSheet.hidden = false;
+        } else {
+          isbnError.hidden = false;
+        }
+      });
+
+      document.getElementById('btn-back-scanner').addEventListener('click', function () {
+        setState('camera');
+      });
+
+      document.getElementById('btn-close-scanner').addEventListener('click', function () {
+        setState('camera');
+      });
+    })();
+  </script>
+
+
+
+<style>html,body{scrollbar-width:none;-ms-overflow-style:none}::-webkit-scrollbar{display:none;width:0;height:0}</style><script>(function(){
+var R=[["abrir detalhes","detalhe_do_livro"],["buscar","buscar"],["buscar livro","buscar"],["#inicio","in_cio"],["inicio.html","in_cio"],["#estante","estante"],["estante.html","estante"],["#social","social"],["social.html","social"],["#metas","metas"],["metas.html","metas"],["#perfil","perfil"],["perfil.html","perfil"],["buscar.html","buscar"],["detalhelivro","detalhe_do_livro"],["detalhedolivro","detalhe_do_livro"],["iniciocronometro.html","in_cio_cron_metro_ativo"],["registrarsessao.html","registrar_sess_o"],["estantetbr.html","estante_fila_tbr"],["inicioescuro.html","in_cio_tema_escuro"],["estanteescuro.html","estante_tema_escuro"],["perfilaparencia.html","perfil_apar_ncia"],["socialgrupos.html","social_grupos"],["socialdesafios.html","social_desafios"],["socialpessoas.html","social_pessoas"],["socialranking.html","social_ranking"],["clubedetalheadmin.html","clube_do_livro_admin"]],A=null;
+function n(s){return (s||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/\s+/g,' ').trim().toLowerCase()}
+function go(t){if(parent!==window)parent.postMessage({beatspan:'go',to:t},'*');else if(t!=='back')location.href=t+'.html';else history.back()}
+document.addEventListener('click',function(e){var el=e.target.closest('button,a');if(!el)return;
+ var t=n(el.textContent)+' '+n(el.getAttribute('href')||'');
+ for(var i=0;i<R.length;i++){if(t.indexOf(n(R[i][0]))>=0){e.preventDefault();go(R[i][1]);return}}
+ var hr=el.getAttribute('href')||'';if(el.tagName==='A'&&!(hr.length>1&&hr[0]==='#'))e.preventDefault()});
+if(A)addEventListener("load",function(){setTimeout(function(){go(A[1])},A[0])});
+})()</script></body></html>

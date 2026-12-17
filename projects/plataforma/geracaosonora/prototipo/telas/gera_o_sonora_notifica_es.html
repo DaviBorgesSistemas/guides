@@ -1,0 +1,258 @@
+<!DOCTYPE html><html lang="pt-BR"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Geração Sonora — Notificações</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'ink': '#171410',
+        'splash-ground': '#0E0C08',
+        'ink-secondary': '#5B5548',
+        'ink-faint': '#B9B2A2',
+        'paper': '#FBF8F2',
+        'surface-tint': '#F2ECDD',
+        'surface-card': '#FFFFFF',
+        'amber-400': '#EFB13C',
+        'amber-500': '#E7A73C',
+        'amber-600': '#C9862A',
+        'amber-100': '#FBE8C3',
+        'amber-700': '#9E6E00',
+        'teal-500': '#1FAFA0',
+        'teal-700': '#006A61',
+        'coral-500': '#E15A46',
+        'coral-700': '#AB3424',
+        'accent-magenta': '#D9468F',
+        'accent-purple': '#7C5CBF',
+        'light-primary': '#7E5700',
+        'light-on-primary': '#FFFFFF',
+        'light-primary-container': '#FBE8C3',
+        'light-on-primary-container': '#281900',
+        'light-secondary': '#006A61',
+        'light-on-secondary': '#FFFFFF',
+        'light-secondary-container': '#B4FFF3',
+        'light-on-secondary-container': '#00201C',
+        'light-tertiary': '#AB3424',
+        'light-on-tertiary': '#FFFFFF',
+        'light-tertiary-container': '#FFEDEA',
+        'light-on-tertiary-container': '#400100',
+        'light-surface': '#FBF8F2',
+        'light-on-surface': '#171410',
+        'light-surface-variant': '#F2ECDD',
+        'light-on-surface-variant': '#5B5548',
+        'light-outline': '#B9B2A2',
+        'light-outline-variant': '#E9E1DA',
+      },
+      borderRadius: {
+        'sm': '8px',
+        'DEFAULT': '16px',
+        'md': '20px',
+        'lg': '24px',
+        'xl': '28px',
+        'full': '9999px',
+      },
+      spacing: {
+        'gutter-xs': '4px',
+        'gutter-sm': '8px',
+        'gutter-md': '16px',
+        'gutter-lg': '24px',
+        'gutter-xl': '32px',
+        'page-margin': '20px',
+        'section': '24px',
+      },
+      fontFamily: {
+        'display': ['"Inter"', 'sans-serif'],
+        'headline': ['"Inter"', 'sans-serif'],
+        'title': ['"Inter"', 'sans-serif'],
+        'body': ['"Inter"', 'sans-serif'],
+        'label': ['"Inter"', 'sans-serif'],
+        'mono': ['"Source Code Pro"', 'monospace'],
+      },
+      fontSize: {
+        'display-lg': ['40px', { lineHeight: '46px', letterSpacing: '-0.8px', fontWeight: '700' }],
+        'display-lg-mobile': ['28px', { lineHeight: '34px', letterSpacing: '-0.5px', fontWeight: '700' }],
+        'headline-lg': ['24px', { lineHeight: '30px', letterSpacing: '-0.4px', fontWeight: '700' }],
+        'headline-md': ['20px', { lineHeight: '26px', letterSpacing: '-0.3px', fontWeight: '700' }],
+        'title-lg': ['18px', { lineHeight: '24px', letterSpacing: '-0.2px', fontWeight: '600' }],
+        'title-md': ['16px', { lineHeight: '22px', letterSpacing: '-0.1px', fontWeight: '600' }],
+        'body-lg': ['16px', { lineHeight: '24px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-md': ['14px', { lineHeight: '21px', letterSpacing: '0px', fontWeight: '400' }],
+        'label-lg': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '600' }],
+        'label-sm': ['12px', { lineHeight: '16px', letterSpacing: '0.2px', fontWeight: '600' }],
+        'mono-md': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '500' }],
+        'mono-sm': ['12px', { lineHeight: '16px', letterSpacing: '0px', fontWeight: '500' }],
+      },
+      transitionDuration: {
+        'state-change': '120ms',
+        'surface-enter': '280ms',
+        'surface-exit': '180ms',
+        'equalizer-pulse': '900ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'surface-enter': '0ms',
+        'surface-exit': '0ms',
+        'equalizer-pulse': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'surface-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+        'surface-exit': 'cubic-bezier(0.3, 0, 1, 1)',
+        'equalizer-pulse': 'ease-in-out',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;family=Source+Code+Pro:wght@400;500;600;700&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>
+    .material-symbols-outlined { display: inline-block; width: 1em; height: 1em; line-height: 1 !important; box-sizing: content-box; overflow: hidden; white-space: nowrap; direction: ltr; vertical-align: middle; }
+    [hidden] { display: none !important; }
+  </style>
+</head>
+<body class="bg-paper text-ink font-body antialiased m-0 p-0">
+  <div class="min-h-[884px] w-full bg-paper flex flex-col pb-28" data-stitch-vh="min-h-[884px]===min-h-screen">
+    <!-- Top rounded amber gradient header banner (28px bottom corners) -->
+    <header class="w-full rounded-b-xl bg-gradient-to-br from-amber-400 via-amber-500 to-amber-600 px-page-margin pt-4 pb-6 shadow-[0_10px_28px_-8px_rgba(201,134,42,0.38)]">
+      <!-- Minimal status bar -->
+      <div class="flex items-center justify-between h-8 mb-gutter-sm">
+        <span data-design-text-token="mono-sm" class="font-mono text-mono-sm text-ink tabular-nums">9:41</span>
+      </div>
+
+      <!-- Heading + circular ghost trash button -->
+      <div class="flex items-center justify-between gap-gutter-md">
+        <h1 data-design-text-token="headline-lg" class="font-headline text-headline-lg text-ink">(3) Notificações</h1>
+
+        <!-- COMPONENT: button-icon -->
+        <button data-component-id="button-icon" data-component-type="button" data-component-variant="icon" type="button" aria-label="Limpar todas as notificações" class="w-10 h-10 inline-flex items-center justify-center rounded-full bg-surface-card/75 backdrop-blur-sm text-ink transition-transform duration-state-change hover:bg-surface-card active:scale-95 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ink">
+          <span class="material-symbols-outlined text-[20px]" aria-hidden="true">delete</span>
+        </button>
+      </div>
+    </header>
+
+    <!-- Scrollable list of notification rows -->
+    <main class="flex-1 flex flex-col px-page-margin pt-gutter-sm">
+      <!-- Row 1: Cake icon + green check badge -->
+      <article class="flex items-center justify-between gap-gutter-md py-gutter-md border-b border-light-outline-variant">
+        <div class="flex items-center gap-gutter-md min-w-0">
+          <div class="relative w-11 h-11 rounded-md bg-ink text-paper flex items-center justify-center shrink-0">
+            <span class="material-symbols-outlined text-[22px]" aria-hidden="true">cake</span>
+            <span aria-label="Confirmado" class="absolute -bottom-1 -right-1 w-4 h-4 rounded-full bg-teal-700 text-light-on-secondary flex items-center justify-center ring-2 ring-paper">
+              <span class="material-symbols-outlined text-[11px]" aria-hidden="true">check</span>
+            </span>
+          </div>
+          <div class="flex flex-col gap-0.5 min-w-0">
+            <h2 data-design-text-token="title-md" class="font-title text-title-md text-light-primary">Aniversáriante</h2>
+            <span data-design-text-token="mono-sm" class="font-mono text-mono-sm text-ink-secondary tabular-nums">27/05 · 15:40</span>
+          </div>
+        </div>
+
+        <button type="button" aria-label="Excluir notificação Aniversáriante" class="w-9 h-9 inline-flex items-center justify-center rounded-full text-ink-secondary hover:bg-surface-tint hover:text-coral-700 transition-colors duration-state-change shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-600">
+          <span class="material-symbols-outlined text-[20px]" aria-hidden="true">delete_outline</span>
+        </button>
+      </article>
+
+      <!-- Row 2: Envelope icon + red x badge -->
+      <article class="flex items-center justify-between gap-gutter-md py-gutter-md border-b border-light-outline-variant">
+        <div class="flex items-center gap-gutter-md min-w-0">
+          <div class="relative w-11 h-11 rounded-md bg-ink text-paper flex items-center justify-center shrink-0">
+            <span class="material-symbols-outlined text-[22px]" aria-hidden="true">mail</span>
+            <span aria-label="Alerta" class="absolute -bottom-1 -right-1 w-4 h-4 rounded-full bg-coral-700 text-light-on-tertiary flex items-center justify-center ring-2 ring-paper">
+              <span class="material-symbols-outlined text-[11px]" aria-hidden="true">close</span>
+            </span>
+          </div>
+          <div class="flex flex-col gap-0.5 min-w-0">
+            <h2 data-design-text-token="title-md" class="font-title text-title-md text-light-primary">Seu plano vence daqui a 5 dias</h2>
+            <span data-design-text-token="mono-sm" class="font-mono text-mono-sm text-ink-secondary tabular-nums">27/05 · 12:30</span>
+          </div>
+        </div>
+
+        <button type="button" aria-label="Excluir notificação de vencimento do plano" class="w-9 h-9 inline-flex items-center justify-center rounded-full text-ink-secondary hover:bg-surface-tint hover:text-coral-700 transition-colors duration-state-change shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-600">
+          <span class="material-symbols-outlined text-[20px]" aria-hidden="true">delete_outline</span>
+        </button>
+      </article>
+
+      <!-- Row 3: Book icon + green check badge -->
+      <article class="flex items-center justify-between gap-gutter-md py-gutter-md border-b border-light-outline-variant">
+        <div class="flex items-center gap-gutter-md min-w-0">
+          <div class="relative w-11 h-11 rounded-md bg-ink text-paper flex items-center justify-center shrink-0">
+            <span class="material-symbols-outlined text-[22px]" aria-hidden="true">menu_book</span>
+            <span aria-label="Disponível" class="absolute -bottom-1 -right-1 w-4 h-4 rounded-full bg-teal-700 text-light-on-secondary flex items-center justify-center ring-2 ring-paper">
+              <span class="material-symbols-outlined text-[11px]" aria-hidden="true">check</span>
+            </span>
+          </div>
+          <div class="flex flex-col gap-0.5 min-w-0">
+            <h2 data-design-text-token="title-md" class="font-title text-title-md text-light-primary">Novo material de Violão disponível</h2>
+            <span data-design-text-token="mono-sm" class="font-mono text-mono-sm text-ink-secondary tabular-nums">25/05 · 18:15</span>
+          </div>
+        </div>
+
+        <button type="button" aria-label="Excluir notificação de novo material" class="w-9 h-9 inline-flex items-center justify-center rounded-full text-ink-secondary hover:bg-surface-tint hover:text-coral-700 transition-colors duration-state-change shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-600">
+          <span class="material-symbols-outlined text-[20px]" aria-hidden="true">delete_outline</span>
+        </button>
+      </article>
+    </main>
+
+    <!-- Floating glass pill bottom navigation bar (from Home.html/Agenda.html, Notificações active) -->
+    <nav aria-label="Navegação principal" class="fixed bottom-4 left-4 right-4 z-30 flex justify-center">
+      <!-- COMPONENT: tabs-with-icon -->
+      <div data-component-id="tabs-with-icon" data-component-type="tabs" data-component-variant="with-icon" class="w-full max-w-[343px]">
+        <div role="tablist" aria-label="Navegação principal" class="flex items-center justify-between px-3 py-2 rounded-full bg-surface-card/85 backdrop-blur-xl shadow-[0_14px_36px_-6px_rgba(23,20,16,0.14)] border border-light-outline-variant/60">
+          <button role="tab" id="tab-home" aria-selected="false" aria-controls="panel-home" tabindex="-1" class="flex flex-col items-center justify-center gap-0.5 flex-1 py-1 text-ink-secondary hover:text-ink focus-visible:outline-none">
+            <span class="w-8 h-8 rounded-full flex items-center justify-center">
+              <span class="material-symbols-outlined text-[18px]" aria-hidden="true">home</span>
+            </span>
+            <span data-design-text-token="label-sm" class="font-label text-label-sm">Home</span>
+          </button>
+
+          <button role="tab" id="tab-agenda" aria-selected="false" aria-controls="panel-agenda" tabindex="-1" class="flex flex-col items-center justify-center gap-0.5 flex-1 py-1 text-ink-secondary hover:text-ink focus-visible:outline-none">
+            <span class="w-8 h-8 rounded-full flex items-center justify-center">
+              <span class="material-symbols-outlined text-[18px]" aria-hidden="true">calendar_month</span>
+            </span>
+            <span data-design-text-token="label-sm" class="font-label text-label-sm">Agenda</span>
+          </button>
+
+          <button role="tab" id="tab-notificacoes" aria-selected="true" aria-controls="panel-notificacoes" tabindex="0" class="flex flex-col items-center justify-center gap-0.5 flex-1 py-1 text-ink focus-visible:outline-none">
+            <span class="w-8 h-8 rounded-full bg-amber-400 text-ink flex items-center justify-center shadow-[0_4px_12px_-2px_rgba(239,177,60,0.5)]">
+              <span class="material-symbols-outlined text-[18px]" aria-hidden="true">notifications</span>
+            </span>
+            <span data-design-text-token="label-sm" class="font-label text-label-sm text-ink font-semibold">Alertas</span>
+          </button>
+
+          <button role="tab" id="tab-material" aria-selected="false" aria-controls="panel-material" tabindex="-1" class="flex flex-col items-center justify-center gap-0.5 flex-1 py-1 text-ink-secondary hover:text-ink focus-visible:outline-none">
+            <span class="w-8 h-8 rounded-full flex items-center justify-center">
+              <span class="material-symbols-outlined text-[18px]" aria-hidden="true">library_music</span>
+            </span>
+            <span data-design-text-token="label-sm" class="font-label text-label-sm">Material</span>
+          </button>
+
+          <button role="tab" id="tab-perfil" aria-selected="false" aria-controls="panel-perfil" tabindex="-1" class="flex flex-col items-center justify-center gap-0.5 flex-1 py-1 text-ink-secondary hover:text-ink focus-visible:outline-none">
+            <span class="w-8 h-8 rounded-full flex items-center justify-center">
+              <span class="material-symbols-outlined text-[18px]" aria-hidden="true">person</span>
+            </span>
+            <span data-design-text-token="label-sm" class="font-label text-label-sm">Perfil</span>
+          </button>
+        </div>
+
+        <div role="tabpanel" id="panel-notificacoes" aria-labelledby="tab-notificacoes" tabindex="0" class="hidden"></div>
+      </div>
+    </nav>
+  </div>
+
+
+<style>html,body{scrollbar-width:none;-ms-overflow-style:none}::-webkit-scrollbar{display:none;width:0;height:0}</style><script>(function(){
+var R=[["calendar_month","gera_o_sonora_agenda"],["notifications","gera_o_sonora_notifica_es"],["library_music","gera_o_sonora_material"],["person Perfil","gera_o_sonora_perfil"],["home Home","gera_o_sonora_home"]],A=null;
+function n(s){return (s||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/\s+/g,' ').trim().toLowerCase()}
+function go(t){if(parent!==window)parent.postMessage({beatspan:'go',to:t},'*');else if(t!=='back')location.href=t+'.html';else history.back()}
+document.addEventListener('click',function(e){var el=e.target.closest('button,a');if(!el)return;
+ var t=n(el.textContent)+' '+n(el.getAttribute('href')||'');
+ for(var i=0;i<R.length;i++){if(t.indexOf(n(R[i][0]))>=0){e.preventDefault();go(R[i][1]);return}}
+ var hr=el.getAttribute('href')||'';if(el.tagName==='A'&&!(hr.length>1&&hr[0]==='#'))e.preventDefault()});
+if(A)addEventListener("load",function(){setTimeout(function(){go(A[1])},A[0])});
+})()</script></body></html>

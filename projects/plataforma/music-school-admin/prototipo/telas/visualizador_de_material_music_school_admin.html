@@ -1,0 +1,506 @@
+<!DOCTYPE html><html lang="pt-BR"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Visualizador de Material — Music School Admin</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'deep-indigo': '#170338',
+        'deep-indigo-hover': '#2D1B4E',
+        'gold-accent': '#735C00',
+        'gold-container': '#FED65B',
+        'primary': '#170338',
+        'on-primary': '#FFFFFF',
+        'primary-container': '#2D1B4E',
+        'on-primary-container': '#FFFFFF',
+        'primary-tint': '#F7EDFF',
+        'primary-tint-text': '#231043',
+        'secondary': '#735C00',
+        'on-secondary': '#FFFFFF',
+        'secondary-container': '#FED65B',
+        'on-secondary-container': '#170338',
+        'background': '#F8F9FA',
+        'on-background': '#1A1A1A',
+        'surface': '#FFFFFF',
+        'on-surface': '#1A1A1A',
+        'surface-subtle': '#F8F9FA',
+        'surface-variant': '#F2F0F0',
+        'on-surface-variant': '#6B6B6B',
+        'outline': '#E3E3E8',
+        'outline-variant': '#E3E3E8',
+        'success': '#2E7D32',
+        'on-success': '#FFFFFF',
+        'success-container': '#E8F5E9',
+        'on-success-container': '#1B5E20',
+        'warning': '#B45309',
+        'on-warning': '#FFFFFF',
+        'warning-container': '#FEF3C7',
+        'on-warning-container': '#763300',
+        'error': '#C62828',
+        'on-error': '#FFFFFF',
+        'error-container': '#FFEDEA',
+        'on-error-container': '#93000E',
+      },
+      borderRadius: {
+        'sm': '4px',
+        'DEFAULT': '8px',
+        'md': '12px',
+        'lg': '16px',
+        'full': '9999px',
+      },
+      spacing: {
+        'gutter-xs': '4px',
+        'gutter-sm': '8px',
+        'gutter-md': '16px',
+        'gutter-lg': '24px',
+        'gutter-xl': '32px',
+        'section': '40px',
+        'page-margin': '32px',
+        'sidebar-width': '280px',
+        'sidebar-collapsed': '72px',
+        'topbar-height': '64px',
+        'content-max': '1440px',
+      },
+      fontFamily: {
+        'display': ['"EB Garamond"', 'sans-serif'],
+        'headline': ['"EB Garamond"', 'sans-serif'],
+        'kpi': ['"EB Garamond"', 'sans-serif'],
+        'title': ['"Inter"', 'sans-serif'],
+        'body': ['"Inter"', 'sans-serif'],
+        'label': ['"Inter"', 'sans-serif'],
+      },
+      fontSize: {
+        'display-lg': ['40px', { lineHeight: '48px', letterSpacing: '-0.5px', fontWeight: '600' }],
+        'display-lg-mobile': ['30px', { lineHeight: '36px', letterSpacing: '-0.25px', fontWeight: '600' }],
+        'headline-lg': ['32px', { lineHeight: '38px', letterSpacing: '-0.25px', fontWeight: '600' }],
+        'headline-md': ['24px', { lineHeight: '30px', letterSpacing: '-0.15px', fontWeight: '600' }],
+        'headline-sm': ['20px', { lineHeight: '26px', letterSpacing: '0px', fontWeight: '500' }],
+        'kpi-value': ['36px', { lineHeight: '42px', letterSpacing: '-0.25px', fontWeight: '600' }],
+        'kpi-value-mobile': ['28px', { lineHeight: '34px', letterSpacing: '-0.15px', fontWeight: '600' }],
+        'title-md': ['16px', { lineHeight: '24px', letterSpacing: '0px', fontWeight: '600' }],
+        'body-md': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-sm': ['13px', { lineHeight: '18px', letterSpacing: '0px', fontWeight: '400' }],
+        'label-lg': ['14px', { lineHeight: '20px', letterSpacing: '0.1px', fontWeight: '500' }],
+        'label-md': ['12px', { lineHeight: '16px', letterSpacing: '0.2px', fontWeight: '500' }],
+        'label-sm': ['11px', { lineHeight: '14px', letterSpacing: '0.5px', fontWeight: '600' }],
+      },
+      transitionDuration: {
+        'state-change': '120ms',
+        'tab-switch': '200ms',
+        'drawer-enter': '250ms',
+        'drawer-exit': '180ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'tab-switch': '0ms',
+        'drawer-enter': '0ms',
+        'drawer-exit': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'tab-switch': 'ease-out',
+        'drawer-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+        'drawer-exit': 'cubic-bezier(0.3, 0, 1, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=EB+Garamond:wght@500;600&amp;family=Inter:wght@400;500;600&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>
+    .material-symbols-outlined {
+      display: inline-block; width: 1em; height: 1em; line-height: 1 !important;
+      box-sizing: content-box; overflow: hidden; white-space: nowrap; direction: ltr; vertical-align: middle;
+      font-variation-settings: 'FILL' 0, 'wght' 350, 'GRAD' 0, 'opsz' 20;
+    }
+    [hidden] { display: none !important; }
+  </style>
+</head>
+<body class="bg-background text-on-surface font-body antialiased">
+
+  <div class="min-h-[1024px] w-full flex" data-stitch-vh="min-h-[1024px]===min-h-screen">
+
+    <!-- SIDEBAR FIXA 280px DEEP INDIGO -->
+    <aside data-component-id="navigation-sidebar" data-component-type="navigation" data-component-variant="sidebar-desktop" class="w-[280px] shrink-0 bg-primary text-on-primary min-h-[1024px] flex flex-col py-6" data-stitch-vh="min-h-[1024px]===min-h-screen">
+      <div class="px-6 pb-6 border-b border-on-primary/10 flex items-center gap-3">
+        <svg width="36" height="36" viewBox="0 0 36 36" fill="none" aria-hidden="true" class="shrink-0">
+          <rect width="36" height="36" rx="8" fill="#2D1B4E"></rect>
+          <line x1="6" y1="11" x2="30" y2="11" stroke="#FFFFFF" stroke-opacity="0.22" stroke-width="1"></line>
+          <line x1="6" y1="15" x2="30" y2="15" stroke="#FFFFFF" stroke-opacity="0.22" stroke-width="1"></line>
+          <line x1="6" y1="19" x2="30" y2="19" stroke="#FFFFFF" stroke-opacity="0.22" stroke-width="1"></line>
+          <line x1="6" y1="23" x2="30" y2="23" stroke="#FFFFFF" stroke-opacity="0.22" stroke-width="1"></line>
+          <line x1="6" y1="27" x2="30" y2="27" stroke="#FFFFFF" stroke-opacity="0.22" stroke-width="1"></line>
+          <circle cx="11" cy="25" r="2.6" fill="#FED65B"></circle>
+          <path d="M13.2 25V16" stroke="#FED65B" stroke-width="1.6" stroke-linecap="round"></path>
+          <circle cx="18" cy="20" r="2.6" fill="#FED65B"></circle>
+          <path d="M20.2 20V11" stroke="#FED65B" stroke-width="1.6" stroke-linecap="round"></path>
+          <circle cx="25" cy="14" r="2.6" fill="#FED65B"></circle>
+          <path d="M27.2 14V7" stroke="#FED65B" stroke-width="1.6" stroke-linecap="round"></path>
+        </svg>
+        <span class="font-headline text-headline-sm text-on-primary leading-tight" data-design-text-token="headline-sm">Music School Admin</span>
+      </div>
+
+      <nav aria-label="Menu principal" class="flex-1 py-4 flex flex-col gap-0.5">
+        <a href="#dashboard" class="flex items-center gap-3 px-6 py-2.5 border-l-[3px] border-transparent text-on-primary/80 hover:bg-primary-container/60 hover:text-on-primary transition-colors duration-state-change">
+          <span class="material-symbols-outlined text-[20px]" aria-hidden="true">dashboard</span>
+          <span class="text-label-lg" data-design-text-token="label-lg">Dashboard</span>
+        </a>
+        <a href="#alunos" class="flex items-center gap-3 px-6 py-2.5 border-l-[3px] border-transparent text-on-primary/80 hover:bg-primary-container/60 hover:text-on-primary transition-colors duration-state-change">
+          <span class="material-symbols-outlined text-[20px]" aria-hidden="true">school</span>
+          <span class="text-label-lg" data-design-text-token="label-lg">Alunos</span>
+        </a>
+        <a href="#instrutores" class="flex items-center gap-3 px-6 py-2.5 border-l-[3px] border-transparent text-on-primary/80 hover:bg-primary-container/60 hover:text-on-primary transition-colors duration-state-change">
+          <span class="material-symbols-outlined text-[20px]" aria-hidden="true">person</span>
+          <span class="text-label-lg" data-design-text-token="label-lg">Instrutores</span>
+        </a>
+        <a href="#turmas" class="flex items-center gap-3 px-6 py-2.5 border-l-[3px] border-transparent text-on-primary/80 hover:bg-primary-container/60 hover:text-on-primary transition-colors duration-state-change">
+          <span class="material-symbols-outlined text-[20px]" aria-hidden="true">piano</span>
+          <span class="text-label-lg" data-design-text-token="label-lg">Turmas</span>
+        </a>
+        <a href="#matriculas" class="flex items-center gap-3 px-6 py-2.5 border-l-[3px] border-transparent text-on-primary/80 hover:bg-primary-container/60 hover:text-on-primary transition-colors duration-state-change">
+          <span class="material-symbols-outlined text-[20px]" aria-hidden="true">assignment_add</span>
+          <span class="text-label-lg" data-design-text-token="label-lg">Matrículas</span>
+        </a>
+        <a href="#agenda" class="flex items-center gap-3 px-6 py-2.5 border-l-[3px] border-transparent text-on-primary/80 hover:bg-primary-container/60 hover:text-on-primary transition-colors duration-state-change">
+          <span class="material-symbols-outlined text-[20px]" aria-hidden="true">calendar_month</span>
+          <span class="text-label-lg" data-design-text-token="label-lg">Agenda</span>
+        </a>
+        <a href="#financeiro" class="flex items-center gap-3 px-6 py-2.5 border-l-[3px] border-transparent text-on-primary/80 hover:bg-primary-container/60 hover:text-on-primary transition-colors duration-state-change">
+          <span class="material-symbols-outlined text-[20px]" aria-hidden="true">payments</span>
+          <span class="text-label-lg" data-design-text-token="label-lg">Financeiro</span>
+        </a>
+        <a href="#materiais" aria-current="page" class="flex items-center gap-3 px-6 py-2.5 bg-primary-container border-l-[3px] border-secondary-container text-on-primary">
+          <span class="material-symbols-outlined text-[20px] text-secondary-container" aria-hidden="true">library_music</span>
+          <span class="text-label-lg" data-design-text-token="label-lg">Materiais</span>
+        </a>
+        <a href="#avaliacoes" class="flex items-center gap-3 px-6 py-2.5 border-l-[3px] border-transparent text-on-primary/80 hover:bg-primary-container/60 hover:text-on-primary transition-colors duration-state-change">
+          <span class="material-symbols-outlined text-[20px]" aria-hidden="true">grading</span>
+          <span class="text-label-lg" data-design-text-token="label-lg">Avaliações</span>
+        </a>
+        <a href="#eventos" class="flex items-center gap-3 px-6 py-2.5 border-l-[3px] border-transparent text-on-primary/80 hover:bg-primary-container/60 hover:text-on-primary transition-colors duration-state-change">
+          <span class="material-symbols-outlined text-[20px]" aria-hidden="true">theater_comedy</span>
+          <span class="text-label-lg" data-design-text-token="label-lg">Eventos</span>
+        </a>
+        <a href="#configuracoes" class="flex items-center gap-3 px-6 py-2.5 border-l-[3px] border-transparent text-on-primary/80 hover:bg-primary-container/60 hover:text-on-primary transition-colors duration-state-change">
+          <span class="material-symbols-outlined text-[20px]" aria-hidden="true">settings</span>
+          <span class="text-label-lg" data-design-text-token="label-lg">Configurações</span>
+        </a>
+      </nav>
+    </aside>
+
+    <!-- ÁREA PRINCIPAL -->
+    <div class="flex-1 min-w-0 flex flex-col">
+
+      <!-- TOPBAR -->
+      <header data-component-id="navigation-topbar" data-component-type="topbar" data-component-variant="topbar" class="h-16 bg-surface border-b border-outline px-8 flex items-center justify-between gap-4 sticky top-0 z-20">
+        <nav aria-label="Breadcrumb" class="flex items-center gap-2 text-body-sm">
+          <span class="text-on-surface-variant" data-design-text-token="body-sm">Secretaria</span>
+          <span class="material-symbols-outlined text-[16px] text-on-surface-variant" aria-hidden="true">chevron_right</span>
+          <a href="BibliotecaMusical.html" class="text-on-surface-variant hover:text-primary" data-design-text-token="body-sm">Biblioteca musical</a>
+          <span class="material-symbols-outlined text-[16px] text-on-surface-variant" aria-hidden="true">chevron_right</span>
+          <span class="text-label-lg text-primary" data-design-text-token="label-lg">Noturno Op. 9 nº 2</span>
+        </nav>
+
+        <div class="relative flex items-center w-full max-w-md">
+          <span class="material-symbols-outlined text-[18px] text-on-surface-variant absolute left-3.5 pointer-events-none" aria-hidden="true">search</span>
+          <input type="search" aria-label="Busca global" placeholder="Buscar partituras, compositores ou anotações..." class="h-10 w-full rounded bg-surface-subtle border border-outline pl-10 pr-4 text-body-md text-on-surface placeholder:text-on-surface-variant focus:border-[1.5px] focus:border-primary focus:bg-surface focus:ring-0 focus:outline-none">
+        </div>
+
+        <div class="flex items-center gap-3 shrink-0">
+          <button type="button" aria-label="Notificações não lidas" class="relative w-10 h-10 rounded border border-outline bg-surface hover:bg-surface-subtle inline-flex items-center justify-center text-primary">
+            <span class="material-symbols-outlined text-[20px]" aria-hidden="true">notifications</span>
+            <span class="absolute top-2 right-2 w-2 h-2 rounded-full bg-secondary-container ring-2 ring-surface" aria-hidden="true"></span>
+          </button>
+          <div class="flex items-center gap-2.5 pl-3 border-l border-outline">
+            <div class="w-9 h-9 rounded-full bg-primary text-on-primary inline-flex items-center justify-center text-label-md" data-design-text-token="label-md">CL</div>
+            <span class="text-label-md text-on-surface" data-design-text-token="label-md">Clara Lins</span>
+          </div>
+        </div>
+      </header>
+
+      <!-- CONTEÚDO PRINCIPAL -->
+      <main class="w-full max-w-[1440px] mx-auto px-8 py-6 flex flex-col gap-5">
+
+        <!-- Barra de ferramentas do leitor (Voltar, Zoom, Página) -->
+        <div class="bg-surface rounded-lg border border-outline shadow-[0_1px_3px_rgba(23,3,56,0.08)] px-5 py-3 flex flex-wrap items-center justify-between gap-4">
+          <a href="BibliotecaMusical.html" class="inline-flex items-center gap-1.5 text-label-md text-primary hover:underline">
+            <span class="material-symbols-outlined text-[18px]" aria-hidden="true">arrow_back</span>
+            <span data-design-text-token="label-md">Voltar para biblioteca</span>
+          </a>
+
+          <div class="flex items-center gap-4">
+            <!-- Controle de páginas -->
+            <div class="flex items-center gap-1.5">
+              <button type="button" aria-label="Página anterior" class="w-9 h-9 rounded border border-outline bg-surface hover:bg-surface-subtle inline-flex items-center justify-center text-primary">
+                <span class="material-symbols-outlined text-[18px]" aria-hidden="true">chevron_left</span>
+              </button>
+              <span class="px-2 text-label-md text-on-surface tabular-nums" data-design-text-token="label-md">Página 1 de 4</span>
+              <button type="button" aria-label="Próxima página" class="w-9 h-9 rounded border border-outline bg-surface hover:bg-surface-subtle inline-flex items-center justify-center text-primary">
+                <span class="material-symbols-outlined text-[18px]" aria-hidden="true">chevron_right</span>
+              </button>
+            </div>
+
+            <div class="h-5 w-px bg-outline"></div>
+
+            <!-- Controle de zoom -->
+            <div class="flex items-center gap-1.5">
+              <button type="button" aria-label="Diminuir zoom" class="w-9 h-9 rounded border border-outline bg-surface hover:bg-surface-subtle inline-flex items-center justify-center text-primary">
+                <span class="material-symbols-outlined text-[18px]" aria-hidden="true">zoom_out</span>
+              </button>
+              <span class="px-2 text-label-md text-on-surface tabular-nums" data-design-text-token="label-md">100%</span>
+              <button type="button" aria-label="Aumentar zoom" class="w-9 h-9 rounded border border-outline bg-surface hover:bg-surface-subtle inline-flex items-center justify-center text-primary">
+                <span class="material-symbols-outlined text-[18px]" aria-hidden="true">zoom_in</span>
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <!-- LEITOR 3 COLUNAS: MINIATURAS (ESQUERDA) + PÁGINA PDF (CENTRO) + DETALHES E ANOTAÇÕES (DIREITA) -->
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+
+          <!-- Faixa esquerda de miniaturas de página -->
+          <aside aria-label="Miniaturas das páginas" class="lg:col-span-2 bg-surface rounded-lg border border-outline shadow-[0_1px_3px_rgba(23,3,56,0.08)] p-3.5 flex flex-row lg:flex-col gap-3 overflow-x-auto">
+            <button type="button" class="flex flex-col items-center gap-1.5 shrink-0">
+              <div class="w-20 h-28 rounded border-[1.5px] border-primary bg-surface p-2 flex flex-col justify-between">
+                <div class="h-1.5 w-10 bg-primary rounded-sm mx-auto"></div>
+                <div class="space-y-1.5">
+                  <div class="h-px w-full bg-outline"></div>
+                  <div class="h-px w-full bg-outline"></div>
+                  <div class="h-px w-full bg-outline"></div>
+                  <div class="h-px w-full bg-outline"></div>
+                </div>
+                <div class="h-2 w-full bg-secondary-container/45 rounded-sm"></div>
+              </div>
+              <span class="text-label-sm text-primary tabular-nums" data-design-text-token="label-sm">Pág. 1</span>
+            </button>
+
+            <button type="button" class="flex flex-col items-center gap-1.5 shrink-0">
+              <div class="w-20 h-28 rounded border border-outline bg-surface p-2 flex flex-col justify-center gap-2">
+                <div class="h-px w-full bg-outline"></div>
+                <div class="h-px w-full bg-outline"></div>
+                <div class="h-px w-full bg-outline"></div>
+                <div class="h-px w-full bg-outline"></div>
+              </div>
+              <span class="text-label-sm text-on-surface-variant tabular-nums" data-design-text-token="label-sm">Pág. 2</span>
+            </button>
+
+            <button type="button" class="flex flex-col items-center gap-1.5 shrink-0">
+              <div class="w-20 h-28 rounded border border-outline bg-surface p-2 flex flex-col justify-center gap-2">
+                <div class="h-px w-full bg-outline"></div>
+                <div class="h-px w-full bg-outline"></div>
+                <div class="h-px w-full bg-outline"></div>
+                <div class="h-px w-full bg-outline"></div>
+              </div>
+              <span class="text-label-sm text-on-surface-variant tabular-nums" data-design-text-token="label-sm">Pág. 3</span>
+            </button>
+
+            <button type="button" class="flex flex-col items-center gap-1.5 shrink-0">
+              <div class="w-20 h-28 rounded border border-outline bg-surface p-2 flex flex-col justify-center gap-2">
+                <div class="h-px w-full bg-outline"></div>
+                <div class="h-px w-full bg-outline"></div>
+                <div class="h-px w-full bg-outline"></div>
+                <div class="h-px w-full bg-outline"></div>
+              </div>
+              <span class="text-label-sm text-on-surface-variant tabular-nums" data-design-text-token="label-sm">Pág. 4</span>
+            </button>
+          </aside>
+
+          <!-- Centro: Página grande da partitura em PDF -->
+          <section aria-label="Visualização da partitura" class="lg:col-span-6 bg-surface rounded-lg border border-outline shadow-[0_1px_3px_rgba(23,3,56,0.08)] p-8 flex flex-col gap-5">
+            <div class="text-center border-b border-outline pb-4">
+              <h2 class="font-headline text-headline-md text-primary" data-design-text-token="headline-md">Noturno Op. 9 nº 2</h2>
+              <p class="text-body-sm text-on-surface-variant mt-0.5" data-design-text-token="body-sm">Frédéric Chopin • Andante espressivo (12/8)</p>
+            </div>
+
+            <svg viewBox="0 0 460 440" class="w-full h-auto" role="img" aria-label="Partitura Noturno Op. 9 nº 2, página 1">
+              <!-- Sistema 1 -->
+              <line x1="16" y1="36" x2="444" y2="36" stroke="#1A1A1A" stroke-width="1"></line>
+              <line x1="16" y1="44" x2="444" y2="44" stroke="#1A1A1A" stroke-width="1"></line>
+              <line x1="16" y1="52" x2="444" y2="52" stroke="#1A1A1A" stroke-width="1"></line>
+              <line x1="16" y1="60" x2="444" y2="60" stroke="#1A1A1A" stroke-width="1"></line>
+              <line x1="16" y1="68" x2="444" y2="68" stroke="#1A1A1A" stroke-width="1"></line>
+              <circle cx="64" cy="52" r="4.5" fill="#170338"></circle>
+              <line x1="68.5" y1="52" x2="68.5" y2="24" stroke="#170338" stroke-width="1.6"></line>
+              <circle cx="116" cy="44" r="4.5" fill="#170338"></circle>
+              <line x1="120.5" y1="44" x2="120.5" y2="18" stroke="#170338" stroke-width="1.6"></line>
+              <circle cx="176" cy="60" r="4.5" fill="#170338"></circle>
+              <line x1="180.5" y1="60" x2="180.5" y2="32" stroke="#170338" stroke-width="1.6"></line>
+              <circle cx="240" cy="48" r="4.5" fill="#170338"></circle>
+              <line x1="244.5" y1="48" x2="244.5" y2="20" stroke="#170338" stroke-width="1.6"></line>
+              <circle cx="312" cy="40" r="4.5" fill="#170338"></circle>
+              <line x1="316.5" y1="40" x2="316.5" y2="14" stroke="#170338" stroke-width="1.6"></line>
+              <circle cx="384" cy="56" r="4.5" fill="#170338"></circle>
+              <line x1="388.5" y1="56" x2="388.5" y2="28" stroke="#170338" stroke-width="1.6"></line>
+
+              <!-- Sistema 2 com anotação destacada -->
+              <rect x="12" y="136" width="436" height="58" rx="6" fill="#FED65B" fill-opacity="0.22" stroke="#735C00" stroke-width="1.2" stroke-dasharray="4 4"></rect>
+              <line x1="16" y1="148" x2="444" y2="148" stroke="#1A1A1A" stroke-width="1"></line>
+              <line x1="16" y1="156" x2="444" y2="156" stroke="#1A1A1A" stroke-width="1"></line>
+              <line x1="16" y1="164" x2="444" y2="164" stroke="#1A1A1A" stroke-width="1"></line>
+              <line x1="16" y1="172" x2="444" y2="172" stroke="#1A1A1A" stroke-width="1"></line>
+              <line x1="16" y1="180" x2="444" y2="180" stroke="#1A1A1A" stroke-width="1"></line>
+              <circle cx="72" cy="172" r="4.5" fill="#170338"></circle>
+              <line x1="76.5" y1="172" x2="76.5" y2="144" stroke="#170338" stroke-width="1.6"></line>
+              <circle cx="136" cy="164" r="4.5" fill="#170338"></circle>
+              <line x1="140.5" y1="164" x2="140.5" y2="136" stroke="#170338" stroke-width="1.6"></line>
+              <circle cx="204" cy="156" r="4.5" fill="#170338"></circle>
+              <line x1="208.5" y1="156" x2="208.5" y2="128" stroke="#170338" stroke-width="1.6"></line>
+              <circle cx="278" cy="168" r="4.5" fill="#170338"></circle>
+              <line x1="282.5" y1="168" x2="282.5" y2="140" stroke="#170338" stroke-width="1.6"></line>
+              <circle cx="356" cy="160" r="4.5" fill="#170338"></circle>
+              <line x1="360.5" y1="160" x2="360.5" y2="132" stroke="#170338" stroke-width="1.6"></line>
+
+              <!-- Sistema 3 -->
+              <line x1="16" y1="260" x2="444" y2="260" stroke="#1A1A1A" stroke-width="1"></line>
+              <line x1="16" y1="268" x2="444" y2="268" stroke="#1A1A1A" stroke-width="1"></line>
+              <line x1="16" y1="276" x2="444" y2="276" stroke="#1A1A1A" stroke-width="1"></line>
+              <line x1="16" y1="284" x2="444" y2="284" stroke="#1A1A1A" stroke-width="1"></line>
+              <line x1="16" y1="292" x2="444" y2="292" stroke="#1A1A1A" stroke-width="1"></line>
+              <circle cx="76" cy="276" r="4.5" fill="#170338"></circle>
+              <line x1="80.5" y1="276" x2="80.5" y2="248" stroke="#170338" stroke-width="1.6"></line>
+              <circle cx="148" cy="284" r="4.5" fill="#170338"></circle>
+              <line x1="152.5" y1="284" x2="152.5" y2="256" stroke="#170338" stroke-width="1.6"></line>
+              <circle cx="226" cy="268" r="4.5" fill="#170338"></circle>
+              <line x1="230.5" y1="268" x2="230.5" y2="240" stroke="#170338" stroke-width="1.6"></line>
+              <circle cx="304" cy="276" r="4.5" fill="#170338"></circle>
+              <line x1="308.5" y1="276" x2="308.5" y2="248" stroke="#170338" stroke-width="1.6"></line>
+
+              <!-- Sistema 4 -->
+              <line x1="16" y1="364" x2="444" y2="364" stroke="#1A1A1A" stroke-width="1"></line>
+              <line x1="16" y1="372" x2="444" y2="372" stroke="#1A1A1A" stroke-width="1"></line>
+              <line x1="16" y1="380" x2="444" y2="380" stroke="#1A1A1A" stroke-width="1"></line>
+              <line x1="16" y1="388" x2="444" y2="388" stroke="#1A1A1A" stroke-width="1"></line>
+              <line x1="16" y1="396" x2="444" y2="396" stroke="#1A1A1A" stroke-width="1"></line>
+              <circle cx="84" cy="388" r="4.5" fill="#170338"></circle>
+              <line x1="88.5" y1="388" x2="88.5" y2="360" stroke="#170338" stroke-width="1.6"></line>
+              <circle cx="164" cy="380" r="4.5" fill="#170338"></circle>
+              <line x1="168.5" y1="380" x2="168.5" y2="352" stroke="#170338" stroke-width="1.6"></line>
+              <circle cx="248" cy="372" r="4.5" fill="#170338"></circle>
+              <line x1="252.5" y1="372" x2="252.5" y2="344" stroke="#170338" stroke-width="1.6"></line>
+            </svg>
+          </section>
+
+          <!-- Painel direito: Detalhes, ações e anotações -->
+          <aside aria-label="Detalhes do material" class="lg:col-span-4 flex flex-col gap-5">
+
+            <!-- Card Detalhes + Ações -->
+            <section class="bg-surface rounded-lg border border-outline shadow-[0_1px_3px_rgba(23,3,56,0.08)] p-5 flex flex-col gap-4">
+              <div>
+                <span class="px-2.5 py-0.5 rounded bg-error-container text-error text-label-md" data-design-text-token="label-md">Partitura PDF</span>
+                <h1 class="font-headline text-headline-md text-primary mt-2" data-design-text-token="headline-md">Noturno Op. 9 nº 2</h1>
+              </div>
+
+              <dl class="grid grid-cols-2 gap-y-3 gap-x-4 pt-3 border-t border-outline text-body-sm">
+                <div>
+                  <dt class="text-on-surface-variant" data-design-text-token="body-sm">Compositor</dt>
+                  <dd class="text-label-md text-on-surface mt-0.5" data-design-text-token="label-md">Frédéric Chopin</dd>
+                </div>
+                <div>
+                  <dt class="text-on-surface-variant" data-design-text-token="body-sm">Instrumento</dt>
+                  <dd class="text-label-md text-on-surface mt-0.5" data-design-text-token="label-md">Piano</dd>
+                </div>
+                <div>
+                  <dt class="text-on-surface-variant" data-design-text-token="body-sm">Nível</dt>
+                  <dd class="text-label-md text-on-surface mt-0.5" data-design-text-token="label-md">Intermediário</dd>
+                </div>
+                <div>
+                  <dt class="text-on-surface-variant" data-design-text-token="body-sm">Enviado por</dt>
+                  <dd class="text-label-md text-on-surface mt-0.5" data-design-text-token="label-md">Prof. Helena Duarte</dd>
+                </div>
+              </dl>
+
+              <div class="flex flex-col gap-2.5 pt-2">
+                <button data-component-id="button-cta-gold" data-component-type="button" data-component-variant="cta" type="button" class="w-full h-10 px-4 rounded bg-secondary-container text-on-secondary-container hover:brightness-95 inline-flex items-center justify-center gap-2 transition-colors duration-state-change">
+                  <span class="material-symbols-outlined text-[18px]" aria-hidden="true">bookmark_add</span>
+                  <span class="text-label-lg" data-design-text-token="label-lg">Adicionar à coleção</span>
+                </button>
+
+                <button type="button" class="w-full h-10 px-4 rounded border border-outline bg-surface hover:bg-surface-subtle text-primary inline-flex items-center justify-center gap-2 transition-colors duration-state-change">
+                  <span class="material-symbols-outlined text-[18px]" aria-hidden="true">download</span>
+                  <span class="text-label-lg" data-design-text-token="label-lg">Baixar</span>
+                </button>
+              </div>
+            </section>
+
+            <!-- Card Lista de Anotações -->
+            <section aria-label="Anotações na partitura" class="bg-surface rounded-lg border border-outline shadow-[0_1px_3px_rgba(23,3,56,0.08)] p-5 flex flex-col gap-4">
+              <header class="flex items-center justify-between">
+                <h2 class="font-headline text-headline-sm text-primary" data-design-text-token="headline-sm">Anotações</h2>
+                <span class="text-label-sm text-on-surface-variant tabular-nums" data-design-text-token="label-sm">2 notas</span>
+              </header>
+
+              <ul class="flex flex-col gap-3">
+                <li class="p-3 rounded bg-secondary-container/25 border border-secondary/20">
+                  <div class="flex items-center justify-between text-label-sm text-secondary mb-1">
+                    <span data-design-text-token="label-sm">Compasso 12</span>
+                    <span data-design-text-token="label-sm">Prof. Helena Duarte</span>
+                  </div>
+                  <p class="text-body-sm text-on-surface" data-design-text-token="body-sm">Pedalização suave na mudança de harmonia.</p>
+                </li>
+
+                <li class="p-3 rounded bg-surface-subtle border border-outline">
+                  <div class="flex items-center justify-between text-label-sm text-on-surface-variant mb-1">
+                    <span data-design-text-token="label-sm">Compasso 24</span>
+                    <span data-design-text-token="label-sm">Clara Schumann</span>
+                  </div>
+                  <p class="text-body-sm text-on-surface" data-design-text-token="body-sm">Atenção ao rubato na mão direita.</p>
+                </li>
+              </ul>
+            </section>
+
+          </aside>
+
+        </div>
+
+        <!-- VARIANTE COMPACTA: PLAYER DE ÁUDIO / VÍDEO NA PARTE INFERIOR -->
+        <section aria-label="Variante de player de áudio e vídeo" class="bg-primary text-on-primary rounded-lg px-5 py-3.5 flex flex-wrap items-center justify-between gap-4 shadow-[0_1px_3px_rgba(23,3,56,0.08)]">
+          <div class="flex items-center gap-3 min-w-0">
+            <button type="button" aria-label="Reproduzir áudio de referência" class="w-10 h-10 rounded-full bg-secondary-container text-on-secondary-container inline-flex items-center justify-center shrink-0">
+              <span class="material-symbols-outlined text-[22px]" aria-hidden="true">play_arrow</span>
+            </button>
+            <div class="min-w-0">
+              <p class="text-label-lg text-on-primary truncate" data-design-text-token="label-lg">Playalong — Noturno Op. 9 nº 2</p>
+              <p class="text-body-sm text-on-primary/75" data-design-text-token="body-sm">Variante player de áudio / vídeo</p>
+            </div>
+          </div>
+
+          <div class="flex-1 min-w-[200px] max-w-md flex items-center gap-3">
+            <span class="text-label-sm text-on-primary/80 tabular-nums" data-design-text-token="label-sm">01:42</span>
+            <div class="flex-1 h-1.5 rounded-full bg-primary-container overflow-hidden">
+              <div class="h-full rounded-full bg-secondary-container" style="width: 40%;"></div>
+            </div>
+            <span class="text-label-sm text-on-primary/80 tabular-nums" data-design-text-token="label-sm">04:18</span>
+          </div>
+
+          <div class="flex items-center gap-2 shrink-0">
+            <span class="px-2.5 py-1 rounded bg-primary-container text-label-sm text-on-primary tabular-nums" data-design-text-token="label-sm">1,0x</span>
+            <button type="button" aria-label="Ajustar volume" class="w-9 h-9 rounded bg-primary-container text-on-primary inline-flex items-center justify-center">
+              <span class="material-symbols-outlined text-[18px]" aria-hidden="true">volume_up</span>
+            </button>
+          </div>
+        </section>
+
+      </main>
+    </div>
+
+  </div>
+
+
+
+<style>html,body{scrollbar-width:none;-ms-overflow-style:none}::-webkit-scrollbar{display:none;width:0;height:0}</style><script>(function(){
+var R=[["#dashboard","dashboard_music_school_admin"],["#alunos","alunos_music_school_admin"],["#instrutores","perfil_do_instrutor_music_school_admin"],["#turmas","turmas_music_school_admin"],["#matriculas","nova_matr_cula_music_school_admin"],["#agenda","agenda_music_school_admin"],["#reagendamentos","agenda_music_school_admin"],["#financeiro","financeiro_cobran_as_music_school_admin"],["#cobrancas","financeiro_cobran_as_music_school_admin"],["#materiais","materiais_did_ticos_music_school_admin"],["#avaliacoes","avalia_es_music_school_admin"],["#eventos","eventos_e_recitais_music_school_admin"],["#configuracoes","configura_es_perfil_music_school_admin"],["#frequencia","registrar_presen_a_music_school_admin"],["materiais.html","materiais_did_ticos_music_school_admin"],["aulasonline.html","aulas_online_music_school_admin"],["bibliotecamusical.html","biblioteca_musical_music_school_admin"],["eventos.html","eventos_e_recitais_music_school_admin"],["detalheevento.html","detalhe_do_evento_music_school_admin"],["configuracoesperfil.html","configura_es_perfil_music_school_admin"],["configuracoesusuarios.html","configura_es_usu_rios_e_notifica_es_music_school_admin"]],A=null;
+function n(s){return (s||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/\s+/g,' ').trim().toLowerCase()}
+function go(t){if(parent!==window)parent.postMessage({beatspan:'go',to:t},'*');else if(t!=='back')location.href=t+'.html';else history.back()}
+document.addEventListener('click',function(e){var el=e.target.closest('button,a');if(!el)return;
+ var t=n(el.textContent)+' '+n(el.getAttribute('href')||'');
+ for(var i=0;i<R.length;i++){if(t.indexOf(n(R[i][0]))>=0){e.preventDefault();go(R[i][1]);return}}
+ var hr=el.getAttribute('href')||'';if(el.tagName==='A'&&!(hr.length>1&&hr[0]==='#'))e.preventDefault()});
+if(A)addEventListener("load",function(){setTimeout(function(){go(A[1])},A[0])});
+})()</script></body></html>

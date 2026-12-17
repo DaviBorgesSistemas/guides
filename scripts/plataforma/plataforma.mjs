@@ -20,7 +20,7 @@ const esc = (s) => String(s ?? '').replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<
 const strip = (h) => String(h).replace(/<[^>]+>/g, '').replace(/&amp;/g, '&').replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&quot;/g, '"').replace(/&#39;/g, "'");
 const toPosix = (p) => p.split('\\').join('/');
 const walk = (dir, base = dir) => readdirSync(dir, { withFileTypes: true }).flatMap((e) => {
-  if (e.name === 'node_modules' || e.name === '.git') return [];
+  if (e.name === 'node_modules' || e.name === '.git' || (e.name === 'referencia' && dir === base)) return [];
   const p = join(dir, e.name);
   return e.isDirectory() ? walk(p, base) : [toPosix(relative(base, p))];
 });
