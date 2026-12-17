@@ -10,7 +10,7 @@
 | Stack | HTML, CSS e JavaScript puros, um arquivo por tela; Chart.js 4.4.1 no painel. Sem backend |
 | Código | ainda não há (só os protótipos desta pasta) |
 
-> **Fonte:** os dois protótipos HTML (`prototipo/imaji-customer-app.html`, `prototipo/imaji-dashboard.html`) e a versão 1 em `prototipo/v1/`. A cafeteria "Imaji Coffee Co." é **fictícia**. A triagem da seção 2 é **proposta**.
+> **Fonte:** os protótipos HTML montados a partir das telas do Stitch (`prototipo/` e `prototipo/painel/`; os feitos à mão continuam no histórico do git). A cafeteria "Imaji Coffee Co." é **fictícia**. A triagem da seção 2 é **proposta**.
 
 ## 1. Visão
 
@@ -152,16 +152,14 @@ Abrir cada arquivo no navegador; precisa de internet para as fontes e, no painel
 - [ ] Botões sem função: notificações, "Editar perfil", Pagamentos, Cupons e Configurações.
 - [ ] Pontos, selos e nível do perfil são estáticos.
 - [ ] Nome: a pasta se chama `cafe`, mas o produto é Imaji; decidir se a pasta é renomeada. Conferir disponibilidade da marca **(não verificado)**.
-- [ ] Fotos do Unsplash em `prototipo/img/`: manter os créditos em [CREDITOS.md](prototipo/img/CREDITOS.md).
+- [ ] Fotos de produto: as telas do Stitch trazem as imagens em `prototipo/telas/img/` e `prototipo/painel/telas/img/`; as fotos do Unsplash do protótipo antigo (com créditos) ficam só no histórico do git.
 
 ## 10. Arquivos e fontes
 
 | Arquivo | Conteúdo |
 |---|---|
-| [prototipo/imaji-customer-app.html](prototipo/imaji-customer-app.html) | App mobile do cliente (v3) |
-| [prototipo/imaji-dashboard.html](prototipo/imaji-dashboard.html) | Painel responsivo da gerência (v3) |
-| [prototipo/img/](prototipo/img/) | 12 fotos de produto (Unsplash, 640×640); créditos em [CREDITOS.md](prototipo/img/CREDITOS.md) |
-| [prototipo/v1/](prototipo/v1/) | Versão 1, tema escuro, mantida como referência |
+| [prototipo/index.html](prototipo/index.html) | App mobile do cliente (11 telas do Stitch, moldura de celular) |
+| [prototipo/painel/index.html](prototipo/painel/index.html) | Painel da gerência (8 telas do Stitch, moldura de navegador) |
 | [STITCH-PROMPTS.md](STITCH-PROMPTS.md) | Prompts do Google Stitch (design system e 19 telas: app do cliente no mobile, painel no desktop e no mobile), gerados dos protótipos v3 |
 | [assets/](assets/) | Logo, símbolo e banner |
 | [design/design-system.html](design/design-system.html) e [design/storybook.html](design/storybook.html) | Design system (cores, fontes, formas) e catálogo de componentes, gerados de [design/design.json](design/design.json) com `node scripts/gtw proto projeto <pasta>` |

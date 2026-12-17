@@ -8,7 +8,7 @@
 | Atualizado em | 2026-12-10 |
 | Plataforma | Web desktop-first, com PWA responsivo para instrutor, aluno e responsável |
 | Stack | Next.js 14+ (React, TypeScript), NestJS com Fastify, PostgreSQL, Prisma, Redis e Socket.IO |
-| Código | só o protótipo navegável em [prototipo/music-school-admin.html](prototipo/music-school-admin.html); o produto ainda não tem código (telas geradas no Google Stitch a partir do [STITCH-PROMPTS.md](STITCH-PROMPTS.md); ainda não exportadas para a pasta) |
+| Código | só os protótipos navegáveis, montados com as telas do Stitch: [web](prototipo/index.html) (gestão) e [mobile](prototipo/mobile/index.html) (aluno e instrutor); o produto ainda não tem código (telas geradas no Google Stitch a partir do [STITCH-PROMPTS.md](STITCH-PROMPTS.md), exportadas em `referencia/stitch/`) |
 
 > **Fonte:** a [ARQUITETURA.md](ARQUITETURA.md) (1.185 linhas, 5 partes: decisões, arquitetura, boas práticas, roteiro, prompt de UI) e o [STITCH-PROMPTS.md](STITCH-PROMPTS.md). Este arquivo é a porta de entrada; o detalhe técnico (schema SQL completo, rotas, Dockerfile, CI) mora na ARQUITETURA. É o lado administrativo do mesmo produto do app do aluno, o [Geração Sonora](../geracaosonora/DOCUMENTACAO.md). A triagem da seção 2 é **proposta**.
 
@@ -140,7 +140,7 @@ Responsividade: desktop a partir de 1440 px; tablet de 768 a 1439 px com sidebar
 
 ## 7. Como rodar ou visualizar
 
-Para ver o painel, abra [prototipo/music-school-admin.html](prototipo/music-school-admin.html) no navegador (arquivo único, dados fictícios, estado salvo em `localStorage` na chave `musicschool.v1`; o seletor de perfil no topo alterna entre gerência, instrutor, aluno e responsável). O produto em si ainda não tem código: ler a [ARQUITETURA.md](ARQUITETURA.md) e abrir o projeto no Stitch (link no [STITCH-PROMPTS.md](STITCH-PROMPTS.md), exige acesso). Para a implementação, a ARQUITETURA cita `docker-compose up` (Postgres, Redis e API), `npx prisma generate`, `npm run dev`, `npm run lint`, `npm run test` e `npm run test:e2e`.
+Para ver as telas, abra [prototipo/index.html](prototipo/index.html) (gestão, web) ou [prototipo/mobile/index.html](prototipo/mobile/index.html) (onboarding do aluno, portal do aluno e agenda do instrutor) no navegador. O produto em si ainda não tem código: ler a [ARQUITETURA.md](ARQUITETURA.md) e abrir o projeto no Stitch (link no [STITCH-PROMPTS.md](STITCH-PROMPTS.md), exige acesso). Para a implementação, a ARQUITETURA cita `docker-compose up` (Postgres, Redis e API), `npx prisma generate`, `npm run dev`, `npm run lint`, `npm run test` e `npm run test:e2e`.
 
 ## 8. Roteiro
 

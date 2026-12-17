@@ -10,7 +10,7 @@
 | Stack | Protótipo em HTML, CSS e JavaScript puros, arquivo único. Stack do app real não decidida |
 | Código | ainda não há (só o protótipo e os prompts de design) |
 
-> **Fonte:** o [prototipo/geracaosonora.html](prototipo/geracaosonora.html) (17 telas) e o [STITCH-PROMPTS.md](STITCH-PROMPTS.md). O rodapé do HTML diz que foi "reconstruído a partir das telas originais do Figma (2018–2020)", com lorem ipsum e imagens de banco onde faltava dado real; o arquivo do Figma não está na pasta. A **escola Geração Sonora é a cliente**: o nome, o logotipo e o texto institucional são dela. A triagem da seção 2 é **proposta**.
+> **Fonte:** o protótipo antigo feito à mão (17 telas, removido; segue no histórico do git) e o [STITCH-PROMPTS.md](STITCH-PROMPTS.md). O rodapé do HTML diz que foi "reconstruído a partir das telas originais do Figma (2018–2020)", com lorem ipsum e imagens de banco onde faltava dado real; o arquivo do Figma não está na pasta. A **escola Geração Sonora é a cliente**: o nome, o logotipo e o texto institucional são dela. A triagem da seção 2 é **proposta**.
 
 ## 1. Visão
 
@@ -117,7 +117,7 @@ O [STITCH-PROMPTS.md](STITCH-PROMPTS.md) traz o bloco de Design System e 18 prom
 
 ## 7. Como rodar ou visualizar
 
-Abrir [prototipo/geracaosonora.html](prototipo/geracaosonora.html) no navegador (sem servidor nem internet). Clicar na splash e em "Entrar" leva à Home. Para o Stitch, colar o bloco "Design System" e depois cada prompt.
+Abrir [prototipo/index.html](prototipo/index.html) no navegador (sem servidor; as fontes vêm da internet). Ele monta as telas exportadas do Stitch (`referencia/stitch/`) com moldura de celular; a splash avança sozinha e "Entrar" leva à Home. Regerar: `node scripts/prototipo/stitch-proto.mjs <pasta>/referencia/stitch <pasta>/prototipo/fluxo.json <pasta>/prototipo`. Para o Stitch, colar o bloco "Design System" e depois cada prompt.
 
 ## 8. Roteiro
 
@@ -148,7 +148,7 @@ Sem roteiro no material. Proposta mínima:
 
 | Arquivo | Conteúdo |
 |---|---|
-| [prototipo/geracaosonora.html](prototipo/geracaosonora.html) | Protótipo autocontido com 17 telas navegáveis (~890 KB, 20 imagens em base64) |
+| [prototipo/index.html](prototipo/index.html) | Protótipo navegável com 18 telas do Stitch (moldura de celular), fluxo em `prototipo/fluxo.json` |
 | [STITCH-PROMPTS.md](STITCH-PROMPTS.md) | Design System "Sonora Aurora" e 18 prompts, um por tela |
 | [assets/](assets/) | Logotipos oficiais da escola (PNG) e ícone, símbolo e banner em SVG |
 | [design/design-system.html](design/design-system.html) e [design/storybook.html](design/storybook.html) | Design system (cores, fontes, formas) e catálogo de componentes, gerados de [design/design.json](design/design.json) com `node scripts/gtw proto projeto <pasta>` |

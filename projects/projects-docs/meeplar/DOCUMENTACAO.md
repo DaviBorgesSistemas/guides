@@ -8,7 +8,7 @@
 | Atualizado em | 2026-12-10 |
 | Plataforma | Android e iOS (Flutter), só pt-BR |
 | Stack | Flutter, Hive, Riverpod e `go_router`, sem backend |
-| Código | ainda não há app Flutter; há o protótipo HTML [prototipo/meeplar.html](prototipo/meeplar.html) |
+| Código | ainda não há app Flutter; há o protótipo HTML [prototipo/index.html](prototipo/index.html) |
 
 > **Fonte:** a [ARQUITETURA.md](ARQUITETURA.md) e o [STITCH-PROMPTS.md](STITCH-PROMPTS.md). O app se chamava **Contador de Jogos** (codinome de design "Tabletop Chronical") até 2026-12-07. O protótipo HTML que a arquitetura cita (`proto/contador-jogos.html`) **não está neste repositório**, e o `STITCH.md` que ela cita também não; a triagem da seção 2 é **proposta**.
 
@@ -137,17 +137,7 @@ Os sete destaques ficam em regiões diferentes da roda de cores, para que dois j
 
 ## 7. Como rodar ou visualizar
 
-Abra [prototipo/meeplar.html](prototipo/meeplar.html) no navegador (arquivo único, sem build, dados fictícios e tudo simulado, sem rede; estado em `localStorage` na chave `meeplar.v1`, compatível com o estado `v:1` anterior). Cobre todas as telas do Stitch (pasta `prototipo/telas_app`):
-
-- **Núcleo:** Grupo e Solo, configuração, placar dos 7 jogos com o tema de cada um, trilha de nível do Munchkin, ranking ao vivo, classificação final, resultado solo e histórico, com as confirmações de encerrar, finalizar e salvar, zerar placar, sair da partida e limpar histórico.
-- **Jogos customizados:** "Criar jogo" no catálogo (nome, ícone, cor, jogadores, categorias com seção ou trilha de nível); aparece em "Meus jogos", é pontuado como os demais e pode ser excluído (o histórico antigo continua legível).
-- **Jogadores salvos:** tela "Jogadores" (busca, novo, editar cor e nome, remover) e atalhos na configuração da partida (jogador salvo e "Novo jogador").
-- **Sala P2P simulada:** "Entrar em sala" (buscando e erro; o código que funciona é `7K2P`), "Compartilhar sala" na configuração (jogadores entram sozinhos) e o aviso de conexão perdida pelo ícone de sinal da partida.
-- **Recibo 58 mm:** pelo ícone de impressora da classificação final e pelo detalhe do histórico; pareia impressora, imprime ou salva como texto, com a falha de impressão (a PocketThermal-M2 falha na primeira tentativa).
-- **Playlist ambiente:** ícone de música na partida, por jogo (tocar ao iniciar, importar faixa simulada, volume) e mini player no placar.
-- **Temas e marca:** galeria dos 8 temas, ícone do app (tamanhos e por jogo), wordmark e prancha visual.
-
-Atalhos por hash (painel lateral em telas largas): `#games`, `#history`, `#setup/<jogo>`, `#match/<jogo>`, `#final/<jogo>`, `#result/<jogo>`, `#custom` (e `#custom/level`), `#match/custom` e `#match/custom-level` (cria um jogo de exemplo), `#join` (`#join/searching`, `#join/error`), `#share[/<jogo>]`, `#print`, `#playlist/<jogo>` (`/demo` já com faixas), `#players` (`#players/empty`), `#themes` (`#themes/icon`, `#themes/board`) e `#sheet/<nome>` com `end-match`, `finish-match`, `leave-match`, `reset-match`, `reset-scores`, `connection-lost`, `room`, `clear-history`, `clear-all-history`, `delete-custom`, `add-category`, `add-player`, `edit-player`, `quick-add`, `print-failed`, `thermal`, `pair-printer` e `import-audio`. Os atalhos de partida sobrescrevem a partida em andamento e `#match/custom` grava um jogo de exemplo em "Meus jogos".
+Abra [prototipo/index.html](prototipo/index.html) no navegador: moldura de celular com painel lateral, montada a partir das 34 telas exportadas do Stitch (`referencia/stitch`) e ligada por `prototipo/fluxo.json` (regenerar: `node scripts/prototipo/stitch-proto.mjs <referencia/stitch> <fluxo.json> <saida>`). Os dados são fictícios; as telas HTML ficam em `prototipo/telas/` e abrem direto por `index.html#<tela>`. Os cartões de jogo da escolha de jogo não são botões no HTML do Stitch, então o acesso aos placares é pelos atalhos do painel ou pelas abas Grupo e Solo.
 
 Para explorar o design no Google Stitch, cole o prompt mestre do [STITCH-PROMPTS.md](STITCH-PROMPTS.md) e depois um prompt por tela; a seção 0.6 gera a galeria dos temas. A ARQUITETURA.md cita um projeto antigo no Stitch com cerca de 19 telas, como base de continuação **(não verificado)**.
 

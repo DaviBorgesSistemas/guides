@@ -1,0 +1,470 @@
+<!DOCTYPE html><html lang="pt-BR"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Cálculo de IMC — Utilitários</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'brand': '#0F7A5A',
+        'brand-deep': '#0A4B3A',
+        'tool-autofin': '#0F9D54',
+        'tool-combustivel-tile': '#D97706',
+        'tool-combustivel': '#B45309',
+        'tool-parcelar': '#2563EB',
+        'tool-rachar': '#C2415B',
+        'tool-santo-novela': '#7C5CD6',
+        'tool-dias': '#0E7490',
+        'tool-pomodoro': '#4338CA',
+        'tool-sorteio': '#A21CAF',
+        'tool-dado': '#4D7C0F',
+        'tool-conversor': '#475569',
+        'tool-imc': '#A41F56',
+        'tool-viagem': '#7C4521',
+        'light-background': '#EAF0EE',
+        'light-surface': '#FFFFFF',
+        'light-surface-variant': '#F3F6F5',
+        'light-outline': '#BCCAC6',
+        'light-outline-variant': '#DCE5E2',
+        'light-primary': '#1B2A2E',
+        'light-on-primary': '#FFFFFF',
+        'light-on-surface': '#1B2A2E',
+        'light-on-surface-variant': '#526367',
+        'light-success': '#09723D',
+        'light-on-success': '#FFFFFF',
+        'light-warning': '#A34A07',
+        'light-on-warning': '#FFFFFF',
+        'light-danger': '#B83550',
+        'light-on-danger': '#FFFFFF',
+        'light-info': '#2563EB',
+        'light-on-info': '#FFFFFF',
+        'dark-background': '#1F2A2F',
+        'dark-surface': '#2A373D',
+        'dark-surface-variant': '#34444B',
+        'dark-outline': '#52656D',
+        'dark-outline-variant': '#3D4E56',
+        'dark-primary': '#EEF3F2',
+        'dark-on-primary': '#1B2A2E',
+        'dark-on-surface': '#EEF3F2',
+        'dark-on-surface-variant': '#A8B8BD',
+        'dark-success': '#35D585',
+        'dark-on-success': '#0B2618',
+        'dark-warning': '#F5B44A',
+        'dark-on-warning': '#2A1903',
+        'dark-danger': '#FF8FA5',
+        'dark-on-danger': '#330A14',
+        'dark-info': '#7EB0FF',
+        'dark-on-info': '#0A1D3D',
+        'dark-tool-autofin': '#82CCA6',
+        'dark-tool-combustivel': '#D9A67D',
+        'dark-tool-parcelar': '#8DADF5',
+        'dark-tool-rachar': '#E09BA9',
+        'dark-tool-santo-novela': '#BBA8EA',
+        'dark-tool-dias': '#82B8C6',
+        'dark-tool-pomodoro': '#9C96E4',
+        'dark-tool-sorteio': '#CF87D6',
+        'dark-tool-dado': '#A2BA82',
+        'dark-tool-conversor': '#9FA7B1',
+        'dark-tool-imc': '#D08B9F',
+        'dark-tool-viagem': '#BA9C89',
+      },
+      borderRadius: {
+        'input': '10px',
+        'tile': '14px',
+        'card': '18px',
+        'hero': '24px',
+        'full': '9999px',
+      },
+      spacing: {
+        'xs': '4px',
+        'sm': '8px',
+        'md': '12px',
+        'lg': '16px',
+        'xl': '24px',
+        '2xl': '32px',
+        '3xl': '48px',
+        '4xl': '64px',
+      },
+      fontFamily: {
+        'display': ['"system-ui"', 'sans-serif'],
+        'headline': ['"system-ui"', 'sans-serif'],
+        'title': ['"system-ui"', 'sans-serif'],
+        'body': ['"system-ui"', 'sans-serif'],
+        'label': ['"system-ui"', 'sans-serif'],
+      },
+      fontSize: {
+        'display-lg': ['48px', { lineHeight: '52px', letterSpacing: '-0.03em', fontWeight: '700' }],
+        'display-lg-mobile': ['32px', { lineHeight: '36px', letterSpacing: '-0.03em', fontWeight: '700' }],
+        'display-md': ['40px', { lineHeight: '44px', letterSpacing: '-0.02em', fontWeight: '700' }],
+        'display-md-mobile': ['32px', { lineHeight: '36px', letterSpacing: '-0.02em', fontWeight: '700' }],
+        'headline-lg': ['30px', { lineHeight: '36px', letterSpacing: '-0.03em', fontWeight: '700' }],
+        'headline-md': ['22px', { lineHeight: '28px', letterSpacing: '-0.02em', fontWeight: '700' }],
+        'title-md': ['18px', { lineHeight: '24px', letterSpacing: '-0.01em', fontWeight: '600' }],
+        'body-lg': ['16px', { lineHeight: '25px', letterSpacing: '0em', fontWeight: '400' }],
+        'body-md': ['15px', { lineHeight: '23px', letterSpacing: '0em', fontWeight: '400' }],
+        'label-lg': ['14px', { lineHeight: '20px', letterSpacing: '0em', fontWeight: '600' }],
+        'body-sm': ['13px', { lineHeight: '18px', letterSpacing: '0em', fontWeight: '400' }],
+        'label-sm': ['12px', { lineHeight: '16px', letterSpacing: '0.1em', fontWeight: '700' }],
+      },
+      transitionDuration: {
+        'state-change': '120ms',
+        'arrow-nudge': '150ms',
+        'card-enter': '220ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'arrow-nudge': '0ms',
+        'card-enter': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'arrow-nudge': 'ease-out',
+        'card-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <script src="https://unpkg.com/lucide@latest"></script>
+  <script>
+    document.addEventListener('DOMContentLoaded', () => {
+      lucide.createIcons();
+      updateBmi();
+    });
+
+    function toggleTheme() {
+      const root = document.documentElement;
+      const isDark = root.classList.toggle('dark');
+      document.getElementById('icon-moon').classList.toggle('hidden', isDark);
+      document.getElementById('icon-sun').classList.toggle('hidden', !isDark);
+    }
+
+    function parsePtNumber(str) {
+      if (!str) return NaN;
+      const cleaned = str.trim().replace(/\s+/g, '').replace(',', '.');
+      return Number(cleaned);
+    }
+
+    function formatPt(num, decimals = 1) {
+      return num.toFixed(decimals).replace('.', ',');
+    }
+
+    function updateBmi() {
+      const weight = parsePtNumber(document.getElementById('input-weight').value);
+      let heightRaw = parsePtNumber(document.getElementById('input-height').value);
+      const ageRaw = document.getElementById('input-age').value.trim();
+      const age = ageRaw ? parseInt(ageRaw, 10) : null;
+
+      const filled = document.getElementById('result-filled');
+      const empty = document.getElementById('result-empty');
+      const pill = document.getElementById('status-pill');
+
+      if (!weight || weight <= 0 || !heightRaw || heightRaw <= 0 || isNaN(weight) || isNaN(heightRaw)) {
+        filled.classList.add('hidden');
+        empty.classList.remove('hidden');
+        pill.classList.add('hidden');
+        return;
+      }
+
+      const heightM = heightRaw > 3 ? heightRaw / 100 : heightRaw;
+      const bmi = weight / (heightM * heightM);
+
+      filled.classList.remove('hidden');
+      empty.classList.add('hidden');
+      pill.classList.remove('hidden');
+
+      document.getElementById('bmi-value').textContent = formatPt(bmi, 1);
+      document.getElementById('bmi-height-line').textContent = `kg/m² · altura lida: ${formatPt(heightM, 2)} m`;
+
+      const ageWarning = document.getElementById('age-outside-box');
+      const scaleSection = document.getElementById('scale-section');
+
+      if (age !== null && !isNaN(age) && (age < 18 || age >= 65)) {
+        pill.className = 'inline-flex items-center gap-xs px-md py-xs rounded-full bg-light-warning/[0.12] dark:bg-dark-warning/[0.15] text-light-warning dark:text-dark-warning text-body-sm';
+        pill.innerHTML = '<i data-lucide="info" class="w-3.5 h-3.5 shrink-0" stroke-width="2" aria-hidden="true"></i><span>Sem faixa de adulto</span>';
+        document.getElementById('bmi-range-headline').textContent = 'Faixas de adulto não se aplicam';
+        scaleSection.classList.add('hidden');
+        ageWarning.classList.remove('hidden');
+        lucide.createIcons();
+        return;
+      }
+
+      scaleSection.classList.remove('hidden');
+      ageWarning.classList.add('hidden');
+
+      let catIdx = 1;
+      let catLabel = 'Peso normal';
+      if (bmi < 18.5) { catIdx = 0; catLabel = 'Abaixo do peso'; }
+      else if (bmi < 25) { catIdx = 1; catLabel = 'Peso normal'; }
+      else if (bmi < 30) { catIdx = 2; catLabel = 'Sobrepeso'; }
+      else if (bmi < 35) { catIdx = 3; catLabel = 'Obesidade grau I'; }
+      else if (bmi < 40) { catIdx = 4; catLabel = 'Obesidade grau II'; }
+      else { catIdx = 5; catLabel = 'Obesidade grau III'; }
+
+      if (catIdx === 1) {
+        pill.className = 'inline-flex items-center gap-xs px-md py-xs rounded-full bg-light-success/[0.12] dark:bg-dark-success/[0.15] text-light-success dark:text-dark-success text-body-sm';
+        pill.innerHTML = `<i data-lucide="check" class="w-3.5 h-3.5 shrink-0" stroke-width="2" aria-hidden="true"></i><span>${catLabel}</span>`;
+      } else {
+        pill.className = 'inline-flex items-center gap-xs px-md py-xs rounded-full bg-light-warning/[0.12] dark:bg-dark-warning/[0.15] text-light-warning dark:text-dark-warning text-body-sm';
+        pill.innerHTML = `<i data-lucide="info" class="w-3.5 h-3.5 shrink-0" stroke-width="2" aria-hidden="true"></i><span>${catLabel}</span>`;
+      }
+      lucide.createIcons();
+
+      document.getElementById('bmi-range-headline').textContent = `Faixa do seu IMC: ${catLabel}`;
+
+      // Meter marker position across 6 equal segments (thresholds: 18.5, 25, 30, 35, 40)
+      let pct = 25;
+      if (bmi < 18.5) pct = Math.max(4, (bmi / 18.5) * 16.66);
+      else if (bmi < 25) pct = 16.66 + ((bmi - 18.5) / 6.5) * 16.66;
+      else if (bmi < 30) pct = 33.33 + ((bmi - 25) / 5) * 16.66;
+      else if (bmi < 35) pct = 50 + ((bmi - 30) / 5) * 16.66;
+      else if (bmi < 40) pct = 66.66 + ((bmi - 35) / 5) * 16.66;
+      else pct = Math.min(96, 83.33 + ((bmi - 40) / 10) * 16.66);
+      document.getElementById('bmi-marker').style.left = `${pct.toFixed(1)}%`;
+
+      // Highlight legend row
+      for (let i = 0; i < 6; i++) {
+        const row = document.getElementById(`legend-row-${i}`);
+        if (i === catIdx) {
+          row.className = 'px-md py-sm rounded-tile bg-tool-imc/[0.10] border border-tool-imc/[0.25] flex items-center justify-between gap-sm text-tool-imc dark:text-dark-tool-imc';
+        } else {
+          row.className = 'px-md py-xs flex items-center justify-between gap-sm text-light-on-surface-variant dark:text-dark-on-surface-variant';
+        }
+      }
+
+      const minRef = 18.5 * heightM * heightM;
+      const maxRef = 24.9 * heightM * heightM;
+      document.getElementById('ref-title').textContent = `Peso de referência para ${formatPt(heightM, 2)} m`;
+      document.getElementById('ref-range').textContent = `${formatPt(minRef, 1)} a ${formatPt(maxRef, 1)} kg`;
+      document.getElementById('ref-note').textContent = catIdx === 1
+        ? 'Seu peso está dentro da faixa de referência.'
+        : 'A faixa de referência considera IMC entre 18,5 e 24,9.';
+    }
+  </script>
+  <style>
+    .tabular-nums { font-variant-numeric: tabular-nums; }
+    .card-shadow {
+      box-shadow: 0 1px 2px rgba(20, 50, 40, 0.05), 0 6px 14px -8px rgba(20, 50, 40, 0.14);
+    }
+    .result-shadow {
+      box-shadow: 0 2px 4px rgba(20, 50, 40, 0.06), 0 18px 32px -18px rgba(20, 50, 40, 0.28);
+    }
+    .dark .card-shadow,
+    .dark .result-shadow {
+      box-shadow: none;
+    }
+  </style>
+</head>
+<body class="bg-light-background dark:bg-dark-background text-light-on-surface dark:text-dark-on-surface font-body antialiased min-h-[884px]" data-stitch-vh="min-h-[884px]===min-h-screen">
+
+  <!-- Sticky Header -->
+  <header class="sticky top-0 z-30 h-16 bg-light-surface/95 dark:bg-dark-surface/95 backdrop-blur-sm border-b border-light-outline-variant dark:border-dark-outline-variant">
+    <div class="px-lg h-full flex items-center justify-between gap-sm">
+      <div class="flex items-center gap-sm min-w-0">
+        <a href="../home/HomeMobile.html" aria-label="Voltar para Utilitários" class="inline-flex items-center justify-center w-8 h-8 shrink-0 rounded-input bg-light-primary dark:bg-dark-primary text-light-on-primary dark:text-dark-on-primary">
+          <i data-lucide="layout-grid" class="w-4 h-4" stroke-width="1.75" aria-hidden="true"></i>
+        </a>
+        <span class="text-light-on-surface-variant dark:text-dark-on-surface-variant shrink-0" aria-hidden="true">›</span>
+        <span class="text-title-md text-light-on-surface dark:text-dark-on-surface truncate" data-design-text-token="title-md">Cálculo de IMC</span>
+      </div>
+      <button type="button" onclick="toggleTheme()" aria-label="Alternar tema claro e escuro" class="inline-flex items-center justify-center w-11 h-11 shrink-0 rounded-full bg-light-surface-variant dark:bg-dark-surface-variant text-light-on-surface dark:text-dark-on-surface border border-light-outline-variant dark:border-dark-outline-variant">
+        <span id="icon-moon"><i data-lucide="moon" class="w-5 h-5" stroke-width="1.75" aria-hidden="true"></i></span>
+        <span id="icon-sun" class="hidden"><i data-lucide="sun" class="w-5 h-5" stroke-width="1.75" aria-hidden="true"></i></span>
+      </button>
+    </div>
+  </header>
+
+  <main class="px-lg py-lg space-y-lg">
+
+    <!-- Ghost pill voltar -->
+    <div>
+      <a href="../home/HomeMobile.html" class="inline-flex items-center gap-xs min-h-[44px] px-md rounded-full text-label-lg text-light-on-surface-variant dark:text-dark-on-surface-variant hover:text-light-on-surface" data-design-text-token="label-lg">
+        <span aria-hidden="true">←</span>
+        <span>Utilitários</span>
+      </a>
+    </div>
+
+    <!-- Page Head -->
+    <section class="space-y-md">
+      <div class="w-14 h-14 rounded-tile bg-tool-imc/[0.13] border border-tool-imc/[0.22] flex items-center justify-center text-tool-imc dark:text-dark-tool-imc">
+        <i data-lucide="gauge" class="w-6 h-6" stroke-width="1.75" aria-hidden="true"></i>
+      </div>
+      <div class="space-y-xs">
+        <p class="uppercase text-label-sm text-tool-imc dark:text-dark-tool-imc" data-design-text-token="label-sm">Saúde</p>
+        <h1 class="text-headline-lg text-light-on-surface dark:text-dark-on-surface" data-design-text-token="headline-lg">Cálculo de IMC</h1>
+        <p class="text-body-md text-light-on-surface-variant dark:text-dark-on-surface-variant text-pretty" data-design-text-token="body-md">
+          Veja seu índice de massa corporal e a faixa de peso de referência para a sua altura.
+        </p>
+      </div>
+    </section>
+
+    <!-- Card Seus dados -->
+    <section class="bg-light-surface dark:bg-dark-surface border border-light-outline-variant dark:border-dark-outline-variant rounded-card p-lg card-shadow space-y-md">
+      <h2 class="text-title-md text-light-on-surface dark:text-dark-on-surface" data-design-text-token="title-md">Seus dados</h2>
+
+      <div class="space-y-xs">
+        <div class="grid grid-cols-2 gap-md">
+          <label class="block min-w-0">
+            <span class="block text-label-lg text-light-on-surface dark:text-dark-on-surface mb-xs" data-design-text-token="label-lg">Peso</span>
+            <div class="flex items-center min-h-[48px] px-sm rounded-input bg-light-surface-variant dark:bg-dark-surface-variant border border-light-outline dark:border-dark-outline focus-within:bg-light-surface focus-within:border-tool-imc focus-within:ring-2 focus-within:ring-tool-imc/25">
+              <input id="input-weight" type="text" inputmode="decimal" value="70" placeholder="70" oninput="updateBmi()" class="tabular-nums w-full min-w-0 bg-transparent border-0 p-0 text-body-lg text-light-on-surface dark:text-dark-on-surface focus:ring-0">
+              <span class="text-body-sm text-light-on-surface-variant dark:text-dark-on-surface-variant ml-xs shrink-0" data-design-text-token="body-sm">kg</span>
+            </div>
+          </label>
+
+          <label class="block min-w-0">
+            <span class="block text-label-lg text-light-on-surface dark:text-dark-on-surface mb-xs" data-design-text-token="label-lg">Altura</span>
+            <div class="flex items-center min-h-[48px] px-sm rounded-input bg-light-surface-variant dark:bg-dark-surface-variant border border-light-outline dark:border-dark-outline focus-within:bg-light-surface focus-within:border-tool-imc focus-within:ring-2 focus-within:ring-tool-imc/25">
+              <input id="input-height" type="text" inputmode="decimal" value="175" placeholder="175 ou 1,75" oninput="updateBmi()" class="tabular-nums w-full min-w-0 bg-transparent border-0 p-0 text-body-lg text-light-on-surface dark:text-dark-on-surface focus:ring-0">
+              <span class="text-body-sm text-light-on-surface-variant dark:text-dark-on-surface-variant ml-xs shrink-0" data-design-text-token="body-sm">cm ou m</span>
+            </div>
+          </label>
+        </div>
+        <p class="text-body-sm text-light-on-surface-variant dark:text-dark-on-surface-variant text-pretty" data-design-text-token="body-sm">
+          Pode digitar em centímetros (175) ou em metros (1,75): a página entende.
+        </p>
+      </div>
+
+      <div class="space-y-xs">
+        <label for="input-age" class="block text-label-lg text-light-on-surface dark:text-dark-on-surface" data-design-text-token="label-lg">Idade (opcional)</label>
+        <div class="flex items-center min-h-[48px] px-md rounded-input bg-light-surface-variant dark:bg-dark-surface-variant border border-light-outline dark:border-dark-outline focus-within:bg-light-surface focus-within:border-tool-imc focus-within:ring-2 focus-within:ring-tool-imc/25">
+          <input id="input-age" type="text" inputmode="numeric" placeholder="35" oninput="updateBmi()" class="tabular-nums w-full min-w-0 bg-transparent border-0 p-0 text-body-lg text-light-on-surface dark:text-dark-on-surface focus:ring-0">
+          <span class="text-body-sm text-light-on-surface-variant dark:text-dark-on-surface-variant ml-sm shrink-0" data-design-text-token="body-sm">anos</span>
+        </div>
+        <p class="text-body-sm text-light-on-surface-variant dark:text-dark-on-surface-variant text-pretty" data-design-text-token="body-sm">
+          As faixas valem para adultos. Com a idade, a página avisa quando elas não se aplicam.
+        </p>
+      </div>
+    </section>
+
+    <!-- Result Card (borda superior 4px vinho) -->
+    <section class="bg-light-surface dark:bg-dark-surface border border-light-outline-variant dark:border-dark-outline-variant border-t-4 border-t-tool-imc dark:border-t-dark-tool-imc rounded-card p-lg result-shadow space-y-lg">
+      <div class="flex items-center justify-between gap-sm flex-wrap">
+        <span class="uppercase text-label-sm text-tool-imc dark:text-dark-tool-imc" data-design-text-token="label-sm">Resultado</span>
+        <span id="status-pill" class="inline-flex items-center gap-xs px-md py-xs rounded-full bg-light-success/[0.12] dark:bg-dark-success/[0.15] text-light-success dark:text-dark-success text-body-sm" data-design-text-token="body-sm">
+          <i data-lucide="check" class="w-3.5 h-3.5 shrink-0" stroke-width="2" aria-hidden="true"></i>
+          <span>Peso normal</span>
+        </span>
+      </div>
+
+      <!-- Resultado preenchido -->
+      <div id="result-filled" class="space-y-lg">
+        <div class="space-y-xs">
+          <p id="bmi-range-headline" class="text-body-md text-light-on-surface dark:text-dark-on-surface" data-design-text-token="body-md">Faixa do seu IMC: Peso normal</p>
+          <div class="flex items-baseline gap-sm flex-wrap">
+            <span id="bmi-value" class="tabular-nums text-display-lg-mobile text-tool-imc dark:text-dark-tool-imc" data-design-text-token="display-lg-mobile">22,9</span>
+            <span id="bmi-height-line" class="tabular-nums text-body-sm text-light-on-surface-variant dark:text-dark-on-surface-variant" data-design-text-token="body-sm">kg/m² · altura lida: 1,75 m</span>
+          </div>
+        </div>
+
+        <!-- Régua e legenda (visível para adultos) -->
+        <div id="scale-section" class="space-y-md">
+          <!-- Medidor de 6 segmentos -->
+          <div class="space-y-xs">
+            <div class="relative pt-sm">
+              <div id="bmi-marker" style="left: 28%" class="absolute top-0 -translate-x-1/2 w-3 h-3 rounded-full bg-light-primary dark:bg-dark-primary border-2 border-light-surface dark:border-dark-surface"></div>
+              <div class="grid grid-cols-6 gap-1 h-3 rounded-full overflow-hidden">
+                <div class="bg-tool-imc/[0.15]"></div>
+                <div class="bg-tool-imc/[0.30]"></div>
+                <div class="bg-tool-imc/[0.45]"></div>
+                <div class="bg-tool-imc/[0.65]"></div>
+                <div class="bg-tool-imc/[0.82]"></div>
+                <div class="bg-tool-imc"></div>
+              </div>
+            </div>
+            <div class="flex items-center justify-between px-sm text-body-sm text-light-on-surface-variant dark:text-dark-on-surface-variant tabular-nums" data-design-text-token="body-sm">
+              <span>18,5</span>
+              <span>25</span>
+              <span>30</span>
+              <span>35</span>
+              <span>40</span>
+            </div>
+          </div>
+
+          <!-- Legenda das 6 faixas -->
+          <div class="space-y-xs text-body-sm">
+            <div id="legend-row-0" class="px-md py-xs flex items-center justify-between gap-sm text-light-on-surface-variant dark:text-dark-on-surface-variant">
+              <span data-design-text-token="body-sm">Abaixo do peso</span>
+              <span class="tabular-nums" data-design-text-token="body-sm">abaixo de 18,5</span>
+            </div>
+            <div id="legend-row-1" class="px-md py-sm rounded-tile bg-tool-imc/[0.10] border border-tool-imc/[0.25] flex items-center justify-between gap-sm text-tool-imc dark:text-dark-tool-imc">
+              <span class="text-label-lg" data-design-text-token="label-lg">Peso normal</span>
+              <span class="tabular-nums text-label-lg" data-design-text-token="label-lg">18,5 a 24,9</span>
+            </div>
+            <div id="legend-row-2" class="px-md py-xs flex items-center justify-between gap-sm text-light-on-surface-variant dark:text-dark-on-surface-variant">
+              <span data-design-text-token="body-sm">Sobrepeso</span>
+              <span class="tabular-nums" data-design-text-token="body-sm">25 a 29,9</span>
+            </div>
+            <div id="legend-row-3" class="px-md py-xs flex items-center justify-between gap-sm text-light-on-surface-variant dark:text-dark-on-surface-variant">
+              <span data-design-text-token="body-sm">Obesidade grau I</span>
+              <span class="tabular-nums" data-design-text-token="body-sm">30 a 34,9</span>
+            </div>
+            <div id="legend-row-4" class="px-md py-xs flex items-center justify-between gap-sm text-light-on-surface-variant dark:text-dark-on-surface-variant">
+              <span data-design-text-token="body-sm">Obesidade grau II</span>
+              <span class="tabular-nums" data-design-text-token="body-sm">35 a 39,9</span>
+            </div>
+            <div id="legend-row-5" class="px-md py-xs flex items-center justify-between gap-sm text-light-on-surface-variant dark:text-dark-on-surface-variant">
+              <span data-design-text-token="body-sm">Obesidade grau III</span>
+              <span class="tabular-nums" data-design-text-token="body-sm">40 ou mais</span>
+            </div>
+          </div>
+
+          <!-- Stat box Peso de referência -->
+          <div class="rounded-tile bg-light-surface-variant dark:bg-dark-surface-variant border border-light-outline-variant dark:border-dark-outline-variant p-md space-y-xs">
+            <p id="ref-title" class="text-body-sm text-light-on-surface-variant dark:text-dark-on-surface-variant" data-design-text-token="body-sm">Peso de referência para 1,75 m</p>
+            <div class="flex items-baseline justify-between gap-sm flex-wrap">
+              <span id="ref-range" class="tabular-nums text-title-md text-light-on-surface dark:text-dark-on-surface" data-design-text-token="title-md">56,7 a 76,3 kg</span>
+              <span class="tabular-nums text-body-sm text-light-on-surface-variant dark:text-dark-on-surface-variant" data-design-text-token="body-sm">IMC de 18,5 a 24,9</span>
+            </div>
+            <p id="ref-note" class="text-body-sm text-light-success dark:text-dark-success" data-design-text-token="body-sm">Seu peso está dentro da faixa de referência.</p>
+          </div>
+        </div>
+
+        <!-- Estado idade fora da faixa de adulto (oculto por padrão) -->
+        <div id="age-outside-box" class="hidden rounded-tile bg-light-warning/[0.10] dark:bg-dark-warning/[0.12] border border-light-warning/30 dark:border-dark-warning/30 p-md flex items-start gap-sm">
+          <i data-lucide="info" class="w-4 h-4 shrink-0 mt-0.5 text-light-warning dark:text-dark-warning" stroke-width="2" aria-hidden="true"></i>
+          <p class="text-body-sm text-light-on-surface dark:text-dark-on-surface text-pretty" data-design-text-token="body-sm">
+            As faixas padrão de IMC valem para adultos entre 18 e 64 anos. Para crianças, adolescentes e pessoas idosas, a avaliação usa curvas ou referências próprias.
+          </p>
+        </div>
+
+        <!-- Nota informativa vinho -->
+        <div class="rounded-tile bg-tool-imc/[0.08] border border-tool-imc/[0.20] p-md flex items-start gap-sm">
+          <i data-lucide="info" class="w-4 h-4 shrink-0 mt-0.5 text-tool-imc dark:text-dark-tool-imc" stroke-width="2" aria-hidden="true"></i>
+          <p class="text-body-sm text-light-on-surface dark:text-dark-on-surface text-pretty" data-design-text-token="body-sm">
+            O IMC é uma triagem, não um diagnóstico. Ele não mede gordura nem massa muscular e não considera sexo, genética nem saúde geral. Converse com um profissional de saúde para uma avaliação completa.
+          </p>
+        </div>
+      </div>
+
+      <!-- Empty State (oculto por padrão) -->
+      <div id="result-empty" class="hidden rounded-tile border-2 border-dashed border-light-outline dark:border-dark-outline bg-light-surface-variant/60 dark:bg-dark-surface-variant/60 p-lg text-center space-y-sm">
+        <div class="w-11 h-11 rounded-full bg-light-surface dark:bg-dark-surface border border-light-outline-variant dark:border-dark-outline-variant flex items-center justify-center mx-auto text-tool-imc dark:text-dark-tool-imc">
+          <i data-lucide="gauge" class="w-5 h-5" stroke-width="1.75" aria-hidden="true"></i>
+        </div>
+        <p class="text-title-md text-light-on-surface dark:text-dark-on-surface" data-design-text-token="title-md">Informe peso e altura</p>
+        <p class="text-body-sm text-light-on-surface-variant dark:text-dark-on-surface-variant text-pretty" data-design-text-token="body-sm">
+          O resultado aparece aqui, na hora, conforme você digita.
+        </p>
+      </div>
+    </section>
+
+  </main>
+
+
+
+<style>html,body{scrollbar-width:none;-ms-overflow-style:none}::-webkit-scrollbar{display:none;width:0;height:0}</style><script>(function(){
+var R=[["homemobile.html","inicio"],["autofinresultadomobile.html","autofin_resultado"],["autofinimovelmobile.html","autofin_imovel"],["autofinmobile.html","autofin"],["#autofin","autofin"],["#parcelar","parcelar"],["#rachar","rachar"],["#combustivel","combustivel"],["#viagem","viagem"],["#dias","dias"],["#pomodoro","pomodoro"],["#santo-novela","santo_novela"],["#sorteio","sorteio"],["#dado","dado"],["#imc","imc"],["#conversor","conversor"]],A=null;
+function n(s){return (s||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/\s+/g,' ').trim().toLowerCase()}
+function go(t){if(parent!==window)parent.postMessage({beatspan:'go',to:t},'*');else if(t!=='back')location.href=t+'.html';else history.back()}
+document.addEventListener('click',function(e){var el=e.target.closest('button,a');if(!el)return;
+ var t=n(el.textContent)+' '+n(el.getAttribute('href')||'');
+ for(var i=0;i<R.length;i++){if(t.indexOf(n(R[i][0]))>=0){e.preventDefault();go(R[i][1]);return}}
+ var hr=el.getAttribute('href')||'';if(el.tagName==='A'&&!(hr.length>1&&hr[0]==='#'))e.preventDefault()});
+if(A)addEventListener("load",function(){setTimeout(function(){go(A[1])},A[0])});
+})()</script></body></html>

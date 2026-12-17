@@ -8,16 +8,16 @@ Uma linha por projeto de `projects-docs/`. A ordem e o status de fila ficam na [
 | 2 | Folio | [folio](folio/) | desenvolvimento | sim | sim | sim | sim | [folio.html](folio/prototipo/folio.html) | sim | sim | [repo](https://github.com/DaviBorgesSistemas/folio) |
 | 3 | Evolift | [evolift](evolift/) | prototipo | sim | sim | sim | sim | [evolift.html](evolift/prototipo/evolift.html) | sim | sim | não |
 | 4 | Tagfit | [tagfit](tagfit/) | prototipo | sim | sim | sim | sim | [tagfit.html](tagfit/prototipo/tagfit.html) | sim | sim | não |
-| 5 | Vistoria | [vistoria](vistoria/) | prototipo | sim | sim | sim | sim | [index.html](vistoria/prototipo/index.html) | não | sim | não |
-| 6 | Meeplar | [meeplar](meeplar/) | especificado | sim | sim | sim | sim | [meeplar.html](meeplar/prototipo/meeplar.html) | não | sim | não |
-| 7 | Utilitários | [utilitarios](utilitarios/) | prototipo | sim | sim | sim | sim | [index.html](utilitarios/index.html) (o próprio site) | não | não | na pasta |
+| 5 | Vistoria | [vistoria](vistoria/) | prototipo | sim | sim | sim | sim | [app](vistoria/prototipo/index.html) e [Stitch](vistoria/prototipo/stitch/web/index.html) | não | sim | não |
+| 6 | Meeplar | [meeplar](meeplar/) | especificado | sim | sim | sim | sim | [index.html](meeplar/prototipo/index.html) | sim | sim | não |
+| 7 | Utilitários | [utilitarios](utilitarios/) | prototipo | sim | sim | sim | sim | [site](utilitarios/prototipo/index.html) e [Stitch](utilitarios/prototipo/stitch/index.html) | não | não | na pasta |
 | 8 | Nexus Core | [nexus-core](nexus-core/) | prototipo | sim | sim | sim | sim | [index.html](nexus-core/prototipo/index.html) | sim | não | não |
-| 9 | Estante | [estante](estante/) | prototipo | sim | sim | sim | sim | [estante.html](estante/prototipo/estante.html) | não | não | não |
-| 10 | Imaji (cafe) | [cafe](cafe/) | prototipo | sim | sim | sim | sim | [cliente](cafe/prototipo/imaji-customer-app.html) e [painel](cafe/prototipo/imaji-dashboard.html) | não | não | não |
-| 11 | Anil | [anil](anil/) | especificado | sim | sim | sim | não | não tem | não | sim | não |
-| 12 | Geração Sonora | [geracaosonora](geracaosonora/) | prototipo | sim | sim | sim | não | [geracaosonora.html](geracaosonora/prototipo/geracaosonora.html) | não | não | não |
-| 13 | Music School Admin | [music-school-admin](music-school-admin/) | especificado | sim | sim | sim | não | [music-school-admin.html](music-school-admin/prototipo/music-school-admin.html) | não | sim | não |
-| 14 | Anagennisi | [anagennesi](anagennesi/) | ideia | sim | sim | sim | não | [anagennisi.html](anagennesi/prototipo/anagennisi.html) | não | não | não |
+| 9 | Estante | [estante](estante/) | prototipo | sim | sim | sim | sim | [celular](estante/prototipo/index.html) e [web](estante/prototipo/web/index.html) | sim | não | não |
+| 10 | Imaji (cafe) | [cafe](cafe/) | prototipo | sim | sim | sim | sim | [cliente](cafe/prototipo/index.html) e [painel](cafe/prototipo/painel/index.html) | sim | não | não |
+| 11 | Anil | [anil](anil/) | especificado | sim | sim | sim | não | [celular](anil/prototipo/index.html) e [web](anil/prototipo/web/index.html) | sim | sim | não |
+| 12 | Geração Sonora | [geracaosonora](geracaosonora/) | prototipo | sim | sim | sim | não | [index.html](geracaosonora/prototipo/index.html) | sim | não | não |
+| 13 | Music School Admin | [music-school-admin](music-school-admin/) | especificado | sim | sim | sim | não | [web](music-school-admin/prototipo/index.html) e [mobile](music-school-admin/prototipo/mobile/index.html) | sim | sim | não |
+| 14 | Anagennisi | [anagennesi](anagennesi/) | ideia | sim | sim | sim | não | [index.html](anagennesi/prototipo/index.html) | sim | não | não |
 | 15 | Progride | [progride](progride/) | pausado | sim | sim | não | não | [index.html](progride/prototipo/index.html) | não | não | no protótipo |
 
 ## Como ler as colunas

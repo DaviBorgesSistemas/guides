@@ -1,0 +1,573 @@
+<!DOCTYPE html><html lang="pt-BR"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Conversor de medidas — Utilitários</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'brand': '#0F7A5A',
+        'brand-deep': '#0A4B3A',
+        'tool-autofin': '#0F9D54',
+        'tool-combustivel-tile': '#D97706',
+        'tool-combustivel': '#B45309',
+        'tool-parcelar': '#2563EB',
+        'tool-rachar': '#C2415B',
+        'tool-santo-novela': '#7C5CD6',
+        'tool-dias': '#0E7490',
+        'tool-pomodoro': '#4338CA',
+        'tool-sorteio': '#A21CAF',
+        'tool-dado': '#4D7C0F',
+        'tool-conversor': '#475569',
+        'tool-imc': '#A41F56',
+        'tool-viagem': '#7C4521',
+        'light-background': '#EAF0EE',
+        'light-surface': '#FFFFFF',
+        'light-surface-variant': '#F3F6F5',
+        'light-outline': '#BCCAC6',
+        'light-outline-variant': '#DCE5E2',
+        'light-primary': '#1B2A2E',
+        'light-on-primary': '#FFFFFF',
+        'light-on-surface': '#1B2A2E',
+        'light-on-surface-variant': '#526367',
+        'light-success': '#09723D',
+        'light-on-success': '#FFFFFF',
+        'light-warning': '#A34A07',
+        'light-on-warning': '#FFFFFF',
+        'light-danger': '#B83550',
+        'light-on-danger': '#FFFFFF',
+        'light-info': '#2563EB',
+        'light-on-info': '#FFFFFF',
+        'dark-background': '#1F2A2F',
+        'dark-surface': '#2A373D',
+        'dark-surface-variant': '#34444B',
+        'dark-outline': '#52656D',
+        'dark-outline-variant': '#3D4E56',
+        'dark-primary': '#EEF3F2',
+        'dark-on-primary': '#1B2A2E',
+        'dark-on-surface': '#EEF3F2',
+        'dark-on-surface-variant': '#A8B8BD',
+        'dark-success': '#35D585',
+        'dark-on-success': '#0B2618',
+        'dark-warning': '#F5B44A',
+        'dark-on-warning': '#2A1903',
+        'dark-danger': '#FF8FA5',
+        'dark-on-danger': '#330A14',
+        'dark-info': '#7EB0FF',
+        'dark-on-info': '#0A1D3D',
+        'dark-tool-autofin': '#82CCA6',
+        'dark-tool-combustivel': '#D9A67D',
+        'dark-tool-parcelar': '#8DADF5',
+        'dark-tool-rachar': '#E09BA9',
+        'dark-tool-santo-novela': '#BBA8EA',
+        'dark-tool-dias': '#82B8C6',
+        'dark-tool-pomodoro': '#9C96E4',
+        'dark-tool-sorteio': '#CF87D6',
+        'dark-tool-dado': '#A2BA82',
+        'dark-tool-conversor': '#9FA7B1',
+        'dark-tool-imc': '#D08B9F',
+        'dark-tool-viagem': '#BA9C89',
+      },
+      borderRadius: {
+        'input': '10px',
+        'tile': '14px',
+        'card': '18px',
+        'hero': '24px',
+        'full': '9999px',
+      },
+      spacing: {
+        'xs': '4px',
+        'sm': '8px',
+        'md': '12px',
+        'lg': '16px',
+        'xl': '24px',
+        '2xl': '32px',
+        '3xl': '48px',
+        '4xl': '64px',
+      },
+      fontFamily: {
+        'display': ['"system-ui"', 'sans-serif'],
+        'headline': ['"system-ui"', 'sans-serif'],
+        'title': ['"system-ui"', 'sans-serif'],
+        'body': ['"system-ui"', 'sans-serif'],
+        'label': ['"system-ui"', 'sans-serif'],
+      },
+      fontSize: {
+        'display-lg': ['48px', { lineHeight: '52px', letterSpacing: '-0.03em', fontWeight: '700' }],
+        'display-lg-mobile': ['32px', { lineHeight: '36px', letterSpacing: '-0.03em', fontWeight: '700' }],
+        'display-md': ['40px', { lineHeight: '44px', letterSpacing: '-0.02em', fontWeight: '700' }],
+        'display-md-mobile': ['32px', { lineHeight: '36px', letterSpacing: '-0.02em', fontWeight: '700' }],
+        'headline-lg': ['30px', { lineHeight: '36px', letterSpacing: '-0.03em', fontWeight: '700' }],
+        'headline-md': ['22px', { lineHeight: '28px', letterSpacing: '-0.02em', fontWeight: '700' }],
+        'title-md': ['18px', { lineHeight: '24px', letterSpacing: '-0.01em', fontWeight: '600' }],
+        'body-lg': ['16px', { lineHeight: '25px', letterSpacing: '0em', fontWeight: '400' }],
+        'body-md': ['15px', { lineHeight: '23px', letterSpacing: '0em', fontWeight: '400' }],
+        'label-lg': ['14px', { lineHeight: '20px', letterSpacing: '0em', fontWeight: '600' }],
+        'body-sm': ['13px', { lineHeight: '18px', letterSpacing: '0em', fontWeight: '400' }],
+        'label-sm': ['12px', { lineHeight: '16px', letterSpacing: '0.1em', fontWeight: '700' }],
+      },
+      transitionDuration: {
+        'state-change': '120ms',
+        'arrow-nudge': '150ms',
+        'card-enter': '220ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'arrow-nudge': '0ms',
+        'card-enter': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'arrow-nudge': 'ease-out',
+        'card-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <script src="https://unpkg.com/lucide@latest"></script>
+  <script>
+    let dataBase = 1024;
+
+    const CATEGORIES = {
+      comprimento: {
+        note: 'Polegada, pé, jarda e milha seguem o acordo internacional de 1959: 1 pol = 2,54 cm exatos, 1 pé = 12 pol, 1 jarda = 3 pés, 1 milha = 5.280 pés.',
+        defaultFrom: 'km',
+        defaultTo: 'mi',
+        units: [
+          { id: 'mm', name: 'milímetro', factor: 0.001 },
+          { id: 'cm', name: 'centímetro', factor: 0.01 },
+          { id: 'm', name: 'metro', factor: 1 },
+          { id: 'km', name: 'quilômetro', factor: 1000 },
+          { id: 'pol', name: 'polegada', factor: 0.0254 },
+          { id: 'pé', name: 'pé', factor: 0.3048 },
+          { id: 'jd', name: 'jarda', factor: 0.9144 },
+          { id: 'mi', name: 'milha', factor: 1609.344 }
+        ]
+      },
+      massa: {
+        note: 'Libra (lb) e onça (oz) seguem o padrão avoirdupois internacional: 1 lb = 453,59237 g.',
+        defaultFrom: 'kg',
+        defaultTo: 'lb',
+        units: [
+          { id: 'mg', name: 'miligrama', factor: 0.000001 },
+          { id: 'g', name: 'grama', factor: 0.001 },
+          { id: 'kg', name: 'quilograma', factor: 1 },
+          { id: 't', name: 'tonelada', factor: 1000 },
+          { id: 'oz', name: 'onça', factor: 0.028349523125 },
+          { id: 'lb', name: 'libra', factor: 0.45359237 }
+        ]
+      },
+      volume: {
+        note: 'Galão americano (gal) equivale a 3,785411784 litros.',
+        defaultFrom: 'L',
+        defaultTo: 'gal',
+        units: [
+          { id: 'mL', name: 'mililitro', factor: 0.001 },
+          { id: 'L', name: 'litro', factor: 1 },
+          { id: 'm³', name: 'metro cúbico', factor: 1000 },
+          { id: 'fl oz', name: 'onça líquida', factor: 0.0295735295625 },
+          { id: 'gal', name: 'galão (EUA)', factor: 3.785411784 }
+        ]
+      },
+      area: {
+        note: '1 hectare = 10.000 m². 1 acre = 4.046,8564224 m².',
+        defaultFrom: 'm²',
+        defaultTo: 'ha',
+        units: [
+          { id: 'cm²', name: 'centímetro quadrado', factor: 0.0001 },
+          { id: 'm²', name: 'metro quadrado', factor: 1 },
+          { id: 'ha', name: 'hectare', factor: 10000 },
+          { id: 'km²', name: 'quilômetro quadrado', factor: 1000000 },
+          { id: 'ac', name: 'acre', factor: 4046.8564224 }
+        ]
+      },
+      velocidade: {
+        note: '1 nó = 1,852 km/h exatos.',
+        defaultFrom: 'km/h',
+        defaultTo: 'mph',
+        units: [
+          { id: 'm/s', name: 'metro por segundo', factor: 1 },
+          { id: 'km/h', name: 'quilômetro por hora', factor: 1 / 3.6 },
+          { id: 'mph', name: 'milha por hora', factor: 0.44704 },
+          { id: 'nó', name: 'nó', factor: 1852 / 3600 }
+        ]
+      },
+      temperatura: {
+        note: 'Conversão exata entre Celsius, Fahrenheit e Kelvin.',
+        defaultFrom: '°C',
+        defaultTo: '°F',
+        units: [
+          { id: '°C', name: 'grau Celsius' },
+          { id: '°F', name: 'grau Fahrenheit' },
+          { id: 'K', name: 'kelvin' }
+        ]
+      },
+      tempo: {
+        note: 'Mês e ano médios usam 30 dias e 365 dias.',
+        defaultFrom: 'h',
+        defaultTo: 'min',
+        units: [
+          { id: 's', name: 'segundo', factor: 1 },
+          { id: 'min', name: 'minuto', factor: 60 },
+          { id: 'h', name: 'hora', factor: 3600 },
+          { id: 'dia', name: 'dia', factor: 86400 },
+          { id: 'sem', name: 'semana', factor: 604800 }
+        ]
+      },
+      dados: {
+        note: 'Escolha entre base binária (1024, usada por sistemas operacionais) ou decimal (1000, usada por fabricantes).',
+        defaultFrom: 'GB',
+        defaultTo: 'MB',
+        units: [
+          { id: 'B', name: 'byte', pow: 0 },
+          { id: 'KB', name: 'kilobyte', pow: 1 },
+          { id: 'MB', name: 'megabyte', pow: 2 },
+          { id: 'GB', name: 'gigabyte', pow: 3 },
+          { id: 'TB', name: 'terabyte', pow: 4 }
+        ]
+      },
+      energia: {
+        note: '1 caloria termoquímica = 4,184 J. 1 kWh = 3.600.000 J.',
+        defaultFrom: 'kcal',
+        defaultTo: 'kJ',
+        units: [
+          { id: 'J', name: 'joule', factor: 1 },
+          { id: 'kJ', name: 'quilojoule', factor: 1000 },
+          { id: 'kcal', name: 'quilocaloria', factor: 4184 },
+          { id: 'kWh', name: 'quilowatt-hora', factor: 3600000 }
+        ]
+      },
+      pressao: {
+        note: '1 atm = 101.325 Pa. 1 bar = 100.000 Pa.',
+        defaultFrom: 'bar',
+        defaultTo: 'psi',
+        units: [
+          { id: 'Pa', name: 'pascal', factor: 1 },
+          { id: 'kPa', name: 'quilopascal', factor: 1000 },
+          { id: 'bar', name: 'bar', factor: 100000 },
+          { id: 'atm', name: 'atmosfera', factor: 101325 },
+          { id: 'psi', name: 'libra por pol²', factor: 6894.757293168 }
+        ]
+      }
+    };
+
+    document.addEventListener('DOMContentLoaded', () => {
+      lucide.createIcons();
+      populateUnits();
+      updateConversion();
+    });
+
+    function toggleTheme() {
+      const root = document.documentElement;
+      const isDark = root.classList.toggle('dark');
+      document.getElementById('icon-moon').classList.toggle('hidden', isDark);
+      document.getElementById('icon-sun').classList.toggle('hidden', !isDark);
+    }
+
+    function setDataBase(base) {
+      dataBase = base;
+      [1024, 1000].forEach((b) => {
+        const chip = document.getElementById(`base-${b}`);
+        const active = b === base;
+        chip.setAttribute('aria-checked', String(active));
+        if (active) {
+          chip.className = 'inline-flex items-center gap-sm min-h-[44px] px-lg rounded-full border border-transparent bg-light-primary dark:bg-dark-primary text-light-on-primary dark:text-dark-on-primary text-label-lg tabular-nums';
+          chip.querySelector('[data-dot]').className = 'w-2 h-2 rounded-full bg-light-on-primary dark:bg-dark-on-primary shrink-0';
+        } else {
+          chip.className = 'inline-flex items-center gap-sm min-h-[44px] px-lg rounded-full border border-light-outline-variant dark:border-dark-outline-variant bg-light-surface-variant dark:bg-dark-surface-variant text-light-on-surface dark:text-dark-on-surface text-label-lg tabular-nums';
+          chip.querySelector('[data-dot]').className = 'w-2 h-2 rounded-full border border-light-outline dark:border-dark-outline shrink-0';
+        }
+      });
+      updateConversion();
+    }
+
+    function populateUnits() {
+      const catKey = document.getElementById('select-category').value;
+      const cat = CATEGORIES[catKey];
+      const fromEl = document.getElementById('select-from');
+      const toEl = document.getElementById('select-to');
+
+      fromEl.innerHTML = cat.units.map((u) => `<option value="${u.id}">${u.name} (${u.id})</option>`).join('');
+      toEl.innerHTML = cat.units.map((u) => `<option value="${u.id}">${u.name} (${u.id})</option>`).join('');
+      fromEl.value = cat.defaultFrom;
+      toEl.value = cat.defaultTo;
+
+      document.getElementById('unit-note').textContent = cat.note;
+      document.getElementById('data-base-row').classList.toggle('hidden', catKey !== 'dados');
+    }
+
+    function onCategoryChange() {
+      populateUnits();
+      updateConversion();
+    }
+
+    function swapUnits() {
+      const fromEl = document.getElementById('select-from');
+      const toEl = document.getElementById('select-to');
+      const tmp = fromEl.value;
+      fromEl.value = toEl.value;
+      toEl.value = tmp;
+      updateConversion();
+    }
+
+    function parseInputNumber(str) {
+      if (!str) return NaN;
+      const cleaned = str.trim().replace(/\s+/g, '').replace(',', '.');
+      return Number(cleaned);
+    }
+
+    function formatPtNum(num) {
+      if (!isFinite(num)) return '—';
+      if (num === 0) return '0';
+      const rounded = Number(num.toPrecision(10));
+      return rounded.toLocaleString('pt-BR', { maximumFractionDigits: 10 });
+    }
+
+    function convertValue(catKey, val, fromId, toId) {
+      if (catKey === 'temperatura') {
+        let c = val;
+        if (fromId === '°F') c = (val - 32) * (5 / 9);
+        else if (fromId === 'K') c = val - 273.15;
+        if (toId === '°C') return c;
+        if (toId === '°F') return c * (9 / 5) + 32;
+        return c + 273.15;
+      }
+      const cat = CATEGORIES[catKey];
+      const fromUnit = cat.units.find((u) => u.id === fromId);
+      const toUnit = cat.units.find((u) => u.id === toId);
+      if (catKey === 'dados') {
+        const bytes = val * Math.pow(dataBase, fromUnit.pow);
+        return bytes / Math.pow(dataBase, toUnit.pow);
+      }
+      const baseVal = val * fromUnit.factor;
+      return baseVal / toUnit.factor;
+    }
+
+    function updateConversion() {
+      const raw = document.getElementById('input-value').value;
+      const val = parseInputNumber(raw);
+      const filled = document.getElementById('result-filled');
+      const empty = document.getElementById('result-empty');
+
+      if (!raw.trim() || isNaN(val)) {
+        filled.classList.add('hidden');
+        empty.classList.remove('hidden');
+        return;
+      }
+
+      filled.classList.remove('hidden');
+      empty.classList.add('hidden');
+
+      const catKey = document.getElementById('select-category').value;
+      const cat = CATEGORIES[catKey];
+      const fromId = document.getElementById('select-from').value;
+      const toId = document.getElementById('select-to').value;
+      const fromUnit = cat.units.find((u) => u.id === fromId);
+      const toUnit = cat.units.find((u) => u.id === toId);
+
+      const converted = convertValue(catKey, val, fromId, toId);
+      const formattedVal = formatPtNum(val);
+      const formattedRes = formatPtNum(converted);
+
+      document.getElementById('res-equiv').textContent = `${formattedVal} ${fromId} equivale a`;
+      document.getElementById('res-main').textContent = `${formattedRes} ${toId}`;
+      document.getElementById('res-full').textContent = `${formattedVal} ${fromUnit.name} = ${formattedRes} ${toUnit.name}`;
+      document.getElementById('res-list-title').textContent = `${formattedVal} ${fromId} em todas as unidades`;
+
+      const listEl = document.getElementById('res-all-units');
+      listEl.innerHTML = cat.units.map((u) => {
+        const v = formatPtNum(convertValue(catKey, val, fromId, u.id));
+        const isTarget = u.id === toId;
+        return isTarget
+          ? `<div class="px-md py-sm rounded-tile bg-tool-conversor/[0.10] border border-tool-conversor/[0.25] flex items-center justify-between gap-sm text-tool-conversor dark:text-dark-tool-conversor">
+               <span class="text-label-lg" data-design-text-token="label-lg">${u.name} (${u.id})</span>
+               <span class="tabular-nums text-label-lg text-right" data-design-text-token="label-lg">${v}</span>
+             </div>`
+          : `<div class="px-md py-xs flex items-center justify-between gap-sm text-light-on-surface-variant dark:text-dark-on-surface-variant">
+               <span class="text-body-sm" data-design-text-token="body-sm">${u.name} (${u.id})</span>
+               <span class="tabular-nums text-body-sm text-light-on-surface dark:text-dark-on-surface text-right" data-design-text-token="body-sm">${v}</span>
+             </div>`;
+      }).join('');
+    }
+  </script>
+  <style>
+    .tabular-nums { font-variant-numeric: tabular-nums; }
+    .card-shadow {
+      box-shadow: 0 1px 2px rgba(20, 50, 40, 0.05), 0 6px 14px -8px rgba(20, 50, 40, 0.14);
+    }
+    .result-shadow {
+      box-shadow: 0 2px 4px rgba(20, 50, 40, 0.06), 0 18px 32px -18px rgba(20, 50, 40, 0.28);
+    }
+    .dark .card-shadow,
+    .dark .result-shadow {
+      box-shadow: none;
+    }
+  </style>
+</head>
+<body class="bg-light-background dark:bg-dark-background text-light-on-surface dark:text-dark-on-surface font-body antialiased min-h-[884px]" data-stitch-vh="min-h-[884px]===min-h-screen">
+
+  <!-- Sticky Header -->
+  <header class="sticky top-0 z-30 h-16 bg-light-surface/95 dark:bg-dark-surface/95 backdrop-blur-sm border-b border-light-outline-variant dark:border-dark-outline-variant">
+    <div class="px-lg h-full flex items-center justify-between gap-sm">
+      <div class="flex items-center gap-sm min-w-0">
+        <a href="../home/HomeMobile.html" aria-label="Voltar para Utilitários" class="inline-flex items-center justify-center w-8 h-8 shrink-0 rounded-input bg-light-primary dark:bg-dark-primary text-light-on-primary dark:text-dark-on-primary">
+          <i data-lucide="layout-grid" class="w-4 h-4" stroke-width="1.75" aria-hidden="true"></i>
+        </a>
+        <span class="text-light-on-surface-variant dark:text-dark-on-surface-variant shrink-0" aria-hidden="true">›</span>
+        <span class="text-title-md text-light-on-surface dark:text-dark-on-surface truncate" data-design-text-token="title-md">Conversor de medidas</span>
+      </div>
+      <button type="button" onclick="toggleTheme()" aria-label="Alternar tema claro e escuro" class="inline-flex items-center justify-center w-11 h-11 shrink-0 rounded-full bg-light-surface-variant dark:bg-dark-surface-variant text-light-on-surface dark:text-dark-on-surface border border-light-outline-variant dark:border-dark-outline-variant">
+        <span id="icon-moon"><i data-lucide="moon" class="w-5 h-5" stroke-width="1.75" aria-hidden="true"></i></span>
+        <span id="icon-sun" class="hidden"><i data-lucide="sun" class="w-5 h-5" stroke-width="1.75" aria-hidden="true"></i></span>
+      </button>
+    </div>
+  </header>
+
+  <main class="px-lg py-lg space-y-lg">
+
+    <!-- Ghost pill voltar -->
+    <div>
+      <a href="../home/HomeMobile.html" class="inline-flex items-center gap-xs min-h-[44px] px-md rounded-full text-label-lg text-light-on-surface-variant dark:text-dark-on-surface-variant hover:text-light-on-surface" data-design-text-token="label-lg">
+        <span aria-hidden="true">←</span>
+        <span>Utilitários</span>
+      </a>
+    </div>
+
+    <!-- Page Head -->
+    <section class="space-y-md">
+      <div class="w-14 h-14 rounded-tile bg-tool-conversor/[0.13] border border-tool-conversor/[0.22] flex items-center justify-center text-tool-conversor dark:text-dark-tool-conversor">
+        <i data-lucide="ruler" class="w-6 h-6" stroke-width="1.75" aria-hidden="true"></i>
+      </div>
+      <div class="space-y-xs">
+        <p class="uppercase text-label-sm text-tool-conversor dark:text-dark-tool-conversor" data-design-text-token="label-sm">Medidas</p>
+        <h1 class="text-headline-lg text-light-on-surface dark:text-dark-on-surface" data-design-text-token="headline-lg">Conversor de medidas</h1>
+        <p class="text-body-md text-light-on-surface-variant dark:text-dark-on-surface-variant text-pretty" data-design-text-token="body-md">
+          Comprimento, peso, volume, temperatura e mais, com o resultado na hora.
+        </p>
+      </div>
+    </section>
+
+    <!-- Card O que converter -->
+    <section class="bg-light-surface dark:bg-dark-surface border border-light-outline-variant dark:border-dark-outline-variant rounded-card p-lg card-shadow space-y-md">
+      <h2 class="text-title-md text-light-on-surface dark:text-dark-on-surface" data-design-text-token="title-md">O que converter</h2>
+
+      <label class="block">
+        <span class="block text-label-lg text-light-on-surface dark:text-dark-on-surface mb-xs" data-design-text-token="label-lg">Categoria</span>
+        <div class="relative">
+          <select id="select-category" onchange="onCategoryChange()" class="w-full min-h-[48px] pl-md pr-xl rounded-input bg-light-surface-variant dark:bg-dark-surface-variant border border-light-outline dark:border-dark-outline text-body-lg text-light-on-surface dark:text-dark-on-surface appearance-none focus:bg-light-surface focus:border-tool-conversor focus:ring-2 focus:ring-tool-conversor/25">
+            <option value="comprimento" selected>Comprimento</option>
+            <option value="massa">Massa</option>
+            <option value="volume">Volume</option>
+            <option value="area">Área</option>
+            <option value="velocidade">Velocidade</option>
+            <option value="temperatura">Temperatura</option>
+            <option value="tempo">Tempo</option>
+            <option value="dados">Dados</option>
+            <option value="energia">Energia</option>
+            <option value="pressao">Pressão</option>
+          </select>
+          <i data-lucide="chevron-down" class="pointer-events-none w-4 h-4 text-light-on-surface-variant dark:text-dark-on-surface-variant absolute right-md top-1/2 -translate-y-1/2" stroke-width="1.75" aria-hidden="true"></i>
+        </div>
+      </label>
+
+      <!-- Chips de base (apenas categoria Dados) -->
+      <div id="data-base-row" class="hidden space-y-xs">
+        <p class="uppercase text-label-sm text-light-on-surface-variant dark:text-dark-on-surface-variant" data-design-text-token="label-sm">Base</p>
+        <div role="radiogroup" aria-label="Base de dados" class="flex flex-wrap gap-sm">
+          <button id="base-1024" type="button" role="radio" aria-checked="true" onclick="setDataBase(1024)" class="inline-flex items-center gap-sm min-h-[44px] px-lg rounded-full border border-transparent bg-light-primary dark:bg-dark-primary text-light-on-primary dark:text-dark-on-primary text-label-lg tabular-nums">
+            <span data-dot class="w-2 h-2 rounded-full bg-light-on-primary dark:bg-dark-on-primary shrink-0" aria-hidden="true"></span>
+            <span>1024</span>
+          </button>
+          <button id="base-1000" type="button" role="radio" aria-checked="false" onclick="setDataBase(1000)" class="inline-flex items-center gap-sm min-h-[44px] px-lg rounded-full border border-light-outline-variant dark:border-dark-outline-variant bg-light-surface-variant dark:bg-dark-surface-variant text-light-on-surface dark:text-dark-on-surface text-label-lg tabular-nums">
+            <span data-dot class="w-2 h-2 rounded-full border border-light-outline dark:border-dark-outline shrink-0" aria-hidden="true"></span>
+            <span>1000</span>
+          </button>
+        </div>
+      </div>
+
+      <div class="space-y-xs">
+        <label for="input-value" class="block text-label-lg text-light-on-surface dark:text-dark-on-surface" data-design-text-token="label-lg">Valor</label>
+        <input id="input-value" type="text" inputmode="decimal" value="10" placeholder="1" oninput="updateConversion()" class="tabular-nums w-full min-h-[48px] px-md rounded-input bg-light-surface-variant dark:bg-dark-surface-variant border border-light-outline dark:border-dark-outline text-body-lg text-light-on-surface dark:text-dark-on-surface focus:bg-light-surface focus:border-tool-conversor focus:ring-2 focus:ring-tool-conversor/25">
+        <p class="text-body-sm text-light-on-surface-variant dark:text-dark-on-surface-variant" data-design-text-token="body-sm">Vírgula ou ponto como decimal: 2,5 ou 2.5.</p>
+      </div>
+
+      <!-- Par De / Trocar / Para -->
+      <div class="space-y-xs">
+        <div class="grid grid-cols-[1fr_44px_1fr] gap-sm items-end">
+          <label class="block min-w-0">
+            <span class="block text-label-lg text-light-on-surface dark:text-dark-on-surface mb-xs" data-design-text-token="label-lg">De</span>
+            <div class="relative">
+              <select id="select-from" onchange="updateConversion()" class="w-full min-h-[48px] pl-sm pr-lg rounded-input bg-light-surface-variant dark:bg-dark-surface-variant border border-light-outline dark:border-dark-outline text-body-md text-light-on-surface dark:text-dark-on-surface appearance-none focus:bg-light-surface focus:border-tool-conversor focus:ring-2 focus:ring-tool-conversor/25"></select>
+              <i data-lucide="chevron-down" class="pointer-events-none w-4 h-4 text-light-on-surface-variant dark:text-dark-on-surface-variant absolute right-sm top-1/2 -translate-y-1/2" stroke-width="1.75" aria-hidden="true"></i>
+            </div>
+          </label>
+
+          <button type="button" onclick="swapUnits()" aria-label="Trocar as unidades de lugar" class="inline-flex items-center justify-center w-11 h-11 mb-1 rounded-full bg-light-surface-variant dark:bg-dark-surface-variant border border-light-outline-variant dark:border-dark-outline-variant text-light-on-surface dark:text-dark-on-surface hover:border-light-outline">
+            <i data-lucide="arrow-left-right" class="w-4 h-4" stroke-width="1.75" aria-hidden="true"></i>
+          </button>
+
+          <label class="block min-w-0">
+            <span class="block text-label-lg text-light-on-surface dark:text-dark-on-surface mb-xs" data-design-text-token="label-lg">Para</span>
+            <div class="relative">
+              <select id="select-to" onchange="updateConversion()" class="w-full min-h-[48px] pl-sm pr-lg rounded-input bg-light-surface-variant dark:bg-dark-surface-variant border border-light-outline dark:border-dark-outline text-body-md text-light-on-surface dark:text-dark-on-surface appearance-none focus:bg-light-surface focus:border-tool-conversor focus:ring-2 focus:ring-tool-conversor/25"></select>
+              <i data-lucide="chevron-down" class="pointer-events-none w-4 h-4 text-light-on-surface-variant dark:text-dark-on-surface-variant absolute right-sm top-1/2 -translate-y-1/2" stroke-width="1.75" aria-hidden="true"></i>
+            </div>
+          </label>
+        </div>
+
+        <p id="unit-note" class="text-body-sm text-light-on-surface-variant dark:text-dark-on-surface-variant text-pretty pt-xs" data-design-text-token="body-sm">
+          Polegada, pé, jarda e milha seguem o acordo internacional de 1959: 1 pol = 2,54 cm exatos, 1 pé = 12 pol, 1 jarda = 3 pés, 1 milha = 5.280 pés.
+        </p>
+      </div>
+    </section>
+
+    <!-- Result Card (borda superior 4px ardósia) -->
+    <section class="bg-light-surface dark:bg-dark-surface border border-light-outline-variant dark:border-dark-outline-variant border-t-4 border-t-tool-conversor dark:border-t-dark-tool-conversor rounded-card p-lg result-shadow space-y-md">
+      <span class="block uppercase text-label-sm text-tool-conversor dark:text-dark-tool-conversor" data-design-text-token="label-sm">Resultado</span>
+
+      <!-- Resultado preenchido -->
+      <div id="result-filled" class="space-y-md">
+        <div class="space-y-xs">
+          <p id="res-equiv" class="tabular-nums text-body-md text-light-on-surface dark:text-dark-on-surface" data-design-text-token="body-md">10 km equivale a</p>
+          <p id="res-main" class="tabular-nums text-display-md-mobile text-tool-conversor dark:text-dark-tool-conversor break-words" data-design-text-token="display-md-mobile">6,213711922 mi</p>
+          <p id="res-full" class="tabular-nums text-body-sm text-light-on-surface-variant dark:text-dark-on-surface-variant" data-design-text-token="body-sm">10 quilômetro = 6,213711922 milha</p>
+        </div>
+
+        <div class="space-y-sm pt-xs border-t border-light-outline-variant dark:border-dark-outline-variant">
+          <p id="res-list-title" class="tabular-nums text-label-lg text-light-on-surface dark:text-dark-on-surface" data-design-text-token="label-lg">10 km em todas as unidades</p>
+          <div id="res-all-units" class="space-y-xs"></div>
+        </div>
+      </div>
+
+      <!-- Empty State (oculto por padrão) -->
+      <div id="result-empty" class="hidden rounded-tile border-2 border-dashed border-light-outline dark:border-dark-outline bg-light-surface-variant/60 dark:bg-dark-surface-variant/60 p-lg text-center space-y-sm">
+        <div class="w-11 h-11 rounded-full bg-light-surface dark:bg-dark-surface border border-light-outline-variant dark:border-dark-outline-variant flex items-center justify-center mx-auto text-tool-conversor dark:text-dark-tool-conversor">
+          <i data-lucide="ruler" class="w-5 h-5" stroke-width="1.75" aria-hidden="true"></i>
+        </div>
+        <p class="text-title-md text-light-on-surface dark:text-dark-on-surface" data-design-text-token="title-md">Digite um valor</p>
+        <p class="text-body-sm text-light-on-surface-variant dark:text-dark-on-surface-variant text-pretty" data-design-text-token="body-sm">
+          A conversão aparece aqui, na hora, conforme você digita.
+        </p>
+      </div>
+    </section>
+
+  </main>
+
+
+
+<style>html,body{scrollbar-width:none;-ms-overflow-style:none}::-webkit-scrollbar{display:none;width:0;height:0}</style><script>(function(){
+var R=[["homemobile.html","inicio"],["autofinresultadomobile.html","autofin_resultado"],["autofinimovelmobile.html","autofin_imovel"],["autofinmobile.html","autofin"],["#autofin","autofin"],["#parcelar","parcelar"],["#rachar","rachar"],["#combustivel","combustivel"],["#viagem","viagem"],["#dias","dias"],["#pomodoro","pomodoro"],["#santo-novela","santo_novela"],["#sorteio","sorteio"],["#dado","dado"],["#imc","imc"],["#conversor","conversor"]],A=null;
+function n(s){return (s||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/\s+/g,' ').trim().toLowerCase()}
+function go(t){if(parent!==window)parent.postMessage({beatspan:'go',to:t},'*');else if(t!=='back')location.href=t+'.html';else history.back()}
+document.addEventListener('click',function(e){var el=e.target.closest('button,a');if(!el)return;
+ var t=n(el.textContent)+' '+n(el.getAttribute('href')||'');
+ for(var i=0;i<R.length;i++){if(t.indexOf(n(R[i][0]))>=0){e.preventDefault();go(R[i][1]);return}}
+ var hr=el.getAttribute('href')||'';if(el.tagName==='A'&&!(hr.length>1&&hr[0]==='#'))e.preventDefault()});
+if(A)addEventListener("load",function(){setTimeout(function(){go(A[1])},A[0])});
+})()</script></body></html>

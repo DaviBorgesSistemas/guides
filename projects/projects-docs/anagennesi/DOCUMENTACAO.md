@@ -8,7 +8,7 @@
 | Atualizado em | 2026-12-10 |
 | Plataforma | App mobile (framework não decidido) |
 | Stack | Não definida. O Google Stitch gera só a aparência (HTML e Tailwind estático) |
-| Código | protótipo HTML navegável em [prototipo/anagennisi.html](prototipo/anagennisi.html) (sem código de produção) |
+| Código | protótipo HTML navegável em [prototipo/index.html](prototipo/index.html) (sem código de produção) |
 
 > **Fonte:** o [STITCH-PROMPTS.md](STITCH-PROMPTS.md), gerado pela skill `/gerar-prompt-stitch`. É um pacote de prompts que redesenha (2018 para 2026) e expande o app de uma comunidade de igreja. **As telas geradas no Stitch (25 PNG) estão em [design/telas/](design/telas/); não há código de produção.** A pasta se chama `anagennesi` (kebab-case), mas os prompts e a [ORDEM-PROJETOS.md](../../ORDEM-PROJETOS.md) usam `Anagennisi`; este documento segue a grafia dos prompts. A triagem da seção 2 é **proposta**.
 
@@ -99,7 +99,7 @@ Os hex marcados como proposta são meus; o prompt descreve as cores só em palav
 
 ## 7. Como rodar ou visualizar
 
-Abrir [prototipo/anagennisi.html](prototipo/anagennisi.html) no navegador (arquivo único, sem build; dados fictícios salvos em `localStorage`, chave `anagennisi.v1`). Em telas largas aparece a moldura de celular com atalhos por hash (`#home`, `#devotional`, `#events`, `#reset` para reiniciar a demo). Para gerar as telas no Stitch: colar o Prompt Mestre (seção 0) no Google Stitch e depois um prompt de tela por vez, no mesmo projeto. O resultado é HTML e Tailwind estáticos.
+Abrir [prototipo/index.html](prototipo/index.html) no navegador (montado com as telas do Stitch por scripts/prototipo/stitch-proto.mjs, sem build; moldura de celular, atalhos por hash como `#home_anagennisi`). Para gerar as telas no Stitch: colar o Prompt Mestre (seção 0) no Google Stitch e depois um prompt de tela por vez, no mesmo projeto. O resultado é HTML e Tailwind estáticos.
 
 ## 8. Roteiro
 

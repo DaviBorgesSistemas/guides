@@ -1,0 +1,535 @@
+<!DOCTYPE html><html lang="pt-BR"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Metas — Estante</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'primary': '#143A7A',
+        'on-primary': '#FFFFFF',
+        'primary-container': '#DCE6F8',
+        'on-primary-container': '#143A7A',
+        'surface': '#FFFFFF',
+        'on-surface': '#1A2744',
+        'surface-container': '#EEF3FC',
+        'on-surface-variant': '#5A667E',
+        'outline': '#E2E9F5',
+        'outline-variant': '#E2E9F5',
+        'icon-muted': '#7A869E',
+        'accent': '#F0A23B',
+        'on-accent': '#1A2744',
+        'accent-container': '#FDEFD9',
+        'on-accent-container': '#663E00',
+        'error': '#C2412D',
+        'on-error': '#FFFFFF',
+        'dark-primary': '#8EB1F3',
+        'dark-on-primary': '#0A1734',
+        'dark-primary-container': '#1D2D4F',
+        'dark-on-primary-container': '#8EB1F3',
+        'dark-surface': '#0A1120',
+        'dark-on-surface': '#E5EBF7',
+        'dark-surface-container': '#131D31',
+        'dark-on-surface-variant': '#93A0BA',
+        'dark-outline': '#22304B',
+        'dark-icon-muted': '#93A0BA',
+        'dark-accent': '#F5B35A',
+        'dark-accent-container': '#3A2E14',
+        'dark-on-accent-container': '#F5B35A',
+        'dark-error': '#EF8A78',
+      },
+      borderRadius: {
+        'sm': '6px',
+        'md': '10px',
+        'lg': '16px',
+        'xl': '20px',
+        'full': '9999px',
+      },
+      spacing: {
+        'gutter-xs': '4px',
+        'gutter-sm': '8px',
+        'card-gap': '12px',
+        'page-margin': '16px',
+        'gutter-md': '16px',
+        'gutter-lg': '24px',
+        'gutter-xl': '32px',
+      },
+      fontFamily: {
+        'headline': ['"Plus Jakarta Sans"', 'sans-serif'],
+        'title': ['"Lora"', 'sans-serif'],
+        'body': ['"Plus Jakarta Sans"', 'sans-serif'],
+        'label': ['"Plus Jakarta Sans"', 'sans-serif'],
+      },
+      fontSize: {
+        'headline-lg': ['24px', { lineHeight: '32px', letterSpacing: '-0.4px', fontWeight: '700' }],
+        'book-title-lg': ['20px', { lineHeight: '26px', letterSpacing: '-0.2px', fontWeight: '700' }],
+        'book-title-sm': ['14px', { lineHeight: '19px', letterSpacing: '0px', fontWeight: '600' }],
+        'title-md': ['17px', { lineHeight: '24px', letterSpacing: '-0.2px', fontWeight: '700' }],
+        'body-lg': ['15px', { lineHeight: '22px', letterSpacing: '0px', fontWeight: '500' }],
+        'body-md': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-sm': ['13px', { lineHeight: '18px', letterSpacing: '0px', fontWeight: '500' }],
+        'label-lg': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '600' }],
+        'label-md': ['12px', { lineHeight: '16px', letterSpacing: '0px', fontWeight: '600' }],
+        'label-sm': ['11px', { lineHeight: '14px', letterSpacing: '0.7px', fontWeight: '700' }],
+      },
+      transitionDuration: {
+        'state-change': '150ms',
+        'surface-enter': '250ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'surface-enter': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'surface-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Lora:ital,wght@0,600;0,700;1,600&amp;family=Plus+Jakarta+Sans:wght@400;500;600;700;800&amp;display=swap" rel="stylesheet">
+  <style>
+    [hidden] { display: none !important; }
+  </style>
+</head>
+<body class="bg-surface text-on-surface font-body antialiased selection:bg-primary-container selection:text-primary">
+
+  <div class="min-h-[884px] flex flex-col min-[900px]:flex-row bg-surface" data-stitch-vh="min-h-[884px]===min-h-screen">
+
+    <!-- Desktop Sidebar (>= 900px) — Shell parity -->
+    <aside class="hidden min-[900px]:flex min-[900px]:flex-col min-[900px]:justify-between min-[900px]:w-64 min-[900px]:shrink-0 min-[900px]:min-h-[884px] min-[900px]:border-r min-[900px]:border-outline min-[900px]:bg-surface min-[900px]:p-gutter-md min-[900px]:sticky min-[900px]:top-0" data-stitch-vh="min-[900px]:min-h-[884px]===min-[900px]:min-h-screen">
+      <div class="flex flex-col gap-gutter-lg">
+        <!-- Brand Logo -->
+        <div class="flex items-center gap-gutter-sm px-gutter-xs pt-gutter-xs">
+          <div class="w-9 h-9 rounded-md bg-primary text-on-primary flex items-center justify-center shrink-0">
+            <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M4 19.5v-15A2.5 2.5 0 0 1 6.5 2H20v20H6.5a2.5 2.5 0 0 1 0-5H20"></path>
+            </svg>
+          </div>
+          <span data-design-text-token="title-md" class="font-headline text-title-md text-primary tracking-tight">Estante</span>
+        </div>
+
+        <!-- Primary Action: Buscar livro -->
+        <a href="../buscar/Buscar.html" class="w-full inline-flex items-center justify-center gap-gutter-sm rounded-full bg-primary text-on-primary px-gutter-md py-gutter-sm font-label text-label-lg transition-opacity duration-state-change ease-state-change hover:opacity-90">
+          <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <circle cx="11" cy="11" r="7"></circle>
+            <path d="m20 20-3.5-3.5"></path>
+          </svg>
+          <span data-design-text-token="label-lg">Buscar livro</span>
+        </a>
+
+        <!-- Sidebar Navigation -->
+        <nav aria-label="Navegação principal" class="flex flex-col gap-gutter-xs">
+          <a href="../inicio/Inicio.html" class="flex items-center gap-gutter-sm rounded-full text-on-surface-variant hover:bg-surface-container px-gutter-md py-gutter-sm font-label text-label-lg transition-colors duration-state-change ease-state-change">
+            <svg class="w-5 h-5 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="m3 10 9-7 9 7v10a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"></path>
+              <path d="M9 22V12h6v10"></path>
+            </svg>
+            <span data-design-text-token="label-lg">Início</span>
+          </a>
+          <a href="../estante/Estante.html" class="flex items-center gap-gutter-sm rounded-full text-on-surface-variant hover:bg-surface-container px-gutter-md py-gutter-sm font-label text-label-lg transition-colors duration-state-change ease-state-change">
+            <svg class="w-5 h-5 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M4 19.5v-15A2.5 2.5 0 0 1 6.5 2H20v20H6.5a2.5 2.5 0 0 1 0-5H20"></path>
+            </svg>
+            <span data-design-text-token="label-lg">Estante</span>
+          </a>
+          <a href="#social" class="flex items-center gap-gutter-sm rounded-full text-on-surface-variant hover:bg-surface-container px-gutter-md py-gutter-sm font-label text-label-lg transition-colors duration-state-change ease-state-change">
+            <svg class="w-5 h-5 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"></path>
+              <circle cx="9" cy="7" r="4"></circle>
+              <path d="M22 21v-2a4 4 0 0 0-3-3.87"></path>
+              <path d="M16 3.13a4 4 0 0 1 0 7.75"></path>
+            </svg>
+            <span data-design-text-token="label-lg">Social</span>
+          </a>
+          <a href="#metas" aria-current="page" class="flex items-center gap-gutter-sm rounded-full bg-primary-container text-primary px-gutter-md py-gutter-sm font-label text-label-lg">
+            <svg class="w-5 h-5 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <circle cx="12" cy="12" r="9"></circle>
+              <circle cx="12" cy="12" r="5"></circle>
+              <circle cx="12" cy="12" r="1"></circle>
+            </svg>
+            <span data-design-text-token="label-lg">Metas</span>
+          </a>
+          <a href="#perfil" class="flex items-center gap-gutter-sm rounded-full text-on-surface-variant hover:bg-surface-container px-gutter-md py-gutter-sm font-label text-label-lg transition-colors duration-state-change ease-state-change">
+            <svg class="w-5 h-5 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <circle cx="12" cy="8" r="4"></circle>
+              <path d="M20 21a8 8 0 0 0-16 0"></path>
+            </svg>
+            <span data-design-text-token="label-lg">Perfil</span>
+          </a>
+        </nav>
+      </div>
+
+      <!-- Theme toggle pinned at bottom -->
+      <div class="pt-gutter-md border-t border-outline">
+        <button type="button" class="w-full flex items-center justify-between rounded-full bg-surface-container border border-outline px-gutter-md py-gutter-sm text-on-surface-variant hover:text-on-surface transition-colors duration-state-change ease-state-change">
+          <span class="flex items-center gap-gutter-sm">
+            <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <circle cx="12" cy="12" r="4"></circle>
+              <path d="M12 2v2"></path><path d="M12 20v2"></path><path d="m4.93 4.93 1.41 1.41"></path><path d="m17.66 17.66 1.41 1.41"></path><path d="M2 12h2"></path><path d="M20 12h2"></path><path d="m6.34 17.66-1.41 1.41"></path><path d="m19.07 4.93-1.41 1.41"></path>
+            </svg>
+            <span data-design-text-token="label-md" class="font-label text-label-md">Tema claro</span>
+          </span>
+          <span class="w-8 h-4 rounded-full bg-primary-container relative inline-flex items-center px-0.5">
+            <span class="w-3 h-3 rounded-full bg-primary"></span>
+          </span>
+        </button>
+      </div>
+    </aside>
+
+    <!-- Main Content -->
+    <main class="flex-1 w-full max-w-2xl mx-auto px-page-margin pt-gutter-md pb-28 min-[900px]:pb-gutter-xl flex flex-col gap-gutter-md">
+
+      <!-- Header -->
+      <header class="flex items-center justify-between gap-gutter-sm pt-gutter-xs">
+        <h1 data-design-text-token="headline-lg" class="font-headline text-headline-lg text-primary">Metas</h1>
+        <button type="button" data-design-text-token="label-md" class="font-label text-label-md text-primary hover:underline">Editar meta</button>
+      </header>
+
+      <!-- Segmented Tabs -->
+      <div class="flex items-center gap-gutter-sm" role="tablist" aria-label="Visualização de metas">
+        <button id="tab-meta" type="button" role="tab" aria-selected="true" class="flex-1 rounded-full bg-primary text-on-primary px-gutter-md py-gutter-sm font-label text-label-md text-center transition-colors duration-state-change">
+          <span data-design-text-token="label-md">Minha meta</span>
+        </button>
+        <button id="tab-stats" type="button" role="tab" aria-selected="false" class="flex-1 rounded-full bg-surface-container border border-outline text-on-surface-variant px-gutter-md py-gutter-sm font-label text-label-md text-center hover:text-primary transition-colors duration-state-change">
+          <span data-design-text-token="label-md">Estatísticas do ano</span>
+        </button>
+      </div>
+
+      <!-- TAB 1: Minha meta -->
+      <div id="panel-meta" class="flex flex-col gap-card-gap">
+
+        <!-- 1. Hero Card with Large Circular Progress Ring -->
+        <article class="rounded-lg bg-surface-container border border-outline p-gutter-lg shadow-[0_6px_20px_-4px_rgba(20,58,122,0.06)] flex flex-col items-center text-center gap-gutter-sm">
+          <div class="relative w-32 h-32 flex items-center justify-center">
+            <svg class="w-32 h-32 -rotate-90" viewBox="0 0 120 120" aria-hidden="true">
+              <circle cx="60" cy="60" r="50" fill="none" stroke="#DCE6F8" stroke-width="10"></circle>
+              <circle cx="60" cy="60" r="50" fill="none" stroke="#143A7A" stroke-width="10" stroke-linecap="round" stroke-dasharray="314.16" stroke-dashoffset="130.9"></circle>
+            </svg>
+            <div class="absolute inset-0 flex flex-col items-center justify-center">
+              <span data-design-text-token="headline-lg" class="font-headline text-headline-lg text-primary tabular-nums leading-none">58%</span>
+            </div>
+          </div>
+
+          <div class="flex flex-col items-center gap-1">
+            <h2 data-design-text-token="headline-lg" class="font-headline text-headline-lg text-on-surface tabular-nums">14 / 24 livros</h2>
+            <p data-design-text-token="body-sm" class="font-body text-body-sm text-on-surface-variant">Meta de 2026</p>
+          </div>
+
+          <span data-design-text-token="label-md" class="inline-flex items-center rounded-full bg-primary-container text-primary px-gutter-md py-gutter-xs font-label text-label-md tabular-nums">
+            2 livros à frente do ritmo
+          </span>
+        </article>
+
+        <!-- 2. Row of Three Compact Stat Cards -->
+        <div class="grid grid-cols-3 gap-card-gap items-stretch">
+          <div class="rounded-lg bg-surface-container border border-outline p-gutter-sm shadow-[0_6px_20px_-4px_rgba(20,58,122,0.06)] flex flex-col items-center justify-center text-center gap-1">
+            <span data-design-text-token="title-md" class="font-headline text-title-md text-on-surface tabular-nums">4.812</span>
+            <span data-design-text-token="label-sm" class="font-label text-label-sm uppercase text-on-surface-variant">PÁGINAS LIDAS</span>
+          </div>
+
+          <div class="rounded-lg bg-surface-container border border-outline p-gutter-sm shadow-[0_6px_20px_-4px_rgba(20,58,122,0.06)] flex flex-col items-center justify-center text-center gap-1">
+            <div class="inline-flex items-center gap-1">
+              <svg class="w-4 h-4 text-accent shrink-0" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+                <path d="M12 2c.5 3.5-2.5 5.5-2.5 8.5 0 1.4 1.1 2.5 2.5 2.5s2.5-1.1 2.5-2.5c0-.9-.3-1.8-.8-2.6 2.3 1.3 3.8 3.7 3.8 6.4 0 4.1-3.1 7.2-7.2 7.2S3 20.4 3 16.3c0-3.8 2.8-7.4 6.5-10.3.7-.5 1.8-1.8 2.5-4z"></path>
+              </svg>
+              <span data-design-text-token="title-md" class="font-headline text-title-md text-on-surface tabular-nums">23 dias</span>
+            </div>
+            <span data-design-text-token="label-sm" class="font-label text-label-sm uppercase text-on-surface-variant">SEQUÊNCIA</span>
+          </div>
+
+          <div class="rounded-lg bg-surface-container border border-outline p-gutter-sm shadow-[0_6px_20px_-4px_rgba(20,58,122,0.06)] flex flex-col items-center justify-center text-center gap-1">
+            <span data-design-text-token="title-md" class="font-headline text-title-md text-on-surface tabular-nums">42 min</span>
+            <span data-design-text-token="label-sm" class="font-label text-label-sm uppercase text-on-surface-variant">POR DIA DE LEITURA</span>
+          </div>
+        </div>
+
+        <!-- 3. Card "Livros por mês" (12 rounded navy bars, Dec highlighted darker) -->
+        <article class="rounded-lg bg-surface-container border border-outline p-gutter-md shadow-[0_6px_20px_-4px_rgba(20,58,122,0.06)] flex flex-col gap-gutter-sm">
+          <div class="flex items-center justify-between">
+            <h2 data-design-text-token="title-md" class="font-headline text-title-md text-on-surface">Livros por mês</h2>
+            <span data-design-text-token="body-sm" class="font-body text-body-sm text-on-surface-variant tabular-nums">14 em 2026</span>
+          </div>
+
+          <div class="grid grid-cols-12 gap-1.5 items-end h-28 pt-gutter-sm">
+            <div class="flex flex-col items-center gap-1 h-full justify-end">
+              <div class="w-full rounded-full bg-primary-container h-1/3"></div>
+              <span data-design-text-token="label-md" class="font-label text-label-md text-on-surface-variant">J</span>
+            </div>
+            <div class="flex flex-col items-center gap-1 h-full justify-end">
+              <div class="w-full rounded-full bg-primary-container h-1/2"></div>
+              <span data-design-text-token="label-md" class="font-label text-label-md text-on-surface-variant">F</span>
+            </div>
+            <div class="flex flex-col items-center gap-1 h-full justify-end">
+              <div class="w-full rounded-full bg-primary-container h-1/3"></div>
+              <span data-design-text-token="label-md" class="font-label text-label-md text-on-surface-variant">M</span>
+            </div>
+            <div class="flex flex-col items-center gap-1 h-full justify-end">
+              <div class="w-full rounded-full bg-primary-container h-2/3"></div>
+              <span data-design-text-token="label-md" class="font-label text-label-md text-on-surface-variant">A</span>
+            </div>
+            <div class="flex flex-col items-center gap-1 h-full justify-end">
+              <div class="w-full rounded-full bg-primary-container h-1/3"></div>
+              <span data-design-text-token="label-md" class="font-label text-label-md text-on-surface-variant">M</span>
+            </div>
+            <div class="flex flex-col items-center gap-1 h-full justify-end">
+              <div class="w-full rounded-full bg-primary-container h-1/2"></div>
+              <span data-design-text-token="label-md" class="font-label text-label-md text-on-surface-variant">J</span>
+            </div>
+            <div class="flex flex-col items-center gap-1 h-full justify-end">
+              <div class="w-full rounded-full bg-primary-container h-1/3"></div>
+              <span data-design-text-token="label-md" class="font-label text-label-md text-on-surface-variant">J</span>
+            </div>
+            <div class="flex flex-col items-center gap-1 h-full justify-end">
+              <div class="w-full rounded-full bg-primary-container h-2/3"></div>
+              <span data-design-text-token="label-md" class="font-label text-label-md text-on-surface-variant">A</span>
+            </div>
+            <div class="flex flex-col items-center gap-1 h-full justify-end">
+              <div class="w-full rounded-full bg-primary-container h-1/3"></div>
+              <span data-design-text-token="label-md" class="font-label text-label-md text-on-surface-variant">S</span>
+            </div>
+            <div class="flex flex-col items-center gap-1 h-full justify-end">
+              <div class="w-full rounded-full bg-primary-container h-1/2"></div>
+              <span data-design-text-token="label-md" class="font-label text-label-md text-on-surface-variant">O</span>
+            </div>
+            <div class="flex flex-col items-center gap-1 h-full justify-end">
+              <div class="w-full rounded-full bg-primary-container h-1/3"></div>
+              <span data-design-text-token="label-md" class="font-label text-label-md text-on-surface-variant">N</span>
+            </div>
+            <div class="flex flex-col items-center gap-1 h-full justify-end">
+              <div class="w-full rounded-full bg-primary h-5/6"></div>
+              <span data-design-text-token="label-md" class="font-label text-label-md text-primary">D</span>
+            </div>
+          </div>
+        </article>
+
+        <!-- 4. Card "Gêneros lidos" -->
+        <article class="rounded-lg bg-surface-container border border-outline p-gutter-md shadow-[0_6px_20px_-4px_rgba(20,58,122,0.06)] flex flex-col gap-gutter-sm">
+          <h2 data-design-text-token="title-md" class="font-headline text-title-md text-on-surface">Gêneros lidos</h2>
+
+          <div class="flex flex-col gap-gutter-sm">
+            <div class="flex flex-col gap-1">
+              <div class="flex items-center justify-between">
+                <span data-design-text-token="body-sm" class="font-body text-body-sm text-on-surface">Ficção literária</span>
+                <span data-design-text-token="label-md" class="font-label text-label-md text-primary tabular-nums">6</span>
+              </div>
+              <div class="w-full h-2 rounded-full bg-surface overflow-hidden">
+                <div class="h-full rounded-full bg-primary" style="width: 75%;"></div>
+              </div>
+            </div>
+
+            <div class="flex flex-col gap-1">
+              <div class="flex items-center justify-between">
+                <span data-design-text-token="body-sm" class="font-body text-body-sm text-on-surface">Literatura brasileira</span>
+                <span data-design-text-token="label-md" class="font-label text-label-md text-primary tabular-nums">4</span>
+              </div>
+              <div class="w-full h-2 rounded-full bg-surface overflow-hidden">
+                <div class="h-full rounded-full bg-primary opacity-80" style="width: 50%;"></div>
+              </div>
+            </div>
+
+            <div class="flex flex-col gap-1">
+              <div class="flex items-center justify-between">
+                <span data-design-text-token="body-sm" class="font-body text-body-sm text-on-surface">Não ficção</span>
+                <span data-design-text-token="label-md" class="font-label text-label-md text-primary tabular-nums">2</span>
+              </div>
+              <div class="w-full h-2 rounded-full bg-surface overflow-hidden">
+                <div class="h-full rounded-full bg-primary opacity-60" style="width: 28%;"></div>
+              </div>
+            </div>
+
+            <div class="flex flex-col gap-1">
+              <div class="flex items-center justify-between">
+                <span data-design-text-token="body-sm" class="font-body text-body-sm text-on-surface">Ficção científica</span>
+                <span data-design-text-token="label-md" class="font-label text-label-md text-primary tabular-nums">2</span>
+              </div>
+              <div class="w-full h-2 rounded-full bg-surface overflow-hidden">
+                <div class="h-full rounded-full bg-primary-container" style="width: 28%;"></div>
+              </div>
+            </div>
+          </div>
+        </article>
+
+        <!-- 5. Card "Seus desafios" -->
+        <article class="rounded-lg bg-surface-container border border-outline p-gutter-md shadow-[0_6px_20px_-4px_rgba(20,58,122,0.06)] flex flex-col gap-gutter-sm">
+          <div class="flex items-center justify-between">
+            <h2 data-design-text-token="title-md" class="font-headline text-title-md text-on-surface">Seus desafios</h2>
+            <a href="#desafios" data-design-text-token="label-md" class="font-label text-label-md text-primary hover:underline">Ver todos</a>
+          </div>
+
+          <div class="flex flex-col gap-gutter-sm">
+            <!-- Challenge 1: In progress -->
+            <div class="rounded-md bg-surface border border-outline p-gutter-sm flex flex-col gap-gutter-xs">
+              <div class="flex items-center justify-between gap-gutter-sm">
+                <div class="flex items-center gap-gutter-sm min-w-0">
+                  <span class="w-8 h-8 rounded-full bg-primary-container text-primary flex items-center justify-center shrink-0">
+                    <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                      <path d="M4 19.5v-15A2.5 2.5 0 0 1 6.5 2H20v20H6.5a2.5 2.5 0 0 1 0-5H20"></path>
+                    </svg>
+                  </span>
+                  <span data-design-text-token="label-md" class="font-label text-label-md text-on-surface truncate">Clássicos Brasileiros</span>
+                </div>
+                <span data-design-text-token="label-md" class="font-label text-label-md text-primary tabular-nums shrink-0">2 / 4</span>
+              </div>
+              <div class="w-full h-2 rounded-full bg-primary-container overflow-hidden">
+                <div class="h-full rounded-full bg-primary" style="width: 50%;"></div>
+              </div>
+            </div>
+
+            <!-- Challenge 2: Complete (trophy) -->
+            <div class="rounded-md bg-surface border border-outline p-gutter-sm flex flex-col gap-gutter-xs">
+              <div class="flex items-center justify-between gap-gutter-sm">
+                <div class="flex items-center gap-gutter-sm min-w-0">
+                  <span class="w-8 h-8 rounded-full bg-accent-container text-accent flex items-center justify-center shrink-0">
+                    <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                      <path d="M6 9H4.5a2.5 2.5 0 0 1 0-5H6"></path>
+                      <path d="M18 9h1.5a2.5 2.5 0 0 0 0-5H18"></path>
+                      <path d="M4 22h16"></path>
+                      <path d="M18 2H6v7a6 6 0 0 0 12 0V2Z"></path>
+                    </svg>
+                  </span>
+                  <span data-design-text-token="label-md" class="font-label text-label-md text-on-surface truncate">Autoras Contemporâneas</span>
+                </div>
+                <span data-design-text-token="label-md" class="font-label text-label-md text-primary tabular-nums shrink-0">4 / 4</span>
+              </div>
+              <div class="w-full h-2 rounded-full bg-primary-container overflow-hidden">
+                <div class="h-full rounded-full bg-primary" style="width: 100%;"></div>
+              </div>
+            </div>
+          </div>
+        </article>
+
+        <!-- 6. Button "Retrospectiva 2026" with sparkle icon -->
+        <button id="btn-retrospectiva" type="button" class="w-full inline-flex items-center justify-center gap-gutter-sm rounded-full bg-primary text-on-primary py-gutter-sm px-gutter-md font-label text-label-lg hover:opacity-90 transition-opacity duration-state-change focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary">
+          <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="m12 3-1.912 5.813a2 2 0 0 1-1.275 1.275L3 12l5.813 1.912a2 2 0 0 1 1.275 1.275L12 21l1.912-5.813a2 2 0 0 1 1.275-1.275L21 12l-5.813-1.912a2 2 0 0 1-1.275-1.275L12 3Z"></path>
+          </svg>
+          <span data-design-text-token="label-lg">Retrospectiva 2026</span>
+        </button>
+
+      </div>
+
+      <!-- TAB 2: Estatísticas do ano (opened via tab or Retrospectiva 2026 button) -->
+      <div id="panel-stats" hidden class="flex flex-col gap-card-gap">
+        <article class="rounded-lg bg-surface-container border border-outline p-gutter-lg shadow-[0_6px_20px_-4px_rgba(20,58,122,0.06)] flex flex-col gap-gutter-sm">
+          <span data-design-text-token="label-sm" class="font-label text-label-sm uppercase text-primary">RETROSPECTIVA 2026</span>
+          <h2 data-design-text-token="headline-lg" class="font-headline text-headline-lg text-on-surface">Seu ano em livros</h2>
+          <p data-design-text-token="body-md" class="font-body text-body-md text-on-surface-variant tabular-nums">14 livros concluídos · 4.812 páginas · nota média 4,6</p>
+        </article>
+
+        <article class="rounded-lg bg-surface-container border border-outline p-gutter-md shadow-[0_6px_20px_-4px_rgba(20,58,122,0.06)] flex items-center gap-gutter-md">
+          <img src="../../referencia/stitch/metas/images/image_1.png" alt="Torto Arado" class="w-16 aspect-[2/3] object-cover rounded-md shadow-[0_4px_12px_rgba(20,58,122,0.12)] shrink-0">
+          <div class="flex flex-col gap-1">
+            <span data-design-text-token="label-sm" class="font-label text-label-sm uppercase text-on-surface-variant">MELHOR AVALIAÇÃO</span>
+            <h3 data-design-text-token="book-title-lg" class="font-title text-book-title-lg text-on-surface">Torto Arado</h3>
+            <p data-design-text-token="body-sm" class="font-body text-body-sm text-on-surface-variant">Itamar Vieira Junior · 5,0 estrelas</p>
+          </div>
+        </article>
+      </div>
+
+    </main>
+
+    <!-- Bottom Navigation (< 900px) — Shell parity -->
+    <nav aria-label="Navegação inferior" class="min-[900px]:hidden fixed bottom-0 inset-x-0 z-30 bg-surface border-t border-outline px-gutter-xs pt-gutter-xs pb-gutter-sm">
+      <div class="max-w-md mx-auto grid grid-cols-6 items-end">
+        <a href="../inicio/Inicio.html" class="flex flex-col items-center justify-center gap-0.5 py-1 text-on-surface-variant hover:text-primary transition-colors duration-state-change">
+          <svg class="w-6 h-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="m3 10 9-7 9 7v10a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"></path>
+            <path d="M9 22V12h6v10"></path>
+          </svg>
+          <span data-design-text-token="label-md" class="font-label text-label-md">Início</span>
+        </a>
+
+        <a href="../estante/Estante.html" class="flex flex-col items-center justify-center gap-0.5 py-1 text-on-surface-variant hover:text-primary transition-colors duration-state-change">
+          <svg class="w-6 h-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M4 19.5v-15A2.5 2.5 0 0 1 6.5 2H20v20H6.5a2.5 2.5 0 0 1 0-5H20"></path>
+          </svg>
+          <span data-design-text-token="label-md" class="font-label text-label-md">Estante</span>
+        </a>
+
+        <div class="flex flex-col items-center justify-end">
+          <a href="../buscar/Buscar.html" aria-label="Buscar livro" class="-mt-5 w-12 h-12 rounded-full bg-primary text-on-primary shadow-[0_6px_16px_rgba(20,58,122,0.28)] flex items-center justify-center transition-transform duration-state-change hover:scale-105">
+            <svg class="w-6 h-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <circle cx="11" cy="11" r="7"></circle>
+              <path d="m20 20-3.5-3.5"></path>
+            </svg>
+          </a>
+          <span data-design-text-token="label-md" class="font-label text-label-md text-on-surface-variant mt-0.5">Buscar</span>
+        </div>
+
+        <a href="#social" class="flex flex-col items-center justify-center gap-0.5 py-1 text-on-surface-variant hover:text-primary transition-colors duration-state-change">
+          <svg class="w-6 h-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"></path>
+            <circle cx="9" cy="7" r="4"></circle>
+            <path d="M22 21v-2a4 4 0 0 0-3-3.87"></path>
+            <path d="M16 3.13a4 4 0 0 1 0 7.75"></path>
+          </svg>
+          <span data-design-text-token="label-md" class="font-label text-label-md">Social</span>
+        </a>
+
+        <!-- 5. Metas (active) -->
+        <a href="#metas" aria-current="page" class="flex flex-col items-center justify-center gap-0.5 py-1 text-primary">
+          <svg class="w-6 h-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <circle cx="12" cy="12" r="9"></circle>
+            <circle cx="12" cy="12" r="5"></circle>
+            <circle cx="12" cy="12" r="1"></circle>
+          </svg>
+          <span data-design-text-token="label-md" class="font-label text-label-md">Metas</span>
+        </a>
+
+        <a href="#perfil" class="flex flex-col items-center justify-center gap-0.5 py-1 text-on-surface-variant hover:text-primary transition-colors duration-state-change">
+          <svg class="w-6 h-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <circle cx="12" cy="8" r="4"></circle>
+            <path d="M20 21a8 8 0 0 0-16 0"></path>
+          </svg>
+          <span data-design-text-token="label-md" class="font-label text-label-md">Perfil</span>
+        </a>
+      </div>
+    </nav>
+
+  </div>
+
+  <script>
+    (function () {
+      const tabMeta = document.getElementById('tab-meta');
+      const tabStats = document.getElementById('tab-stats');
+      const panelMeta = document.getElementById('panel-meta');
+      const panelStats = document.getElementById('panel-stats');
+
+      function showTab(which) {
+        const isMeta = which === 'meta';
+        panelMeta.hidden = !isMeta;
+        panelStats.hidden = isMeta;
+        tabMeta.setAttribute('aria-selected', String(isMeta));
+        tabStats.setAttribute('aria-selected', String(!isMeta));
+        tabMeta.className = isMeta
+          ? 'flex-1 rounded-full bg-primary text-on-primary px-gutter-md py-gutter-sm font-label text-label-md text-center transition-colors duration-state-change'
+          : 'flex-1 rounded-full bg-surface-container border border-outline text-on-surface-variant px-gutter-md py-gutter-sm font-label text-label-md text-center hover:text-primary transition-colors duration-state-change';
+        tabStats.className = !isMeta
+          ? 'flex-1 rounded-full bg-primary text-on-primary px-gutter-md py-gutter-sm font-label text-label-md text-center transition-colors duration-state-change'
+          : 'flex-1 rounded-full bg-surface-container border border-outline text-on-surface-variant px-gutter-md py-gutter-sm font-label text-label-md text-center hover:text-primary transition-colors duration-state-change';
+      }
+
+      tabMeta.addEventListener('click', function () { showTab('meta'); });
+      tabStats.addEventListener('click', function () { showTab('stats'); });
+      document.getElementById('btn-retrospectiva').addEventListener('click', function () { showTab('stats'); });
+    })();
+  </script>
+
+
+<style>html,body{scrollbar-width:none;-ms-overflow-style:none}::-webkit-scrollbar{display:none;width:0;height:0}</style><script>(function(){
+var R=[["estatisticas do ano","metas_estat_sticas_do_ano"],["retrospectiva","metas_estat_sticas_do_ano"],["#desafios","social_desafios"],["ver todos","social_desafios"],["buscar livro","buscar"],["#inicio","in_cio"],["inicio.html","in_cio"],["#estante","estante"],["estante.html","estante"],["#social","social"],["social.html","social"],["#metas","metas"],["metas.html","metas"],["#perfil","perfil"],["perfil.html","perfil"],["buscar.html","buscar"],["detalhelivro","detalhe_do_livro"],["detalhedolivro","detalhe_do_livro"],["iniciocronometro.html","in_cio_cron_metro_ativo"],["registrarsessao.html","registrar_sess_o"],["estantetbr.html","estante_fila_tbr"],["inicioescuro.html","in_cio_tema_escuro"],["estanteescuro.html","estante_tema_escuro"],["perfilaparencia.html","perfil_apar_ncia"],["socialgrupos.html","social_grupos"],["socialdesafios.html","social_desafios"],["socialpessoas.html","social_pessoas"],["socialranking.html","social_ranking"],["clubedetalheadmin.html","clube_do_livro_admin"]],A=null;
+function n(s){return (s||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/\s+/g,' ').trim().toLowerCase()}
+function go(t){if(parent!==window)parent.postMessage({beatspan:'go',to:t},'*');else if(t!=='back')location.href=t+'.html';else history.back()}
+document.addEventListener('click',function(e){var el=e.target.closest('button,a');if(!el)return;
+ var t=n(el.textContent)+' '+n(el.getAttribute('href')||'');
+ for(var i=0;i<R.length;i++){if(t.indexOf(n(R[i][0]))>=0){e.preventDefault();go(R[i][1]);return}}
+ var hr=el.getAttribute('href')||'';if(el.tagName==='A'&&!(hr.length>1&&hr[0]==='#'))e.preventDefault()});
+if(A)addEventListener("load",function(){setTimeout(function(){go(A[1])},A[0])});
+})()</script></body></html>

@@ -1,0 +1,605 @@
+<!DOCTYPE html><html lang="pt-BR"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Minha estante — Fila TBR — Estante</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'primary': '#143A7A',
+        'on-primary': '#FFFFFF',
+        'primary-container': '#DCE6F8',
+        'on-primary-container': '#143A7A',
+        'surface': '#FFFFFF',
+        'on-surface': '#1A2744',
+        'surface-container': '#EEF3FC',
+        'on-surface-variant': '#5A667E',
+        'outline': '#E2E9F5',
+        'outline-variant': '#E2E9F5',
+        'icon-muted': '#7A869E',
+        'accent': '#F0A23B',
+        'on-accent': '#1A2744',
+        'accent-container': '#FDEFD9',
+        'on-accent-container': '#663E00',
+        'error': '#C2412D',
+        'on-error': '#FFFFFF',
+        'dark-primary': '#8EB1F3',
+        'dark-on-primary': '#0A1734',
+        'dark-primary-container': '#1D2D4F',
+        'dark-on-primary-container': '#8EB1F3',
+        'dark-surface': '#0A1120',
+        'dark-on-surface': '#E5EBF7',
+        'dark-surface-container': '#131D31',
+        'dark-on-surface-variant': '#93A0BA',
+        'dark-outline': '#22304B',
+        'dark-icon-muted': '#93A0BA',
+        'dark-accent': '#F5B35A',
+        'dark-accent-container': '#3A2E14',
+        'dark-on-accent-container': '#F5B35A',
+        'dark-error': '#EF8A78',
+      },
+      borderRadius: {
+        'sm': '6px',
+        'md': '10px',
+        'lg': '16px',
+        'xl': '20px',
+        'full': '9999px',
+      },
+      spacing: {
+        'gutter-xs': '4px',
+        'gutter-sm': '8px',
+        'card-gap': '12px',
+        'page-margin': '16px',
+        'gutter-md': '16px',
+        'gutter-lg': '24px',
+        'gutter-xl': '32px',
+      },
+      fontFamily: {
+        'headline': ['"Plus Jakarta Sans"', 'sans-serif'],
+        'title': ['"Lora"', 'sans-serif'],
+        'body': ['"Plus Jakarta Sans"', 'sans-serif'],
+        'label': ['"Plus Jakarta Sans"', 'sans-serif'],
+      },
+      fontSize: {
+        'headline-lg': ['24px', { lineHeight: '32px', letterSpacing: '-0.4px', fontWeight: '700' }],
+        'book-title-lg': ['20px', { lineHeight: '26px', letterSpacing: '-0.2px', fontWeight: '700' }],
+        'book-title-sm': ['14px', { lineHeight: '19px', letterSpacing: '0px', fontWeight: '600' }],
+        'title-md': ['17px', { lineHeight: '24px', letterSpacing: '-0.2px', fontWeight: '700' }],
+        'body-lg': ['15px', { lineHeight: '22px', letterSpacing: '0px', fontWeight: '500' }],
+        'body-md': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-sm': ['13px', { lineHeight: '18px', letterSpacing: '0px', fontWeight: '500' }],
+        'label-lg': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '600' }],
+        'label-md': ['12px', { lineHeight: '16px', letterSpacing: '0px', fontWeight: '600' }],
+        'label-sm': ['11px', { lineHeight: '14px', letterSpacing: '0.7px', fontWeight: '700' }],
+      },
+      transitionDuration: {
+        'state-change': '150ms',
+        'surface-enter': '250ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'surface-enter': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'surface-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Lora:ital,wght@0,600;0,700;1,600&amp;family=Plus+Jakarta+Sans:wght@400;500;600;700;800&amp;display=swap" rel="stylesheet">
+  <style>
+    [hidden] { display: none !important; }
+    .no-scrollbar::-webkit-scrollbar { display: none; }
+    .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+  </style>
+</head>
+<body class="bg-surface text-on-surface font-body antialiased selection:bg-primary-container selection:text-primary">
+
+  <div class="min-h-[884px] flex flex-col min-[900px]:flex-row bg-surface" data-stitch-vh="min-h-[884px]===min-h-screen">
+
+    <!-- Desktop Sidebar (>= 900px) — Shell parity -->
+    <aside class="hidden min-[900px]:flex min-[900px]:flex-col min-[900px]:justify-between min-[900px]:w-64 min-[900px]:shrink-0 min-[900px]:min-h-[884px] min-[900px]:border-r min-[900px]:border-outline min-[900px]:bg-surface-container min-[900px]:p-gutter-md min-[900px]:sticky min-[900px]:top-0" data-stitch-vh="min-[900px]:min-h-[884px]===min-[900px]:min-h-screen">
+      <div class="flex flex-col gap-gutter-lg">
+        <div class="flex items-center gap-gutter-sm px-gutter-xs pt-gutter-xs">
+          <div class="w-9 h-9 rounded-md bg-primary text-on-primary flex items-center justify-center shrink-0">
+            <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M4 19.5v-15A2.5 2.5 0 0 1 6.5 2H20v20H6.5a2.5 2.5 0 0 1 0-5H20"></path>
+            </svg>
+          </div>
+          <span data-design-text-token="title-md" class="font-headline text-title-md font-bold text-primary tracking-tight">Estante</span>
+        </div>
+
+        <a href="../buscar-web/BuscarWeb.html" class="w-full inline-flex items-center justify-center gap-gutter-sm rounded-full bg-primary text-on-primary px-gutter-md py-gutter-sm font-label text-label-lg transition-opacity duration-state-change ease-state-change hover:opacity-90">
+          <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <circle cx="11" cy="11" r="7"></circle>
+            <path d="m20 20-3.5-3.5"></path>
+          </svg>
+          <span data-design-text-token="label-lg">Buscar livro</span>
+        </a>
+
+        <nav aria-label="Navegação principal" class="flex flex-col gap-gutter-xs">
+          <a href="../inicio/Inicio.html" class="flex items-center gap-gutter-sm rounded-full text-on-surface-variant hover:bg-primary-container px-gutter-md py-gutter-sm font-label text-label-lg transition-colors duration-state-change ease-state-change">
+            <svg class="w-5 h-5 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="m3 10 9-7 9 7v10a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"></path>
+              <path d="M9 22V12h6v10"></path>
+            </svg>
+            <span data-design-text-token="label-lg">Início</span>
+          </a>
+          <a href="#estante" aria-current="page" class="flex items-center gap-gutter-sm rounded-full bg-primary-container text-primary px-gutter-md py-gutter-sm font-label text-label-lg">
+            <svg class="w-5 h-5 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M4 19.5v-15A2.5 2.5 0 0 1 6.5 2H20v20H6.5a2.5 2.5 0 0 1 0-5H20"></path>
+            </svg>
+            <span data-design-text-token="label-lg">Estante</span>
+          </a>
+          <a href="../social/Social.html" class="flex items-center gap-gutter-sm rounded-full text-on-surface-variant hover:bg-primary-container px-gutter-md py-gutter-sm font-label text-label-lg transition-colors duration-state-change ease-state-change">
+            <svg class="w-5 h-5 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"></path>
+              <circle cx="9" cy="7" r="4"></circle>
+              <path d="M22 21v-2a4 4 0 0 0-3-3.87"></path>
+              <path d="M16 3.13a4 4 0 0 1 0 7.75"></path>
+            </svg>
+            <span data-design-text-token="label-lg">Social</span>
+          </a>
+          <a href="../metas-web/MetasWeb.html" class="flex items-center gap-gutter-sm rounded-full text-on-surface-variant hover:bg-primary-container px-gutter-md py-gutter-sm font-label text-label-lg transition-colors duration-state-change ease-state-change">
+            <svg class="w-5 h-5 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <circle cx="12" cy="12" r="9"></circle>
+              <circle cx="12" cy="12" r="5"></circle>
+              <circle cx="12" cy="12" r="1"></circle>
+            </svg>
+            <span data-design-text-token="label-lg">Metas</span>
+          </a>
+          <a href="../perfil/Perfil.html" class="flex items-center gap-gutter-sm rounded-full text-on-surface-variant hover:bg-primary-container px-gutter-md py-gutter-sm font-label text-label-lg transition-colors duration-state-change ease-state-change">
+            <svg class="w-5 h-5 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <circle cx="12" cy="8" r="4"></circle>
+              <path d="M20 21a8 8 0 0 0-16 0"></path>
+            </svg>
+            <span data-design-text-token="label-lg">Perfil</span>
+          </a>
+        </nav>
+      </div>
+
+      <div class="pt-gutter-md border-t border-outline">
+        <button type="button" class="w-full flex items-center justify-between rounded-full bg-surface border border-outline px-gutter-md py-gutter-sm text-on-surface-variant hover:text-on-surface transition-colors duration-state-change ease-state-change">
+          <span class="flex items-center gap-gutter-sm">
+            <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <circle cx="12" cy="12" r="4"></circle>
+              <path d="M12 2v2"></path><path d="M12 20v2"></path><path d="m4.93 4.93 1.41 1.41"></path><path d="m17.66 17.66 1.41 1.41"></path><path d="M2 12h2"></path><path d="M20 12h2"></path><path d="m6.34 17.66-1.41 1.41"></path><path d="m19.07 4.93-1.41 1.41"></path>
+            </svg>
+            <span data-design-text-token="label-md" class="font-label text-label-md">Tema claro</span>
+          </span>
+          <span class="w-8 h-4 rounded-full bg-primary-container relative inline-flex items-center px-0.5">
+            <span class="w-3 h-3 rounded-full bg-primary"></span>
+          </span>
+        </button>
+      </div>
+    </aside>
+
+    <!-- Main Content -->
+    <main class="flex-1 w-full max-w-5xl mx-auto px-page-margin min-[900px]:px-10 pt-gutter-md pb-28 min-[900px]:pb-gutter-xl flex flex-col gap-gutter-md">
+
+      <!-- 1. Header -->
+      <header class="flex items-center justify-between gap-gutter-sm pt-gutter-xs">
+        <h1 data-design-text-token="headline-lg" class="font-headline text-headline-lg text-primary">Minha estante</h1>
+        <a href="../buscar/Buscar.html" aria-label="Buscar na estante" class="inline-flex items-center justify-center w-10 h-10 rounded-full bg-surface-container border border-outline text-primary hover:bg-primary-container transition-colors duration-state-change ease-state-change">
+          <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <circle cx="11" cy="11" r="7"></circle>
+            <path d="m20 20-3.5-3.5"></path>
+          </svg>
+        </a>
+      </header>
+
+      <!-- 2. Segmented Pill Tabs: Quero ler (4) selected -->
+      <div class="flex items-center gap-gutter-xs overflow-x-auto no-scrollbar -mx-page-margin px-page-margin" role="tablist" aria-label="Status de leitura">
+        <a href="../estante/Estante.html" role="tab" aria-selected="false" class="shrink-0 rounded-full bg-surface-container border border-outline text-on-surface-variant px-gutter-md py-1.5 font-label text-label-md hover:text-primary transition-colors duration-state-change tabular-nums">
+          <span id="tab-lendo-label" data-design-text-token="label-md">Lendo (3)</span>
+        </a>
+        <a href="../estante/Estante.html" role="tab" aria-selected="false" class="shrink-0 rounded-full bg-surface-container border border-outline text-on-surface-variant px-gutter-md py-1.5 font-label text-label-md hover:text-primary transition-colors duration-state-change tabular-nums">
+          <span data-design-text-token="label-md">Relendo (1)</span>
+        </a>
+        <a href="#quero-ler" role="tab" aria-selected="true" class="shrink-0 rounded-full bg-primary text-on-primary px-gutter-md py-1.5 font-label text-label-md transition-colors duration-state-change tabular-nums">
+          <span id="tab-quero-label" data-design-text-token="label-md">Quero ler (4)</span>
+        </a>
+        <a href="../estante/Estante.html" role="tab" aria-selected="false" class="shrink-0 rounded-full bg-surface-container border border-outline text-on-surface-variant px-gutter-md py-1.5 font-label text-label-md hover:text-primary transition-colors duration-state-change tabular-nums">
+          <span data-design-text-token="label-md">Lidos (42)</span>
+        </a>
+        <a href="../estante/Estante.html" role="tab" aria-selected="false" class="shrink-0 rounded-full bg-surface-container border border-outline text-on-surface-variant px-gutter-md py-1.5 font-label text-label-md hover:text-primary transition-colors duration-state-change tabular-nums">
+          <span data-design-text-token="label-md">Abandonados (2)</span>
+        </a>
+      </div>
+
+      <!-- 3. Summary Card: Fila TBR -->
+      <section aria-label="Resumo da fila TBR" class="rounded-lg bg-surface-container border border-outline p-gutter-md shadow-[0_6px_20px_-4px_rgba(20,58,122,0.06)] flex flex-col gap-gutter-sm">
+        <div class="flex flex-col gap-0.5">
+          <h2 data-design-text-token="title-md" class="font-headline text-title-md font-bold text-on-surface">Fila TBR</h2>
+          <p id="tbr-summary-text" data-design-text-token="body-sm" class="font-body text-body-sm text-on-surface-variant tabular-nums">4 livros · 1.968 págs · ≈ 66 dias de leitura (30 págs/dia)</p>
+        </div>
+
+        <div class="flex items-center gap-gutter-sm flex-wrap pt-1">
+          <button id="btn-raffle" type="button" class="inline-flex items-center gap-1.5 rounded-full bg-primary-container text-primary px-gutter-md py-1.5 font-label text-label-md hover:brightness-95 transition-all duration-state-change">
+            <svg class="w-4 h-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <rect width="18" height="18" x="3" y="3" rx="3"></rect>
+              <circle cx="8.5" cy="8.5" r="1" fill="currentColor"></circle>
+              <circle cx="15.5" cy="8.5" r="1" fill="currentColor"></circle>
+              <circle cx="12" cy="12" r="1" fill="currentColor"></circle>
+              <circle cx="8.5" cy="15.5" r="1" fill="currentColor"></circle>
+              <circle cx="15.5" cy="15.5" r="1" fill="currentColor"></circle>
+            </svg>
+            <span data-design-text-token="label-md">Sortear próximo</span>
+          </button>
+
+          <button id="btn-share-tbr" type="button" class="inline-flex items-center gap-1.5 rounded-full bg-primary-container text-primary px-gutter-md py-1.5 font-label text-label-md hover:brightness-95 transition-all duration-state-change">
+            <svg class="w-4 h-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M4 12v8a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-8"></path>
+              <polyline points="16 6 12 2 8 6"></polyline>
+              <line x1="12" x2="12" y1="2" y2="15"></line>
+            </svg>
+            <span data-design-text-token="label-md">Compartilhar fila</span>
+          </button>
+        </div>
+      </section>
+
+      <!-- 4. Sort Dropdown Row -->
+      <div class="flex items-center justify-between gap-gutter-sm">
+        <span data-design-text-token="label-md" class="font-label text-label-md text-on-surface-variant">Ordem de leitura</span>
+        <select id="tbr-sort" aria-label="Ordenar fila TBR" class="rounded-full bg-surface-container border border-outline px-gutter-md py-1.5 font-label text-label-md text-on-surface focus:border-primary focus:ring-1 focus:ring-primary">
+          <option value="fila" selected>Ordem da fila (TBR)</option>
+          <option value="titulo">Título (A–Z)</option>
+          <option value="paginas">Menos páginas</option>
+        </select>
+      </div>
+
+      <!-- 5. Ordered List of TBR Cards (1 col mobile, 2 cols desktop) -->
+      <section id="tbr-list" aria-label="Livros na fila TBR" class="grid grid-cols-1 min-[900px]:grid-cols-2 gap-card-gap items-stretch"></section>
+
+      <!-- Feedback Toast -->
+      <div id="tbr-toast" hidden role="status" class="fixed bottom-24 min-[900px]:bottom-6 left-1/2 -translate-x-1/2 z-40 rounded-full bg-primary text-on-primary px-gutter-lg py-gutter-sm font-label text-label-md shadow-lg">
+        <span id="tbr-toast-text" data-design-text-token="label-md">Movido para Lendo</span>
+      </div>
+
+    </main>
+
+    <!-- Variant Bottom Sheet / Modal: "O sorteio escolheu" -->
+    <div id="raffle-backdrop" hidden class="fixed inset-0 bg-on-surface/50 z-40 flex items-end min-[900px]:items-center justify-center min-[900px]:p-gutter-lg">
+      <section id="raffle-sheet" role="dialog" aria-modal="true" aria-labelledby="raffle-title" class="w-full max-w-md min-[900px]:max-w-lg bg-surface rounded-t-3xl min-[900px]:rounded-3xl border border-outline px-gutter-md pt-gutter-sm pb-gutter-lg min-[900px]:p-gutter-lg flex flex-col gap-gutter-md shadow-2xl">
+        <div class="w-10 h-1 rounded-full bg-outline mx-auto min-[900px]:hidden"></div>
+
+        <div class="flex items-center justify-between gap-gutter-sm">
+          <div class="flex items-center gap-gutter-sm">
+            <div class="w-9 h-9 rounded-full bg-primary-container text-primary flex items-center justify-center shrink-0">
+              <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <rect width="18" height="18" x="3" y="3" rx="3"></rect>
+                <circle cx="8.5" cy="8.5" r="1" fill="currentColor"></circle>
+                <circle cx="15.5" cy="8.5" r="1" fill="currentColor"></circle>
+                <circle cx="12" cy="12" r="1" fill="currentColor"></circle>
+                <circle cx="8.5" cy="15.5" r="1" fill="currentColor"></circle>
+                <circle cx="15.5" cy="15.5" r="1" fill="currentColor"></circle>
+              </svg>
+            </div>
+            <h2 id="raffle-title" data-design-text-token="title-md" class="font-headline text-title-md font-bold text-primary">O sorteio escolheu</h2>
+          </div>
+          <button id="btn-close-raffle" type="button" aria-label="Fechar sorteio" class="w-8 h-8 rounded-full bg-surface-container border border-outline text-on-surface-variant flex items-center justify-center">
+            <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M18 6 6 18"></path><path d="m6 6 12 12"></path>
+            </svg>
+          </button>
+        </div>
+
+        <div class="flex flex-col items-center text-center gap-gutter-sm py-gutter-xs">
+          <img id="raffle-cover" src="../../referencia/stitch/estante_fila_tbr/images/image_1.png" alt="Capa sorteada" class="w-28 aspect-[2/3] object-cover rounded-md shadow-md">
+          <div class="flex flex-col gap-0.5">
+            <h3 id="raffle-book-title" data-design-text-token="book-title-lg" class="font-title text-book-title-lg text-on-surface">Pachinko</h3>
+            <p id="raffle-book-meta" data-design-text-token="body-sm" class="font-body text-body-sm text-on-surface-variant tabular-nums">Min Jin Lee · 528 páginas</p>
+          </div>
+        </div>
+
+        <div class="flex flex-col gap-gutter-sm">
+          <button id="btn-raffle-start" type="button" class="w-full rounded-full bg-primary text-on-primary py-gutter-sm font-label text-label-lg hover:brightness-90 transition-all duration-state-change">
+            <span data-design-text-token="label-lg">Começar a ler</span>
+          </button>
+          <div class="grid grid-cols-2 gap-gutter-sm">
+            <button id="btn-raffle-again" type="button" class="rounded-full bg-primary-container text-primary py-gutter-sm px-gutter-sm font-label text-label-md hover:brightness-95 transition-all duration-state-change">
+              <span data-design-text-token="label-md">Sortear de novo</span>
+            </button>
+            <button id="btn-raffle-top" type="button" class="rounded-full bg-surface-container border border-outline text-primary py-gutter-sm px-gutter-sm font-label text-label-md hover:bg-primary-container transition-colors duration-state-change">
+              <span data-design-text-token="label-md">Mover para o topo da fila</span>
+            </button>
+          </div>
+        </div>
+      </section>
+    </div>
+
+    <!-- Bottom Navigation (< 900px) — Estante active -->
+    <nav aria-label="Navegação inferior" class="min-[900px]:hidden fixed bottom-0 inset-x-0 z-30 bg-surface border-t border-outline px-gutter-xs pt-gutter-xs pb-gutter-sm">
+      <div class="max-w-md mx-auto grid grid-cols-6 items-end">
+        <a href="../inicio/Inicio.html" class="flex flex-col items-center justify-center gap-0.5 py-1 text-on-surface-variant hover:text-primary transition-colors duration-state-change">
+          <svg class="w-6 h-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="m3 10 9-7 9 7v10a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"></path>
+            <path d="M9 22V12h6v10"></path>
+          </svg>
+          <span data-design-text-token="label-md" class="font-label text-label-md">Início</span>
+        </a>
+
+        <a href="#estante" aria-current="page" class="flex flex-col items-center justify-center gap-0.5 py-1 text-primary">
+          <svg class="w-6 h-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M4 19.5v-15A2.5 2.5 0 0 1 6.5 2H20v20H6.5a2.5 2.5 0 0 1 0-5H20"></path>
+          </svg>
+          <span data-design-text-token="label-md" class="font-label text-label-md">Estante</span>
+        </a>
+
+        <div class="flex flex-col items-center justify-end">
+          <a href="../buscar/Buscar.html" aria-label="Buscar livro" class="-mt-5 w-12 h-12 rounded-full bg-primary text-on-primary shadow-[0_6px_16px_rgba(20,58,122,0.28)] flex items-center justify-center transition-transform duration-state-change hover:scale-105">
+            <svg class="w-6 h-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <circle cx="11" cy="11" r="7"></circle>
+              <path d="m20 20-3.5-3.5"></path>
+            </svg>
+          </a>
+          <span data-design-text-token="label-md" class="font-label text-label-md text-on-surface-variant mt-0.5">Buscar</span>
+        </div>
+
+        <a href="../social/Social.html" class="flex flex-col items-center justify-center gap-0.5 py-1 text-on-surface-variant hover:text-primary transition-colors duration-state-change">
+          <svg class="w-6 h-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"></path>
+            <circle cx="9" cy="7" r="4"></circle>
+            <path d="M22 21v-2a4 4 0 0 0-3-3.87"></path>
+            <path d="M16 3.13a4 4 0 0 1 0 7.75"></path>
+          </svg>
+          <span data-design-text-token="label-md" class="font-label text-label-md">Social</span>
+        </a>
+
+        <a href="../metas/Metas.html" class="flex flex-col items-center justify-center gap-0.5 py-1 text-on-surface-variant hover:text-primary transition-colors duration-state-change">
+          <svg class="w-6 h-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <circle cx="12" cy="12" r="9"></circle>
+            <circle cx="12" cy="12" r="5"></circle>
+            <circle cx="12" cy="12" r="1"></circle>
+          </svg>
+          <span data-design-text-token="label-md" class="font-label text-label-md">Metas</span>
+        </a>
+
+        <a href="../perfil/Perfil.html" class="flex flex-col items-center justify-center gap-0.5 py-1 text-on-surface-variant hover:text-primary transition-colors duration-state-change">
+          <svg class="w-6 h-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <circle cx="12" cy="8" r="4"></circle>
+            <path d="M20 21a8 8 0 0 0-16 0"></path>
+          </svg>
+          <span data-design-text-token="label-md" class="font-label text-label-md">Perfil</span>
+        </a>
+      </div>
+    </nav>
+
+  </div>
+
+  <script data-stitch-original-script="b0031a1afb3e9f5a===../../images/cover_torto_arado.jpg|||b43c9ad0133c09ed===../../images/cover_pachinko.jpg|||ec518726b021923b===../../images/cover_amiga_genial.jpg|||d0aaa791bb3e6681===../../images/cover_avesso_pele.jpg">
+    (function () {
+      let lendoCount = 3;
+      let queue = [
+        { id: 'sertao', title: 'Grande Sertão: Veredas', author: 'Guimarães Rosa', pages: 688, cover: 'https://lh3.googleusercontent.com/aida/ALJJyrDiG0qigsNsCjVLF7KrKCS_xkro_kjbP_6P69imXsJVrx99WV8RVi-wIJAhUjNa3SWcMQLwHi5gqu_CNbQD20AVVYDN6t9Vra8gc1C9j_wqRAvXollZBPxGut52VE0lKrvEcdv8ehg1CkmeJ_UF0CCEkJcBHLmvf_iS7Nsuk9kdXxL-F6Y6b-orizYVZoTHIr_OKAqNi4QPci9QKcCD2BkPYazOw58anVsHX0DYw3KU9W4RNP0ur84Vchs' },
+        { id: 'pachinko', title: 'Pachinko', author: 'Min Jin Lee', pages: 528, cover: 'https://lh3.googleusercontent.com/aida/ALJJyrB0fcj2_tYZ_qZ_Z36MIyb6uZdwdtcYQPt5McRrOgLsjNnzD8559wX3kVqh-RcMRitWqFnVl_ifO6GEUdTg9aq7gFVNqbYeoqQxZgOxJ4W6zvDH_-NmOHXzzv8xF-eOl6y7X7BAK28UMuFV1OMgniAjTqhqyV7pQ5ZVbwJNWcINgR_XFBEWf9BF8ozJ5cUjdpLwQ-dguTOueKclea1LsOv5jhSzmmGXH7b7LhzWjhQ2UkYJ2PYCY3w' },
+        { id: 'amiga', title: 'A Amiga Genial', author: 'Elena Ferrante', pages: 368, cover: 'https://lh3.googleusercontent.com/aida/ALJJyrAYswVozeOMhnmMPgvJeVZNPwc-giZGqjqAdVixYEIfzdeg8ikC4GH92wcc9AOAlmfxLqxb-PFqDbfxBhDf3-9WZ2cSHWOghYpuJ7HCi5D-vMugn8LEQtU5uRbHjvmKjmM0YT9FFS_F8htyUj7epnc4eUjYfjeCwyH15bylPmh-JRly2AHJP4wX4Z6oB4CHQgoCCe3PAgE4MXXgepBV0kscxFCDdonpblaURXSWlskPArVVvcI5ak9T6aHx' },
+        { id: 'avesso', title: 'O Avesso da Pele', author: 'Jeferson Tenório', pages: 384, cover: 'https://lh3.googleusercontent.com/aida/ALJJyrAHqPobfiu_sp9_Mp80HJD9fcbbKL4TqbqQPCSHXq2azM5_cVhl0iLT6efFw3JBXn7OrBCYhcdd2rrW8CncVxxoQEEUXTF9EQCxjWNjFucuX11u2Oh8DJKg8nSTgBUkWqtQ4rggHsBXQb13hq5Gh-xxF2e0E1l4XQeH5h0fpJwV9RZSKsE-Lz00lfUA50UXhlvnBTrfqIbGJ9mpKijwbQq2CwZEXyoDHbnptmYzrCirHlLZ9vX4sa_4ljHf' }
+      ];
+
+      let raffledBook = queue[1];
+      let sortMode = 'fila';
+
+      function showToast(msg) {
+        const toast = document.getElementById('tbr-toast');
+        document.getElementById('tbr-toast-text').textContent = msg;
+        toast.hidden = false;
+        setTimeout(function () {
+          toast.hidden = true;
+        }, 2200);
+      }
+
+      function render() {
+        const totalPages = queue.reduce(function (sum, b) { return sum + b.pages; }, 0);
+        const totalDays = Math.ceil(totalPages / 30);
+
+        document.getElementById('tab-lendo-label').textContent = 'Lendo (' + lendoCount + ')';
+        document.getElementById('tab-quero-label').textContent = 'Quero ler (' + queue.length + ')';
+        document.getElementById('tbr-summary-text').textContent =
+          queue.length + (queue.length === 1 ? ' livro · ' : ' livros · ') +
+          totalPages.toLocaleString('pt-BR') + ' págs · ≈ ' + totalDays + ' dias de leitura (30 págs/dia)';
+
+        const listEl = document.getElementById('tbr-list');
+        listEl.innerHTML = '';
+
+        let displayList = queue.slice();
+        if (sortMode === 'titulo') {
+          displayList.sort(function (a, b) { return a.title.localeCompare(b.title, 'pt-BR'); });
+        } else if (sortMode === 'paginas') {
+          displayList.sort(function (a, b) { return a.pages - b.pages; });
+        }
+
+        displayList.forEach(function (book, idx) {
+          const days = Math.ceil(book.pages / 30);
+          const isFirst = idx === 0;
+          const isLast = idx === displayList.length - 1;
+
+          const card = document.createElement('article');
+          card.className = 'rounded-lg bg-surface-container border border-outline p-gutter-md shadow-[0_6px_20px_-4px_rgba(20,58,122,0.06)] flex flex-col justify-between gap-gutter-sm';
+
+          const topRow = document.createElement('div');
+          topRow.className = 'flex items-start gap-gutter-sm';
+
+          const numBadge = document.createElement('span');
+          numBadge.setAttribute('data-design-text-token', 'label-md');
+          numBadge.className = 'w-6 h-6 rounded-full bg-primary text-on-primary font-label text-label-md flex items-center justify-center shrink-0 tabular-nums mt-0.5';
+          numBadge.textContent = String(idx + 1);
+
+          const cover = document.createElement('img');
+          cover.src = book.cover;
+          cover.alt = book.title;
+          cover.className = 'w-14 aspect-[2/3] object-cover rounded-sm shadow-sm shrink-0';
+
+          const meta = document.createElement('div');
+          meta.className = 'flex-1 min-w-0 flex flex-col gap-0.5';
+
+          if (isFirst && sortMode === 'fila') {
+            const nextChip = document.createElement('span');
+            nextChip.setAttribute('data-design-text-token', 'label-md');
+            nextChip.className = 'self-start rounded-full bg-primary-container text-primary px-2 py-0.5 font-label text-label-md mb-0.5';
+            nextChip.textContent = 'Próximo da fila';
+            meta.appendChild(nextChip);
+          }
+
+          const titleEl = document.createElement('h3');
+          titleEl.setAttribute('data-design-text-token', 'book-title-sm');
+          titleEl.className = 'font-title text-book-title-sm text-on-surface';
+          titleEl.textContent = book.title;
+
+          const authorEl = document.createElement('p');
+          authorEl.setAttribute('data-design-text-token', 'body-sm');
+          authorEl.className = 'font-body text-body-sm text-on-surface-variant';
+          authorEl.textContent = book.author;
+
+          const paceEl = document.createElement('p');
+          paceEl.setAttribute('data-design-text-token', 'body-sm');
+          paceEl.className = 'font-body text-body-sm text-on-surface-variant tabular-nums';
+          paceEl.textContent = book.pages + ' págs · ≈ ' + days + ' dias no seu ritmo';
+
+          meta.appendChild(titleEl);
+          meta.appendChild(authorEl);
+          meta.appendChild(paceEl);
+
+          topRow.appendChild(numBadge);
+          topRow.appendChild(cover);
+          topRow.appendChild(meta);
+
+          // Action Row
+          const actionRow = document.createElement('div');
+          actionRow.className = 'flex items-center justify-between gap-gutter-sm pt-gutter-xs border-t border-outline';
+
+          const moveBtns = document.createElement('div');
+          moveBtns.className = 'flex items-center gap-1';
+
+          function makeIconBtn(label, disabled, svgPath, onClick) {
+            const btn = document.createElement('button');
+            btn.type = 'button';
+            btn.setAttribute('aria-label', label);
+            btn.disabled = disabled;
+            btn.className = disabled
+              ? 'w-8 h-8 rounded-full bg-surface border border-outline text-icon-muted opacity-40 flex items-center justify-center cursor-not-allowed'
+              : 'w-8 h-8 rounded-full bg-surface border border-outline text-primary hover:bg-primary-container flex items-center justify-center transition-colors duration-state-change';
+            btn.innerHTML = svgPath;
+            if (!disabled) btn.addEventListener('click', onClick);
+            return btn;
+          }
+
+          const upSvg = '<svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m18 15-6-6-6 6"/></svg>';
+          const downSvg = '<svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9 6 6 6-6"/></svg>';
+          const topSvg = '<svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 4h14"/><path d="m17 14-5-5-5 5"/><path d="M12 9v11"/></svg>';
+
+          const reorderDisabled = sortMode !== 'fila';
+          moveBtns.appendChild(makeIconBtn('Mover para cima', reorderDisabled || isFirst, upSvg, function () {
+            const item = queue.splice(idx, 1)[0];
+            queue.splice(idx - 1, 0, item);
+            render();
+          }));
+          moveBtns.appendChild(makeIconBtn('Mover para baixo', reorderDisabled || isLast, downSvg, function () {
+            const item = queue.splice(idx, 1)[0];
+            queue.splice(idx + 1, 0, item);
+            render();
+          }));
+          moveBtns.appendChild(makeIconBtn('Mover para o topo', reorderDisabled || isFirst, topSvg, function () {
+            const item = queue.splice(idx, 1)[0];
+            queue.unshift(item);
+            render();
+          }));
+
+          const startBtn = document.createElement('button');
+          startBtn.type = 'button';
+          startBtn.className = 'rounded-full bg-primary text-on-primary px-gutter-md py-1.5 font-label text-label-md hover:brightness-90 transition-all duration-state-change shrink-0';
+          const startSpan = document.createElement('span');
+          startSpan.setAttribute('data-design-text-token', 'label-md');
+          startSpan.textContent = 'Começar a ler';
+          startBtn.appendChild(startSpan);
+          startBtn.addEventListener('click', function () {
+            queue = queue.filter(function (b) { return b.id !== book.id; });
+            lendoCount += 1;
+            showToast(book.title + ' movido para Lendo');
+            render();
+          });
+
+          actionRow.appendChild(moveBtns);
+          actionRow.appendChild(startBtn);
+
+          card.appendChild(topRow);
+          card.appendChild(actionRow);
+          listEl.appendChild(card);
+        });
+      }
+
+      function pickRaffle() {
+        if (!queue.length) return;
+        const idx = Math.floor(Math.random() * queue.length);
+        raffledBook = queue[idx];
+        document.getElementById('raffle-cover').src = raffledBook.cover;
+        document.getElementById('raffle-book-title').textContent = raffledBook.title;
+        document.getElementById('raffle-book-meta').textContent = raffledBook.author + ' · ' + raffledBook.pages + ' páginas';
+      }
+
+      document.getElementById('tbr-sort').addEventListener('change', function (e) {
+        sortMode = e.target.value;
+        render();
+      });
+
+      document.getElementById('btn-raffle').addEventListener('click', function () {
+        if (!queue.length) return;
+        pickRaffle();
+        document.getElementById('raffle-backdrop').hidden = false;
+      });
+
+      document.getElementById('btn-close-raffle').addEventListener('click', function () {
+        document.getElementById('raffle-backdrop').hidden = true;
+      });
+
+      document.getElementById('btn-raffle-again').addEventListener('click', function () {
+        pickRaffle();
+      });
+
+      document.getElementById('btn-raffle-start').addEventListener('click', function () {
+        if (!raffledBook) return;
+        queue = queue.filter(function (b) { return b.id !== raffledBook.id; });
+        lendoCount += 1;
+        document.getElementById('raffle-backdrop').hidden = true;
+        showToast(raffledBook.title + ' movido para Lendo');
+        render();
+      });
+
+      document.getElementById('btn-raffle-top').addEventListener('click', function () {
+        if (!raffledBook) return;
+        queue = queue.filter(function (b) { return b.id !== raffledBook.id; });
+        queue.unshift(raffledBook);
+        sortMode = 'fila';
+        document.getElementById('tbr-sort').value = 'fila';
+        document.getElementById('raffle-backdrop').hidden = true;
+        showToast(raffledBook.title + ' movido para o topo da fila');
+        render();
+      });
+
+      document.getElementById('btn-share-tbr').addEventListener('click', function () {
+        showToast('Link da fila TBR copiado');
+      });
+
+      render();
+    })();
+  </script>
+
+
+
+<style>html,body{scrollbar-width:none;-ms-overflow-style:none}::-webkit-scrollbar{display:none;width:0;height:0}</style><script>(function(){
+var R=[["tema claro","estante_tema_escuro"],["comecar a ler","detalhe_do_livro"],["#quero-ler","estante_fila_tbr"],["buscar livro","buscar"],["#inicio","in_cio"],["inicio.html","in_cio"],["#estante","estante"],["estante.html","estante"],["#social","social"],["social.html","social"],["#metas","metas"],["metas.html","metas"],["#perfil","perfil"],["perfil.html","perfil"],["buscar.html","buscar"],["detalhelivro","detalhe_do_livro"],["detalhedolivro","detalhe_do_livro"],["iniciocronometro.html","in_cio_cron_metro_ativo"],["registrarsessao.html","registrar_sess_o"],["estantetbr.html","estante_fila_tbr"],["inicioescuro.html","in_cio_tema_escuro"],["estanteescuro.html","estante_tema_escuro"],["perfilaparencia.html","perfil_apar_ncia"],["socialgrupos.html","social_grupos"],["socialdesafios.html","social_desafios"],["socialpessoas.html","social_pessoas"],["socialranking.html","social_ranking"],["clubedetalheadmin.html","clube_do_livro_admin"]],A=null;
+function n(s){return (s||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/\s+/g,' ').trim().toLowerCase()}
+function go(t){if(parent!==window)parent.postMessage({beatspan:'go',to:t},'*');else if(t!=='back')location.href=t+'.html';else history.back()}
+document.addEventListener('click',function(e){var el=e.target.closest('button,a');if(!el)return;
+ var t=n(el.textContent)+' '+n(el.getAttribute('href')||'');
+ for(var i=0;i<R.length;i++){if(t.indexOf(n(R[i][0]))>=0){e.preventDefault();go(R[i][1]);return}}
+ var hr=el.getAttribute('href')||'';if(el.tagName==='A'&&!(hr.length>1&&hr[0]==='#'))e.preventDefault()});
+if(A)addEventListener("load",function(){setTimeout(function(){go(A[1])},A[0])});
+})()</script></body></html>

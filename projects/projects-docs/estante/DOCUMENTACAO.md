@@ -10,7 +10,7 @@
 | Stack | Proposta: Flutter, Riverpod, Drift (SQLite) e Supabase. O protótipo é HTML puro com `localStorage` |
 | Código | ainda não há (só protótipos HTML e prompts de design) |
 
-> **Fonte:** o [prototipo/estante.html](prototipo/estante.html), a [PESQUISA.md](PESQUISA.md) e o [STITCH-PROMPTS.md](STITCH-PROMPTS.md). App que une a **comunidade e a estante completa do Skoob** com a **interface limpa e o foco em progresso do Oku**. O estado `prototipo` vale porque as seções 3 a 5 já têm tela navegável, mas a arquitetura (seções 6 a 8) é só proposta, sem `ARQUITETURA.md` próprio. O nome "Estante" é provisório. Origem da ideia: backlog da [trilha Flutter](../../ideias/01-estudo/trilha-flutter.md) e [sistemas-para-recriar.md](../../ideias/04-versoes/sistemas-para-recriar.md).
+> **Fonte:** o [prototipo/index.html](prototipo/index.html), a [PESQUISA.md](PESQUISA.md) e o [STITCH-PROMPTS.md](STITCH-PROMPTS.md). App que une a **comunidade e a estante completa do Skoob** com a **interface limpa e o foco em progresso do Oku**. O estado `prototipo` vale porque as seções 3 a 5 já têm tela navegável, mas a arquitetura (seções 6 a 8) é só proposta, sem `ARQUITETURA.md` próprio. O nome "Estante" é provisório. Origem da ideia: backlog da [trilha Flutter](../../ideias/01-estudo/trilha-flutter.md) e [sistemas-para-recriar.md](../../ideias/04-versoes/sistemas-para-recriar.md).
 
 **Fluxo principal**
 
@@ -252,7 +252,8 @@ Três opções: **Claro**, **Escuro** e **Automático** (segue o sistema, que é
 | `assets/` | Logo, símbolo e banner |
 | [design/design-system.html](design/design-system.html) e [design/storybook.html](design/storybook.html) | Design system e catálogo de componentes, gerados de [design/design.json](design/design.json) com `node scripts/gtw proto projeto <pasta>` |
 | `prototipo/frasco-de-leitura/` | Protótipo à parte, "Frasco de Leitura" (`index.html`, `style.css`, `script.js`, `jar.svg`): visualiza os livros lidos como um frasco que enche. Não é citado nas outras seções; o vínculo com o app está em aberto |
-| `prototipo/estante.html` | Protótipo HTML de arquivo único, interativo e responsivo, com o visual das telas do Stitch (`prototipo/stitch_estante_reading_tracker_app/`: verde floresta `#2F5D46`, fundo `#F4F1EA`, Poppins + Lora, tema escuro próprio) (celular até 599px, tablet de 600 a 899px com barra inferior centralizada, web a partir de 900px com barra lateral; testado em 320, 360, 700, 1000 e 1280px): estante, busca, progresso, metas e camada social; dados em `localStorage` |
+| `prototipo/index.html`, `prototipo/telas/` | Protótipo navegável montado a partir das telas do Stitch em `referencia/stitch/` (22 telas de celular, em moldura de celular; tema claro e escuro; fluxo em `prototipo/fluxo.json`), gerado por `scripts/prototipo/stitch-proto.mjs` |
+| `prototipo/web/` | Versão web (moldura de navegador) com 4 telas: estante, busca, scanner e metas; fluxo em `prototipo/web/fluxo.json` |
 
 ## 12. Pontos em aberto
 

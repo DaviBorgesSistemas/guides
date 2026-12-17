@@ -1,0 +1,57 @@
+<!DOCTYPE html><html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Utilitários — protótipo Stitch (navegador)</title><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=system-ui:wght@400;600;700;800&display=swap"><style>
+:root{color-scheme:light;--bg:#EAF0EE;--text:#1B2A2E;--muted:#4a5c60;--accent:#0F7A5A;--glass:rgba(255,255,255,.7);--glass-line:rgba(27,42,46,.14);--ease:cubic-bezier(.22,1,.36,1)}*{box-sizing:border-box}
+html,body{height:100%}body{margin:0;background:radial-gradient(circle at 70% 40%,rgba(15,122,90,.18),transparent 55%),var(--bg);color:var(--text);font-family:'system-ui',system-ui,sans-serif;display:flex;align-items:center;justify-content:center;gap:56px;padding:0 40px;overflow:hidden}
+.phone{width:410px;height:870px;max-height:96vh;flex:none;border-radius:44px;background:#000;padding:10px;box-shadow:0 0 0 2px #342d3e,0 20px 60px rgba(15,122,90,.18)}
+iframe{width:100%;height:100%;border:0;border-radius:34px;background:var(--bg)}
+.browser{flex:1;min-width:0;max-width:min(1180px,calc((94vh - 42px) * 1.6));border-radius:14px;overflow:hidden;background:#fff;border:1px solid var(--glass-line);box-shadow:0 2px 6px rgba(15,23,42,.06),0 30px 70px -20px rgba(15,122,90,.18)}
+.bbar{height:42px;display:flex;align-items:center;gap:8px;padding:0 14px;background:#f1f5f9;border-bottom:1px solid var(--glass-line)}
+.bbar i{width:11px;height:11px;border-radius:50%;background:#cbd5e1}.bbar i:nth-child(1){background:#f87171}.bbar i:nth-child(2){background:#fbbf24}.bbar i:nth-child(3){background:#34d399}
+.bbar button{border:0;background:none;color:var(--muted);font-size:18px;cursor:pointer;padding:0 4px;margin-left:8px}
+.burl{flex:1;max-width:560px;margin:0 auto;padding:5px 14px;border-radius:8px;background:#fff;border:1px solid var(--glass-line);font:12px ui-monospace,monospace;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.bview{position:relative;width:100%;aspect-ratio:1440/900;overflow:hidden}
+.bview iframe{position:absolute;inset:0 auto auto 0;width:1440px;height:900px;border-radius:0;background:#fff;transform-origin:0 0;transform:scale(var(--s,.5))}
+.brandp{display:none;width:360px;flex:none;max-height:96vh;overflow-y:auto;scrollbar-width:none;padding:24px;margin:-24px;box-sizing:content-box}
+.brandp>*{animation:rise .8s var(--ease) backwards}.brandp>:nth-child(2){animation-delay:.1s}.brandp>:nth-child(3){animation-delay:.18s}.brandp>:nth-child(4){animation-delay:.26s}.brandp>:nth-child(5){animation-delay:.34s}
+@keyframes rise{from{opacity:0;transform:translateY(14px)}}
+.bp-logo{display:flex;align-items:center;gap:14px;font-size:24px;font-weight:800;letter-spacing:-.03em}
+.bp-logo img{width:48px;height:48px;border-radius:12px;filter:drop-shadow(0 8px 16px rgba(15,23,42,.18))}
+.brandp h2{margin:36px 0 14px;font-size:40px;line-height:1.08;font-weight:800;letter-spacing:-.04em;text-wrap:balance}
+.brandp h2 em{font-style:normal;color:var(--accent)}
+.brandp p{margin:0 0 26px;max-width:380px;font-size:15px;line-height:1.65;color:var(--muted)}
+.brandp ul{list-style:none;margin:0 0 30px;padding:0;display:grid;gap:12px}
+.brandp li{display:flex;align-items:center;gap:12px;font-size:14px;font-weight:600}
+.brandp li i{width:30px;height:30px;border-radius:10px;display:grid;place-items:center;flex:none;color:var(--accent);background:var(--glass);border:1px solid var(--glass-line)}
+.bp-lbl,.brandp summary{margin-bottom:10px;font-size:11px;font-weight:700;letter-spacing:.12em;text-transform:uppercase;color:var(--muted)}
+.brandp nav{display:flex;flex-wrap:wrap;gap:8px}
+.brandp nav button{padding:8px 14px;border-radius:12px;background:var(--glass);border:1px solid var(--glass-line);font-family:inherit;font-size:12px;font-weight:600;line-height:1.2;color:var(--muted);cursor:pointer;transition:.2s var(--ease)}
+.brandp nav button:hover,.brandp nav button.on{background:var(--text);color:var(--bg);border-color:var(--text);transform:translateY(-2px)}
+.brandp details{margin-top:22px}.brandp summary{cursor:pointer}
+.brandp details nav{max-height:240px;overflow-y:auto;scrollbar-width:thin}
+.brandp details nav button{padding:6px 10px;font-size:11px}
+.brandp button:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+@media(min-width:980px){.brandp{display:block}}
+@media(max-width:600px){.phone{width:100%;height:100vh;max-height:none;border-radius:0;padding:0;box-shadow:none}iframe{border-radius:0}}
+</style></head><body>
+<aside class="brandp" aria-label="Sobre o Utilitários">
+  <div class="bp-logo"><img src="../../assets/mark.svg" alt="">Utilitários</div>
+  <h2>12 contas do dia a dia, <em>sem enrolação</em>.</h2>
+  <p>Calculadoras em português que rodam no navegador, sem cadastro: financiamento, álcool ou gasolina, rachar a conta, IMC e mais.</p>
+  <ul><li><i><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12l5 5L20 7"/></svg></i>Resultado explicado em linguagem simples</li><li><i><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg></i>Sem cadastro: nada sai do seu aparelho</li><li><i><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 4V2M15 10V8M11 6h2M17 6h2M4 20L14 10"/></svg></i>Uma cor e um ícone para cada ferramenta</li></ul>
+  <div class="bp-lbl">Ir direto para</div><nav><button data-go="inicio">Início (hub)</button><button data-go="autofin">AutoFin: carro</button><button data-go="autofin_resultado">AutoFin: resultado</button><button data-go="autofin_conferir">AutoFin: conferir vendedor</button><button data-go="combustivel">Álcool ou gasolina</button><button data-go="combustivel_resultado">Álcool ou gasolina: resultado</button><button data-go="parcelar">À vista ou parcelado</button><button data-go="rachar">Rachar a conta</button><button data-go="viagem">Custo da viagem</button><button data-go="pomodoro">Pomodoro</button><button data-go="sorteio">Sorteio</button><button data-go="imc">Cálculo de IMC</button></nav>
+  <details><summary>Todos os estados do Stitch (24)</summary><nav><button data-go="autofin">AutoFin: carro</button><button data-go="autofin_conferir">AutoFin: conferir vendedor</button><button data-go="autofin_imovel">AutoFin: imóvel</button><button data-go="autofin_outro_bem">AutoFin: outro bem</button><button data-go="autofin_resultado">AutoFin: resultado</button><button data-go="combustivel">Álcool ou gasolina</button><button data-go="combustivel_erro">Álcool ou gasolina: erro</button><button data-go="combustivel_resultado">Álcool ou gasolina: resultado</button><button data-go="combustivel_vazio">Álcool ou gasolina: vazio</button><button data-go="conversor">Conversor de medidas</button><button data-go="dado">Dado online</button><button data-go="dias">Contador de dias</button><button data-go="imc">Cálculo de IMC</button><button data-go="inicio">Início (hub)</button><button data-go="parcelar">À vista ou parcelado</button><button data-go="parcelar_parcele">À vista ou parcelado: parcele</button><button data-go="parcelar_tanto_faz">À vista ou parcelado: tanto faz</button><button data-go="parcelar_vazio">À vista ou parcelado: vazio</button><button data-go="pomodoro">Pomodoro</button><button data-go="pomodoro_rodando">Pomodoro: rodando</button><button data-go="rachar">Rachar a conta</button><button data-go="santo_novela">Santo, novela, literatura</button><button data-go="sorteio">Sorteio</button><button data-go="viagem">Custo da viagem</button></nav></details>
+</aside><div class="browser"><div class="bbar"><i></i><i></i><i></i><button id="voltar" title="Voltar" aria-label="Voltar">‹</button><div class="burl" id="url"></div></div><div class="bview" id="view"><iframe id="f" title="Tela"></iframe></div></div>
+<script>
+var NOMES={"autofin":"AutoFin: carro","autofin_conferir":"AutoFin: conferir vendedor","autofin_imovel":"AutoFin: imóvel","autofin_outro_bem":"AutoFin: outro bem","autofin_resultado":"AutoFin: resultado","combustivel":"Álcool ou gasolina","combustivel_erro":"Álcool ou gasolina: erro","combustivel_resultado":"Álcool ou gasolina: resultado","combustivel_vazio":"Álcool ou gasolina: vazio","conversor":"Conversor de medidas","dado":"Dado online","dias":"Contador de dias","imc":"Cálculo de IMC","inicio":"Início (hub)","parcelar":"À vista ou parcelado","parcelar_parcele":"À vista ou parcelado: parcele","parcelar_tanto_faz":"À vista ou parcelado: tanto faz","parcelar_vazio":"À vista ou parcelado: vazio","pomodoro":"Pomodoro","pomodoro_rodando":"Pomodoro: rodando","rachar":"Rachar a conta","santo_novela":"Santo, novela, literatura","sorteio":"Sorteio","viagem":"Custo da viagem"},URLS={},INICIO="inicio";
+var f=document.getElementById('f'),hist=[],cur=null;
+function show(id,push){if(!NOMES[id])return;if(push&&cur)hist.push(cur);cur=id;f.src='telas/'+id+'.html';document.title=NOMES[id]+' — Utilitários — protótipo Stitch (navegador)';history.replaceState(null,'','#'+id);
+ document.querySelectorAll('[data-go]').forEach(function(b){b.classList.toggle('on',b.dataset.go===id)});
+ var u=document.getElementById('url');if(u)u.textContent="utilitarios.app/"+(id in URLS?URLS[id]:id.replace(/_/g,'-'))}
+var view=document.getElementById('view');if(view){var fit=function(){view.style.setProperty('--s',view.clientWidth/1440)};addEventListener('resize',fit);fit();
+ document.getElementById('voltar').onclick=function(){if(hist.length)show(hist.pop(),false)}}
+window.addEventListener('message',function(e){var d=e.data;if(!d||d.beatspan!=='go')return;
+ if(d.to==='back'){if(hist.length)show(hist.pop(),false)}else show(d.to,true)});
+document.addEventListener('click',function(e){var b=e.target.closest('[data-go]');if(!b)return;hist=[];show(b.dataset.go,false)});
+addEventListener('hashchange',function(){var id=location.hash.slice(1);if(id&&id!==cur){hist=[];show(id,false)}});
+show(location.hash.slice(1)||INICIO,false);
+</script></body></html>
