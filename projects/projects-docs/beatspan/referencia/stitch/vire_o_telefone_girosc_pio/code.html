@@ -1,0 +1,205 @@
+<!DOCTYPE html><html lang="pt-BR" class="dark"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Beatspan — Vire o Telefone (Giroscópio)</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'bg-base': '#08050D',
+        'bg-splash': '#1A1024',
+        'card-surface': '#110B1A',
+        'camera-black': '#000000',
+        'brand-violet': '#6C2BFF',
+        'brand-pink': '#FF469E',
+        'brand-magenta': '#E84BC7',
+        'brand-coral': '#FF8A3D',
+        'brand-orange': '#FF8A1F',
+        'play-orange': '#FF7A1A',
+        'accent-pink': '#FF1B8D',
+        'soft-pink': '#FFB0CB',
+        'lavender': '#CDBDFF',
+        'cyan': '#2CCBF5',
+        'preview-cyan': '#06B6D4',
+        'link-gold': '#FFC850',
+        'spotify-green': '#1DB954',
+        'error-red': '#E32636',
+        'error-orange': '#FF5A1B',
+        'offline-orange': '#FF8A00',
+        'text-primary': '#F8F7FC',
+        'text-muted': '#A9A2B5',
+        'primary-10': '#20005F',
+        'primary-20': '#370096',
+        'primary-80': '#CDBDFF',
+        'secondary-20': '#640037',
+        'secondary-80': '#FFB0CB',
+        'tertiary-20': '#003543',
+        'tertiary-80': '#49D6FF',
+        'neutral-10': '#1E1A23',
+        'neutral-20': '#332E39',
+        'neutral-30': '#4A4550',
+        'dark-primary': '#6C2BFF',
+        'dark-on-primary': '#F8F7FC',
+        'dark-primary-container': '#370096',
+        'dark-on-primary-container': '#E8DEFF',
+        'dark-secondary': '#CDBDFF',
+        'dark-on-secondary': '#20005F',
+        'dark-surface': '#08050D',
+        'dark-on-surface': '#F8F7FC',
+        'dark-surface-container': '#110B1A',
+        'dark-surface-container-high': '#1A1024',
+        'dark-on-surface-variant': '#A9A2B5',
+        'dark-outline': '#4A4550',
+        'dark-error': '#E32636',
+        'dark-on-error': '#FFFFFF',
+      },
+      borderRadius: {
+        'sm': '8px',
+        'DEFAULT': '12px',
+        'md': '12px',
+        'lg': '16px',
+        'pill': '28px',
+        'xl': '32px',
+        'full': '9999px',
+      },
+      spacing: {
+        'xs': '4px',
+        'sm': '8px',
+        'md': '12px',
+        'gutter': '16px',
+        'margin-sm': '16px',
+        'margin-lg': '24px',
+        'xl': '32px',
+        'section': '48px',
+        'button-height': '56px',
+        'header-btn': '44px',
+      },
+      fontFamily: {
+        'headline': ['"Montserrat"', 'sans-serif'],
+        'title': ['"Montserrat"', 'sans-serif'],
+        'body': ['"Montserrat"', 'sans-serif'],
+        'label': ['"Montserrat"', 'sans-serif'],
+        'mono': ['"Source Code Pro"', 'monospace'],
+      },
+      fontSize: {
+        'headline-lg': ['32px', { lineHeight: '38px', letterSpacing: '0.5px', fontWeight: '900' }],
+        'headline-md': ['24px', { lineHeight: '30px', letterSpacing: '0.25px', fontWeight: '800' }],
+        'headline-sm': ['22px', { lineHeight: '28px', letterSpacing: '0.25px', fontWeight: '800' }],
+        'title-lg': ['24px', { lineHeight: '30px', letterSpacing: '0px', fontWeight: '700' }],
+        'title-md': ['20px', { lineHeight: '26px', letterSpacing: '0px', fontWeight: '700' }],
+        'body-lg': ['18px', { lineHeight: '27px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-md': ['16px', { lineHeight: '24px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-sm': ['14px', { lineHeight: '21px', letterSpacing: '0px', fontWeight: '400' }],
+        'label-lg': ['14px', { lineHeight: '18px', letterSpacing: '1.2px', fontWeight: '900' }],
+        'label-md': ['12px', { lineHeight: '16px', letterSpacing: '1.5px', fontWeight: '700' }],
+        'label-sm': ['11px', { lineHeight: '14px', letterSpacing: '1px', fontWeight: '600' }],
+        'mono-sm': ['12px', { lineHeight: '16px', letterSpacing: '0.5px', fontWeight: '500' }],
+      },
+      transitionDuration: {
+        'state-change': '120ms',
+        'surface-enter': '250ms',
+        'surface-exit': '150ms',
+        'spinner-loop': '1000ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'surface-enter': '0ms',
+        'surface-exit': '0ms',
+        'spinner-loop': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'surface-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+        'surface-exit': 'cubic-bezier(0.3, 0, 1, 1)',
+        'spinner-loop': 'linear',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;600;700;800;900&amp;display=swap" rel="stylesheet">
+  <style>
+    .flip-title-gradient {
+      background: linear-gradient(90deg, #FF469E 0%, #6C2BFF 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      font-weight: 800;
+    }
+    .ambient-flip-glow {
+      background: radial-gradient(circle at 50% 44%, rgba(44, 203, 245, 0.12) 0%, rgba(255, 27, 141, 0.10) 40%, transparent 68%);
+    }
+  </style>
+</head>
+<body class="bg-bg-base text-text-primary font-body antialiased ambient-flip-glow">
+  <main class="min-h-[884px] w-full flex flex-col justify-between items-center px-margin-lg pt-xl pb-section max-w-md mx-auto text-center" data-stitch-vh="min-h-[884px]===min-h-screen">
+
+    <!-- TOPO: PÍLULA MODO DE JOGO -->
+    <header class="flex justify-center pt-sm">
+      <div class="bg-white/[0.08] rounded-full px-margin-lg py-sm flex flex-col items-center">
+        <span data-design-text-token="label-sm" class="font-label text-label-sm uppercase text-text-muted">Modo Jogo</span>
+        <span data-design-text-token="body-sm" class="font-body text-body-sm font-semibold text-text-primary">Pré-escuta</span>
+      </div>
+    </header>
+
+    <!-- CENTRO: ILUSTRAÇÃO NEON CIANO + MAGENTA + TÍTULO + INSTRUÇÃO -->
+    <section class="flex flex-col items-center gap-lg my-auto">
+      <svg width="240" height="220" viewBox="0 0 280 240" fill="none" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Ilustração do verso do telefone em neon ciano com notas musicais em magenta">
+        <defs>
+          <filter id="cyanFlipNeon" x="-30%" y="-30%" width="160%" height="160%">
+            <feGaussianBlur stdDeviation="3.5" result="blur"></feGaussianBlur>
+            <feMerge>
+              <feMergeNode in="blur"></feMergeNode>
+              <feMergeNode in="SourceGraphic"></feMergeNode>
+            </feMerge>
+          </filter>
+          <filter id="magentaFlipNeon" x="-40%" y="-40%" width="180%" height="180%">
+            <feGaussianBlur stdDeviation="4" result="blur"></feGaussianBlur>
+            <feMerge>
+              <feMergeNode in="blur"></feMergeNode>
+              <feMergeNode in="SourceGraphic"></feMergeNode>
+            </feMerge>
+          </filter>
+        </defs>
+
+        <!-- Verso do celular em neon ciano -->
+        <g filter="url(#cyanFlipNeon)">
+          <rect x="92" y="28" width="96" height="184" rx="18" stroke="#2CCBF5" stroke-width="2.6" fill="#08050D"></rect>
+          <circle cx="112" cy="48" r="8" stroke="#2CCBF5" stroke-width="2.2"></circle>
+          <circle cx="112" cy="48" r="3" fill="#2CCBF5"></circle>
+        </g>
+
+        <!-- Notas musicais em magenta -->
+        <g filter="url(#magentaFlipNeon)" fill="#FF1B8D">
+          <ellipse cx="222" cy="68" rx="5.5" ry="4" transform="rotate(-18 222 68)"></ellipse>
+          <ellipse cx="240" cy="62" rx="5.5" ry="4" transform="rotate(-18 240 62)"></ellipse>
+          <path d="M227 67V44L245 38V61" stroke="#FF1B8D" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" fill="none"></path>
+          <path d="M227 49L245 43" stroke="#FF1B8D" stroke-width="2.2" stroke-linecap="round"></path>
+
+          <ellipse cx="44" cy="172" rx="5.5" ry="4" transform="rotate(-18 44 172)"></ellipse>
+          <path d="M49 171V148C55 150 59 154 58 160" stroke="#FF1B8D" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" fill="none"></path>
+
+          <ellipse cx="52" cy="76" rx="5" ry="3.5" transform="rotate(-18 52 76)"></ellipse>
+          <path d="M56.5 75V55C61 57 65 60 64 65" stroke="#FF1B8D" stroke-width="2" stroke-linecap="round" fill="none"></path>
+        </g>
+      </svg>
+
+      <div class="flex flex-col items-center gap-md">
+        <h1 data-design-text-token="headline-lg" class="font-headline text-headline-lg uppercase flip-title-gradient">
+          VIRE O TELEFONE
+        </h1>
+        <p data-design-text-token="body-md" class="font-body text-body-md text-text-muted max-w-xs text-pretty">
+          Coloque o dispositivo virado para baixo para começar a música.
+        </p>
+      </div>
+    </section>
+
+    <div aria-hidden="true" class="h-12"></div>
+  </main>
+
+
+</body></html>

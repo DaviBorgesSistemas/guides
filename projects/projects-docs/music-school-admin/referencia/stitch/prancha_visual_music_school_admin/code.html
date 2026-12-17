@@ -1,0 +1,613 @@
+<!DOCTYPE html><html lang="pt-BR"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Prancha Visual — Music School Admin</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'deep-indigo': '#170338',
+        'deep-indigo-hover': '#2D1B4E',
+        'gold-accent': '#735C00',
+        'gold-container': '#FED65B',
+        'primary': '#170338',
+        'on-primary': '#FFFFFF',
+        'primary-container': '#2D1B4E',
+        'on-primary-container': '#FFFFFF',
+        'primary-tint': '#F7EDFF',
+        'primary-tint-text': '#231043',
+        'secondary': '#735C00',
+        'on-secondary': '#FFFFFF',
+        'secondary-container': '#FED65B',
+        'on-secondary-container': '#170338',
+        'background': '#F8F9FA',
+        'on-background': '#1A1A1A',
+        'surface': '#FFFFFF',
+        'on-surface': '#1A1A1A',
+        'surface-subtle': '#F8F9FA',
+        'surface-variant': '#F2F0F0',
+        'on-surface-variant': '#6B6B6B',
+        'outline': '#E3E3E8',
+        'outline-variant': '#E3E3E8',
+        'success': '#2E7D32',
+        'on-success': '#FFFFFF',
+        'success-container': '#E8F5E9',
+        'on-success-container': '#1B5E20',
+        'warning': '#B45309',
+        'on-warning': '#FFFFFF',
+        'warning-container': '#FEF3C7',
+        'on-warning-container': '#763300',
+        'error': '#C62828',
+        'on-error': '#FFFFFF',
+        'error-container': '#FFEDEA',
+        'on-error-container': '#93000E',
+      },
+      borderRadius: {
+        'sm': '4px',
+        'DEFAULT': '8px',
+        'md': '12px',
+        'lg': '16px',
+        'full': '9999px',
+      },
+      spacing: {
+        'gutter-xs': '4px',
+        'gutter-sm': '8px',
+        'gutter-md': '16px',
+        'gutter-lg': '24px',
+        'gutter-xl': '32px',
+        'section': '40px',
+        'page-margin': '32px',
+        'sidebar-width': '280px',
+        'sidebar-collapsed': '72px',
+        'topbar-height': '64px',
+        'content-max': '1440px',
+      },
+      fontFamily: {
+        'display': ['"EB Garamond"', 'sans-serif'],
+        'headline': ['"EB Garamond"', 'sans-serif'],
+        'kpi': ['"EB Garamond"', 'sans-serif'],
+        'title': ['"Inter"', 'sans-serif'],
+        'body': ['"Inter"', 'sans-serif'],
+        'label': ['"Inter"', 'sans-serif'],
+      },
+      fontSize: {
+        'display-lg': ['40px', { lineHeight: '48px', letterSpacing: '-0.5px', fontWeight: '600' }],
+        'display-lg-mobile': ['30px', { lineHeight: '36px', letterSpacing: '-0.25px', fontWeight: '600' }],
+        'headline-lg': ['32px', { lineHeight: '38px', letterSpacing: '-0.25px', fontWeight: '600' }],
+        'headline-md': ['24px', { lineHeight: '30px', letterSpacing: '-0.15px', fontWeight: '600' }],
+        'headline-sm': ['20px', { lineHeight: '26px', letterSpacing: '0px', fontWeight: '500' }],
+        'kpi-value': ['36px', { lineHeight: '42px', letterSpacing: '-0.25px', fontWeight: '600' }],
+        'kpi-value-mobile': ['28px', { lineHeight: '34px', letterSpacing: '-0.15px', fontWeight: '600' }],
+        'title-md': ['16px', { lineHeight: '24px', letterSpacing: '0px', fontWeight: '600' }],
+        'body-md': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-sm': ['13px', { lineHeight: '18px', letterSpacing: '0px', fontWeight: '400' }],
+        'label-lg': ['14px', { lineHeight: '20px', letterSpacing: '0.1px', fontWeight: '500' }],
+        'label-md': ['12px', { lineHeight: '16px', letterSpacing: '0.2px', fontWeight: '500' }],
+        'label-sm': ['11px', { lineHeight: '14px', letterSpacing: '0.5px', fontWeight: '600' }],
+      },
+      transitionDuration: {
+        'state-change': '120ms',
+        'tab-switch': '200ms',
+        'drawer-enter': '250ms',
+        'drawer-exit': '180ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'tab-switch': '0ms',
+        'drawer-enter': '0ms',
+        'drawer-exit': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'tab-switch': 'ease-out',
+        'drawer-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+        'drawer-exit': 'cubic-bezier(0.3, 0, 1, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=EB+Garamond:wght@500;600&amp;family=Inter:wght@400;500;600&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>
+    .material-symbols-outlined {
+      display: inline-block; width: 1em; height: 1em; line-height: 1 !important;
+      box-sizing: content-box; overflow: hidden; white-space: nowrap; direction: ltr; vertical-align: middle;
+      font-variation-settings: 'FILL' 0, 'wght' 350, 'GRAD' 0, 'opsz' 20;
+    }
+  </style>
+</head>
+<body class="bg-background text-on-surface font-body antialiased p-8 max-w-[1440px] mx-auto space-y-10">
+
+  <!-- 1. CABEÇALHO DA PRANCHA & LOGO -->
+  <header class="bg-primary text-on-primary rounded-lg p-8 flex flex-col lg:flex-row lg:items-center justify-between gap-6 border border-primary-container">
+    <div class="flex items-center gap-5">
+      <svg width="64" height="64" viewBox="0 0 64 64" fill="none" aria-label="Logotipo Music School Admin" class="shrink-0">
+        <rect width="64" height="64" rx="14" fill="#2D1B4E"></rect>
+        <line x1="10" y1="20" x2="54" y2="20" stroke="#FFFFFF" stroke-opacity="0.22" stroke-width="1.25"></line>
+        <line x1="10" y1="27" x2="54" y2="27" stroke="#FFFFFF" stroke-opacity="0.22" stroke-width="1.25"></line>
+        <line x1="10" y1="34" x2="54" y2="34" stroke="#FFFFFF" stroke-opacity="0.22" stroke-width="1.25"></line>
+        <line x1="10" y1="41" x2="54" y2="41" stroke="#FFFFFF" stroke-opacity="0.22" stroke-width="1.25"></line>
+        <line x1="10" y1="48" x2="54" y2="48" stroke="#FFFFFF" stroke-opacity="0.22" stroke-width="1.25"></line>
+        <circle cx="19" cy="44" r="4.5" fill="#FED65B"></circle>
+        <path d="M22.8 44V28" stroke="#FED65B" stroke-width="2.4" stroke-linecap="round"></path>
+        <circle cx="32" cy="35" r="4.5" fill="#FED65B"></circle>
+        <path d="M35.8 35V19" stroke="#FED65B" stroke-width="2.4" stroke-linecap="round"></path>
+        <circle cx="45" cy="24" r="4.5" fill="#FED65B"></circle>
+        <path d="M48.8 24V11" stroke="#FED65B" stroke-width="2.4" stroke-linecap="round"></path>
+      </svg>
+      <div>
+        <div class="flex items-center gap-3 mb-1">
+          <span class="px-2.5 py-0.5 rounded bg-secondary-container text-on-secondary-container text-label-sm uppercase tracking-wider font-semibold">Melodic Enterprise</span>
+          <span class="text-label-md text-on-primary/70">Prancha Visual • Tema Claro</span>
+        </div>
+        <h1 class="font-headline text-display-lg font-semibold text-on-primary tracking-tight">Music School Admin</h1>
+        <p class="text-body-md text-on-primary/80 mt-1 max-w-2xl">
+          Sistema de gestão para conservatórios e escolas de música: autoridade clássica aliada à clareza de um painel SaaS moderno.
+        </p>
+      </div>
+    </div>
+
+    <div class="grid grid-cols-3 gap-4 bg-primary-container/70 rounded-lg p-4 border border-on-primary/10 shrink-0">
+      <div>
+        <span class="text-label-sm uppercase text-on-primary/65 block">Grade base</span>
+        <span class="font-headline text-headline-sm text-secondary-container">8px</span>
+      </div>
+      <div>
+        <span class="text-label-sm uppercase text-on-primary/65 block">Raio Cartões</span>
+        <span class="font-headline text-headline-sm text-secondary-container">16px</span>
+      </div>
+      <div>
+        <span class="text-label-sm uppercase text-on-primary/65 block">Raio Controles</span>
+        <span class="font-headline text-headline-sm text-secondary-container">8px</span>
+      </div>
+    </div>
+  </header>
+
+  <!-- 2. PALETA DE CORES & TIPOGRAFIA -->
+  <section class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+    <!-- Paleta de Cores -->
+    <div class="lg:col-span-7 bg-surface rounded-lg border border-outline shadow-[0_1px_3px_rgba(23,3,56,0.08)] p-6">
+      <div class="flex items-baseline justify-between mb-5">
+        <h2 class="font-headline text-headline-md text-primary">Paleta de Cores</h2>
+        <span class="text-label-md text-on-surface-variant">Light Theme Only • WCAG AA</span>
+      </div>
+
+      <div class="grid grid-cols-2 sm:grid-cols-4 gap-3 mb-5">
+        <div class="rounded border border-outline overflow-hidden">
+          <div class="h-16 bg-primary flex items-end p-2"><span class="text-label-sm text-on-primary">#170338</span></div>
+          <div class="p-2.5 bg-surface">
+            <div class="text-label-md font-semibold text-on-surface">Deep Indigo</div>
+            <div class="text-body-sm text-on-surface-variant">Sidebar, primários</div>
+          </div>
+        </div>
+        <div class="rounded border border-outline overflow-hidden">
+          <div class="h-16 bg-primary-container flex items-end p-2"><span class="text-label-sm text-on-primary">#2D1B4E</span></div>
+          <div class="p-2.5 bg-surface">
+            <div class="text-label-md font-semibold text-on-surface">Indigo Hover</div>
+            <div class="text-body-sm text-on-surface-variant">Ativo e hover</div>
+          </div>
+        </div>
+        <div class="rounded border border-outline overflow-hidden">
+          <div class="h-16 bg-secondary flex items-end p-2"><span class="text-label-sm text-on-secondary">#735C00</span></div>
+          <div class="p-2.5 bg-surface">
+            <div class="text-label-md font-semibold text-on-surface">Gold Accent</div>
+            <div class="text-body-sm text-on-surface-variant">Ícones e textos</div>
+          </div>
+        </div>
+        <div class="rounded border border-outline overflow-hidden">
+          <div class="h-16 bg-secondary-container flex items-end p-2"><span class="text-label-sm text-on-secondary-container font-semibold">#FED65B</span></div>
+          <div class="p-2.5 bg-surface">
+            <div class="text-label-md font-semibold text-on-surface">Gold Container</div>
+            <div class="text-body-sm text-on-surface-variant">CTAs e prestígio</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="grid grid-cols-3 sm:grid-cols-6 gap-3">
+        <div class="rounded border border-outline p-2.5 bg-background">
+          <div class="text-label-md font-semibold text-on-surface">Fundo</div>
+          <div class="text-body-sm text-on-surface-variant">#F8F9FA</div>
+        </div>
+        <div class="rounded border border-outline p-2.5 bg-surface">
+          <div class="text-label-md font-semibold text-on-surface">Cartões</div>
+          <div class="text-body-sm text-on-surface-variant">#FFFFFF</div>
+        </div>
+        <div class="rounded border border-outline p-2.5 bg-surface">
+          <div class="text-label-md font-semibold text-on-surface">Hairline</div>
+          <div class="text-body-sm text-on-surface-variant">#E3E3E8</div>
+        </div>
+        <div class="rounded border border-outline p-2.5 bg-success-container">
+          <div class="text-label-md font-semibold text-on-success-container">Sucesso</div>
+          <div class="text-body-sm text-on-success-container">#2E7D32</div>
+        </div>
+        <div class="rounded border border-outline p-2.5 bg-warning-container">
+          <div class="text-label-md font-semibold text-on-warning-container">Aviso</div>
+          <div class="text-body-sm text-on-warning-container">#B45309</div>
+        </div>
+        <div class="rounded border border-outline p-2.5 bg-error-container">
+          <div class="text-label-md font-semibold text-on-error-container">Erro</div>
+          <div class="text-body-sm text-on-error-container">#C62828</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Tipografia -->
+    <div class="lg:col-span-5 bg-surface rounded-lg border border-outline shadow-[0_1px_3px_rgba(23,3,56,0.08)] p-6 flex flex-col justify-between">
+      <div class="flex items-baseline justify-between mb-4">
+        <h2 class="font-headline text-headline-md text-primary">Tipografia</h2>
+        <span class="text-label-md text-on-surface-variant">EB Garamond + Inter</span>
+      </div>
+      <div class="divide-y divide-outline">
+        <div class="py-2.5 flex items-baseline justify-between gap-4">
+          <span class="font-headline text-headline-lg text-primary">Conservatório Villa-Lobos</span>
+          <span class="text-label-md text-on-surface-variant shrink-0">EB Garamond 600 • 32px</span>
+        </div>
+        <div class="py-2.5 flex items-baseline justify-between gap-4">
+          <span class="font-kpi text-kpi-value text-primary tabular-nums">R$ 84.320,00</span>
+          <span class="text-label-md text-on-surface-variant shrink-0">KPI Value • 36px</span>
+        </div>
+        <div class="py-2.5 flex items-baseline justify-between gap-4">
+          <span class="font-headline text-headline-sm text-on-surface">Turmas de Piano e Cordas</span>
+          <span class="text-label-md text-on-surface-variant shrink-0">EB Garamond 500 • 20px</span>
+        </div>
+        <div class="py-2.5 flex items-baseline justify-between gap-4">
+          <span class="text-title-md text-on-surface">Resumo de frequência semanal</span>
+          <span class="text-label-md text-on-surface-variant shrink-0">Inter 600 • 16px</span>
+        </div>
+        <div class="py-2.5 flex items-baseline justify-between gap-4">
+          <span class="text-body-md text-on-surface-variant">Corpo de texto, formulários e células de tabela com leitura limpa.</span>
+          <span class="text-label-md text-on-surface-variant shrink-0">Inter 400 • 14px</span>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 3. BOTÕES, INPUTS, CHIPS & ABAS -->
+  <section class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+    <div class="lg:col-span-6 bg-surface rounded-lg border border-outline shadow-[0_1px_3px_rgba(23,3,56,0.08)] p-6 space-y-6">
+      <h2 class="font-headline text-headline-md text-primary">Botões &amp; Controles</h2>
+
+      <div class="flex flex-wrap items-center gap-3">
+        <button type="button" class="inline-flex items-center justify-center gap-2 h-10 px-5 rounded bg-secondary-container text-on-secondary-container hover:brightness-95 font-semibold text-label-lg">
+          <span class="material-symbols-outlined text-[20px]" aria-hidden="true">add</span>
+          <span>Nova matrícula</span>
+        </button>
+        <button type="button" class="inline-flex items-center justify-center gap-2 h-10 px-4 rounded bg-primary text-on-primary hover:bg-primary-container text-label-lg">
+          <span class="material-symbols-outlined text-[20px]" aria-hidden="true">payments</span>
+          <span>Registrar pagamento</span>
+        </button>
+        <button type="button" class="inline-flex items-center justify-center h-10 px-4 rounded border border-outline bg-surface text-primary hover:bg-surface-subtle text-label-lg">
+          Cancelar
+        </button>
+        <button type="button" class="inline-flex items-center justify-center h-10 px-3 rounded text-primary hover:bg-primary-tint/60 text-label-lg underline underline-offset-4">
+          Ver histórico
+        </button>
+      </div>
+
+      <div class="pt-2 border-t border-outline">
+        <span class="text-label-md text-on-surface-variant block mb-3">Abas com sublinhado dourado (2px)</span>
+        <div class="flex items-center gap-6 border-b border-outline">
+          <button type="button" class="pb-2.5 border-b-2 border-secondary-container text-primary font-semibold text-label-lg">Visão geral</button>
+          <button type="button" class="pb-2.5 border-b-2 border-transparent text-on-surface-variant text-label-lg">Frequência</button>
+          <button type="button" class="pb-2.5 border-b-2 border-transparent text-on-surface-variant text-label-lg">Financeiro</button>
+        </div>
+      </div>
+
+      <div class="pt-2">
+        <span class="text-label-md text-on-surface-variant block mb-3">Chips de filtro (seleção em Deep Indigo suave)</span>
+        <div class="flex flex-wrap items-center gap-2.5">
+          <button type="button" aria-pressed="true" class="inline-flex items-center gap-1.5 h-8 px-3.5 rounded-full bg-primary-tint border border-primary/30 text-primary-tint-text text-label-md font-semibold">
+            <span class="material-symbols-outlined text-[16px]" aria-hidden="true">check</span>
+            <span>Piano Clássico</span>
+          </button>
+          <button type="button" aria-pressed="false" class="inline-flex items-center h-8 px-3.5 rounded-full bg-surface border border-outline text-on-surface-variant text-label-md">Violino</button>
+          <button type="button" aria-pressed="false" class="inline-flex items-center h-8 px-3.5 rounded-full bg-surface border border-outline text-on-surface-variant text-label-md">Canto Lírico</button>
+          <button type="button" aria-pressed="false" class="inline-flex items-center h-8 px-3.5 rounded-full bg-surface border border-outline text-on-surface-variant text-label-md">Violoncelo</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Inputs -->
+    <div class="lg:col-span-6 bg-surface rounded-lg border border-outline shadow-[0_1px_3px_rgba(23,3,56,0.08)] p-6 space-y-5">
+      <h2 class="font-headline text-headline-md text-primary">Campos de Entrada (44px)</h2>
+      <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+        <label class="flex flex-col gap-1.5">
+          <span class="text-label-md text-on-surface">Nome do aluno</span>
+          <input type="text" value="Mariana Vasconcelos" class="h-11 w-full rounded bg-surface border border-outline px-3.5 text-body-md text-on-surface focus:border-[1.5px] focus:border-primary focus:ring-0 focus:outline-none">
+          <span class="text-body-sm text-on-surface-variant">Foco em 1.5px Deep Indigo</span>
+        </label>
+
+        <label class="flex flex-col gap-1.5">
+          <span class="text-label-md text-on-surface">CPF do responsável</span>
+          <input type="text" value="123.456" aria-invalid="true" class="h-11 w-full rounded bg-surface border border-error px-3.5 text-body-md text-on-surface focus:ring-0 focus:outline-none">
+          <span class="inline-flex items-center gap-1 text-body-sm text-error">
+            <span class="material-symbols-outlined text-[16px]" aria-hidden="true">error</span>
+            <span>Informe 11 dígitos válidos.</span>
+          </span>
+        </label>
+      </div>
+
+      <!-- StatusBadges & Toasts -->
+      <div class="pt-3 border-t border-outline space-y-3">
+        <span class="text-label-md text-on-surface-variant block">StatusBadges &amp; Toast Semântico</span>
+        <div class="flex flex-wrap items-center gap-2.5">
+          <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded bg-success-container text-on-success-container text-label-md">
+            <span class="w-1.5 h-1.5 rounded-full bg-success"></span>Pago
+          </span>
+          <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded bg-warning-container text-on-warning-container text-label-md">
+            <span class="w-1.5 h-1.5 rounded-full bg-warning"></span>Pendente
+          </span>
+          <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded bg-error-container text-on-error-container text-label-md">
+            <span class="w-1.5 h-1.5 rounded-full bg-error"></span>Atrasado
+          </span>
+          <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded bg-secondary-container/60 text-on-secondary-container text-label-md font-semibold">
+            <span class="material-symbols-outlined text-[15px]" aria-hidden="true">verified</span>Confirmado no recital
+          </span>
+        </div>
+
+        <div class="flex items-center gap-3 p-3.5 rounded-lg bg-surface border border-outline shadow-[0_8px_24px_rgba(23,3,56,0.12)]">
+          <span class="w-8 h-8 rounded bg-success-container text-success inline-flex items-center justify-center shrink-0">
+            <span class="material-symbols-outlined text-[20px]" aria-hidden="true">check_circle</span>
+          </span>
+          <span class="text-body-md text-on-surface flex-1">Matrícula confirmada e boleto enviado ao responsável.</span>
+          <span class="material-symbols-outlined text-[18px] text-on-surface-variant" aria-hidden="true">close</span>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 4. STEPPER WIZARD & SKELETONS -->
+  <section class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+    <div class="lg:col-span-7 bg-surface rounded-lg border border-outline shadow-[0_1px_3px_rgba(23,3,56,0.08)] p-6">
+      <h2 class="font-headline text-headline-md text-primary mb-5">StepperWizard (Fluxo de Matrícula)</h2>
+      <ol class="flex flex-col sm:flex-row sm:items-center gap-4 sm:gap-0">
+        <li class="flex items-center gap-3 flex-1">
+          <span class="w-8 h-8 rounded-full bg-secondary-container text-on-secondary-container inline-flex items-center justify-center shrink-0">
+            <span class="material-symbols-outlined text-[18px]" aria-hidden="true">check</span>
+          </span>
+          <div class="flex flex-col">
+            <span class="text-label-sm uppercase text-secondary">Etapa 1</span>
+            <span class="text-label-lg text-on-surface">Aluno e responsável</span>
+          </div>
+          <div class="hidden sm:block flex-1 h-px bg-secondary-container mx-4"></div>
+        </li>
+        <li class="flex items-center gap-3 flex-1">
+          <span class="w-8 h-8 rounded-full bg-primary text-on-primary inline-flex items-center justify-center shrink-0 text-label-md tabular-nums">2</span>
+          <div class="flex flex-col">
+            <span class="text-label-sm uppercase text-primary">Etapa 2</span>
+            <span class="text-label-lg text-primary font-semibold">Instrumento e turma</span>
+          </div>
+          <div class="hidden sm:block flex-1 h-px bg-outline mx-4"></div>
+        </li>
+        <li class="flex items-center gap-3">
+          <span class="w-8 h-8 rounded-full bg-surface border border-outline text-on-surface-variant inline-flex items-center justify-center shrink-0 text-label-md tabular-nums">3</span>
+          <div class="flex flex-col">
+            <span class="text-label-sm uppercase text-on-surface-variant">Etapa 3</span>
+            <span class="text-label-lg text-on-surface-variant">Plano financeiro</span>
+          </div>
+        </li>
+      </ol>
+    </div>
+
+    <div class="lg:col-span-5 bg-surface rounded-lg border border-outline shadow-[0_1px_3px_rgba(23,3,56,0.08)] p-6">
+      <h2 class="font-headline text-headline-md text-primary mb-4">Loading Skeletons</h2>
+      <div class="flex items-center gap-4">
+        <div class="w-11 h-11 rounded-full bg-surface-variant shrink-0"></div>
+        <div class="flex-1 space-y-2">
+          <div class="h-3.5 w-2/3 rounded bg-surface-variant"></div>
+          <div class="h-3 w-1/2 rounded bg-surface-variant"></div>
+        </div>
+        <div class="h-6 w-20 rounded bg-surface-variant"></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 5. KPI CARDS, CLASS CARD & DATA TABLE -->
+  <section class="space-y-6">
+    <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+      <article class="bg-surface rounded-lg border border-outline shadow-[0_1px_3px_rgba(23,3,56,0.08)] p-6 flex flex-col gap-2">
+        <div class="flex items-center justify-between">
+          <span class="text-label-sm uppercase tracking-wider text-on-surface-variant">Alunos ativos</span>
+          <span class="w-9 h-9 rounded bg-primary-tint text-primary inline-flex items-center justify-center"><span class="material-symbols-outlined text-[20px]">school</span></span>
+        </div>
+        <div class="font-kpi text-kpi-value text-primary tabular-nums">428</div>
+        <div class="flex items-center gap-1.5 text-body-sm text-success">
+          <span class="material-symbols-outlined text-[16px]">trending_up</span>
+          <span>+6,4% vs. mês anterior</span>
+        </div>
+      </article>
+
+      <article class="bg-surface rounded-lg border border-outline shadow-[0_1px_3px_rgba(23,3,56,0.08)] p-6 flex flex-col gap-2">
+        <div class="flex items-center justify-between">
+          <span class="text-label-sm uppercase tracking-wider text-on-surface-variant">Receita mensal</span>
+          <span class="w-9 h-9 rounded bg-secondary-container/40 text-secondary inline-flex items-center justify-center"><span class="material-symbols-outlined text-[20px]">payments</span></span>
+        </div>
+        <div class="font-kpi text-kpi-value text-primary tabular-nums">R$ 84.320</div>
+        <div class="flex items-center gap-1.5 text-body-sm text-success">
+          <span class="material-symbols-outlined text-[16px]">trending_up</span>
+          <span>94% das faturas quitadas</span>
+        </div>
+      </article>
+
+      <article class="bg-surface rounded-lg border border-outline shadow-[0_1px_3px_rgba(23,3,56,0.08)] p-6 flex flex-col justify-between gap-4">
+        <div class="flex items-start justify-between gap-2">
+          <div>
+            <h3 class="font-headline text-headline-sm text-primary">Piano Clássico II</h3>
+            <p class="text-body-sm text-on-surface-variant">Prof. Helena Duarte • Ter/Qui 16h</p>
+          </div>
+          <span class="px-2 py-0.5 rounded bg-success-container text-on-success-container text-label-md">Ativa</span>
+        </div>
+        <div>
+          <div class="flex justify-between text-body-sm mb-1.5">
+            <span class="text-on-surface-variant">Ocupação</span>
+            <span class="font-medium tabular-nums">10 / 12 vagas</span>
+          </div>
+          <div class="w-full h-2 rounded-full bg-surface-variant overflow-hidden">
+            <div class="h-full rounded-full bg-secondary-container" style="width: 83%;"></div>
+          </div>
+        </div>
+      </article>
+    </div>
+
+    <!-- DataTable -->
+    <div class="bg-surface rounded-lg border border-outline shadow-[0_1px_3px_rgba(23,3,56,0.08)] overflow-hidden">
+      <div class="px-6 py-4 border-b border-outline flex items-center justify-between">
+        <h2 class="font-headline text-headline-md text-primary">DataTable — Matrículas Recentes</h2>
+        <span class="text-body-sm text-on-surface-variant tabular-nums">1–3 de 48 registros</span>
+      </div>
+      <table class="w-full text-left border-collapse">
+        <thead class="bg-surface-subtle border-b border-outline">
+          <tr>
+            <th class="px-6 py-3 text-label-md text-primary">Aluno</th>
+            <th class="px-6 py-3 text-label-md text-on-surface-variant">Turma / Instrumento</th>
+            <th class="px-6 py-3 text-label-md text-on-surface-variant">Mensalidade</th>
+            <th class="px-6 py-3 text-label-md text-on-surface-variant">Situação</th>
+          </tr>
+        </thead>
+        <tbody class="divide-y divide-outline">
+          <tr class="hover:bg-surface-subtle">
+            <td class="px-6 py-3.5 text-body-md font-medium text-on-surface">Beatriz Almeida</td>
+            <td class="px-6 py-3.5 text-body-md text-on-surface-variant">Violino • Intermediário I</td>
+            <td class="px-6 py-3.5 text-body-md text-on-surface tabular-nums">R$ 480,00</td>
+            <td class="px-6 py-3.5"><span class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded bg-success-container text-on-success-container text-label-md">Pago</span></td>
+          </tr>
+          <tr class="hover:bg-surface-subtle">
+            <td class="px-6 py-3.5 text-body-md font-medium text-on-surface">Lucas Ferreira</td>
+            <td class="px-6 py-3.5 text-body-md text-on-surface-variant">Piano • Iniciante</td>
+            <td class="px-6 py-3.5 text-body-md text-on-surface tabular-nums">R$ 420,00</td>
+            <td class="px-6 py-3.5"><span class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded bg-warning-container text-on-warning-container text-label-md">Pendente</span></td>
+          </tr>
+          <tr class="hover:bg-surface-subtle">
+            <td class="px-6 py-3.5 text-body-md font-medium text-on-surface">Rafael Nogueira</td>
+            <td class="px-6 py-3.5 text-body-md text-on-surface-variant">Violoncelo • Avançado</td>
+            <td class="px-6 py-3.5 text-body-md text-on-surface tabular-nums">R$ 540,00</td>
+            <td class="px-6 py-3.5"><span class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded bg-error-container text-on-error-container text-label-md">Atrasado</span></td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <!-- 6. NAVEGAÇÃO RESPONSIVA (DESKTOP 280px, TABLET 72px, TOPBAR & MOBILE) -->
+  <section class="bg-surface rounded-lg border border-outline shadow-[0_1px_3px_rgba(23,3,56,0.08)] p-6 space-y-6">
+    <div class="flex items-baseline justify-between">
+      <h2 class="font-headline text-headline-md text-primary">Arquitetura de Navegação Responsiva</h2>
+      <span class="text-label-md text-on-surface-variant">Desktop 280px • Tablet 72px • Mobile Bottom Nav</span>
+    </div>
+
+    <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+      <!-- Sidebar 280px -->
+      <aside class="lg:col-span-4 bg-primary text-on-primary rounded-lg py-5 flex flex-col">
+        <div class="px-5 pb-4 border-b border-on-primary/10 flex items-center gap-2.5">
+          <span class="w-7 h-7 rounded bg-primary-container inline-flex items-center justify-center text-secondary-container font-headline font-semibold">♪</span>
+          <span class="font-headline text-headline-sm font-semibold text-on-primary">Music School Admin</span>
+        </div>
+        <nav class="py-3 flex flex-col text-label-lg">
+          <a href="#dash" class="flex items-center gap-3 px-5 py-2 bg-primary-container border-l-[3px] border-secondary-container text-on-primary">
+            <span class="material-symbols-outlined text-[19px] text-secondary-container">dashboard</span><span>Dashboard</span>
+          </a>
+          <a href="#alunos" class="flex items-center gap-3 px-5 py-2 border-l-[3px] border-transparent text-on-primary/80">
+            <span class="material-symbols-outlined text-[19px]">school</span><span>Alunos</span>
+          </a>
+          <a href="#instrutores" class="flex items-center gap-3 px-5 py-2 border-l-[3px] border-transparent text-on-primary/80">
+            <span class="material-symbols-outlined text-[19px]">person</span><span>Instrutores</span>
+          </a>
+          <a href="#turmas" class="flex items-center gap-3 px-5 py-2 border-l-[3px] border-transparent text-on-primary/80">
+            <span class="material-symbols-outlined text-[19px]">piano</span><span>Turmas</span>
+          </a>
+          <a href="#matriculas" class="flex items-center gap-3 px-5 py-2 border-l-[3px] border-transparent text-on-primary/80">
+            <span class="material-symbols-outlined text-[19px]">assignment_add</span><span>Matrículas</span>
+          </a>
+          <a href="#agenda" class="flex items-center gap-3 px-5 py-2 border-l-[3px] border-transparent text-on-primary/80">
+            <span class="material-symbols-outlined text-[19px]">calendar_month</span><span>Agenda</span>
+          </a>
+          <a href="#financeiro" class="flex items-center gap-3 px-5 py-2 border-l-[3px] border-transparent text-on-primary/80">
+            <span class="material-symbols-outlined text-[19px]">payments</span><span>Financeiro</span>
+          </a>
+          <a href="#materiais" class="flex items-center gap-3 px-5 py-2 border-l-[3px] border-transparent text-on-primary/80">
+            <span class="material-symbols-outlined text-[19px]">library_music</span><span>Materiais</span>
+          </a>
+          <a href="#avaliacoes" class="flex items-center gap-3 px-5 py-2 border-l-[3px] border-transparent text-on-primary/80">
+            <span class="material-symbols-outlined text-[19px]">grading</span><span>Avaliações</span>
+          </a>
+          <a href="#eventos" class="flex items-center gap-3 px-5 py-2 border-l-[3px] border-transparent text-on-primary/80">
+            <span class="material-symbols-outlined text-[19px]">theater_comedy</span><span>Eventos</span>
+          </a>
+          <a href="#config" class="flex items-center gap-3 px-5 py-2 border-l-[3px] border-transparent text-on-primary/80">
+            <span class="material-symbols-outlined text-[19px]">settings</span><span>Configurações</span>
+          </a>
+        </nav>
+      </aside>
+
+      <!-- Tablet 72px + Topbar + Mobile Bottom Nav -->
+      <div class="lg:col-span-8 space-y-6">
+        <!-- Topbar -->
+        <header class="h-16 bg-surface border border-outline rounded-lg px-5 flex items-center justify-between gap-4">
+          <div class="flex items-center gap-2 text-body-sm">
+            <span class="text-on-surface-variant">Secretaria</span>
+            <span class="material-symbols-outlined text-[16px] text-on-surface-variant">chevron_right</span>
+            <span class="font-medium text-primary">Dashboard</span>
+          </div>
+          <div class="relative flex items-center w-64">
+            <span class="material-symbols-outlined text-[18px] text-on-surface-variant absolute left-3">search</span>
+            <input type="search" placeholder="Busca global..." class="h-9 w-full rounded bg-surface-subtle border border-outline pl-9 pr-3 text-body-sm text-on-surface">
+          </div>
+          <div class="flex items-center gap-3">
+            <div class="relative w-9 h-9 rounded border border-outline inline-flex items-center justify-center text-primary">
+              <span class="material-symbols-outlined text-[19px]">notifications</span>
+              <span class="absolute top-1.5 right-1.5 w-2 h-2 rounded-full bg-secondary-container"></span>
+            </div>
+            <div class="w-9 h-9 rounded-full bg-primary text-on-primary inline-flex items-center justify-center text-label-md font-semibold">CL</div>
+          </div>
+        </header>
+
+        <div class="flex flex-wrap items-start gap-6">
+          <!-- Tablet 72px -->
+          <div class="flex flex-col gap-2">
+            <span class="text-label-md text-on-surface-variant">Tablet (72px)</span>
+            <aside class="w-[72px] bg-primary text-on-primary rounded-lg py-4 flex flex-col items-center gap-2">
+              <div class="w-full h-10 flex items-center justify-center bg-primary-container border-l-[3px] border-secondary-container text-secondary-container">
+                <span class="material-symbols-outlined text-[20px]">dashboard</span>
+              </div>
+              <div class="w-full h-10 flex items-center justify-center text-on-primary/80"><span class="material-symbols-outlined text-[20px]">school</span></div>
+              <div class="w-full h-10 flex items-center justify-center text-on-primary/80"><span class="material-symbols-outlined text-[20px]">piano</span></div>
+              <div class="w-full h-10 flex items-center justify-center text-on-primary/80"><span class="material-symbols-outlined text-[20px]">payments</span></div>
+            </aside>
+          </div>
+
+          <!-- Mobile Bottom Nav -->
+          <div class="flex-1 min-w-[280px] flex flex-col gap-2">
+            <span class="text-label-md text-on-surface-variant">Mobile — Portais Instrutor e Aluno/Responsável</span>
+            <nav class="bg-surface border border-outline rounded-lg h-16 px-4 flex items-center justify-around">
+              <div class="flex flex-col items-center gap-0.5 text-primary">
+                <span class="material-symbols-outlined text-[22px]">home</span>
+                <span class="text-label-md font-semibold">Início</span>
+              </div>
+              <div class="flex flex-col items-center gap-0.5 text-on-surface-variant">
+                <span class="material-symbols-outlined text-[22px]">calendar_month</span>
+                <span class="text-label-md">Aulas</span>
+              </div>
+              <div class="flex flex-col items-center gap-0.5 text-on-surface-variant">
+                <span class="material-symbols-outlined text-[22px]">library_music</span>
+                <span class="text-label-md">Materiais</span>
+              </div>
+              <div class="flex flex-col items-center gap-0.5 text-on-surface-variant">
+                <span class="material-symbols-outlined text-[22px]">payments</span>
+                <span class="text-label-md">Faturas</span>
+              </div>
+            </nav>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+
+
+</body></html>

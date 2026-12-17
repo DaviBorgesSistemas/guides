@@ -1,0 +1,546 @@
+<!DOCTYPE html><html lang="pt-BR"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Buscar — Estante</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'primary': '#143A7A',
+        'on-primary': '#FFFFFF',
+        'primary-container': '#DCE6F8',
+        'on-primary-container': '#143A7A',
+        'surface': '#FFFFFF',
+        'on-surface': '#1A2744',
+        'surface-container': '#EEF3FC',
+        'on-surface-variant': '#5A667E',
+        'outline': '#E2E9F5',
+        'outline-variant': '#E2E9F5',
+        'icon-muted': '#7A869E',
+        'accent': '#F0A23B',
+        'on-accent': '#1A2744',
+        'accent-container': '#FDEFD9',
+        'on-accent-container': '#663E00',
+        'error': '#C2412D',
+        'on-error': '#FFFFFF',
+        'dark-primary': '#8EB1F3',
+        'dark-on-primary': '#0A1734',
+        'dark-primary-container': '#1D2D4F',
+        'dark-on-primary-container': '#8EB1F3',
+        'dark-surface': '#0A1120',
+        'dark-on-surface': '#E5EBF7',
+        'dark-surface-container': '#131D31',
+        'dark-on-surface-variant': '#93A0BA',
+        'dark-outline': '#22304B',
+        'dark-icon-muted': '#93A0BA',
+        'dark-accent': '#F5B35A',
+        'dark-accent-container': '#3A2E14',
+        'dark-on-accent-container': '#F5B35A',
+        'dark-error': '#EF8A78',
+      },
+      borderRadius: {
+        'sm': '6px',
+        'md': '10px',
+        'lg': '16px',
+        'xl': '20px',
+        'full': '9999px',
+      },
+      spacing: {
+        'gutter-xs': '4px',
+        'gutter-sm': '8px',
+        'card-gap': '12px',
+        'page-margin': '16px',
+        'gutter-md': '16px',
+        'gutter-lg': '24px',
+        'gutter-xl': '32px',
+      },
+      fontFamily: {
+        'headline': ['"Plus Jakarta Sans"', 'sans-serif'],
+        'title': ['"Lora"', 'sans-serif'],
+        'body': ['"Plus Jakarta Sans"', 'sans-serif'],
+        'label': ['"Plus Jakarta Sans"', 'sans-serif'],
+      },
+      fontSize: {
+        'headline-lg': ['24px', { lineHeight: '32px', letterSpacing: '-0.4px', fontWeight: '700' }],
+        'book-title-lg': ['20px', { lineHeight: '26px', letterSpacing: '-0.2px', fontWeight: '700' }],
+        'book-title-sm': ['14px', { lineHeight: '19px', letterSpacing: '0px', fontWeight: '600' }],
+        'title-md': ['17px', { lineHeight: '24px', letterSpacing: '-0.2px', fontWeight: '700' }],
+        'body-lg': ['15px', { lineHeight: '22px', letterSpacing: '0px', fontWeight: '500' }],
+        'body-md': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-sm': ['13px', { lineHeight: '18px', letterSpacing: '0px', fontWeight: '500' }],
+        'label-lg': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '600' }],
+        'label-md': ['12px', { lineHeight: '16px', letterSpacing: '0px', fontWeight: '600' }],
+        'label-sm': ['11px', { lineHeight: '14px', letterSpacing: '0.7px', fontWeight: '700' }],
+      },
+      transitionDuration: {
+        'state-change': '150ms',
+        'surface-enter': '250ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'surface-enter': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'surface-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Lora:ital,wght@0,600;0,700;1,600&amp;family=Plus+Jakarta+Sans:wght@400;500;600;700;800&amp;display=swap" rel="stylesheet">
+  <style>
+    [hidden] { display: none !important; }
+    .no-scrollbar::-webkit-scrollbar { display: none; }
+    .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+  </style>
+</head>
+<body class="bg-surface text-on-surface font-body antialiased selection:bg-primary-container selection:text-primary">
+
+  <div class="min-h-[884px] flex flex-col min-[900px]:flex-row bg-surface" data-stitch-vh="min-h-[884px]===min-h-screen">
+
+    <!-- Desktop Sidebar (>= 900px) — Shell parity -->
+    <aside class="hidden min-[900px]:flex min-[900px]:flex-col min-[900px]:justify-between min-[900px]:w-64 min-[900px]:shrink-0 min-[900px]:min-h-[884px] min-[900px]:border-r min-[900px]:border-outline min-[900px]:bg-surface min-[900px]:p-gutter-md min-[900px]:sticky min-[900px]:top-0" data-stitch-vh="min-[900px]:min-h-[884px]===min-[900px]:min-h-screen">
+      <div class="flex flex-col gap-gutter-lg">
+        <!-- Brand Logo -->
+        <div class="flex items-center gap-gutter-sm px-gutter-xs pt-gutter-xs">
+          <div class="w-9 h-9 rounded-md bg-primary text-on-primary flex items-center justify-center shrink-0">
+            <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M4 19.5v-15A2.5 2.5 0 0 1 6.5 2H20v20H6.5a2.5 2.5 0 0 1 0-5H20"></path>
+            </svg>
+          </div>
+          <span data-design-text-token="title-md" class="font-headline text-title-md text-primary tracking-tight">Estante</span>
+        </div>
+
+        <!-- Primary Action: Buscar livro (active) -->
+        <button data-component-id="button-with-icon" data-component-type="button" data-component-variant="with-icon" type="button" class="w-full inline-flex items-center justify-center gap-gutter-sm rounded-full bg-primary text-on-primary px-gutter-md py-gutter-sm font-label text-label-lg ring-2 ring-primary ring-offset-2">
+          <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <circle cx="11" cy="11" r="7"></circle>
+            <path d="m20 20-3.5-3.5"></path>
+          </svg>
+          <span data-design-text-token="label-lg">Buscar livro</span>
+        </button>
+
+        <!-- Sidebar Navigation -->
+        <nav aria-label="Navegação principal" class="flex flex-col gap-gutter-xs">
+          <a href="../inicio/Inicio.html" class="flex items-center gap-gutter-sm rounded-full text-on-surface-variant hover:bg-surface-container px-gutter-md py-gutter-sm font-label text-label-lg transition-colors duration-state-change ease-state-change">
+            <svg class="w-5 h-5 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="m3 10 9-7 9 7v10a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"></path>
+              <path d="M9 22V12h6v10"></path>
+            </svg>
+            <span data-design-text-token="label-lg">Início</span>
+          </a>
+          <a href="../estante/Estante.html" class="flex items-center gap-gutter-sm rounded-full text-on-surface-variant hover:bg-surface-container px-gutter-md py-gutter-sm font-label text-label-lg transition-colors duration-state-change ease-state-change">
+            <svg class="w-5 h-5 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M4 19.5v-15A2.5 2.5 0 0 1 6.5 2H20v20H6.5a2.5 2.5 0 0 1 0-5H20"></path>
+            </svg>
+            <span data-design-text-token="label-lg">Estante</span>
+          </a>
+          <a href="#social" class="flex items-center gap-gutter-sm rounded-full text-on-surface-variant hover:bg-surface-container px-gutter-md py-gutter-sm font-label text-label-lg transition-colors duration-state-change ease-state-change">
+            <svg class="w-5 h-5 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"></path>
+              <circle cx="9" cy="7" r="4"></circle>
+              <path d="M22 21v-2a4 4 0 0 0-3-3.87"></path>
+              <path d="M16 3.13a4 4 0 0 1 0 7.75"></path>
+            </svg>
+            <span data-design-text-token="label-lg">Social</span>
+          </a>
+          <a href="#metas" class="flex items-center gap-gutter-sm rounded-full text-on-surface-variant hover:bg-surface-container px-gutter-md py-gutter-sm font-label text-label-lg transition-colors duration-state-change ease-state-change">
+            <svg class="w-5 h-5 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <circle cx="12" cy="12" r="9"></circle>
+              <circle cx="12" cy="12" r="5"></circle>
+              <circle cx="12" cy="12" r="1"></circle>
+            </svg>
+            <span data-design-text-token="label-lg">Metas</span>
+          </a>
+          <a href="#perfil" class="flex items-center gap-gutter-sm rounded-full text-on-surface-variant hover:bg-surface-container px-gutter-md py-gutter-sm font-label text-label-lg transition-colors duration-state-change ease-state-change">
+            <svg class="w-5 h-5 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <circle cx="12" cy="8" r="4"></circle>
+              <path d="M20 21a8 8 0 0 0-16 0"></path>
+            </svg>
+            <span data-design-text-token="label-lg">Perfil</span>
+          </a>
+        </nav>
+      </div>
+
+      <!-- Theme toggle pinned at bottom -->
+      <div class="pt-gutter-md border-t border-outline">
+        <button type="button" class="w-full flex items-center justify-between rounded-full bg-surface-container border border-outline px-gutter-md py-gutter-sm text-on-surface-variant hover:text-on-surface transition-colors duration-state-change ease-state-change">
+          <span class="flex items-center gap-gutter-sm">
+            <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <circle cx="12" cy="12" r="4"></circle>
+              <path d="M12 2v2"></path><path d="M12 20v2"></path><path d="m4.93 4.93 1.41 1.41"></path><path d="m17.66 17.66 1.41 1.41"></path><path d="M2 12h2"></path><path d="M20 12h2"></path><path d="m6.34 17.66-1.41 1.41"></path><path d="m19.07 4.93-1.41 1.41"></path>
+            </svg>
+            <span data-design-text-token="label-md" class="font-label text-label-md">Tema claro</span>
+          </span>
+          <span class="w-8 h-4 rounded-full bg-primary-container relative inline-flex items-center px-0.5">
+            <span class="w-3 h-3 rounded-full bg-primary"></span>
+          </span>
+        </button>
+      </div>
+    </aside>
+
+    <!-- Main Content -->
+    <main class="flex-1 w-full max-w-2xl mx-auto px-page-margin pt-gutter-md pb-28 min-[900px]:pb-gutter-xl flex flex-col gap-gutter-md">
+
+      <!-- Header -->
+      <header class="flex items-center justify-between gap-gutter-sm pt-gutter-xs">
+        <h1 data-design-text-token="headline-lg" class="font-headline text-headline-lg text-primary">Buscar livros</h1>
+        <button id="btn-clear-demo" type="button" class="font-label text-label-md text-primary hover:underline">
+          <span data-design-text-token="label-md">Limpar</span>
+        </button>
+      </header>
+
+      <!-- 1. Large Rounded Search Field + "Escanear" Pill Button -->
+      <div class="flex items-center gap-gutter-sm rounded-full bg-surface-container border border-outline p-1.5 pl-gutter-md shadow-[0_6px_20px_-4px_rgba(20,58,122,0.06)] focus-within:ring-2 focus-within:ring-primary">
+        <svg class="w-5 h-5 text-on-surface-variant shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <circle cx="11" cy="11" r="7"></circle>
+          <path d="m20 20-3.5-3.5"></path>
+        </svg>
+        <label for="search-input" class="sr-only">Buscar livro</label>
+        <input id="search-input" type="search" value="Elena" placeholder="Título, autor ou ISBN" class="flex-1 min-w-0 bg-transparent border-0 p-0 font-body text-body-md text-on-surface placeholder:text-on-surface-variant focus:ring-0">
+        <button id="btn-scan" type="button" class="inline-flex items-center gap-1.5 rounded-full bg-primary-container text-primary px-gutter-md py-gutter-sm font-label text-label-md shrink-0 hover:opacity-90 transition-opacity duration-state-change focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary">
+          <svg class="w-4 h-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M3 5v14"></path>
+            <path d="M8 5v14"></path>
+            <path d="M12 5v14"></path>
+            <path d="M17 5v14"></path>
+            <path d="M21 5v14"></path>
+          </svg>
+          <span data-design-text-token="label-md">Escanear</span>
+        </button>
+      </div>
+
+      <!-- 2. Search-mode chips -->
+      <div class="flex items-center gap-gutter-xs overflow-x-auto no-scrollbar -mx-page-margin px-page-margin" role="group" aria-label="Modo de busca">
+        <button type="button" data-mode="tudo" aria-pressed="true" class="mode-chip shrink-0 rounded-full bg-primary text-on-primary px-gutter-md py-gutter-xs font-label text-label-md transition-colors duration-state-change">
+          <span data-design-text-token="label-md">Tudo</span>
+        </button>
+        <button type="button" data-mode="titulo" aria-pressed="false" class="mode-chip shrink-0 rounded-full bg-surface-container border border-outline text-on-surface-variant px-gutter-md py-gutter-xs font-label text-label-md transition-colors duration-state-change hover:text-primary">
+          <span data-design-text-token="label-md">Título</span>
+        </button>
+        <button type="button" data-mode="autor" aria-pressed="false" class="mode-chip shrink-0 rounded-full bg-surface-container border border-outline text-on-surface-variant px-gutter-md py-gutter-xs font-label text-label-md transition-colors duration-state-change hover:text-primary">
+          <span data-design-text-token="label-md">Autor</span>
+        </button>
+        <button type="button" data-mode="isbn" aria-pressed="false" class="mode-chip shrink-0 rounded-full bg-surface-container border border-outline text-on-surface-variant px-gutter-md py-gutter-xs font-label text-label-md transition-colors duration-state-change hover:text-primary">
+          <span data-design-text-token="label-md">ISBN</span>
+        </button>
+      </div>
+
+      <!-- 3. Genre filter chips -->
+      <div class="flex items-center gap-gutter-xs overflow-x-auto no-scrollbar -mx-page-margin px-page-margin" role="group" aria-label="Filtrar por gênero">
+        <button type="button" data-genre="todos" aria-pressed="true" class="genre-chip shrink-0 rounded-full bg-primary-container text-primary px-gutter-md py-gutter-xs font-label text-label-md transition-colors duration-state-change">
+          <span data-design-text-token="label-md">Todos</span>
+        </button>
+        <button type="button" data-genre="ficcao" aria-pressed="false" class="genre-chip shrink-0 rounded-full bg-surface border border-outline text-on-surface-variant px-gutter-md py-gutter-xs font-label text-label-md transition-colors duration-state-change hover:text-primary">
+          <span data-design-text-token="label-md">Ficção</span>
+        </button>
+        <button type="button" data-genre="scifi" aria-pressed="false" class="genre-chip shrink-0 rounded-full bg-surface border border-outline text-on-surface-variant px-gutter-md py-gutter-xs font-label text-label-md transition-colors duration-state-change hover:text-primary">
+          <span data-design-text-token="label-md">Ficção científica</span>
+        </button>
+        <button type="button" data-genre="fantasia" aria-pressed="false" class="genre-chip shrink-0 rounded-full bg-surface border border-outline text-on-surface-variant px-gutter-md py-gutter-xs font-label text-label-md transition-colors duration-state-change hover:text-primary">
+          <span data-design-text-token="label-md">Fantasia</span>
+        </button>
+        <button type="button" data-genre="naoficcao" aria-pressed="false" class="genre-chip shrink-0 rounded-full bg-surface border border-outline text-on-surface-variant px-gutter-md py-gutter-xs font-label text-label-md transition-colors duration-state-change hover:text-primary">
+          <span data-design-text-token="label-md">Não ficção</span>
+        </button>
+        <button type="button" data-genre="tecnologia" aria-pressed="false" class="genre-chip shrink-0 rounded-full bg-surface border border-outline text-on-surface-variant px-gutter-md py-gutter-xs font-label text-label-md transition-colors duration-state-change hover:text-primary">
+          <span data-design-text-token="label-md">Tecnologia</span>
+        </button>
+      </div>
+
+      <!-- 4. Results List -->
+      <section id="results-section" aria-label="Resultados da busca" class="flex flex-col gap-card-gap">
+        <div id="results-list" class="flex flex-col gap-card-gap">
+          <!-- Populated by script -->
+        </div>
+      </section>
+
+      <!-- 6. Empty State Variant -->
+      <section id="empty-state" hidden class="flex flex-col items-center justify-center text-center py-gutter-xl px-gutter-md gap-gutter-md">
+        <div class="w-28 h-28 rounded-full bg-surface-container border border-outline flex items-center justify-center text-primary">
+          <svg class="w-14 h-14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z"></path>
+            <path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"></path>
+          </svg>
+        </div>
+        <div class="flex flex-col gap-gutter-xs max-w-xs">
+          <h2 data-design-text-token="title-md" class="font-headline text-title-md text-on-surface">Procure um livro para começar</h2>
+          <p data-design-text-token="body-sm" class="font-body text-body-sm text-on-surface-variant">Digite o título, autor ou ISBN, ou escaneie o código de barras.</p>
+        </div>
+      </section>
+
+    </main>
+
+    <!-- 5. Bottom Sheet "Adicionar à estante" (shown expanded for first result) -->
+    <div id="shelf-sheet-backdrop" class="fixed inset-0 z-40 bg-on-surface/25 flex items-end justify-center min-[900px]:items-center p-0 min-[900px]:p-gutter-md">
+      <div id="shelf-sheet" role="dialog" aria-modal="true" aria-labelledby="sheet-title" class="w-full max-w-md rounded-t-xl min-[900px]:rounded-xl bg-surface border border-outline p-gutter-md shadow-[0_-8px_30px_rgba(20,58,122,0.14)] flex flex-col gap-gutter-md">
+        <div class="w-10 h-1 rounded-full bg-outline mx-auto min-[900px]:hidden"></div>
+
+        <div class="flex items-start justify-between gap-gutter-sm">
+          <div>
+            <h2 id="sheet-title" data-design-text-token="title-md" class="font-headline text-title-md text-primary">Adicionar à estante</h2>
+            <p id="sheet-book-name" data-design-text-token="body-sm" class="font-title italic text-body-sm text-on-surface-variant">A Amiga Genial · Elena Ferrante</p>
+          </div>
+          <button id="btn-close-sheet" type="button" aria-label="Fechar" class="w-8 h-8 rounded-full bg-surface-container text-on-surface-variant flex items-center justify-center hover:text-primary">
+            <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M18 6 6 18"></path><path d="m6 6 12 12"></path>
+            </svg>
+          </button>
+        </div>
+
+        <!-- Four large selectable options with icons -->
+        <div class="grid grid-cols-2 gap-gutter-sm" role="radiogroup" aria-label="Escolher prateleira">
+          <button type="button" role="radio" aria-checked="true" data-choice="Quero ler" class="sheet-option flex items-center gap-gutter-sm rounded-lg bg-primary-container border border-primary text-primary p-gutter-sm text-left transition-colors duration-state-change">
+            <span class="w-9 h-9 rounded-full bg-primary text-on-primary flex items-center justify-center shrink-0">
+              <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="m19 21-7-4-7 4V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2z"></path>
+              </svg>
+            </span>
+            <span data-design-text-token="label-md" class="font-label text-label-md">Quero ler</span>
+          </button>
+
+          <button type="button" role="radio" aria-checked="false" data-choice="Lendo agora" class="sheet-option flex items-center gap-gutter-sm rounded-lg bg-surface-container border border-outline text-on-surface p-gutter-sm text-left hover:bg-primary-container transition-colors duration-state-change">
+            <span class="w-9 h-9 rounded-full bg-primary-container text-primary flex items-center justify-center shrink-0">
+              <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z"></path>
+                <path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"></path>
+              </svg>
+            </span>
+            <span data-design-text-token="label-md" class="font-label text-label-md">Lendo agora</span>
+          </button>
+
+          <button type="button" role="radio" aria-checked="false" data-choice="Já li" class="sheet-option flex items-center gap-gutter-sm rounded-lg bg-surface-container border border-outline text-on-surface p-gutter-sm text-left hover:bg-primary-container transition-colors duration-state-change">
+            <span class="w-9 h-9 rounded-full bg-primary-container text-primary flex items-center justify-center shrink-0">
+              <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M20 6 9 17l-5-5"></path>
+              </svg>
+            </span>
+            <span data-design-text-token="label-md" class="font-label text-label-md">Já li</span>
+          </button>
+
+          <button type="button" role="radio" aria-checked="false" data-choice="Abandonei" class="sheet-option flex items-center gap-gutter-sm rounded-lg bg-surface-container border border-outline text-on-surface p-gutter-sm text-left hover:bg-primary-container transition-colors duration-state-change">
+            <span class="w-9 h-9 rounded-full bg-primary-container text-primary flex items-center justify-center shrink-0">
+              <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <circle cx="12" cy="12" r="9"></circle>
+                <path d="m15 9-6 6"></path>
+                <path d="m9 9 6 6"></path>
+              </svg>
+            </span>
+            <span data-design-text-token="label-md" class="font-label text-label-md">Abandonei</span>
+          </button>
+        </div>
+
+        <!-- Primary confirm button -->
+        <button id="btn-confirm-sheet" type="button" class="w-full rounded-full bg-primary text-on-primary py-gutter-sm px-gutter-md font-label text-label-lg hover:opacity-90 transition-opacity duration-state-change focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary">
+          <span data-design-text-token="label-lg">Adicionar</span>
+        </button>
+      </div>
+    </div>
+
+    <!-- Bottom Navigation (< 900px) — Shell parity -->
+    <nav aria-label="Navegação inferior" class="min-[900px]:hidden fixed bottom-0 inset-x-0 z-30 bg-surface border-t border-outline px-gutter-xs pt-gutter-xs pb-gutter-sm">
+      <div class="max-w-md mx-auto grid grid-cols-6 items-end">
+        <a href="../inicio/Inicio.html" class="flex flex-col items-center justify-center gap-0.5 py-1 text-on-surface-variant hover:text-primary transition-colors duration-state-change">
+          <svg class="w-6 h-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="m3 10 9-7 9 7v10a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"></path>
+            <path d="M9 22V12h6v10"></path>
+          </svg>
+          <span data-design-text-token="label-md" class="font-label text-label-md">Início</span>
+        </a>
+
+        <a href="../estante/Estante.html" class="flex flex-col items-center justify-center gap-0.5 py-1 text-on-surface-variant hover:text-primary transition-colors duration-state-change">
+          <svg class="w-6 h-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M4 19.5v-15A2.5 2.5 0 0 1 6.5 2H20v20H6.5a2.5 2.5 0 0 1 0-5H20"></path>
+          </svg>
+          <span data-design-text-token="label-md" class="font-label text-label-md">Estante</span>
+        </a>
+
+        <div class="flex flex-col items-center justify-end">
+          <button type="button" aria-label="Buscar livro" aria-current="page" class="-mt-5 w-12 h-12 rounded-full bg-primary text-on-primary shadow-[0_6px_16px_rgba(20,58,122,0.28)] flex items-center justify-center ring-2 ring-primary ring-offset-2">
+            <svg class="w-6 h-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <circle cx="11" cy="11" r="7"></circle>
+              <path d="m20 20-3.5-3.5"></path>
+            </svg>
+          </button>
+          <span data-design-text-token="label-md" class="font-label text-label-md text-primary mt-0.5">Buscar</span>
+        </div>
+
+        <a href="#social" class="flex flex-col items-center justify-center gap-0.5 py-1 text-on-surface-variant hover:text-primary transition-colors duration-state-change">
+          <svg class="w-6 h-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"></path>
+            <circle cx="9" cy="7" r="4"></circle>
+            <path d="M22 21v-2a4 4 0 0 0-3-3.87"></path>
+            <path d="M16 3.13a4 4 0 0 1 0 7.75"></path>
+          </svg>
+          <span data-design-text-token="label-md" class="font-label text-label-md">Social</span>
+        </a>
+
+        <a href="#metas" class="flex flex-col items-center justify-center gap-0.5 py-1 text-on-surface-variant hover:text-primary transition-colors duration-state-change">
+          <svg class="w-6 h-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <circle cx="12" cy="12" r="9"></circle>
+            <circle cx="12" cy="12" r="5"></circle>
+            <circle cx="12" cy="12" r="1"></circle>
+          </svg>
+          <span data-design-text-token="label-md" class="font-label text-label-md">Metas</span>
+        </a>
+
+        <a href="#perfil" class="flex flex-col items-center justify-center gap-0.5 py-1 text-on-surface-variant hover:text-primary transition-colors duration-state-change">
+          <svg class="w-6 h-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <circle cx="12" cy="8" r="4"></circle>
+            <path d="M20 21a8 8 0 0 0-16 0"></path>
+          </svg>
+          <span data-design-text-token="label-md" class="font-label text-label-md">Perfil</span>
+        </a>
+      </div>
+    </nav>
+
+  </div>
+
+  <script data-stitch-original-script="ec518726b021923b===../../images/cover_amiga_genial.jpg|||6e224978def20e4d===../../images/cover_tudo_e_rio.jpg|||8caa89695adf0ae3===../../images/cover_vegetariana.jpg|||b0031a1afb3e9f5a===../../images/cover_torto_arado.jpg|||b43c9ad0133c09ed===../../images/cover_pachinko.jpg">
+    (function () {
+      const books = [
+        { title: 'A Amiga Genial', author: 'Elena Ferrante', year: '2015', pages: 368, rating: '4,6', genre: 'ficcao', isbn: '9788525060105', cover: 'https://lh3.googleusercontent.com/aida/ALJJyrAYswVozeOMhnmMPgvJeVZNPwc-giZGqjqAdVixYEIfzdeg8ikC4GH92wcc9AOAlmfxLqxb-PFqDbfxBhDf3-9WZ2cSHWOghYpuJ7HCi5D-vMugn8LEQtU5uRbHjvmKjmM0YT9FFS_F8htyUj7epnc4eUjYfjeCwyH15bylPmh-JRly2AHJP4wX4Z6oB4CHQgoCCe3PAgE4MXXgepBV0kscxFCDdonpblaURXSWlskPArVVvcI5ak9T6aHx' },
+        { title: 'História do Novo Sobrenome', author: 'Elena Ferrante', year: '2016', pages: 472, rating: '4,7', genre: 'ficcao', isbn: '9788525061874', cover: 'https://lh3.googleusercontent.com/aida/ALJJyrA3bIFxwJfVii2Lr8tj5PfGF0ZP_E0lY-HOAV31IPSpeLrnaLIweOL5jqOtMWkwBVwaavHMbp0zuPY7tWQWrDhQT0E0JVvYK81PMICOaeGE_0l6g4jCDFUdB_UnLfhh_jUUL2N2E8lc36_3kiBWgt-94n39hsC5fYKWeSIwUgrCnRBFykqfwHqt5m0huGYgHAAn9PWgeoUQjNxtx-VAzJ4uz8xSbqKGMeU_TzAUqNEdFJGWUNbrGSFysuM' },
+        { title: 'A Vida Mentirosa dos Adultos', author: 'Elena Ferrante', year: '2020', pages: 432, rating: '4,3', genre: 'ficcao', isbn: '9788551006689', cover: 'https://lh3.googleusercontent.com/aida/ALJJyrCXOrtm-KYijHl8i5inxzMxwlTC4T1XHS3e2HGvMSqb0PncpOm_ayx_6Cq_0oFZ_obYfRex6uinWdy3dc7Qegjh3RYao2-B7Z6KAz08W4WY6gBog8ajCenmVBnaS1-5Ye-h70IESH4Sgc1asTawqT-nJx-J-klE-K73K_1Qvf_rlXcSkoRPbXddbuIDPueple3JTRKUYirz3K81yVBHNg93AP9QrNzJZo4H0WL_87mO04P1F2J_Hewt3z3k' },
+        { title: 'Torto Arado', author: 'Itamar Vieira Junior', year: '2019', pages: 264, rating: '4,8', genre: 'ficcao', isbn: '9786580309313', cover: 'https://lh3.googleusercontent.com/aida/ALJJyrDiG0qigsNsCjVLF7KrKCS_xkro_kjbP_6P69imXsJVrx99WV8RVi-wIJAhUjNa3SWcMQLwHi5gqu_CNbQD20AVVYDN6t9Vra8gc1C9j_wqRAvXollZBPxGut52VE0lKrvEcdv8ehg1CkmeJ_UF0CCEkJcBHLmvf_iS7Nsuk9kdXxL-F6Y6b-orizYVZoTHIr_OKAqNi4QPci9QKcCD2BkPYazOw58anVsHX0DYw3KU9W4RNP0ur84Vchs' },
+        { title: 'Pachinko', author: 'Min Jin Lee', year: '2020', pages: 528, rating: '4,7', genre: 'ficcao', isbn: '9788551005927', cover: 'https://lh3.googleusercontent.com/aida/ALJJyrB0fcj2_tYZ_qZ_Z36MIyb6uZdwdtcYQPt5McRrOgLsjNnzD8559wX3kVqh-RcMRitWqFnVl_ifO6GEUdTg9aq7gFVNqbYeoqQxZgOxJ4W6zvDH_-NmOHXzzv8xF-eOl6y7X7BAK28UMuFV1OMgniAjTqhqyV7pQ5ZVbwJNWcINgR_XFBEWf9BF8ozJ5cUjdpLwQ-dguTOueKclea1LsOv5jhSzmmGXH7b7LhzWjhQ2UkYJ2PYCY3w' }
+      ];
+
+      let mode = 'tudo';
+      let genre = 'todos';
+
+      function normalize(str) {
+        return str.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
+      }
+
+      const input = document.getElementById('search-input');
+      const resultsSection = document.getElementById('results-section');
+      const resultsList = document.getElementById('results-list');
+      const emptyState = document.getElementById('empty-state');
+      const sheetBackdrop = document.getElementById('shelf-sheet-backdrop');
+      const sheetBookName = document.getElementById('sheet-book-name');
+
+      const placeholders = {
+        tudo: 'Título, autor ou ISBN',
+        titulo: 'Buscar por título do livro',
+        autor: 'Buscar por nome do autor',
+        isbn: 'Digite o ISBN-10 ou ISBN-13'
+      };
+
+      function render() {
+        const q = normalize(input.value.trim());
+        if (!q) {
+          resultsSection.hidden = true;
+          emptyState.hidden = false;
+          return;
+        }
+        resultsSection.hidden = false;
+        emptyState.hidden = true;
+
+        const filtered = books.filter(function (b) {
+          const matchGenre = genre === 'todos' || b.genre === genre;
+          if (!matchGenre) return false;
+          if (mode === 'titulo') return normalize(b.title).includes(q);
+          if (mode === 'autor') return normalize(b.author).includes(q);
+          if (mode === 'isbn') return b.isbn.includes(q);
+          return normalize(b.title).includes(q) || normalize(b.author).includes(q) || b.isbn.includes(q);
+        });
+
+        resultsList.innerHTML = filtered.map(function (b) {
+          return (
+            '<article class="rounded-lg bg-surface-container border border-outline p-gutter-md shadow-[0_6px_20px_-4px_rgba(20,58,122,0.06)] flex items-center gap-gutter-md">' +
+              '<img src="' + b.cover + '" alt="Capa de ' + b.title + '" class="w-16 aspect-[2/3] object-cover rounded-md shadow-[0_4px_12px_rgba(20,58,122,0.12)] shrink-0" />' +
+              '<div class="flex-1 min-w-0 flex flex-col gap-1">' +
+                '<h2 data-design-text-token="book-title-sm" class="font-title text-book-title-sm text-on-surface truncate">' + b.title + '</h2>' +
+                '<p data-design-text-token="body-sm" class="font-body text-body-sm text-on-surface-variant truncate">' + b.author + '</p>' +
+                '<div class="flex items-center gap-gutter-sm flex-wrap">' +
+                  '<span data-design-text-token="body-sm" class="font-body text-body-sm text-on-surface-variant tabular-nums">' + b.year + ' · ' + b.pages + ' pág.</span>' +
+                  '<span class="inline-flex items-center gap-1 font-label text-label-md text-on-surface tabular-nums">' +
+                    '<svg class="w-3.5 h-3.5 text-accent" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z"/></svg>' +
+                    '<span data-design-text-token="label-md">' + b.rating + '</span>' +
+                  '</span>' +
+                '</div>' +
+              '</div>' +
+              '<button type="button" data-open-sheet="' + b.title + ' · ' + b.author + '" class="btn-add-book shrink-0 inline-flex items-center gap-1 rounded-full bg-primary text-on-primary px-gutter-md py-gutter-xs font-label text-label-md hover:opacity-90 transition-opacity duration-state-change">' +
+                '<span data-design-text-token="label-md">+ Adicionar</span>' +
+                '<svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>' +
+              '</button>' +
+            '</article>'
+          );
+        }).join('');
+
+        document.querySelectorAll('.btn-add-book').forEach(function (btn) {
+          btn.addEventListener('click', function () {
+            sheetBookName.textContent = this.getAttribute('data-open-sheet');
+            sheetBackdrop.hidden = false;
+          });
+        });
+      }
+
+      document.querySelectorAll('.mode-chip').forEach(function (chip) {
+        chip.addEventListener('click', function () {
+          mode = this.getAttribute('data-mode');
+          input.placeholder = placeholders[mode];
+          document.querySelectorAll('.mode-chip').forEach(function (c) {
+            const sel = c.getAttribute('data-mode') === mode;
+            c.setAttribute('aria-pressed', String(sel));
+            c.className = sel
+              ? 'mode-chip shrink-0 rounded-full bg-primary text-on-primary px-gutter-md py-gutter-xs font-label text-label-md transition-colors duration-state-change'
+              : 'mode-chip shrink-0 rounded-full bg-surface-container border border-outline text-on-surface-variant px-gutter-md py-gutter-xs font-label text-label-md transition-colors duration-state-change hover:text-primary';
+          });
+          render();
+        });
+      });
+
+      document.querySelectorAll('.genre-chip').forEach(function (chip) {
+        chip.addEventListener('click', function () {
+          genre = this.getAttribute('data-genre');
+          document.querySelectorAll('.genre-chip').forEach(function (c) {
+            const sel = c.getAttribute('data-genre') === genre;
+            c.setAttribute('aria-pressed', String(sel));
+            c.className = sel
+              ? 'genre-chip shrink-0 rounded-full bg-primary-container text-primary px-gutter-md py-gutter-xs font-label text-label-md transition-colors duration-state-change'
+              : 'genre-chip shrink-0 rounded-full bg-surface border border-outline text-on-surface-variant px-gutter-md py-gutter-xs font-label text-label-md transition-colors duration-state-change hover:text-primary';
+          });
+          render();
+        });
+      });
+
+      document.querySelectorAll('.sheet-option').forEach(function (opt) {
+        opt.addEventListener('click', function () {
+          const choice = this.getAttribute('data-choice');
+          document.querySelectorAll('.sheet-option').forEach(function (o) {
+            const sel = o.getAttribute('data-choice') === choice;
+            o.setAttribute('aria-checked', String(sel));
+            o.className = sel
+              ? 'sheet-option flex items-center gap-gutter-sm rounded-lg bg-primary-container border border-primary text-primary p-gutter-sm text-left transition-colors duration-state-change'
+              : 'sheet-option flex items-center gap-gutter-sm rounded-lg bg-surface-container border border-outline text-on-surface p-gutter-sm text-left hover:bg-primary-container transition-colors duration-state-change';
+          });
+        });
+      });
+
+      document.getElementById('btn-close-sheet').addEventListener('click', function () {
+        sheetBackdrop.hidden = true;
+      });
+      document.getElementById('btn-confirm-sheet').addEventListener('click', function () {
+        sheetBackdrop.hidden = true;
+      });
+      document.getElementById('btn-clear-demo').addEventListener('click', function () {
+        input.value = '';
+        sheetBackdrop.hidden = true;
+        render();
+      });
+      input.addEventListener('input', render);
+
+      render();
+    })();
+  </script>
+
+
+</body></html>

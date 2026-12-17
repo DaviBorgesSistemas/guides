@@ -1,0 +1,363 @@
+<!DOCTYPE html><html lang="pt-BR"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Meu treino — Evolift</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'accent-orange': '#e8430c',
+        'gradient-mid': '#f4631a',
+        'secondary-orange': '#ff8a1f',
+        'accent-tint': '#fdeadf',
+        'success': '#1FB57A',
+        'success-bg': '#E3F6EE',
+        'danger': '#E5487D',
+        'danger-bg': '#FDE8EF',
+        'record-gold': '#A8780A',
+        'rest-teal': '#0E8C8C',
+        'light-primary': '#b83205',
+        'light-on-primary': '#FFFFFF',
+        'light-surface': '#faf7f5',
+        'light-surface-card': '#FFFFFF',
+        'light-surface-subtle': '#f5eeea',
+        'light-divider': '#ede4df',
+        'light-dashed-border': '#f2c9b3',
+        'light-on-surface': '#221712',
+        'light-muted': '#8f827b',
+        'dark-primary': '#ff8a4c',
+        'dark-on-primary': '#171210',
+        'dark-surface': '#171210',
+        'dark-surface-card': '#231c19',
+        'dark-surface-subtle': '#2e2521',
+        'dark-border': '#3d312b',
+        'dark-on-surface': '#fbf4f0',
+        'dark-muted': '#b3a39a',
+      },
+      borderRadius: {
+        'sm': '8px',
+        'DEFAULT': '16px',
+        'input': '16px',
+        'card': '22px',
+        'nav': '26px',
+        'hero': '28px',
+        'sheet': '30px',
+        'full': '9999px',
+      },
+      spacing: {
+        'gutter-xs': '4px',
+        'gutter-sm': '8px',
+        'card-gap': '12px',
+        'gutter-md': '16px',
+        'page-margin': '20px',
+        'section': '24px',
+        'nav-clearance': '104px',
+      },
+      fontFamily: {
+        'display': ['"Poppins"', 'sans-serif'],
+        'headline': ['"Poppins"', 'sans-serif'],
+        'title': ['"Poppins"', 'sans-serif'],
+        'body': ['"Poppins"', 'sans-serif'],
+        'label': ['"Poppins"', 'sans-serif'],
+        'mono': ['"DM Mono"', 'monospace'],
+      },
+      fontSize: {
+        'display-num': ['32px', { lineHeight: '36px', letterSpacing: '-0.6px', fontWeight: '600' }],
+        'headline-lg': ['26px', { lineHeight: '32px', letterSpacing: '-0.6px', fontWeight: '700' }],
+        'title-md': ['16px', { lineHeight: '22px', letterSpacing: '-0.2px', fontWeight: '600' }],
+        'body-md': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '500' }],
+        'label-lg': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '600' }],
+        'label-sm': ['12px', { lineHeight: '16px', letterSpacing: '0px', fontWeight: '500' }],
+        'label-xs': ['11px', { lineHeight: '14px', letterSpacing: '0.1px', fontWeight: '500' }],
+        'mono-lg': ['22px', { lineHeight: '26px', letterSpacing: '-0.4px', fontWeight: '500' }],
+        'mono-sm': ['11px', { lineHeight: '14px', letterSpacing: '0.4px', fontWeight: '500' }],
+      },
+      transitionDuration: {
+        'state-change': '120ms',
+        'segment-switch': '180ms',
+        'surface-enter': '260ms',
+        'surface-exit': '180ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'segment-switch': '0ms',
+        'surface-enter': '0ms',
+        'surface-exit': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'segment-switch': 'cubic-bezier(0.2, 0, 0, 1)',
+        'surface-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+        'surface-exit': 'cubic-bezier(0.3, 0, 1, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@500&amp;family=Poppins:ital,wght@0,500;0,600;0,700;1,700&amp;display=swap" rel="stylesheet">
+  <style>
+    .shadow-evolift-card {
+      box-shadow: 0 8px 24px -4px rgba(34, 23, 18, 0.06), 0 2px 6px -1px rgba(34, 23, 18, 0.03);
+    }
+    .shadow-evolift-cta {
+      box-shadow: 0 10px 24px -6px rgba(232, 67, 12, 0.35);
+    }
+    .shadow-evolift-nav {
+      box-shadow: 0 12px 32px -4px rgba(34, 23, 18, 0.10), 0 2px 8px rgba(34, 23, 18, 0.04);
+    }
+    .no-scrollbar::-webkit-scrollbar { display: none; }
+    .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+  </style>
+</head>
+<body class="m-0 p-0 bg-light-surface text-light-on-surface font-body antialiased">
+  <div class="relative min-h-[884px] w-full bg-light-surface" data-stitch-vh="min-h-[884px]===min-h-screen">
+
+    <main class="px-page-margin pt-6 pb-40 space-y-4">
+
+      <!-- Top White Rounded Bar + Round More Button -->
+      <header class="flex items-center gap-3">
+        <div class="flex-1 min-h-12 px-5 py-2.5 rounded-full bg-light-surface-card shadow-evolift-card flex items-center justify-between">
+          <span data-design-text-token="title-md" class="font-title text-title-md text-light-on-surface">Superiores</span>
+          <span data-design-text-token="label-sm" class="font-label text-label-sm text-light-muted tabular-nums">7 exerc.</span>
+        </div>
+
+        <!-- COMPONENT: button-icon -->
+        <button data-component-id="button-icon" data-component-type="button" data-component-variant="icon" type="button" aria-label="Mais opções da rotina" class="inline-flex items-center justify-center w-12 h-12 rounded-full bg-light-surface-card text-light-on-surface shadow-evolift-card shrink-0 transition-transform duration-state-change active:scale-95">
+          <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <circle cx="12" cy="12" r="1"></circle>
+            <circle cx="19" cy="12" r="1"></circle>
+            <circle cx="5" cy="12" r="1"></circle>
+          </svg>
+        </button>
+      </header>
+
+      <!-- Horizontal Row of Routine Chips -->
+      <div class="flex items-center gap-2 overflow-x-auto no-scrollbar py-1">
+        <!-- COMPONENT: chip-filter-active -->
+        <button data-component-id="chip-filter-active" data-component-type="chip" data-component-variant="filter" type="button" aria-pressed="true" class="inline-flex items-center justify-center min-h-11 px-5 rounded-full bg-gradient-to-br from-accent-orange via-gradient-mid to-secondary-orange text-light-on-primary shadow-evolift-cta shrink-0 transition-transform duration-state-change active:scale-95">
+          <span data-design-text-token="label-lg" class="font-label text-label-lg">Superiores</span>
+        </button>
+
+        <!-- COMPONENT: chip-action -->
+        <button data-component-id="chip-action" data-component-type="chip" data-component-variant="filter" type="button" aria-pressed="false" class="inline-flex items-center justify-center min-h-11 px-5 rounded-full bg-light-surface-card text-light-on-surface shadow-evolift-card shrink-0 transition-transform duration-state-change active:scale-95">
+          <span data-design-text-token="label-lg" class="font-label text-label-lg">Pernas</span>
+        </button>
+
+        <button data-component-id="chip-action" data-component-type="chip" data-component-variant="filter" type="button" aria-pressed="false" class="inline-flex items-center justify-center min-h-11 px-5 rounded-full bg-light-surface-card text-light-on-surface shadow-evolift-card shrink-0 transition-transform duration-state-change active:scale-95">
+          <span data-design-text-token="label-lg" class="font-label text-label-lg tabular-nums">Pernas 2</span>
+        </button>
+
+        <button data-component-id="chip-with-icon" data-component-type="chip" data-component-variant="action" type="button" class="inline-flex items-center justify-center gap-1.5 min-h-11 px-5 rounded-full bg-gradient-to-br from-accent-orange via-gradient-mid to-secondary-orange text-light-on-primary shadow-evolift-cta shrink-0 transition-transform duration-state-change active:scale-95">
+          <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M12 5v14"></path>
+            <path d="M5 12h14"></path>
+          </svg>
+          <span data-design-text-token="label-lg" class="font-label text-label-lg">Nova rotina</span>
+        </button>
+      </div>
+
+      <!-- Gradient Hero Card -->
+      <article data-component-id="card-action" data-component-type="card" data-component-variant="action" class="relative overflow-hidden rounded-hero p-6 bg-gradient-to-br from-accent-orange via-gradient-mid to-secondary-orange text-light-on-primary shadow-evolift-cta">
+        <!-- Translucent White Circle in Corner -->
+        <div class="absolute -top-10 -right-10 w-36 h-36 rounded-full bg-white/15 pointer-events-none" aria-hidden="true"></div>
+
+        <div class="relative z-10">
+          <div class="flex items-center justify-between gap-2 mb-2">
+            <h1 data-design-text-token="headline-lg" class="font-headline text-headline-lg text-light-on-primary">Olá, Rafael</h1>
+            <span class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-white/20 text-light-on-primary shrink-0">
+              <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <circle cx="17" cy="4" r="2"></circle>
+                <path d="M15.59 13.51 12 10l-3 3 2.5 3.5L9 21"></path>
+                <path d="m7 12 2.5-2.5L13 11l3-3"></path>
+                <path d="M19 13v-2l-2.5-1.5"></path>
+              </svg>
+              <span data-design-text-token="label-sm" class="font-label text-label-sm tabular-nums">3 semanas</span>
+            </span>
+          </div>
+
+          <p data-design-text-token="body-md" class="font-body text-body-md text-light-on-primary/90 tabular-nums mb-5">
+            Treino Superiores · 7 exercícios · ~54 min
+          </p>
+
+          <!-- Week Strip: S T Q Q S S D -->
+          <div class="grid grid-cols-7 gap-2" aria-label="Frequência da semana">
+            <!-- S (Trained) -->
+            <div class="flex flex-col items-center gap-1.5">
+              <div class="w-9 h-9 rounded-input bg-light-surface-card text-accent-orange flex items-center justify-center">
+                <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-label="Concluído"><polyline points="20 6 9 17 4 12"></polyline></svg>
+              </div>
+              <span data-design-text-token="label-xs" class="font-label text-label-xs text-light-on-primary">S</span>
+            </div>
+            <!-- T (Trained) -->
+            <div class="flex flex-col items-center gap-1.5">
+              <div class="w-9 h-9 rounded-input bg-light-surface-card text-accent-orange flex items-center justify-center">
+                <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-label="Concluído"><polyline points="20 6 9 17 4 12"></polyline></svg>
+              </div>
+              <span data-design-text-token="label-xs" class="font-label text-label-xs text-light-on-primary">T</span>
+            </div>
+            <!-- Q (Rest) -->
+            <div class="flex flex-col items-center gap-1.5">
+              <div class="w-9 h-9 rounded-input bg-white/15"></div>
+              <span data-design-text-token="label-xs" class="font-label text-label-xs text-light-on-primary/80">Q</span>
+            </div>
+            <!-- Q (Today - ringed in white) -->
+            <div class="flex flex-col items-center gap-1.5">
+              <div class="w-9 h-9 rounded-input bg-white/20 ring-2 ring-white flex items-center justify-center">
+                <span class="w-2 h-2 rounded-full bg-white" aria-label="Hoje"></span>
+              </div>
+              <span data-design-text-token="label-xs" class="font-label text-label-xs font-semibold text-light-on-primary">Q</span>
+            </div>
+            <!-- S (Upcoming) -->
+            <div class="flex flex-col items-center gap-1.5">
+              <div class="w-9 h-9 rounded-input bg-white/15"></div>
+              <span data-design-text-token="label-xs" class="font-label text-label-xs text-light-on-primary/80">S</span>
+            </div>
+            <!-- S (Upcoming) -->
+            <div class="flex flex-col items-center gap-1.5">
+              <div class="w-9 h-9 rounded-input bg-white/15"></div>
+              <span data-design-text-token="label-xs" class="font-label text-label-xs text-light-on-primary/80">S</span>
+            </div>
+            <!-- D (Upcoming) -->
+            <div class="flex flex-col items-center gap-1.5">
+              <div class="w-9 h-9 rounded-input bg-white/15"></div>
+              <span data-design-text-token="label-xs" class="font-label text-label-xs text-light-on-primary/80">D</span>
+            </div>
+          </div>
+        </div>
+      </article>
+
+      <!-- Exercise Cards -->
+      <section class="space-y-card-gap" aria-label="Exercícios do treino">
+
+        <!-- Card 1: Supino Reto Barra -->
+        <article data-component-id="card-elevated" data-component-type="card" data-component-variant="elevated" class="bg-light-surface-card rounded-card p-5 shadow-evolift-card space-y-3">
+          <div class="flex items-start justify-between gap-2">
+            <div class="space-y-1">
+              <h2 data-design-text-token="title-md" class="font-title text-title-md text-light-on-surface">Supino Reto Barra</h2>
+              <div class="flex flex-wrap items-center gap-2">
+                <span data-design-text-token="mono-sm" class="font-mono text-mono-sm uppercase px-2.5 py-0.5 rounded-full bg-accent-tint text-light-primary">Peito</span>
+                <span data-design-text-token="label-xs" class="font-label text-label-xs px-2.5 py-0.5 rounded-full bg-success-bg text-light-on-surface font-semibold tabular-nums">Sugestão: +2,5 kg</span>
+              </div>
+            </div>
+            <span data-design-text-token="label-sm" class="font-label text-label-sm text-light-muted tabular-nums shrink-0">Descanso · 01:15</span>
+          </div>
+
+          <div class="rounded-input bg-light-surface-subtle px-4 py-3 flex items-center justify-center">
+            <span data-design-text-token="label-lg" class="font-label text-label-lg text-light-on-surface tabular-nums">
+              4 Séries · 10 Reps · 20 Kg
+            </span>
+          </div>
+        </article>
+
+        <!-- Card 2: Supino Inclinado com Halteres -->
+        <article data-component-id="card-elevated" data-component-type="card" data-component-variant="elevated" class="bg-light-surface-card rounded-card p-5 shadow-evolift-card space-y-3">
+          <div class="flex items-start justify-between gap-2">
+            <div class="space-y-1">
+              <h2 data-design-text-token="title-md" class="font-title text-title-md text-light-on-surface">Supino Inclinado com Halteres</h2>
+              <div class="flex flex-wrap items-center gap-2">
+                <span data-design-text-token="mono-sm" class="font-mono text-mono-sm uppercase px-2.5 py-0.5 rounded-full bg-accent-tint text-light-primary">Peito</span>
+              </div>
+            </div>
+            <span data-design-text-token="label-sm" class="font-label text-label-sm text-light-muted tabular-nums shrink-0">Descanso · 01:15</span>
+          </div>
+
+          <div class="rounded-input bg-light-surface-subtle px-4 py-3 flex items-center justify-center">
+            <span data-design-text-token="label-lg" class="font-label text-label-lg text-light-on-surface tabular-nums">
+              4 Séries · 10 Reps · 12,5 Kg
+            </span>
+          </div>
+        </article>
+
+      </section>
+
+    </main>
+
+    <!-- Floating Bottom Dock: Action Row + 4-Item Bottom Nav -->
+    <div class="fixed bottom-4 left-page-margin right-page-margin z-20 space-y-3">
+
+      <!-- Floating Action Row -->
+      <div class="flex items-center gap-3">
+        <!-- Round + button -->
+        <button data-component-id="button-icon" data-component-type="button" data-component-variant="icon" type="button" aria-label="Adicionar exercício" class="inline-flex items-center justify-center w-12 h-12 rounded-full bg-light-surface-card text-light-on-surface shadow-evolift-nav shrink-0 transition-transform duration-state-change active:scale-95">
+          <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M12 5v14"></path>
+            <path d="M5 12h14"></path>
+          </svg>
+        </button>
+
+        <!-- Wide Gradient Pill: Iniciar treino -->
+        <button data-component-id="button-with-icon" data-component-type="button" data-component-variant="with-icon" type="button" class="flex-1 inline-flex items-center justify-center gap-2 min-h-12 px-6 rounded-full bg-gradient-to-br from-accent-orange via-gradient-mid to-secondary-orange text-light-on-primary shadow-evolift-cta transition-transform duration-state-change active:scale-95">
+          <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <polygon points="6 3 20 12 6 21 6 3"></polygon>
+          </svg>
+          <span data-design-text-token="label-lg" class="font-label text-label-lg">Iniciar treino</span>
+        </button>
+
+        <!-- Round more button -->
+        <button data-component-id="button-icon" data-component-type="button" data-component-variant="icon" type="button" aria-label="Mais ações do treino" class="inline-flex items-center justify-center w-12 h-12 rounded-full bg-light-surface-card text-light-on-surface shadow-evolift-nav shrink-0 transition-transform duration-state-change active:scale-95">
+          <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <circle cx="12" cy="12" r="1"></circle>
+            <circle cx="19" cy="12" r="1"></circle>
+            <circle cx="5" cy="12" r="1"></circle>
+          </svg>
+        </button>
+      </div>
+
+      <!-- COMPONENT: tabs-with-icon (Floating 4-Item Bottom Nav) -->
+      <nav data-component-id="tabs-with-icon" data-component-type="tabs" data-component-variant="with-icon" aria-label="Navegação principal" class="grid grid-cols-4 items-center px-2 py-2 rounded-nav bg-light-surface-card shadow-evolift-nav">
+        <button type="button" aria-current="page" class="flex flex-col items-center justify-center gap-1 py-1 min-h-12">
+          <span class="inline-flex items-center justify-center w-12 h-7 rounded-full bg-accent-tint text-light-primary">
+            <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M14.4 14.4 9.6 9.6"></path>
+              <path d="M18.657 21.485a2 2 0 1 1-2.829-2.828l-1.767 1.768a2 2 0 1 1-2.829-2.829l6.364-6.364a2 2 0 1 1 2.829 2.829l-1.768 1.767a2 2 0 1 1 2.828 2.829z"></path>
+              <path d="m21.5 21.5-1.4-1.4"></path>
+              <path d="M3.9 3.9 2.5 2.5"></path>
+              <path d="M6.404 12.768a2 2 0 1 1-2.829-2.829l1.768-1.767a2 2 0 1 1-2.828-2.829l2.828-2.828a2 2 0 1 1 2.829 2.828l1.767-1.768a2 2 0 1 1 2.829 2.829z"></path>
+            </svg>
+          </span>
+          <span data-design-text-token="label-xs" class="font-label text-label-xs font-semibold text-light-primary">Meu treino</span>
+        </button>
+
+        <button type="button" class="flex flex-col items-center justify-center gap-1 py-1 min-h-12 text-light-muted">
+          <span class="inline-flex items-center justify-center w-12 h-7 rounded-full">
+            <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <circle cx="11" cy="11" r="8"></circle>
+              <path d="m21 21-4.3-4.3"></path>
+            </svg>
+          </span>
+          <span data-design-text-token="label-xs" class="font-label text-label-xs">Exercícios</span>
+        </button>
+
+        <button type="button" class="flex flex-col items-center justify-center gap-1 py-1 min-h-12 text-light-muted">
+          <span class="inline-flex items-center justify-center w-12 h-7 rounded-full">
+            <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M3 3v18h18"></path>
+              <path d="M18 17V9"></path>
+              <path d="M13 17V5"></path>
+              <path d="M8 17v-3"></path>
+            </svg>
+          </span>
+          <span data-design-text-token="label-xs" class="font-label text-label-xs">Estatísticas</span>
+        </button>
+
+        <button type="button" class="flex flex-col items-center justify-center gap-1 py-1 min-h-12 text-light-muted">
+          <span class="inline-flex items-center justify-center w-12 h-7 rounded-full">
+            <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <circle cx="12" cy="8" r="5"></circle>
+              <path d="M20 21a8 8 0 0 0-16 0"></path>
+            </svg>
+          </span>
+          <span data-design-text-token="label-xs" class="font-label text-label-xs">Perfil</span>
+        </button>
+      </nav>
+    </div>
+
+  </div>
+
+
+</body></html>

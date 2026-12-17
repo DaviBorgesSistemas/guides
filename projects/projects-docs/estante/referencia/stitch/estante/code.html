@@ -1,0 +1,580 @@
+<!DOCTYPE html><html lang="pt-BR"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Minha estante — Estante</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'primary': '#143A7A',
+        'on-primary': '#FFFFFF',
+        'primary-container': '#DCE6F8',
+        'on-primary-container': '#143A7A',
+        'surface': '#FFFFFF',
+        'on-surface': '#1A2744',
+        'surface-container': '#EEF3FC',
+        'on-surface-variant': '#5A667E',
+        'outline': '#E2E9F5',
+        'outline-variant': '#E2E9F5',
+        'icon-muted': '#7A869E',
+        'accent': '#F0A23B',
+        'on-accent': '#1A2744',
+        'accent-container': '#FDEFD9',
+        'on-accent-container': '#663E00',
+        'error': '#C2412D',
+        'on-error': '#FFFFFF',
+        'dark-primary': '#8EB1F3',
+        'dark-on-primary': '#0A1734',
+        'dark-primary-container': '#1D2D4F',
+        'dark-on-primary-container': '#8EB1F3',
+        'dark-surface': '#0A1120',
+        'dark-on-surface': '#E5EBF7',
+        'dark-surface-container': '#131D31',
+        'dark-on-surface-variant': '#93A0BA',
+        'dark-outline': '#22304B',
+        'dark-icon-muted': '#93A0BA',
+        'dark-accent': '#F5B35A',
+        'dark-accent-container': '#3A2E14',
+        'dark-on-accent-container': '#F5B35A',
+        'dark-error': '#EF8A78',
+      },
+      borderRadius: {
+        'sm': '6px',
+        'md': '10px',
+        'lg': '16px',
+        'xl': '20px',
+        'full': '9999px',
+      },
+      spacing: {
+        'gutter-xs': '4px',
+        'gutter-sm': '8px',
+        'card-gap': '12px',
+        'page-margin': '16px',
+        'gutter-md': '16px',
+        'gutter-lg': '24px',
+        'gutter-xl': '32px',
+      },
+      fontFamily: {
+        'headline': ['"Plus Jakarta Sans"', 'sans-serif'],
+        'title': ['"Lora"', 'sans-serif'],
+        'body': ['"Plus Jakarta Sans"', 'sans-serif'],
+        'label': ['"Plus Jakarta Sans"', 'sans-serif'],
+      },
+      fontSize: {
+        'headline-lg': ['24px', { lineHeight: '32px', letterSpacing: '-0.4px', fontWeight: '700' }],
+        'book-title-lg': ['20px', { lineHeight: '26px', letterSpacing: '-0.2px', fontWeight: '700' }],
+        'book-title-sm': ['14px', { lineHeight: '19px', letterSpacing: '0px', fontWeight: '600' }],
+        'title-md': ['17px', { lineHeight: '24px', letterSpacing: '-0.2px', fontWeight: '700' }],
+        'body-lg': ['15px', { lineHeight: '22px', letterSpacing: '0px', fontWeight: '500' }],
+        'body-md': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-sm': ['13px', { lineHeight: '18px', letterSpacing: '0px', fontWeight: '500' }],
+        'label-lg': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '600' }],
+        'label-md': ['12px', { lineHeight: '16px', letterSpacing: '0px', fontWeight: '600' }],
+        'label-sm': ['11px', { lineHeight: '14px', letterSpacing: '0.7px', fontWeight: '700' }],
+      },
+      transitionDuration: {
+        'state-change': '150ms',
+        'surface-enter': '250ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'surface-enter': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'surface-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Lora:ital,wght@0,600;0,700;1,600&amp;family=Plus+Jakarta+Sans:wght@400;500;600;700;800&amp;display=swap" rel="stylesheet">
+  <style>
+    [hidden] { display: none !important; }
+    .no-scrollbar::-webkit-scrollbar { display: none; }
+    .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+  </style>
+</head>
+<body class="bg-surface text-on-surface font-body antialiased selection:bg-primary-container selection:text-primary">
+
+  <div class="min-h-[884px] flex flex-col min-[900px]:flex-row bg-surface" data-stitch-vh="min-h-[884px]===min-h-screen">
+
+    <!-- Desktop Sidebar (>= 900px) — Shell parity with Início -->
+    <aside class="hidden min-[900px]:flex min-[900px]:flex-col min-[900px]:justify-between min-[900px]:w-64 min-[900px]:shrink-0 min-[900px]:min-h-[884px] min-[900px]:border-r min-[900px]:border-outline min-[900px]:bg-surface min-[900px]:p-gutter-md min-[900px]:sticky min-[900px]:top-0" data-stitch-vh="min-[900px]:min-h-[884px]===min-[900px]:min-h-screen">
+      <div class="flex flex-col gap-gutter-lg">
+        <!-- Brand Logo -->
+        <div class="flex items-center gap-gutter-sm px-gutter-xs pt-gutter-xs">
+          <div class="w-9 h-9 rounded-md bg-primary text-on-primary flex items-center justify-center shrink-0">
+            <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M4 19.5v-15A2.5 2.5 0 0 1 6.5 2H20v20H6.5a2.5 2.5 0 0 1 0-5H20"></path>
+            </svg>
+          </div>
+          <span data-design-text-token="title-md" class="font-headline text-title-md text-primary tracking-tight">Estante</span>
+        </div>
+
+        <!-- Primary Action: Buscar livro -->
+        <button data-component-id="button-with-icon" data-component-type="button" data-component-variant="with-icon" type="button" class="w-full inline-flex items-center justify-center gap-gutter-sm rounded-full bg-primary text-on-primary px-gutter-md py-gutter-sm font-label text-label-lg transition-opacity duration-state-change ease-state-change hover:opacity-90 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary">
+          <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <circle cx="11" cy="11" r="7"></circle>
+            <path d="m20 20-3.5-3.5"></path>
+          </svg>
+          <span data-design-text-token="label-lg">Buscar livro</span>
+        </button>
+
+        <!-- Sidebar Navigation -->
+        <nav aria-label="Navegação principal" class="flex flex-col gap-gutter-xs">
+          <a href="../inicio/Inicio.html" class="flex items-center gap-gutter-sm rounded-full text-on-surface-variant hover:bg-surface-container px-gutter-md py-gutter-sm font-label text-label-lg transition-colors duration-state-change ease-state-change">
+            <svg class="w-5 h-5 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="m3 10 9-7 9 7v10a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"></path>
+              <path d="M9 22V12h6v10"></path>
+            </svg>
+            <span data-design-text-token="label-lg">Início</span>
+          </a>
+          <a href="#estante" aria-current="page" class="flex items-center gap-gutter-sm rounded-full bg-primary-container text-primary px-gutter-md py-gutter-sm font-label text-label-lg">
+            <svg class="w-5 h-5 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M4 19.5v-15A2.5 2.5 0 0 1 6.5 2H20v20H6.5a2.5 2.5 0 0 1 0-5H20"></path>
+            </svg>
+            <span data-design-text-token="label-lg">Estante</span>
+          </a>
+          <a href="#social" class="flex items-center gap-gutter-sm rounded-full text-on-surface-variant hover:bg-surface-container px-gutter-md py-gutter-sm font-label text-label-lg transition-colors duration-state-change ease-state-change">
+            <svg class="w-5 h-5 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"></path>
+              <circle cx="9" cy="7" r="4"></circle>
+              <path d="M22 21v-2a4 4 0 0 0-3-3.87"></path>
+              <path d="M16 3.13a4 4 0 0 1 0 7.75"></path>
+            </svg>
+            <span data-design-text-token="label-lg">Social</span>
+          </a>
+          <a href="#metas" class="flex items-center gap-gutter-sm rounded-full text-on-surface-variant hover:bg-surface-container px-gutter-md py-gutter-sm font-label text-label-lg transition-colors duration-state-change ease-state-change">
+            <svg class="w-5 h-5 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <circle cx="12" cy="12" r="9"></circle>
+              <circle cx="12" cy="12" r="5"></circle>
+              <circle cx="12" cy="12" r="1"></circle>
+            </svg>
+            <span data-design-text-token="label-lg">Metas</span>
+          </a>
+          <a href="#perfil" class="flex items-center gap-gutter-sm rounded-full text-on-surface-variant hover:bg-surface-container px-gutter-md py-gutter-sm font-label text-label-lg transition-colors duration-state-change ease-state-change">
+            <svg class="w-5 h-5 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <circle cx="12" cy="8" r="4"></circle>
+              <path d="M20 21a8 8 0 0 0-16 0"></path>
+            </svg>
+            <span data-design-text-token="label-lg">Perfil</span>
+          </a>
+        </nav>
+      </div>
+
+      <!-- Theme toggle pinned at bottom -->
+      <div class="pt-gutter-md border-t border-outline">
+        <button type="button" class="w-full flex items-center justify-between rounded-full bg-surface-container border border-outline px-gutter-md py-gutter-sm text-on-surface-variant hover:text-on-surface transition-colors duration-state-change ease-state-change">
+          <span class="flex items-center gap-gutter-sm">
+            <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <circle cx="12" cy="12" r="4"></circle>
+              <path d="M12 2v2"></path><path d="M12 20v2"></path><path d="m4.93 4.93 1.41 1.41"></path><path d="m17.66 17.66 1.41 1.41"></path><path d="M2 12h2"></path><path d="M20 12h2"></path><path d="m6.34 17.66-1.41 1.41"></path><path d="m19.07 4.93-1.41 1.41"></path>
+            </svg>
+            <span data-design-text-token="label-md" class="font-label text-label-md">Tema claro</span>
+          </span>
+          <span class="w-8 h-4 rounded-full bg-primary-container relative inline-flex items-center px-0.5">
+            <span class="w-3 h-3 rounded-full bg-primary"></span>
+          </span>
+        </button>
+      </div>
+    </aside>
+
+    <!-- Main Content -->
+    <main class="flex-1 w-full max-w-2xl mx-auto px-page-margin pt-gutter-md pb-28 min-[900px]:pb-gutter-xl flex flex-col gap-gutter-md">
+
+      <!-- 1. Header: Minha estante + Search & Grid/List Toggle -->
+      <header class="flex items-center justify-between gap-gutter-sm pt-gutter-xs">
+        <h1 data-design-text-token="headline-lg" class="font-headline text-headline-lg text-primary">Minha estante</h1>
+
+        <div class="flex items-center gap-gutter-xs shrink-0">
+          <!-- Search Icon Button -->
+          <button id="btn-toggle-search" type="button" aria-label="Buscar na estante" aria-expanded="false" class="inline-flex items-center justify-center w-10 h-10 rounded-full bg-surface-container border border-outline text-primary hover:bg-primary-container transition-colors duration-state-change ease-state-change focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary">
+            <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <circle cx="11" cy="11" r="7"></circle>
+              <path d="m20 20-3.5-3.5"></path>
+            </svg>
+          </button>
+
+          <!-- Grid / List View Toggle -->
+          <button id="btn-view-toggle" type="button" aria-label="Alternar visualização em grade ou lista" data-view="grid" class="inline-flex items-center justify-center w-10 h-10 rounded-full bg-surface-container border border-outline text-primary hover:bg-primary-container transition-colors duration-state-change ease-state-change focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary">
+            <!-- List icon shown when in grid mode -->
+            <svg id="icon-list" class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <line x1="8" y1="6" x2="21" y2="6"></line>
+              <line x1="8" y1="12" x2="21" y2="12"></line>
+              <line x1="8" y1="18" x2="21" y2="18"></line>
+              <line x1="3" y1="6" x2="3.01" y2="6"></line>
+              <line x1="3" y1="12" x2="3.01" y2="12"></line>
+              <line x1="3" y1="18" x2="3.01" y2="18"></line>
+            </svg>
+            <!-- Grid icon shown when in list mode -->
+            <svg id="icon-grid" hidden class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <rect x="3" y="3" width="7" height="7" rx="1"></rect>
+              <rect x="14" y="3" width="7" height="7" rx="1"></rect>
+              <rect x="3" y="14" width="7" height="7" rx="1"></rect>
+              <rect x="14" y="14" width="7" height="7" rx="1"></rect>
+            </svg>
+          </button>
+        </div>
+      </header>
+
+      <!-- Collapsible Search Bar -->
+      <div id="shelf-search-wrap" hidden>
+        <label for="shelf-search-input" class="sr-only">Filtrar livros na estante</label>
+        <input id="shelf-search-input" type="search" placeholder="Buscar por título ou autor..." class="w-full rounded-full bg-surface-container border border-outline px-gutter-md py-gutter-sm font-body text-body-md text-on-surface placeholder:text-on-surface-variant focus:outline-none focus:ring-2 focus:ring-primary">
+      </div>
+
+      <!-- 2. Segmented Pill Tabs -->
+      <div class="flex items-center gap-gutter-sm overflow-x-auto no-scrollbar -mx-page-margin px-page-margin" role="tablist" aria-label="Status de leitura">
+        <button type="button" role="tab" aria-selected="true" data-tab="lendo" class="status-tab shrink-0 rounded-full bg-primary text-on-primary px-gutter-md py-gutter-sm font-label text-label-md tabular-nums transition-colors duration-state-change">
+          <span data-design-text-token="label-md">Lendo (3)</span>
+        </button>
+        <button type="button" role="tab" aria-selected="false" data-tab="relendo" class="status-tab shrink-0 rounded-full bg-surface-container border border-outline text-on-surface-variant px-gutter-md py-gutter-sm font-label text-label-md tabular-nums transition-colors duration-state-change hover:text-primary">
+          <span data-design-text-token="label-md">Relendo (1)</span>
+        </button>
+        <button type="button" role="tab" aria-selected="false" data-tab="quero" class="status-tab shrink-0 rounded-full bg-surface-container border border-outline text-on-surface-variant px-gutter-md py-gutter-sm font-label text-label-md tabular-nums transition-colors duration-state-change hover:text-primary">
+          <span data-design-text-token="label-md">Quero ler (18)</span>
+        </button>
+        <button type="button" role="tab" aria-selected="false" data-tab="lidos" class="status-tab shrink-0 rounded-full bg-surface-container border border-outline text-on-surface-variant px-gutter-md py-gutter-sm font-label text-label-md tabular-nums transition-colors duration-state-change hover:text-primary">
+          <span data-design-text-token="label-md">Lidos (42)</span>
+        </button>
+        <button type="button" role="tab" aria-selected="false" data-tab="abandonados" class="status-tab shrink-0 rounded-full bg-surface-container border border-outline text-on-surface-variant px-gutter-md py-gutter-sm font-label text-label-md tabular-nums transition-colors duration-state-change hover:text-primary">
+          <span data-design-text-token="label-md">Abandonados (2)</span>
+        </button>
+      </div>
+
+      <!-- 3. Custom Shelf Chips (Skoob-style) -->
+      <div class="flex items-center gap-gutter-sm overflow-x-auto no-scrollbar -mx-page-margin px-page-margin" role="group" aria-label="Prateleiras personalizadas">
+        <!-- Selected chip uses soft blue tint -->
+        <button data-component-id="chip-action" data-component-type="chip" data-component-variant="action" type="button" data-shelf="todas" aria-pressed="true" class="shelf-chip shrink-0 inline-flex items-center gap-gutter-xs rounded-full bg-primary-container text-primary px-gutter-md py-gutter-xs font-label text-label-md tabular-nums transition-colors duration-state-change">
+          <span data-design-text-token="label-md">Todas as prateleiras (66)</span>
+        </button>
+
+        <button type="button" data-shelf="favoritos" aria-pressed="false" class="shelf-chip shrink-0 inline-flex items-center gap-1.5 rounded-full bg-surface-container border border-outline text-on-surface-variant px-gutter-md py-gutter-xs font-label text-label-md tabular-nums transition-colors duration-state-change hover:text-primary">
+          <svg class="w-3.5 h-3.5 text-accent shrink-0" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+            <path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z"></path>
+          </svg>
+          <span data-design-text-token="label-md">Favoritos (12)</span>
+        </button>
+
+        <button type="button" data-shelf="tenho" aria-pressed="false" class="shelf-chip shrink-0 inline-flex items-center gap-1.5 rounded-full bg-surface-container border border-outline text-on-surface-variant px-gutter-md py-gutter-xs font-label text-label-md tabular-nums transition-colors duration-state-change hover:text-primary">
+          <svg class="w-3.5 h-3.5 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M4 19.5v-15A2.5 2.5 0 0 1 6.5 2H20v20H6.5a2.5 2.5 0 0 1 0-5H20"></path>
+          </svg>
+          <span data-design-text-token="label-md">Tenho (38)</span>
+        </button>
+
+        <button type="button" data-shelf="troco" aria-pressed="false" class="shelf-chip shrink-0 inline-flex items-center gap-1.5 rounded-full bg-surface-container border border-outline text-on-surface-variant px-gutter-md py-gutter-xs font-label text-label-md tabular-nums transition-colors duration-state-change hover:text-primary">
+          <svg class="w-3.5 h-3.5 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="m17 2 4 4-4 4"></path>
+            <path d="M3 11v-1a4 4 0 0 1 4-4h14"></path>
+            <path d="m7 22-4-4 4-4"></path>
+            <path d="M21 13v1a4 4 0 0 1-4 4H3"></path>
+          </svg>
+          <span data-design-text-token="label-md">Troco (4)</span>
+        </button>
+
+        <button type="button" data-shelf="emprestado" aria-pressed="false" class="shelf-chip shrink-0 inline-flex items-center gap-1.5 rounded-full bg-surface-container border border-outline text-on-surface-variant px-gutter-md py-gutter-xs font-label text-label-md tabular-nums transition-colors duration-state-change hover:text-primary">
+          <svg class="w-3.5 h-3.5 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"></path>
+            <circle cx="9" cy="7" r="4"></circle>
+            <path d="M22 21v-2a4 4 0 0 0-3-3.87"></path>
+            <path d="M16 3.13a4 4 0 0 1 0 7.75"></path>
+          </svg>
+          <span data-design-text-token="label-md">Emprestado (2)</span>
+        </button>
+      </div>
+
+      <!-- 4. Sort Dropdown & Count / Quick View Toggle -->
+      <div class="flex items-center justify-between gap-gutter-sm">
+        <div class="relative inline-flex items-center">
+          <label for="sort-select" class="sr-only">Ordenar livros</label>
+          <select id="sort-select" class="appearance-none rounded-full bg-surface-container border border-outline pl-gutter-md pr-8 py-gutter-xs font-label text-label-md text-on-surface focus:outline-none focus:ring-2 focus:ring-primary cursor-pointer">
+            <option value="padrao">Ordem padrão</option>
+            <option value="titulo">Título</option>
+            <option value="autor">Autor</option>
+            <option value="nota">Maior nota</option>
+          </select>
+          <svg class="w-4 h-4 text-primary pointer-events-none absolute right-2.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="m6 9 6 6 6-6"></path>
+          </svg>
+        </div>
+
+        <span id="books-count" data-design-text-token="body-sm" class="font-body text-body-sm text-on-surface-variant tabular-nums">3 livros</span>
+      </div>
+
+      <!-- 5. 3-Column Grid (or List) of Books -->
+      <section aria-label="Livros na estante">
+        <div id="books-container" class="grid grid-cols-3 gap-card-gap">
+          <!-- Rendered by script -->
+        </div>
+      </section>
+
+      <!-- 6. Pill Banner: Importar do Skoob ou Goodreads (CSV) -->
+      <div class="pt-gutter-sm flex justify-center">
+        <button type="button" class="w-full inline-flex items-center justify-center gap-gutter-sm rounded-full bg-surface-container border border-outline px-gutter-md py-gutter-sm text-primary shadow-[0_6px_20px_-4px_rgba(20,58,122,0.06)] hover:bg-primary-container transition-colors duration-state-change ease-state-change focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary">
+          <svg class="w-5 h-5 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
+            <polyline points="17 8 12 3 7 8"></polyline>
+            <line x1="12" y1="3" x2="12" y2="15"></line>
+          </svg>
+          <span data-design-text-token="label-md" class="font-label text-label-md">Importar do Skoob ou Goodreads (CSV)</span>
+        </button>
+      </div>
+
+    </main>
+
+    <!-- 7. Bottom Navigation (< 900px) — Shell parity with Estante active -->
+    <nav aria-label="Navegação inferior" class="min-[900px]:hidden fixed bottom-0 inset-x-0 z-30 bg-surface border-t border-outline px-gutter-xs pt-gutter-xs pb-gutter-sm">
+      <div class="max-w-md mx-auto grid grid-cols-6 items-end">
+        <!-- 1. Início -->
+        <a href="../inicio/Inicio.html" class="flex flex-col items-center justify-center gap-0.5 py-1 text-on-surface-variant hover:text-primary transition-colors duration-state-change">
+          <svg class="w-6 h-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="m3 10 9-7 9 7v10a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"></path>
+            <path d="M9 22V12h6v10"></path>
+          </svg>
+          <span data-design-text-token="label-md" class="font-label text-label-md">Início</span>
+        </a>
+
+        <!-- 2. Estante (active) -->
+        <a href="#estante" aria-current="page" class="flex flex-col items-center justify-center gap-0.5 py-1 text-primary">
+          <svg class="w-6 h-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M4 19.5v-15A2.5 2.5 0 0 1 6.5 2H20v20H6.5a2.5 2.5 0 0 1 0-5H20"></path>
+          </svg>
+          <span data-design-text-token="label-md" class="font-label text-label-md">Estante</span>
+        </a>
+
+        <!-- 3. Buscar (Center Floating Circular Navy Button) -->
+        <div class="flex flex-col items-center justify-end">
+          <button type="button" aria-label="Buscar livro" class="-mt-5 w-12 h-12 rounded-full bg-primary text-on-primary shadow-[0_6px_16px_rgba(20,58,122,0.28)] flex items-center justify-center transition-transform duration-state-change hover:scale-105 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2">
+            <svg class="w-6 h-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <circle cx="11" cy="11" r="7"></circle>
+              <path d="m20 20-3.5-3.5"></path>
+            </svg>
+          </button>
+          <span data-design-text-token="label-md" class="font-label text-label-md text-on-surface-variant mt-0.5">Buscar</span>
+        </div>
+
+        <!-- 4. Social -->
+        <a href="#social" class="flex flex-col items-center justify-center gap-0.5 py-1 text-on-surface-variant hover:text-primary transition-colors duration-state-change">
+          <svg class="w-6 h-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"></path>
+            <circle cx="9" cy="7" r="4"></circle>
+            <path d="M22 21v-2a4 4 0 0 0-3-3.87"></path>
+            <path d="M16 3.13a4 4 0 0 1 0 7.75"></path>
+          </svg>
+          <span data-design-text-token="label-md" class="font-label text-label-md">Social</span>
+        </a>
+
+        <!-- 5. Metas -->
+        <a href="#metas" class="flex flex-col items-center justify-center gap-0.5 py-1 text-on-surface-variant hover:text-primary transition-colors duration-state-change">
+          <svg class="w-6 h-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <circle cx="12" cy="12" r="9"></circle>
+            <circle cx="12" cy="12" r="5"></circle>
+            <circle cx="12" cy="12" r="1"></circle>
+          </svg>
+          <span data-design-text-token="label-md" class="font-label text-label-md">Metas</span>
+        </a>
+
+        <!-- 6. Perfil -->
+        <a href="#perfil" class="flex flex-col items-center justify-center gap-0.5 py-1 text-on-surface-variant hover:text-primary transition-colors duration-state-change">
+          <svg class="w-6 h-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <circle cx="12" cy="8" r="4"></circle>
+            <path d="M20 21a8 8 0 0 0-16 0"></path>
+          </svg>
+          <span data-design-text-token="label-md" class="font-label text-label-md">Perfil</span>
+        </a>
+      </div>
+    </nav>
+
+  </div>
+
+  <script data-stitch-original-script="ec518726b021923b===../../images/cover_amiga_genial.jpg|||b43c9ad0133c09ed===../../images/cover_pachinko.jpg|||d0aaa791bb3e6681===../../images/cover_avesso_pele.jpg|||b0031a1afb3e9f5a===../../images/cover_torto_arado.jpg|||b0031a1afb3e9f5a===../../images/cover_torto_arado.jpg|||6e224978def20e4d===../../images/cover_tudo_e_rio.jpg|||8caa89695adf0ae3===../../images/cover_vegetariana.jpg|||b0031a1afb3e9f5a===../../images/cover_torto_arado.jpg|||6e224978def20e4d===../../images/cover_tudo_e_rio.jpg|||d0aaa791bb3e6681===../../images/cover_avesso_pele.jpg|||ec518726b021923b===../../images/cover_amiga_genial.jpg|||8caa89695adf0ae3===../../images/cover_vegetariana.jpg|||b43c9ad0133c09ed===../../images/cover_pachinko.jpg|||b43c9ad0133c09ed===../../images/cover_pachinko.jpg|||8caa89695adf0ae3===../../images/cover_vegetariana.jpg">
+    (function () {
+      const catalog = [
+        { title: 'A Amiga Genial', author: 'Elena Ferrante', cover: 'https://lh3.googleusercontent.com/aida/ALJJyrAYswVozeOMhnmMPgvJeVZNPwc-giZGqjqAdVixYEIfzdeg8ikC4GH92wcc9AOAlmfxLqxb-PFqDbfxBhDf3-9WZ2cSHWOghYpuJ7HCi5D-vMugn8LEQtU5uRbHjvmKjmM0YT9FFS_F8htyUj7epnc4eUjYfjeCwyH15bylPmh-JRly2AHJP4wX4Z6oB4CHQgoCCe3PAgE4MXXgepBV0kscxFCDdonpblaURXSWlskPArVVvcI5ak9T6aHx', status: 'lendo', progress: 58, rating: 0, shelves: ['todas', 'favoritos', 'tenho'] },
+        { title: 'Pachinko', author: 'Min Jin Lee', cover: 'https://lh3.googleusercontent.com/aida/ALJJyrB0fcj2_tYZ_qZ_Z36MIyb6uZdwdtcYQPt5McRrOgLsjNnzD8559wX3kVqh-RcMRitWqFnVl_ifO6GEUdTg9aq7gFVNqbYeoqQxZgOxJ4W6zvDH_-NmOHXzzv8xF-eOl6y7X7BAK28UMuFV1OMgniAjTqhqyV7pQ5ZVbwJNWcINgR_XFBEWf9BF8ozJ5cUjdpLwQ-dguTOueKclea1LsOv5jhSzmmGXH7b7LhzWjhQ2UkYJ2PYCY3w', status: 'lendo', progress: 27, rating: 0, shelves: ['todas', 'tenho'] },
+        { title: 'O Avesso da Pele', author: 'Jeferson Tenório', cover: 'https://lh3.googleusercontent.com/aida/ALJJyrAHqPobfiu_sp9_Mp80HJD9fcbbKL4TqbqQPCSHXq2azM5_cVhl0iLT6efFw3JBXn7OrBCYhcdd2rrW8CncVxxoQEEUXTF9EQCxjWNjFucuX11u2Oh8DJKg8nSTgBUkWqtQ4rggHsBXQb13hq5Gh-xxF2e0E1l4XQeH5h0fpJwV9RZSKsE-Lz00lfUA50UXhlvnBTrfqIbGJ9mpKijwbQq2CwZEXyoDHbnptmYzrCirHlLZ9vX4sa_4ljHf', status: 'lendo', progress: 74, rating: 0, shelves: ['todas', 'favoritos', 'emprestado'] },
+
+        { title: 'Dom Casmurro', author: 'Machado de Assis', cover: 'https://lh3.googleusercontent.com/aida/ALJJyrDiG0qigsNsCjVLF7KrKCS_xkro_kjbP_6P69imXsJVrx99WV8RVi-wIJAhUjNa3SWcMQLwHi5gqu_CNbQD20AVVYDN6t9Vra8gc1C9j_wqRAvXollZBPxGut52VE0lKrvEcdv8ehg1CkmeJ_UF0CCEkJcBHLmvf_iS7Nsuk9kdXxL-F6Y6b-orizYVZoTHIr_OKAqNi4QPci9QKcCD2BkPYazOw58anVsHX0DYw3KU9W4RNP0ur84Vchs', status: 'relendo', progress: 42, rating: 5, shelves: ['todas', 'favoritos', 'tenho'] },
+
+        { title: 'Torto Arado', author: 'Itamar Vieira Junior', cover: 'https://lh3.googleusercontent.com/aida/ALJJyrDiG0qigsNsCjVLF7KrKCS_xkro_kjbP_6P69imXsJVrx99WV8RVi-wIJAhUjNa3SWcMQLwHi5gqu_CNbQD20AVVYDN6t9Vra8gc1C9j_wqRAvXollZBPxGut52VE0lKrvEcdv8ehg1CkmeJ_UF0CCEkJcBHLmvf_iS7Nsuk9kdXxL-F6Y6b-orizYVZoTHIr_OKAqNi4QPci9QKcCD2BkPYazOw58anVsHX0DYw3KU9W4RNP0ur84Vchs', status: 'quero', progress: 0, rating: 0, shelves: ['todas', 'tenho'] },
+        { title: 'Tudo é Rio', author: 'Carla Madeira', cover: 'https://lh3.googleusercontent.com/aida/ALJJyrA3bIFxwJfVii2Lr8tj5PfGF0ZP_E0lY-HOAV31IPSpeLrnaLIweOL5jqOtMWkwBVwaavHMbp0zuPY7tWQWrDhQT0E0JVvYK81PMICOaeGE_0l6g4jCDFUdB_UnLfhh_jUUL2N2E8lc36_3kiBWgt-94n39hsC5fYKWeSIwUgrCnRBFykqfwHqt5m0huGYgHAAn9PWgeoUQjNxtx-VAzJ4uz8xSbqKGMeU_TzAUqNEdFJGWUNbrGSFysuM', status: 'quero', progress: 0, rating: 0, shelves: ['todas', 'favoritos'] },
+        { title: 'A Vegetariana', author: 'Han Kang', cover: 'https://lh3.googleusercontent.com/aida/ALJJyrCXOrtm-KYijHl8i5inxzMxwlTC4T1XHS3e2HGvMSqb0PncpOm_ayx_6Cq_0oFZ_obYfRex6uinWdy3dc7Qegjh3RYao2-B7Z6KAz08W4WY6gBog8ajCenmVBnaS1-5Ye-h70IESH4Sgc1asTawqT-nJx-J-klE-K73K_1Qvf_rlXcSkoRPbXddbuIDPueple3JTRKUYirz3K81yVBHNg93AP9QrNzJZo4H0WL_87mO04P1F2J_Hewt3z3k', status: 'quero', progress: 0, rating: 0, shelves: ['todas', 'troco'] },
+
+        { title: 'Vidas Secas', author: 'Graciliano Ramos', cover: 'https://lh3.googleusercontent.com/aida/ALJJyrDiG0qigsNsCjVLF7KrKCS_xkro_kjbP_6P69imXsJVrx99WV8RVi-wIJAhUjNa3SWcMQLwHi5gqu_CNbQD20AVVYDN6t9Vra8gc1C9j_wqRAvXollZBPxGut52VE0lKrvEcdv8ehg1CkmeJ_UF0CCEkJcBHLmvf_iS7Nsuk9kdXxL-F6Y6b-orizYVZoTHIr_OKAqNi4QPci9QKcCD2BkPYazOw58anVsHX0DYw3KU9W4RNP0ur84Vchs', status: 'lidos', progress: 100, rating: 5, shelves: ['todas', 'favoritos', 'tenho'] },
+        { title: 'A Hora da Estrela', author: 'Clarice Lispector', cover: 'https://lh3.googleusercontent.com/aida/ALJJyrA3bIFxwJfVii2Lr8tj5PfGF0ZP_E0lY-HOAV31IPSpeLrnaLIweOL5jqOtMWkwBVwaavHMbp0zuPY7tWQWrDhQT0E0JVvYK81PMICOaeGE_0l6g4jCDFUdB_UnLfhh_jUUL2N2E8lc36_3kiBWgt-94n39hsC5fYKWeSIwUgrCnRBFykqfwHqt5m0huGYgHAAn9PWgeoUQjNxtx-VAzJ4uz8xSbqKGMeU_TzAUqNEdFJGWUNbrGSFysuM', status: 'lidos', progress: 100, rating: 5, shelves: ['todas', 'favoritos', 'tenho'] },
+        { title: 'O Sol na Cabeça', author: 'Geovani Martins', cover: 'https://lh3.googleusercontent.com/aida/ALJJyrAHqPobfiu_sp9_Mp80HJD9fcbbKL4TqbqQPCSHXq2azM5_cVhl0iLT6efFw3JBXn7OrBCYhcdd2rrW8CncVxxoQEEUXTF9EQCxjWNjFucuX11u2Oh8DJKg8nSTgBUkWqtQ4rggHsBXQb13hq5Gh-xxF2e0E1l4XQeH5h0fpJwV9RZSKsE-Lz00lfUA50UXhlvnBTrfqIbGJ9mpKijwbQq2CwZEXyoDHbnptmYzrCirHlLZ9vX4sa_4ljHf', status: 'lidos', progress: 100, rating: 4, shelves: ['todas', 'troco'] },
+        { title: 'Capitães da Areia', author: 'Jorge Amado', cover: 'https://lh3.googleusercontent.com/aida/ALJJyrAYswVozeOMhnmMPgvJeVZNPwc-giZGqjqAdVixYEIfzdeg8ikC4GH92wcc9AOAlmfxLqxb-PFqDbfxBhDf3-9WZ2cSHWOghYpuJ7HCi5D-vMugn8LEQtU5uRbHjvmKjmM0YT9FFS_F8htyUj7epnc4eUjYfjeCwyH15bylPmh-JRly2AHJP4wX4Z6oB4CHQgoCCe3PAgE4MXXgepBV0kscxFCDdonpblaURXSWlskPArVVvcI5ak9T6aHx', status: 'lidos', progress: 100, rating: 5, shelves: ['todas', 'tenho'] },
+        { title: 'Quarto de Despejo', author: 'Carolina Maria de Jesus', cover: 'https://lh3.googleusercontent.com/aida/ALJJyrCXOrtm-KYijHl8i5inxzMxwlTC4T1XHS3e2HGvMSqb0PncpOm_ayx_6Cq_0oFZ_obYfRex6uinWdy3dc7Qegjh3RYao2-B7Z6KAz08W4WY6gBog8ajCenmVBnaS1-5Ye-h70IESH4Sgc1asTawqT-nJx-J-klE-K73K_1Qvf_rlXcSkoRPbXddbuIDPueple3JTRKUYirz3K81yVBHNg93AP9QrNzJZo4H0WL_87mO04P1F2J_Hewt3z3k', status: 'lidos', progress: 100, rating: 5, shelves: ['todas', 'favoritos', 'emprestado'] },
+        { title: 'Memórias Póstumas', author: 'Machado de Assis', cover: 'https://lh3.googleusercontent.com/aida/ALJJyrB0fcj2_tYZ_qZ_Z36MIyb6uZdwdtcYQPt5McRrOgLsjNnzD8559wX3kVqh-RcMRitWqFnVl_ifO6GEUdTg9aq7gFVNqbYeoqQxZgOxJ4W6zvDH_-NmOHXzzv8xF-eOl6y7X7BAK28UMuFV1OMgniAjTqhqyV7pQ5ZVbwJNWcINgR_XFBEWf9BF8ozJ5cUjdpLwQ-dguTOueKclea1LsOv5jhSzmmGXH7b7LhzWjhQ2UkYJ2PYCY3w', status: 'lidos', progress: 100, rating: 4, shelves: ['todas', 'tenho'] },
+
+        { title: 'Ulisses', author: 'James Joyce', cover: 'https://lh3.googleusercontent.com/aida/ALJJyrB0fcj2_tYZ_qZ_Z36MIyb6uZdwdtcYQPt5McRrOgLsjNnzD8559wX3kVqh-RcMRitWqFnVl_ifO6GEUdTg9aq7gFVNqbYeoqQxZgOxJ4W6zvDH_-NmOHXzzv8xF-eOl6y7X7BAK28UMuFV1OMgniAjTqhqyV7pQ5ZVbwJNWcINgR_XFBEWf9BF8ozJ5cUjdpLwQ-dguTOueKclea1LsOv5jhSzmmGXH7b7LhzWjhQ2UkYJ2PYCY3w', status: 'abandonados', progress: 18, rating: 2, shelves: ['todas', 'troco'] },
+        { title: 'O Nome da Rosa', author: 'Umberto Eco', cover: 'https://lh3.googleusercontent.com/aida/ALJJyrCXOrtm-KYijHl8i5inxzMxwlTC4T1XHS3e2HGvMSqb0PncpOm_ayx_6Cq_0oFZ_obYfRex6uinWdy3dc7Qegjh3RYao2-B7Z6KAz08W4WY6gBog8ajCenmVBnaS1-5Ye-h70IESH4Sgc1asTawqT-nJx-J-klE-K73K_1Qvf_rlXcSkoRPbXddbuIDPueple3JTRKUYirz3K81yVBHNg93AP9QrNzJZo4H0WL_87mO04P1F2J_Hewt3z3k', status: 'abandonados', progress: 31, rating: 3, shelves: ['todas', 'tenho'] }
+      ];
+
+      let activeTab = 'lendo';
+      let activeShelf = 'todas';
+      let viewMode = 'grid';
+      let sortBy = 'padrao';
+      let searchQuery = '';
+
+      const container = document.getElementById('books-container');
+      const countEl = document.getElementById('books-count');
+
+      function renderStars(rating) {
+        let html = '<div class="flex items-center gap-0.5" aria-label="' + rating + ' de 5 estrelas">';
+        for (let i = 1; i <= 5; i++) {
+          const colorClass = i <= rating ? 'text-accent' : 'text-primary-container';
+          html += '<svg class="w-3.5 h-3.5 ' + colorClass + '" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z"/></svg>';
+        }
+        html += '</div>';
+        return html;
+      }
+
+      function renderBooks() {
+        let list = catalog.filter(function (b) {
+          const matchTab = b.status === activeTab;
+          const matchShelf = activeShelf === 'todas' || b.shelves.indexOf(activeShelf) !== -1;
+          const q = searchQuery.trim().toLowerCase();
+          const matchQuery = !q || b.title.toLowerCase().indexOf(q) !== -1 || b.author.toLowerCase().indexOf(q) !== -1;
+          return matchTab && matchShelf && matchQuery;
+        });
+
+        if (sortBy === 'titulo') {
+          list = list.slice().sort(function (a, b) { return a.title.localeCompare(b.title, 'pt-BR'); });
+        } else if (sortBy === 'autor') {
+          list = list.slice().sort(function (a, b) { return a.author.localeCompare(b.author, 'pt-BR'); });
+        } else if (sortBy === 'nota') {
+          list = list.slice().sort(function (a, b) { return b.rating - a.rating; });
+        }
+
+        countEl.textContent = list.length + (list.length === 1 ? ' livro' : ' livros');
+
+        if (viewMode === 'grid') {
+          container.className = 'grid grid-cols-3 gap-card-gap';
+          container.innerHTML = list.map(function (b) {
+            let metaHtml = '';
+            if (b.status === 'lendo' || b.status === 'relendo') {
+              metaHtml =
+                '<div class="flex flex-col gap-1 pt-0.5">' +
+                  '<div class="w-full h-1.5 rounded-full bg-primary-container overflow-hidden">' +
+                    '<div class="h-full rounded-full bg-primary" style="width: ' + b.progress + '%;"></div>' +
+                  '</div>' +
+                  '<span data-design-text-token="label-md" class="font-label text-label-md text-primary tabular-nums">' + b.progress + '%</span>' +
+                '</div>';
+            } else if (b.status === 'lidos') {
+              metaHtml = '<div class="pt-0.5">' + renderStars(b.rating) + '</div>';
+            }
+
+            return (
+              '<a href="#livro" class="flex flex-col gap-gutter-xs group">' +
+                '<img src="' + b.cover + '" alt="Capa de ' + b.title + '" class="w-full aspect-[2/3] object-cover rounded-md shadow-[0_4px_12px_rgba(20,58,122,0.12)] transition-transform duration-state-change group-hover:-translate-y-0.5" />' +
+                metaHtml +
+                '<div class="flex flex-col">' +
+                  '<h3 data-design-text-token="book-title-sm" class="font-title text-book-title-sm text-on-surface line-clamp-2">' + b.title + '</h3>' +
+                  '<p data-design-text-token="body-sm" class="font-body text-body-sm text-on-surface-variant truncate">' + b.author + '</p>' +
+                '</div>' +
+              '</a>'
+            );
+          }).join('');
+        } else {
+          container.className = 'flex flex-col gap-card-gap';
+          container.innerHTML = list.map(function (b) {
+            let metaHtml = '';
+            if (b.status === 'lendo' || b.status === 'relendo') {
+              metaHtml =
+                '<div class="flex items-center gap-gutter-sm pt-1">' +
+                  '<div class="flex-1 h-1.5 rounded-full bg-primary-container overflow-hidden">' +
+                    '<div class="h-full rounded-full bg-primary" style="width: ' + b.progress + '%;"></div>' +
+                  '</div>' +
+                  '<span data-design-text-token="label-md" class="font-label text-label-md text-primary tabular-nums shrink-0">' + b.progress + '%</span>' +
+                '</div>';
+            } else if (b.status === 'lidos') {
+              metaHtml = '<div class="pt-1">' + renderStars(b.rating) + '</div>';
+            }
+
+            return (
+              '<a href="#livro" class="rounded-lg bg-surface-container border border-outline p-gutter-sm shadow-[0_6px_20px_-4px_rgba(20,58,122,0.06)] flex items-center gap-gutter-md hover:bg-primary-container transition-colors duration-state-change">' +
+                '<img src="' + b.cover + '" alt="Capa de ' + b.title + '" class="w-14 aspect-[2/3] object-cover rounded-md shadow-[0_4px_12px_rgba(20,58,122,0.12)] shrink-0" />' +
+                '<div class="flex-1 min-w-0">' +
+                  '<h3 data-design-text-token="book-title-sm" class="font-title text-book-title-sm text-on-surface truncate">' + b.title + '</h3>' +
+                  '<p data-design-text-token="body-sm" class="font-body text-body-sm text-on-surface-variant truncate">' + b.author + '</p>' +
+                  metaHtml +
+                '</div>' +
+              '</a>'
+            );
+          }).join('');
+        }
+      }
+
+      document.querySelectorAll('.status-tab').forEach(function (tab) {
+        tab.addEventListener('click', function () {
+          activeTab = this.getAttribute('data-tab');
+          document.querySelectorAll('.status-tab').forEach(function (t) {
+            const isSel = t.getAttribute('data-tab') === activeTab;
+            t.setAttribute('aria-selected', String(isSel));
+            if (isSel) {
+              t.className = 'status-tab shrink-0 rounded-full bg-primary text-on-primary px-gutter-md py-gutter-sm font-label text-label-md tabular-nums transition-colors duration-state-change';
+            } else {
+              t.className = 'status-tab shrink-0 rounded-full bg-surface-container border border-outline text-on-surface-variant px-gutter-md py-gutter-sm font-label text-label-md tabular-nums transition-colors duration-state-change hover:text-primary';
+            }
+          });
+          renderBooks();
+        });
+      });
+
+      document.querySelectorAll('.shelf-chip').forEach(function (chip) {
+        chip.addEventListener('click', function () {
+          activeShelf = this.getAttribute('data-shelf');
+          document.querySelectorAll('.shelf-chip').forEach(function (c) {
+            const isSel = c.getAttribute('data-shelf') === activeShelf;
+            c.setAttribute('aria-pressed', String(isSel));
+            if (isSel) {
+              c.className = 'shelf-chip shrink-0 inline-flex items-center gap-1.5 rounded-full bg-primary-container text-primary px-gutter-md py-gutter-xs font-label text-label-md tabular-nums transition-colors duration-state-change';
+            } else {
+              c.className = 'shelf-chip shrink-0 inline-flex items-center gap-1.5 rounded-full bg-surface-container border border-outline text-on-surface-variant px-gutter-md py-gutter-xs font-label text-label-md tabular-nums transition-colors duration-state-change hover:text-primary';
+            }
+          });
+          renderBooks();
+        });
+      });
+
+      document.getElementById('sort-select').addEventListener('change', function () {
+        sortBy = this.value;
+        renderBooks();
+      });
+
+      document.getElementById('btn-view-toggle').addEventListener('click', function () {
+        viewMode = viewMode === 'grid' ? 'list' : 'grid';
+        this.setAttribute('data-view', viewMode);
+        document.getElementById('icon-list').hidden = viewMode !== 'grid';
+        document.getElementById('icon-grid').hidden = viewMode !== 'list';
+        renderBooks();
+      });
+
+      document.getElementById('btn-toggle-search').addEventListener('click', function () {
+        const wrap = document.getElementById('shelf-search-wrap');
+        wrap.hidden = !wrap.hidden;
+        this.setAttribute('aria-expanded', String(!wrap.hidden));
+        if (!wrap.hidden) {
+          document.getElementById('shelf-search-input').focus();
+        }
+      });
+
+      document.getElementById('shelf-search-input').addEventListener('input', function () {
+        searchQuery = this.value;
+        renderBooks();
+      });
+
+      renderBooks();
+    })();
+  </script>
+
+
+</body></html>

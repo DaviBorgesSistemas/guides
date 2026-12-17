@@ -1,0 +1,391 @@
+<!DOCTYPE html><html lang="pt-BR"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Pomodoro: Rodando — Utilitários</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'brand': '#0F7A5A',
+        'brand-deep': '#0A4B3A',
+        'tool-autofin': '#0F9D54',
+        'tool-combustivel-tile': '#D97706',
+        'tool-combustivel': '#B45309',
+        'tool-parcelar': '#2563EB',
+        'tool-rachar': '#C2415B',
+        'tool-santo-novela': '#7C5CD6',
+        'tool-dias': '#0E7490',
+        'tool-pomodoro': '#4338CA',
+        'tool-sorteio': '#A21CAF',
+        'tool-dado': '#4D7C0F',
+        'tool-conversor': '#475569',
+        'tool-imc': '#A41F56',
+        'tool-viagem': '#7C4521',
+        'light-background': '#EAF0EE',
+        'light-surface': '#FFFFFF',
+        'light-surface-variant': '#F3F6F5',
+        'light-outline': '#BCCAC6',
+        'light-outline-variant': '#DCE5E2',
+        'light-primary': '#1B2A2E',
+        'light-on-primary': '#FFFFFF',
+        'light-on-surface': '#1B2A2E',
+        'light-on-surface-variant': '#526367',
+        'light-success': '#09723D',
+        'light-on-success': '#FFFFFF',
+        'light-warning': '#A34A07',
+        'light-on-warning': '#FFFFFF',
+        'light-danger': '#B83550',
+        'light-on-danger': '#FFFFFF',
+        'light-info': '#2563EB',
+        'light-on-info': '#FFFFFF',
+        'dark-background': '#1F2A2F',
+        'dark-surface': '#2A373D',
+        'dark-surface-variant': '#34444B',
+        'dark-outline': '#52656D',
+        'dark-outline-variant': '#3D4E56',
+        'dark-primary': '#EEF3F2',
+        'dark-on-primary': '#1B2A2E',
+        'dark-on-surface': '#EEF3F2',
+        'dark-on-surface-variant': '#A8B8BD',
+        'dark-success': '#35D585',
+        'dark-on-success': '#0B2618',
+        'dark-warning': '#F5B44A',
+        'dark-on-warning': '#2A1903',
+        'dark-danger': '#FF8FA5',
+        'dark-on-danger': '#330A14',
+        'dark-info': '#7EB0FF',
+        'dark-on-info': '#0A1D3D',
+        'dark-tool-autofin': '#82CCA6',
+        'dark-tool-combustivel': '#D9A67D',
+        'dark-tool-parcelar': '#8DADF5',
+        'dark-tool-rachar': '#E09BA9',
+        'dark-tool-santo-novela': '#BBA8EA',
+        'dark-tool-dias': '#82B8C6',
+        'dark-tool-pomodoro': '#9C96E4',
+        'dark-tool-sorteio': '#CF87D6',
+        'dark-tool-dado': '#A2BA82',
+        'dark-tool-conversor': '#9FA7B1',
+        'dark-tool-imc': '#D08B9F',
+        'dark-tool-viagem': '#BA9C89',
+      },
+      borderRadius: {
+        'input': '10px',
+        'tile': '14px',
+        'card': '18px',
+        'hero': '24px',
+        'full': '9999px',
+      },
+      spacing: {
+        'xs': '4px',
+        'sm': '8px',
+        'md': '12px',
+        'lg': '16px',
+        'xl': '24px',
+        '2xl': '32px',
+        '3xl': '48px',
+        '4xl': '64px',
+      },
+      fontFamily: {
+        'display': ['"system-ui"', 'sans-serif'],
+        'headline': ['"system-ui"', 'sans-serif'],
+        'title': ['"system-ui"', 'sans-serif'],
+        'body': ['"system-ui"', 'sans-serif'],
+        'label': ['"system-ui"', 'sans-serif'],
+      },
+      fontSize: {
+        'display-lg': ['48px', { lineHeight: '52px', letterSpacing: '-0.03em', fontWeight: '700' }],
+        'display-lg-mobile': ['32px', { lineHeight: '36px', letterSpacing: '-0.03em', fontWeight: '700' }],
+        'display-md': ['40px', { lineHeight: '44px', letterSpacing: '-0.02em', fontWeight: '700' }],
+        'display-md-mobile': ['32px', { lineHeight: '36px', letterSpacing: '-0.02em', fontWeight: '700' }],
+        'headline-lg': ['30px', { lineHeight: '36px', letterSpacing: '-0.03em', fontWeight: '700' }],
+        'headline-md': ['22px', { lineHeight: '28px', letterSpacing: '-0.02em', fontWeight: '700' }],
+        'title-md': ['18px', { lineHeight: '24px', letterSpacing: '-0.01em', fontWeight: '600' }],
+        'body-lg': ['16px', { lineHeight: '25px', letterSpacing: '0em', fontWeight: '400' }],
+        'body-md': ['15px', { lineHeight: '23px', letterSpacing: '0em', fontWeight: '400' }],
+        'label-lg': ['14px', { lineHeight: '20px', letterSpacing: '0em', fontWeight: '600' }],
+        'body-sm': ['13px', { lineHeight: '18px', letterSpacing: '0em', fontWeight: '400' }],
+        'label-sm': ['12px', { lineHeight: '16px', letterSpacing: '0.1em', fontWeight: '700' }],
+      },
+      transitionDuration: {
+        'state-change': '120ms',
+        'arrow-nudge': '150ms',
+        'card-enter': '220ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'arrow-nudge': '0ms',
+        'card-enter': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'arrow-nudge': 'ease-out',
+        'card-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <script src="https://unpkg.com/lucide@latest"></script>
+  <script>
+    const CIRCUMFERENCE = 2 * Math.PI * 126;
+    let isRunning = true;
+    let remainingSeconds = 18 * 60 + 42;
+    let totalSeconds = 25 * 60;
+
+    document.addEventListener('DOMContentLoaded', () => {
+      lucide.createIcons();
+      renderTimer();
+    });
+
+    function toggleTheme() {
+      const root = document.documentElement;
+      const isDark = root.classList.toggle('dark');
+      document.getElementById('icon-moon').classList.toggle('hidden', isDark);
+      document.getElementById('icon-sun').classList.toggle('hidden', !isDark);
+    }
+
+    function toggleSwitch(btn) {
+      const checked = btn.getAttribute('aria-checked') === 'true';
+      const next = !checked;
+      btn.setAttribute('aria-checked', String(next));
+      const knob = btn.querySelector('[data-knob]');
+      if (next) {
+        btn.classList.replace('bg-light-outline', 'bg-light-primary');
+        btn.classList.replace('dark:bg-dark-outline', 'dark:bg-dark-primary');
+        knob.classList.add('translate-x-5');
+      } else {
+        btn.classList.replace('bg-light-primary', 'bg-light-outline');
+        btn.classList.replace('dark:bg-dark-primary', 'dark:bg-dark-outline');
+        knob.classList.remove('translate-x-5');
+      }
+    }
+
+    function renderTimer() {
+      const mins = String(Math.floor(remainingSeconds / 60)).padStart(2, '0');
+      const secs = String(remainingSeconds % 60).padStart(2, '0');
+      document.getElementById('timer-display').textContent = `${mins}:${secs}`;
+
+      const ratio = totalSeconds > 0 ? remainingSeconds / totalSeconds : 0;
+      const offset = CIRCUMFERENCE * (1 - ratio);
+      const arc = document.getElementById('timer-arc');
+      arc.setAttribute('stroke-dasharray', CIRCUMFERENCE.toFixed(2));
+      arc.setAttribute('stroke-dashoffset', offset.toFixed(2));
+
+      document.getElementById('timer-status').textContent = isRunning ? 'Foco em andamento' : 'Em pausa';
+      document.getElementById('btn-toggle-label').textContent = isRunning ? 'Pausar' : 'Iniciar';
+      document.getElementById('icon-play').classList.toggle('hidden', isRunning);
+      document.getElementById('icon-pause').classList.toggle('hidden', !isRunning);
+      document.getElementById('btn-toggle').setAttribute('aria-pressed', String(isRunning));
+    }
+
+    function toggleTimer() {
+      isRunning = !isRunning;
+      renderTimer();
+    }
+
+    function skipPhase() {
+      isRunning = false;
+      remainingSeconds = 5 * 60;
+      totalSeconds = 5 * 60;
+      document.getElementById('phase-kicker').textContent = 'Pausa curta';
+      document.getElementById('phase-kicker').className = 'uppercase text-label-sm text-light-success dark:text-dark-success';
+      renderTimer();
+    }
+
+    function resetTimer() {
+      isRunning = false;
+      remainingSeconds = 25 * 60;
+      totalSeconds = 25 * 60;
+      renderTimer();
+    }
+  </script>
+  <style>
+    .tabular-nums { font-variant-numeric: tabular-nums; }
+    .card-shadow {
+      box-shadow: 0 1px 2px rgba(20, 50, 40, 0.05), 0 6px 14px -8px rgba(20, 50, 40, 0.14);
+    }
+    .result-shadow {
+      box-shadow: 0 2px 4px rgba(20, 50, 40, 0.06), 0 18px 32px -18px rgba(20, 50, 40, 0.28);
+    }
+    .dark .card-shadow,
+    .dark .result-shadow {
+      box-shadow: none;
+    }
+  </style>
+</head>
+<body class="bg-light-background dark:bg-dark-background text-light-on-surface dark:text-dark-on-surface font-body antialiased min-h-[1024px]" data-stitch-vh="min-h-[1024px]===min-h-screen">
+
+  <!-- Sticky Header (64px) -->
+  <header class="sticky top-0 z-30 h-16 bg-light-surface/95 dark:bg-dark-surface/95 backdrop-blur-sm border-b border-light-outline-variant dark:border-dark-outline-variant">
+    <div class="max-w-[1120px] mx-auto px-2xl h-full flex items-center justify-between gap-lg">
+      <div class="flex items-center gap-sm min-w-0">
+        <a href="../home/HomeDesktop.html" class="flex items-center gap-sm min-h-[44px]">
+          <span class="inline-flex items-center justify-center w-8 h-8 rounded-input bg-light-primary dark:bg-dark-primary text-light-on-primary dark:text-dark-on-primary">
+            <i data-lucide="layout-grid" class="w-4 h-4" stroke-width="1.75" aria-hidden="true"></i>
+          </span>
+          <span class="text-title-md text-light-on-surface dark:text-dark-on-surface" data-design-text-token="title-md">Utilitários</span>
+        </a>
+        <span class="text-light-on-surface-variant dark:text-dark-on-surface-variant" aria-hidden="true">›</span>
+        <span class="text-title-md text-light-on-surface dark:text-dark-on-surface" data-design-text-token="title-md">Pomodoro</span>
+      </div>
+
+      <button type="button" onclick="toggleTheme()" aria-label="Alternar tema claro e escuro" class="inline-flex items-center justify-center w-11 h-11 shrink-0 rounded-full bg-light-surface-variant dark:bg-dark-surface-variant text-light-on-surface dark:text-dark-on-surface border border-light-outline-variant dark:border-dark-outline-variant hover:border-light-outline dark:hover:border-dark-outline transition-colors duration-state-change">
+        <span id="icon-moon"><i data-lucide="moon" class="w-5 h-5" stroke-width="1.75" aria-hidden="true"></i></span>
+        <span id="icon-sun" class="hidden"><i data-lucide="sun" class="w-5 h-5" stroke-width="1.75" aria-hidden="true"></i></span>
+      </button>
+    </div>
+  </header>
+
+  <main class="max-w-[1120px] mx-auto px-2xl py-xl space-y-xl">
+
+    <!-- Page Head compacto (tile à esquerda do texto) -->
+    <section class="flex items-center gap-lg">
+      <div class="w-14 h-14 shrink-0 rounded-tile bg-tool-pomodoro/[0.13] border border-tool-pomodoro/[0.22] flex items-center justify-center text-tool-pomodoro dark:text-dark-tool-pomodoro">
+        <i data-lucide="timer" class="w-6 h-6" stroke-width="1.75" aria-hidden="true"></i>
+      </div>
+      <div class="space-y-xs">
+        <p class="uppercase text-label-sm text-tool-pomodoro dark:text-dark-tool-pomodoro" data-design-text-token="label-sm">Foco</p>
+        <h1 class="text-headline-lg text-light-on-surface dark:text-dark-on-surface" data-design-text-token="headline-lg">Pomodoro</h1>
+        <p class="text-body-md text-light-on-surface-variant dark:text-dark-on-surface-variant" data-design-text-token="body-md">
+          Trabalhe em blocos de foco com pausas curtas e uma pausa longa a cada quatro ciclos.
+        </p>
+      </div>
+    </section>
+
+    <!-- Layout em 2 colunas: Timer card à esquerda + Hoje e Durações empilhados à direita -->
+    <div class="grid grid-cols-[1fr_420px] gap-xl items-start">
+
+      <!-- Coluna esquerda: Timer Card (estado rodando: 18:42, anel parcialmente drenado, botão Pausar) -->
+      <section class="bg-light-surface dark:bg-dark-surface border border-light-outline-variant dark:border-dark-outline-variant border-t-4 border-t-tool-pomodoro dark:border-t-dark-tool-pomodoro rounded-card p-xl result-shadow space-y-xl">
+        <div class="flex items-center justify-between gap-sm">
+          <span id="phase-kicker" class="uppercase text-label-sm text-tool-pomodoro dark:text-dark-tool-pomodoro" data-design-text-token="label-sm">Foco</span>
+          <span id="cycle-pill" class="tabular-nums inline-flex items-center px-md py-xs rounded-full bg-light-surface-variant dark:bg-dark-surface-variant border border-light-outline-variant dark:border-dark-outline-variant text-body-sm text-light-on-surface-variant dark:text-dark-on-surface-variant" data-design-text-token="body-sm">Foco 1 de 4</span>
+        </div>
+
+        <!-- Progress Ring (320px, parcialmente drenado) -->
+        <div class="relative w-[320px] h-[320px] mx-auto flex items-center justify-center">
+          <svg viewBox="0 0 280 280" class="w-full h-full" aria-hidden="true">
+            <circle cx="140" cy="140" r="126" fill="none" stroke-width="10" class="stroke-light-outline-variant dark:stroke-dark-outline-variant"></circle>
+            <circle id="timer-arc" cx="140" cy="140" r="126" fill="none" stroke-width="10" stroke-linecap="round" stroke-dasharray="791.68" stroke-dashoffset="199.50" transform="rotate(-90 140 140)" class="stroke-tool-pomodoro dark:stroke-dark-tool-pomodoro transition-[stroke-dashoffset] duration-state-change"></circle>
+          </svg>
+          <div class="absolute inset-0 flex flex-col items-center justify-center text-center px-lg">
+            <span id="timer-display" class="tabular-nums text-display-lg text-light-on-surface dark:text-dark-on-surface" data-design-text-token="display-lg">18:42</span>
+            <span id="timer-status" class="text-body-sm text-light-on-surface-variant dark:text-dark-on-surface-variant mt-xs" data-design-text-token="body-sm">Foco em andamento</span>
+          </div>
+        </div>
+
+        <!-- Controls + Keyboard hints -->
+        <div class="space-y-md">
+          <div class="flex flex-wrap items-center justify-center gap-sm">
+            <button id="btn-toggle" type="button" onclick="toggleTimer()" aria-pressed="true" class="inline-flex items-center justify-center gap-sm min-h-[48px] px-xl rounded-full bg-light-primary dark:bg-dark-primary text-light-on-primary dark:text-dark-on-primary text-label-lg" data-design-text-token="label-lg">
+              <span id="icon-play" class="hidden"><i data-lucide="play" class="w-5 h-5 shrink-0" stroke-width="1.75" aria-hidden="true"></i></span>
+              <span id="icon-pause"><i data-lucide="pause" class="w-5 h-5 shrink-0" stroke-width="1.75" aria-hidden="true"></i></span>
+              <span id="btn-toggle-label">Pausar</span>
+            </button>
+
+            <button type="button" onclick="skipPhase()" class="inline-flex items-center justify-center gap-xs min-h-[44px] px-lg rounded-full bg-light-surface-variant dark:bg-dark-surface-variant border border-light-outline-variant dark:border-dark-outline-variant text-label-lg text-light-on-surface dark:text-dark-on-surface hover:border-light-outline" data-design-text-token="label-lg">
+              <i data-lucide="skip-forward" class="w-4 h-4 shrink-0" stroke-width="1.75" aria-hidden="true"></i>
+              <span>Pular</span>
+            </button>
+
+            <button type="button" onclick="resetTimer()" class="inline-flex items-center justify-center gap-xs min-h-[44px] px-lg rounded-full bg-light-surface-variant dark:bg-dark-surface-variant border border-light-outline-variant dark:border-dark-outline-variant text-label-lg text-light-on-surface dark:text-dark-on-surface hover:border-light-outline" data-design-text-token="label-lg">
+              <i data-lucide="rotate-ccw" class="w-4 h-4 shrink-0" stroke-width="1.75" aria-hidden="true"></i>
+              <span>Reiniciar</span>
+            </button>
+          </div>
+
+          <p class="text-center text-body-sm text-light-on-surface-variant dark:text-dark-on-surface-variant" data-design-text-token="body-sm">
+            <kbd class="px-xs py-0.5 rounded bg-light-surface-variant dark:bg-dark-surface-variant border border-light-outline dark:border-dark-outline text-light-on-surface dark:text-dark-on-surface">Espaço</kbd> inicia e pausa ·
+            <kbd class="px-xs py-0.5 rounded bg-light-surface-variant dark:bg-dark-surface-variant border border-light-outline dark:border-dark-outline text-light-on-surface dark:text-dark-on-surface">P</kbd> pula ·
+            <kbd class="px-xs py-0.5 rounded bg-light-surface-variant dark:bg-dark-surface-variant border border-light-outline dark:border-dark-outline text-light-on-surface dark:text-dark-on-surface">R</kbd> reinicia
+          </p>
+        </div>
+      </section>
+
+      <!-- Coluna direita: Hoje + Durações -->
+      <div class="space-y-lg">
+
+        <!-- Card Hoje -->
+        <section class="bg-light-surface dark:bg-dark-surface border border-light-outline-variant dark:border-dark-outline-variant rounded-card p-xl card-shadow space-y-sm">
+          <h2 class="text-title-md text-light-on-surface dark:text-dark-on-surface" data-design-text-token="title-md">Hoje</h2>
+          <div class="flex items-baseline gap-md">
+            <span id="today-count" class="tabular-nums text-display-md text-tool-pomodoro dark:text-dark-tool-pomodoro" data-design-text-token="display-md">0</span>
+            <span class="text-body-md text-light-on-surface dark:text-dark-on-surface" data-design-text-token="body-md">ciclos de foco concluídos</span>
+          </div>
+          <p class="text-body-sm text-light-on-surface-variant dark:text-dark-on-surface-variant text-pretty" data-design-text-token="body-sm">
+            A contagem zera quando o dia vira. Pular um foco não conta.
+          </p>
+        </section>
+
+        <!-- Card Durações -->
+        <section class="bg-light-surface dark:bg-dark-surface border border-light-outline-variant dark:border-dark-outline-variant rounded-card p-xl card-shadow space-y-md">
+          <h2 class="text-title-md text-light-on-surface dark:text-dark-on-surface" data-design-text-token="title-md">Durações</h2>
+
+          <div class="grid grid-cols-2 gap-md">
+            <label class="block min-w-0">
+              <span class="block text-label-lg text-light-on-surface dark:text-dark-on-surface mb-xs" data-design-text-token="label-lg">Foco</span>
+              <div class="flex items-center min-h-[48px] px-md rounded-input bg-light-surface-variant dark:bg-dark-surface-variant border border-light-outline dark:border-dark-outline focus-within:bg-light-surface focus-within:border-tool-pomodoro focus-within:ring-2 focus-within:ring-tool-pomodoro/25">
+                <input type="text" inputmode="numeric" value="25" class="tabular-nums w-full min-w-0 bg-transparent border-0 p-0 text-body-lg text-light-on-surface dark:text-dark-on-surface focus:ring-0">
+                <span class="text-body-sm text-light-on-surface-variant dark:text-dark-on-surface-variant ml-xs shrink-0" data-design-text-token="body-sm">min</span>
+              </div>
+            </label>
+
+            <label class="block min-w-0">
+              <span class="block text-label-lg text-light-on-surface dark:text-dark-on-surface mb-xs" data-design-text-token="label-lg">Pausa curta</span>
+              <div class="flex items-center min-h-[48px] px-md rounded-input bg-light-surface-variant dark:bg-dark-surface-variant border border-light-outline dark:border-dark-outline focus-within:bg-light-surface focus-within:border-tool-pomodoro focus-within:ring-2 focus-within:ring-tool-pomodoro/25">
+                <input type="text" inputmode="numeric" value="5" class="tabular-nums w-full min-w-0 bg-transparent border-0 p-0 text-body-lg text-light-on-surface dark:text-dark-on-surface focus:ring-0">
+                <span class="text-body-sm text-light-on-surface-variant dark:text-dark-on-surface-variant ml-xs shrink-0" data-design-text-token="body-sm">min</span>
+              </div>
+            </label>
+
+            <label class="block min-w-0">
+              <span class="block text-label-lg text-light-on-surface dark:text-dark-on-surface mb-xs" data-design-text-token="label-lg">Pausa longa</span>
+              <div class="flex items-center min-h-[48px] px-md rounded-input bg-light-surface-variant dark:bg-dark-surface-variant border border-light-outline dark:border-dark-outline focus-within:bg-light-surface focus-within:border-tool-pomodoro focus-within:ring-2 focus-within:ring-tool-pomodoro/25">
+                <input type="text" inputmode="numeric" value="15" class="tabular-nums w-full min-w-0 bg-transparent border-0 p-0 text-body-lg text-light-on-surface dark:text-dark-on-surface focus:ring-0">
+                <span class="text-body-sm text-light-on-surface-variant dark:text-dark-on-surface-variant ml-xs shrink-0" data-design-text-token="body-sm">min</span>
+              </div>
+            </label>
+
+            <label class="block min-w-0">
+              <span class="block text-label-lg text-light-on-surface dark:text-dark-on-surface mb-xs" data-design-text-token="label-lg">Focos até a longa</span>
+              <input type="text" inputmode="numeric" value="4" class="tabular-nums w-full min-h-[48px] px-md rounded-input bg-light-surface-variant dark:bg-dark-surface-variant border border-light-outline dark:border-dark-outline text-body-lg text-light-on-surface dark:text-dark-on-surface focus:bg-light-surface focus:border-tool-pomodoro focus:ring-2 focus:ring-tool-pomodoro/25">
+            </label>
+          </div>
+
+          <!-- Switches -->
+          <div class="space-y-sm pt-xs border-t border-light-outline-variant dark:border-dark-outline-variant">
+            <div class="flex items-center justify-between gap-md min-h-[44px]">
+              <span class="text-label-lg text-light-on-surface dark:text-dark-on-surface" data-design-text-token="label-lg">Aviso sonoro ao fim de cada etapa</span>
+              <button type="button" role="switch" aria-checked="true" aria-label="Aviso sonoro ao fim de cada etapa" onclick="toggleSwitch(this)" class="relative inline-flex items-center w-12 h-7 shrink-0 rounded-full bg-light-primary dark:bg-dark-primary p-1 transition-colors duration-state-change">
+                <span data-knob class="inline-block w-5 h-5 rounded-full bg-light-surface dark:bg-dark-on-primary translate-x-5 transition-transform duration-state-change"></span>
+              </button>
+            </div>
+
+            <div class="space-y-xs">
+              <div class="flex items-center justify-between gap-md min-h-[44px]">
+                <span class="text-label-lg text-light-on-surface dark:text-dark-on-surface" data-design-text-token="label-lg">Notificação do navegador</span>
+                <button type="button" role="switch" aria-checked="false" aria-label="Notificação do navegador" onclick="toggleSwitch(this)" class="relative inline-flex items-center w-12 h-7 shrink-0 rounded-full bg-light-outline dark:bg-dark-outline p-1 transition-colors duration-state-change">
+                  <span data-knob class="inline-block w-5 h-5 rounded-full bg-light-surface dark:bg-dark-on-primary transition-transform duration-state-change"></span>
+                </button>
+              </div>
+              <p class="text-body-sm text-light-on-surface-variant dark:text-dark-on-surface-variant text-pretty" data-design-text-token="body-sm">
+                Opcional. O navegador só pergunta se você ativar.
+              </p>
+            </div>
+          </div>
+        </section>
+
+      </div>
+
+    </div>
+
+  </main>
+
+
+
+</body></html>

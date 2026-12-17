@@ -1,0 +1,612 @@
+<!DOCTYPE html><html lang="pt-BR"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Contador de dias — Utilitários</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'brand': '#0F7A5A',
+        'brand-deep': '#0A4B3A',
+        'tool-autofin': '#0F9D54',
+        'tool-combustivel-tile': '#D97706',
+        'tool-combustivel': '#B45309',
+        'tool-parcelar': '#2563EB',
+        'tool-rachar': '#C2415B',
+        'tool-santo-novela': '#7C5CD6',
+        'tool-dias': '#0E7490',
+        'tool-pomodoro': '#4338CA',
+        'tool-sorteio': '#A21CAF',
+        'tool-dado': '#4D7C0F',
+        'tool-conversor': '#475569',
+        'tool-imc': '#A41F56',
+        'tool-viagem': '#7C4521',
+        'light-background': '#EAF0EE',
+        'light-surface': '#FFFFFF',
+        'light-surface-variant': '#F3F6F5',
+        'light-outline': '#BCCAC6',
+        'light-outline-variant': '#DCE5E2',
+        'light-primary': '#1B2A2E',
+        'light-on-primary': '#FFFFFF',
+        'light-on-surface': '#1B2A2E',
+        'light-on-surface-variant': '#526367',
+        'light-success': '#09723D',
+        'light-on-success': '#FFFFFF',
+        'light-warning': '#A34A07',
+        'light-on-warning': '#FFFFFF',
+        'light-danger': '#B83550',
+        'light-on-danger': '#FFFFFF',
+        'light-info': '#2563EB',
+        'light-on-info': '#FFFFFF',
+        'dark-background': '#1F2A2F',
+        'dark-surface': '#2A373D',
+        'dark-surface-variant': '#34444B',
+        'dark-outline': '#52656D',
+        'dark-outline-variant': '#3D4E56',
+        'dark-primary': '#EEF3F2',
+        'dark-on-primary': '#1B2A2E',
+        'dark-on-surface': '#EEF3F2',
+        'dark-on-surface-variant': '#A8B8BD',
+        'dark-success': '#35D585',
+        'dark-on-success': '#0B2618',
+        'dark-warning': '#F5B44A',
+        'dark-on-warning': '#2A1903',
+        'dark-danger': '#FF8FA5',
+        'dark-on-danger': '#330A14',
+        'dark-info': '#7EB0FF',
+        'dark-on-info': '#0A1D3D',
+        'dark-tool-autofin': '#82CCA6',
+        'dark-tool-combustivel': '#D9A67D',
+        'dark-tool-parcelar': '#8DADF5',
+        'dark-tool-rachar': '#E09BA9',
+        'dark-tool-santo-novela': '#BBA8EA',
+        'dark-tool-dias': '#82B8C6',
+        'dark-tool-pomodoro': '#9C96E4',
+        'dark-tool-sorteio': '#CF87D6',
+        'dark-tool-dado': '#A2BA82',
+        'dark-tool-conversor': '#9FA7B1',
+        'dark-tool-imc': '#D08B9F',
+        'dark-tool-viagem': '#BA9C89',
+      },
+      borderRadius: {
+        'input': '10px',
+        'tile': '14px',
+        'card': '18px',
+        'hero': '24px',
+        'full': '9999px',
+      },
+      spacing: {
+        'xs': '4px',
+        'sm': '8px',
+        'md': '12px',
+        'lg': '16px',
+        'xl': '24px',
+        '2xl': '32px',
+        '3xl': '48px',
+        '4xl': '64px',
+      },
+      fontFamily: {
+        'display': ['"system-ui"', 'sans-serif'],
+        'headline': ['"system-ui"', 'sans-serif'],
+        'title': ['"system-ui"', 'sans-serif'],
+        'body': ['"system-ui"', 'sans-serif'],
+        'label': ['"system-ui"', 'sans-serif'],
+      },
+      fontSize: {
+        'display-lg': ['48px', { lineHeight: '52px', letterSpacing: '-0.03em', fontWeight: '700' }],
+        'display-lg-mobile': ['32px', { lineHeight: '36px', letterSpacing: '-0.03em', fontWeight: '700' }],
+        'display-md': ['40px', { lineHeight: '44px', letterSpacing: '-0.02em', fontWeight: '700' }],
+        'display-md-mobile': ['32px', { lineHeight: '36px', letterSpacing: '-0.02em', fontWeight: '700' }],
+        'headline-lg': ['30px', { lineHeight: '36px', letterSpacing: '-0.03em', fontWeight: '700' }],
+        'headline-md': ['22px', { lineHeight: '28px', letterSpacing: '-0.02em', fontWeight: '700' }],
+        'title-md': ['18px', { lineHeight: '24px', letterSpacing: '-0.01em', fontWeight: '600' }],
+        'body-lg': ['16px', { lineHeight: '25px', letterSpacing: '0em', fontWeight: '400' }],
+        'body-md': ['15px', { lineHeight: '23px', letterSpacing: '0em', fontWeight: '400' }],
+        'label-lg': ['14px', { lineHeight: '20px', letterSpacing: '0em', fontWeight: '600' }],
+        'body-sm': ['13px', { lineHeight: '18px', letterSpacing: '0em', fontWeight: '400' }],
+        'label-sm': ['12px', { lineHeight: '16px', letterSpacing: '0.1em', fontWeight: '700' }],
+      },
+      transitionDuration: {
+        'state-change': '120ms',
+        'arrow-nudge': '150ms',
+        'card-enter': '220ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'arrow-nudge': '0ms',
+        'card-enter': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'arrow-nudge': 'ease-out',
+        'card-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <script src="https://unpkg.com/lucide@latest"></script>
+  <script>
+    const TODAY_ISO = '2026-12-11';
+    const WEEKDAYS = [
+      'domingo',
+      'segunda-feira',
+      'terça-feira',
+      'quarta-feira',
+      'quinta-feira',
+      'sexta-feira',
+      'sábado'
+    ];
+    let currentMode = 'diff';
+    let onlyBusinessDays = false;
+    let includeEndDay = false;
+
+    document.addEventListener('DOMContentLoaded', () => {
+      lucide.createIcons();
+      updateCalculation();
+    });
+
+    function toggleTheme() {
+      const root = document.documentElement;
+      const isDark = root.classList.toggle('dark');
+      document.getElementById('icon-moon').classList.toggle('hidden', isDark);
+      document.getElementById('icon-sun').classList.toggle('hidden', !isDark);
+    }
+
+    function setMode(mode) {
+      currentMode = mode;
+      const btnDiff = document.getElementById('chip-mode-diff');
+      const btnAdd = document.getElementById('chip-mode-add');
+      const formDiff = document.getElementById('form-mode-diff');
+      const formAdd = document.getElementById('form-mode-add');
+
+      const activeClasses = ['bg-light-primary', 'dark:bg-dark-primary', 'text-light-on-primary', 'dark:text-dark-on-primary', 'border-transparent'];
+      const inactiveClasses = ['bg-light-surface-variant', 'dark:bg-dark-surface-variant', 'text-light-on-surface', 'dark:text-dark-on-surface', 'border-light-outline-variant', 'dark:border-dark-outline-variant'];
+
+      if (mode === 'diff') {
+        btnDiff.setAttribute('aria-checked', 'true');
+        btnAdd.setAttribute('aria-checked', 'false');
+        btnDiff.classList.add(...activeClasses);
+        btnDiff.classList.remove(...inactiveClasses);
+        btnAdd.classList.add(...inactiveClasses);
+        btnAdd.classList.remove(...activeClasses);
+        btnDiff.querySelector('[data-dot]').className = 'w-2 h-2 rounded-full bg-light-on-primary dark:bg-dark-on-primary shrink-0';
+        btnAdd.querySelector('[data-dot]').className = 'w-2 h-2 rounded-full border border-light-outline dark:border-dark-outline shrink-0';
+        formDiff.classList.remove('hidden');
+        formAdd.classList.add('hidden');
+      } else {
+        btnAdd.setAttribute('aria-checked', 'true');
+        btnDiff.setAttribute('aria-checked', 'false');
+        btnAdd.classList.add(...activeClasses);
+        btnAdd.classList.remove(...inactiveClasses);
+        btnDiff.classList.add(...inactiveClasses);
+        btnDiff.classList.remove(...activeClasses);
+        btnAdd.querySelector('[data-dot]').className = 'w-2 h-2 rounded-full bg-light-on-primary dark:bg-dark-on-primary shrink-0';
+        btnDiff.querySelector('[data-dot]').className = 'w-2 h-2 rounded-full border border-light-outline dark:border-dark-outline shrink-0';
+        formAdd.classList.remove('hidden');
+        formDiff.classList.add('hidden');
+      }
+      updateCalculation();
+    }
+
+    function setToday(inputId) {
+      const el = document.getElementById(inputId);
+      el.value = TODAY_ISO;
+      updateCalculation();
+    }
+
+    function swapDates() {
+      const startEl = document.getElementById('start-date');
+      const endEl = document.getElementById('end-date');
+      const tmp = startEl.value;
+      startEl.value = endEl.value;
+      endEl.value = tmp;
+      updateCalculation();
+    }
+
+    function toggleSwitch(btn, type) {
+      const checked = btn.getAttribute('aria-checked') === 'true';
+      const next = !checked;
+      btn.setAttribute('aria-checked', String(next));
+      const knob = btn.querySelector('[data-knob]');
+      if (next) {
+        btn.classList.replace('bg-light-outline', 'bg-light-primary');
+        btn.classList.replace('dark:bg-dark-outline', 'dark:bg-dark-primary');
+        knob.classList.add('translate-x-5');
+      } else {
+        btn.classList.replace('bg-light-primary', 'bg-light-outline');
+        btn.classList.replace('dark:bg-dark-primary', 'dark:bg-dark-outline');
+        knob.classList.remove('translate-x-5');
+      }
+      if (type === 'business') onlyBusinessDays = next;
+      if (type === 'include') includeEndDay = next;
+      updateCalculation();
+    }
+
+    function parseIsoDate(str) {
+      if (!str || !/^\d{4}-\d{2}-\d{2}$/.test(str)) return null;
+      const [y, m, d] = str.split('-').map(Number);
+      const dt = new Date(Date.UTC(y, m - 1, d));
+      if (dt.getUTCFullYear() !== y || dt.getUTCMonth() !== m - 1 || dt.getUTCDate() !== d) return null;
+      return dt;
+    }
+
+    function formatBrDate(dt) {
+      const dd = String(dt.getUTCDate()).padStart(2, '0');
+      const mm = String(dt.getUTCMonth() + 1).padStart(2, '0');
+      const yyyy = dt.getUTCFullYear();
+      return `${dd}/${mm}/${yyyy}`;
+    }
+
+    function setFieldError(inputId, msgId, hasError, msgText) {
+      const input = document.getElementById(inputId);
+      const msg = document.getElementById(msgId);
+      if (!input || !msg) return;
+      if (hasError) {
+        input.classList.remove('border-light-outline', 'dark:border-dark-outline');
+        input.classList.add('border-light-danger', 'dark:border-dark-danger');
+        msg.textContent = msgText;
+        msg.classList.remove('hidden');
+      } else {
+        input.classList.add('border-light-outline', 'dark:border-dark-outline');
+        input.classList.remove('border-light-danger', 'dark:border-dark-danger');
+        msg.classList.add('hidden');
+      }
+    }
+
+    function showResultPanel(panelId) {
+      ['result-mode-diff', 'result-mode-add', 'result-empty', 'result-error'].forEach((id) => {
+        document.getElementById(id).classList.toggle('hidden', id !== panelId);
+      });
+    }
+
+    function updateCalculation() {
+      setFieldError('start-date', 'start-date-error', false, '');
+      setFieldError('end-date', 'end-date-error', false, '');
+      setFieldError('base-date', 'base-date-error', false, '');
+      setFieldError('days-amount', 'days-amount-error', false, '');
+
+      if (currentMode === 'diff') {
+        const startVal = document.getElementById('start-date').value;
+        const endVal = document.getElementById('end-date').value;
+        if (!startVal || !endVal) {
+          showResultPanel('result-empty');
+          return;
+        }
+        const d1 = parseIsoDate(startVal);
+        const d2 = parseIsoDate(endVal);
+        if (!d1 || !d2) {
+          if (!d1) setFieldError('start-date', 'start-date-error', true, 'Informe uma data inicial válida.');
+          if (!d2) setFieldError('end-date', 'end-date-error', true, 'Informe uma data final válida.');
+          document.getElementById('result-error-text').textContent = 'Verifique as datas informadas para calcular a diferença.';
+          showResultPanel('result-error');
+          return;
+        }
+
+        const reversed = d2 < d1;
+        const from = reversed ? d2 : d1;
+        const to = reversed ? d1 : d2;
+
+        let totalDays = Math.round((to - from) / 86400000);
+        if (includeEndDay) totalDays += 1;
+
+        let bizDays = 0;
+        const cursor = new Date(from.getTime());
+        const limit = new Date(to.getTime());
+        if (includeEndDay) limit.setUTCDate(limit.getUTCDate() + 1);
+        while (cursor < limit) {
+          const wd = cursor.getUTCDay();
+          if (wd !== 0 && wd !== 6) bizDays += 1;
+          cursor.setUTCDate(cursor.getUTCDate() + 1);
+        }
+
+        const primaryValue = onlyBusinessDays ? bizDays : totalDays;
+        const primaryLabel = onlyBusinessDays ? 'Dias úteis (seg a sex)' : 'Dias corridos';
+        const primaryUnit = onlyBusinessDays
+          ? (primaryValue === 1 ? 'dia útil' : 'dias úteis')
+          : (primaryValue === 1 ? 'dia' : 'dias');
+
+        document.getElementById('diff-primary-label').textContent = primaryLabel;
+        document.getElementById('diff-primary-value').textContent = `${primaryValue} ${primaryUnit}`;
+        document.getElementById('diff-range-line').textContent =
+          `de ${formatBrDate(from)}, ${WEEKDAYS[from.getUTCDay()]} até ${formatBrDate(to)}, ${WEEKDAYS[to.getUTCDay()]}`;
+
+        const weeks = Math.floor(totalDays / 7);
+        const remDays = totalDays % 7;
+        document.getElementById('diff-weeks').textContent =
+          `${weeks} ${weeks === 1 ? 'semana' : 'semanas'} e ${remDays} ${remDays === 1 ? 'dia' : 'dias'}`;
+
+        // Calendar months and years
+        let years = to.getUTCFullYear() - from.getUTCFullYear();
+        let months = to.getUTCMonth() - from.getUTCMonth();
+        let days = to.getUTCDate() - from.getUTCDate();
+        if (includeEndDay) days += 1;
+        if (days < 0) {
+          months -= 1;
+          const prevMonth = new Date(Date.UTC(to.getUTCFullYear(), to.getUTCMonth(), 0));
+          days += prevMonth.getUTCDate();
+        }
+        if (months < 0) {
+          years -= 1;
+          months += 12;
+        }
+        const totalMonths = years * 12 + months;
+
+        document.getElementById('diff-months').textContent =
+          `${totalMonths} ${totalMonths === 1 ? 'mês' : 'meses'} e ${days} ${days === 1 ? 'dia' : 'dias'}`;
+        document.getElementById('diff-ymd').textContent =
+          `${years} ${years === 1 ? 'ano' : 'anos'}, ${months} ${months === 1 ? 'mês' : 'meses'} e ${days} ${days === 1 ? 'dia' : 'dias'}`;
+        document.getElementById('diff-business').textContent =
+          `${bizDays} ${bizDays === 1 ? 'dia útil' : 'dias úteis'}`;
+
+        showResultPanel('result-mode-diff');
+      } else {
+        const baseVal = document.getElementById('base-date').value;
+        const op = document.getElementById('days-op').value;
+        const rawQty = document.getElementById('days-amount').value.trim();
+
+        if (!baseVal || !rawQty) {
+          showResultPanel('result-empty');
+          return;
+        }
+        const baseDt = parseIsoDate(baseVal);
+        const qty = Number(rawQty);
+        if (!baseDt || !Number.isInteger(qty) || qty < 0) {
+          if (!baseDt) setFieldError('base-date', 'base-date-error', true, 'Informe uma data de partida válida.');
+          if (!Number.isInteger(qty) || qty < 0) setFieldError('days-amount', 'days-amount-error', true, 'Digite um número inteiro.');
+          document.getElementById('result-error-text').textContent = 'Informe uma data válida e uma quantidade inteira de dias.';
+          showResultPanel('result-error');
+          return;
+        }
+
+        const targetDt = new Date(baseDt.getTime());
+        targetDt.setUTCDate(targetDt.getUTCDate() + (op === 'sub' ? -qty : qty));
+
+        const opTitle = op === 'sub' ? `Subtraindo ${qty} ${qty === 1 ? 'dia' : 'dias'}` : `Somando ${qty} ${qty === 1 ? 'dia' : 'dias'}`;
+        const opSign = op === 'sub' ? '-' : '+';
+
+        document.getElementById('add-op-label').textContent = opTitle;
+        document.getElementById('add-result-date').textContent = formatBrDate(targetDt);
+        document.getElementById('add-result-weekday').textContent = WEEKDAYS[targetDt.getUTCDay()];
+        document.getElementById('add-note-line').textContent =
+          `${formatBrDate(baseDt)} (${WEEKDAYS[baseDt.getUTCDay()]}) ${opSign} ${qty} ${qty === 1 ? 'dia' : 'dias'}. Dias corridos, sem descontar fins de semana nem feriados.`;
+
+        showResultPanel('result-mode-add');
+      }
+    }
+  </script>
+  <style>
+    .tabular-nums { font-variant-numeric: tabular-nums; }
+    .card-shadow {
+      box-shadow: 0 1px 2px rgba(20, 50, 40, 0.05), 0 6px 14px -8px rgba(20, 50, 40, 0.14);
+    }
+    .result-shadow {
+      box-shadow: 0 2px 4px rgba(20, 50, 40, 0.06), 0 18px 32px -18px rgba(20, 50, 40, 0.28);
+    }
+    .dark .card-shadow,
+    .dark .result-shadow {
+      box-shadow: none;
+    }
+  </style>
+</head>
+<body class="bg-light-background dark:bg-dark-background text-light-on-surface dark:text-dark-on-surface font-body antialiased min-h-[884px]" data-stitch-vh="min-h-[884px]===min-h-screen">
+
+  <!-- Sticky Header -->
+  <header class="sticky top-0 z-30 h-16 bg-light-surface/95 dark:bg-dark-surface/95 backdrop-blur-sm border-b border-light-outline-variant dark:border-dark-outline-variant">
+    <div class="px-lg h-full flex items-center justify-between gap-sm">
+      <div class="flex items-center gap-sm min-w-0">
+        <a href="../home/HomeMobile.html" aria-label="Voltar para Utilitários" class="inline-flex items-center justify-center w-8 h-8 shrink-0 rounded-input bg-light-primary dark:bg-dark-primary text-light-on-primary dark:text-dark-on-primary">
+          <i data-lucide="layout-grid" class="w-4 h-4" stroke-width="1.75" aria-hidden="true"></i>
+        </a>
+        <span class="text-light-on-surface-variant dark:text-dark-on-surface-variant shrink-0" aria-hidden="true">›</span>
+        <span class="text-title-md text-light-on-surface dark:text-dark-on-surface truncate" data-design-text-token="title-md">Contador de dias</span>
+      </div>
+      <button type="button" onclick="toggleTheme()" aria-label="Alternar tema claro e escuro" class="inline-flex items-center justify-center w-11 h-11 shrink-0 rounded-full bg-light-surface-variant dark:bg-dark-surface-variant text-light-on-surface dark:text-dark-on-surface border border-light-outline-variant dark:border-dark-outline-variant">
+        <span id="icon-moon"><i data-lucide="moon" class="w-5 h-5" stroke-width="1.75" aria-hidden="true"></i></span>
+        <span id="icon-sun" class="hidden"><i data-lucide="sun" class="w-5 h-5" stroke-width="1.75" aria-hidden="true"></i></span>
+      </button>
+    </div>
+  </header>
+
+  <main class="px-lg py-lg space-y-lg">
+
+    <!-- Page Head -->
+    <section class="space-y-md">
+      <div class="w-14 h-14 rounded-tile bg-tool-dias/[0.13] border border-tool-dias/[0.22] flex items-center justify-center text-tool-dias dark:text-dark-tool-dias">
+        <i data-lucide="calendar" class="w-6 h-6" stroke-width="1.75" aria-hidden="true"></i>
+      </div>
+      <div class="space-y-xs">
+        <p class="uppercase text-label-sm text-tool-dias dark:text-dark-tool-dias" data-design-text-token="label-sm">Datas</p>
+        <h1 class="text-headline-lg text-light-on-surface dark:text-dark-on-surface" data-design-text-token="headline-lg">Contador de dias</h1>
+        <p class="text-body-md text-light-on-surface-variant dark:text-dark-on-surface-variant text-pretty" data-design-text-token="body-md">
+          Quantos dias há entre duas datas, ou que data cai daqui a N dias.
+        </p>
+      </div>
+    </section>
+
+    <!-- Form Card -->
+    <section class="bg-light-surface dark:bg-dark-surface border border-light-outline-variant dark:border-dark-outline-variant rounded-card p-lg card-shadow space-y-md">
+      <div class="space-y-sm">
+        <p class="uppercase text-label-sm text-light-on-surface-variant dark:text-dark-on-surface-variant" data-design-text-token="label-sm">O que você quer saber</p>
+
+        <div role="radiogroup" aria-label="O que você quer saber" class="flex flex-wrap gap-sm">
+          <button id="chip-mode-diff" type="button" role="radio" aria-checked="true" onclick="setMode(&#39;diff&#39;)" class="inline-flex items-center gap-sm min-h-[44px] px-lg rounded-full border border-transparent bg-light-primary dark:bg-dark-primary text-light-on-primary dark:text-dark-on-primary transition-colors duration-state-change">
+            <span data-dot class="w-2 h-2 rounded-full bg-light-on-primary dark:bg-dark-on-primary shrink-0" aria-hidden="true"></span>
+            <span class="text-label-lg" data-design-text-token="label-lg">Dias entre duas datas</span>
+          </button>
+
+          <button id="chip-mode-add" type="button" role="radio" aria-checked="false" onclick="setMode(&#39;add&#39;)" class="inline-flex items-center gap-sm min-h-[44px] px-lg rounded-full border border-light-outline-variant dark:border-dark-outline-variant bg-light-surface-variant dark:bg-dark-surface-variant text-light-on-surface dark:text-dark-on-surface transition-colors duration-state-change">
+            <span data-dot class="w-2 h-2 rounded-full border border-light-outline dark:border-dark-outline shrink-0" aria-hidden="true"></span>
+            <span class="text-label-lg" data-design-text-token="label-lg">Somar ou subtrair dias</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- Mode 1: Dias entre duas datas -->
+      <div id="form-mode-diff" class="space-y-md pt-xs border-t border-light-outline-variant dark:border-dark-outline-variant">
+
+        <div>
+          <label for="start-date" class="block text-label-lg text-light-on-surface dark:text-dark-on-surface mb-xs" data-design-text-token="label-lg">Data inicial</label>
+          <div class="flex items-center gap-sm">
+            <input id="start-date" type="date" value="2026-12-11" oninput="updateCalculation()" class="tabular-nums flex-1 min-w-0 min-h-[48px] px-md rounded-input bg-light-surface-variant dark:bg-dark-surface-variant border border-light-outline dark:border-dark-outline text-body-lg text-light-on-surface dark:text-dark-on-surface focus:bg-light-surface focus:border-tool-dias focus:ring-2 focus:ring-tool-dias/25">
+            <button type="button" onclick="setToday(&#39;start-date&#39;)" class="inline-flex items-center justify-center min-h-[44px] px-lg shrink-0 rounded-full bg-light-surface-variant dark:bg-dark-surface-variant border border-light-outline-variant dark:border-dark-outline-variant text-label-lg text-light-on-surface dark:text-dark-on-surface hover:border-light-outline" data-design-text-token="label-lg">Hoje</button>
+          </div>
+          <p id="start-date-error" class="hidden text-body-sm text-light-danger dark:text-dark-danger mt-xs" data-design-text-token="body-sm"></p>
+        </div>
+
+        <div>
+          <label for="end-date" class="block text-label-lg text-light-on-surface dark:text-dark-on-surface mb-xs" data-design-text-token="label-lg">Data final</label>
+          <div class="flex items-center gap-sm">
+            <input id="end-date" type="date" value="2026-12-25" oninput="updateCalculation()" class="tabular-nums flex-1 min-w-0 min-h-[48px] px-md rounded-input bg-light-surface-variant dark:bg-dark-surface-variant border border-light-outline dark:border-dark-outline text-body-lg text-light-on-surface dark:text-dark-on-surface focus:bg-light-surface focus:border-tool-dias focus:ring-2 focus:ring-tool-dias/25">
+            <button type="button" onclick="setToday(&#39;end-date&#39;)" class="inline-flex items-center justify-center min-h-[44px] px-lg shrink-0 rounded-full bg-light-surface-variant dark:bg-dark-surface-variant border border-light-outline-variant dark:border-dark-outline-variant text-label-lg text-light-on-surface dark:text-dark-on-surface hover:border-light-outline" data-design-text-token="label-lg">Hoje</button>
+          </div>
+          <p id="end-date-error" class="hidden text-body-sm text-light-danger dark:text-dark-danger mt-xs" data-design-text-token="body-sm"></p>
+        </div>
+
+        <div>
+          <button type="button" onclick="swapDates()" class="inline-flex items-center justify-center gap-sm min-h-[44px] px-lg rounded-full bg-light-surface-variant dark:bg-dark-surface-variant border border-light-outline-variant dark:border-dark-outline-variant text-label-lg text-light-on-surface dark:text-dark-on-surface hover:border-light-outline" data-design-text-token="label-lg">
+            <i data-lucide="arrow-up-down" class="w-4 h-4 shrink-0" stroke-width="1.75" aria-hidden="true"></i>
+            <span>Trocar datas</span>
+          </button>
+        </div>
+
+        <!-- Switches -->
+        <div class="space-y-sm pt-xs border-t border-light-outline-variant dark:border-dark-outline-variant">
+          <div class="flex items-center justify-between gap-md min-h-[44px]">
+            <span class="text-label-lg text-light-on-surface dark:text-dark-on-surface" data-design-text-token="label-lg">Contar só dias úteis (sem sábado e domingo)</span>
+            <button type="button" role="switch" aria-checked="false" aria-label="Contar só dias úteis (sem sábado e domingo)" onclick="toggleSwitch(this, &#39;business&#39;)" class="relative inline-flex items-center w-12 h-7 shrink-0 rounded-full bg-light-outline dark:bg-dark-outline p-1 transition-colors duration-state-change">
+              <span data-knob class="inline-block w-5 h-5 rounded-full bg-light-surface dark:bg-dark-on-primary transition-transform duration-state-change"></span>
+            </button>
+          </div>
+
+          <div class="flex items-center justify-between gap-md min-h-[44px]">
+            <span class="text-label-lg text-light-on-surface dark:text-dark-on-surface" data-design-text-token="label-lg">Incluir o dia final na contagem</span>
+            <button type="button" role="switch" aria-checked="false" aria-label="Incluir o dia final na contagem" onclick="toggleSwitch(this, &#39;include&#39;)" class="relative inline-flex items-center w-12 h-7 shrink-0 rounded-full bg-light-outline dark:bg-dark-outline p-1 transition-colors duration-state-change">
+              <span data-knob class="inline-block w-5 h-5 rounded-full bg-light-surface dark:bg-dark-on-primary transition-transform duration-state-change"></span>
+            </button>
+          </div>
+
+          <p class="text-body-sm text-light-on-surface-variant dark:text-dark-on-surface-variant text-pretty" data-design-text-token="body-sm">
+            Feriados não são descontados: só sábados e domingos ficam de fora.
+          </p>
+        </div>
+      </div>
+
+      <!-- Mode 2: Somar ou subtrair dias (oculto por padrão) -->
+      <div id="form-mode-add" class="hidden space-y-md pt-xs border-t border-light-outline-variant dark:border-dark-outline-variant">
+        <div>
+          <label for="base-date" class="block text-label-lg text-light-on-surface dark:text-dark-on-surface mb-xs" data-design-text-token="label-lg">Data de partida</label>
+          <div class="flex items-center gap-sm">
+            <input id="base-date" type="date" value="2026-12-11" oninput="updateCalculation()" class="tabular-nums flex-1 min-w-0 min-h-[48px] px-md rounded-input bg-light-surface-variant dark:bg-dark-surface-variant border border-light-outline dark:border-dark-outline text-body-lg text-light-on-surface dark:text-dark-on-surface focus:bg-light-surface focus:border-tool-dias focus:ring-2 focus:ring-tool-dias/25">
+            <button type="button" onclick="setToday(&#39;base-date&#39;)" class="inline-flex items-center justify-center min-h-[44px] px-lg shrink-0 rounded-full bg-light-surface-variant dark:bg-dark-surface-variant border border-light-outline-variant dark:border-dark-outline-variant text-label-lg text-light-on-surface dark:text-dark-on-surface hover:border-light-outline" data-design-text-token="label-lg">Hoje</button>
+          </div>
+          <p id="base-date-error" class="hidden text-body-sm text-light-danger dark:text-dark-danger mt-xs" data-design-text-token="body-sm"></p>
+        </div>
+
+        <div class="grid grid-cols-2 gap-md">
+          <label class="block min-w-0">
+            <span class="block text-label-lg text-light-on-surface dark:text-dark-on-surface mb-xs" data-design-text-token="label-lg">Operação</span>
+            <div class="relative">
+              <select id="days-op" onchange="updateCalculation()" class="w-full min-h-[48px] pl-md pr-xl rounded-input bg-light-surface-variant dark:bg-dark-surface-variant border border-light-outline dark:border-dark-outline text-body-lg text-light-on-surface dark:text-dark-on-surface appearance-none focus:bg-light-surface focus:border-tool-dias focus:ring-2 focus:ring-tool-dias/25">
+                <option value="add" selected>Somar</option>
+                <option value="sub">Subtrair</option>
+              </select>
+              <i data-lucide="chevron-down" class="pointer-events-none w-4 h-4 text-light-on-surface-variant dark:text-dark-on-surface-variant absolute right-md top-1/2 -translate-y-1/2" stroke-width="1.75" aria-hidden="true"></i>
+            </div>
+          </label>
+
+          <div class="min-w-0">
+            <label for="days-amount" class="block text-label-lg text-light-on-surface dark:text-dark-on-surface mb-xs" data-design-text-token="label-lg">Quantidade de dias</label>
+            <div class="flex items-center min-h-[48px] px-md rounded-input bg-light-surface-variant dark:bg-dark-surface-variant border border-light-outline dark:border-dark-outline focus-within:bg-light-surface focus-within:border-tool-dias focus-within:ring-2 focus-within:ring-tool-dias/25">
+              <input id="days-amount" type="text" inputmode="numeric" value="90" placeholder="90" oninput="updateCalculation()" class="tabular-nums w-full min-w-0 bg-transparent border-0 p-0 text-body-lg text-light-on-surface dark:text-dark-on-surface focus:ring-0">
+              <span class="text-body-sm text-light-on-surface-variant dark:text-dark-on-surface-variant ml-xs shrink-0" data-design-text-token="body-sm">dias</span>
+            </div>
+            <p id="days-amount-error" class="hidden text-body-sm text-light-danger dark:text-dark-danger mt-xs" data-design-text-token="body-sm"></p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Result Card (borda superior 4px teal-cyan) -->
+    <section class="bg-light-surface dark:bg-dark-surface border border-light-outline-variant dark:border-dark-outline-variant border-t-4 border-t-tool-dias dark:border-t-dark-tool-dias rounded-card p-lg result-shadow space-y-md">
+      <span class="block uppercase text-label-sm text-tool-dias dark:text-dark-tool-dias" data-design-text-token="label-sm">Resultado</span>
+
+      <!-- Result Mode 1 -->
+      <div id="result-mode-diff" class="space-y-md">
+        <div class="space-y-xs">
+          <p id="diff-primary-label" class="text-body-md text-light-on-surface dark:text-dark-on-surface" data-design-text-token="body-md">Dias corridos</p>
+          <p id="diff-primary-value" class="tabular-nums text-display-md-mobile text-tool-dias dark:text-dark-tool-dias" data-design-text-token="display-md-mobile">14 dias</p>
+          <p id="diff-range-line" class="tabular-nums text-body-sm text-light-on-surface-variant dark:text-dark-on-surface-variant text-pretty" data-design-text-token="body-sm">
+            de 11/12/2026, sexta-feira até 25/12/2026, sexta-feira
+          </p>
+        </div>
+
+        <div class="rounded-tile bg-light-surface-variant dark:bg-dark-surface-variant border border-light-outline-variant dark:border-dark-outline-variant divide-y divide-light-outline-variant dark:divide-dark-outline-variant">
+          <div class="px-md py-sm flex items-center justify-between gap-sm">
+            <span class="text-body-sm text-light-on-surface-variant dark:text-dark-on-surface-variant" data-design-text-token="body-sm">Semanas e dias</span>
+            <span id="diff-weeks" class="tabular-nums text-label-lg text-light-on-surface dark:text-dark-on-surface text-right" data-design-text-token="label-lg">2 semanas e 0 dias</span>
+          </div>
+          <div class="px-md py-sm flex items-center justify-between gap-sm">
+            <span class="text-body-sm text-light-on-surface-variant dark:text-dark-on-surface-variant" data-design-text-token="body-sm">Meses e dias</span>
+            <span id="diff-months" class="tabular-nums text-label-lg text-light-on-surface dark:text-dark-on-surface text-right" data-design-text-token="label-lg">0 meses e 14 dias</span>
+          </div>
+          <div class="px-md py-sm flex items-center justify-between gap-sm">
+            <span class="text-body-sm text-light-on-surface-variant dark:text-dark-on-surface-variant" data-design-text-token="body-sm">Anos, meses e dias</span>
+            <span id="diff-ymd" class="tabular-nums text-label-lg text-light-on-surface dark:text-dark-on-surface text-right" data-design-text-token="label-lg">0 anos, 0 meses e 14 dias</span>
+          </div>
+          <div class="px-md py-sm flex items-center justify-between gap-sm">
+            <span class="text-body-sm text-light-on-surface-variant dark:text-dark-on-surface-variant" data-design-text-token="body-sm">Dias úteis (seg a sex)</span>
+            <span id="diff-business" class="tabular-nums text-label-lg text-light-on-surface dark:text-dark-on-surface text-right" data-design-text-token="label-lg">10 dias úteis</span>
+          </div>
+        </div>
+
+        <p class="text-body-sm text-light-on-surface-variant dark:text-dark-on-surface-variant text-pretty" data-design-text-token="body-sm">
+          Semanas, meses e anos usam o calendário e não descontam fins de semana. Feriados não entram na conta.
+        </p>
+      </div>
+
+      <!-- Result Mode 2 (oculto por padrão) -->
+      <div id="result-mode-add" class="hidden space-y-md">
+        <div class="space-y-xs">
+          <p id="add-op-label" class="tabular-nums text-body-md text-light-on-surface dark:text-dark-on-surface" data-design-text-token="body-md">Somando 90 dias</p>
+          <p id="add-result-date" class="tabular-nums text-display-md-mobile text-tool-dias dark:text-dark-tool-dias" data-design-text-token="display-md-mobile">11/03/2027</p>
+          <p id="add-result-weekday" class="text-title-md text-light-on-surface dark:text-dark-on-surface" data-design-text-token="title-md">quinta-feira</p>
+        </div>
+        <p id="add-note-line" class="tabular-nums text-body-sm text-light-on-surface-variant dark:text-dark-on-surface-variant text-pretty" data-design-text-token="body-sm">
+          11/12/2026 (sexta-feira) + 90 dias. Dias corridos, sem descontar fins de semana nem feriados.
+        </p>
+      </div>
+
+      <!-- Empty State (oculto por padrão) -->
+      <div id="result-empty" class="hidden rounded-tile border-2 border-dashed border-light-outline dark:border-dark-outline bg-light-surface-variant/60 dark:bg-dark-surface-variant/60 p-lg text-center space-y-sm">
+        <div class="w-11 h-11 rounded-full bg-light-surface dark:bg-dark-surface border border-light-outline-variant dark:border-dark-outline-variant flex items-center justify-center mx-auto text-tool-dias dark:text-dark-tool-dias">
+          <i data-lucide="calendar" class="w-5 h-5" stroke-width="1.75" aria-hidden="true"></i>
+        </div>
+        <p class="text-title-md text-light-on-surface dark:text-dark-on-surface" data-design-text-token="title-md">Escolha as duas datas</p>
+        <p class="text-body-sm text-light-on-surface-variant dark:text-dark-on-surface-variant text-pretty" data-design-text-token="body-sm">
+          A contagem aparece aqui, na hora. A data inicial já vem de hoje.
+        </p>
+      </div>
+
+      <!-- Error State (oculto por padrão) -->
+      <div id="result-error" class="hidden rounded-tile border-2 border-dashed border-light-danger dark:border-dark-danger bg-light-danger/[0.06] dark:bg-dark-danger/[0.10] p-lg text-center space-y-sm" role="alert">
+        <div class="w-11 h-11 rounded-full bg-light-surface dark:bg-dark-surface border border-light-danger/40 dark:border-dark-danger/40 flex items-center justify-center mx-auto text-light-danger dark:text-dark-danger">
+          <i data-lucide="alert-circle" class="w-5 h-5" stroke-width="1.75" aria-hidden="true"></i>
+        </div>
+        <p class="text-title-md text-light-danger dark:text-dark-danger" data-design-text-token="title-md">Data inválida</p>
+        <p id="result-error-text" class="text-body-sm text-light-on-surface-variant dark:text-dark-on-surface-variant text-pretty" data-design-text-token="body-sm">
+          Verifique as datas informadas para calcular a diferença.
+        </p>
+      </div>
+    </section>
+
+  </main>
+
+
+
+</body></html>

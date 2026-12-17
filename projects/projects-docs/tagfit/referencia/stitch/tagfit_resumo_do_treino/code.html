@@ -1,0 +1,405 @@
+<!DOCTYPE html><html lang="pt-BR"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Tagfit — Resumo do Treino</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'page-bg': '#DCDACF',
+        'surface': '#F6F4EE',
+        'on-surface': '#151B30',
+        'card': '#FFFFFF',
+        'on-card': '#151B30',
+        'subtle': '#ECEBE3',
+        'divider': '#CFCCBF',
+        'ink': '#151B30',
+        'muted': '#6F7590',
+        'primary': '#4559E8',
+        'on-primary': '#FFFFFF',
+        'secondary': '#2BB3E0',
+        'signal-mid': '#3A8EE6',
+        'volt': '#D6FF3A',
+        'on-volt': '#151B30',
+        'tint': '#E4E7FD',
+        'success': '#167F56',
+        'success-bg': '#E3F6EE',
+        'danger': '#C43D6B',
+        'danger-bg': '#FDE8EF',
+        'warning': '#A36015',
+        'warning-bg': '#FDF0E0',
+        'info': '#0C7C7D',
+        'info-bg': '#E0F4F4',
+        'muscle-chest-bg': '#E8ECFD',
+        'muscle-chest-stroke': '#4559E8',
+        'muscle-back-bg': '#E0F4F4',
+        'muscle-back-stroke': '#0F9FA0',
+        'muscle-legs-bg': '#E3F6EE',
+        'muscle-legs-stroke': '#1A9E6B',
+        'muscle-shoulders-bg': '#FDE8EF',
+        'muscle-shoulders-stroke': '#E5487D',
+        'muscle-arms-bg': '#FDF0E0',
+        'muscle-arms-stroke': '#D97B12',
+        'muscle-core-bg': '#EEF0F4',
+        'muscle-core-stroke': '#6B7280',
+        'hr-z1': '#9AA3B8',
+        'hr-z2': '#0F9FA0',
+        'hr-z3': '#1FB57A',
+        'hr-z4': '#F29A2E',
+        'hr-z5': '#E5487D',
+      },
+      borderRadius: {
+        'chip': '6px',
+        'tile': '10px',
+        'input': '12px',
+        'button': '14px',
+        'card': '16px',
+        'nav': '18px',
+        'full': '9999px',
+      },
+      spacing: {
+        'gutter-xs': '4px',
+        'gutter-sm': '8px',
+        'gutter-md': '12px',
+        'gutter-lg': '16px',
+        'gutter-xl': '20px',
+        'section': '24px',
+        'page-margin': '20px',
+      },
+      fontFamily: {
+        'display': ['"Space Grotesk"', 'sans-serif'],
+        'headline': ['"Space Grotesk"', 'sans-serif'],
+        'title': ['"Space Grotesk"', 'sans-serif'],
+        'body': ['"Space Grotesk"', 'sans-serif'],
+        'label': ['"DM Mono"', 'sans-serif'],
+        'meta': ['"Space Grotesk"', 'sans-serif'],
+        'mono': ['"DM Mono"', 'monospace'],
+      },
+      fontSize: {
+        'display-title': ['30px', { lineHeight: '36px', letterSpacing: '-1.05px', fontWeight: '700' }],
+        'headline-md': ['20px', { lineHeight: '26px', letterSpacing: '-0.4px', fontWeight: '700' }],
+        'title-sm': ['16px', { lineHeight: '22px', letterSpacing: '-0.2px', fontWeight: '700' }],
+        'body-md': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '500' }],
+        'label-md': ['13px', { lineHeight: '18px', letterSpacing: '0px', fontWeight: '700' }],
+        'meta-sm': ['12px', { lineHeight: '16px', letterSpacing: '0px', fontWeight: '400' }],
+        'section-label': ['11.5px', { lineHeight: '16px', letterSpacing: '1.15px', fontWeight: '500' }],
+        'mono-lg': ['28px', { lineHeight: '32px', letterSpacing: '-0.5px', fontWeight: '700' }],
+        'mono-md': ['16px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '700' }],
+        'mono-sm': ['12px', { lineHeight: '16px', letterSpacing: '0.2px', fontWeight: '500' }],
+        'chip-mono': ['10px', { lineHeight: '14px', letterSpacing: '0.4px', fontWeight: '500' }],
+      },
+      transitionDuration: {
+        'press': '80ms',
+        'state-change': '120ms',
+        'surface-enter': '220ms',
+      },
+      transitionDelay: {
+        'press': '0ms',
+        'state-change': '0ms',
+        'surface-enter': '0ms',
+      },
+      transitionTimingFunction: {
+        'press': 'ease-out',
+        'state-change': 'ease-out',
+        'surface-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&amp;family=Space+Grotesk:wght@400;500;700&amp;display=swap" rel="stylesheet">
+  <style>
+    .dot-grid {
+      background-color: #DCDACF;
+      background-image: radial-gradient(rgba(21, 27, 48, 0.16) 1px, transparent 1px);
+      background-size: 18px 18px;
+    }
+    .signal-gradient {
+      background: linear-gradient(135deg, #4559E8 0%, #3A8EE6 50%, #2BB3E0 100%);
+    }
+  </style>
+</head>
+<body class="m-0 p-0 antialiased dot-grid text-ink font-body">
+  <div class="min-h-[884px] w-full flex flex-col" data-stitch-vh="min-h-[884px]===min-h-screen">
+
+    <!-- iOS-style Status Bar -->
+    <header class="w-full px-5 pt-3.5 pb-2 flex items-center justify-between">
+      <span data-design-text-token="mono-sm" class="font-mono text-mono-sm text-ink">09:41</span>
+      <div class="flex items-center gap-1.5 text-ink" aria-hidden="true">
+        <svg viewBox="0 0 18 12" class="w-4 h-3" fill="currentColor">
+          <rect x="0" y="7" width="3" height="5" rx="0.8"></rect>
+          <rect x="4.5" y="5" width="3" height="7" rx="0.8"></rect>
+          <rect x="9" y="2.5" width="3" height="9.5" rx="0.8"></rect>
+          <rect x="13.5" y="0" width="3" height="12" rx="0.8"></rect>
+        </svg>
+        <svg viewBox="0 0 16 12" class="w-4 h-3" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round">
+          <path d="M1.5 4.2a9.5 9.5 0 0 1 13 0"></path>
+          <path d="M4.2 7a5.8 5.8 0 0 1 7.6 0"></path>
+          <circle cx="8" cy="10.2" r="1" fill="currentColor" stroke="none"></circle>
+        </svg>
+        <div class="w-6 h-3 rounded border-[1.5px] border-ink p-[1.5px] flex items-center">
+          <div class="w-full h-full bg-ink rounded-sm"></div>
+        </div>
+      </div>
+    </header>
+
+    <!-- Main Content -->
+    <main class="flex-1 px-5 pt-2 pb-8 flex flex-col gap-3">
+
+      <!-- 1. Header -->
+      <section class="flex items-center gap-3 py-1">
+        <button data-component-id="button-back" data-component-type="button" data-component-variant="icon" type="button" aria-label="Voltar" class="w-10 h-10 rounded-full bg-card text-ink border-2 border-ink shadow-[2px_2px_0_#151B30] inline-flex items-center justify-center shrink-0 transition-transform duration-press active:translate-x-[2px] active:translate-y-[2px] active:shadow-none cursor-pointer">
+          <svg aria-hidden="true" viewBox="0 0 24 24" class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M15 18l-6-6 6-6"></path>
+          </svg>
+        </button>
+        <h1 data-design-text-token="headline-md" class="font-display text-headline-md text-ink">Resumo do treino</h1>
+      </section>
+
+      <!-- 2. Gradient Hero Tag Card -->
+      <article data-component-id="card-elevated" data-component-type="card" data-component-variant="elevated" class="signal-gradient text-on-primary border-2 border-ink rounded-nav shadow-[3px_3px_0_#151B30] pt-3 pb-4 px-4">
+        <div class="w-[46px] h-[11px] rounded-full bg-surface border-2 border-ink mx-auto mb-3" aria-hidden="true"></div>
+
+        <header class="pb-3.5 border-b-2 border-dashed border-white/40">
+          <span data-design-text-token="chip-mono" class="inline-block px-2.5 py-0.5 rounded-chip bg-volt text-ink border-[1.5px] border-ink font-mono text-chip-mono mb-1.5">
+            Treino concluído 🎉
+          </span>
+          <h2 data-design-text-token="display-title" class="font-display text-display-title text-on-primary">Treino A</h2>
+          <p data-design-text-token="body-md" class="font-body text-body-md text-white/90">Peito + Tríceps</p>
+        </header>
+
+        <!-- 4 Translucent Stat Boxes -->
+        <div class="pt-3.5 flex flex-col gap-2.5">
+          <div class="grid grid-cols-4 gap-1.5">
+            <div class="bg-white/20 border-[1.5px] border-white/35 rounded-tile py-2 px-1 text-center">
+              <span data-design-text-token="mono-md" class="font-mono text-mono-md text-on-primary block tabular-nums">52&#39;</span>
+              <span data-design-text-token="chip-mono" class="font-meta text-chip-mono text-white/90">Duração</span>
+            </div>
+            <div class="bg-white/20 border-[1.5px] border-white/35 rounded-tile py-2 px-1 text-center">
+              <span data-design-text-token="mono-md" class="font-mono text-mono-md text-on-primary block tabular-nums">6.840</span>
+              <span data-design-text-token="chip-mono" class="font-meta text-chip-mono text-white/90">Vol (kg)</span>
+            </div>
+            <div class="bg-white/20 border-[1.5px] border-white/35 rounded-tile py-2 px-1 text-center">
+              <span data-design-text-token="mono-md" class="font-mono text-mono-md text-on-primary block tabular-nums">18</span>
+              <span data-design-text-token="chip-mono" class="font-meta text-chip-mono text-white/90">Séries</span>
+            </div>
+            <div class="bg-white/20 border-[1.5px] border-white/35 rounded-tile py-2 px-1 text-center">
+              <span data-design-text-token="mono-md" class="font-mono text-mono-md text-on-primary block tabular-nums">2</span>
+              <span data-design-text-token="chip-mono" class="font-meta text-chip-mono text-white/90">Recordes</span>
+            </div>
+          </div>
+
+          <div class="bg-white/15 border-[1.5px] border-white/30 rounded-tile px-3 py-1.5 text-center">
+            <span data-design-text-token="mono-sm" class="font-mono text-mono-sm text-on-primary">▲ 8% de volume vs. Treino A de 28 out</span>
+          </div>
+        </div>
+      </article>
+
+      <!-- 3. White Heart-Rate Card -->
+      <section data-component-id="card-heart-rate" data-component-type="card" data-component-variant="action" class="bg-card border-2 border-ink rounded-card shadow-[3px_3px_0_#151B30] p-3.5 flex items-center justify-between gap-3">
+        <div class="flex items-center gap-3 min-w-0">
+          <div class="w-10 h-10 rounded-tile bg-danger-bg border-2 border-ink flex items-center justify-center shrink-0" aria-hidden="true">
+            <svg viewBox="0 0 24 24" class="w-5 h-5 text-danger" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M12 21s-7-4.5-9.5-9A5.5 5.5 0 0 1 12 6.5 5.5 5.5 0 0 1 21.5 12C19 16.5 12 21 12 21z"></path>
+            </svg>
+          </div>
+          <div class="min-w-0">
+            <div data-design-text-token="title-sm" class="font-display text-title-sm text-ink tabular-nums">128 bpm média</div>
+            <div data-design-text-token="meta-sm" class="font-meta text-meta-sm text-muted tabular-nums">151 bpm máx · 310 kcal</div>
+          </div>
+        </div>
+        <span data-design-text-token="chip-mono" class="px-2.5 py-1 rounded-chip bg-hr-z3 text-ink border-[1.5px] border-ink font-mono text-chip-mono shrink-0">
+          Z3
+        </span>
+      </section>
+
+      <!-- 4. Section Label: Exercícios 5 -->
+      <div class="flex items-center justify-between pt-1">
+        <div class="inline-flex items-center gap-2">
+          <span class="w-2.5 h-2.5 bg-volt border-2 border-ink inline-block shrink-0" aria-hidden="true"></span>
+          <span data-design-text-token="section-label" class="font-mono text-section-label uppercase text-ink">Exercícios</span>
+        </div>
+        <span data-design-text-token="mono-sm" class="font-mono text-mono-sm text-muted tabular-nums">5</span>
+      </div>
+
+      <!-- Exercise Card 1: Supino Reto (with PR chip) -->
+      <article class="bg-card border-2 border-ink rounded-card shadow-[3px_3px_0_#151B30] p-3.5 flex flex-col gap-2.5">
+        <div class="flex items-start justify-between gap-2">
+          <div class="flex items-start gap-3 min-w-0">
+            <div class="w-10 h-10 rounded-tile bg-muscle-chest-bg border-2 border-ink flex items-center justify-center shrink-0" aria-hidden="true">
+              <svg viewBox="0 0 24 24" class="w-5 h-5 text-muscle-chest-stroke" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M6 7v10M18 7v10M3 10v4M21 10v4M6 12h12"></path>
+              </svg>
+            </div>
+            <div class="min-w-0">
+              <div class="flex items-center gap-1.5 flex-wrap">
+                <h3 data-design-text-token="title-sm" class="font-display text-title-sm text-ink">Supino Reto</h3>
+                <span data-design-text-token="chip-mono" class="px-2 py-0.5 rounded-chip bg-subtle text-ink border-[1.5px] border-ink font-body text-chip-mono">🙂 Moderado</span>
+              </div>
+              <p data-design-text-token="mono-sm" class="font-mono text-mono-sm text-muted mt-0.5">NFC:EQ:001 · Banco no furo 3</p>
+            </div>
+          </div>
+          <span data-design-text-token="mono-md" class="font-mono text-mono-md text-ink shrink-0 tabular-nums">2.400 kg</span>
+        </div>
+
+        <div class="flex items-center gap-1.5 flex-wrap pt-1 border-t-2 border-dashed border-divider">
+          <span data-design-text-token="mono-sm" class="font-mono text-mono-sm px-2.5 py-1 rounded-tile bg-subtle border-2 border-ink text-ink">60×10</span>
+          <span data-design-text-token="mono-sm" class="font-mono text-mono-sm px-2.5 py-1 rounded-tile bg-subtle border-2 border-ink text-ink">62,5×10</span>
+          <span data-design-text-token="mono-sm" class="font-mono text-mono-sm px-2.5 py-1 rounded-tile signal-gradient border-2 border-ink text-on-primary">62,5×9 🏆</span>
+        </div>
+      </article>
+
+      <!-- Exercise Card 2: Supino Inclinado -->
+      <article class="bg-card border-2 border-ink rounded-card shadow-[3px_3px_0_#151B30] p-3.5 flex flex-col gap-2.5">
+        <div class="flex items-start justify-between gap-2">
+          <div class="flex items-start gap-3 min-w-0">
+            <div class="w-10 h-10 rounded-tile bg-muscle-chest-bg border-2 border-ink flex items-center justify-center shrink-0" aria-hidden="true">
+              <svg viewBox="0 0 24 24" class="w-5 h-5 text-muscle-chest-stroke" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M6 7v10M18 7v10M3 10v4M21 10v4M6 12h12"></path>
+              </svg>
+            </div>
+            <div class="min-w-0">
+              <div class="flex items-center gap-1.5 flex-wrap">
+                <h3 data-design-text-token="title-sm" class="font-display text-title-sm text-ink">Supino Inclinado</h3>
+                <span data-design-text-token="chip-mono" class="px-2 py-0.5 rounded-chip bg-subtle text-ink border-[1.5px] border-ink font-body text-chip-mono">😤 Difícil</span>
+              </div>
+              <p data-design-text-token="mono-sm" class="font-mono text-mono-sm text-muted mt-0.5">NFC:EQ:006 · Pegada média</p>
+            </div>
+          </div>
+          <span data-design-text-token="mono-md" class="font-mono text-mono-md text-ink shrink-0 tabular-nums">1.800 kg</span>
+        </div>
+
+        <div class="flex items-center gap-1.5 flex-wrap pt-1 border-t-2 border-dashed border-divider">
+          <span data-design-text-token="mono-sm" class="font-mono text-mono-sm px-2.5 py-1 rounded-tile bg-subtle border-2 border-ink text-ink">50×10</span>
+          <span data-design-text-token="mono-sm" class="font-mono text-mono-sm px-2.5 py-1 rounded-tile bg-subtle border-2 border-ink text-ink">50×10</span>
+          <span data-design-text-token="mono-sm" class="font-mono text-mono-sm px-2.5 py-1 rounded-tile bg-subtle border-2 border-ink text-ink">50×8</span>
+        </div>
+      </article>
+
+      <!-- Exercise Card 3: Crucifixo Máquina -->
+      <article class="bg-card border-2 border-ink rounded-card shadow-[3px_3px_0_#151B30] p-3.5 flex flex-col gap-2.5">
+        <div class="flex items-start justify-between gap-2">
+          <div class="flex items-start gap-3 min-w-0">
+            <div class="w-10 h-10 rounded-tile bg-muscle-chest-bg border-2 border-ink flex items-center justify-center shrink-0" aria-hidden="true">
+              <svg viewBox="0 0 24 24" class="w-5 h-5 text-muscle-chest-stroke" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M4 12a8 8 0 0 1 16 0"></path>
+                <path d="M7 16l5-4 5 4"></path>
+              </svg>
+            </div>
+            <div class="min-w-0">
+              <div class="flex items-center gap-1.5 flex-wrap">
+                <h3 data-design-text-token="title-sm" class="font-display text-title-sm text-ink">Crucifixo Máquina</h3>
+                <span data-design-text-token="chip-mono" class="px-2 py-0.5 rounded-chip bg-subtle text-ink border-[1.5px] border-ink font-body text-chip-mono">😌 Fácil</span>
+              </div>
+              <p data-design-text-token="mono-sm" class="font-mono text-mono-sm text-muted mt-0.5">NFC:EQ:007 · Banco posição 4</p>
+            </div>
+          </div>
+          <span data-design-text-token="mono-md" class="font-mono text-mono-md text-ink shrink-0 tabular-nums">1.260 kg</span>
+        </div>
+
+        <div class="flex items-center gap-1.5 flex-wrap pt-1 border-t-2 border-dashed border-divider">
+          <span data-design-text-token="mono-sm" class="font-mono text-mono-sm px-2.5 py-1 rounded-tile bg-subtle border-2 border-ink text-ink">35×12</span>
+          <span data-design-text-token="mono-sm" class="font-mono text-mono-sm px-2.5 py-1 rounded-tile bg-subtle border-2 border-ink text-ink">35×12</span>
+          <span data-design-text-token="mono-sm" class="font-mono text-mono-sm px-2.5 py-1 rounded-tile signal-gradient border-2 border-ink text-on-primary">40×12 🏆</span>
+        </div>
+      </article>
+
+      <!-- Exercise Card 4: Tríceps Corda -->
+      <article class="bg-card border-2 border-ink rounded-card shadow-[3px_3px_0_#151B30] p-3.5 flex flex-col gap-2.5">
+        <div class="flex items-start justify-between gap-2">
+          <div class="flex items-start gap-3 min-w-0">
+            <div class="w-10 h-10 rounded-tile bg-muscle-arms-bg border-2 border-ink flex items-center justify-center shrink-0" aria-hidden="true">
+              <svg viewBox="0 0 24 24" class="w-5 h-5 text-muscle-arms-stroke" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M12 5v14M8 14l4 5 4-5"></path>
+              </svg>
+            </div>
+            <div class="min-w-0">
+              <div class="flex items-center gap-1.5 flex-wrap">
+                <h3 data-design-text-token="title-sm" class="font-display text-title-sm text-ink">Tríceps Corda</h3>
+                <span data-design-text-token="chip-mono" class="px-2 py-0.5 rounded-chip bg-subtle text-ink border-[1.5px] border-ink font-body text-chip-mono">🙂 Moderado</span>
+              </div>
+              <p data-design-text-token="mono-sm" class="font-mono text-mono-sm text-muted mt-0.5">NFC:EQ:008 · Polia alta</p>
+            </div>
+          </div>
+          <span data-design-text-token="mono-md" class="font-mono text-mono-md text-ink shrink-0 tabular-nums">900 kg</span>
+        </div>
+
+        <div class="flex items-center gap-1.5 flex-wrap pt-1 border-t-2 border-dashed border-divider">
+          <span data-design-text-token="mono-sm" class="font-mono text-mono-sm px-2.5 py-1 rounded-tile bg-subtle border-2 border-ink text-ink">25×12</span>
+          <span data-design-text-token="mono-sm" class="font-mono text-mono-sm px-2.5 py-1 rounded-tile bg-subtle border-2 border-ink text-ink">25×12</span>
+          <span data-design-text-token="mono-sm" class="font-mono text-mono-sm px-2.5 py-1 rounded-tile bg-subtle border-2 border-ink text-ink">25×12</span>
+        </div>
+      </article>
+
+      <!-- Exercise Card 5: Tríceps Francês -->
+      <article class="bg-card border-2 border-ink rounded-card shadow-[3px_3px_0_#151B30] p-3.5 flex flex-col gap-2.5">
+        <div class="flex items-start justify-between gap-2">
+          <div class="flex items-start gap-3 min-w-0">
+            <div class="w-10 h-10 rounded-tile bg-muscle-arms-bg border-2 border-ink flex items-center justify-center shrink-0" aria-hidden="true">
+              <svg viewBox="0 0 24 24" class="w-5 h-5 text-muscle-arms-stroke" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M12 5v14M8 14l4 5 4-5"></path>
+              </svg>
+            </div>
+            <div class="min-w-0">
+              <div class="flex items-center gap-1.5 flex-wrap">
+                <h3 data-design-text-token="title-sm" class="font-display text-title-sm text-ink">Tríceps Francês</h3>
+                <span data-design-text-token="chip-mono" class="px-2 py-0.5 rounded-chip bg-subtle text-ink border-[1.5px] border-ink font-body text-chip-mono">🙂 Moderado</span>
+              </div>
+              <p data-design-text-token="mono-sm" class="font-mono text-mono-sm text-muted mt-0.5">NFC:EQ:009 · Halter</p>
+            </div>
+          </div>
+          <span data-design-text-token="mono-md" class="font-mono text-mono-md text-ink shrink-0 tabular-nums">480 kg</span>
+        </div>
+
+        <div class="flex items-center gap-1.5 flex-wrap pt-1 border-t-2 border-dashed border-divider">
+          <span data-design-text-token="mono-sm" class="font-mono text-mono-sm px-2.5 py-1 rounded-tile bg-subtle border-2 border-ink text-ink">20×12</span>
+          <span data-design-text-token="mono-sm" class="font-mono text-mono-sm px-2.5 py-1 rounded-tile bg-subtle border-2 border-ink text-ink">20×12</span>
+        </div>
+      </article>
+
+      <!-- 5. Action Buttons -->
+      <section class="flex flex-col gap-2.5 pt-2">
+        <button data-component-id="button-primary" data-component-type="button" data-component-variant="primary" type="button" class="w-full signal-gradient text-on-primary border-2 border-ink rounded-button px-5 py-3.5 shadow-[3px_3px_0_#151B30] inline-flex items-center justify-center gap-2 transition-transform duration-press active:translate-x-[3px] active:translate-y-[3px] active:shadow-none cursor-pointer">
+          <svg aria-hidden="true" viewBox="0 0 24 24" class="w-5 h-5 shrink-0" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M5 13l4 4L19 7"></path>
+          </svg>
+          <span data-design-text-token="label-md" class="font-body text-label-md font-bold">Concluir e salvar</span>
+        </button>
+
+        <div class="flex items-center gap-2.5">
+          <button data-component-id="button-secondary" data-component-type="button" data-component-variant="secondary" type="button" class="flex-1 bg-card text-ink border-2 border-ink rounded-button px-4 py-3 shadow-[3px_3px_0_#151B30] inline-flex items-center justify-center gap-2 transition-transform duration-press active:translate-x-[3px] active:translate-y-[3px] active:shadow-none cursor-pointer">
+            <svg aria-hidden="true" viewBox="0 0 24 24" class="w-5 h-5 shrink-0" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+              <polyline points="6 9 6 2 18 2 18 9"></polyline>
+              <path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"></path>
+              <rect x="6" y="14" width="12" height="8"></rect>
+            </svg>
+            <span data-design-text-token="label-md" class="font-body text-label-md font-bold">Imprimir comprovante</span>
+          </button>
+
+          <button type="button" aria-label="Exportar PDF" class="w-12 h-12 rounded-button bg-card text-ink border-2 border-ink shadow-[3px_3px_0_#151B30] inline-flex items-center justify-center shrink-0 transition-transform duration-press active:translate-x-[3px] active:translate-y-[3px] active:shadow-none cursor-pointer">
+            <svg aria-hidden="true" viewBox="0 0 24 24" class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path>
+              <polyline points="14 2 14 8 20 8"></polyline>
+              <line x1="8" y1="13" x2="16" y2="13"></line>
+              <line x1="8" y1="17" x2="13" y2="17"></line>
+            </svg>
+          </button>
+        </div>
+      </section>
+
+    </main>
+
+    <!-- iOS Home Indicator -->
+    <footer class="pb-2">
+      <div class="w-32 h-1 bg-ink/25 rounded-full mx-auto" aria-hidden="true"></div>
+    </footer>
+
+  </div>
+
+
+</body></html>

@@ -1,0 +1,385 @@
+<!DOCTYPE html><html lang="en"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Carcassonne — Tile Map — Meeplar</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'parchment': '#f2e8cc',
+        'on-parchment': '#1e1b19',
+        'kraft': '#ede4d0',
+        'on-kraft': '#1e1b19',
+        'wood': '#3d2410',
+        'on-wood': '#f2e8cc',
+        'ink': '#1e1b19',
+        'brass': '#b8860b',
+        'on-brass': '#1e1b19',
+        'puerto-rico': '#0a2540',
+        'on-puerto-rico': '#FFFFFF',
+        'puerto-rico-trim': '#b8860b',
+        'viticulture': '#6b1029',
+        'on-viticulture': '#FFFFFF',
+        'viticulture-accent': '#c9a13b',
+        'terraforming-mars': '#c1440e',
+        'on-terraforming-mars': '#FFFFFF',
+        'terraforming-mars-accent': '#1f7a6c',
+        'maracaibo': '#0f8b8d',
+        'on-maracaibo': '#151211',
+        'maracaibo-accent': '#e0b354',
+        'munchkin': '#9b1fb0',
+        'on-munchkin': '#FFFFFF',
+        'munchkin-contrast': '#2b2b2b',
+        'carcassonne': '#37552c',
+        'on-carcassonne': '#FFFFFF',
+        'carcassonne-accent': '#b5533c',
+        'nucleum': '#232323',
+        'on-nucleum': '#FFFFFF',
+        'nucleum-glow': '#39ff88',
+        'light-primary': '#3d2410',
+        'light-on-primary': '#f2e8cc',
+        'light-secondary': '#b8860b',
+        'light-on-secondary': '#1e1b19',
+        'light-surface': '#f2e8cc',
+        'light-on-surface': '#1e1b19',
+        'light-surface-container': '#ede4d0',
+        'light-on-surface-variant': '#50453e',
+        'light-outline': '#3d2410',
+        'light-error': '#ba1a1a',
+        'light-on-error': '#ffffff',
+      },
+      borderRadius: {
+        'sm': '4px',
+        'DEFAULT': '8px',
+        'md': '8px',
+        'lg': '12px',
+      },
+      spacing: {
+        'xs': '4px',
+        'sm': '8px',
+        'md': '12px',
+        'lg': '16px',
+        'xl': '24px',
+        '2xl': '32px',
+        'page-margin': '16px',
+        'touch-min': '48px',
+      },
+      fontFamily: {
+        'display': ['"Cinzel"', 'sans-serif'],
+        'score': ['"Cinzel"', 'sans-serif'],
+        'headline': ['"Cinzel"', 'sans-serif'],
+        'title': ['"Inter"', 'sans-serif'],
+        'body': ['"Inter"', 'sans-serif'],
+        'label': ['"Inter"', 'sans-serif'],
+      },
+      fontSize: {
+        'display-lg': ['44px', { lineHeight: '48px', letterSpacing: '0.5px', fontWeight: '700' }],
+        'display-lg-mobile': ['32px', { lineHeight: '36px', letterSpacing: '0.25px', fontWeight: '700' }],
+        'score-hero': ['40px', { lineHeight: '44px', letterSpacing: '0.5px', fontWeight: '700' }],
+        'score-hero-mobile': ['30px', { lineHeight: '34px', letterSpacing: '0.25px', fontWeight: '700' }],
+        'headline-lg': ['24px', { lineHeight: '30px', letterSpacing: '0.5px', fontWeight: '700' }],
+        'headline-md': ['18px', { lineHeight: '24px', letterSpacing: '0.75px', fontWeight: '700' }],
+        'title-md': ['16px', { lineHeight: '22px', letterSpacing: '0px', fontWeight: '600' }],
+        'body-md': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '400' }],
+        'label-lg': ['14px', { lineHeight: '18px', letterSpacing: '0.25px', fontWeight: '600' }],
+        'label-sm': ['12px', { lineHeight: '16px', letterSpacing: '0.25px', fontWeight: '500' }],
+      },
+      transitionDuration: {
+        'state-change': '100ms',
+        'surface-enter': '220ms',
+        'surface-exit': '150ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'surface-enter': '0ms',
+        'surface-exit': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'surface-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+        'surface-exit': 'cubic-bezier(0.3, 0, 1, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;700&amp;family=Inter:wght@400;500;600;700&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>
+    .material-symbols-outlined {
+      display: inline-block;
+      width: 1em;
+      height: 1em;
+      line-height: 1 !important;
+      box-sizing: content-box;
+      overflow: hidden;
+      white-space: nowrap;
+      direction: ltr;
+      vertical-align: middle;
+    }
+    [hidden] { display: none !important; }
+    .forest-map {
+      background-color: #37552c;
+      background-image:
+        linear-gradient(rgba(242, 232, 204, 0.04) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(242, 232, 204, 0.04) 1px, transparent 1px);
+      background-size: 24px 24px;
+    }
+    .deep-forest {
+      background-color: #273d1f;
+    }
+  </style>
+</head>
+<body class="bg-carcassonne text-on-carcassonne font-body antialiased">
+  <div class="min-h-[884px] w-full max-w-[390px] mx-auto forest-map flex flex-col relative overflow-x-hidden" data-stitch-vh="min-h-[884px]===min-h-screen">
+
+    <!-- Hand-drawn road/river line watermark -->
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 390 844" class="pointer-events-none fixed inset-0 w-full h-full opacity-[0.09] text-parchment z-0" fill="none" stroke="currentColor" stroke-width="4" stroke-dasharray="10 8" aria-hidden="true">
+      <path d="M-10 180 C90 210, 140 310, 220 340 C310 375, 340 480, 410 520"></path>
+      <path d="M290 -10 C250 110, 290 220, 190 310 C110 385, 80 540, 130 850" stroke-dasharray="none" stroke-width="6" opacity="0.5"></path>
+    </svg>
+
+    <!-- Fixed TopAppBar -->
+    <header class="sticky top-0 z-30 deep-forest text-on-carcassonne border-b-2 border-carcassonne-accent px-md py-sm shadow-[0_3px_0_#1e1b19] flex items-center justify-between min-h-[60px]">
+      <button data-component-id="button-icon" data-component-type="button" data-component-variant="icon" type="button" aria-label="Open menu" class="w-touch-min h-touch-min rounded-sm text-parchment hover:bg-white/10 active:translate-y-[1px] transition-transform duration-state-change ease-state-change inline-flex items-center justify-center shrink-0">
+        <span class="material-symbols-outlined text-[24px]" aria-hidden="true">menu</span>
+      </button>
+
+      <div class="bg-parchment px-md py-xs rounded-sm border border-carcassonne-accent shadow-[0_2px_0_#1e1b19] inline-flex items-center gap-xs">
+        <span class="material-symbols-outlined text-carcassonne-accent text-[20px]" aria-hidden="true">castle</span>
+        <h1 data-design-text-token="headline-lg" class="font-headline text-headline-lg text-carcassonne-accent uppercase tracking-wider leading-none">Carcassonne</h1>
+      </div>
+
+      <button data-component-id="button-icon" data-component-type="button" data-component-variant="icon" type="button" aria-label="Open match history" class="w-touch-min h-touch-min rounded-sm text-parchment hover:bg-white/10 active:translate-y-[1px] transition-transform duration-state-change ease-state-change inline-flex items-center justify-center shrink-0">
+        <span class="material-symbols-outlined text-[24px]" aria-hidden="true">history</span>
+      </button>
+    </header>
+
+    <!-- Fixed Ambient Audio Mini Player (Forest Green Tones) -->
+    <aside aria-label="Ambient audio player" class="sticky top-[60px] z-20 deep-forest text-on-carcassonne border-b border-carcassonne-accent/70 px-md py-xs shadow-[0_3px_0_#1e1b19] flex items-center justify-between gap-sm min-h-[56px]">
+      <div class="flex items-center gap-sm min-w-0">
+        <span class="material-symbols-outlined text-parchment text-[20px] shrink-0" aria-hidden="true">music_note</span>
+        <div class="min-w-0">
+          <span data-design-text-token="label-lg" class="font-label text-label-lg text-white block truncate">Abbey &amp; River Meadow.mp3</span>
+          <span data-design-text-token="label-sm" class="font-label text-label-sm text-parchment block">Medieval Playlist • 02:58</span>
+        </div>
+      </div>
+      <div class="flex items-center gap-xs shrink-0">
+        <button id="play-pause-btn" type="button" aria-label="Pause ambient audio" onclick="togglePlay()" class="w-touch-min h-touch-min rounded-sm bg-carcassonne-accent text-white border border-ink inline-flex items-center justify-center active:translate-y-[1px]">
+          <span id="play-icon" class="material-symbols-outlined text-[22px]" aria-hidden="true">pause</span>
+        </button>
+        <button type="button" aria-label="Next track" class="w-touch-min h-touch-min rounded-sm text-parchment hover:bg-white/10 inline-flex items-center justify-center active:translate-y-[1px]">
+          <span class="material-symbols-outlined text-[22px]" aria-hidden="true">skip_next</span>
+        </button>
+      </div>
+    </aside>
+
+    <!-- Main Tile Map Content -->
+    <main class="flex-1 px-page-margin py-lg flex flex-col gap-lg pb-24 relative z-10">
+
+      <!-- Active Player Castle Banner (Shield/Pennant + Fluttering Delta Ribbon) -->
+      <section aria-label="Active player castle banner" class="relative">
+        <div class="bg-parchment text-ink border-2 border-carcassonne-accent rounded p-md shadow-[0_5px_0_#1e1b19] flex items-center justify-between gap-sm">
+          <button type="button" aria-label="Previous player" onclick="cyclePlayer(-1)" class="w-touch-min h-touch-min rounded-sm bg-kraft border border-wood/30 text-carcassonne inline-flex items-center justify-center shrink-0">
+            <span class="material-symbols-outlined text-[22px]" aria-hidden="true">chevron_left</span>
+          </button>
+
+          <div class="flex flex-col items-center text-center min-w-0">
+            <span data-design-text-token="label-sm" class="font-label text-label-sm text-wood uppercase tracking-widest">Lord / Lady</span>
+            <h2 id="banner-name" data-design-text-token="headline-lg" class="font-headline text-headline-lg text-carcassonne uppercase leading-tight">Ana</h2>
+            <div class="flex items-center gap-sm pt-xs">
+              <span id="banner-total" data-design-text-token="display-lg-mobile" class="font-score text-display-lg-mobile text-carcassonne tabular-nums leading-none">78</span>
+              <span id="banner-delta" data-design-text-token="label-sm" class="px-sm py-xs rounded-sm bg-carcassonne-accent text-white font-label text-label-sm shadow-[0_2px_0_#1e1b19] tabular-nums">+6 this round</span>
+            </div>
+          </div>
+
+          <button type="button" aria-label="Next player" onclick="cyclePlayer(1)" class="w-touch-min h-touch-min rounded-sm bg-kraft border border-wood/30 text-carcassonne inline-flex items-center justify-center shrink-0">
+            <span class="material-symbols-outlined text-[22px]" aria-hidden="true">chevron_right</span>
+          </button>
+        </div>
+      </section>
+
+      <!-- 2x2 Grid of Square Cardboard Game Tiles -->
+      <section aria-label="Tile scoring categories" id="tile-grid" class="grid grid-cols-2 gap-md"></section>
+
+      <!-- End of Game Scroll Row (Terracotta Dashed Border) -->
+      <section aria-label="End of Game bonuses" class="bg-parchment text-ink border-2 border-dashed border-carcassonne-accent rounded p-md shadow-[0_4px_0_#1e1b19] flex flex-col gap-sm">
+        <div class="flex items-center justify-between border-b border-carcassonne-accent/40 pb-xs">
+          <h2 data-design-text-token="headline-md" class="font-headline text-headline-md text-carcassonne uppercase">End of Game Scroll</h2>
+          <span class="material-symbols-outlined text-carcassonne-accent text-[20px]" aria-hidden="true">history_edu</span>
+        </div>
+        <div id="scroll-bonuses" class="flex flex-col divide-y divide-wood/15"></div>
+      </section>
+
+    </main>
+
+    <!-- Fixed Bottom Navigation -->
+    <nav aria-label="Match navigation" class="fixed bottom-0 left-1/2 -translate-x-1/2 w-full max-w-[390px] z-30 deep-forest text-on-carcassonne border-t-2 border-carcassonne-accent px-sm py-xs grid grid-cols-3 gap-xs">
+      <button type="button" class="min-h-touch-min flex flex-col items-center justify-center gap-xs text-parchment hover:text-white rounded">
+        <span class="material-symbols-outlined text-[22px]" aria-hidden="true">groups</span>
+        <span data-design-text-token="label-sm" class="font-label text-label-sm">Players</span>
+      </button>
+      <button type="button" aria-current="page" class="min-h-touch-min flex flex-col items-center justify-center gap-xs rounded bg-carcassonne-accent text-white shadow-[0_2px_0_#1e1b19]">
+        <span class="material-symbols-outlined text-[22px]" aria-hidden="true">scoreboard</span>
+        <span data-design-text-token="label-sm" class="font-label text-label-sm">Scores</span>
+      </button>
+      <button type="button" class="min-h-touch-min flex flex-col items-center justify-center gap-xs text-parchment hover:text-white rounded">
+        <span class="material-symbols-outlined text-[22px]" aria-hidden="true">leaderboard</span>
+        <span data-design-text-token="label-sm" class="font-label text-label-sm">Leaderboard</span>
+      </button>
+    </nav>
+
+  </div>
+
+  <script>
+    const lords = [
+      {
+        name: 'Ana',
+        roundDelta: 6,
+        scores: { cities: 28, roads: 12, monasteries: 18, gardens: 9, fields: 6, trade: 5, other: 0 }
+      },
+      {
+        name: 'Bruno',
+        roundDelta: 4,
+        scores: { cities: 22, roads: 15, monasteries: 9, gardens: 9, fields: 9, trade: 0, other: 4 }
+      },
+      {
+        name: 'Carla',
+        roundDelta: 9,
+        scores: { cities: 24, roads: 9, monasteries: 18, gardens: 0, fields: 12, trade: 5, other: 2 }
+      }
+    ];
+    let activeIdx = 0;
+
+    const tileCats = [
+      { key: 'cities', icon: 'location_city', label: 'Cities', rule: '2 pts / tile + shield' },
+      { key: 'roads', icon: 'route', label: 'Roads', rule: '1 pt / road tile' },
+      { key: 'monasteries', icon: 'church', label: 'Monasteries', rule: '9 pts when enclosed' },
+      { key: 'gardens', icon: 'yard', label: 'Gardens', rule: '9 pts when enclosed' }
+    ];
+
+    const endGameCats = [
+      { key: 'fields', icon: 'grass', label: 'Fields / Farmers', rule: '3 pts / completed city' },
+      { key: 'trade', icon: 'inventory_2', label: 'Trade Goods', rule: '10 pts majority' },
+      { key: 'other', icon: 'stars', label: 'Other Bonuses', rule: 'Inns & Cathedrals' }
+    ];
+
+    function totalVP(l) {
+      return Object.values(l.scores).reduce((sum, v) => sum + v, 0);
+    }
+
+    function cyclePlayer(dir) {
+      activeIdx = (activeIdx + dir + lords.length) % lords.length;
+      render();
+    }
+
+    function stepScore(key, delta) {
+      const l = lords[activeIdx];
+      const next = Math.max(0, l.scores[key] + delta);
+      const diff = next - l.scores[key];
+      l.scores[key] = next;
+      l.roundDelta = Math.max(0, l.roundDelta + diff);
+      render();
+    }
+
+    function render() {
+      const l = lords[activeIdx];
+      document.getElementById('banner-name').textContent = l.name;
+      document.getElementById('banner-total').textContent = totalVP(l);
+      document.getElementById('banner-delta').textContent = `+${l.roundDelta} this round`;
+
+      const grid = document.getElementById('tile-grid');
+      grid.innerHTML = '';
+
+      tileCats.forEach((tc) => {
+        const tile = document.createElement('article');
+        tile.className = 'bg-kraft text-ink border-2 border-carcassonne-accent rounded p-sm shadow-[0_4px_0_#1e1b19] flex flex-col justify-between gap-sm';
+        tile.innerHTML = `
+          <div class="flex items-start justify-between gap-xs">
+            <span class="w-8 h-8 rounded-sm bg-carcassonne text-on-carcassonne inline-flex items-center justify-center shrink-0">
+              <span class="material-symbols-outlined text-[18px]" aria-hidden="true">${tc.icon}</span>
+            </span>
+            <span data-design-text-token="headline-lg" class="font-score text-headline-lg text-carcassonne tabular-nums leading-none">${l.scores[tc.key]}</span>
+          </div>
+          <div>
+            <h3 data-design-text-token="title-md" class="font-title text-title-md text-ink leading-tight">${tc.label}</h3>
+            <span data-design-text-token="label-sm" class="font-label text-label-sm text-light-on-surface-variant block">${tc.rule}</span>
+          </div>
+          <div class="grid grid-cols-2 gap-xs pt-xs border-t border-wood/15">
+            <button
+              type="button"
+              aria-label="Decrease ${tc.label}"
+              onclick="stepScore('${tc.key}', -1)"
+              class="min-h-touch-min rounded-sm bg-parchment border border-wood/30 text-carcassonne inline-flex items-center justify-center active:translate-y-[1px]"
+            >
+              <span class="material-symbols-outlined text-[20px]" aria-hidden="true">remove</span>
+            </button>
+            <button
+              type="button"
+              aria-label="Increase ${tc.label}"
+              onclick="stepScore('${tc.key}', 1)"
+              class="min-h-touch-min rounded-sm bg-carcassonne text-on-carcassonne border border-ink shadow-[0_2px_0_#1e1b19] inline-flex items-center justify-center active:translate-y-[1px]"
+            >
+              <span class="material-symbols-outlined text-[20px]" aria-hidden="true">add</span>
+            </button>
+          </div>
+        `;
+        grid.appendChild(tile);
+      });
+
+      const scroll = document.getElementById('scroll-bonuses');
+      scroll.innerHTML = '';
+
+      endGameCats.forEach((ec) => {
+        const row = document.createElement('div');
+        row.className = 'py-sm flex items-center justify-between gap-sm';
+        row.innerHTML = `
+          <div class="flex items-center gap-sm min-w-0">
+            <span class="w-8 h-8 rounded-sm bg-kraft border border-carcassonne-accent/60 text-carcassonne-accent inline-flex items-center justify-center shrink-0">
+              <span class="material-symbols-outlined text-[18px]" aria-hidden="true">${ec.icon}</span>
+            </span>
+            <div class="min-w-0">
+              <span data-design-text-token="label-lg" class="font-label text-label-lg text-ink block truncate">${ec.label}</span>
+              <span data-design-text-token="label-sm" class="font-label text-label-sm text-light-on-surface-variant block truncate">${ec.rule}</span>
+            </div>
+          </div>
+          <div class="flex items-center gap-xs shrink-0">
+            <button
+              type="button"
+              aria-label="Decrease ${ec.label}"
+              onclick="stepScore('${ec.key}', -1)"
+              class="w-touch-min h-touch-min rounded-sm bg-kraft border border-wood/30 text-carcassonne inline-flex items-center justify-center active:translate-y-[1px]"
+            >
+              <span class="material-symbols-outlined text-[20px]" aria-hidden="true">remove</span>
+            </button>
+            <span data-design-text-token="headline-md" class="font-score text-headline-md text-carcassonne w-8 text-center tabular-nums">${l.scores[ec.key]}</span>
+            <button
+              type="button"
+              aria-label="Increase ${ec.label}"
+              onclick="stepScore('${ec.key}', 1)"
+              class="w-touch-min h-touch-min rounded-sm bg-carcassonne text-on-carcassonne border border-ink shadow-[0_2px_0_#1e1b19] inline-flex items-center justify-center active:translate-y-[1px]"
+            >
+              <span class="material-symbols-outlined text-[20px]" aria-hidden="true">add</span>
+            </button>
+          </div>
+        `;
+        scroll.appendChild(row);
+      });
+    }
+
+    let isPlaying = true;
+    function togglePlay() {
+      isPlaying = !isPlaying;
+      document.getElementById('play-icon').textContent = isPlaying ? 'pause' : 'play_arrow';
+    }
+
+    render();
+  </script>
+
+
+</body></html>

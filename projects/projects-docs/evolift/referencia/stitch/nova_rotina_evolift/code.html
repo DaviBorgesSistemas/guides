@@ -1,0 +1,291 @@
+<!DOCTYPE html><html lang="pt-BR"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Nova rotina — Evolift</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'accent-orange': '#e8430c',
+        'gradient-mid': '#f4631a',
+        'secondary-orange': '#ff8a1f',
+        'accent-tint': '#fdeadf',
+        'success': '#1FB57A',
+        'success-bg': '#E3F6EE',
+        'danger': '#E5487D',
+        'danger-bg': '#FDE8EF',
+        'record-gold': '#A8780A',
+        'rest-teal': '#0E8C8C',
+        'light-primary': '#b83205',
+        'light-on-primary': '#FFFFFF',
+        'light-surface': '#faf7f5',
+        'light-surface-card': '#FFFFFF',
+        'light-surface-subtle': '#f5eeea',
+        'light-divider': '#ede4df',
+        'light-dashed-border': '#f2c9b3',
+        'light-on-surface': '#221712',
+        'light-muted': '#8f827b',
+        'dark-primary': '#ff8a4c',
+        'dark-on-primary': '#171210',
+        'dark-surface': '#171210',
+        'dark-surface-card': '#231c19',
+        'dark-surface-subtle': '#2e2521',
+        'dark-border': '#3d312b',
+        'dark-on-surface': '#fbf4f0',
+        'dark-muted': '#b3a39a',
+      },
+      borderRadius: {
+        'sm': '8px',
+        'DEFAULT': '16px',
+        'input': '16px',
+        'card': '22px',
+        'nav': '26px',
+        'hero': '28px',
+        'sheet': '30px',
+        'full': '9999px',
+      },
+      spacing: {
+        'gutter-xs': '4px',
+        'gutter-sm': '8px',
+        'card-gap': '12px',
+        'gutter-md': '16px',
+        'page-margin': '20px',
+        'section': '24px',
+        'nav-clearance': '104px',
+      },
+      fontFamily: {
+        'display': ['"Poppins"', 'sans-serif'],
+        'headline': ['"Poppins"', 'sans-serif'],
+        'title': ['"Poppins"', 'sans-serif'],
+        'body': ['"Poppins"', 'sans-serif'],
+        'label': ['"Poppins"', 'sans-serif'],
+        'mono': ['"DM Mono"', 'monospace'],
+      },
+      fontSize: {
+        'display-num': ['32px', { lineHeight: '36px', letterSpacing: '-0.6px', fontWeight: '600' }],
+        'headline-lg': ['26px', { lineHeight: '32px', letterSpacing: '-0.6px', fontWeight: '700' }],
+        'title-md': ['16px', { lineHeight: '22px', letterSpacing: '-0.2px', fontWeight: '600' }],
+        'body-md': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '500' }],
+        'label-lg': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '600' }],
+        'label-sm': ['12px', { lineHeight: '16px', letterSpacing: '0px', fontWeight: '500' }],
+        'label-xs': ['11px', { lineHeight: '14px', letterSpacing: '0.1px', fontWeight: '500' }],
+        'mono-lg': ['22px', { lineHeight: '26px', letterSpacing: '-0.4px', fontWeight: '500' }],
+        'mono-sm': ['11px', { lineHeight: '14px', letterSpacing: '0.4px', fontWeight: '500' }],
+      },
+      transitionDuration: {
+        'state-change': '120ms',
+        'segment-switch': '180ms',
+        'surface-enter': '260ms',
+        'surface-exit': '180ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'segment-switch': '0ms',
+        'surface-enter': '0ms',
+        'surface-exit': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'segment-switch': 'cubic-bezier(0.2, 0, 0, 1)',
+        'surface-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+        'surface-exit': 'cubic-bezier(0.3, 0, 1, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@500&amp;family=Poppins:ital,wght@0,500;0,600;0,700;1,700&amp;display=swap" rel="stylesheet">
+  <style>
+    .shadow-evolift-card {
+      box-shadow: 0 8px 24px -4px rgba(34, 23, 18, 0.06), 0 2px 6px -1px rgba(34, 23, 18, 0.03);
+    }
+    .shadow-evolift-cta {
+      box-shadow: 0 10px 24px -6px rgba(232, 67, 12, 0.35);
+    }
+    .shadow-evolift-nav {
+      box-shadow: 0 12px 32px -4px rgba(34, 23, 18, 0.10), 0 2px 8px rgba(34, 23, 18, 0.04);
+    }
+    .shadow-evolift-sheet {
+      box-shadow: 0 -12px 36px -6px rgba(34, 23, 18, 0.16);
+    }
+  </style>
+</head>
+<body class="m-0 p-0 bg-light-surface text-light-on-surface font-body antialiased">
+  <div class="relative min-h-[884px] w-full bg-light-surface overflow-hidden" data-stitch-vh="min-h-[884px]===min-h-screen">
+
+    <!-- Background Home Screen (Meu treino) -->
+    <div class="px-page-margin pt-section pb-nav-clearance space-y-5 select-none" aria-hidden="true">
+      <header class="flex items-center justify-between">
+        <div>
+          <span class="font-label text-label-sm text-light-muted">Bom dia, Lucas</span>
+          <h1 class="font-headline text-headline-lg text-light-on-surface">Meu treino</h1>
+        </div>
+        <div class="w-11 h-11 rounded-full bg-light-surface-card shadow-evolift-card flex items-center justify-center text-light-on-surface">
+          <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M12 5v14"></path>
+            <path d="M5 12h14"></path>
+          </svg>
+        </div>
+      </header>
+
+      <!-- Hero Card -->
+      <article class="rounded-hero p-6 bg-gradient-to-br from-accent-orange via-gradient-mid to-secondary-orange text-light-on-primary shadow-evolift-cta">
+        <div class="flex items-center justify-between mb-3">
+          <span class="font-mono text-mono-sm uppercase px-3 py-1 rounded-full bg-white/20">TREINO A • HOJE</span>
+          <span class="font-mono text-mono-sm">45 MIN</span>
+        </div>
+        <h2 class="font-headline text-headline-lg mb-1">Superiores &amp; Core</h2>
+        <p class="text-body-md opacity-90 mb-4">6 exercícios • Academia</p>
+        <div class="w-full min-h-[48px] rounded-full bg-light-surface-card text-light-on-surface font-label text-label-lg flex items-center justify-center">
+          Iniciar treino
+        </div>
+      </article>
+
+      <!-- Exercise Card -->
+      <article class="rounded-card p-5 bg-light-surface-card shadow-evolift-card flex items-center justify-between">
+        <div>
+          <h3 class="font-title text-title-md text-light-on-surface">Supino reto com barra</h3>
+          <span class="font-mono text-mono-sm text-light-muted">PEITO • 4 SÉRIES</span>
+        </div>
+        <span class="font-headline text-title-md tabular-nums text-light-on-surface">80 kg</span>
+      </article>
+    </div>
+
+    <!-- Floating Bottom Nav in background -->
+    <div class="fixed bottom-4 left-page-margin right-page-margin pointer-events-none" aria-hidden="true">
+      <nav class="grid grid-cols-4 items-center px-2 py-2 rounded-nav bg-light-surface-card shadow-evolift-nav">
+        <div class="flex flex-col items-center gap-0.5 py-1">
+          <span class="inline-flex items-center justify-center w-11 h-7 rounded-full bg-accent-tint text-light-primary">
+            <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M14.4 14.4 9.6 9.6"></path><path d="M18.657 21.485a2 2 0 1 1-2.829-2.828l-1.767 1.768a2 2 0 1 1-2.829-2.829l6.364-6.364a2 2 0 1 1 2.829 2.829l-1.768 1.767a2 2 0 1 1 2.828 2.829z"></path><path d="M6.404 12.768a2 2 0 1 1-2.829-2.829l1.768-1.767a2 2 0 1 1-2.828-2.829l2.828-2.828a2 2 0 1 1 2.829 2.828l1.767-1.768a2 2 0 1 1 2.829 2.829z"></path></svg>
+          </span>
+          <span class="font-label text-label-xs font-semibold text-light-primary">Meu treino</span>
+        </div>
+        <div class="flex flex-col items-center gap-0.5 py-1 text-light-muted">
+          <span class="inline-flex items-center justify-center w-11 h-7"><svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"></circle><path d="m21 21-4.3-4.3"></path></svg></span>
+          <span class="font-label text-label-xs">Exercícios</span>
+        </div>
+        <div class="flex flex-col items-center gap-0.5 py-1 text-light-muted">
+          <span class="inline-flex items-center justify-center w-11 h-7"><svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 3v18h18"></path><path d="M18 17V9"></path><path d="M13 17V5"></path><path d="M8 17v-3"></path></svg></span>
+          <span class="font-label text-label-xs">Estatísticas</span>
+        </div>
+        <div class="flex flex-col items-center gap-0.5 py-1 text-light-muted">
+          <span class="inline-flex items-center justify-center w-11 h-7"><svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="5"></circle><path d="M20 21a8 8 0 0 0-16 0"></path></svg></span>
+          <span class="font-label text-label-xs">Perfil</span>
+        </div>
+      </nav>
+    </div>
+
+    <!-- Dimmed Backdrop -->
+    <div class="fixed inset-0 bg-light-on-surface/45 z-10" aria-hidden="true"></div>
+
+    <!-- Bottom Sheet: Nova rotina -->
+    <div class="fixed inset-x-0 bottom-0 z-20 flex justify-center">
+      <!-- COMPONENT: drawer-left -->
+      <dialog open data-component-id="drawer-left" data-component-type="drawer" data-component-variant="left" aria-labelledby="nova-rotina-title" class="static m-0 w-full rounded-t-sheet bg-light-surface text-light-on-surface px-page-margin pt-3 pb-7 border-0 shadow-evolift-sheet">
+        <!-- Grab Handle -->
+        <div class="w-9 h-1 rounded-full bg-light-divider mx-auto mb-4" aria-hidden="true"></div>
+
+        <!-- Sheet Header -->
+        <header class="flex items-center justify-between mb-5">
+          <h2 id="nova-rotina-title" data-design-text-token="headline-lg" class="font-headline text-headline-lg text-light-on-surface">Nova rotina</h2>
+          <!-- COMPONENT: button-icon -->
+          <button data-component-id="button-icon" data-component-type="button" data-component-variant="icon" type="button" aria-label="Fechar" class="inline-flex items-center justify-center w-11 h-11 rounded-full bg-light-surface-card text-light-on-surface shadow-evolift-card transition-transform duration-state-change active:scale-95">
+            <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M18 6 6 18"></path>
+              <path d="m6 6 12 12"></path>
+            </svg>
+          </button>
+        </header>
+
+        <div class="space-y-5">
+          <!-- Group 1: Objetivo -->
+          <section aria-labelledby="label-objetivo">
+            <h3 id="label-objetivo" data-design-text-token="title-md" class="font-title text-title-md text-light-on-surface mb-2.5">Objetivo</h3>
+            <div class="flex flex-wrap gap-2" data-chip-group="objetivo">
+              <button data-component-id="chip-filter-active" data-component-type="chip" data-component-variant="filter" type="button" aria-pressed="true" class="chip-option inline-flex items-center justify-center min-h-[44px] px-5 rounded-full bg-gradient-to-br from-accent-orange via-gradient-mid to-secondary-orange text-light-on-primary shadow-evolift-cta transition-transform duration-state-change active:scale-95">
+                <span data-design-text-token="label-lg" class="text-label-lg font-label">Hipertrofia</span>
+              </button>
+              <button data-component-id="chip-action" data-component-type="chip" data-component-variant="filter" type="button" aria-pressed="false" class="chip-option inline-flex items-center justify-center min-h-[44px] px-5 rounded-full bg-light-surface-card text-light-on-surface shadow-evolift-card transition-transform duration-state-change active:scale-95">
+                <span data-design-text-token="label-lg" class="text-label-lg font-label">Força</span>
+              </button>
+              <button data-component-id="chip-action" data-component-type="chip" data-component-variant="filter" type="button" aria-pressed="false" class="chip-option inline-flex items-center justify-center min-h-[44px] px-5 rounded-full bg-light-surface-card text-light-on-surface shadow-evolift-card transition-transform duration-state-change active:scale-95">
+                <span data-design-text-token="label-lg" class="text-label-lg font-label">Emagrecer</span>
+              </button>
+            </div>
+          </section>
+
+          <!-- Group 2: Dias por semana -->
+          <section aria-labelledby="label-dias">
+            <h3 id="label-dias" data-design-text-token="title-md" class="font-title text-title-md text-light-on-surface mb-2.5">Dias por semana</h3>
+            <div class="grid grid-cols-5 gap-2" data-chip-group="dias">
+              <button data-component-id="chip-action" data-component-type="chip" data-component-variant="filter" type="button" aria-pressed="false" class="chip-option inline-flex items-center justify-center min-h-[44px] rounded-full bg-light-surface-card text-light-on-surface shadow-evolift-card transition-transform duration-state-change active:scale-95">
+                <span data-design-text-token="label-lg" class="text-label-lg font-label tabular-nums">2x</span>
+              </button>
+              <button data-component-id="chip-filter-active" data-component-type="chip" data-component-variant="filter" type="button" aria-pressed="true" class="chip-option inline-flex items-center justify-center min-h-[44px] rounded-full bg-gradient-to-br from-accent-orange via-gradient-mid to-secondary-orange text-light-on-primary shadow-evolift-cta transition-transform duration-state-change active:scale-95">
+                <span data-design-text-token="label-lg" class="text-label-lg font-label tabular-nums">3x</span>
+              </button>
+              <button data-component-id="chip-action" data-component-type="chip" data-component-variant="filter" type="button" aria-pressed="false" class="chip-option inline-flex items-center justify-center min-h-[44px] rounded-full bg-light-surface-card text-light-on-surface shadow-evolift-card transition-transform duration-state-change active:scale-95">
+                <span data-design-text-token="label-lg" class="text-label-lg font-label tabular-nums">4x</span>
+              </button>
+              <button data-component-id="chip-action" data-component-type="chip" data-component-variant="filter" type="button" aria-pressed="false" class="chip-option inline-flex items-center justify-center min-h-[44px] rounded-full bg-light-surface-card text-light-on-surface shadow-evolift-card transition-transform duration-state-change active:scale-95">
+                <span data-design-text-token="label-lg" class="text-label-lg font-label tabular-nums">5x</span>
+              </button>
+              <button data-component-id="chip-action" data-component-type="chip" data-component-variant="filter" type="button" aria-pressed="false" class="chip-option inline-flex items-center justify-center min-h-[44px] rounded-full bg-light-surface-card text-light-on-surface shadow-evolift-card transition-transform duration-state-change active:scale-95">
+                <span data-design-text-token="label-lg" class="text-label-lg font-label tabular-nums">6x</span>
+              </button>
+            </div>
+          </section>
+
+          <!-- Group 3: Onde você vai treinar? -->
+          <section aria-labelledby="label-local">
+            <h3 id="label-local" data-design-text-token="title-md" class="font-title text-title-md text-light-on-surface mb-2.5">Onde você vai treinar?</h3>
+            <div class="flex flex-wrap gap-2" data-chip-group="local">
+              <button data-component-id="chip-filter-active" data-component-type="chip" data-component-variant="filter" type="button" aria-pressed="true" class="chip-option inline-flex items-center justify-center min-h-[44px] px-5 rounded-full bg-gradient-to-br from-accent-orange via-gradient-mid to-secondary-orange text-light-on-primary shadow-evolift-cta transition-transform duration-state-change active:scale-95">
+                <span data-design-text-token="label-lg" class="text-label-lg font-label">Academia</span>
+              </button>
+              <button data-component-id="chip-action" data-component-type="chip" data-component-variant="filter" type="button" aria-pressed="false" class="chip-option inline-flex items-center justify-center min-h-[44px] px-5 rounded-full bg-light-surface-card text-light-on-surface shadow-evolift-card transition-transform duration-state-change active:scale-95">
+                <span data-design-text-token="label-lg" class="text-label-lg font-label">Casa</span>
+              </button>
+              <button data-component-id="chip-action" data-component-type="chip" data-component-variant="filter" type="button" aria-pressed="false" class="chip-option inline-flex items-center justify-center min-h-[44px] px-5 rounded-full bg-light-surface-card text-light-on-surface shadow-evolift-card transition-transform duration-state-change active:scale-95">
+                <span data-design-text-token="label-lg" class="text-label-lg font-label">Sem equipamento</span>
+              </button>
+            </div>
+          </section>
+
+          <!-- Primary CTA -->
+          <div class="pt-2">
+            <!-- COMPONENT: button-primary -->
+            <button data-component-id="button-primary" data-component-type="button" data-component-variant="primary" type="button" class="w-full inline-flex items-center justify-center min-h-14 px-7 rounded-full bg-gradient-to-br from-accent-orange via-gradient-mid to-secondary-orange text-light-on-primary shadow-evolift-cta transition-transform duration-state-change ease-state-change active:scale-95 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent-orange focus-visible:ring-offset-2">
+              <span data-design-text-token="label-lg" class="text-label-lg font-label">Gerar rotina</span>
+            </button>
+          </div>
+        </div>
+      </dialog>
+    </div>
+
+  </div>
+
+  <script>
+    document.querySelectorAll('[data-chip-group]').forEach((group) => {
+      group.addEventListener('click', (e) => {
+        const btn = e.target.closest('.chip-option');
+        if (!btn) return;
+        group.querySelectorAll('.chip-option').forEach((item) => {
+          item.setAttribute('aria-pressed', 'false');
+          item.classList.remove('bg-gradient-to-br', 'from-accent-orange', 'via-gradient-mid', 'to-secondary-orange', 'text-light-on-primary', 'shadow-evolift-cta');
+          item.classList.add('bg-light-surface-card', 'text-light-on-surface', 'shadow-evolift-card');
+        });
+        btn.setAttribute('aria-pressed', 'true');
+        btn.classList.remove('bg-light-surface-card', 'text-light-on-surface', 'shadow-evolift-card');
+        btn.classList.add('bg-gradient-to-br', 'from-accent-orange', 'via-gradient-mid', 'to-secondary-orange', 'text-light-on-primary', 'shadow-evolift-cta');
+      });
+    });
+  </script>
+
+
+</body></html>

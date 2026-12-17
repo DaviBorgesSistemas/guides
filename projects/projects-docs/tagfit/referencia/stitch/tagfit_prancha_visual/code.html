@@ -1,0 +1,558 @@
+<!DOCTYPE html><html lang="pt-BR"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Tagfit — Prancha Visual</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'page-bg': '#DCDACF',
+        'surface': '#F6F4EE',
+        'on-surface': '#151B30',
+        'card': '#FFFFFF',
+        'on-card': '#151B30',
+        'subtle': '#ECEBE3',
+        'divider': '#CFCCBF',
+        'ink': '#151B30',
+        'muted': '#6F7590',
+        'primary': '#4559E8',
+        'on-primary': '#FFFFFF',
+        'secondary': '#2BB3E0',
+        'signal-mid': '#3A8EE6',
+        'volt': '#D6FF3A',
+        'on-volt': '#151B30',
+        'tint': '#E4E7FD',
+        'success': '#167F56',
+        'success-bg': '#E3F6EE',
+        'danger': '#C43D6B',
+        'danger-bg': '#FDE8EF',
+        'warning': '#A36015',
+        'warning-bg': '#FDF0E0',
+        'info': '#0C7C7D',
+        'info-bg': '#E0F4F4',
+        'muscle-chest-bg': '#E8ECFD',
+        'muscle-chest-stroke': '#4559E8',
+        'muscle-back-bg': '#E0F4F4',
+        'muscle-back-stroke': '#0F9FA0',
+        'muscle-legs-bg': '#E3F6EE',
+        'muscle-legs-stroke': '#1A9E6B',
+        'muscle-shoulders-bg': '#FDE8EF',
+        'muscle-shoulders-stroke': '#E5487D',
+        'muscle-arms-bg': '#FDF0E0',
+        'muscle-arms-stroke': '#D97B12',
+        'muscle-core-bg': '#EEF0F4',
+        'muscle-core-stroke': '#6B7280',
+        'hr-z1': '#9AA3B8',
+        'hr-z2': '#0F9FA0',
+        'hr-z3': '#1FB57A',
+        'hr-z4': '#F29A2E',
+        'hr-z5': '#E5487D',
+      },
+      borderRadius: {
+        'chip': '6px',
+        'tile': '10px',
+        'input': '12px',
+        'button': '14px',
+        'card': '16px',
+        'nav': '18px',
+        'full': '9999px',
+      },
+      spacing: {
+        'gutter-xs': '4px',
+        'gutter-sm': '8px',
+        'gutter-md': '12px',
+        'gutter-lg': '16px',
+        'gutter-xl': '20px',
+        'section': '24px',
+        'page-margin': '20px',
+      },
+      fontFamily: {
+        'display': ['"Space Grotesk"', 'sans-serif'],
+        'headline': ['"Space Grotesk"', 'sans-serif'],
+        'title': ['"Space Grotesk"', 'sans-serif'],
+        'body': ['"Space Grotesk"', 'sans-serif'],
+        'label': ['"DM Mono"', 'sans-serif'],
+        'meta': ['"Space Grotesk"', 'sans-serif'],
+        'mono': ['"DM Mono"', 'monospace'],
+      },
+      fontSize: {
+        'display-title': ['30px', { lineHeight: '36px', letterSpacing: '-1.05px', fontWeight: '700' }],
+        'headline-md': ['20px', { lineHeight: '26px', letterSpacing: '-0.4px', fontWeight: '700' }],
+        'title-sm': ['16px', { lineHeight: '22px', letterSpacing: '-0.2px', fontWeight: '700' }],
+        'body-md': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '500' }],
+        'label-md': ['13px', { lineHeight: '18px', letterSpacing: '0px', fontWeight: '700' }],
+        'meta-sm': ['12px', { lineHeight: '16px', letterSpacing: '0px', fontWeight: '400' }],
+        'section-label': ['11.5px', { lineHeight: '16px', letterSpacing: '1.15px', fontWeight: '500' }],
+        'mono-lg': ['28px', { lineHeight: '32px', letterSpacing: '-0.5px', fontWeight: '700' }],
+        'mono-md': ['16px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '700' }],
+        'mono-sm': ['12px', { lineHeight: '16px', letterSpacing: '0.2px', fontWeight: '500' }],
+        'chip-mono': ['10px', { lineHeight: '14px', letterSpacing: '0.4px', fontWeight: '500' }],
+      },
+      transitionDuration: {
+        'press': '80ms',
+        'state-change': '120ms',
+        'surface-enter': '220ms',
+      },
+      transitionDelay: {
+        'press': '0ms',
+        'state-change': '0ms',
+        'surface-enter': '0ms',
+      },
+      transitionTimingFunction: {
+        'press': 'ease-out',
+        'state-change': 'ease-out',
+        'surface-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&amp;family=Space+Grotesk:wght@400;500;700&amp;display=swap" rel="stylesheet">
+  <style>
+    .dot-grid {
+      background-color: #DCDACF;
+      background-image: radial-gradient(rgba(21, 27, 48, 0.16) 1px, transparent 1px);
+      background-size: 18px 18px;
+    }
+    .signal-gradient {
+      background: linear-gradient(135deg, #4559E8 0%, #3A8EE6 50%, #2BB3E0 100%);
+    }
+  </style>
+</head>
+<body class="dot-grid text-ink font-body p-6 m-0 antialiased">
+  <div class="w-full max-w-[1152px] mx-auto space-y-5">
+
+    <!-- HEADER DA PRANCHA -->
+    <header class="bg-surface border-2 border-ink rounded-card p-5 shadow-[3px_3px_0_#151B30] flex flex-wrap items-center justify-between gap-4">
+      <div class="flex items-center gap-4">
+        <div class="w-12 h-12 rounded-[24%] signal-gradient border-2 border-ink shadow-[2px_2px_0_#151B30] flex items-center justify-center shrink-0">
+          <svg viewBox="0 0 28 28" class="w-8 h-8" fill="none" aria-hidden="true">
+            <path d="M7 9.5H17.5" stroke="#FFFFFF" stroke-width="3.2" stroke-linecap="round"></path>
+            <path d="M12.25 9.5V19" stroke="#FFFFFF" stroke-width="3.2" stroke-linecap="round"></path>
+            <path d="M17.5 13.5C19 15 19 17.5 17.5 19" stroke="#FFFFFF" stroke-width="1.8" stroke-linecap="round"></path>
+            <path d="M20.2 11.5C22.5 14 22.5 18.5 20.2 21" stroke="#FFFFFF" stroke-opacity="0.6" stroke-width="1.8" stroke-linecap="round"></path>
+          </svg>
+        </div>
+        <div>
+          <div class="flex items-baseline gap-2.5">
+            <span class="font-display text-[26px] leading-none tracking-[-0.035em]">
+              <span class="font-normal text-ink">tag</span><span class="font-bold text-primary">fit</span>
+            </span>
+            <span class="font-mono text-chip-mono uppercase px-2 py-0.5 rounded-chip bg-volt border-[1.5px] border-ink text-ink">PRANCHA VISUAL</span>
+          </div>
+          <p class="font-meta text-meta-sm text-muted mt-1">Companheiro de treino NFC · Tátil, contraste alto, uma mão · Portrait 375×812</p>
+        </div>
+      </div>
+
+      <div class="flex flex-wrap items-center gap-2">
+        <span class="font-mono text-chip-mono uppercase px-2.5 py-1 rounded-chip bg-card border-[1.5px] border-ink text-ink">BORDA 2PX #151B30</span>
+        <span class="font-mono text-chip-mono uppercase px-2.5 py-1 rounded-chip bg-card border-[1.5px] border-ink text-ink">SOMBRA DURA 3PX</span>
+        <span class="font-mono text-chip-mono uppercase px-2.5 py-1 rounded-chip bg-tint border-[1.5px] border-dashed border-primary text-primary">PT-BR</span>
+      </div>
+    </header>
+
+    <!-- GRID PRINCIPAL 3 COLUNAS -->
+    <div class="grid grid-cols-3 gap-5 items-start">
+
+      <!-- COLUNA 1: MARCA, CORES & TIPOGRAFIA -->
+      <div class="space-y-5">
+
+        <!-- MARCA & LOGO -->
+        <section class="bg-surface border-2 border-ink rounded-card p-5 shadow-[3px_3px_0_#151B30]">
+          <div class="flex items-center gap-2 mb-4">
+            <span class="w-2.5 h-2.5 bg-volt border-2 border-ink inline-block"></span>
+            <span class="font-mono text-section-label uppercase text-ink">MARCA &amp; ÍCONE</span>
+          </div>
+          <div class="grid grid-cols-2 gap-3">
+            <div class="signal-gradient border-2 border-ink rounded-tile p-4 flex flex-col items-center justify-center gap-2">
+              <div class="w-12 h-12 rounded-[24%] bg-white/15 border-2 border-white/80 flex items-center justify-center">
+                <svg viewBox="0 0 28 28" class="w-8 h-8" fill="none">
+                  <path d="M7 9.5H17.5" stroke="#FFFFFF" stroke-width="3.2" stroke-linecap="round"></path>
+                  <path d="M12.25 9.5V19" stroke="#FFFFFF" stroke-width="3.2" stroke-linecap="round"></path>
+                  <path d="M17.5 13.5C19 15 19 17.5 17.5 19" stroke="#FFFFFF" stroke-width="1.8" stroke-linecap="round"></path>
+                  <path d="M20.2 11.5C22.5 14 22.5 18.5 20.2 21" stroke="#FFFFFF" stroke-opacity="0.6" stroke-width="1.8" stroke-linecap="round"></path>
+                </svg>
+              </div>
+              <span class="font-mono text-chip-mono text-white uppercase">Splash / Login</span>
+            </div>
+            <div class="bg-card border-2 border-ink rounded-tile p-4 flex flex-col items-center justify-center gap-2">
+              <div class="inline-flex items-center gap-2">
+                <div class="w-7 h-7 rounded-[24%] signal-gradient border-2 border-ink flex items-center justify-center">
+                  <svg viewBox="0 0 28 28" class="w-4 h-4" fill="none">
+                    <path d="M7 9.5H17.5" stroke="#FFFFFF" stroke-width="3.2" stroke-linecap="round"></path>
+                    <path d="M12.25 9.5V19" stroke="#FFFFFF" stroke-width="3.2" stroke-linecap="round"></path>
+                    <path d="M17.5 13.5C19 15 19 17.5 17.5 19" stroke="#FFFFFF" stroke-width="1.8" stroke-linecap="round"></path>
+                    <path d="M20.2 11.5C22.5 14 22.5 18.5 20.2 21" stroke="#FFFFFF" stroke-opacity="0.6" stroke-width="1.8" stroke-linecap="round"></path>
+                  </svg>
+                </div>
+                <span class="font-display text-[18px] tracking-[-0.035em]">
+                  <span class="font-normal text-ink">tag</span><span class="font-bold text-primary">fit</span>
+                </span>
+              </div>
+              <span class="font-mono text-chip-mono text-muted uppercase">Header 28px</span>
+            </div>
+          </div>
+        </section>
+
+        <!-- CORES -->
+        <section class="bg-surface border-2 border-ink rounded-card p-5 shadow-[3px_3px_0_#151B30] space-y-4">
+          <div class="flex items-center gap-2">
+            <span class="w-2.5 h-2.5 bg-volt border-2 border-ink inline-block"></span>
+            <span class="font-mono text-section-label uppercase text-ink">CORES &amp; SINAL</span>
+          </div>
+
+          <!-- Signal + Volt -->
+          <div class="grid grid-cols-3 gap-2">
+            <div class="col-span-2 signal-gradient border-2 border-ink rounded-tile p-3 shadow-[2px_2px_0_#151B30]">
+              <span class="font-mono text-chip-mono text-white block">SIGNAL 135°</span>
+              <span class="font-mono text-chip-mono text-white/90">#4559E8 → #2BB3E0</span>
+            </div>
+            <div class="bg-volt border-2 border-ink rounded-tile p-3 shadow-[2px_2px_0_#151B30]">
+              <span class="font-mono text-chip-mono text-ink font-medium block">VOLT</span>
+              <span class="font-mono text-chip-mono text-ink">#D6FF3A</span>
+            </div>
+          </div>
+
+          <!-- Neutros -->
+          <div class="grid grid-cols-5 gap-1.5">
+            <div class="flex flex-col items-center gap-1">
+              <div class="w-full h-9 rounded-chip bg-page-bg border-2 border-ink"></div>
+              <span class="font-mono text-[9px] text-ink">#DCDACF</span>
+            </div>
+            <div class="flex flex-col items-center gap-1">
+              <div class="w-full h-9 rounded-chip bg-surface border-2 border-ink"></div>
+              <span class="font-mono text-[9px] text-ink">#F6F4EE</span>
+            </div>
+            <div class="flex flex-col items-center gap-1">
+              <div class="w-full h-9 rounded-chip bg-card border-2 border-ink"></div>
+              <span class="font-mono text-[9px] text-ink">#FFFFFF</span>
+            </div>
+            <div class="flex flex-col items-center gap-1">
+              <div class="w-full h-9 rounded-chip bg-tint border-2 border-ink"></div>
+              <span class="font-mono text-[9px] text-ink">#E4E7FD</span>
+            </div>
+            <div class="flex flex-col items-center gap-1">
+              <div class="w-full h-9 rounded-chip bg-ink border-2 border-ink"></div>
+              <span class="font-mono text-[9px] text-ink">#151B30</span>
+            </div>
+          </div>
+
+          <!-- Grupos Musculares -->
+          <div class="pt-2 border-t-2 border-dashed border-divider">
+            <span class="font-mono text-chip-mono text-muted uppercase block mb-2">GRUPOS MUSCULARES</span>
+            <div class="grid grid-cols-3 gap-2">
+              <div class="flex items-center gap-1.5 bg-card border-[1.5px] border-ink rounded-chip p-1.5">
+                <span class="w-4 h-4 rounded bg-muscle-chest-bg border border-muscle-chest-stroke shrink-0"></span>
+                <span class="font-mono text-chip-mono text-ink">Peito</span>
+              </div>
+              <div class="flex items-center gap-1.5 bg-card border-[1.5px] border-ink rounded-chip p-1.5">
+                <span class="w-4 h-4 rounded bg-muscle-back-bg border border-muscle-back-stroke shrink-0"></span>
+                <span class="font-mono text-chip-mono text-ink">Costas</span>
+              </div>
+              <div class="flex items-center gap-1.5 bg-card border-[1.5px] border-ink rounded-chip p-1.5">
+                <span class="w-4 h-4 rounded bg-muscle-legs-bg border border-muscle-legs-stroke shrink-0"></span>
+                <span class="font-mono text-chip-mono text-ink">Pernas</span>
+              </div>
+              <div class="flex items-center gap-1.5 bg-card border-[1.5px] border-ink rounded-chip p-1.5">
+                <span class="w-4 h-4 rounded bg-muscle-shoulders-bg border border-muscle-shoulders-stroke shrink-0"></span>
+                <span class="font-mono text-chip-mono text-ink">Ombros</span>
+              </div>
+              <div class="flex items-center gap-1.5 bg-card border-[1.5px] border-ink rounded-chip p-1.5">
+                <span class="w-4 h-4 rounded bg-muscle-arms-bg border border-muscle-arms-stroke shrink-0"></span>
+                <span class="font-mono text-chip-mono text-ink">Braços</span>
+              </div>
+              <div class="flex items-center gap-1.5 bg-card border-[1.5px] border-ink rounded-chip p-1.5">
+                <span class="w-4 h-4 rounded bg-muscle-core-bg border border-muscle-core-stroke shrink-0"></span>
+                <span class="font-mono text-chip-mono text-ink">Core</span>
+              </div>
+            </div>
+          </div>
+
+          <!-- Zonas FC -->
+          <div class="pt-2 border-t-2 border-dashed border-divider">
+            <span class="font-mono text-chip-mono text-muted uppercase block mb-2">ZONAS DE FREQUÊNCIA (FC)</span>
+            <div class="grid grid-cols-5 gap-1.5">
+              <div class="h-6 rounded-chip bg-hr-z1 border-[1.5px] border-ink flex items-center justify-center font-mono text-chip-mono text-ink">Z1</div>
+              <div class="h-6 rounded-chip bg-hr-z2 border-[1.5px] border-ink flex items-center justify-center font-mono text-chip-mono text-white">Z2</div>
+              <div class="h-6 rounded-chip bg-hr-z3 border-[1.5px] border-ink flex items-center justify-center font-mono text-chip-mono text-ink">Z3</div>
+              <div class="h-6 rounded-chip bg-hr-z4 border-[1.5px] border-ink flex items-center justify-center font-mono text-chip-mono text-ink">Z4</div>
+              <div class="h-6 rounded-chip bg-hr-z5 border-[1.5px] border-ink flex items-center justify-center font-mono text-chip-mono text-white">Z5</div>
+            </div>
+          </div>
+        </section>
+
+        <!-- TIPOGRAFIA -->
+        <section class="bg-surface border-2 border-ink rounded-card p-5 shadow-[3px_3px_0_#151B30] space-y-3">
+          <div class="flex items-center gap-2">
+            <span class="w-2.5 h-2.5 bg-volt border-2 border-ink inline-block"></span>
+            <span class="font-mono text-section-label uppercase text-ink">TIPOGRAFIA</span>
+          </div>
+          <div class="bg-card border-2 border-ink rounded-tile p-3.5 space-y-2">
+            <div class="font-display text-display-title text-ink">Treino de hoje</div>
+            <div class="font-body text-body-md text-ink">Space Grotesk · 14px Medium para leitura rápida entre séries.</div>
+            <div class="font-meta text-meta-sm text-muted">Meta 12px · Última sessão há 4 dias</div>
+            <div class="pt-2 border-t-2 border-dashed border-divider flex items-center justify-between">
+              <span class="font-mono text-mono-md text-ink">80x12 · 01:45</span>
+              <span class="font-mono text-mono-sm text-primary">NFC:EQ:001</span>
+            </div>
+          </div>
+        </section>
+
+      </div>
+
+      <!-- COLUNA 2: MOTIVO DE ETIQUETA & CARTÕES -->
+      <div class="space-y-5">
+
+        <!-- WORKOUT HERO TAG CARD -->
+        <section class="bg-surface border-2 border-ink rounded-card p-5 shadow-[3px_3px_0_#151B30] space-y-4">
+          <div class="flex items-center gap-2">
+            <span class="w-2.5 h-2.5 bg-volt border-2 border-ink inline-block"></span>
+            <span class="font-mono text-section-label uppercase text-ink">MOTIVO ETIQUETA (TAG)</span>
+          </div>
+
+          <article class="signal-gradient text-on-primary border-2 border-ink rounded-card shadow-[3px_3px_0_#151B30] pt-3 pb-4 px-4">
+            <div class="w-[46px] h-[11px] rounded-full bg-surface border-2 border-ink mx-auto mb-3" aria-hidden="true"></div>
+            <div class="flex items-start justify-between gap-2 pb-3 border-b-2 border-dashed border-white/40">
+              <div>
+                <span class="inline-block px-2 py-0.5 rounded-chip bg-volt text-ink border-[1.5px] border-ink font-mono text-chip-mono uppercase mb-1">TREINO A</span>
+                <h3 class="font-display text-headline-md text-white">Peito &amp; Tríceps</h3>
+              </div>
+              <span class="font-mono text-mono-sm text-white/90">48 MIN</span>
+            </div>
+            <div class="pt-3 flex items-center justify-between gap-2">
+              <div class="flex items-center gap-4">
+                <div>
+                  <span class="font-mono text-chip-mono uppercase text-white/80 block">SÉRIES</span>
+                  <span class="font-mono text-mono-md text-white">12/16</span>
+                </div>
+                <div>
+                  <span class="font-mono text-chip-mono uppercase text-white/80 block">VOLUME</span>
+                  <span class="font-mono text-mono-md text-white">4.2t</span>
+                </div>
+              </div>
+              <button type="button" class="bg-volt text-ink border-2 border-ink rounded-button px-3.5 py-2 shadow-[2px_2px_0_#151B30] font-body text-label-md font-bold">
+                Continuar
+              </button>
+            </div>
+          </article>
+
+          <!-- SCAN CARD -->
+          <article class="bg-card border-2 border-ink rounded-card shadow-[3px_3px_0_#151B30] pt-3 pb-4 px-4">
+            <div class="w-[46px] h-[11px] rounded-full bg-page-bg border-2 border-ink mx-auto mb-3" aria-hidden="true"></div>
+            <div class="flex items-center gap-3 pb-3 border-b-2 border-dashed border-divider">
+              <div class="w-11 h-11 rounded-full signal-gradient border-2 border-ink flex items-center justify-center shrink-0">
+                <svg viewBox="0 0 24 24" class="w-5 h-5 text-white" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                  <path d="M6 8.32a7.43 7.43 0 0 1 0 7.36"></path>
+                  <path d="M9.46 6.21a11.76 11.76 0 0 1 0 11.58"></path>
+                  <path d="M12.91 4.1a15.91 15.91 0 0 1 .01 15.8"></path>
+                  <path d="M16.37 2a20.16 20.16 0 0 1 0 20"></path>
+                </svg>
+              </div>
+              <div class="min-w-0 flex-1">
+                <span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-chip bg-tint text-primary border-[1.5px] border-dashed border-primary font-mono text-chip-mono">NFC:EQ:001</span>
+                <h4 class="font-display text-title-sm text-ink truncate mt-1">Supino Reto Máquina</h4>
+              </div>
+            </div>
+            <div class="pt-3 flex items-center justify-between">
+              <span class="font-meta text-meta-sm text-muted">Carga sugerida</span>
+              <span class="font-mono text-mono-md text-ink">82.5 kg</span>
+            </div>
+          </article>
+        </section>
+
+        <!-- LIST CARD -->
+        <section class="bg-surface border-2 border-ink rounded-card p-5 shadow-[3px_3px_0_#151B30] space-y-3">
+          <div class="flex items-center gap-2">
+            <span class="w-2.5 h-2.5 bg-volt border-2 border-ink inline-block"></span>
+            <span class="font-mono text-section-label uppercase text-ink">CARTÃO DE LISTA</span>
+          </div>
+
+          <div class="bg-card border-2 border-ink rounded-card shadow-[3px_3px_0_#151B30] divide-y-2 divide-dashed divide-divider overflow-hidden">
+            <div class="flex items-center justify-between gap-3 p-3.5">
+              <div class="flex items-center gap-3">
+                <div class="w-10 h-10 rounded-tile bg-muscle-chest-bg border-2 border-ink flex items-center justify-center shrink-0">
+                  <svg viewBox="0 0 24 24" class="w-5 h-5 text-muscle-chest-stroke" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M6 7v10M18 7v10M3 10v4M21 10v4M6 12h12"></path>
+                  </svg>
+                </div>
+                <div>
+                  <div class="font-display text-title-sm text-ink">Supino Inclinado</div>
+                  <div class="font-meta text-meta-sm text-muted">Peito · 3 séries</div>
+                </div>
+              </div>
+              <span class="font-mono text-mono-sm bg-subtle border-2 border-ink rounded-tile px-2.5 py-1 text-ink">70x10</span>
+            </div>
+
+            <div class="flex items-center justify-between gap-3 p-3.5">
+              <div class="flex items-center gap-3">
+                <div class="w-10 h-10 rounded-tile bg-muscle-back-bg border-2 border-ink flex items-center justify-center shrink-0">
+                  <svg viewBox="0 0 24 24" class="w-5 h-5 text-muscle-back-stroke" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M12 5v14M7 10l5-5 5 5"></path>
+                  </svg>
+                </div>
+                <div>
+                  <div class="font-display text-title-sm text-ink">Puxada Frente</div>
+                  <div class="font-meta text-meta-sm text-muted">Costas · 4 séries</div>
+                </div>
+              </div>
+              <span class="font-mono text-mono-sm signal-gradient text-white border-2 border-ink rounded-tile px-2.5 py-1 inline-flex items-center gap-1">
+                <svg viewBox="0 0 24 24" class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                  <path d="M18 2H6v7a6 6 0 0 0 12 0V2Z"></path>
+                  <path d="M4 22h16"></path>
+                </svg>
+                65x12
+              </span>
+            </div>
+          </div>
+        </section>
+
+      </div>
+
+      <!-- COLUNA 3: CONTROLES, CHIPS, INPUTS & NAVEGAÇÃO -->
+      <div class="space-y-5">
+
+        <!-- BOTÕES -->
+        <section class="bg-surface border-2 border-ink rounded-card p-5 shadow-[3px_3px_0_#151B30] space-y-3">
+          <div class="flex items-center gap-2">
+            <span class="w-2.5 h-2.5 bg-volt border-2 border-ink inline-block"></span>
+            <span class="font-mono text-section-label uppercase text-ink">BOTÕES &amp; PRESSÃO</span>
+          </div>
+          <div class="flex flex-wrap items-center gap-2.5">
+            <button type="button" class="signal-gradient text-white border-2 border-ink rounded-button px-4 py-2.5 shadow-[3px_3px_0_#151B30] font-body text-label-md font-bold">
+              Registrar série
+            </button>
+            <button type="button" class="bg-card text-ink border-2 border-ink rounded-button px-4 py-2.5 shadow-[3px_3px_0_#151B30] font-body text-label-md font-bold">
+              Histórico
+            </button>
+            <button type="button" class="bg-volt text-ink border-2 border-ink rounded-button px-3.5 py-2.5 translate-x-[3px] translate-y-[3px] shadow-none font-body text-label-md font-bold">
+              Pressionado
+            </button>
+            <span class="font-body text-label-md font-bold text-danger px-2">Encerrar treino</span>
+          </div>
+        </section>
+
+        <!-- CHIPS, SEGMENTED & WEEK STRIP -->
+        <section class="bg-surface border-2 border-ink rounded-card p-5 shadow-[3px_3px_0_#151B30] space-y-4">
+          <div class="flex items-center gap-2">
+            <span class="w-2.5 h-2.5 bg-volt border-2 border-ink inline-block"></span>
+            <span class="font-mono text-section-label uppercase text-ink">CHIPS &amp; SEMANA</span>
+          </div>
+
+          <div class="flex flex-wrap items-center gap-2">
+            <span class="px-3 py-1 rounded-tile bg-ink text-volt border-2 border-ink font-body text-label-md font-bold">Todos</span>
+            <span class="px-3 py-1 rounded-tile bg-card text-ink border-2 border-ink shadow-[2px_2px_0_#151B30] font-body text-label-md font-bold">Peito</span>
+            <span class="px-2.5 py-1 rounded-tile bg-subtle text-ink border-2 border-ink font-mono text-mono-sm">80x12</span>
+            <span class="px-2.5 py-1 rounded-chip bg-volt text-ink border-[1.5px] border-ink font-mono text-chip-mono">NOVO PR</span>
+          </div>
+
+          <!-- Segmented Control -->
+          <div class="inline-flex p-1 bg-card border-2 border-ink rounded-input shadow-[2px_2px_0_#151B30] gap-1">
+            <span class="px-3.5 py-1 rounded-tile bg-ink text-volt font-body text-label-md font-bold">Semana</span>
+            <span class="px-3.5 py-1 rounded-tile text-ink font-body text-label-md font-bold">Mês</span>
+            <span class="px-3.5 py-1 rounded-tile text-ink font-body text-label-md font-bold">Ano</span>
+          </div>
+
+          <!-- Week Strip -->
+          <div class="grid grid-cols-7 gap-1.5">
+            <div class="flex flex-col items-center py-1.5 rounded-tile bg-card border-2 border-ink shadow-[2px_2px_0_#151B30]">
+              <span class="font-mono text-[9px] text-muted">SEG</span>
+              <span class="font-mono text-mono-sm text-ink">08</span>
+            </div>
+            <div class="flex flex-col items-center py-1.5 rounded-tile bg-card border-2 border-ink shadow-[2px_2px_0_#151B30]">
+              <span class="font-mono text-[9px] text-muted">TER</span>
+              <span class="font-mono text-mono-sm text-ink">09</span>
+            </div>
+            <div class="flex flex-col items-center py-1.5 rounded-tile bg-card border-2 border-ink shadow-[2px_2px_0_#151B30]">
+              <span class="font-mono text-[9px] text-muted">QUA</span>
+              <span class="font-mono text-mono-sm text-ink">10</span>
+            </div>
+            <div class="flex flex-col items-center py-1.5 rounded-tile bg-volt border-2 border-ink shadow-[2px_2px_0_#151B30]">
+              <span class="font-mono text-[9px] text-ink">QUI</span>
+              <span class="font-mono text-mono-sm text-ink">11</span>
+            </div>
+            <div class="flex flex-col items-center py-1.5 rounded-tile bg-surface border-2 border-dashed border-divider">
+              <span class="font-mono text-[9px] text-muted">SEX</span>
+              <span class="font-mono text-mono-sm text-muted">12</span>
+            </div>
+            <div class="flex flex-col items-center py-1.5 rounded-tile bg-surface border-2 border-dashed border-divider">
+              <span class="font-mono text-[9px] text-muted">SÁB</span>
+              <span class="font-mono text-mono-sm text-muted">13</span>
+            </div>
+            <div class="flex flex-col items-center py-1.5 rounded-tile bg-surface border-2 border-dashed border-divider">
+              <span class="font-mono text-[9px] text-muted">DOM</span>
+              <span class="font-mono text-mono-sm text-muted">14</span>
+            </div>
+          </div>
+        </section>
+
+        <!-- INPUT & FLOATING NAV -->
+        <section class="bg-surface border-2 border-ink rounded-card p-5 shadow-[3px_3px_0_#151B30] space-y-5">
+          <div class="flex items-center gap-2">
+            <span class="w-2.5 h-2.5 bg-volt border-2 border-ink inline-block"></span>
+            <span class="font-mono text-section-label uppercase text-ink">INPUT &amp; NAVEGAÇÃO</span>
+          </div>
+
+          <!-- Input com foco indigo -->
+          <div class="bg-card border-2 border-ink rounded-input px-3.5 py-2.5 shadow-[2px_2px_0_#4559E8] flex items-center justify-between">
+            <span class="font-mono text-mono-md text-ink">80</span>
+            <span class="font-mono text-chip-mono text-primary uppercase">FOCO #4559E8</span>
+          </div>
+
+          <!-- Floating Bottom Nav -->
+          <div class="pt-5">
+            <nav aria-label="Navegação principal" class="bg-card border-2 border-ink rounded-nav shadow-[3px_3px_0_#151B30] px-1.5 py-1.5 grid grid-cols-5 items-center">
+              <div class="flex flex-col items-center gap-0.5">
+                <span class="w-7 h-6 rounded-tile bg-volt border-2 border-ink flex items-center justify-center">
+                  <svg viewBox="0 0 24 24" class="w-3.5 h-3.5 text-ink" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M3 10.5L12 3l9 7.5V20a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"></path>
+                  </svg>
+                </span>
+                <span class="font-body text-[10px] font-bold text-ink">Home</span>
+              </div>
+              <div class="flex flex-col items-center gap-0.5 text-muted">
+                <svg viewBox="0 0 24 24" class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                  <rect x="6" y="4" width="12" height="16" rx="2"></rect>
+                  <path d="M9 4V2h6v2M9 10h6M9 14h4"></path>
+                </svg>
+                <span class="font-body text-[10px]">Treinos</span>
+              </div>
+              <div class="flex flex-col items-center justify-center">
+                <div class="w-[54px] h-[54px] -mt-7 rounded-full signal-gradient border-2 border-ink shadow-[3px_3px_0_#151B30] ring-[5px] ring-surface flex items-center justify-center text-white">
+                  <svg viewBox="0 0 24 24" class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M6 8.32a7.43 7.43 0 0 1 0 7.36"></path>
+                    <path d="M9.46 6.21a11.76 11.76 0 0 1 0 11.58"></path>
+                    <path d="M12.91 4.1a15.91 15.91 0 0 1 .01 15.8"></path>
+                    <path d="M16.37 2a20.16 20.16 0 0 1 0 20"></path>
+                  </svg>
+                </div>
+                <span class="font-mono text-[9px] text-ink mt-0.5">NFC</span>
+              </div>
+              <div class="flex flex-col items-center gap-0.5 text-muted">
+                <svg viewBox="0 0 24 24" class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                  <path d="M3 20h18M7 16v-4M12 16V8M17 16v-7"></path>
+                </svg>
+                <span class="font-body text-[10px]">Evolução</span>
+              </div>
+              <div class="flex flex-col items-center gap-0.5 text-muted">
+                <svg viewBox="0 0 24 24" class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                  <circle cx="12" cy="8" r="4"></circle>
+                  <path d="M4 20c0-3.5 3.6-6 8-6s8 2.5 8 6"></path>
+                </svg>
+                <span class="font-body text-[10px]">Perfil</span>
+              </div>
+            </nav>
+          </div>
+        </section>
+
+      </div>
+
+    </div>
+  </div>
+
+
+</body></html>
