@@ -167,6 +167,6 @@ Escolher **apenas um** de [ideias/02-saas/catalogo.md](ideias/02-saas/catalogo.m
 | Item | Motivo |
 |---|---|
 | Beatspan | v1 concluída e lançada. A próxima rodada é expansão de produto (código em [github.com/DaviBorgesSistemas/Beatspan](https://github.com/DaviBorgesSistemas/Beatspan); ver o [roadmap](https://github.com/DaviBorgesSistemas/Beatspan/blob/HEAD/docs/ROADMAP_PROXIMAS_VERSOES.md)), não "terminar o que falta" |
-| Progride | Desafios de treino em casa; talvez um dia. Em [projects-docs/progride/](projects-docs/progride/). Sem `DOCUMENTACAO.md` e não testado num navegador real; se voltar, avaliar se vira evolução do Evolift |
+| Progride | Desafios de treino em casa; talvez um dia. Em [projects-docs/progride/](projects-docs/progride/). Com `DOCUMENTACAO.md`; fluxo testado em Chromium (2026-12-18) mas não num celular real; se voltar, avaliar se vira evolução do Evolift |
 | ERP/CRM Node.js | Guia de padrões genérico, sem identidade de produto própria ([ideias/03-arquitetura/erp-crm-nodejs.md](ideias/03-arquitetura/erp-crm-nodejs.md)) |
 | Trilha de apps Flutter (1-15) | Pré-requisito de prática, roda em paralelo, não é projeto principal ([ideias/01-estudo/trilha-flutter.md](ideias/01-estudo/trilha-flutter.md)) |

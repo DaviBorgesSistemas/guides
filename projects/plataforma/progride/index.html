@@ -1,6 +1,6 @@
 <!doctype html><html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Progride — desafios de treino em casa · Progride</title><link rel="stylesheet" href="../_static/app.css">
-<style>:root{--accent:#6c3ce0}html[data-theme=dark]{--accent:#6c3ce0}</style>
+<style>:root{--accent:#6c3ce0}html[data-theme=dark]{--accent:#8b63f0}</style>
 <script>(function(){var t=localStorage.getItem('pd-theme')||(matchMedia('(prefers-color-scheme:dark)').matches?'dark':'light');document.documentElement.dataset.theme=t})()</script></head><body class="proj"><header class="top"><a class="brand" href="../index.html"><span class="dot"></span>Projetos</a>
 <div class="search"><input id="q" type="search" placeholder="Buscar em todos os projetos…" autocomplete="off"><div id="res" hidden></div></div>
 <button id="theme" type="button" title="Alternar claro/escuro">◐</button></header>
@@ -22,7 +22,7 @@
 </tr>
 <tr>
 <td>Atualizado em</td>
-<td>2026-12-10</td>
+<td>2026-12-18</td>
 </tr>
 <tr>
 <td>Plataforma</td>
@@ -38,7 +38,7 @@
 </tr>
 </tbody></table></div>
 <blockquote>
-<p><strong>Fonte:</strong> os dois arquivos HTML, lidos pelo código (as telas são montadas por JavaScript, então li os dados, as funções de plano e o armazenamento, não cada tela renderizada). <strong>Nunca foi testado num navegador real</strong>, segundo a <span class="ext" title="Este arquivo fica fora da plataforma">ORDEM-PROJETOS.md</span>, e este documento também não o abriu num navegador. O projeto está pausado: &quot;talvez um dia&quot;. Se voltar, avaliar se vira uma evolução do <span class="ext" title="Este arquivo fica fora da plataforma">Evolift</span>. A triagem da seção 2 é <strong>proposta</strong>.</p>
+<p><strong>Fonte:</strong> os dois arquivos HTML. Em 2026-12-18 o fluxo novo (teste, orientações, treino, histórico, configurações, tema escuro, reinício, exportar CSV) foi percorrido em Chromium sem erros de console; <strong>continua sem teste num celular real</strong>. A revisão de 2026-12-18 usou como referência de fluxo as telas de um app de treino de terceiros (só estrutura, com textos próprios; sem copiar arte nem marca). O projeto está pausado: &quot;talvez um dia&quot;. Se voltar, avaliar se vira uma evolução do <span class="ext" title="Este arquivo fica fora da plataforma">Evolift</span>. A triagem da seção 2 é <strong>proposta</strong>.</p>
 </blockquote>
 <h2 id="1-visão">1. Visão<a class="anchor" href="#1-visão" aria-label="link para esta seção">#</a></h2>
 <p><strong>Em uma frase:</strong> escolher um desafio (100 flexões, 50 barras, 300 agachamentos, 300 abdominais, correr 40 minutos ou alongar), fazer o teste inicial e seguir um plano progressivo de séries, com cronômetro de descanso e acompanhamento do progresso.</p>
@@ -86,9 +86,39 @@
 <td>Feito no protótipo</td>
 </tr>
 <tr>
-<td>Notificação de lembrete de treino</td>
+<td>Lembrete de treino (dias e horário, aviso no Início)</td>
+<td>depois</td>
+<td>Feito no protótipo; notificação no aparelho não existe</td>
+</tr>
+<tr>
+<td>Antes de começar (4 orientações após o teste) e Reiniciar programa</td>
+<td>essencial</td>
+<td>Feito no protótipo</td>
+</tr>
+<tr>
+<td>Configurações: tema claro/escuro/automático, lembretes, exportar CSV e backup, apagar dados, FAQ e privacidade</td>
+<td>depois</td>
+<td>Feito no protótipo</td>
+</tr>
+<tr>
+<td>Estatísticas com tempo total, séries de cada treino e exportar CSV</td>
+<td>essencial</td>
+<td>Feito no protótipo</td>
+</tr>
+<tr>
+<td>Exercícios extras (tríceps no banco, elevação de pernas, paralelas, afundos, burpees, prancha, pular corda) e treinos de circuito</td>
 <td>depois</td>
 <td>Não existe</td>
+</tr>
+<tr>
+<td>Login e Premium</td>
+<td>depois</td>
+<td>Fora do escopo: o projeto é sem conta</td>
+</tr>
+<tr>
+<td>Saúde (peso, altura, Health Connect) e calorias</td>
+<td>depois</td>
+<td>Não existe; calorias ficam de fora até haver peso e altura</td>
 </tr>
 <tr>
 <td>Conta e sincronização entre aparelhos</td>
@@ -103,7 +133,7 @@
 </tbody></table></div>
 <p><strong>MVP:</strong> o que o protótipo já entrega. <strong>Pronto quando</strong> os dois arquivos forem testados num celular real e a decisão entre Progride e &quot;evolução do Evolift&quot; for tomada.</p>
 <h2 id="3-telas-e-fluxos">3. Telas e fluxos<a class="anchor" href="#3-telas-e-fluxos" aria-label="link para esta seção">#</a></h2>
-<p>Seis telas no <code>index.html</code> (<code>s-home</code>, <code>s-progs</code>, <code>s-prog</code>, <code>s-sess</code>, <code>s-stats</code>, <code>s-tips</code>), com navegação inferior de quatro abas.</p>
+<p>Oito telas no <code>index.html</code> (<code>s-home</code>, <code>s-progs</code>, <code>s-prog</code>, <code>s-sess</code>, <code>s-stats</code>, <code>s-tips</code>, <code>s-conf</code>, <code>s-prep</code>), com navegação inferior de quatro abas e o botão Treinar; Configurações abre pela engrenagem do Início.</p>
 <div class="tw"><table>
 <thead>
 <tr>
@@ -121,7 +151,11 @@
 </tr>
 <tr>
 <td>Programa</td>
-<td>Ler a descrição, fazer o teste de máximo (ou escolher o nível de corrida), iniciar e ver o plano por semana e dia</td>
+<td>Ler a descrição, fazer o teste de máximo (ou escolher o nível de corrida), iniciar e ver o plano por semana e dia; mostra as séries do próximo treino (<code>8 · 9 · 7 · 8 · 10+</code>) e o botão Reiniciar programa</td>
+</tr>
+<tr>
+<td>Antes de começar</td>
+<td>Aparece depois de gerar o plano: descansar 1 ou 2 dias, treinar em dias alternados, respeitar o descanso, fazer o máximo na última série; também abre pelo programa</td>
 </tr>
 <tr>
 <td>Treinar (sessão)</td>
@@ -129,20 +163,28 @@
 </tr>
 <tr>
 <td>Progresso</td>
-<td>Ver estatísticas e o histórico de treinos</td>
+<td>Ver tempo total, repetições e treinos, o andamento de cada plano e o histórico (séries, tempo e total), com exportar CSV</td>
+</tr>
+<tr>
+<td>Configurações</td>
+<td>Tema, lembretes, exportar histórico (CSV) ou backup (JSON), apagar dados, perguntas frequentes, privacidade e termos</td>
 </tr>
 <tr>
 <td>Dicas</td>
 <td>Ler técnica, versão mais fácil, respiração e erros comuns de cada programa</td>
 </tr>
 </tbody></table></div>
-<p>O <code>site.html</code> é a versão em página larga do mesmo app: menu com hambúrguer, rotas por <code>#hash</code> e as mesmas funções de plano e sessão.</p>
+<p>O <code>site.html</code> é a versão em página larga do mesmo app: menu com hambúrguer, rotas por <code>#hash</code> (incluindo <code>#/config</code> e <code>#/antes/&lt;desafio&gt;</code>) e as mesmas funções de plano e sessão.</p>
 <p><strong>Fluxo principal</strong></p>
 <pre class="mermaid" data-src="flowchart LR
     A[&quot;Escolher o desafio&quot;] --&gt; B[&quot;Teste de máximo ou nível de corrida&quot;] --&gt; C[&quot;Plano de 3 treinos por semana&quot;] --&gt; D[&quot;Sessão guiada com cronômetro&quot;] --&gt; E[&quot;Registro, sequência e progresso&quot;]
-    E --&gt; C">flowchart LR
+    E --&gt; C
+    B -.-&gt; P[&quot;Antes de começar&quot;] -.-&gt; C
+    C -.-&gt; R[&quot;Reiniciar programa&quot;] -.-&gt; B">flowchart LR
     A[&quot;Escolher o desafio&quot;] --&gt; B[&quot;Teste de máximo ou nível de corrida&quot;] --&gt; C[&quot;Plano de 3 treinos por semana&quot;] --&gt; D[&quot;Sessão guiada com cronômetro&quot;] --&gt; E[&quot;Registro, sequência e progresso&quot;]
-    E --&gt; C</pre>
+    E --&gt; C
+    B -.-&gt; P[&quot;Antes de começar&quot;] -.-&gt; C
+    C -.-&gt; R[&quot;Reiniciar programa&quot;] -.-&gt; B</pre>
 <h2 id="4-regras-de-negócio">4. Regras de negócio<a class="anchor" href="#4-regras-de-negócio" aria-label="link para esta seção">#</a></h2>
 <p>Extraídas do código (<code>repPlan</code>, <code>runPlan</code>, <code>flexPlan</code>, <code>level</code>, <code>streak</code>).</p>
 <ol>
@@ -154,10 +196,14 @@
 <li><strong>Alongamento:</strong> 4 semanas × 3 rotinas (Despertar, Pós-treino e Antes de dormir); cada posição dura <code>20 + 5 × semana</code> segundos e as unilaterais são repetidas dos dois lados.</li>
 <li><strong>Progresso</strong> de repetições = melhor teste ÷ meta; nos demais, treinos feitos ÷ treinos do ciclo.</li>
 <li><strong>Sequência</strong> conta dias seguidos com treino; se hoje ainda não treinou, a contagem parte de ontem.</li>
-<li><strong>Persistência:</strong> tudo em <code>localStorage</code> na chave <code>progride.v1</code> (<code>p</code> por programa e <code>log</code> de treinos).</li>
+<li><strong>Persistência:</strong> tudo em <code>localStorage</code> na chave <code>progride.v1</code> (<code>p</code> por programa, <code>log</code> de treinos e <code>cfg</code> com os ajustes).</li>
+<li><strong>Reiniciar programa:</strong> volta à primeira semana (<code>on</code> falso, <code>done</code> e <code>start</code> zerados) e exige refazer o teste ou o nível; <code>tests</code> e <code>log</code> são mantidos, então as estatísticas não se perdem. Pede confirmação.</li>
+<li><strong>Histórico:</strong> cada treino guarda <code>sets</code> (séries feitas, só nos de repetições) e <code>sec</code> (segundos, do início ao fim da sessão). O tempo total soma <code>sec</code>; treinos antigos, sem <code>sec</code>, contam zero.</li>
+<li><strong>Lembrete:</strong> com o lembrete ligado e hoje entre os dias marcados (padrão seg, qua e sex, 18:00), o Início mostra um aviso até haver um treino no dia. É só um aviso na página.</li>
+<li><strong>Tema:</strong> <code>auto</code> segue <code>prefers-color-scheme</code>; <code>light</code> e <code>dark</code> forçam. A escolha fica em <code>cfg.theme</code>.</li>
 </ol>
 <h2 id="5-dados-e-arquitetura">5. Dados e arquitetura<a class="anchor" href="#5-dados-e-arquitetura" aria-label="link para esta seção">#</a></h2>
-<p>Sem backend. Um objeto <code>PR</code> descreve os 6 programas (id, nome, tipo <code>reps</code>, <code>run</code> ou <code>flex</code>, meta, unidade e cor, descrição, teste e dica de técnica), mais as tabelas <code>RUN</code>, <code>FLEX</code> e <code>TIPS</code>. Funções puras montam o plano (<code>plan</code>) e uma máquina de sessão cuida do cronômetro, do descanso e do bipe. Ícones em SVG de traço desenhados no próprio código. As duas páginas repetem o mesmo código, o que é uma duplicação a resolver se o projeto voltar.</p>
+<p>Sem backend. Um objeto <code>PR</code> descreve os 6 programas (id, nome, tipo <code>reps</code>, <code>run</code> ou <code>flex</code>, meta, unidade e cor, descrição, teste e dica de técnica), mais as tabelas <code>RUN</code>, <code>FLEX</code> e <code>TIPS</code>. Funções puras montam o plano (<code>plan</code>) e uma máquina de sessão cuida do cronômetro, do descanso e do bipe. O bloco &quot;v2&quot; (configurações, tema, lembrete, CSV, diálogo de confirmação, orientações) é o mesmo texto nos dois HTML. Ícones em SVG de traço desenhados no próprio código. As duas páginas repetem o mesmo código, o que é uma duplicação a resolver se o projeto voltar.</p>
 <h2 id="6-identidade-visual">6. Identidade visual<a class="anchor" href="#6-identidade-visual" aria-label="link para esta seção">#</a></h2>
 <p><strong>Estilo:</strong> roxo e magenta em degradê sobre fundo lilás claro, cartões brancos arredondados, Poppins no texto e DM Mono nos números. As duas páginas ganharam cartões com fio de 1px e sombras em camadas, rótulos em caixa-alta e animações (troca de tela com direção, entrada em cascata, contadores, barras que crescem, anel do timer, revelação ao rolar no site, <code>prefers-reduced-motion</code>); o protótipo mobile tem, em telas largas, painel lateral da marca com atalhos.</p>
 <p><img src="assets/logo.svg" alt="O logo do Progride" loading="lazy"></p>
@@ -182,6 +228,14 @@
 <td><code>#1b1530</code> / <code>#8e89a3</code></td>
 </tr>
 <tr>
+<td>Escuro: fundo / cartão</td>
+<td><code>#120e1f</code> / <code>#231c3d</code> (superfícies <code>#1a1530</code> e <code>#2b2349</code>)</td>
+</tr>
+<tr>
+<td>Escuro: texto / apagado</td>
+<td><code>#f3effc</code> / <code>#a29cbb</code></td>
+</tr>
+<tr>
 <td>Estados</td>
 <td><code>#e5487d</code> (rosa), <code>#f29a2e</code> (âmbar), <code>#1fb57a</code> (verde), <code>#3d7bf2</code> (azul)</td>
 </tr>
@@ -190,6 +244,7 @@
 <td>Poppins (400 a 700) e DM Mono</td>
 </tr>
 </tbody></table></div>
+<p><strong>Tema claro e escuro:</strong> o seletor em Configurações (automático, claro, escuro) troca as variáveis de fundo, cartão e texto via <code>html[data-theme=dark]</code>; no escuro, o tom claro de cada exercício vira a própria cor a 20% de opacidade. Os tokens escuros estão em <a href="design/design.json">design/design.json</a>.</p>
 <p><strong>Tema por exercício:</strong> ao abrir um desafio ou treinar, o app e o site trocam a cor de destaque (botões, degradê, anel, brilho de fundo) pela do exercício; nas demais telas volta o roxo. No código, <code>THEMES</code> e <code>theme()</code> (nos dois HTML) trocam as variáveis <code>--acc</code>, <code>--acc2</code>, <code>--grad</code>, <code>--tint</code>, <code>--accrgb</code> e <code>--acc2rgb</code>.</p>
 <div class="tw"><table>
 <thead>
@@ -261,7 +316,8 @@
 <h2 id="9-pontos-em-aberto">9. Pontos em aberto<a class="anchor" href="#9-pontos-em-aberto" aria-label="link para esta seção">#</a></h2>
 <ul>
 <li><input disabled="" type="checkbox"> Decidir entre manter o Progride e fundi-lo ao Evolift.</li>
-<li><input disabled="" type="checkbox"> Testar no navegador e no celular; nada foi verificado em execução.</li>
+<li><input disabled="" type="checkbox"> Testar no celular real; o fluxo novo só foi percorrido em Chromium no computador.</li>
+<li><input disabled="" type="checkbox"> Decidir se vale ter notificação de lembrete (exige app instalado ou PWA) e os exercícios extras da referência.</li>
 <li><input disabled="" type="checkbox"> Unificar <code>index.html</code> e <code>site.html</code>, que repetem o mesmo código.</li>
 <li><input disabled="" type="checkbox"> Os planos de treino não foram validados por um profissional (o aviso nas páginas diz que são referência geral); decidir se revisa.</li>
 <li><input disabled="" type="checkbox"> Aprovar o logo proposto.</li>
@@ -277,15 +333,15 @@
 </thead>
 <tbody><tr>
 <td><a href="prototipo/index.html" target="_blank" rel="noopener">prototipo/index.html</a></td>
-<td>Protótipo em moldura de celular, 6 telas, ~64 KB</td>
+<td>Protótipo em moldura de celular, 8 telas</td>
 </tr>
 <tr>
 <td><a href="prototipo/site.html" target="_blank" rel="noopener">prototipo/site.html</a></td>
-<td>Versão em site responsivo, mesmo motor, ~73 KB</td>
+<td>Versão em site responsivo, mesmo motor</td>
 </tr>
 <tr>
 <td><a href="STITCH-PROMPTS.html">STITCH-PROMPTS.md</a></td>
-<td>Design system e 7 prompts de tela para o Google Stitch</td>
+<td>Design system e 11 prompts de tela para o Google Stitch</td>
 </tr>
 <tr>
 <td><a href="assets/">assets/</a></td>
