@@ -1,0 +1,25 @@
+<!DOCTYPE html><html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Certificado</title><link rel="stylesheet" href="shell.css">
+<link rel="stylesheet" href="layout.css"></head>
+<body data-page="inicio"><main class="tw-wrap tw-page"><h1 class="tw-title">Certificado</h1>
+<section class="card-s no-print"><p class="mut">Este certificado é pessoal, gerado neste navegador a partir do seu progresso. Não é um diploma oficial.</p>
+<div class="mrow"><label>Seu nome <input id="cName" type="text" maxlength="60" placeholder="Nome completo" style="border:1px solid var(--line);border-radius:999px;padding:10px 16px;background:var(--panel);color:var(--ink);font:inherit"></label>
+<button class="mlink" id="cTin" type="button">Curso de whistle</button><button class="mlink" id="cLow" type="button">Curso de low whistle</button><button class="mlink" id="cExt" type="button">Curso extra</button><button class="mplay" id="cPrn" type="button">Imprimir ou salvar em PDF</button></div>
+<p id="cSt" class="mut" aria-live="polite"></p></section>
+<section class="cert" id="cert" hidden><div class="ci"><p class="ck">Tin whistle · a flauta irlandesa</p><h2 id="cTitle"></h2><p>Certificamos que</p><p class="cn" id="cN"></p><p id="cTxt"></p><p class="cd" id="cD"></p></div></section>
+</main>
+<script>
+(function(){var $=function(i){return document.getElementById(i)},w='tin',TOT={tin:81,low:20,extra:13};
+function cnt(k){var n=0;try{var a=JSON.parse(localStorage.getItem(k)||'[]');n=Array.isArray(a)?a.length:0}catch(e){}return n}
+function upd(){var f=w==='tin'?cnt('escola-som'):w==='low'?cnt('tw-low-done'):cnt('tw-extra-done'),t=TOT[w],c=$('cert');$('cSt').textContent=(w==='tin'?'Curso de whistle':w==='low'?'Curso de low whistle':'Curso extra')+': '+f+' de '+t+' lições concluídas.'+(f>=t?'':' O certificado completo aparece ao concluir todas as lições; antes disso ele mostra seu progresso.');
+ $('cTitle').textContent=f>=t?'Certificado de conclusão':'Certificado de progresso';
+ $('cN').textContent=$('cName').value.trim()||'Seu nome aqui';
+ $('cTxt').textContent=(f>=t?'concluiu':'concluiu '+f+' de '+t+' lições d')+(f>=t?' o ':'o ')+(w==='tin'?'curso de tin whistle':w==='low'?'curso de low whistle':'curso extra')+(f>=t?' desta plataforma, com '+t+' lições.':' desta plataforma.');
+ $('cD').textContent=new Date().toLocaleDateString('pt-BR',{day:'numeric',month:'long',year:'numeric'});c.hidden=false}
+function set(x){w=x;upd()}
+$('cTin').onclick=function(){set('tin');location.hash='#tin'};$('cLow').onclick=function(){set('low');location.hash='#low'};$('cExt').onclick=function(){set('extra');location.hash='#extra'};
+$('cName').oninput=upd;$('cPrn').onclick=function(){upd();window.print()};
+set(location.hash==='#low'?'low':location.hash==='#extra'?'extra':'tin');})();
+</script><script src="shell.js"></script>
+<script src="i18n.js"></script>
+<script src="config.js"></script>
+<script src="sync.js"></script></body></html>

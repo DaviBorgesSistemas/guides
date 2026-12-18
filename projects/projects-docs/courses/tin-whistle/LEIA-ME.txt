@@ -1,0 +1,57 @@
+Tin whistle: plataforma (HTML, CSS e JavaScript puros, sem build)
+==================================================================
+
+PASTAS
+  tin-whistle/   o site (estático: pode ir para qualquer hospedagem)
+  servidor/      a configuração do servidor de contas (PocketBase)
+
+1) ABRIR O SITE NO VS CODE (sem login)
+  - Abra a pasta tin-whistle no VS Code, instale a extensão "Live Server"
+    e clique em "Go Live" com index.html aberto.
+  - Sem servidor de contas, o progresso fica salvo só no navegador.
+
+2) LIGAR O LOGIN (e-mail e senha, progresso por pessoa)
+  O site não guarda senhas. Quem guarda as contas e o progresso é o PocketBase,
+  um programa único (com banco SQLite dentro) que você roda no seu servidor.
+
+  a. Baixe o PocketBase para o seu sistema em https://pocketbase.io/docs/
+     e coloque o executável dentro da pasta servidor/, ao lado de pb_migrations/.
+  b. Dentro de servidor/ rode:   ./pocketbase serve
+     (no Windows:  pocketbase.exe serve)
+     Ele aplica sozinho o arquivo de pb_migrations e cria a coleção
+     "tw_progress": um registro por pessoa, que só a própria pessoa lê e grava.
+  c. Abra http://127.0.0.1:8090/_/ e crie o seu usuário administrador.
+     (O cadastro das pessoas do site é feito pela tela "Criar conta" do próprio site.)
+  d. Abra tin-whistle/config.js e coloque o endereço:
+        window.TW_BACKEND = { url: 'http://127.0.0.1:8090' };
+     Recarregue o site: o ícone de nuvem no canto abre "Entrar / Criar conta".
+
+3) COLOCAR NO AR
+  - O site (pasta tin-whistle) vai para qualquer hospedagem estática.
+  - O PocketBase precisa de um servidor que fique ligado (uma VPS pequena serve),
+    com HTTPS. Uma forma simples é usar o Caddy na frente dele.
+  - No config.js use o endereço HTTPS público do PocketBase, sem barra no final.
+  - Restrinja quem pode falar com o servidor, trocando o comando por:
+        ./pocketbase serve --http=0.0.0.0:8090 --origins="https://www.seusite.com.br"
+  - "Esqueci a senha" e a confirmação de e-mail só funcionam depois de configurar
+    um servidor de e-mail (SMTP) em Configurações > Mail, no painel do PocketBase.
+  - Backup: copie a pasta pb_data (fica ao lado do executável) com regularidade.
+    Ela guarda as contas e o progresso de todo mundo.
+
+4) COMO FUNCIONA
+  - O navegador continua sendo a cópia principal (funciona sem internet).
+    Ao entrar, o progresso é mesclado com o da conta: dias praticados e calendário
+    só somam, nada se perde entre aparelhos.
+  - Se outra pessoa entrar no mesmo navegador, o progresso local da anterior é
+    limpo antes, para não misturar contas. "Sair e limpar este navegador" faz o
+    mesmo ao sair (use em aparelho compartilhado).
+  - O token de sessão e os controles da sincronização (chaves que começam com
+    tw-sync-) não entram no backup exportado.
+  - Para trocar o PocketBase por outro servidor, só a seção "armazenamentos" do
+    arquivo sync.js precisa mudar (as funções getAll, put e wipe).
+
+OBSERVAÇÕES
+  - Os downloads usam "claude.use('downloads')" quando está dentro do Claude, com
+    plano B por Blob; fora do Claude funcionam pelo plano B.
+  - Créditos: cabeça e bocal baseados no Qwistle (Lindstruments, CC BY-SA);
+    melodias da The Session (ODbL).

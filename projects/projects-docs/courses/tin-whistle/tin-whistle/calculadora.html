@@ -1,0 +1,1011 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Calculadora de Tin Whistle</title>
+<meta name="claude:search" content="Calculadora interativa para projetar flautas tin whistle: escolhe tipo (high, tin, low whistle) e afinação e mostra o comprimento do tubo, medidas do apito e posição e diâmetro dos seis furos, com desenho em escala, tabela copiável e tom de referência. Parecido com calculadoras de flauta e de instrumentos de sopro.">
+<style>
+:root{--bg:#f6f2ea;--card:#fffdf8;--ink:#2a2420;--mut:#7a6f64;--line:#e3dccd;--acc:#a8641f;--acc2:#c98a3c;--accbg:#f3e6d2;--ok:#2f6b4f;--warn:#9a4a12;--warnbg:#fbeedd}
+@media(prefers-color-scheme:dark){:root{--bg:#1a1714;--card:#231f1b;--ink:#efe8dc;--mut:#a39787;--line:#3a332b;--acc:#e0a050;--acc2:#c98a3c;--accbg:#3a2f20;--ok:#7fc3a0;--warn:#e9a56a;--warnbg:#3a2a1a}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+#cslice td,#cslice th{white-space:normal;text-align:left;vertical-align:top}
+#vLeg .chip{border:1px solid var(--line);border-radius:999px;padding:3px 10px;font-size:12px;cursor:pointer;display:inline-flex;align-items:center;gap:6px;background:var(--card);color:var(--ink)}
+#vLeg .chip i{width:10px;height:10px;border-radius:50%;display:inline-block}
+#vLeg .chip.off{opacity:.4;text-decoration:line-through}
+</style>
+<link rel="stylesheet" href="shell.css">
+<link rel="stylesheet" href="layout.css">
+<style id="theme-platform">
+:root{--bg:#f1e8d1;--card:#fffaf0;--ink:#1a2b21;--mut:#6c6850;--line:#e2d5b4;--acc:#1f6b45;--acc2:#a9772f;--accbg:#f6edd5;--ok:#2d7a4f;--warn:#9a5a14;--warnbg:#f8e5c4;--shadow-s:0 8px 22px rgba(80,55,15,.11),0 1px 2px rgba(80,55,15,.08)}
+body{background:var(--bg)!important;color:var(--ink)}
+.wrap{max-width:1180px!important;margin:0 auto!important;padding:18px 20px 48px!important}
+.card{border:0;border-radius:30px;padding:24px 26px;box-shadow:var(--shadow-s)}
+h1{font-weight:700;letter-spacing:-.02em;font-size:2rem;color:var(--ink)}
+.sub{color:var(--mut)!important}
+.card h2{text-transform:none;letter-spacing:0;font-size:1.2rem;font-weight:700;color:var(--ink)}
+.btn{border:0!important;background:#efe5c9;border-radius:999px;padding:8px 16px;color:var(--ink)}
+.btn:hover{background:#eadfc2}
+.btn.on{background:#ecd08c!important;color:var(--ink)!important}
+.tile{border-radius:22px;background:#edc9b5!important}
+.tile:nth-child(4n+2){background:#ecd08c!important}.tile:nth-child(4n+3){background:#f2dcae!important}.tile:nth-child(4n+4){background:#c5d9c0!important}
+.tile span{color:#54503a}
+input[type=number],select{border:0;background:#f9f2df;border-radius:14px}
+.tag{background:#ecd08c;color:var(--ink)}
+.warn{background:var(--warnbg);color:var(--warn)}
+@media(max-width:640px){.wrap{padding:14px 14px 40px!important}}
+@media(min-width:1400px){.wrap{max-width:1280px!important}}
+#cR h2{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+#cR .rtog{margin-left:auto;width:32px;height:32px;border-radius:50%;border:1px solid var(--line);background:transparent;color:var(--ink);font-size:16px;line-height:1;cursor:pointer;transition:transform .15s}
+#cR .rtog:hover{background:var(--accbg)}
+#cR.min .rtog{transform:rotate(90deg)}
+#cR.min #rbody{display:none}
+#cR.min h2{margin-bottom:0}
+@media(min-width:1024px){
+.wrap{display:grid!important;grid-template-columns:minmax(0,1.05fr) minmax(0,1fr);column-gap:20px;align-items:start}
+.wrap>h1,.wrap>.sub{grid-column:1/-1}
+.wrap>.card{grid-column:1/-1}
+#cA{grid-column:1!important;grid-row:3}#cB{grid-column:1!important;grid-row:4}
+#cR{grid-column:2!important;grid-row:3/span 2;position:sticky;top:84px}
+}
+html[data-theme=dark]{--bg:#0d1711;--card:#16271e;--ink:#f1e8cf;--mut:#b4b49a;--line:#2b4033;--acc:#e3b95f;--acc2:#e3b95f;--accbg:#1d3226;--ok:#8fd3a5;--warn:#f0b27a;--warnbg:#3b2d1c;--shadow-s:0 8px 22px rgba(0,0,0,.4)}
+html[data-theme=dark] body{background:var(--bg)!important;color:var(--ink)}
+html[data-theme=dark] .btn{background:#1f3328;color:var(--ink)}html[data-theme=dark] .btn:hover{background:#27402f}
+html[data-theme=dark] .btn.on{background:#55421a!important;color:#f1e8cf!important}
+html[data-theme=dark] .tile{background:#4f3526!important}html[data-theme=dark] .tile:nth-child(4n+2){background:#55421a!important}html[data-theme=dark] .tile:nth-child(4n+3){background:#4a4125!important}html[data-theme=dark] .tile:nth-child(4n+4){background:#2b4d3a!important}
+html[data-theme=dark] .tile span{color:#d9d0b4}
+html[data-theme=dark] input[type=number],html[data-theme=dark] select,html[data-theme=dark] input[type=text]{background:#1f3328;color:var(--ink)}
+html[data-theme=dark] .tag{background:#55421a;color:#f1e8cf}
+html[data-theme=dark] .sub{color:#b4b49a!important}
+</style>
+
+</head>
+<body data-page="construir">
+<style>
+.wrap{max-width:1040px;margin:0 auto;padding:20px 16px 48px}
+h1{font-size:26px;margin:4px 0 2px;letter-spacing:-.01em}
+.sub{color:var(--mut);margin:0 0 18px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:16px;margin-bottom:14px}
+h2{font-size:15px;margin:0 0 10px;text-transform:uppercase;letter-spacing:.06em;color:var(--mut);font-weight:600}
+.row{display:flex;flex-wrap:wrap;gap:8px}
+.btn{border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:8px;padding:7px 12px;cursor:pointer;font:inherit}
+.btn:hover{border-color:var(--acc)}
+.btn.on{background:var(--acc);border-color:var(--acc);color:#fff}
+.keys .btn{min-width:54px;text-align:center;padding:5px 8px;line-height:1.2}
+.keys .btn small{display:block;font-size:11px;opacity:.75}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;margin-top:12px}
+label{display:block;font-size:12px;color:var(--mut)}
+input[type=number],select{width:100%;margin-top:3px;padding:7px 8px;border:1px solid var(--line);border-radius:8px;background:var(--bg);color:var(--ink);font:inherit}
+input:disabled{opacity:.6}
+.chk{display:flex;gap:8px;align-items:center;margin-top:12px;color:var(--ink);font-size:14px}
+.tiles{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:10px}
+.tile{background:var(--accbg);border-radius:10px;padding:10px 12px}
+.tile b{display:block;font-size:22px;font-variant-numeric:tabular-nums}
+.tile span{font-size:12px;color:var(--mut)}
+.tag{display:inline-block;background:var(--accbg);color:var(--acc);border-radius:99px;padding:2px 10px;font-size:13px;font-weight:600}
+.scroll{overflow-x:auto}
+table{border-collapse:collapse;width:100%;min-width:640px;font-variant-numeric:tabular-nums}
+th,td{padding:8px 10px;border-bottom:1px solid var(--line);text-align:right;white-space:nowrap}
+th:first-child,td:first-child,th:nth-child(2),td:nth-child(2){text-align:left}
+th{font-size:12px;color:var(--mut);font-weight:600}
+td.hl{font-weight:700;color:var(--acc)}
+.play{border:1px solid var(--line);background:none;border-radius:6px;cursor:pointer;color:var(--acc);padding:2px 8px}
+.warn{background:var(--warnbg);color:var(--warn);border-radius:8px;padding:8px 12px;margin:10px 0 0;font-size:14px}
+.note{color:var(--mut);font-size:13px;margin:10px 0 0}
+svg text{font-family:system-ui,sans-serif}
+details summary{cursor:pointer;color:var(--acc);margin-top:12px}
+ol.tips{margin:6px 0 0;padding-left:20px}
+ol.tips li{margin:4px 0}
+</style>
+
+<div class="wrap">
+<h1>Calculadora de Tin Whistle</h1>
+<p class="sub">Escolha o tipo e a afinação: o programa calcula o tubo, o bocal e a posição e o tamanho dos seis furos.</p>
+
+<div class="card" id="cA">
+<h2>Tipo e afinação</h2>
+<div class="row" id="presets"></div>
+<div style="margin-top:12px" class="row keys" id="keys"></div>
+<label class="chk" id="keyrow"><input type="checkbox" id="usekeys"> <span><b>Chaves (claves) nos furos que o dedo não alcança</b> <small id="keyhint" style="color:var(--mut)"></small></span></label>
+<div class="grid">
+<div><label>Oitava da nota mais grave<select id="oct"><option value="3">3 (muito grave)</option><option value="4">4 (low whistle)</option><option value="5" selected>5 (tin whistle)</option><option value="6">6 (high whistle)</option></select></label></div>
+<div><label>Referência Lá (A4), Hz<input type="number" id="a4" value="440" step="1" min="400" max="470"></label></div>
+<div><label>Temperatura do ar no tubo, °C<input type="number" id="temp" value="22" step="1" min="0" max="40"></label></div>
+</div>
+</div>
+
+<div class="card" id="cB">
+<h2>Material e medidas</h2>
+<div class="grid" style="margin-top:0;margin-bottom:4px"><div><label>Material<select id="mat"><option value="metal">Metal ou tubo fino (use a parede abaixo)</option><option value="3d">Impressão 3D (parede automática)</option></select></label></div></div>
+<label class="chk"><input type="checkbox" id="auto" checked> Diâmetros e correções automáticos (desmarque para digitar os seus)</label>
+<div class="grid">
+<div><label>Diâmetro interno do tubo, mm<input type="number" id="bore" step="0.1" min="4" max="50"></label></div>
+<div><label>Espessura da parede, mm<input type="number" id="wall" value="0.7" step="0.1" min="0.2" max="6"></label></div>
+<div><label>Tubo acima do gume (bocal), mm<input type="number" id="mp" step="1" min="10" max="80"></label></div>
+</div>
+<details><summary>Diâmetro de cada furo e ajustes finos</summary>
+<div class="grid">
+<div><label>Furo 1 (mais alto), mm<input type="number" class="hd" step="0.1" min="2" max="20"></label></div>
+<div><label>Furo 2, mm<input type="number" class="hd" step="0.1" min="2" max="20"></label></div>
+<div><label>Furo 3, mm<input type="number" class="hd" step="0.1" min="2" max="20"></label></div>
+<div><label>Furo 4, mm<input type="number" class="hd" step="0.1" min="2" max="20"></label></div>
+<div><label>Furo 5, mm<input type="number" class="hd" step="0.1" min="2" max="20"></label></div>
+<div><label>Furo 6 (mais baixo), mm<input type="number" class="hd" step="0.1" min="2" max="20"></label></div>
+<div><label>Correção do bocal, mm<input type="number" id="mc" step="0.1" min="0" max="80"></label></div>
+<div><label>Fator de correção dos furos<input type="number" id="hf" value="1" step="0.05" min="0.5" max="2"></label></div>
+<div><label>Alcance entre furos vizinhos, mm<input type="number" id="gm" value="40" step="1" min="20" max="80"></label></div>
+<div><label>Alcance do 1º ao 3º furo da mão, mm<input type="number" id="sm" value="75" step="1" min="40" max="150"></label></div>
+</div>
+<p class="note">Fator dos furos acima de 1 desloca os furos para cima. Depois de construir o primeiro protótipo, use esses dois campos para calibrar o modelo com a sua medição real.</p>
+</details>
+</div>
+
+<div class="card" id="cR">
+<h2>Resultado <span class="tag" id="kind"></span><button type="button" class="rtog" id="rtog" aria-expanded="true" aria-controls="rbody" title="Ocultar resultado" aria-label="Ocultar resultado">&#9662;</button></h2>
+<div id="rbody"><div class="tiles" id="tiles"></div>
+<div id="warns"></div></div>
+</div>
+
+<div class="card">
+<h2>Desenho em escala</h2>
+<div class="scroll" tabindex="0" role="region" aria-label="Conteúdo com rolagem horizontal"><div id="draw" style="min-width:760px"></div></div>
+<p class="note">Medidas a partir do gume do apito (labium). Furos com chave aparecem com almofada sobre o furo, alavanca sob o tubo e botão numa posição que o dedo alcança. O desenho é esquemático: o diâmetro do tubo é exagerado quando a escala fica muito pequena.</p>
+</div>
+
+<div class="card">
+<h2>Tabela dos furos</h2>
+<div class="scroll" tabindex="0" role="region" aria-label="Conteúdo com rolagem horizontal"><table id="tbl"></table></div>
+<div class="row" style="margin-top:12px"><button class="btn" id="copy">Copiar tabela</button><span id="copied" class="note" style="margin:8px 0 0"></span></div>
+<p class="note">"Furar com" é uma broca um pouco menor que o diâmetro final, para quem preferir conferir no afinador e alargar aos poucos. Se as medidas estiverem certas, pode furar direto no diâmetro final. O botão ▶ toca a nota para comparar com o afinador.</p>
+</div>
+
+<div class="card" id="cgg" style="display:none">
+<h2>Plano medido do Guido Gonzato (PVC "Low-Tech")</h2>
+<p class="note" style="margin-top:0" id="ggnote"></p>
+<div class="scroll" tabindex="0" role="region" aria-label="Conteúdo com rolagem horizontal"><table id="ggtab" style="min-width:560px"></table></div>
+<div class="row" style="margin-top:10px"><button class="btn" id="ggapply">Usar as medidas do Guido na calculadora</button></div>
+<p class="note">Fonte: "The Low-Tech Whistle: How to make a fine PVC whistle", de Guido Gonzato (2016). As posições são medidas a partir do gume, em tubos de parede fina (1,5 mm), com os tamanhos de tubo e furo do plano dele. O autor avisa que os valores variam alguns milímetros com a parede, o plástico e a janela. Os diâmetros são os do desenho.</p>
+</div>
+
+<div class="card" id="c3d">
+<h2>Impressão 3D (STL)</h2>
+<p class="note" style="margin-top:0">Gera as peças da flauta com as medidas desta tela. A cabeça e o bocal (windway, colado sobre a cabeça) são os do Qwistle, escalados pelo diâmetro do tubo. O corpo é dividido em partes que se encaixam por tenão e soquete, com a regulagem de afinação logo acima dos furos, como no Qwistle. Depois da primeira geração, as peças se atualizam sozinhas quando você muda o tipo, a afinação ou as medidas. Escolher este botão troca o material para "Impressão 3D", porque a espessura da parede muda a posição dos furos.</p>
+<div class="grid">
+<div><label>Relevo da logo na cabeça<select id="logo"><option value="hi" selected>Alto relevo (sobe 0,6 mm)</option><option value="lo">Baixo relevo (gravada 0,6 mm)</option><option value="flat">Sem logo (superfície lisa)</option><option value="none">Emblema Q original do Qwistle</option></select></label></div>
+<div><label>Divisão do corpo<select id="split"><option value="2" selected>2 peças: 3 furos em cima e 3 embaixo (como o Qwistle)</option><option value="auto">Automática pela altura máxima</option></select></label></div>
+<div><label>Altura máxima de impressão, mm<input type="number" id="hmax" value="150" min="60" max="400" step="5"></label></div>
+<div><label>Folga dos encaixes, mm (0 = igual ao Qwistle)<input type="number" id="clr" value="0" min="0" max="0.6" step="0.05"></label></div>
+<div><label>Suavidade das curvas<select id="segs"><option value="64">Rápida</option><option value="96" selected>Normal</option><option value="144">Alta</option></select></label></div>
+</div>
+<label class="chk"><input type="checkbox" id="sbase"> <span>Gerar também o <b>suporte avulso</b> das chaves, para uma flauta já impressa sem orelhas (caso B). Não use junto com o corpo deste gerador, que já tem as orelhas.</span></label>
+<label class="chk"><input type="checkbox" id="slexp"> Deixar uma sobra de tenão na emenda longa, para afinar (puxando ou empurrando)</label>
+<label class="chk"><input type="checkbox" id="rings" checked> Incluir anéis entre as peças (1 mm cada, como no Qwistle)</label>
+<div id="logobox" style="margin-top:12px;padding:12px;border:1px solid var(--line);border-radius:10px">
+<b style="font-size:14px">Sua própria logo (opcional)</b>
+<p class="note" style="margin:4px 0 8px">Envie um arquivo SVG ou PNG, de uma cor só. O ideal é a logo em preto sobre fundo transparente; se a imagem tiver fundo, a página usa o que for escuro como logo. Só o formato da logo conta (as cores são ignoradas). A imagem é processada no seu navegador e não é enviada a lugar nenhum. Sem arquivo, a cabeça leva a logo DCB.</p>
+<div class="row" style="align-items:center;gap:12px">
+<input type="file" id="logofile" aria-label="Enviar o arquivo do logo" accept=".svg,.png,.jpg,.jpeg,.webp,image/svg+xml,image/png,image/jpeg,image/webp">
+<label class="chk" style="margin:0"><input type="checkbox" id="logoinv"> Inverter (usar o claro como logo)</label>
+<label style="min-width:200px">Tamanho da logo (raio): <b id="logoszv">4,4</b> mm<input type="range" id="logosz" min="2.5" max="4.8" step="0.1" value="4.4" style="width:100%"></label>
+<button class="btn" id="logoreset" type="button" style="display:none">Voltar à logo DCB</button>
+</div>
+<div class="row" style="align-items:center;margin-top:8px"><canvas id="logoprev" width="140" height="140" style="width:110px;height:110px;border:1px solid var(--line);border-radius:8px;background:#fff;display:none"></canvas><div id="logomsg" class="note" style="margin:0;flex:1;min-width:200px"></div></div>
+</div>
+<div class="row" style="margin-top:12px;align-items:center"><button class="btn on" id="gen3d">Gerar peças 3D</button><span id="st3d" class="note" style="margin:0"></span></div>
+<div id="viewwrap" style="display:none;margin-top:14px">
+<div class="row" style="align-items:center;gap:8px;flex-wrap:wrap">
+<button class="btn on" id="vAsm">Montada</button><button class="btn" id="vExp">Desmontada</button>
+<label style="display:flex;align-items:center;gap:6px;margin:0;font-size:13px">Abrir<input type="range" id="vEx" min="0" max="1" step="0.01" value="0" style="width:140px"></label>
+<button class="btn" id="vFit">Enquadrar</button>
+<span class="note" style="margin:0">Arraste para girar (com Shift ou botão direito, para deslocar). Role ou aperte com dois dedos para aproximar.</span>
+</div>
+<canvas id="cv" style="width:100%;height:560px;display:block;border:1px solid var(--line,#8884);border-radius:10px;margin-top:8px;touch-action:none;cursor:grab"></canvas>
+<div id="vLeg" class="row" style="gap:6px;margin-top:8px;flex-wrap:wrap"></div>
+<p class="note" style="margin-top:6px">A cabeça fica no topo e a janela do apito aponta para a frente. As chaves aparecem na posição aberta (em repouso), do lado da janela. Toque em um nome da legenda para esconder ou mostrar a peça.</p>
+</div>
+<div id="parts3d"></div>
+<p class="note"><b>Chaves:</b> quando a calculadora indica chave (marcada na tabela), o STL gera também uma peça por chave e, no corpo, um colar de apoio em volta do furo e dois suportes para o eixo. A chave é do tipo aberta: o furo fica aberto e o dedo aperta o botão para tapar. Montagem: arame ou prego de 2 mm como eixo, disco de feltro, couro fino ou silicone colado no copinho, e uma mola pequena (de caneta) ou elástico fino sob o braço para mantê-la aberta. É um projeto experimental, ainda não testado em impressão: espere ajustar a folga do eixo e a altura de abertura.</p>
+<p class="note">Cabeça e bocal: Qwistle V1.0, de Lindstruments, licença Creative Commons CC BY-SA, escalados nesta página (obra modificada; as peças geradas seguem a mesma licença). Os encaixes do corpo repetem as medidas do Qwistle. O emblema Q da cabeça original é substituído por uma logo DCB (relevo de 0,6 mm; traços muito finos engrossados em 0,08 mm) ou, se você enviar uma, pela sua logo. A correção do bocal no modo 3D (1,4 vezes o diâmetro do tubo) foi calibrada com o Qwistle D impresso, com o centímetro extra que ele precisou perto do apito. Para tubos diferentes de 13,7 mm, a cabeça e o bocal escalados ainda não foram testados.</p>
+</div>
+
+<div class="card" id="cmat">
+<h2>Materiais e montagem (chaves e juntas)</h2>
+<div class="scroll" tabindex="0" role="region" aria-label="Conteúdo com rolagem horizontal"><table style="min-width:520px">
+<tr><th>Item</th><th>Para que serve</th><th>Onde achar (termo de busca)</th></tr>
+<tr><td>Arame ou prego de 2 mm, uns 25 mm por chave</td><td>Eixo da chave</td><td>Ferragens, aeromodelismo: "corda de piano 2 mm", "arame de aço 2 mm"</td></tr>
+<tr><td>Mola de caneta esferográfica retrátil, ou elástico fino de cabelo</td><td>Mantém a chave aberta</td><td>Desmonte uma caneta de apertar. Ou: "kit molas de compressão pequenas"</td></tr>
+<tr><td>Feltro adesivo 1,5 mm, couro fino ou silicone</td><td>Tampão que veda o furo</td><td>Ferragens: "feltro adesivo para móveis". Armarinho: feltro de artesanato. Sapateiro: couro</td></tr>
+<tr><td>Cola instantânea</td><td>Prender o feltro e travar o eixo</td><td>Papelaria, mercado</td></tr>
+<tr><td>Broca de 2,5 mm e mandril manual (pin vise)</td><td>Limpar à mão os furos do eixo, sem furadeira</td><td>Ferragens</td></tr>
+<tr><td>Alicate de corte, lixa fina (400 a 600)</td><td>Cortar o arame, tirar rebarba</td><td>Ferragens</td></tr>
+<tr><td>Fita veda-rosca (PTFE)</td><td>Enrolar nos tenões das emendas</td><td>Material hidráulico ou de construção</td></tr>
+</table></div>
+<h3 style="margin:14px 0 6px;font-size:15px">Esquema da chave montada (vista lateral)</h3>
+<p class="note" style="margin-top:0"><b>A) Com orelhas impressas no corpo</b> (é o que o STL gerado por esta página faz hoje, com colar em volta do furo):</p>
+<div style="display:flex;flex-wrap:wrap;gap:10px"><svg viewBox="0 0 520 215" xmlns="http://www.w3.org/2000/svg" style="flex:1 1 300px;min-width:280px;max-width:520px;height:auto">
+<defs><marker id="ar0" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L8 4L0 8z" fill="#444"/></marker></defs>
+<!-- tubo -->
+<rect x="10" y="100" width="500" height="12" fill="#c9ccd1" stroke="#555" stroke-width="1.2"/>
+<rect x="150" y="98" width="40" height="16" fill="#fff"/>
+<line x1="150" y1="100" x2="150" y2="112" stroke="#555" stroke-width="1.2"/><line x1="190" y1="100" x2="190" y2="112" stroke="#555" stroke-width="1.2"/>
+<rect x="10" y="112" width="500" height="55" fill="#eef0f3" stroke="#555" stroke-width="1.2"/>
+<text x="20" y="145" font-size="11" fill="#666">interior do tubo (ar)</text>
+<!-- colar -->
+<rect x="140" y="90" width="60" height="10" fill="#9aa5b1" stroke="#555" stroke-width="1"/>
+<rect x="140" y="90" width="12" height="22" fill="#9aa5b1" stroke="#555" stroke-width="1"/><rect x="188" y="90" width="12" height="22" fill="#9aa5b1" stroke="#555" stroke-width="1"/>
+<!-- suporte (orelha) -->
+<path d="M236 100 L236 74 Q236 66 250 66 Q264 66 264 74 L264 100 Z" fill="#9aa5b1" stroke="#555" stroke-width="1"/>
+<!-- chave girada -->
+<g transform="rotate(9 250 78)">
+ <!-- braço -->
+ <rect x="40" y="70" width="224" height="9" rx="2" fill="#d94b3a" stroke="#7a1f14" stroke-width="1"/>
+ <!-- botao -->
+ <rect x="30" y="58" width="48" height="12" rx="6" fill="#d94b3a" stroke="#7a1f14" stroke-width="1"/>
+ <!-- copinho -->
+ <path d="M146 79 L146 90 L194 90 L194 79 Z" fill="#d94b3a" stroke="#7a1f14" stroke-width="1"/>
+ <rect x="148" y="88" width="44" height="3.5" fill="#e8c35a" stroke="#8a6d10" stroke-width=".8"/>
+ <!-- pino da mola -->
+ <rect x="94" y="79" width="5" height="9" fill="#d94b3a" stroke="#7a1f14" stroke-width=".8"/>
+</g>
+<!-- mola -->
+<path d='M96.5 100 L102.5 97.0 L96.5 94.0 L90.5 91.0 L96.5 88.0 L102.5 85.0 L96.5 82.0 L90.5 79.0 L96.5 76.0 L102.5 73.0 L96.5 70.0 L90.5 67.0 L96.5 64.0' fill='none' stroke='#2a6fb0' stroke-width='2'/>
+<!-- eixo -->
+<circle cx="250" cy="78" r="5" fill="#333"/><circle cx="250" cy="78" r="1.8" fill="#fff"/>
+<path d="M170 130 L170 112" stroke="#2a8a3a" stroke-width="2" marker-end="url(#ar0)"/><path d="M170 130 L170 116" stroke="#2a8a3a" stroke-width="2"/><text x="178" y="140" font-size="11" fill="#2a8a3a">furo aberto, o ar sai: nota mais aguda</text><line x1="252" y1="74" x2="292" y2="60" stroke="#555" stroke-width="1"/><circle cx="292" cy="60" r="9" fill="#fff" stroke="#555"/><text x="292" y="64" text-anchor="middle" font-size="12" font-weight="700">1</text><line x1="264" y1="92" x2="290" y2="100" stroke="#555" stroke-width="1"/><circle cx="290" cy="100" r="9" fill="#fff" stroke="#555"/><text x="290" y="104" text-anchor="middle" font-size="12" font-weight="700">2</text><line x1="150" y1="66" x2="150" y2="44" stroke="#555" stroke-width="1"/><circle cx="150" cy="44" r="9" fill="#fff" stroke="#555"/><text x="150" y="48" text-anchor="middle" font-size="12" font-weight="700">3</text><line x1="92" y1="85" x2="66" y2="92" stroke="#555" stroke-width="1"/><circle cx="66" cy="92" r="9" fill="#fff" stroke="#555"/><text x="66" y="96" text-anchor="middle" font-size="12" font-weight="700">4</text><line x1="196" y1="88" x2="220" y2="96" stroke="#555" stroke-width="1"/><circle cx="220" cy="96" r="9" fill="#fff" stroke="#555"/><text x="220" y="100" text-anchor="middle" font-size="12" font-weight="700">5</text><line x1="141" y1="97" x2="122" y2="98" stroke="#555" stroke-width="1"/><circle cx="122" cy="98" r="9" fill="#fff" stroke="#555"/><text x="122" y="102" text-anchor="middle" font-size="12" font-weight="700">6</text><line x1="34" y1="40" x2="16" y2="56" stroke="#555" stroke-width="1"/><circle cx="16" cy="56" r="9" fill="#fff" stroke="#555"/><text x="16" y="60" text-anchor="middle" font-size="12" font-weight="700">7</text><text x="260" y="22" text-anchor="middle" font-size="14" font-weight="700" fill="#222">A · orelhas no corpo: aberta</text><text x="10" y="205" font-size="11" fill="#666">← lado do bocal</text><text x="510" y="205" text-anchor="end" font-size="11" fill="#666">lado do pé →</text></svg><svg viewBox="0 0 520 215" xmlns="http://www.w3.org/2000/svg" style="flex:1 1 300px;min-width:280px;max-width:520px;height:auto">
+<defs><marker id="ar1" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L8 4L0 8z" fill="#444"/></marker></defs>
+<!-- tubo -->
+<rect x="10" y="100" width="500" height="12" fill="#c9ccd1" stroke="#555" stroke-width="1.2"/>
+<rect x="150" y="98" width="40" height="16" fill="#fff"/>
+<line x1="150" y1="100" x2="150" y2="112" stroke="#555" stroke-width="1.2"/><line x1="190" y1="100" x2="190" y2="112" stroke="#555" stroke-width="1.2"/>
+<rect x="10" y="112" width="500" height="55" fill="#eef0f3" stroke="#555" stroke-width="1.2"/>
+<text x="20" y="145" font-size="11" fill="#666">interior do tubo (ar)</text>
+<!-- colar -->
+<rect x="140" y="90" width="60" height="10" fill="#9aa5b1" stroke="#555" stroke-width="1"/>
+<rect x="140" y="90" width="12" height="22" fill="#9aa5b1" stroke="#555" stroke-width="1"/><rect x="188" y="90" width="12" height="22" fill="#9aa5b1" stroke="#555" stroke-width="1"/>
+<!-- suporte (orelha) -->
+<path d="M236 100 L236 74 Q236 66 250 66 Q264 66 264 74 L264 100 Z" fill="#9aa5b1" stroke="#555" stroke-width="1"/>
+<!-- chave girada -->
+<g transform="rotate(0 250 78)">
+ <!-- braço -->
+ <rect x="40" y="70" width="224" height="9" rx="2" fill="#d94b3a" stroke="#7a1f14" stroke-width="1"/>
+ <!-- botao -->
+ <rect x="30" y="58" width="48" height="12" rx="6" fill="#d94b3a" stroke="#7a1f14" stroke-width="1"/>
+ <!-- copinho -->
+ <path d="M146 79 L146 90 L194 90 L194 79 Z" fill="#d94b3a" stroke="#7a1f14" stroke-width="1"/>
+ <rect x="148" y="88" width="44" height="3.5" fill="#e8c35a" stroke="#8a6d10" stroke-width=".8"/>
+ <!-- pino da mola -->
+ <rect x="94" y="79" width="5" height="9" fill="#d94b3a" stroke="#7a1f14" stroke-width=".8"/>
+</g>
+<!-- mola -->
+<path d='M96.5 100 L102.5 99.0 L96.5 98.0 L90.5 97.0 L96.5 96.0 L102.5 95.0 L96.5 94.0 L90.5 93.0 L96.5 92.0 L102.5 91.0 L96.5 90.0 L90.5 89.0 L96.5 88.0' fill='none' stroke='#2a6fb0' stroke-width='2'/>
+<!-- eixo -->
+<circle cx="250" cy="78" r="5" fill="#333"/><circle cx="250" cy="78" r="1.8" fill="#fff"/>
+<path d="M54 30 L54 52" stroke="#444" stroke-width="2" marker-end="url(#ar1)"/><text x="62" y="38" font-size="12" fill="#222">dedo aperta</text><path d="M170 128 L170 118" stroke="#c0392b" stroke-width="2"/><text x="178" y="132" font-size="11" fill="#c0392b">furo vedado, o ar não sai</text><text x="260" y="22" text-anchor="middle" font-size="14" font-weight="700" fill="#222">A · orelhas no corpo: fechada</text><text x="10" y="205" font-size="11" fill="#666">← lado do bocal</text><text x="510" y="205" text-anchor="end" font-size="11" fill="#666">lado do pé →</text></svg></div>
+<p class="note" style="margin:10px 0 0"><b>B) Corpo já impresso, sem orelhas</b> (o caso de uma flauta que você já tem): a chave é a mesma, mas o suporte do eixo vira uma peça avulsa (marque "suporte avulso" na seção de impressão 3D para gerar o STL): uma meia-luva que encaixa no tubo por pressão, com as duas orelhas do eixo, e fica presa com epóxi. Sem o colar, o feltro assenta direto na parede do tubo.</p>
+<div style="display:flex;flex-wrap:wrap;gap:10px"><svg viewBox="0 0 520 215" xmlns="http://www.w3.org/2000/svg" style="flex:1 1 300px;min-width:280px;max-width:520px;height:auto">
+<defs><marker id="ar0" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L8 4L0 8z" fill="#444"/></marker></defs>
+<!-- tubo -->
+<rect x="10" y="100" width="500" height="12" fill="#c9ccd1" stroke="#555" stroke-width="1.2"/>
+<rect x="150" y="98" width="40" height="16" fill="#fff"/>
+<line x1="150" y1="100" x2="150" y2="112" stroke="#555" stroke-width="1.2"/><line x1="190" y1="100" x2="190" y2="112" stroke="#555" stroke-width="1.2"/>
+<rect x="10" y="112" width="500" height="55" fill="#eef0f3" stroke="#555" stroke-width="1.2"/>
+<text x="20" y="145" font-size="11" fill="#666">interior do tubo (ar)</text>
+<rect x="222" y="93" width="56" height="7" fill="#5aa469" stroke="#2c5d36" stroke-width="1"/><path d="M236 94 L236 84 Q236 76 250 76 Q264 76 264 84 L264 94 Z" fill="#5aa469" stroke="#2c5d36" stroke-width="1"/><path d="M238 100 L238 168 M262 100 L262 168" stroke="#444" stroke-width="2.5" stroke-dasharray="5 3"/><text x="250" y="184" text-anchor="middle" font-size="11" fill="#444">abraçadeira ou fita em volta do tubo</text><g transform="translate(0,10)"><!-- chave girada -->
+<g transform="rotate(9 250 78)">
+ <!-- braço -->
+ <rect x="40" y="70" width="224" height="9" rx="2" fill="#d94b3a" stroke="#7a1f14" stroke-width="1"/>
+ <!-- botao -->
+ <rect x="30" y="58" width="48" height="12" rx="6" fill="#d94b3a" stroke="#7a1f14" stroke-width="1"/>
+ <!-- copinho -->
+ <path d="M146 79 L146 90 L194 90 L194 79 Z" fill="#d94b3a" stroke="#7a1f14" stroke-width="1"/>
+ <rect x="148" y="88" width="44" height="3.5" fill="#e8c35a" stroke="#8a6d10" stroke-width=".8"/>
+ <!-- pino da mola -->
+ <rect x="94" y="79" width="5" height="9" fill="#d94b3a" stroke="#7a1f14" stroke-width=".8"/>
+</g>
+<!-- mola -->
+<path d='M96.5 90 L102.5 87.8 L96.5 85.7 L90.5 83.5 L96.5 81.3 L102.5 79.2 L96.5 77.0 L90.5 74.8 L96.5 72.7 L102.5 70.5 L96.5 68.3 L90.5 66.2 L96.5 64.0' fill='none' stroke='#2a6fb0' stroke-width='2'/>
+<!-- eixo -->
+<circle cx="250" cy="78" r="5" fill="#333"/><circle cx="250" cy="78" r="1.8" fill="#fff"/>
+</g><path d="M170 130 L170 114" stroke="#2a8a3a" stroke-width="2" marker-end="url(#ar0)"/><text x="20" y="162" font-size="11" fill="#2a8a3a">furo aberto, o ar sai: nota mais aguda</text><line x1="252" y1="74" x2="292" y2="60" stroke="#555" stroke-width="1"/><circle cx="292" cy="60" r="9" fill="#fff" stroke="#555"/><text x="292" y="64" text-anchor="middle" font-size="12" font-weight="700">1</text><line x1="264" y1="92" x2="290" y2="100" stroke="#555" stroke-width="1"/><circle cx="290" cy="100" r="9" fill="#fff" stroke="#555"/><text x="290" y="104" text-anchor="middle" font-size="12" font-weight="700">2</text><line x1="150" y1="66" x2="150" y2="44" stroke="#555" stroke-width="1"/><circle cx="150" cy="44" r="9" fill="#fff" stroke="#555"/><text x="150" y="48" text-anchor="middle" font-size="12" font-weight="700">3</text><line x1="92" y1="85" x2="66" y2="92" stroke="#555" stroke-width="1"/><circle cx="66" cy="92" r="9" fill="#fff" stroke="#555"/><text x="66" y="96" text-anchor="middle" font-size="12" font-weight="700">4</text><line x1="196" y1="88" x2="220" y2="96" stroke="#555" stroke-width="1"/><circle cx="220" cy="96" r="9" fill="#fff" stroke="#555"/><text x="220" y="100" text-anchor="middle" font-size="12" font-weight="700">5</text><line x1="141" y1="97" x2="122" y2="98" stroke="#555" stroke-width="1"/><circle cx="122" cy="98" r="9" fill="#fff" stroke="#555"/><text x="122" y="102" text-anchor="middle" font-size="12" font-weight="700">6</text><line x1="34" y1="40" x2="16" y2="56" stroke="#555" stroke-width="1"/><circle cx="16" cy="56" r="9" fill="#fff" stroke="#555"/><text x="16" y="60" text-anchor="middle" font-size="12" font-weight="700">7</text><text x="260" y="22" text-anchor="middle" font-size="14" font-weight="700" fill="#222">B · sem orelhas no corpo: aberta</text><text x="10" y="205" font-size="11" fill="#666">← lado do bocal</text><text x="510" y="205" text-anchor="end" font-size="11" fill="#666">lado do pé →</text></svg><svg viewBox="0 0 520 215" xmlns="http://www.w3.org/2000/svg" style="flex:1 1 300px;min-width:280px;max-width:520px;height:auto">
+<defs><marker id="ar1" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L8 4L0 8z" fill="#444"/></marker></defs>
+<!-- tubo -->
+<rect x="10" y="100" width="500" height="12" fill="#c9ccd1" stroke="#555" stroke-width="1.2"/>
+<rect x="150" y="98" width="40" height="16" fill="#fff"/>
+<line x1="150" y1="100" x2="150" y2="112" stroke="#555" stroke-width="1.2"/><line x1="190" y1="100" x2="190" y2="112" stroke="#555" stroke-width="1.2"/>
+<rect x="10" y="112" width="500" height="55" fill="#eef0f3" stroke="#555" stroke-width="1.2"/>
+<text x="20" y="145" font-size="11" fill="#666">interior do tubo (ar)</text>
+<rect x="222" y="93" width="56" height="7" fill="#5aa469" stroke="#2c5d36" stroke-width="1"/><path d="M236 94 L236 84 Q236 76 250 76 Q264 76 264 84 L264 94 Z" fill="#5aa469" stroke="#2c5d36" stroke-width="1"/><path d="M238 100 L238 168 M262 100 L262 168" stroke="#444" stroke-width="2.5" stroke-dasharray="5 3"/><text x="250" y="184" text-anchor="middle" font-size="11" fill="#444">abraçadeira ou fita em volta do tubo</text><g transform="translate(0,10)"><!-- chave girada -->
+<g transform="rotate(0 250 78)">
+ <!-- braço -->
+ <rect x="40" y="70" width="224" height="9" rx="2" fill="#d94b3a" stroke="#7a1f14" stroke-width="1"/>
+ <!-- botao -->
+ <rect x="30" y="58" width="48" height="12" rx="6" fill="#d94b3a" stroke="#7a1f14" stroke-width="1"/>
+ <!-- copinho -->
+ <path d="M146 79 L146 90 L194 90 L194 79 Z" fill="#d94b3a" stroke="#7a1f14" stroke-width="1"/>
+ <rect x="148" y="88" width="44" height="3.5" fill="#e8c35a" stroke="#8a6d10" stroke-width=".8"/>
+ <!-- pino da mola -->
+ <rect x="94" y="79" width="5" height="9" fill="#d94b3a" stroke="#7a1f14" stroke-width=".8"/>
+</g>
+<!-- mola -->
+<path d='M96.5 90 L102.5 89.8 L96.5 89.7 L90.5 89.5 L96.5 89.3 L102.5 89.2 L96.5 89.0 L90.5 88.8 L96.5 88.7 L102.5 88.5 L96.5 88.3 L90.5 88.2 L96.5 88.0' fill='none' stroke='#2a6fb0' stroke-width='2'/>
+<!-- eixo -->
+<circle cx="250" cy="78" r="5" fill="#333"/><circle cx="250" cy="78" r="1.8" fill="#fff"/>
+</g><path d="M54 30 L54 52" stroke="#444" stroke-width="2" marker-end="url(#ar1)"/><text x="62" y="38" font-size="12" fill="#222">dedo aperta</text><path d="M170 128 L170 118" stroke="#c0392b" stroke-width="2"/><text x="20" y="162" font-size="11" fill="#c0392b">furo vedado, o ar não sai</text><text x="260" y="22" text-anchor="middle" font-size="14" font-weight="700" fill="#222">B · sem orelhas no corpo: fechada</text><text x="10" y="205" font-size="11" fill="#666">← lado do bocal</text><text x="510" y="205" text-anchor="end" font-size="11" fill="#666">lado do pé →</text></svg></div>
+<p class="note" style="margin-top:4px"><b>1</b> eixo (arame de 2 mm, passa pelos dois suportes e pela chave) · <b>2</b> suporte do eixo: em A são as duas orelhas impressas no corpo, em B é uma base avulsa (verde) colada com epóxi e presa por abraçadeira · <b>3</b> braço da chave · <b>4</b> mola de caneta sob o braço, apoiada no tubo (o pino impresso a mantém no lugar) · <b>5</b> copinho com disco de feltro colado, que veda o furo · <b>6</b> colar em volta do furo (só em A) · <b>7</b> botão onde o dedo aperta. A chave gira no eixo como uma gangorra: apertar o botão baixa o copinho sobre o furo, e a mola o levanta quando o dedo sai. Em B use feltro ou silicone um pouco mais grosso (3 a 4 mm), porque o tubo é curvo. Desenho esquemático, fora de escala.</p>
+<ol class="note" style="line-height:1.6">
+<li>Limpe os furos do eixo, nos dois suportes do corpo e na chave, com a broca de 2,5 mm girada à mão.</li>
+<li>Corte um disco de feltro do tamanho do copinho da chave e cole.</li>
+<li>Encaixe a chave entre os dois suportes e passe o arame pelos três furos. Dobre as pontas ou prenda com uma gota de cola.</li>
+<li>Ponha a mola de caneta embaixo do braço, sobre o pino, apoiada no tubo. Ela mantém a chave aberta, e o botão fecha o furo.</li>
+<li>Teste: com a chave apertada, o furo deve ficar sem vazamento (sopre pela ponta do tubo, com os outros furos tapados).</li>
+</ol>
+<p class="note">A mecânica das chaves é um projeto experimental, ainda não testado em impressão.</p>
+</div>
+
+<div class="card" id="cslice">
+<h2>Configurações do fatiador (Ender 3 V2)</h2>
+<p class="note" style="margin-top:0">Valores de partida para Cura ou PrusaSlicer, com bico de 0,4 mm e PLA. Parte deles vem do Read Me do Qwistle (Lindstruments), que sugere 0,1 mm nas peças do apito, 100% de preenchimento, sem suporte automático e brim só nos tubos. A mesa da Ender 3 V2 tem 220 × 220 mm e imprime até uns 250 mm de altura.</p>
+<div class="scroll" tabindex="0" role="region" aria-label="Conteúdo com rolagem horizontal"><table style="min-width:640px">
+<tr><th>Peça</th><th>Orientação</th><th>Camada</th><th>Paredes / preench.</th><th>Suporte e brim</th><th>Velocidade</th></tr>
+<tr><td><b>Cabeça e bocal (windway)</b></td><td>Em pé, como estão no STL</td><td>0,10 mm (ou 0,08)</td><td>Todas as paredes, 100%</td><td>Sem suporte, sem brim</td><td>Parede externa 20 a 25 mm/s, resto 30 mm/s</td></tr>
+<tr><td><b>Corpos (tubos)</b></td><td>Em pé</td><td>0,16 a 0,20 mm (o Qwistle usa 0,24)</td><td>5 a 6 paredes, 100%</td><td>Sem suporte. Brim de 5 a 8 mm: a peça é alta e fina</td><td>Parede externa 30 mm/s, resto 40 mm/s</td></tr>
+<tr><td><b>Anéis</b></td><td>Deitados</td><td>0,12 mm</td><td>100%</td><td>Sem suporte, sem brim</td><td>30 mm/s</td></tr>
+<tr><td><b>Chaves</b></td><td>Deitadas, copinho para cima</td><td>0,12 mm</td><td>4 paredes, 100%</td><td>Sem suporte, sem brim</td><td>25 a 30 mm/s</td></tr>
+</table></div>
+<ul class="note" style="line-height:1.6">
+<li><b>Temperatura:</b> PLA a 205 a 210 °C (o Qwistle sugere 210) e mesa a 60 °C. Para as chaves, PETG (235 °C e mesa a 75 °C) aguenta melhor a flexão do braço.</li>
+<li><b>Resfriamento:</b> ventoinha em 100% a partir da 3ª camada. Nas pontes, velocidade de 25 mm/s e ventoinha no máximo.</li>
+<li><b>Retração (Ender 3 V2 é Bowden):</b> 5 mm a 40 mm/s, sem Z-hop. Fio ou ranho dentro do canal de ar do bocal desafina o apito: se aparecer, passe uma lixa muito fina pelo canal ou reimprima.</li>
+<li><b>Costura (Z seam):</b> do lado oposto à janela, nas peças da cabeça. Nos corpos, no lado oposto aos furos.</li>
+<li><b>Suporte desligado:</b> suporte automático estraga a parte de dentro do tubo e a afinação. Furos grandes (acima de uns 10 mm) saem com o teto levemente caído, e dá para lixar por dentro.</li>
+<li><b>Preenchimento 100%:</b> deixa o tubo estanque e permite lixar por dentro e por fora.</li>
+<li><b>Encaixes:</b> se os tenões ficarem apertados, aumente a "Folga dos encaixes" acima (0,1 a 0,2 mm) e gere de novo, ou ajuste "Expansão horizontal" do fatiador para −0,05. Cada tenão leva fita veda-rosca (PTFE) nos sulcos.</li>
+<li><b>Antes de montar:</b> tire a rebarba do brim, principalmente por dentro, onde ela impede o encaixe. Depois lixe e passe um furo de 2,5 mm no eixo das chaves.</li>
+</ul>
+</div>
+
+<div class="card">
+<h2>Como usar</h2>
+<ol class="tips">
+<li>Escolha o tipo, a afinação e o material. Em "Impressão 3D" a parede e a correção do bocal já vêm ajustadas.</li>
+<li>Impressão 3D: clique em "Gerar peças 3D", baixe os STLs e imprima em pé, com 100% de preenchimento e sem suporte. Lixe por dentro e por fora, enrole fita veda-rosca nos tenões e encaixe as peças em ordem. Com as medidas certas, a flauta já sai afinada e não precisa de ajuste.</li>
+<li>Tubo de metal ou PVC: corte no comprimento da tabela e faça os furos nas posições indicadas, medidas a partir do gume do apito. Pode furar direto no diâmetro final.</li>
+<li>Só se alguma nota sair fora do tom (opcional): na impressão 3D, empurre ou puxe o tenão longo; em tubo de metal, alargue um pouco o furo da nota alta ou apare a ponta se for a nota grave. Se todas saírem fora do mesmo jeito, ajuste a correção do bocal e gere de novo.</li>
+</ol>
+</div>
+</div>
+
+<script src="jscad-modeling.min.js"></script>
+<script src="qwdata.js"></script>
+<script src="logoimg.js"></script>
+<script src="stlgen.js"></script>
+<script>
+// ===== Modelo acústico simplificado (linha de transmissão sem perdas) =====
+// Estado (a,b): pressão p = j*a, vazão normalizada u' = b. Subir pelo tubo = rotação.
+const NOTE_PT = { C: 'Dó', D: 'Ré', E: 'Mi', F: 'Fá', G: 'Sol', A: 'Lá', B: 'Si' };
+const LETTERS = ['C', 'D', 'E', 'F', 'G', 'A', 'B'];
+const NAT = { C: 0, D: 2, E: 4, F: 5, G: 7, A: 9, B: 11 };
+const MAJOR = [0, 2, 4, 5, 7, 9, 11];
+
+// tônica: {letter:'D', acc:0|1|-1}
+function spellMajor(letter, acc) {
+  const tonic = (NAT[letter] + acc + 12) % 12;
+  const li = LETTERS.indexOf(letter);
+  return MAJOR.map((st, i) => {
+    const L = LETTERS[(li + i) % 7];
+    let diff = ((tonic + st) % 12 - NAT[L] + 12) % 12;
+    if (diff > 6) diff -= 12;
+    const accStr = diff === 0 ? '' : diff > 0 ? '#'.repeat(diff) : 'b'.repeat(-diff);
+    return { letter: L, acc: accStr, semis: st, label: L + accStr, pt: NOTE_PT[L] + accStr };
+  });
+}
+
+function midiOf(letter, acc, octave) { return 12 * (octave + 1) + NAT[letter] + acc; }
+function freqOf(midi, a4) { return a4 * Math.pow(2, (midi - 69) / 12); }
+
+function speedOfSound(tC) { return 331.3 + 0.606 * tC; } // m/s
+
+// Parâmetros em mm. Retorna posições medidas do gume (labium) para baixo.
+function designWhistle(p) {
+  const c0 = speedOfSound(p.tempC) * 1000; // mm/s
+  const r = p.bore / 2;
+  const c = f => c0 * (1 - 1.65e-3 / ((r / 1000) * Math.sqrt(f))); // camada limite (Keefe/Benade)
+  const S = Math.PI * r * r;
+  const delta = 0.6133 * r;              // correção de extremidade aberta
+  const notes = spellMajor(p.letter, p.acc);
+  const m0 = midiOf(p.letter, p.acc, p.octave);
+  const freqs = notes.map(n => freqOf(m0 + n.semis, p.a4));
+
+  // Comprimento efetivo (do plano acústico do apito até a ponta) para a fundamental
+  const k0 = 2 * Math.PI * freqs[0] / c(freqs[0]);
+  const phi0 = Math.atan(k0 * delta);
+  const Leff = (Math.PI - phi0) / k0;
+
+  const res = { c: c0, notes, freqs, holes: [], Leff };
+  res.tubeLength = Leff - p.mouthCorr;   // do gume até a ponta (físico)
+
+  // furos, de baixo para cima: hole index 5 (nota 2), ..., 0 (nota 7)
+  // posições x em coordenada efetiva (a partir do plano acústico do apito)
+  const xs = new Array(6).fill(null);
+  const Lbottom = Leff;
+  const Bh = (d, t) => {
+    const Sh = Math.PI * d * d / 4;
+    return Sh; // devolvido p/ uso abaixo
+  };
+  for (let j = 5; j >= 0; j--) {
+    const f = freqs[6 - j];
+    const k = 2 * Math.PI * f / c(f);
+    const d = p.holeD[j];
+    const Sh = Math.PI * d * d / 4;
+    const th = (p.wall + 0.75 * d) * p.holeFactor;
+    const Bj = Sh / (k * th * S);  // admitância normalizada do furo aberto
+
+    // estado logo abaixo do plano x (para x dado)
+    const stateAbove = (x) => {
+      // começa na ponta
+      let a = Math.sin(Math.atan(k * delta)), b = Math.cos(Math.atan(k * delta));
+      let pos = Lbottom;
+      for (let h = 5; h > j; h--) {
+        const al = k * (pos - xs[h]);
+        const a2 = a * Math.cos(al) + b * Math.sin(al);
+        const b2 = -a * Math.sin(al) + b * Math.cos(al);
+        const kh = k;
+        const th2 = (p.wall + 0.75 * p.holeD[h]) * p.holeFactor;
+        const Sh2 = Math.PI * p.holeD[h] * p.holeD[h] / 4;
+        a = a2; b = b2 + a2 * (Sh2 / (kh * th2 * S));
+        pos = xs[h];
+      }
+      const al = k * (pos - x);
+      let a3 = a * Math.cos(al) + b * Math.sin(al);
+      let b3 = -a * Math.sin(al) + b * Math.cos(al);
+      b3 += a3 * Bj;                       // furo j aberto
+      const th = k * x;                    // sobe até o plano do apito
+      return a3 * Math.cos(th) + b3 * Math.sin(th); // pressão no topo (deve ser 0)
+    };
+
+    const lowLimit = 5;
+    const upLimit = (j === 5 ? Lbottom : xs[j + 1]) - 3;
+    const guess = c(f) / (2 * f) - 15;
+    // varredura a partir do palpite; escolhe a raiz mais próxima
+    let best = null;
+    const step = 0.25;
+    let prev = null;
+    for (let x = lowLimit; x <= upLimit; x += step) {
+      const g = stateAbove(x);
+      if (prev && Math.sign(prev.g) !== Math.sign(g) && Math.abs(prev.g) < 1.5 && Math.abs(g) < 1.5) {
+        let lo = prev.x, hi = x, glo = prev.g;
+        for (let i = 0; i < 50; i++) {
+          const mid = (lo + hi) / 2, gm = stateAbove(mid);
+          if (Math.sign(gm) === Math.sign(glo)) { lo = mid; glo = gm; } else hi = mid;
+        }
+        const root = (lo + hi) / 2;
+        if (!best || Math.abs(root - guess) < Math.abs(best - guess)) best = root;
+      }
+      prev = { x, g };
+    }
+    if (best === null) best = Math.min(Math.max(guess, lowLimit), upLimit);
+    xs[j] = best;
+  }
+
+  for (let j = 0; j < 6; j++) {
+    const fromLabium = xs[j] - p.mouthCorr;
+    res.holes.push({
+      index: j + 1,
+      note: notes[6 - j],
+      freq: freqs[6 - j],
+      fromLabium,
+      fromEnd: res.tubeLength - fromLabium,
+      diameter: p.holeD[j]
+    });
+  }
+  return res;
+}
+
+if (typeof module !== 'undefined') module.exports = { designWhistle, spellMajor, midiOf, freqOf, speedOfSound };
+
+</script>
+<script>
+const $ = id => document.getElementById(id);
+const KEYS = [
+ {l:'C',a:0,pt:'Dó'},{l:'D',a:-1,pt:'Ré♭'},{l:'D',a:0,pt:'Ré'},{l:'E',a:-1,pt:'Mi♭'},
+ {l:'E',a:0,pt:'Mi'},{l:'F',a:0,pt:'Fá'},{l:'F',a:1,pt:'Fá♯'},{l:'G',a:0,pt:'Sol'},
+ {l:'A',a:-1,pt:'Lá♭'},{l:'A',a:0,pt:'Lá'},{l:'B',a:-1,pt:'Si♭'},{l:'B',a:0,pt:'Si'}
+];
+const PRESETS = [
+ {n:'High whistle (Ré agudo)',k:2,o:6},{n:'Tin whistle (Ré padrão)',k:2,o:5},{n:'Low whistle (Ré grave)',k:2,o:4}
+];
+let state = {k:2,o:5};
+const sharp = s => s.replace(/#/g,'♯').replace(/b/g,'♭');
+const ptn = n => NOTE_PT[n.letter] + sharp(n.acc);
+const r1 = x => (Math.round(x*10)/10).toFixed(1);
+const r0 = x => Math.round(x);
+
+function buildUI(){
+  $('presets').innerHTML = PRESETS.map((p,i)=>`<button class="btn" data-p="${i}">${p.n}</button>`).join('');
+  $('keys').innerHTML = KEYS.map((k,i)=>`<button class="btn" data-k="${i}">${sharp(k.l+(k.a>0?'#':k.a<0?'b':''))}<small>${k.pt}</small></button>`).join('');
+  $('presets').onclick = e=>{const b=e.target.closest('[data-p]'); if(!b)return; const p=PRESETS[+b.dataset.p]; state.k=p.k; state.o=p.o; $('oct').value=p.o; update(true);};
+  $('keys').onclick = e=>{const b=e.target.closest('[data-k]'); if(!b)return; state.k=+b.dataset.k; update(true);};
+  $('oct').onchange = ()=>{state.o=+$('oct').value; update(true);};
+  ['a4','temp','wall','hf','mp','mc','gm','sm'].forEach(id=>$(id).oninput=()=>{ if(['mp','mc'].includes(id)) $('auto').checked=false; update(false);});
+  $('bore').oninput=()=>{$('auto').checked=false; update(false);};
+  document.querySelectorAll('.hd').forEach(e=>e.oninput=()=>{$('auto').checked=false; update(false);});
+  $('auto').onchange=()=>update(true);
+  $('usekeys').onchange=()=>update(false);
+  $('mat').onchange=()=>update(true);
+  $('gen3d').onclick=gen3d;
+  ['hmax','clr','segs','split','logo'].forEach(id=>$(id).oninput=invalidate3d);
+  $('rings').onchange=invalidate3d;$('slexp').onchange=invalidate3d;
+
+  // ---- logo personalizada ----
+  let CL=null; const setCL=v=>{CL=v;window.__CL=v;}; let CLloops=null, CLimgInfo=null, CLcount=0;
+  const logoMsg=(h,bad)=>{const e=$('logomsg');e.innerHTML=h;e.style.color=bad?'var(--warn)':'';};
+  async function imgFromFile(file){
+    if(file.size>6e6) throw new Error('O arquivo passa de 6 MB.');
+    let blob=file;
+    if(/svg/i.test(file.type)||/\.svg$/i.test(file.name)){
+      const doc=new DOMParser().parseFromString(await file.text(),'image/svg+xml'), r=doc.documentElement;
+      if(!r||r.nodeName.toLowerCase()!=='svg'||doc.querySelector('parsererror')) throw new Error('Esse SVG não pôde ser lido.');
+      const wa=r.getAttribute('width'), ha=r.getAttribute('height'), vb=(r.getAttribute('viewBox')||'').trim().split(/[ ,]+/).map(Number);
+      if((!wa||!ha||/%/.test(wa+ha))&&vb.length===4&&vb[2]>0&&vb[3]>0){ r.setAttribute('width',vb[2]); r.setAttribute('height',vb[3]); }
+      else if(!wa||!ha){ r.setAttribute('width',300); r.setAttribute('height',300); }
+      blob=new Blob([new XMLSerializer().serializeToString(r)],{type:'image/svg+xml'});
+    }
+    const url=URL.createObjectURL(blob);
+    try{
+      const img=new Image(); img.src=url;
+      await new Promise((ok,no)=>{img.onload=ok;img.onerror=()=>no(new Error('Não consegui abrir essa imagem.'));});
+      const nw=img.naturalWidth||300, nh=img.naturalHeight||300, N=480, pad=16, sc=(N-2*pad)/Math.max(nw,nh);
+      const c=document.createElement('canvas'); c.width=Math.ceil(nw*sc)+2*pad; c.height=Math.ceil(nh*sc)+2*pad;
+      const x=c.getContext('2d',{willReadFrequently:true}); x.drawImage(img,pad,pad,nw*sc,nh*sc);
+      return x.getImageData(0,0,c.width,c.height);
+    } finally { URL.revokeObjectURL(url); }
+  }
+  function drawPrev(P){
+    const c=$('logoprev'), x=c.getContext('2d'); x.clearRect(0,0,c.width,c.height); x.fillStyle='#fff'; x.fillRect(0,0,c.width,c.height);
+    const k=c.width/2/5.2; x.fillStyle='#111'; x.beginPath();
+    P.outers.concat(P.holes).forEach(p=>{p.forEach((q,i)=>{const X=c.width/2+q[0]*k, Y=c.height/2-q[1]*k; i?x.lineTo(X,Y):x.moveTo(X,Y);}); x.closePath();});
+    x.fill('evenodd'); x.strokeStyle='#c33'; x.lineWidth=1; x.beginPath(); x.arc(c.width/2,c.height/2,5.3*k,0,7); x.stroke(); c.style.display='block';
+  }
+  function refit(){
+    if(!CLloops){ setCL(null); return; }
+    const R=+$('logosz').value; $('logoszv').textContent=String(R).replace('.',',');
+    const P=LogoImg.toPolys(CLloops,R,0.6);
+    if(!P.outers.length){ setCL(null); logoMsg('Não encontrei traços nessa imagem. Tente marcar "Inverter" ou use uma logo em preto sobre fundo transparente.',true); $('logoprev').style.display='none'; return; }
+    setCL({id:'c'+(++CLcount),outers:P.outers,holes:P.holes});
+    drawPrev(P);
+    const th=P.minStroke, np=P.outers.concat(P.holes).reduce((s,p)=>s+p.length,0);
+    let m='Logo capturada: '+P.outers.length+' forma(s), '+P.holes.length+' furo(s), '+np+' pontos. Espessura média do traço: '+th.toFixed(2).replace('.',',')+' mm. O círculo vermelho é o limite do disco da cabeça.';
+    let bad=false;
+    if(th<0.5){ m+=' Os traços são mais finos que o ideal para um bico de 0,4 mm: aumente o tamanho ou use uma logo mais grossa.'; bad=true; }
+    if(CLimgInfo&&!CLimgInfo.useAlpha) m+=' A imagem não tem transparência: usei o que é escuro como logo.';
+    logoMsg(m,bad);
+  }
+  async function onLogoFile(){
+    const f=$('logofile').files[0]; if(!f) return;
+    try{
+      logoMsg('Lendo a imagem…');
+      CLraw=await imgFromFile(f); await rebuildLoops();
+    }catch(e){ setCL(null); CLloops=null; $('logoprev').style.display='none'; logoMsg(e.message||'Não consegui ler essa imagem.',true); }
+    $('logoreset').style.display=CL?'':'none'; invalidate3d();
+  }
+  let CLraw=null;
+  async function rebuildLoops(){
+    if(!CLraw){ CLloops=null; return; }
+    const mk=LogoImg.maskFrom(CLraw,$('logoinv').checked); CLimgInfo=mk;
+    CLloops=LogoImg.traceLoops(mk.m,mk.w,mk.h); refit();
+  }
+  $('logofile').onchange=onLogoFile;
+  $('logoinv').onchange=async()=>{ if(!CLraw) return; await rebuildLoops(); $('logoreset').style.display=CL?'':'none'; invalidate3d(); };
+  $('logosz').oninput=()=>{ $('logoszv').textContent=String($('logosz').value).replace('.',','); if(!CLloops) return; refit(); invalidate3d(); };
+  $('logoreset').onclick=()=>{ $('logofile').value=''; CLraw=null; CLloops=null; setCL(null); CLimgInfo=null; $('logoprev').style.display='none'; logoMsg(''); $('logoreset').style.display='none'; invalidate3d(); };
+
+  $('copy').onclick=copyTable;
+}
+
+function currentF0(){
+  const key=KEYS[state.k];
+  return freqOf(midiOf(key.l,key.a,state.o), +$('a4').value||440);
+}
+function applyAuto(){
+  const f0=currentF0();
+  const bore = Math.min(40,Math.max(6,($('mat').value==='3d'?13.7:12.7)*Math.pow(587.33/f0,0.65)));
+  $('bore').value=r1(bore);
+  $('mp').value=r0(2.2*bore);
+  const is3d=$('mat').value==='3d';
+  $('mc').value=r1((is3d?1.4:2.4)*bore);
+  // proporções de furo/diâmetro do tubo: metal (Blåsemaker, tin whistle D) e 3D (Qwistle D)
+  const ratio=is3d?[0.51,0.57,0.55,0.56,0.82,0.74]:[0.46,0.54,0.50,0.50,0.625,0.58];
+  document.querySelectorAll('.hd').forEach((e,i)=>e.value=r1(Math.min(13,bore*ratio[i])));   // 13 mm: o máximo que a ponta do dedo tapa bem
+}
+
+function update(resetAuto){
+  if(resetAuto && $('auto').checked) applyAuto();
+  if($('mat').value==='3d'){ $('wall').value=r1(0.219*(+$('bore').value||13.7)); $('wall').disabled=true; } else $('wall').disabled=false;
+  invalidate3d();
+  const auto=$('auto').checked;
+  ['bore','mp','mc'].forEach(id=>$(id).disabled=auto);
+  document.querySelectorAll('.hd').forEach(e=>e.disabled=auto);
+  document.querySelectorAll('#keys .btn').forEach((b,i)=>b.classList.toggle('on',i===state.k));
+  document.querySelectorAll('#presets .btn').forEach((b,i)=>b.classList.toggle('on',PRESETS[i].k===state.k&&PRESETS[i].o===state.o));
+  const key=KEYS[state.k];
+  const p={
+    letter:key.l, acc:key.a, octave:state.o, a4:+$('a4').value||440, tempC:+$('temp').value,
+    bore:+$('bore').value, wall:+$('wall').value, mouthCorr:+$('mc').value, holeFactor:+$('hf').value||1,
+    holeD:[...document.querySelectorAll('.hd')].map(e=>+e.value)
+  };
+  if(!(p.bore>0)||p.holeD.some(d=>!(d>0))) return;
+  const R=designWhistle(p);
+  render(R,p,+$('mp').value);
+  renderGuido(R,p);
+}
+
+
+// ===== planos medidos de Guido Gonzato (PVC) =====
+const GG=[
+ {n:'Soprano em E',midi:76,bore:13,L:238,pos:[96,117,137,159,177,200],d:[6,6,4,5,8,7]},
+ {n:'Soprano em Eb',midi:75,bore:13,L:252,pos:[102,124,145,168,187,212],d:[6,6,4,5,8,8]},
+ {n:'Soprano em D',midi:74,bore:13,L:270,pos:[114,134,154,181,199,225],d:[5,6,6,4,8,7]},
+ {n:'Soprano em C',midi:72,bore:13,L:304,pos:[133,155,181,205,224,250],d:[5,6,6,4,7,6]},
+ {n:'Soprano em Bb',midi:70,bore:13,L:350,pos:[156,181,207,237,258,290],d:[6,6,7,5,8,7]},
+ {n:'Alto em C',midi:72,bore:17,L:290,pos:[117,139,161,189,208,235],d:[7,7,6,6,8,7]},
+ {n:'Alto em Bb',midi:70,bore:17,L:331,pos:[137,163,189,220,241,271],d:[8,7,6,7,8,7]},
+ {n:'Alto em G',midi:67,bore:17,L:402,pos:[177,203,233,272,296,332],d:[8,7,6,7,9,7]},
+ {n:'Low em F',midi:65,bore:22,L:452,pos:[195,225,260,302,330,366],d:[9,10,9,8,12,9]},
+ {n:'Low em E',midi:64,bore:22,L:484,pos:[213,244,280,326,357,394],d:[8,10,9,8,12,9]},
+ {n:'Low em Eb',midi:63,bore:22,L:514,pos:[226,261,299,349,380,423],d:[8,10,9,8,12,9]},
+ {n:'Low em D',midi:62,bore:22,L:544,pos:[245,282,322,375,406,450],d:[9,10,9,8,12,9]},
+ {n:'Low em C',midi:60,bore:22,L:614,pos:[284,325,367,427,463,511],d:[10,9,9,9,13,9]}
+];
+let ggCur=null;
+function renderGuido(R,p){
+  const key=KEYS[state.k], midi=midiOf(key.l,key.a,state.o);
+  const c=GG.filter(g=>g.midi===midi).sort((a,b)=>Math.abs(a.bore-p.bore)-Math.abs(b.bore-p.bore))[0];
+  ggCur=c||null;
+  $('cgg').style.display=c?'block':'none';
+  if(!c) return;
+  $('ggnote').textContent=`Plano "${c.n}": tubo de ${c.bore} mm de diâmetro interno, ${c.L} mm do gume ao pé. A coluna "Calculadora" usa as medidas que estão na tela agora (tubo ${r1(p.bore)} mm, parede ${r1(p.wall)} mm). Para comparar na mesma base, use o botão abaixo.`;
+  let h='<tr><th>Furo</th><th>Guido (mm do gume)</th><th>Guido ⌀ (mm)</th><th>Calculadora (mm)</th><th>Calc. ⌀ (mm)</th><th>Diferença (mm)</th></tr>';
+  R.holes.forEach((x,i)=>{ h+=`<tr><td>${i+1}</td><td>${c.pos[i]}</td><td>${c.d[i]}</td><td>${r1(x.fromLabium)}</td><td>${r1(x.diameter)}</td><td>${x.fromLabium-c.pos[i]>=0?'+':''}${r1(x.fromLabium-c.pos[i])}</td></tr>`; });
+  h+=`<tr><td>Tubo</td><td>${c.L}</td><td></td><td>${r1(R.tubeLength)}</td><td></td><td>${R.tubeLength-c.L>=0?'+':''}${r1(R.tubeLength-c.L)}</td></tr>`;
+  $('ggtab').innerHTML=h;
+}
+$('ggapply').onclick=()=>{
+  const c=ggCur; if(!c) return;
+  const key=KEYS[state.k];
+  $('mat').value='metal'; $('auto').checked=false;
+  $('bore').value=c.bore; $('wall').value=1.5;
+  document.querySelectorAll('.hd').forEach((e,i)=>e.value=c.d[i]);
+  // correção do bocal que faz o tubo ter o comprimento medido por ele
+  const q={letter:key.l,acc:key.a,octave:state.o,a4:+$('a4').value||440,tempC:+$('temp').value,bore:c.bore,wall:1.5,holeD:c.d,mouthCorr:0,holeFactor:+$('hf').value||1};
+  $('mc').value=r1(designWhistle(q).Leff-c.L);
+  update(false);
+};
+
+function planKeys(H,gm,sm,on){
+  const out=H.map(h=>({keyed:false,finger:h.fromLabium}));
+  if(!on) return out;
+  [[0,1,2],[3,4,5]].forEach(g=>{
+    const first=out[g[0]].finger;
+    for(let n=1;n<3;n++){
+      const i=g[n], prev=out[g[n-1]].finger, pos=H[i].fromLabium;
+      if(pos-prev<=gm && pos-first<=sm) continue;
+      const f=Math.min(prev+Math.min(gm*0.8,32), first+sm);
+      if(f<pos){ out[i].keyed=true; out[i].finger=f; }
+    }
+  });
+  return out;
+}
+
+function render(R,p,mp){
+  const f0=R.freqs[0];
+  const kind = f0<420?'Low whistle':f0<1000?'Tin whistle':'High whistle';
+  const tonicName=ptn(R.notes[0]);
+  $('kind').textContent=`${kind} em ${R.notes[0].label.replace('#','♯').replace('b','♭')} (${tonicName}), ${f0.toFixed(1)} Hz`;
+  const total=R.tubeLength+mp;
+  const isLow=f0<420;
+  if(window.__lastLow!==isLow){window.__lastLow=isLow;$('usekeys').checked=isLow;}
+  const K=planKeys(R.holes,+$('gm').value||40,+$('sm').value||75,$('usekeys').checked);
+  {const ks=K.map((k,i)=>k.keyed?i+1:0).filter(Boolean);
+   const reach=planKeys(R.holes,+$('gm').value||40,+$('sm').value||75,true).map((k,i)=>k.keyed?i+1:0).filter(Boolean);
+   $('keyhint').textContent=$('usekeys').checked
+     ?(ks.length?'· nesta afinação: furos '+ks.join(', '):'· nesta afinação os dedos alcançam tudo, então nenhuma chave é necessária')
+     :(reach.length?'· desligado: os furos '+reach.join(', ')+' ficam onde o dedo não chega (ligue para usar chaves)':'· não é necessário nesta afinação');}
+  $('tiles').innerHTML=[
+    [r1(R.tubeLength)+' mm','tubo do gume até a ponta'],
+    [r1(total)+' mm','tubo completo com o bocal'],
+    [r1(total+8)+' mm','corte com 8 mm de sobra (opcional)'],
+    [r1(p.bore)+' mm','diâmetro interno do tubo']
+  ].map(t=>`<div class="tile"><b>${t[0]}</b><span>${t[1]}</span></div>`).join('');
+
+  // avisos
+  const w=[];
+  const H=R.holes;
+  const spanTop=H[2].fromLabium-H[0].fromLabium, spanBot=H[5].fromLabium-H[3].fromLabium;
+  const nk=K.filter(k=>k.keyed).length;
+  if(nk) w.push(`Chaves necessárias nos furos ${K.map((k,i)=>k.keyed?i+1:0).filter(Boolean).join(', ')}: o dedo não alcança a posição acústica, então o furo é coberto por uma almofada ligada por uma alavanca a um botão em posição cômoda (veja o desenho e a coluna "Chave").`);
+  else if(Math.max(spanTop,spanBot)>(+$('sm').value||75)) w.push(`Os três furos de uma mão ocupam ${r0(Math.max(spanTop,spanBot))} mm, além do alcance configurado. Ative as chaves ou use furos menores e tubo mais estreito.`);
+  if(H.some(h=>h.fromLabium<=0)) w.push('Algum furo ficou além do gume: o tubo é curto demais para esses diâmetros. Reduza o diâmetro dos furos.');
+  for(let i=1;i<6;i++){ const g=H[i].fromLabium-H[i-1].fromLabium; if(g<H[i].diameter/2+H[i-1].diameter/2+2){ w.push(`Furos ${i} e ${i+1} quase se encostam (${r1(g)} mm entre centros). Reduza os diâmetros.`); break; } }
+  $('warns').innerHTML=w.map(t=>`<div class="warn">${t}</div>`).join('');
+
+  // tabela
+  let rows=`<tr><th>Furo</th><th>Nota</th><th>Hz</th><th>Do gume (mm)</th><th>Da ponta (mm)</th><th>Entre furos (mm)</th><th>Ø final (mm)</th><th>Furar com (mm)</th><th>Chave</th><th></th></tr>`;
+  rows+=`<tr><td>Fechado</td><td>${ptn(R.notes[0])} (${sharpL(R.notes[0])})</td><td>${r1(f0)}</td><td>${r1(R.tubeLength)}</td><td>0</td><td></td><td></td><td></td><td></td><td><button class="play" data-f="${f0}">▶</button></td></tr>`;
+  H.forEach((h,i)=>{
+    const gap= i===0?'':r1(h.fromLabium-H[i-1].fromLabium);
+    rows+=`<tr><td>${h.index}</td><td>${ptn(h.note)} (${sharpL(h.note)})</td><td>${r1(h.freq)}</td><td class="hl">${r1(h.fromLabium)}</td><td>${r1(h.fromEnd)}</td><td>${gap}</td><td>${r1(h.diameter)}</td><td>${r1(Math.max(2,Math.round((h.diameter-1.5)*2)/2))}</td><td>${K[i].keyed?'sim, botão a '+r1(K[i].finger)+' mm':'não'}</td><td><button class="play" data-f="${h.freq}">▶</button></td></tr>`;
+  });
+  $('tbl').innerHTML=rows;
+  window.__R={R,p,mp,K};
+  drawSvg(R,p,mp,K);
+}
+const sharpL = n => sharp(n.label);
+
+function drawSvg(R,p,mp,K){
+  const W=1000, pad=34, usable=W-2*pad;
+  const total=mp+R.tubeLength;
+  const sc=usable/total;
+  const th=Math.min(54,Math.max(18,p.bore*sc));
+  const cy=80, top=cy-th/2, x0=pad, yB=cy+th/2;
+  const xl=x0+mp*sc;            // posição do gume
+  const xe=xl+R.tubeLength*sc;  // ponta
+  const anyKey=K.some(k=>k.keyed);
+  const yc=yB+(anyKey?92:66);
+  let s=`<svg viewBox="0 0 ${W} ${yc+30}" width="100%" role="img" aria-label="Desenho do tin whistle com furos">`;
+  s+=`<rect x="${x0}" y="${top}" width="${xe-x0}" height="${th}" rx="5" fill="var(--accbg)" stroke="var(--acc)" stroke-width="1.5"/>`;
+  const plugW=Math.max(8,mp*sc*0.55);
+  s+=`<rect x="${x0+2}" y="${top+2}" width="${plugW}" height="${th-4}" fill="var(--acc2)" opacity=".55"/>`;
+  s+=`<line x1="${xl}" y1="${top}" x2="${xl}" y2="${yB}" stroke="var(--ink)" stroke-width="1.5" stroke-dasharray="3 3"/>`;
+  s+=`<text x="${xl}" y="${yB+16}" font-size="11" text-anchor="middle" fill="var(--mut)">gume (0)</text>`;
+  s+=`<text x="${x0}" y="${top-8}" font-size="11" fill="var(--mut)">bocal</text>`;
+  const yL=yB+9; // alavanca das chaves, ao longo do tubo
+  R.holes.forEach((h,i)=>{
+    const x=xl+h.fromLabium*sc;
+    const rr=Math.max(3.5,Math.min(th/2-3,h.diameter*sc/2));
+    const k=K[i];
+    if(k.keyed){
+      const xb=xl+k.finger*sc;
+      const rb=Math.max(7,Math.min(th/2-1,4.5*sc*1.6));
+      // alavanca: haste do botão e da almofada até a barra sob o tubo
+      s+=`<line x1="${xb}" y1="${cy+rb}" x2="${xb}" y2="${yL}" stroke="var(--acc)" stroke-width="2"/>`;
+      s+=`<line x1="${x}" y1="${cy+rr+2}" x2="${x}" y2="${yL}" stroke="var(--acc)" stroke-width="2"/>`;
+      s+=`<line x1="${Math.min(x,xb)}" y1="${yL}" x2="${Math.max(x,xb)}" y2="${yL}" stroke="var(--acc)" stroke-width="2.5"/>`;
+      s+=`<circle cx="${x}" cy="${cy}" r="${rr+2.5}" fill="var(--acc2)" fill-opacity=".45" stroke="var(--acc)" stroke-width="1.5"/>`;
+      s+=`<circle cx="${xb}" cy="${cy}" r="${rb}" fill="var(--acc)" fill-opacity=".85" stroke="var(--ink)" stroke-width="1"/>`;
+      s+=`<text x="${xb}" y="${cy+3.5}" font-size="10" font-weight="700" text-anchor="middle" fill="#fff">${h.index}</text>`;
+      s+=`<text x="${xb}" y="${top-24}" font-size="12" font-weight="700" text-anchor="middle" fill="var(--ink)">${h.index}</text>`;
+      s+=`<text x="${xb}" y="${top-10}" font-size="11" text-anchor="middle" fill="var(--acc)">${sharpL(h.note)} chave</text>`;
+    }else{
+      s+=`<circle cx="${x}" cy="${cy}" r="${rr}" fill="var(--card)" stroke="var(--acc)" stroke-width="1.5"/>`;
+      s+=`<text x="${x}" y="${top-24}" font-size="12" font-weight="700" text-anchor="middle" fill="var(--ink)">${h.index}</text>`;
+      s+=`<text x="${x}" y="${top-10}" font-size="11" text-anchor="middle" fill="var(--acc)">${sharpL(h.note)}</text>`;
+    }
+    const ly = yB+(anyKey?16:0)+(i%2===0?34:50);
+    s+=`<line x1="${x}" y1="${cy+rr+(k.keyed?3:0)}" x2="${x}" y2="${ly-11}" stroke="var(--line)"/>`;
+    s+=`<text x="${x}" y="${ly}" font-size="11" text-anchor="middle" fill="var(--ink)">${r1(h.fromLabium)}</text>`;
+    if(k.keyed) s+=`<text x="${xl+k.finger*sc}" y="${yB+16+66-0}" font-size="10" text-anchor="middle" fill="var(--acc)">botão ${r1(k.finger)}</text>`;
+  });
+  s+=`<text x="${xe}" y="${top-10}" font-size="11" text-anchor="end" fill="var(--acc)">${sharpL(R.notes[0])} (todos fechados)</text>`;
+  s+=`<line x1="${xl}" y1="${yc}" x2="${xe}" y2="${yc}" stroke="var(--mut)"/><line x1="${xl}" y1="${yc-5}" x2="${xl}" y2="${yc+5}" stroke="var(--mut)"/><line x1="${xe}" y1="${yc-5}" x2="${xe}" y2="${yc+5}" stroke="var(--mut)"/>`;
+  s+=`<text x="${(xl+xe)/2}" y="${yc+18}" font-size="12" text-anchor="middle" fill="var(--mut)">${r1(R.tubeLength)} mm (gume até a ponta)</text>`;
+  s+=`</svg>`;
+  $('draw').innerHTML=s;
+}
+
+// áudio de referência
+let ac=null;
+function playTone(f){
+  try{
+    ac = ac || new (window.AudioContext||window.webkitAudioContext)();
+    const o=ac.createOscillator(), g=ac.createGain();
+    o.type='sine'; o.frequency.value=f;
+    g.gain.setValueAtTime(0.0001,ac.currentTime);
+    g.gain.exponentialRampToValueAtTime(0.25,ac.currentTime+0.05);
+    g.gain.exponentialRampToValueAtTime(0.0001,ac.currentTime+1.4);
+    o.connect(g); g.connect(ac.destination); o.start(); o.stop(ac.currentTime+1.45);
+  }catch(e){}
+}
+document.addEventListener('click',e=>{const b=e.target.closest('.play'); if(b) playTone(+b.dataset.f);});
+
+function copyTable(){
+  const {R,p,mp,K}=window.__R;
+  const lines=['Furo;Nota;Hz;Do gume (mm);Da ponta (mm);Ø final (mm);Chave'];
+  lines.push(`Fechado;${R.notes[0].label};${r1(R.freqs[0])};${r1(R.tubeLength)};0;;`);
+  R.holes.forEach(h=>lines.push(`${h.index};${h.note.label};${r1(h.freq)};${r1(h.fromLabium)};${r1(h.fromEnd)};${r1(h.diameter)};${K[h.index-1].keyed?'botão a '+r1(K[h.index-1].finger)+' mm':'não'}`));
+  lines.push(`Tubo interno ${r1(p.bore)} mm; bocal ${r0(mp)} mm acima do gume; tubo total ${r1(R.tubeLength+mp)} mm`);
+  const txt=lines.join('\n');
+  const done=ok=>{$('copied').textContent=ok?'Copiado!':'Não foi possível copiar aqui; selecione a tabela e copie manualmente.'; setTimeout(()=>$('copied').textContent='',2500);};
+  try{navigator.clipboard.writeText(txt).then(()=>done(true),()=>done(false));}catch(e){done(false);}
+}
+
+let PARTS=null;
+let auto3d=false, busy3d=false, t3d=null;
+function invalidate3d(){
+  PARTS=null;
+  if($('parts3d')){ $('parts3d').innerHTML=''; $('st3d').textContent=''; }
+  if(auto3d && !busy3d && $('mat').value==='3d'){ clearTimeout(t3d); say('Atualizando as peças…'); t3d=setTimeout(gen3d,500); }
+}
+function say(t){ $('st3d').textContent=t; }
+async function saveFile(name,data){
+  try{
+    const dl = (typeof claude!=='undefined') ? await claude.use('downloads') : null;
+    if(!dl){ say('O download não está disponível nesta visualização. Abra o link no claude.ai.'); return; }
+    await dl.save({filename:name,data});
+    say('Arquivo enviado para download: '+name);
+  }catch(e){
+    const c=e&&e.code;
+    say(c==='declined'?'Download cancelado.':c==='host_unavailable'?'Este app não consegue salvar arquivos; abra o link em um navegador ou no computador.':'Não foi possível baixar ('+(c||e)+').');
+  }
+}
+function readme(R,p,out,K){
+  const d=out.dims, L=[];
+  L.push('TIN WHISTLE - peças para impressão 3D','');
+  L.push('Afinação: '+R.notes[0].label+' (nota mais grave '+r1(R.freqs[0])+' Hz), A4='+p.a4+' Hz, '+p.tempC+' C');
+  L.push('Diâmetro interno '+r1(p.bore)+' mm, parede '+r1(p.wall)+' mm, tubo do gume até a ponta '+r1(R.tubeLength)+' mm','');
+  L.push('Furos (distância a partir do gume do apito):');
+  R.holes.forEach(h=>L.push('  furo '+h.index+' '+h.note.label+': '+r1(h.fromLabium)+' mm, diâmetro '+r1(h.diameter)+' mm'));
+  L.push('','Peças (de cima, boca, para baixo):');
+  out.parts.forEach(pt=>L.push('  '+pt.name+'.stl - '+pt.title+', altura '+r1(pt.height)+' mm'));
+  L.push('','Impressão: todas as peças em pé (tenão para cima), 100% de preenchimento, sem suporte.');
+  L.push('  Cabeça e bocal: camada de 0,1 mm, sem brim, qualidade máxima. Corpos: camada de até 0,2 mm, com brim. Anéis: sem brim.');
+  L.push('  Lixe por dentro e por fora. Não deixe fiapos nem rebarbas no canal de ar do bocal.');
+  L.push('','Montagem: enrole fita veda-rosca (PTFE) nos tenões, nos sulcos.'+(out.ringT>0?' Deslize um anel em cada tenão, até o ombro, antes de encaixar.':'')+' Encaixe os corpos em ordem.');
+  L.push('  Cole o bocal (windway) sobre a cabeça com epóxi ou cola instantânea, sem sujar a janela. A cabeça encaixa no tenão curto do corpo 1.');
+  if(out.plan.segs.some(s=>s.slide)&&out.dims.slideExp) L.push('  A regulagem de afinação é o tenão longo, logo acima dos furos. Posição inicial: cerca de '+r1(d.e0)+' mm do tenão à mostra. Puxe para baixar o tom e empurre para subir.');
+  L.push('','Licença: a cabeça e o bocal derivam do Qwistle V1.0 (Lindstruments), licença Creative Commons CC BY-SA, escalados. Esta obra modificada segue a mesma licença, com atribuição ao autor original: lindstruments.com');
+  if(K.some(k=>k.keyed)) L.push('','CHAVES (furos '+K.map((k,i)=>k.keyed?i+1:0).filter(Boolean).join(', ')+'): projeto experimental, tipo aberta (o dedo aperta o botão para tapar o furo).','  Eixo: arame ou prego de 2 mm pelos dois suportes do corpo. Tampão: disco de feltro, couro fino ou silicone colado no copinho. Mola: pedaço de mola de caneta ou elástico fino sob o braço. Imprima a chave deitada, copinho para cima.');
+  L.push('','Fatiador (Ender 3 V2, bico 0,4 mm, PLA 205-210 C, mesa 60 C): cabeça e bocal 0,1 mm, 100%, sem suporte e sem brim, 20-25 mm/s; corpos 0,16-0,20 mm, 5-6 paredes, 100%, brim de 5-8 mm, sem suporte, 30-40 mm/s; anéis e chaves 0,12 mm, 100%, deitados. Ventoinha 100% a partir da camada 3; retração 5 mm a 40 mm/s, sem Z-hop; costura oposta à janela.');
+  if(out.warns.length){ L.push('','Avisos:'); out.warns.forEach(w=>L.push('  - '+w)); }
+  return L.join('\n');
+}
+async function gen3d(){
+  if(!window.StlGen||!window.jscadModeling||!window.QW_MESH){ say('A biblioteca 3D não carregou. Recarregue a página.'); return; }
+  busy3d=true; auto3d=true; clearTimeout(t3d);
+  if($('mat').value!=='3d'){ $('mat').value='3d'; update(true); }
+  const {R,p,mp,K}=window.__R;
+  $('parts3d').innerHTML=''; say('Gerando as peças…');
+  $('gen3d').disabled=true;
+  await new Promise(r=>setTimeout(r,40));
+  try{
+    const out=StlGen.buildAll(R,{bore:p.bore,wall:p.wall,clearance:Math.max(0,+$('clr').value||0),segments:+$('segs').value||96,hmax:+$('hmax').value||200,split2:$('split').value==='2',slideExp:$('slexp').checked,standaloneBase:$('sbase').checked,logo:$('logo').value,customLogo:window.__CL||null,keys:(K||[]).map(k=>({keyed:k.keyed,finger:k.finger})),ringT:$('rings').checked?1:0});
+    const files=[];
+    out.parts.forEach(pt=>{ pt.u8=StlGen.partSTL(pt); pt.vol=StlGen.partVolume(pt)/1000; files.push({name:pt.name+'.stl',data:pt.u8}); });
+    const txt=readme(R,p,out,K);
+    files.push({name:'LEIA-ME.txt',data:new TextEncoder().encode(txt)});
+    PARTS={out,files,txt};
+    const warns=out.warns.slice();
+    let h='<div class="scroll" style="margin-top:12px"><table style="min-width:560px"><tr><th>Peça</th><th>Altura (mm)</th><th>Massa (g, 100%)</th><th></th></tr>';
+    out.parts.forEach((pt,i)=>{ h+=`<tr><td>${pt.title}<div class="note" style="margin:2px 0 0;white-space:normal">${pt.note}</div></td><td>${r1(pt.height)}</td><td>${r0(pt.vol*1.24)}</td><td><button class="btn dl" data-i="${i}">Baixar STL</button></td></tr>`; });
+    h+='</table></div><div class="row" style="margin-top:10px"><button class="btn on" id="dlzip">Baixar tudo (.zip)</button></div>';
+    h+=warns.map(w=>`<div class="warn">${w}</div>`).join('');
+    h+=`<p class="note">Montagem: cole o bocal (windway) sobre a cabeça, sem sujar a janela. A cabeça encaixa no tenão curto do corpo 1. ${out.ringT>0?'Deslize um anel em cada tenão, até o ombro. ':''}Enrole fita veda-rosca (PTFE) nos sulcos dos tenões. ${out.plan.segs.some(s=>s.slide)&&out.dims.slideExp?`Para ajuste fino, use o tenão longo logo acima dos furos (começa com cerca de ${r1(out.dims.e0)} mm à mostra): puxe para baixar o tom e empurre para subir. `:''}Imprima os corpos em pé, 100% de preenchimento, sem suporte (os anéis, deitados).</p>`;
+    $('parts3d').innerHTML=h;
+    $('parts3d').querySelectorAll('.dl').forEach(b=>b.onclick=()=>{const pt=out.parts[+b.dataset.i]; saveFile(pt.name+'.stl',pt.u8);});
+    $('dlzip').onclick=()=>saveFile('tin_whistle_pecas.zip',StlGen.zipStore(PARTS.files));
+    $('viewwrap').style.display='block'; V3.set(out);
+    say(out.parts.length+' peças prontas.');
+  }catch(e){ console.error(e); say('Erro ao gerar a geometria: '+(e&&e.message||e)); }
+  $('gen3d').disabled=false; busy3d=false;
+}
+
+
+// ===== visualizador 3D (WebGL puro, sem bibliotecas) =====
+const V3=(function(){
+  const cv=$('cv'); let gl=null, prog=null, loc={}, items=[], hidden=new Set();
+  let yaw=-0.55, pitch=0.28, dist=300, target=[0,0,-100], ex=0, exT=0, raf=0, GAP=45;
+  const m4={
+    ident:()=>[1,0,0,0,0,1,0,0,0,0,1,0,0,0,0,1],
+    mul(a,b){const o=new Array(16);for(let c=0;c<4;c++)for(let r=0;r<4;r++){let s=0;for(let k=0;k<4;k++)s+=a[k*4+r]*b[c*4+k];o[c*4+r]=s;}return o;},
+    persp(f,asp,n,fa){const t=1/Math.tan(f/2);return [t/asp,0,0,0,0,t,0,0,0,0,(fa+n)/(n-fa),-1,0,0,2*fa*n/(n-fa),0];},
+    look(e,c,u){let z=[e[0]-c[0],e[1]-c[1],e[2]-c[2]];const zl=Math.hypot(...z);z=z.map(v=>v/zl);
+      let x=[u[1]*z[2]-u[2]*z[1],u[2]*z[0]-u[0]*z[2],u[0]*z[1]-u[1]*z[0]];const xl=Math.hypot(...x);x=x.map(v=>v/xl);
+      const y=[z[1]*x[2]-z[2]*x[1],z[2]*x[0]-z[0]*x[2],z[0]*x[1]-z[1]*x[0]];
+      return [x[0],y[0],z[0],0,x[1],y[1],z[1],0,x[2],y[2],z[2],0,-(x[0]*e[0]+x[1]*e[1]+x[2]*e[2]),-(y[0]*e[0]+y[1]*e[1]+y[2]*e[2]),-(z[0]*e[0]+z[1]*e[1]+z[2]*e[2]),1];},
+    model(T,rx){const c=Math.cos(rx||0),s=Math.sin(rx||0);return [1,0,0,0,0,c,s,0,0,-s,c,0,T[0],T[1],T[2],1];}
+  };
+  const VS='attribute vec3 p;attribute vec3 n;uniform mat4 mvp;uniform mat4 mv;varying vec3 vn;void main(){vn=mat3(mv)*n;gl_Position=mvp*vec4(p,1.0);}';
+  const FS='precision mediump float;varying vec3 vn;uniform vec3 col;void main(){vec3 n=normalize(vn);if(!gl_FrontFacing)n=-n;float d=max(dot(n,normalize(vec3(0.35,0.55,0.75))),0.0);float h=0.5+0.5*n.y;vec3 c=col*(0.28+0.22*h+0.62*d)+vec3(0.06)*pow(d,8.0);gl_FragColor=vec4(c,1.0);}';
+  function sh(type,src){const s=gl.createShader(type);gl.shaderSource(s,src);gl.compileShader(s);if(!gl.getShaderParameter(s,gl.COMPILE_STATUS))throw new Error(gl.getShaderInfoLog(s));return s;}
+  function init(){
+    if(gl||prog) return !!gl;
+    try{
+      gl=cv.getContext('webgl',{antialias:true,alpha:true})||cv.getContext('experimental-webgl');
+      if(!gl) throw new Error('sem WebGL');
+      prog=gl.createProgram();gl.attachShader(prog,sh(gl.VERTEX_SHADER,VS));gl.attachShader(prog,sh(gl.FRAGMENT_SHADER,FS));gl.linkProgram(prog);
+      if(!gl.getProgramParameter(prog,gl.LINK_STATUS)) throw new Error(gl.getProgramInfoLog(prog));
+      loc={p:gl.getAttribLocation(prog,'p'),n:gl.getAttribLocation(prog,'n'),mvp:gl.getUniformLocation(prog,'mvp'),mv:gl.getUniformLocation(prog,'mv'),col:gl.getUniformLocation(prog,'col')};
+      gl.enable(gl.DEPTH_TEST);
+    }catch(e){ gl=null; $('viewwrap').insertAdjacentHTML('afterbegin','<div class="warn">Seu navegador não conseguiu abrir o visualizador 3D ('+(e.message||e)+'). As peças e os STLs continuam funcionando.</div>'); return false; }
+    // controles
+    let drag=null; const pts=new Map(); let pinch=0;
+    cv.addEventListener('pointerdown',e=>{cv.setPointerCapture(e.pointerId);pts.set(e.pointerId,[e.clientX,e.clientY]);cv.style.cursor='grabbing';if(pts.size===2){const a=[...pts.values()];pinch=Math.hypot(a[0][0]-a[1][0],a[0][1]-a[1][1]);}});
+    cv.addEventListener('pointermove',e=>{
+      if(!pts.has(e.pointerId))return; const o=pts.get(e.pointerId); const dx=e.clientX-o[0],dy=e.clientY-o[1]; pts.set(e.pointerId,[e.clientX,e.clientY]);
+      if(pts.size===1&&(e.shiftKey||e.buttons===2)){const k=dist*0.0016,rx=[Math.cos(yaw),-Math.sin(yaw)];target[0]-=rx[0]*dx*k;target[1]-=rx[1]*dx*k;target[2]+=dy*k;}
+      else if(pts.size===1){yaw-=dx*0.008;pitch=Math.max(-1.45,Math.min(1.45,pitch+dy*0.008));}
+      else if(pts.size===2){const a=[...pts.values()];const d=Math.hypot(a[0][0]-a[1][0],a[0][1]-a[1][1]);if(pinch>0)dist=Math.max(20,Math.min(3000,dist*pinch/d));pinch=d;}
+      draw();});
+    const up=e=>{pts.delete(e.pointerId);pinch=0;if(!pts.size)cv.style.cursor='grab';};
+    cv.addEventListener('pointerup',up);cv.addEventListener('pointercancel',up);
+    cv.addEventListener('wheel',e=>{e.preventDefault();dist=Math.max(20,Math.min(3000,dist*Math.exp(e.deltaY*0.0012)));draw();},{passive:false});
+    cv.addEventListener('contextmenu',e=>e.preventDefault());
+    window.addEventListener('resize',draw);
+    return true;
+  }
+  const COL={head:[0.36,0.55,0.94],windway:[0.95,0.65,0.25],ring:[0.62,0.64,0.68],key:[0.88,0.32,0.30]};
+  const BODY=[[0.23,0.66,0.62],[0.17,0.53,0.50],[0.42,0.77,0.72],[0.30,0.60,0.56]];
+  function buildItem(v,bi){
+    const pos=StlGen.previewTris(v), n=new Float32Array(pos.length);
+    let mn=[1e9,1e9,1e9],mx=[-1e9,-1e9,-1e9];
+    for(let i=0;i<pos.length;i+=9){
+      const ux=pos[i+3]-pos[i],uy=pos[i+4]-pos[i+1],uz=pos[i+5]-pos[i+2],wx=pos[i+6]-pos[i],wy=pos[i+7]-pos[i+1],wz=pos[i+8]-pos[i+2];
+      let nx=uy*wz-uz*wy,ny=uz*wx-ux*wz,nz=ux*wy-uy*wx;const l=Math.hypot(nx,ny,nz)||1;nx/=l;ny/=l;nz/=l;
+      for(let k=0;k<3;k++){n[i+3*k]=nx;n[i+3*k+1]=ny;n[i+3*k+2]=nz;}
+    }
+    for(let i=0;i<pos.length;i+=3)for(let k=0;k<3;k++){mn[k]=Math.min(mn[k],pos[i+k]);mx[k]=Math.max(mx[k],pos[i+k]);}
+    const bp=gl.createBuffer();gl.bindBuffer(gl.ARRAY_BUFFER,bp);gl.bufferData(gl.ARRAY_BUFFER,pos,gl.STATIC_DRAW);
+    const bn=gl.createBuffer();gl.bindBuffer(gl.ARRAY_BUFFER,bn);gl.bufferData(gl.ARRAY_BUFFER,n,gl.STATIC_DRAW);
+    const col=v.kind==='body'?BODY[bi%BODY.length]:COL[v.kind];
+    return {v,bp,bn,count:pos.length/3,col,mn,mx};
+  }
+  function set(out){
+    if(!init()) return;
+    items.forEach(it=>{gl.deleteBuffer(it.bp);gl.deleteBuffer(it.bn);});
+    let bi=0; items=out.view.map(v=>buildItem(v,v.kind==='body'?bi++:0));
+    GAP=Math.max(35,out.dims.B*2.6);
+    const keep=new Set(items.map(i=>i.v.name)); hidden=new Set([...hidden].filter(x=>keep.has(x)));
+    $('vLeg').innerHTML=items.map(it=>`<span class="chip${hidden.has(it.v.name)?' off':''}" data-n="${it.v.name}"><i style="background:rgb(${it.col.map(c=>Math.round(c*255)).join(',')})"></i>${it.v.title}</span>`).join('');
+    $('vLeg').querySelectorAll('.chip').forEach(c=>c.onclick=()=>{const n=c.dataset.n;hidden.has(n)?hidden.delete(n):hidden.add(n);c.classList.toggle('off');draw();});
+    fit(); draw();
+  }
+  function off(it){return [0,(it.v.ex.y||0)*ex*GAP*0.9,(it.v.ex.z||0)*ex*GAP];}
+  function fit(){
+    let zmin=1e9,zmax=-1e9,ymax=-1e9,ymin=1e9;
+    items.forEach(it=>{const o=off(it),T=it.v.T;zmin=Math.min(zmin,it.mn[2]+T[2]+o[2]-6);zmax=Math.max(zmax,it.mx[2]+T[2]+o[2]+6);ymax=Math.max(ymax,it.mx[1]+T[1]+o[1]);ymin=Math.min(ymin,it.mn[1]+T[1]+o[1]);});
+    target=[0,(ymax+ymin)/2,(zmin+zmax)/2];
+    const h=zmax-zmin, asp=cv.clientWidth/Math.max(1,cv.clientHeight);
+    dist=Math.max(h*0.52/Math.tan(0.35)*Math.max(1,0.5/asp),60);
+  }
+  function draw(){ if(!raf) raf=requestAnimationFrame(frame); }
+  function frame(){
+    raf=0; if(!gl||!items.length) return;
+    const dpr=Math.min(2,window.devicePixelRatio||1), w=Math.round(cv.clientWidth*dpr), h=Math.round(cv.clientHeight*dpr);
+    if(cv.width!==w||cv.height!==h){cv.width=w;cv.height=h;}
+    gl.viewport(0,0,w,h);gl.clearColor(0,0,0,0);gl.clear(gl.COLOR_BUFFER_BIT|gl.DEPTH_BUFFER_BIT);
+    const eye=[target[0]+dist*Math.sin(yaw)*Math.cos(pitch),target[1]+dist*Math.cos(yaw)*Math.cos(pitch),target[2]+dist*Math.sin(pitch)];
+    const view=m4.look(eye,target,[0,0,1]), proj=m4.persp(0.7,w/h,5,dist*6+2000);
+    gl.useProgram(prog);
+    items.forEach(it=>{
+      if(hidden.has(it.v.name)) return;
+      const o=off(it), T=it.v.T, mv=m4.mul(view,m4.model([T[0]+o[0],T[1]+o[1],T[2]+o[2]],it.v.rx||0));
+      gl.uniformMatrix4fv(loc.mvp,false,m4.mul(proj,mv));gl.uniformMatrix4fv(loc.mv,false,mv);gl.uniform3fv(loc.col,it.col);
+      gl.bindBuffer(gl.ARRAY_BUFFER,it.bp);gl.enableVertexAttribArray(loc.p);gl.vertexAttribPointer(loc.p,3,gl.FLOAT,false,0,0);
+      gl.bindBuffer(gl.ARRAY_BUFFER,it.bn);gl.enableVertexAttribArray(loc.n);gl.vertexAttribPointer(loc.n,3,gl.FLOAT,false,0,0);
+      gl.drawArrays(gl.TRIANGLES,0,it.count);
+    });
+  }
+  function animate(to){ exT=to; (function step(){ const d=exT-ex; if(Math.abs(d)<0.004){ex=exT;$('vEx').value=ex;fit();draw();return;} ex+=d*0.18; $('vEx').value=ex; fit(); draw(); requestAnimationFrame(step); })(); }
+  $('vAsm').onclick=()=>{animate(0);$('vAsm').classList.add('on');$('vExp').classList.remove('on');};
+  $('vExp').onclick=()=>{animate(1);$('vExp').classList.add('on');$('vAsm').classList.remove('on');};
+  $('vEx').oninput=e=>{ex=exT=+e.target.value;$('vAsm').classList.toggle('on',ex===0);$('vExp').classList.toggle('on',ex===1);fit();draw();};
+  $('vFit').onclick=()=>{fit();draw();};
+  return {set};
+})();
+
+buildUI();
+update(true);
+</script>
+<script>
+(function(){var c=document.getElementById('cR'),b=document.getElementById('rtog');if(!c||!b)return;
+function set(m){c.classList.toggle('min',m);b.setAttribute('aria-expanded',String(!m));var t=m?'Mostrar resultado':'Ocultar resultado';b.title=t;b.setAttribute('aria-label',t);try{localStorage.setItem('tw-calc-res-min',m?'1':'0')}catch(e){}}
+try{if(localStorage.getItem('tw-calc-res-min')==='1')set(true)}catch(e){}
+b.onclick=function(){set(!c.classList.contains('min'))}})();
+</script>
+<script src="shell.js"></script>
+<script src="i18n.js"></script>
+<script src="config.js"></script>
+<script src="sync.js"></script>
+</body>
+</html>

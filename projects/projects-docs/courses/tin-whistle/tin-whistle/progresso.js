@@ -1,0 +1,52 @@
+(function(){
+var $=function(i){return document.getElementById(i)};
+function keys(){var k=[];try{for(var i=0;i<localStorage.length;i++){var n=localStorage.key(i);if(/^(tw-|escola-)/.test(n)&&!/^tw-sync-/.test(n))k.push(n)}}catch(e){}return k}
+async function save(name,data){var m=$('pgMsg');
+  try{var dl=(typeof claude!=='undefined')?await claude.use('downloads'):null;if(dl){await dl.save({filename:name,data:data});m.textContent='Backup enviado para download: '+name;return}}catch(e){if(e&&e.code==='declined'){m.textContent='Download cancelado.';return}}
+  try{var b=new Blob([data]),a=document.createElement('a');a.href=URL.createObjectURL(b);a.download=name;document.body.appendChild(a);a.click();a.remove();m.textContent='Backup baixado: '+name}catch(e){m.textContent='Não foi possível baixar neste modo de exibição. Copie o texto abaixo.';$('pgTxt').hidden=false;$('pgTxt').value=new TextDecoder().decode(data)}}
+function stats(){var low=[],tin=[],days=[],fav=[];try{low=JSON.parse(localStorage.getItem('tw-low-done')||'[]')}catch(e){}try{tin=JSON.parse(localStorage.getItem('escola-som')||'[]')}catch(e){}try{days=JSON.parse(localStorage.getItem('tw-days')||'[]')}catch(e){}try{fav=JSON.parse(localStorage.getItem('tw-fav')||'[]')}catch(e){}var ex=[];try{ex=JSON.parse(localStorage.getItem('tw-extra-done')||'[]')}catch(e){}return{low:low.length,tin:tin.length,days:days.length,fav:fav.length,ext:ex.length}}
+
+function J(k,d){try{var v=JSON.parse(localStorage.getItem(k)||'null');return v==null?d:v}catch(e){return d}}
+function dk(d){return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')}
+function streakN(days){var n=0,c=new Date();if(days.indexOf(dk(c))<0)c.setDate(c.getDate()-1);while(days.indexOf(dk(c))>=0){n++;c.setDate(c.getDate()-1)}return n}
+function weekDays(days){var n=0,c=new Date(),dow=(c.getDay()+6)%7;c.setDate(c.getDate()-dow);for(var i=0;i<7;i++){if(days.indexOf(dk(c))>=0)n++;c.setDate(c.getDate()+1)}return n}
+function badges(){var days=J('tw-days',[]),tin=(J('escola-som',[])||[]).length,low=(J('tw-low-done',[])||[]).length,ext=(J('tw-extra-done',[])||[]).length,fav=(J('tw-fav',[])||[]).length,sets=(J('tw-mysets',[])||[]).length,nb=(J('tw-nb',[])||[]).length,st=streakN(days),ch=0;
+  try{for(var i=0;i<localStorage.length;i++)if(/^tw-ch-/.test(localStorage.key(i)))ch++}catch(e){}
+  return[['Primeiro dia',days.length>=1,'Pratique um dia'],['3 dias seguidos',st>=3,'Pratique 3 dias seguidos'],['7 dias seguidos',st>=7,'Uma semana sem falhar'],['30 dias seguidos',st>=30,'Um mês de prática'],
+   ['10 lições',tin>=10,'Conclua 10 lições do curso'],['40 lições',tin>=40,'Metade do curso'],['Curso completo',tin>=81,'Conclua as 81 lições'],
+   ['Primeiro grave',low>=1,'Uma lição de low whistle'],['Low whistle completo',low>=20,'Conclua as 20 lições do low'],['Curso extra completo',ext>=13,'Conclua as 13 lições extras'],
+   ['Primeiro set',sets>=1,'Salve um set'],['5 sets',sets>=5,'Salve 5 sets'],['10 favoritas',fav>=10,'Favorite 10 melodias'],['Caderno em uso',nb>=1,'Salve uma melodia no caderno'],['Desafio da semana',ch>=1,'Complete um desafio semanal']]}
+function heatHTML(){var days=J('tw-days',[]),act=J('tw-act',{}),W=26,now=new Date();now.setHours(12,0,0,0);
+  var dow=(now.getDay()+6)%7,start=new Date(now);start.setDate(start.getDate()-dow-(W-1)*7);
+  var have={};days.forEach(function(d){have[d]=Math.max(have[d]||0,1)});Object.keys(act).forEach(function(d){have[d]=Math.max(have[d]||0,act[d])});
+  var vals=Object.keys(have).map(function(k){return have[k]}),mx=Math.max.apply(null,vals.concat([1]));
+  function lvl(n){if(!n)return 0;var r=n/mx;return r>.75?4:r>.5?3:r>.25?2:1}
+  var MES=['jan','fev','mar','abr','mai','jun','jul','ago','set','out','nov','dez'],cols='',lab='',tot=0,i,c;
+  for(i=0;i<W;i++){var col='',first=null;for(c=0;c<7;c++){var d=new Date(start);d.setDate(start.getDate()+i*7+c);if(d>now){col+='<i class="hm0 fut" aria-hidden="true"></i>';continue}var k=dk(d),n=have[k]||0,l=lvl(n);if(n)tot++;if(c===0)first=d;col+='<i class="hm'+l+'" title="'+k.split('-').reverse().join('/')+(n?': praticou':': sem prática')+'"></i>'}
+   var mlab=first&&(i===0||first.getDate()<=7)?MES[first.getMonth()]:'';cols+='<div class="hmc">'+(mlab?'<b class="hmm">'+mlab+'</b>':'')+col+'</div>'}
+  var all=Object.keys(have).sort(),best=0,run=0,prev=null;all.forEach(function(k){var d=new Date(k+'T12:00:00');if(prev&&Math.round((d-prev)/864e5)===1)run++;else run=1;if(run>best)best=run;prev=d});
+  var st=streakN(Object.keys(have));
+  return'<h3 class="pgh">Calendário de prática</h3><div class="hm" role="img" aria-label="Calendário dos últimos 6 meses: '+tot+' dias praticados, sequência atual de '+st+' dia(s), maior sequência de '+best+' dia(s)."><div class="hmg">'+cols+'</div></div>'+
+   '<div class="hms"><p><b>'+tot+'</b><span>dias em 6 meses</span></p><p><b>'+st+'</b><span>sequência atual</span></p><p><b>'+best+'</b><span>maior sequência</span></p><p class="hmk" aria-hidden="true"><span>menos</span><i class="hm0"></i><i class="hm1"></i><i class="hm2"></i><i class="hm3"></i><i class="hm4"></i><span>mais</span></p></div>'}
+function goalHTML(){var days=J('tw-days',[]),g=+(localStorage.getItem('tw-goal')||3),w=weekDays(days);g=Math.max(1,Math.min(7,g||3));var pc=Math.min(100,Math.round(100*w/g));
+  return'<div class="goal"><p><b>Meta da semana:</b> <label>praticar <select id="pgGoal" aria-label="Dias de prática por semana">'+[1,2,3,4,5,6,7].map(function(n){return'<option'+(n===g?' selected':'')+'>'+n+'</option>'}).join('')+'</select> dias</label></p><div class="gbar" role="progressbar" aria-valuemin="0" aria-valuemax="'+g+'" aria-valuenow="'+Math.min(w,g)+'" aria-label="Progresso da meta semanal"><i style="width:'+pc+'%"></i></div><p class="mut">'+(w>=g?'Meta cumprida esta semana. Bom trabalho!':w+' de '+g+' dias nesta semana.')+' Sequência atual: '+streakN(days)+' dia(s).</p></div>'}
+
+function revCard(){if(!window.SRS)return'';var d=SRS.due();if(!d.length)return'';return'<section class="card-s tw-rev" aria-label="Revisão de hoje"><h2>Revisão de hoje</h2><p class="mut">'+d.length+' item(ns) para rever, por causa dos erros recentes.</p><ul class="revl">'+d.slice(0,4).map(function(x){return'<li><span class="rk">'+SRS.kind(x.k)+'</span><b>'+x.n.replace(/[&<>"]/g,'')+'</b><a class="mlink" href="'+x.l+'">Revisar</a></li>'}).join('')+'</ul><p><a class="tw-btn" href="ferramentas.html#rev">Abrir a revisão</a></p></section>'}
+function mount(){var host=document.querySelector('.tw-foot');if(!host)return;var s=stats();
+  var c=document.createElement('section');c.className='card-s tw-prog';c.setAttribute('aria-label','Seu progresso');
+  c.innerHTML='<h2>Seu progresso</h2><p class="mut">Lições do curso de whistle: <b>'+s.tin+'</b> · Lições do low whistle: <b>'+s.low+'</b> · Curso extra: <b>'+s.ext+'</b> · Dias praticados: <b>'+s.days+'</b> · Favoritas: <b>'+s.fav+'</b></p>'+
+   heatHTML()+goalHTML()+'<h3 class="pgh">Conquistas</h3><ul class="bdg">'+badges().map(function(b){return'<li class="'+(b[1]?'on':'')+'"'+(b[1]?'':' aria-label="'+b[0]+', bloqueada"')+' title="'+b[2]+(b[1]?'':' (bloqueada)')+'"><span aria-hidden="true">'+(b[1]?'★':'☆')+'</span> '+b[0]+'</li>'}).join('')+'</ul>'+'<p class="mut">Tudo fica salvo só neste navegador. Para levar para outro aparelho, exporte um backup e importe lá.</p>'+
+   '<div class="mrow"><button type="button" class="mplay" id="pgExp">Exportar backup</button><label class="mlink" style="cursor:pointer">Importar backup<input type="file" id="pgImp" accept=".json,application/json" hidden></label><a class="mlink" href="certificado.html#tin">Certificado do curso de whistle</a><a class="mlink" href="certificado.html#low">Certificado do low whistle</a><a class="mlink" href="certificado.html#extra">Certificado do curso extra</a><button type="button" class="mlink" id="pgTour">Rever o guia de boas-vindas</button></div>'+
+   '<p class="mut" id="pgMsg" aria-live="polite"></p><textarea id="pgTxt" hidden rows="5" style="width:100%"></textarea>';
+  host.parentNode.insertBefore(c,host);var rc=revCard();if(rc){c.insertAdjacentHTML('beforebegin',rc)}
+  var gs=$('pgGoal');if(gs)gs.onchange=function(){try{localStorage.setItem('tw-goal',this.value)}catch(e){}var pr=document.querySelector('.tw-prog');if(pr)pr.remove();mount()};
+  $('pgExp').onclick=function(){var o={app:'tin-whistle',v:1,data:{}};keys().forEach(function(k){o.data[k]=localStorage.getItem(k)});save('tin-whistle-backup.json',new TextEncoder().encode(JSON.stringify(o)))};
+  $('pgImp').onchange=function(){var f=this.files[0];if(!f)return;var r=new FileReader();r.onload=function(){try{var o=JSON.parse(r.result);if(o.app!=='tin-whistle'||!o.data)throw 0;var n=0;Object.keys(o.data).forEach(function(k){if(/^(tw-|escola-)/.test(k)&&!/^tw-sync-/.test(k)&&typeof o.data[k]==='string'){localStorage.setItem(k,o.data[k]);n++}});$('pgMsg').textContent='Backup importado ('+n+' itens). Recarregando…';setTimeout(function(){location.reload()},900)}catch(e){$('pgMsg').textContent='Esse arquivo não parece ser um backup deste app.'}};r.readAsText(f)};
+  $('pgTour').onclick=function(){tour(true)}}
+var STEPS=[['Bem-vindo','Esta plataforma reúne tudo para o tin whistle: construir o seu, aprender, tocar músicas e melodias de sessão.'],['Aprender','No Curso e nas Músicas você aprende passo a passo. Em Ferramentas há metrônomo, afinador, ornamentos e jogos.'],['Tocar','Em Melodias estão mais de mil melodias da tradição, com partitura, dedilhado e treino por trecho.'],['Seu ritmo','Pratique um pouco todo dia: a sequência de dias fica na aba Ferramentas. Seu progresso fica salvo neste navegador.']];
+function tour(force){var seen='0';try{seen=localStorage.getItem('tw-tour')||'0'}catch(e){}if(seen==='1'&&!force)return;var i=0,o=document.createElement('div');o.className='tw-tour';o.setAttribute('role','dialog');o.setAttribute('aria-modal','true');
+  function draw(){var s=STEPS[i];o.innerHTML='<div><p class="mut">'+(i+1)+' de '+STEPS.length+'</p><h2>'+s[0]+'</h2><p>'+s[1]+'</p><div class="tb"><button type="button" class="mlink" id="tSk">Pular</button><button type="button" class="mplay" id="tNx">'+(i===STEPS.length-1?'Começar':'Próximo')+'</button></div></div>';
+    function end(){try{localStorage.setItem('tw-tour','1')}catch(e){}o.remove()}$('tSk').onclick=end;$('tNx').onclick=function(){if(i===STEPS.length-1)end();else{i++;draw()}};$('tNx').focus()}
+  document.body.appendChild(o);draw()}
+mount();tour(false);
+})();
