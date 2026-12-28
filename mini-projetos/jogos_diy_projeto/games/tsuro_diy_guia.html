@@ -1,0 +1,564 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Tsuro — Guia DIY</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Zen+Maru+Gothic:wght@500;700&family=Source+Serif+4:ital,wght@0,400;0,600;1,400&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --ink: #1e2a24;
+    --cream: #eef1e6;
+    --cream-deep: #e0e5d2;
+    --jade: #2f6b57;
+    --bamboo: #8a9a3f;
+    --coral: #c1573a;
+    --gold: #c9a227;
+  }
+  * { box-sizing: border-box; }
+  html { scroll-behavior: smooth; }
+  body {
+    margin: 0;
+    background: var(--cream);
+    color: var(--ink);
+    font-family: 'Source Serif 4', serif;
+    line-height: 1.65;
+    font-size: 17px;
+  }
+  h1, h2, h3 {
+    font-family: 'Zen Maru Gothic', sans-serif;
+    letter-spacing: 0.01em;
+    margin: 0 0 0.4em 0;
+  }
+  .mono { font-family: 'JetBrains Mono', monospace; }
+
+  .shell {
+    display: grid;
+    grid-template-columns: 230px 1fr;
+    max-width: 1200px;
+    margin: 0 auto;
+  }
+  nav.side {
+    position: sticky;
+    top: 0;
+    align-self: start;
+    height: 100vh;
+    overflow-y: auto;
+    padding: 32px 18px;
+    background: var(--ink);
+    color: var(--cream);
+  }
+  nav.side .brand {
+    font-family: 'Zen Maru Gothic', sans-serif;
+    color: var(--gold);
+    font-size: 1.15rem;
+    margin-bottom: 24px;
+    display: block;
+  }
+  nav.side a {
+    display: block;
+    color: var(--cream);
+    text-decoration: none;
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 0.82rem;
+    padding: 8px 0;
+    border-bottom: 1px solid rgba(201,162,39,0.25);
+    opacity: 0.85;
+  }
+  nav.side a:hover { color: var(--gold); opacity: 1; }
+
+  main { padding: 0 0 80px 0; min-width: 0; }
+
+  .hero {
+    padding: 56px 48px 24px 48px;
+    background: linear-gradient(180deg, var(--cream-deep), var(--cream));
+  }
+  .hero h1 {
+    font-size: clamp(2rem, 3.6vw, 2.9rem);
+    color: var(--jade);
+  }
+  .hero .tagline {
+    font-style: italic;
+    color: #4a4a3a;
+    max-width: 62ch;
+  }
+
+  section { padding: 40px 48px; }
+  section h2 {
+    font-size: 1.55rem;
+    color: var(--jade);
+    border-bottom: 3px solid var(--gold);
+    display: inline-block;
+    padding-bottom: 4px;
+    margin-bottom: 20px;
+  }
+  section p.lead { max-width: 72ch; color: #4a4a3a; }
+
+  .frieze { width: 100%; line-height: 0; }
+  .frieze-svg { width: 100%; height: 44px; display: block; }
+
+  .mat-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+    gap: 24px;
+  }
+  .mat-group {
+    background: #f7f8ee;
+    border: 1px solid rgba(30,42,36,0.12);
+    border-left: 4px solid var(--coral);
+    border-radius: 4px;
+    padding: 16px 20px;
+  }
+  .mat-group h3 {
+    font-size: 1.02rem;
+    color: var(--coral);
+    font-family: 'Zen Maru Gothic', sans-serif;
+  }
+  .mat-group ul { margin: 0; padding-left: 18px; }
+  .mat-group li { margin-bottom: 6px; }
+
+  .steps { display: flex; flex-direction: column; gap: 18px; max-width: 78ch; }
+  .step { display: grid; grid-template-columns: 56px 1fr; gap: 18px; align-items: start; }
+  .step-num {
+    font-family: 'Zen Maru Gothic', sans-serif;
+    font-size: 1.2rem;
+    color: var(--cream);
+    background: var(--jade);
+    width: 48px; height: 48px;
+    border-radius: 50%;
+    display: flex; align-items: center; justify-content: center;
+  }
+  .step h3 { font-size: 1.05rem; margin-bottom: 4px; color: var(--jade); }
+  .step p { margin: 0; color: #3a3a2a; }
+
+  .schema-wrap {
+    background: #f7f8ee;
+    border: 1px solid rgba(30,42,36,0.12);
+    border-radius: 6px;
+    padding: 24px;
+    overflow-x: auto;
+    -webkit-overflow-scrolling: touch;
+  }
+  .board-svg, .pieces-svg, .box-svg { display: block; height: auto; width: auto; max-width: none; }
+  @media (min-width: 900px) { .board-svg, .pieces-svg, .box-svg { max-width: 100%; } }
+  .cap { font-family: 'JetBrains Mono', monospace; font-size: 12.5px; fill: var(--ink); }
+  .cap-bold { font-family: 'JetBrains Mono', monospace; font-size: 13px; fill: var(--ink); font-weight: 700; }
+  .cap-sm { font-family: 'JetBrains Mono', monospace; font-size: 11.5px; fill: var(--ink); }
+
+  .scroll-hint { display:none; font-family:'JetBrains Mono',monospace; font-size:0.72rem; opacity:0.65; margin-bottom:8px; }
+  @media (max-width: 700px) { .scroll-hint { display:block; } }
+
+  .tiles-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(90px, 1fr));
+    gap: 10px;
+  }
+  .tile-card {
+    background: #fff;
+    border: 1px solid rgba(30,42,36,0.15);
+    border-radius: 4px;
+    padding: 4px;
+  }
+  .tsuro-tile-svg { width: 100%; height: auto; display: block; }
+
+  .rules-list { max-width: 78ch; padding-left: 20px; margin-top: 6px; margin-bottom: 24px; }
+  .rules-list li { margin-bottom: 8px; }
+
+  footer {
+    padding: 30px 48px;
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 0.78rem;
+    color: #4a4a3a;
+  }
+
+  @media (max-width: 860px) {
+    .shell { grid-template-columns: 1fr; }
+    nav.side {
+      position: static; height: auto; display: flex;
+      overflow-x: auto; gap: 6px; padding: 14px 16px;
+    }
+    nav.side .brand { display: none; }
+    nav.side a { border-bottom: none; white-space: nowrap; padding: 6px 10px; background: rgba(201,162,39,0.12); border-radius: 20px; }
+    section, .hero { padding: 28px 20px; }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    html { scroll-behavior: auto; }
+  }
+</style>
+</head>
+<body>
+<div class="shell">
+  <nav class="side">
+    <span class="brand">〰 Tsuro</span>
+    <a href="javascript:void(0)" data-target="intro">Início</a>
+<a href="javascript:void(0)" data-target="materiais">Materiais</a>
+<a href="javascript:void(0)" data-target="passos">Passo a passo</a>
+<a href="javascript:void(0)" data-target="tabuleiro">Tabuleiro</a>
+<a href="javascript:void(0)" data-target="caixa">Caixa e gaveta</a>
+<a href="javascript:void(0)" data-target="pecas">As 35 peças</a>
+<a href="javascript:void(0)" data-target="marcadores">Marcadores</a>
+<a href="javascript:void(0)" data-target="regras">Regras</a>
+  </nav>
+  <main>
+    <div class="hero" id="intro">
+      <h1>Tsuro — Guia DIY</h1>
+      <p class="tagline">"O Jogo do Caminho": encaixe peças de trilha curva num tabuleiro 6x6 e guie seu marcador o máximo possível sem sair pela borda ou colidir com os outros. Design de Tom McMurchie (2004).</p>
+    </div>
+
+    <div class="frieze"><svg viewBox="0 0 700 46" xmlns="http://www.w3.org/2000/svg" class="frieze-svg" preserveAspectRatio="none" aria-hidden="true">
+<rect x="0" y="0" width="700" height="46" fill="#1e2a24"/>
+<path d="M 0 36.800000000000004 C 21.0 4.6000000000000005 49.0 4.6000000000000005 70 36.800000000000004" fill="none" stroke="#c9a227" stroke-width="2.5" opacity="0.8"/>
+<path d="M 70 36.800000000000004 C 91.0 4.6000000000000005 119.0 4.6000000000000005 140 36.800000000000004" fill="none" stroke="#c9a227" stroke-width="2.5" opacity="0.8"/>
+<path d="M 140 36.800000000000004 C 161.0 4.6000000000000005 189.0 4.6000000000000005 210 36.800000000000004" fill="none" stroke="#c9a227" stroke-width="2.5" opacity="0.8"/>
+<path d="M 210 36.800000000000004 C 231.0 4.6000000000000005 259.0 4.6000000000000005 280 36.800000000000004" fill="none" stroke="#c9a227" stroke-width="2.5" opacity="0.8"/>
+<path d="M 280 36.800000000000004 C 301.0 4.6000000000000005 329.0 4.6000000000000005 350 36.800000000000004" fill="none" stroke="#c9a227" stroke-width="2.5" opacity="0.8"/>
+<path d="M 350 36.800000000000004 C 371.0 4.6000000000000005 399.0 4.6000000000000005 420 36.800000000000004" fill="none" stroke="#c9a227" stroke-width="2.5" opacity="0.8"/>
+<path d="M 420 36.800000000000004 C 441.0 4.6000000000000005 469.0 4.6000000000000005 490 36.800000000000004" fill="none" stroke="#c9a227" stroke-width="2.5" opacity="0.8"/>
+<path d="M 490 36.800000000000004 C 511.0 4.6000000000000005 539.0 4.6000000000000005 560 36.800000000000004" fill="none" stroke="#c9a227" stroke-width="2.5" opacity="0.8"/>
+<path d="M 560 36.800000000000004 C 581.0 4.6000000000000005 609.0 4.6000000000000005 630 36.800000000000004" fill="none" stroke="#c9a227" stroke-width="2.5" opacity="0.8"/>
+<path d="M 630 36.800000000000004 C 651.0 4.6000000000000005 679.0 4.6000000000000005 700 36.800000000000004" fill="none" stroke="#c9a227" stroke-width="2.5" opacity="0.8"/>
+</svg></div>
+
+    <section id="materiais">
+      <h2>Lista de Materiais</h2>
+      <div class="mat-grid">
+        <div class="mat-group"><h3>Estrutura da caixa (tampo + laterais)</h3><ul><li>MDF (0,5 a 0,6 cm) para o tampo (~30x30 cm), com a grade 6x6 marcada apenas como referência visual (as peças de caminho cobrem o tampo durante o jogo)</li>
+<li>Compensado (0,8 a 1 cm) para as 4 laterais (uma com abertura para a gaveta) e o fundo</li>
+<li>Serra tico-tico para recortar a abertura da gaveta</li>
+<li>Cola de madeira e/ou pregos pequenos/parafusos</li>
+<li>Régua, esquadro, lápis e lixa fina</li></ul></div>
+<div class="mat-group"><h3>Gaveta (guarda peças e marcadores)</h3><ul><li>Compensado fino (0,5 a 0,8 cm) para uma caixinha menor que deslize lateralmente: 1 frente, 1 fundo, 2 laterais, 1 base — ~24x8x3 cm</li>
+<li>1 puxador pequeno (miçanga, botão, ou pedaço de espeto colado)</li>
+<li>Cola de madeira</li></ul></div>
+<div class="mat-group"><h3>35 peças de caminho</h3><ul><li>35 quadrados de madeira fina ou MDF (~4x4 cm cada, do tamanho de uma casa do tampo)</li>
+<li>Tinta verde-jade (ou outra cor de contraste) para desenhar os caminhos curvos em cada peça</li>
+<li>Marcador preto fino para os 8 pontinhos de conexão nas bordas de cada peça</li>
+<li>Lixa fina para as bordas</li></ul></div>
+<div class="mat-group"><h3>Marcadores de jogador (até 8)</h3><ul><li>Até 8 fichas ou botões pequenos, cada um de uma cor diferente (2 a 8 jogadores)</li>
+<li>Tinta de cores variadas, ou use tampinhas/contas já coloridas</li></ul></div>
+
+      </div>
+    </section>
+
+    <section id="passos">
+      <h2>Passo a Passo de Construção</h2>
+      <div class="steps">
+        
+    <div class="step">
+      <div class="step-num">01</div>
+      <div class="step-body">
+        <h3>Corte as peças da caixa</h3>
+        <p>Corte o tampo (~30x30 cm), o fundo, e as 4 laterais. Em uma lateral, corte uma abertura (~24x3 cm) centralizada para a gaveta.</p>
+      </div>
+    </div>
+    <div class="step">
+      <div class="step-num">02</div>
+      <div class="step-body">
+        <h3>Monte a caixa</h3>
+        <p>Cole/parafuse as 4 laterais sobre o fundo, formando uma caixa aberta em cima, com a abertura da gaveta numa lateral. Deixe secar.</p>
+      </div>
+    </div>
+    <div class="step">
+      <div class="step-num">03</div>
+      <div class="step-body">
+        <h3>Construa a gaveta</h3>
+        <p>Monte uma caixinha menor (frente, fundo, 2 laterais, base) com ~24x8x3 cm, um pouco menor que a abertura, para deslizar livremente.</p>
+      </div>
+    </div>
+    <div class="step">
+      <div class="step-num">04</div>
+      <div class="step-body">
+        <h3>Adicione o puxador</h3>
+        <p>Cole uma miçanga, botão ou pedaço de espeto na frente da gaveta.</p>
+      </div>
+    </div>
+    <div class="step">
+      <div class="step-num">05</div>
+      <div class="step-body">
+        <h3>Marque a grade no tampo</h3>
+        <p>Divida o tampo numa grade de referência 6x6 (~5 cm por casa) — serve só de guia visual, já que as peças de caminho vão cobrir o tampo durante a partida.</p>
+      </div>
+    </div>
+    <div class="step">
+      <div class="step-num">06</div>
+      <div class="step-body">
+        <h3>Marque as entradas</h3>
+        <p>Nas bordas do tampo, marque 2 pontinhos por casa da borda (esquerda, direita, cima, baixo) — são as posições onde os jogadores começam.</p>
+      </div>
+    </div>
+    <div class="step">
+      <div class="step-num">07</div>
+      <div class="step-body">
+        <h3>Corte as 35 peças de caminho</h3>
+        <p>Corte 35 quadradinhos de madeira do tamanho de uma casa da grade (~4x4 cm cada).</p>
+      </div>
+    </div>
+    <div class="step">
+      <div class="step-num">08</div>
+      <div class="step-body">
+        <h3>Desenhe os caminhos em cada peça</h3>
+        <p>Em cada peça, marque os 8 pontos de conexão nas bordas (2 por lado) e pinte as 4 curvas ligando os pontos em pares, seguindo os 35 desenhos deste guia.</p>
+      </div>
+    </div>
+    <div class="step">
+      <div class="step-num">09</div>
+      <div class="step-body">
+        <h3>Proteja com verniz</h3>
+        <p>Aplique verniz nas peças e na caixa para proteger o acabamento (opcional).</p>
+      </div>
+    </div>
+    <div class="step">
+      <div class="step-num">10</div>
+      <div class="step-body">
+        <h3>Prepare os marcadores</h3>
+        <p>Pinte ou separe até 8 fichas pequenas, cada uma de uma cor diferente.</p>
+      </div>
+    </div>
+    <div class="step">
+      <div class="step-num">11</div>
+      <div class="step-body">
+        <h3>Guarde tudo na gaveta</h3>
+        <p>Guarde as 35 peças e os marcadores dentro da gaveta. Pronto — seu Tsuro está completo!</p>
+      </div>
+    </div>
+      </div>
+    </section>
+
+    <div class="frieze"><svg viewBox="0 0 700 46" xmlns="http://www.w3.org/2000/svg" class="frieze-svg" preserveAspectRatio="none" aria-hidden="true">
+<rect x="0" y="0" width="700" height="46" fill="#1e2a24"/>
+<path d="M 0 36.800000000000004 C 21.0 4.6000000000000005 49.0 4.6000000000000005 70 36.800000000000004" fill="none" stroke="#c9a227" stroke-width="2.5" opacity="0.8"/>
+<path d="M 70 36.800000000000004 C 91.0 4.6000000000000005 119.0 4.6000000000000005 140 36.800000000000004" fill="none" stroke="#c9a227" stroke-width="2.5" opacity="0.8"/>
+<path d="M 140 36.800000000000004 C 161.0 4.6000000000000005 189.0 4.6000000000000005 210 36.800000000000004" fill="none" stroke="#c9a227" stroke-width="2.5" opacity="0.8"/>
+<path d="M 210 36.800000000000004 C 231.0 4.6000000000000005 259.0 4.6000000000000005 280 36.800000000000004" fill="none" stroke="#c9a227" stroke-width="2.5" opacity="0.8"/>
+<path d="M 280 36.800000000000004 C 301.0 4.6000000000000005 329.0 4.6000000000000005 350 36.800000000000004" fill="none" stroke="#c9a227" stroke-width="2.5" opacity="0.8"/>
+<path d="M 350 36.800000000000004 C 371.0 4.6000000000000005 399.0 4.6000000000000005 420 36.800000000000004" fill="none" stroke="#c9a227" stroke-width="2.5" opacity="0.8"/>
+<path d="M 420 36.800000000000004 C 441.0 4.6000000000000005 469.0 4.6000000000000005 490 36.800000000000004" fill="none" stroke="#c9a227" stroke-width="2.5" opacity="0.8"/>
+<path d="M 490 36.800000000000004 C 511.0 4.6000000000000005 539.0 4.6000000000000005 560 36.800000000000004" fill="none" stroke="#c9a227" stroke-width="2.5" opacity="0.8"/>
+<path d="M 560 36.800000000000004 C 581.0 4.6000000000000005 609.0 4.6000000000000005 630 36.800000000000004" fill="none" stroke="#c9a227" stroke-width="2.5" opacity="0.8"/>
+<path d="M 630 36.800000000000004 C 651.0 4.6000000000000005 679.0 4.6000000000000005 700 36.800000000000004" fill="none" stroke="#c9a227" stroke-width="2.5" opacity="0.8"/>
+</svg></div>
+
+    <section id="tabuleiro">
+      <h2>Esquema do Tabuleiro</h2>
+      <p class="lead">Uma grade 6x6 vazia — as 35 peças de caminho é que vão preenchendo o tabuleiro ao longo da partida. As entradas nas bordas (pontos vermelhos) são onde os marcadores começam.</p>
+      <div class="scroll-hint">↔ arraste para o lado para ver o esquema completo</div>
+      <div class="schema-wrap">
+        <svg viewBox="0 0 428 438" xmlns="http://www.w3.org/2000/svg" width="428" height="438" class="board-svg" role="img" aria-label="Esquema do tabuleiro vazio de Tsuro, 6x6 casas">
+<rect x="46" y="46" width="336" height="336" fill="#eef1e6" stroke="#1e2a24" stroke-width="2.5"/>
+<line x1="102" y1="46" x2="102" y2="382" stroke="#1e2a24" stroke-width="1" opacity="0.4"/>
+<line x1="46" y1="102" x2="382" y2="102" stroke="#1e2a24" stroke-width="1" opacity="0.4"/>
+<line x1="158" y1="46" x2="158" y2="382" stroke="#1e2a24" stroke-width="1" opacity="0.4"/>
+<line x1="46" y1="158" x2="382" y2="158" stroke="#1e2a24" stroke-width="1" opacity="0.4"/>
+<line x1="214" y1="46" x2="214" y2="382" stroke="#1e2a24" stroke-width="1" opacity="0.4"/>
+<line x1="46" y1="214" x2="382" y2="214" stroke="#1e2a24" stroke-width="1" opacity="0.4"/>
+<line x1="270" y1="46" x2="270" y2="382" stroke="#1e2a24" stroke-width="1" opacity="0.4"/>
+<line x1="46" y1="270" x2="382" y2="270" stroke="#1e2a24" stroke-width="1" opacity="0.4"/>
+<line x1="326" y1="46" x2="326" y2="382" stroke="#1e2a24" stroke-width="1" opacity="0.4"/>
+<line x1="46" y1="326" x2="382" y2="326" stroke="#1e2a24" stroke-width="1" opacity="0.4"/>
+<circle cx="64.5" cy="46" r="4.5" fill="#c1573a"/>
+<circle cx="83.5" cy="46" r="4.5" fill="#c1573a"/>
+<circle cx="64.5" cy="382" r="4.5" fill="#c1573a"/>
+<circle cx="83.5" cy="382" r="4.5" fill="#c1573a"/>
+<circle cx="120.5" cy="46" r="4.5" fill="#c1573a"/>
+<circle cx="139.5" cy="46" r="4.5" fill="#c1573a"/>
+<circle cx="120.5" cy="382" r="4.5" fill="#c1573a"/>
+<circle cx="139.5" cy="382" r="4.5" fill="#c1573a"/>
+<circle cx="176.5" cy="46" r="4.5" fill="#c1573a"/>
+<circle cx="195.5" cy="46" r="4.5" fill="#c1573a"/>
+<circle cx="176.5" cy="382" r="4.5" fill="#c1573a"/>
+<circle cx="195.5" cy="382" r="4.5" fill="#c1573a"/>
+<circle cx="232.5" cy="46" r="4.5" fill="#c1573a"/>
+<circle cx="251.5" cy="46" r="4.5" fill="#c1573a"/>
+<circle cx="232.5" cy="382" r="4.5" fill="#c1573a"/>
+<circle cx="251.5" cy="382" r="4.5" fill="#c1573a"/>
+<circle cx="288.5" cy="46" r="4.5" fill="#c1573a"/>
+<circle cx="307.5" cy="46" r="4.5" fill="#c1573a"/>
+<circle cx="288.5" cy="382" r="4.5" fill="#c1573a"/>
+<circle cx="307.5" cy="382" r="4.5" fill="#c1573a"/>
+<circle cx="344.5" cy="46" r="4.5" fill="#c1573a"/>
+<circle cx="363.5" cy="46" r="4.5" fill="#c1573a"/>
+<circle cx="344.5" cy="382" r="4.5" fill="#c1573a"/>
+<circle cx="363.5" cy="382" r="4.5" fill="#c1573a"/>
+<circle cx="46" cy="64.5" r="4.5" fill="#c1573a"/>
+<circle cx="46" cy="83.5" r="4.5" fill="#c1573a"/>
+<circle cx="382" cy="64.5" r="4.5" fill="#c1573a"/>
+<circle cx="382" cy="83.5" r="4.5" fill="#c1573a"/>
+<circle cx="46" cy="120.5" r="4.5" fill="#c1573a"/>
+<circle cx="46" cy="139.5" r="4.5" fill="#c1573a"/>
+<circle cx="382" cy="120.5" r="4.5" fill="#c1573a"/>
+<circle cx="382" cy="139.5" r="4.5" fill="#c1573a"/>
+<circle cx="46" cy="176.5" r="4.5" fill="#c1573a"/>
+<circle cx="46" cy="195.5" r="4.5" fill="#c1573a"/>
+<circle cx="382" cy="176.5" r="4.5" fill="#c1573a"/>
+<circle cx="382" cy="195.5" r="4.5" fill="#c1573a"/>
+<circle cx="46" cy="232.5" r="4.5" fill="#c1573a"/>
+<circle cx="46" cy="251.5" r="4.5" fill="#c1573a"/>
+<circle cx="382" cy="232.5" r="4.5" fill="#c1573a"/>
+<circle cx="382" cy="251.5" r="4.5" fill="#c1573a"/>
+<circle cx="46" cy="288.5" r="4.5" fill="#c1573a"/>
+<circle cx="46" cy="307.5" r="4.5" fill="#c1573a"/>
+<circle cx="382" cy="288.5" r="4.5" fill="#c1573a"/>
+<circle cx="382" cy="307.5" r="4.5" fill="#c1573a"/>
+<circle cx="46" cy="344.5" r="4.5" fill="#c1573a"/>
+<circle cx="46" cy="363.5" r="4.5" fill="#c1573a"/>
+<circle cx="382" cy="344.5" r="4.5" fill="#c1573a"/>
+<circle cx="382" cy="363.5" r="4.5" fill="#c1573a"/>
+<text x="46" y="410" class="cap">Grade 6x6 vazia · pontos vermelhos = entradas onde os jogadores começam</text>
+</svg>
+      </div>
+    </section>
+
+    <section id="caixa">
+      <h2>Esquema da Caixa com Gaveta</h2>
+      <p class="lead">O tampo traz a grade 6x6 apenas como referência visual. A gaveta lateral guarda as 35 peças e os marcadores.</p>
+      <div class="scroll-hint">↔ arraste para o lado para ver o esquema completo</div>
+      <div class="schema-wrap">
+        <svg viewBox="0 0 640 370" xmlns="http://www.w3.org/2000/svg" width="640" height="370" class="box-svg" role="img" aria-label="Esquema da caixa com gaveta de Tsuro">
+<rect x="30" y="30" width="180" height="180" fill="#eef1e6" stroke="#1e2a24" stroke-width="2.5"/>
+<line x1="60" y1="30" x2="60" y2="210" stroke="#1e2a24" stroke-width="0.8" opacity="0.4"/>
+<line x1="30" y1="60" x2="210" y2="60" stroke="#1e2a24" stroke-width="0.8" opacity="0.4"/>
+<line x1="90" y1="30" x2="90" y2="210" stroke="#1e2a24" stroke-width="0.8" opacity="0.4"/>
+<line x1="30" y1="90" x2="210" y2="90" stroke="#1e2a24" stroke-width="0.8" opacity="0.4"/>
+<line x1="120" y1="30" x2="120" y2="210" stroke="#1e2a24" stroke-width="0.8" opacity="0.4"/>
+<line x1="30" y1="120" x2="210" y2="120" stroke="#1e2a24" stroke-width="0.8" opacity="0.4"/>
+<line x1="150" y1="30" x2="150" y2="210" stroke="#1e2a24" stroke-width="0.8" opacity="0.4"/>
+<line x1="30" y1="150" x2="210" y2="150" stroke="#1e2a24" stroke-width="0.8" opacity="0.4"/>
+<line x1="180" y1="30" x2="180" y2="210" stroke="#1e2a24" stroke-width="0.8" opacity="0.4"/>
+<line x1="30" y1="180" x2="210" y2="180" stroke="#1e2a24" stroke-width="0.8" opacity="0.4"/>
+<rect x="210" y="66.0" width="90" height="108.0" fill="#c1573a" stroke="#1e2a24" stroke-width="2"/>
+<circle cx="314" cy="120.0" r="6" fill="#1e2a24"/>
+<text x="30" y="238" class="cap-bold">Tampo (grade 6x6 de referência) + gaveta lateral</text>
+<rect x="30" y="265" width="230" height="55" fill="#eef1e6" stroke="#1e2a24" stroke-width="2"/>
+<line x1="30" y1="279" x2="260" y2="279" stroke="#1e2a24" stroke-width="1"/>
+<text x="36" y="295" class="cap-sm">canal por onde a gaveta desliza</text>
+<text x="30" y="257" class="cap-bold">Corte lateral (perfil)</text>
+<text x="290" y="257" class="cap-bold">Dimensões sugeridas:</text>
+<text x="290" y="279" class="cap-sm">• Caixa externa: ~30 x 30 x 5 cm</text>
+<text x="290" y="297" class="cap-sm">• Gaveta: ~24 x 8 x 3 cm</text>
+<text x="290" y="315" class="cap-sm">• (um pouco menor que a abertura)</text>
+<text x="290" y="333" class="cap-sm">• Abertura na lateral:</text>
+<text x="290" y="351" class="cap-sm">• ~24 x 3 cm, centralizada</text>
+<text x="290" y="369" class="cap-sm">• Cabe as 35 peças + até 8 marcadores</text>
+</svg>
+      </div>
+    </section>
+
+    <section id="pecas">
+      <h2>As 35 Peças de Caminho</h2>
+      <p class="lead">Cada peça tem 8 pontos de conexão (2 por lado) ligados em 4 pares por linhas curvas. Estas são todas as 35 combinações únicas possíveis (considerando rotações) — gerei e conferi cada uma por código antes de desenhar, para garantir que nenhuma se repete.</p>
+      <div class="tiles-grid">
+        <div class="tile-card"><svg viewBox="0 0 100 100" class="tsuro-tile-svg"><rect x="0" y="0" width="100" height="100" fill="#eef1e6" stroke="#1e2a24" stroke-width="2.0"/><path d="M 33.0 0.0 C 43.5 31.0 56.5 31.0 67.0 0.0" fill="none" stroke="#2f6b57" stroke-width="7.0" stroke-linecap="round"/><path d="M 100.0 33.0 C 69.0 43.5 69.0 56.5 100.0 67.0" fill="none" stroke="#2f6b57" stroke-width="7.0" stroke-linecap="round"/><path d="M 67.0 100.0 C 56.5 69.0 43.5 69.0 33.0 100.0" fill="none" stroke="#2f6b57" stroke-width="7.0" stroke-linecap="round"/><path d="M 0.0 67.0 C 31.0 56.5 31.0 43.5 0.0 33.0" fill="none" stroke="#2f6b57" stroke-width="7.0" stroke-linecap="round"/><circle cx="33.0" cy="0.0" r="3.5" fill="#1e2a24"/><circle cx="67.0" cy="0.0" r="3.5" fill="#1e2a24"/><circle cx="100.0" cy="33.0" r="3.5" fill="#1e2a24"/><circle cx="100.0" cy="67.0" r="3.5" fill="#1e2a24"/><circle cx="67.0" cy="100.0" r="3.5" fill="#1e2a24"/><circle cx="33.0" cy="100.0" r="3.5" fill="#1e2a24"/><circle cx="0.0" cy="67.0" r="3.5" fill="#1e2a24"/><circle cx="0.0" cy="33.0" r="3.5" fill="#1e2a24"/></svg></div>
+<div class="tile-card"><svg viewBox="0 0 100 100" class="tsuro-tile-svg"><rect x="0" y="0" width="100" height="100" fill="#eef1e6" stroke="#1e2a24" stroke-width="2.0"/><path d="M 33.0 0.0 C 43.5 31.0 56.5 31.0 67.0 0.0" fill="none" stroke="#2f6b57" stroke-width="7.0" stroke-linecap="round"/><path d="M 100.0 33.0 C 69.0 43.5 69.0 56.5 100.0 67.0" fill="none" stroke="#2f6b57" stroke-width="7.0" stroke-linecap="round"/><path d="M 67.0 100.0 C 56.5 69.0 31.0 56.5 0.0 67.0" fill="none" stroke="#2f6b57" stroke-width="7.0" stroke-linecap="round"/><path d="M 33.0 100.0 C 43.5 69.0 31.0 43.5 0.0 33.0" fill="none" stroke="#2f6b57" stroke-width="7.0" stroke-linecap="round"/><circle cx="33.0" cy="0.0" r="3.5" fill="#1e2a24"/><circle cx="67.0" cy="0.0" r="3.5" fill="#1e2a24"/><circle cx="100.0" cy="33.0" r="3.5" fill="#1e2a24"/><circle cx="100.0" cy="67.0" r="3.5" fill="#1e2a24"/><circle cx="67.0" cy="100.0" r="3.5" fill="#1e2a24"/><circle cx="33.0" cy="100.0" r="3.5" fill="#1e2a24"/><circle cx="0.0" cy="67.0" r="3.5" fill="#1e2a24"/><circle cx="0.0" cy="33.0" r="3.5" fill="#1e2a24"/></svg></div>
+<div class="tile-card"><svg viewBox="0 0 100 100" class="tsuro-tile-svg"><rect x="0" y="0" width="100" height="100" fill="#eef1e6" stroke="#1e2a24" stroke-width="2.0"/><path d="M 33.0 0.0 C 43.5 31.0 56.5 31.0 67.0 0.0" fill="none" stroke="#2f6b57" stroke-width="7.0" stroke-linecap="round"/><path d="M 100.0 33.0 C 69.0 43.5 69.0 56.5 100.0 67.0" fill="none" stroke="#2f6b57" stroke-width="7.0" stroke-linecap="round"/><path d="M 67.0 100.0 C 56.5 69.0 31.0 43.5 0.0 33.0" fill="none" stroke="#2f6b57" stroke-width="7.0" stroke-linecap="round"/><path d="M 33.0 100.0 C 43.5 69.0 31.0 56.5 0.0 67.0" fill="none" stroke="#2f6b57" stroke-width="7.0" stroke-linecap="round"/><circle cx="33.0" cy="0.0" r="3.5" fill="#1e2a24"/><circle cx="67.0" cy="0.0" r="3.5" fill="#1e2a24"/><circle cx="100.0" cy="33.0" r="3.5" fill="#1e2a24"/><circle cx="100.0" cy="67.0" r="3.5" fill="#1e2a24"/><circle cx="67.0" cy="100.0" r="3.5" fill="#1e2a24"/><circle cx="33.0" cy="100.0" r="3.5" fill="#1e2a24"/><circle cx="0.0" cy="67.0" r="3.5" fill="#1e2a24"/><circle cx="0.0" cy="33.0" r="3.5" fill="#1e2a24"/></svg></div>
+<div class="tile-card"><svg viewBox="0 0 100 100" class="tsuro-tile-svg"><rect x="0" y="0" width="100" height="100" fill="#eef1e6" stroke="#1e2a24" stroke-width="2.0"/><path d="M 33.0 0.0 C 43.5 31.0 56.5 31.0 67.0 0.0" fill="none" stroke="#2f6b57" stroke-width="7.0" stroke-linecap="round"/><path d="M 100.0 33.0 C 69.0 43.5 56.5 69.0 67.0 100.0" fill="none" stroke="#2f6b57" stroke-width="7.0" stroke-linecap="round"/><path d="M 100.0 67.0 C 69.0 56.5 31.0 56.5 0.0 67.0" fill="none" stroke="#2f6b57" stroke-width="7.0" stroke-linecap="round"/><path d="M 33.0 100.0 C 43.5 69.0 31.0 43.5 0.0 33.0" fill="none" stroke="#2f6b57" stroke-width="7.0" stroke-linecap="round"/><circle cx="33.0" cy="0.0" r="3.5" fill="#1e2a24"/><circle cx="67.0" cy="0.0" r="3.5" fill="#1e2a24"/><circle cx="100.0" cy="33.0" r="3.5" fill="#1e2a24"/><circle cx="100.0" cy="67.0" r="3.5" fill="#1e2a24"/><circle cx="67.0" cy="100.0" r="3.5" fill="#1e2a24"/><circle cx="33.0" cy="100.0" r="3.5" fill="#1e2a24"/><circle cx="0.0" cy="67.0" r="3.5" fill="#1e2a24"/><circle cx="0.0" cy="33.0" r="3.5" fill="#1e2a24"/></svg></div>
+<div class="tile-card"><svg viewBox="0 0 100 100" class="tsuro-tile-svg"><rect x="0" y="0" width="100" height="100" fill="#eef1e6" stroke="#1e2a24" stroke-width="2.0"/><path d="M 33.0 0.0 C 43.5 31.0 56.5 31.0 67.0 0.0" fill="none" stroke="#2f6b57" stroke-width="7.0" stroke-linecap="round"/><path d="M 100.0 33.0 C 69.0 43.5 56.5 69.0 67.0 100.0" fill="none" stroke="#2f6b57" stroke-width="7.0" stroke-linecap="round"/><path d="M 100.0 67.0 C 69.0 56.5 31.0 43.5 0.0 33.0" fill="none" stroke="#2f6b57" stroke-width="7.0" stroke-linecap="round"/><path d="M 33.0 100.0 C 43.5 69.0 31.0 56.5 0.0 67.0" fill="none" stroke="#2f6b57" stroke-width="7.0" stroke-linecap="round"/><circle cx="33.0" cy="0.0" r="3.5" fill="#1e2a24"/><circle cx="67.0" cy="0.0" r="3.5" fill="#1e2a24"/><circle cx="100.0" cy="33.0" r="3.5" fill="#1e2a24"/><circle cx="100.0" cy="67.0" r="3.5" fill="#1e2a24"/><circle cx="67.0" cy="100.0" r="3.5" fill="#1e2a24"/><circle cx="33.0" cy="100.0" r="3.5" fill="#1e2a24"/><circle cx="0.0" cy="67.0" r="3.5" fill="#1e2a24"/><circle cx="0.0" cy="33.0" r="3.5" fill="#1e2a24"/></svg></div>
+<div class="tile-card"><svg viewBox="0 0 100 100" class="tsuro-tile-svg"><rect x="0" y="0" width="100" height="100" fill="#eef1e6" stroke="#1e2a24" stroke-width="2.0"/><path d="M 33.0 0.0 C 43.5 31.0 56.5 31.0 67.0 0.0" fill="none" stroke="#2f6b57" stroke-width="7.0" stroke-linecap="round"/><path d="M 100.0 33.0 C 69.0 43.5 43.5 69.0 33.0 100.0" fill="none" stroke="#2f6b57" stroke-width="7.0" stroke-linecap="round"/><path d="M 100.0 67.0 C 69.0 56.5 31.0 56.5 0.0 67.0" fill="none" stroke="#2f6b57" stroke-width="7.0" stroke-linecap="round"/><path d="M 67.0 100.0 C 56.5 69.0 31.0 43.5 0.0 33.0" fill="none" stroke="#2f6b57" stroke-width="7.0" stroke-linecap="round"/><circle cx="33.0" cy="0.0" r="3.5" fill="#1e2a24"/><circle cx="67.0" cy="0.0" r="3.5" fill="#1e2a24"/><circle cx="100.0" cy="33.0" r="3.5" fill="#1e2a24"/><circle cx="100.0" cy="67.0" r="3.5" fill="#1e2a24"/><circle cx="67.0" cy="100.0" r="3.5" fill="#1e2a24"/><circle cx="33.0" cy="100.0" r="3.5" fill="#1e2a24"/><circle cx="0.0" cy="67.0" r="3.5" fill="#1e2a24"/><circle cx="0.0" cy="33.0" r="3.5" fill="#1e2a24"/></svg></div>
+<div class="tile-card"><svg viewBox="0 0 100 100" class="tsuro-tile-svg"><rect x="0" y="0" width="100" height="100" fill="#eef1e6" stroke="#1e2a24" stroke-width="2.0"/><path d="M 33.0 0.0 C 43.5 31.0 56.5 31.0 67.0 0.0" fill="none" stroke="#2f6b57" stroke-width="7.0" stroke-linecap="round"/><path d="M 100.0 33.0 C 69.0 43.5 43.5 69.0 33.0 100.0" fill="none" stroke="#2f6b57" stroke-width="7.0" stroke-linecap="round"/><path d="M 100.0 67.0 C 69.0 56.5 31.0 43.5 0.0 33.0" fill="none" stroke="#2f6b57" stroke-width="7.0" stroke-linecap="round"/><path d="M 67.0 100.0 C 56.5 69.0 31.0 56.5 0.0 67.0" fill="none" stroke="#2f6b57" stroke-width="7.0" stroke-linecap="round"/><circle cx="33.0" cy="0.0" r="3.5" fill="#1e2a24"/><circle cx="67.0" cy="0.0" r="3.5" fill="#1e2a24"/><circle cx="100.0" cy="33.0" r="3.5" fill="#1e2a24"/><circle cx="100.0" cy="67.0" r="3.5" fill="#1e2a24"/><circle cx="67.0" cy="100.0" r="3.5" fill="#1e2a24"/><circle cx="33.0" cy="100.0" r="3.5" fill="#1e2a24"/><circle cx="0.0" cy="67.0" r="3.5" fill="#1e2a24"/><circle cx="0.0" cy="33.0" r="3.5" fill="#1e2a24"/></svg></div>
+<div class="tile-card"><svg viewBox="0 0 100 100" class="tsuro-tile-svg"><rect x="0" y="0" width="100" height="100" fill="#eef1e6" stroke="#1e2a24" stroke-width="2.0"/><path d="M 33.0 0.0 C 43.5 31.0 56.5 31.0 67.0 0.0" fill="none" stroke="#2f6b57" stroke-width="7.0" stroke-linecap="round"/><path d="M 100.0 33.0 C 69.0 43.5 31.0 56.5 0.0 67.0" fill="none" stroke="#2f6b57" stroke-width="7.0" stroke-linecap="round"/><path d="M 100.0 67.0 C 69.0 56.5 56.5 69.0 67.0 100.0" fill="none" stroke="#2f6b57" stroke-width="7.0" stroke-linecap="round"/><path d="M 33.0 100.0 C 43.5 69.0 31.0 43.5 0.0 33.0" fill="none" stroke="#2f6b57" stroke-width="7.0" stroke-linecap="round"/><circle cx="33.0" cy="0.0" r="3.5" fill="#1e2a24"/><circle cx="67.0" cy="0.0" r="3.5" fill="#1e2a24"/><circle cx="100.0" cy="33.0" r="3.5" fill="#1e2a24"/><circle cx="100.0" cy="67.0" r="3.5" fill="#1e2a24"/><circle cx="67.0" cy="100.0" r="3.5" fill="#1e2a24"/><circle cx="33.0" cy="100.0" r="3.5" fill="#1e2a24"/><circle cx="0.0" cy="67.0" r="3.5" fill="#1e2a24"/><circle cx="0.0" cy="33.0" r="3.5" fill="#1e2a24"/></svg></div>
+<div class="tile-card"><svg viewBox="0 0 100 100" class="tsuro-tile-svg"><rect x="0" y="0" width="100" height="100" fill="#eef1e6" stroke="#1e2a24" stroke-width="2.0"/><path d="M 33.0 0.0 C 43.5 31.0 56.5 31.0 67.0 0.0" fill="none" stroke="#2f6b57" stroke-width="7.0" stroke-linecap="round"/><path d="M 100.0 33.0 C 69.0 43.5 31.0 56.5 0.0 67.0" fill="none" stroke="#2f6b57" stroke-width="7.0" stroke-linecap="round"/><path d="M 100.0 67.0 C 69.0 56.5 43.5 69.0 33.0 100.0" fill="none" stroke="#2f6b57" stroke-width="7.0" stroke-linecap="round"/><path d="M 67.0 100.0 C 56.5 69.0 31.0 43.5 0.0 33.0" fill="none" stroke="#2f6b57" stroke-width="7.0" stroke-linecap="round"/><circle cx="33.0" cy="0.0" r="3.5" fill="#1e2a24"/><circle cx="67.0" cy="0.0" r="3.5" fill="#1e2a24"/><circle cx="100.0" cy="33.0" r="3.5" fill="#1e2a24"/><circle cx="100.0" cy="67.0" r="3.5" fill="#1e2a24"/><circle cx="67.0" cy="100.0" r="3.5" fill="#1e2a24"/><circle cx="33.0" cy="100.0" r="3.5" fill="#1e2a24"/><circle cx="0.0" cy="67.0" r="3.5" fill="#1e2a24"/><circle cx="0.0" cy="33.0" r="3.5" fill="#1e2a24"/></svg></div>
+<div class="tile-card"><svg viewBox="0 0 100 100" class="tsuro-tile-svg"><rect x="0" y="0" width="100" height="100" fill="#eef1e6" stroke="#1e2a24" stroke-width="2.0"/><path d="M 33.0 0.0 C 43.5 31.0 56.5 31.0 67.0 0.0" fill="none" stroke="#2f6b57" stroke-width="7.0" stroke-linecap="round"/><path d="M 100.0 33.0 C 69.0 43.5 31.0 56.5 0.0 67.0" fill="none" stroke="#2f6b57" stroke-width="7.0" stroke-linecap="round"/><path d="M 100.0 67.0 C 69.0 56.5 31.0 43.5 0.0 33.0" fill="none" stroke="#2f6b57" stroke-width="7.0" stroke-linecap="round"/><path d="M 67.0 100.0 C 56.5 69.0 43.5 69.0 33.0 100.0" fill="none" stroke="#2f6b57" stroke-width="7.0" stroke-linecap="round"/><circle cx="33.0" cy="0.0" r="3.5" fill="#1e2a24"/><circle cx="67.0" cy="0.0" r="3.5" fill="#1e2a24"/><circle cx="100.0" cy="33.0" r="3.5" fill="#1e2a24"/><circle cx="100.0" cy="67.0" r="3.5" fill="#1e2a24"/><circle cx="67.0" cy="100.0" r="3.5" fill="#1e2a24"/><circle cx="33.0" cy="100.0" r="3.5" fill="#1e2a24"/><circle cx="0.0" cy="67.0" r="3.5" fill="#1e2a24"/><circle cx="0.0" cy="33.0" r="3.5" fill="#1e2a24"/></svg></div>
+<div class="tile-card"><svg viewBox="0 0 100 100" class="tsuro-tile-svg"><rect x="0" y="0" width="100" height="100" fill="#eef1e6" stroke="#1e2a24" stroke-width="2.0"/><path d="M 33.0 0.0 C 43.5 31.0 56.5 31.0 67.0 0.0" fill="none" stroke="#2f6b57" stroke-width="7.0" stroke-linecap="round"/><path d="M 100.0 33.0 C 69.0 43.5 31.0 43.5 0.0 33.0" fill="none" stroke="#2f6b57" stroke-width="7.0" stroke-linecap="round"/><path d="M 100.0 67.0 C 69.0 56.5 56.5 69.0 67.0 100.0" fill="none" stroke="#2f6b57" stroke-width="7.0" stroke-linecap="round"/><path d="M 33.0 100.0 C 43.5 69.0 31.0 56.5 0.0 67.0" fill="none" stroke="#2f6b57" stroke-width="7.0" stroke-linecap="round"/><circle cx="33.0" cy="0.0" r="3.5" fill="#1e2a24"/><circle cx="67.0" cy="0.0" r="3.5" fill="#1e2a24"/><circle cx="100.0" cy="33.0" r="3.5" fill="#1e2a24"/><circle cx="100.0" cy="67.0" r="3.5" fill="#1e2a24"/><circle cx="67.0" cy="100.0" r="3.5" fill="#1e2a24"/><circle cx="33.0" cy="100.0" r="3.5" fill="#1e2a24"/><circle cx="0.0" cy="67.0" r="3.5" fill="#1e2a24"/><circle cx="0.0" cy="33.0" r="3.5" fill="#1e2a24"/></svg></div>
+<div class="tile-card"><svg viewBox="0 0 100 100" class="tsuro-tile-svg"><rect x="0" y="0" width="100" height="100" fill="#eef1e6" stroke="#1e2a24" stroke-width="2.0"/><path d="M 33.0 0.0 C 43.5 31.0 56.5 31.0 67.0 0.0" fill="none" stroke="#2f6b57" stroke-width="7.0" stroke-linecap="round"/><path d="M 100.0 33.0 C 69.0 43.5 31.0 43.5 0.0 33.0" fill="none" stroke="#2f6b57" stroke-width="7.0" stroke-linecap="round"/><path d="M 100.0 67.0 C 69.0 56.5 43.5 69.0 33.0 100.0" fill="none" stroke="#2f6b57" stroke-width="7.0" stroke-linecap="round"/><path d="M 67.0 100.0 C 56.5 69.0 31.0 56.5 0.0 67.0" fill="none" stroke="#2f6b57" stroke-width="7.0" stroke-linecap="round"/><circle cx="33.0" cy="0.0" r="3.5" fill="#1e2a24"/><circle cx="67.0" cy="0.0" r="3.5" fill="#1e2a24"/><circle cx="100.0" cy="33.0" r="3.5" fill="#1e2a24"/><circle cx="100.0" cy="67.0" r="3.5" fill="#1e2a24"/><circle cx="67.0" cy="100.0" r="3.5" fill="#1e2a24"/><circle cx="33.0" cy="100.0" r="3.5" fill="#1e2a24"/><circle cx="0.0" cy="67.0" r="3.5" fill="#1e2a24"/><circle cx="0.0" cy="33.0" r="3.5" fill="#1e2a24"/></svg></div>
+<div class="tile-card"><svg viewBox="0 0 100 100" class="tsuro-tile-svg"><rect x="0" y="0" width="100" height="100" fill="#eef1e6" stroke="#1e2a24" stroke-width="2.0"/><path d="M 33.0 0.0 C 43.5 31.0 56.5 31.0 67.0 0.0" fill="none" stroke="#2f6b57" stroke-width="7.0" stroke-linecap="round"/><path d="M 100.0 33.0 C 69.0 43.5 31.0 43.5 0.0 33.0" fill="none" stroke="#2f6b57" stroke-width="7.0" stroke-linecap="round"/><path d="M 100.0 67.0 C 69.0 56.5 31.0 56.5 0.0 67.0" fill="none" stroke="#2f6b57" stroke-width="7.0" stroke-linecap="round"/><path d="M 67.0 100.0 C 56.5 69.0 43.5 69.0 33.0 100.0" fill="none" stroke="#2f6b57" stroke-width="7.0" stroke-linecap="round"/><circle cx="33.0" cy="0.0" r="3.5" fill="#1e2a24"/><circle cx="67.0" cy="0.0" r="3.5" fill="#1e2a24"/><circle cx="100.0" cy="33.0" r="3.5" fill="#1e2a24"/><circle cx="100.0" cy="67.0" r="3.5" fill="#1e2a24"/><circle cx="67.0" cy="100.0" r="3.5" fill="#1e2a24"/><circle cx="33.0" cy="100.0" r="3.5" fill="#1e2a24"/><circle cx="0.0" cy="67.0" r="3.5" fill="#1e2a24"/><circle cx="0.0" cy="33.0" r="3.5" fill="#1e2a24"/></svg></div>
+<div class="tile-card"><svg viewBox="0 0 100 100" class="tsuro-tile-svg"><rect x="0" y="0" width="100" height="100" fill="#eef1e6" stroke="#1e2a24" stroke-width="2.0"/><path d="M 33.0 0.0 C 43.5 31.0 69.0 43.5 100.0 33.0" fill="none" stroke="#2f6b57" stroke-width="7.0" stroke-linecap="round"/><path d="M 67.0 0.0 C 56.5 31.0 69.0 56.5 100.0 67.0" fill="none" stroke="#2f6b57" stroke-width="7.0" stroke-linecap="round"/><path d="M 67.0 100.0 C 56.5 69.0 31.0 56.5 0.0 67.0" fill="none" stroke="#2f6b57" stroke-width="7.0" stroke-linecap="round"/><path d="M 33.0 100.0 C 43.5 69.0 31.0 43.5 0.0 33.0" fill="none" stroke="#2f6b57" stroke-width="7.0" stroke-linecap="round"/><circle cx="33.0" cy="0.0" r="3.5" fill="#1e2a24"/><circle cx="67.0" cy="0.0" r="3.5" fill="#1e2a24"/><circle cx="100.0" cy="33.0" r="3.5" fill="#1e2a24"/><circle cx="100.0" cy="67.0" r="3.5" fill="#1e2a24"/><circle cx="67.0" cy="100.0" r="3.5" fill="#1e2a24"/><circle cx="33.0" cy="100.0" r="3.5" fill="#1e2a24"/><circle cx="0.0" cy="67.0" r="3.5" fill="#1e2a24"/><circle cx="0.0" cy="33.0" r="3.5" fill="#1e2a24"/></svg></div>
+<div class="tile-card"><svg viewBox="0 0 100 100" class="tsuro-tile-svg"><rect x="0" y="0" width="100" height="100" fill="#eef1e6" stroke="#1e2a24" stroke-width="2.0"/><path d="M 33.0 0.0 C 43.5 31.0 69.0 43.5 100.0 33.0" fill="none" stroke="#2f6b57" stroke-width="7.0" stroke-linecap="round"/><path d="M 67.0 0.0 C 56.5 31.0 69.0 56.5 100.0 67.0" fill="none" stroke="#2f6b57" stroke-width="7.0" stroke-linecap="round"/><path d="M 67.0 100.0 C 56.5 69.0 31.0 43.5 0.0 33.0" fill="none" stroke="#2f6b57" stroke-width="7.0" stroke-linecap="round"/><path d="M 33.0 100.0 C 43.5 69.0 31.0 56.5 0.0 67.0" fill="none" stroke="#2f6b57" stroke-width="7.0" stroke-linecap="round"/><circle cx="33.0" cy="0.0" r="3.5" fill="#1e2a24"/><circle cx="67.0" cy="0.0" r="3.5" fill="#1e2a24"/><circle cx="100.0" cy="33.0" r="3.5" fill="#1e2a24"/><circle cx="100.0" cy="67.0" r="3.5" fill="#1e2a24"/><circle cx="67.0" cy="100.0" r="3.5" fill="#1e2a24"/><circle cx="33.0" cy="100.0" r="3.5" fill="#1e2a24"/><circle cx="0.0" cy="67.0" r="3.5" fill="#1e2a24"/><circle cx="0.0" cy="33.0" r="3.5" fill="#1e2a24"/></svg></div>
+<div class="tile-card"><svg viewBox="0 0 100 100" class="tsuro-tile-svg"><rect x="0" y="0" width="100" height="100" fill="#eef1e6" stroke="#1e2a24" stroke-width="2.0"/><path d="M 33.0 0.0 C 43.5 31.0 69.0 43.5 100.0 33.0" fill="none" stroke="#2f6b57" stroke-width="7.0" stroke-linecap="round"/><path d="M 67.0 0.0 C 56.5 31.0 56.5 69.0 67.0 100.0" fill="none" stroke="#2f6b57" stroke-width="7.0" stroke-linecap="round"/><path d="M 100.0 67.0 C 69.0 56.5 31.0 56.5 0.0 67.0" fill="none" stroke="#2f6b57" stroke-width="7.0" stroke-linecap="round"/><path d="M 33.0 100.0 C 43.5 69.0 31.0 43.5 0.0 33.0" fill="none" stroke="#2f6b57" stroke-width="7.0" stroke-linecap="round"/><circle cx="33.0" cy="0.0" r="3.5" fill="#1e2a24"/><circle cx="67.0" cy="0.0" r="3.5" fill="#1e2a24"/><circle cx="100.0" cy="33.0" r="3.5" fill="#1e2a24"/><circle cx="100.0" cy="67.0" r="3.5" fill="#1e2a24"/><circle cx="67.0" cy="100.0" r="3.5" fill="#1e2a24"/><circle cx="33.0" cy="100.0" r="3.5" fill="#1e2a24"/><circle cx="0.0" cy="67.0" r="3.5" fill="#1e2a24"/><circle cx="0.0" cy="33.0" r="3.5" fill="#1e2a24"/></svg></div>
+<div class="tile-card"><svg viewBox="0 0 100 100" class="tsuro-tile-svg"><rect x="0" y="0" width="100" height="100" fill="#eef1e6" stroke="#1e2a24" stroke-width="2.0"/><path d="M 33.0 0.0 C 43.5 31.0 69.0 43.5 100.0 33.0" fill="none" stroke="#2f6b57" stroke-width="7.0" stroke-linecap="round"/><path d="M 67.0 0.0 C 56.5 31.0 56.5 69.0 67.0 100.0" fill="none" stroke="#2f6b57" stroke-width="7.0" stroke-linecap="round"/><path d="M 100.0 67.0 C 69.0 56.5 31.0 43.5 0.0 33.0" fill="none" stroke="#2f6b57" stroke-width="7.0" stroke-linecap="round"/><path d="M 33.0 100.0 C 43.5 69.0 31.0 56.5 0.0 67.0" fill="none" stroke="#2f6b57" stroke-width="7.0" stroke-linecap="round"/><circle cx="33.0" cy="0.0" r="3.5" fill="#1e2a24"/><circle cx="67.0" cy="0.0" r="3.5" fill="#1e2a24"/><circle cx="100.0" cy="33.0" r="3.5" fill="#1e2a24"/><circle cx="100.0" cy="67.0" r="3.5" fill="#1e2a24"/><circle cx="67.0" cy="100.0" r="3.5" fill="#1e2a24"/><circle cx="33.0" cy="100.0" r="3.5" fill="#1e2a24"/><circle cx="0.0" cy="67.0" r="3.5" fill="#1e2a24"/><circle cx="0.0" cy="33.0" r="3.5" fill="#1e2a24"/></svg></div>
+<div class="tile-card"><svg viewBox="0 0 100 100" class="tsuro-tile-svg"><rect x="0" y="0" width="100" height="100" fill="#eef1e6" stroke="#1e2a24" stroke-width="2.0"/><path d="M 33.0 0.0 C 43.5 31.0 69.0 43.5 100.0 33.0" fill="none" stroke="#2f6b57" stroke-width="7.0" stroke-linecap="round"/><path d="M 67.0 0.0 C 56.5 31.0 43.5 69.0 33.0 100.0" fill="none" stroke="#2f6b57" stroke-width="7.0" stroke-linecap="round"/><path d="M 100.0 67.0 C 69.0 56.5 31.0 56.5 0.0 67.0" fill="none" stroke="#2f6b57" stroke-width="7.0" stroke-linecap="round"/><path d="M 67.0 100.0 C 56.5 69.0 31.0 43.5 0.0 33.0" fill="none" stroke="#2f6b57" stroke-width="7.0" stroke-linecap="round"/><circle cx="33.0" cy="0.0" r="3.5" fill="#1e2a24"/><circle cx="67.0" cy="0.0" r="3.5" fill="#1e2a24"/><circle cx="100.0" cy="33.0" r="3.5" fill="#1e2a24"/><circle cx="100.0" cy="67.0" r="3.5" fill="#1e2a24"/><circle cx="67.0" cy="100.0" r="3.5" fill="#1e2a24"/><circle cx="33.0" cy="100.0" r="3.5" fill="#1e2a24"/><circle cx="0.0" cy="67.0" r="3.5" fill="#1e2a24"/><circle cx="0.0" cy="33.0" r="3.5" fill="#1e2a24"/></svg></div>
+<div class="tile-card"><svg viewBox="0 0 100 100" class="tsuro-tile-svg"><rect x="0" y="0" width="100" height="100" fill="#eef1e6" stroke="#1e2a24" stroke-width="2.0"/><path d="M 33.0 0.0 C 43.5 31.0 69.0 43.5 100.0 33.0" fill="none" stroke="#2f6b57" stroke-width="7.0" stroke-linecap="round"/><path d="M 67.0 0.0 C 56.5 31.0 43.5 69.0 33.0 100.0" fill="none" stroke="#2f6b57" stroke-width="7.0" stroke-linecap="round"/><path d="M 100.0 67.0 C 69.0 56.5 31.0 43.5 0.0 33.0" fill="none" stroke="#2f6b57" stroke-width="7.0" stroke-linecap="round"/><path d="M 67.0 100.0 C 56.5 69.0 31.0 56.5 0.0 67.0" fill="none" stroke="#2f6b57" stroke-width="7.0" stroke-linecap="round"/><circle cx="33.0" cy="0.0" r="3.5" fill="#1e2a24"/><circle cx="67.0" cy="0.0" r="3.5" fill="#1e2a24"/><circle cx="100.0" cy="33.0" r="3.5" fill="#1e2a24"/><circle cx="100.0" cy="67.0" r="3.5" fill="#1e2a24"/><circle cx="67.0" cy="100.0" r="3.5" fill="#1e2a24"/><circle cx="33.0" cy="100.0" r="3.5" fill="#1e2a24"/><circle cx="0.0" cy="67.0" r="3.5" fill="#1e2a24"/><circle cx="0.0" cy="33.0" r="3.5" fill="#1e2a24"/></svg></div>
+<div class="tile-card"><svg viewBox="0 0 100 100" class="tsuro-tile-svg"><rect x="0" y="0" width="100" height="100" fill="#eef1e6" stroke="#1e2a24" stroke-width="2.0"/><path d="M 33.0 0.0 C 43.5 31.0 69.0 43.5 100.0 33.0" fill="none" stroke="#2f6b57" stroke-width="7.0" stroke-linecap="round"/><path d="M 67.0 0.0 C 56.5 31.0 31.0 56.5 0.0 67.0" fill="none" stroke="#2f6b57" stroke-width="7.0" stroke-linecap="round"/><path d="M 100.0 67.0 C 69.0 56.5 56.5 69.0 67.0 100.0" fill="none" stroke="#2f6b57" stroke-width="7.0" stroke-linecap="round"/><path d="M 33.0 100.0 C 43.5 69.0 31.0 43.5 0.0 33.0" fill="none" stroke="#2f6b57" stroke-width="7.0" stroke-linecap="round"/><circle cx="33.0" cy="0.0" r="3.5" fill="#1e2a24"/><circle cx="67.0" cy="0.0" r="3.5" fill="#1e2a24"/><circle cx="100.0" cy="33.0" r="3.5" fill="#1e2a24"/><circle cx="100.0" cy="67.0" r="3.5" fill="#1e2a24"/><circle cx="67.0" cy="100.0" r="3.5" fill="#1e2a24"/><circle cx="33.0" cy="100.0" r="3.5" fill="#1e2a24"/><circle cx="0.0" cy="67.0" r="3.5" fill="#1e2a24"/><circle cx="0.0" cy="33.0" r="3.5" fill="#1e2a24"/></svg></div>
+<div class="tile-card"><svg viewBox="0 0 100 100" class="tsuro-tile-svg"><rect x="0" y="0" width="100" height="100" fill="#eef1e6" stroke="#1e2a24" stroke-width="2.0"/><path d="M 33.0 0.0 C 43.5 31.0 69.0 43.5 100.0 33.0" fill="none" stroke="#2f6b57" stroke-width="7.0" stroke-linecap="round"/><path d="M 67.0 0.0 C 56.5 31.0 31.0 56.5 0.0 67.0" fill="none" stroke="#2f6b57" stroke-width="7.0" stroke-linecap="round"/><path d="M 100.0 67.0 C 69.0 56.5 43.5 69.0 33.0 100.0" fill="none" stroke="#2f6b57" stroke-width="7.0" stroke-linecap="round"/><path d="M 67.0 100.0 C 56.5 69.0 31.0 43.5 0.0 33.0" fill="none" stroke="#2f6b57" stroke-width="7.0" stroke-linecap="round"/><circle cx="33.0" cy="0.0" r="3.5" fill="#1e2a24"/><circle cx="67.0" cy="0.0" r="3.5" fill="#1e2a24"/><circle cx="100.0" cy="33.0" r="3.5" fill="#1e2a24"/><circle cx="100.0" cy="67.0" r="3.5" fill="#1e2a24"/><circle cx="67.0" cy="100.0" r="3.5" fill="#1e2a24"/><circle cx="33.0" cy="100.0" r="3.5" fill="#1e2a24"/><circle cx="0.0" cy="67.0" r="3.5" fill="#1e2a24"/><circle cx="0.0" cy="33.0" r="3.5" fill="#1e2a24"/></svg></div>
+<div class="tile-card"><svg viewBox="0 0 100 100" class="tsuro-tile-svg"><rect x="0" y="0" width="100" height="100" fill="#eef1e6" stroke="#1e2a24" stroke-width="2.0"/><path d="M 33.0 0.0 C 43.5 31.0 69.0 43.5 100.0 33.0" fill="none" stroke="#2f6b57" stroke-width="7.0" stroke-linecap="round"/><path d="M 67.0 0.0 C 56.5 31.0 31.0 43.5 0.0 33.0" fill="none" stroke="#2f6b57" stroke-width="7.0" stroke-linecap="round"/><path d="M 100.0 67.0 C 69.0 56.5 56.5 69.0 67.0 100.0" fill="none" stroke="#2f6b57" stroke-width="7.0" stroke-linecap="round"/><path d="M 33.0 100.0 C 43.5 69.0 31.0 56.5 0.0 67.0" fill="none" stroke="#2f6b57" stroke-width="7.0" stroke-linecap="round"/><circle cx="33.0" cy="0.0" r="3.5" fill="#1e2a24"/><circle cx="67.0" cy="0.0" r="3.5" fill="#1e2a24"/><circle cx="100.0" cy="33.0" r="3.5" fill="#1e2a24"/><circle cx="100.0" cy="67.0" r="3.5" fill="#1e2a24"/><circle cx="67.0" cy="100.0" r="3.5" fill="#1e2a24"/><circle cx="33.0" cy="100.0" r="3.5" fill="#1e2a24"/><circle cx="0.0" cy="67.0" r="3.5" fill="#1e2a24"/><circle cx="0.0" cy="33.0" r="3.5" fill="#1e2a24"/></svg></div>
+<div class="tile-card"><svg viewBox="0 0 100 100" class="tsuro-tile-svg"><rect x="0" y="0" width="100" height="100" fill="#eef1e6" stroke="#1e2a24" stroke-width="2.0"/><path d="M 33.0 0.0 C 43.5 31.0 69.0 43.5 100.0 33.0" fill="none" stroke="#2f6b57" stroke-width="7.0" stroke-linecap="round"/><path d="M 67.0 0.0 C 56.5 31.0 31.0 43.5 0.0 33.0" fill="none" stroke="#2f6b57" stroke-width="7.0" stroke-linecap="round"/><path d="M 100.0 67.0 C 69.0 56.5 43.5 69.0 33.0 100.0" fill="none" stroke="#2f6b57" stroke-width="7.0" stroke-linecap="round"/><path d="M 67.0 100.0 C 56.5 69.0 31.0 56.5 0.0 67.0" fill="none" stroke="#2f6b57" stroke-width="7.0" stroke-linecap="round"/><circle cx="33.0" cy="0.0" r="3.5" fill="#1e2a24"/><circle cx="67.0" cy="0.0" r="3.5" fill="#1e2a24"/><circle cx="100.0" cy="33.0" r="3.5" fill="#1e2a24"/><circle cx="100.0" cy="67.0" r="3.5" fill="#1e2a24"/><circle cx="67.0" cy="100.0" r="3.5" fill="#1e2a24"/><circle cx="33.0" cy="100.0" r="3.5" fill="#1e2a24"/><circle cx="0.0" cy="67.0" r="3.5" fill="#1e2a24"/><circle cx="0.0" cy="33.0" r="3.5" fill="#1e2a24"/></svg></div>
+<div class="tile-card"><svg viewBox="0 0 100 100" class="tsuro-tile-svg"><rect x="0" y="0" width="100" height="100" fill="#eef1e6" stroke="#1e2a24" stroke-width="2.0"/><path d="M 33.0 0.0 C 43.5 31.0 69.0 56.5 100.0 67.0" fill="none" stroke="#2f6b57" stroke-width="7.0" stroke-linecap="round"/><path d="M 67.0 0.0 C 56.5 31.0 69.0 43.5 100.0 33.0" fill="none" stroke="#2f6b57" stroke-width="7.0" stroke-linecap="round"/><path d="M 67.0 100.0 C 56.5 69.0 31.0 43.5 0.0 33.0" fill="none" stroke="#2f6b57" stroke-width="7.0" stroke-linecap="round"/><path d="M 33.0 100.0 C 43.5 69.0 31.0 56.5 0.0 67.0" fill="none" stroke="#2f6b57" stroke-width="7.0" stroke-linecap="round"/><circle cx="33.0" cy="0.0" r="3.5" fill="#1e2a24"/><circle cx="67.0" cy="0.0" r="3.5" fill="#1e2a24"/><circle cx="100.0" cy="33.0" r="3.5" fill="#1e2a24"/><circle cx="100.0" cy="67.0" r="3.5" fill="#1e2a24"/><circle cx="67.0" cy="100.0" r="3.5" fill="#1e2a24"/><circle cx="33.0" cy="100.0" r="3.5" fill="#1e2a24"/><circle cx="0.0" cy="67.0" r="3.5" fill="#1e2a24"/><circle cx="0.0" cy="33.0" r="3.5" fill="#1e2a24"/></svg></div>
+<div class="tile-card"><svg viewBox="0 0 100 100" class="tsuro-tile-svg"><rect x="0" y="0" width="100" height="100" fill="#eef1e6" stroke="#1e2a24" stroke-width="2.0"/><path d="M 33.0 0.0 C 43.5 31.0 69.0 56.5 100.0 67.0" fill="none" stroke="#2f6b57" stroke-width="7.0" stroke-linecap="round"/><path d="M 67.0 0.0 C 56.5 31.0 56.5 69.0 67.0 100.0" fill="none" stroke="#2f6b57" stroke-width="7.0" stroke-linecap="round"/><path d="M 100.0 33.0 C 69.0 43.5 31.0 56.5 0.0 67.0" fill="none" stroke="#2f6b57" stroke-width="7.0" stroke-linecap="round"/><path d="M 33.0 100.0 C 43.5 69.0 31.0 43.5 0.0 33.0" fill="none" stroke="#2f6b57" stroke-width="7.0" stroke-linecap="round"/><circle cx="33.0" cy="0.0" r="3.5" fill="#1e2a24"/><circle cx="67.0" cy="0.0" r="3.5" fill="#1e2a24"/><circle cx="100.0" cy="33.0" r="3.5" fill="#1e2a24"/><circle cx="100.0" cy="67.0" r="3.5" fill="#1e2a24"/><circle cx="67.0" cy="100.0" r="3.5" fill="#1e2a24"/><circle cx="33.0" cy="100.0" r="3.5" fill="#1e2a24"/><circle cx="0.0" cy="67.0" r="3.5" fill="#1e2a24"/><circle cx="0.0" cy="33.0" r="3.5" fill="#1e2a24"/></svg></div>
+<div class="tile-card"><svg viewBox="0 0 100 100" class="tsuro-tile-svg"><rect x="0" y="0" width="100" height="100" fill="#eef1e6" stroke="#1e2a24" stroke-width="2.0"/><path d="M 33.0 0.0 C 43.5 31.0 69.0 56.5 100.0 67.0" fill="none" stroke="#2f6b57" stroke-width="7.0" stroke-linecap="round"/><path d="M 67.0 0.0 C 56.5 31.0 56.5 69.0 67.0 100.0" fill="none" stroke="#2f6b57" stroke-width="7.0" stroke-linecap="round"/><path d="M 100.0 33.0 C 69.0 43.5 31.0 43.5 0.0 33.0" fill="none" stroke="#2f6b57" stroke-width="7.0" stroke-linecap="round"/><path d="M 33.0 100.0 C 43.5 69.0 31.0 56.5 0.0 67.0" fill="none" stroke="#2f6b57" stroke-width="7.0" stroke-linecap="round"/><circle cx="33.0" cy="0.0" r="3.5" fill="#1e2a24"/><circle cx="67.0" cy="0.0" r="3.5" fill="#1e2a24"/><circle cx="100.0" cy="33.0" r="3.5" fill="#1e2a24"/><circle cx="100.0" cy="67.0" r="3.5" fill="#1e2a24"/><circle cx="67.0" cy="100.0" r="3.5" fill="#1e2a24"/><circle cx="33.0" cy="100.0" r="3.5" fill="#1e2a24"/><circle cx="0.0" cy="67.0" r="3.5" fill="#1e2a24"/><circle cx="0.0" cy="33.0" r="3.5" fill="#1e2a24"/></svg></div>
+<div class="tile-card"><svg viewBox="0 0 100 100" class="tsuro-tile-svg"><rect x="0" y="0" width="100" height="100" fill="#eef1e6" stroke="#1e2a24" stroke-width="2.0"/><path d="M 33.0 0.0 C 43.5 31.0 69.0 56.5 100.0 67.0" fill="none" stroke="#2f6b57" stroke-width="7.0" stroke-linecap="round"/><path d="M 67.0 0.0 C 56.5 31.0 43.5 69.0 33.0 100.0" fill="none" stroke="#2f6b57" stroke-width="7.0" stroke-linecap="round"/><path d="M 100.0 33.0 C 69.0 43.5 31.0 56.5 0.0 67.0" fill="none" stroke="#2f6b57" stroke-width="7.0" stroke-linecap="round"/><path d="M 67.0 100.0 C 56.5 69.0 31.0 43.5 0.0 33.0" fill="none" stroke="#2f6b57" stroke-width="7.0" stroke-linecap="round"/><circle cx="33.0" cy="0.0" r="3.5" fill="#1e2a24"/><circle cx="67.0" cy="0.0" r="3.5" fill="#1e2a24"/><circle cx="100.0" cy="33.0" r="3.5" fill="#1e2a24"/><circle cx="100.0" cy="67.0" r="3.5" fill="#1e2a24"/><circle cx="67.0" cy="100.0" r="3.5" fill="#1e2a24"/><circle cx="33.0" cy="100.0" r="3.5" fill="#1e2a24"/><circle cx="0.0" cy="67.0" r="3.5" fill="#1e2a24"/><circle cx="0.0" cy="33.0" r="3.5" fill="#1e2a24"/></svg></div>
+<div class="tile-card"><svg viewBox="0 0 100 100" class="tsuro-tile-svg"><rect x="0" y="0" width="100" height="100" fill="#eef1e6" stroke="#1e2a24" stroke-width="2.0"/><path d="M 33.0 0.0 C 43.5 31.0 69.0 56.5 100.0 67.0" fill="none" stroke="#2f6b57" stroke-width="7.0" stroke-linecap="round"/><path d="M 67.0 0.0 C 56.5 31.0 31.0 56.5 0.0 67.0" fill="none" stroke="#2f6b57" stroke-width="7.0" stroke-linecap="round"/><path d="M 100.0 33.0 C 69.0 43.5 43.5 69.0 33.0 100.0" fill="none" stroke="#2f6b57" stroke-width="7.0" stroke-linecap="round"/><path d="M 67.0 100.0 C 56.5 69.0 31.0 43.5 0.0 33.0" fill="none" stroke="#2f6b57" stroke-width="7.0" stroke-linecap="round"/><circle cx="33.0" cy="0.0" r="3.5" fill="#1e2a24"/><circle cx="67.0" cy="0.0" r="3.5" fill="#1e2a24"/><circle cx="100.0" cy="33.0" r="3.5" fill="#1e2a24"/><circle cx="100.0" cy="67.0" r="3.5" fill="#1e2a24"/><circle cx="67.0" cy="100.0" r="3.5" fill="#1e2a24"/><circle cx="33.0" cy="100.0" r="3.5" fill="#1e2a24"/><circle cx="0.0" cy="67.0" r="3.5" fill="#1e2a24"/><circle cx="0.0" cy="33.0" r="3.5" fill="#1e2a24"/></svg></div>
+<div class="tile-card"><svg viewBox="0 0 100 100" class="tsuro-tile-svg"><rect x="0" y="0" width="100" height="100" fill="#eef1e6" stroke="#1e2a24" stroke-width="2.0"/><path d="M 33.0 0.0 C 43.5 31.0 56.5 69.0 67.0 100.0" fill="none" stroke="#2f6b57" stroke-width="7.0" stroke-linecap="round"/><path d="M 67.0 0.0 C 56.5 31.0 69.0 43.5 100.0 33.0" fill="none" stroke="#2f6b57" stroke-width="7.0" stroke-linecap="round"/><path d="M 100.0 67.0 C 69.0 56.5 31.0 56.5 0.0 67.0" fill="none" stroke="#2f6b57" stroke-width="7.0" stroke-linecap="round"/><path d="M 33.0 100.0 C 43.5 69.0 31.0 43.5 0.0 33.0" fill="none" stroke="#2f6b57" stroke-width="7.0" stroke-linecap="round"/><circle cx="33.0" cy="0.0" r="3.5" fill="#1e2a24"/><circle cx="67.0" cy="0.0" r="3.5" fill="#1e2a24"/><circle cx="100.0" cy="33.0" r="3.5" fill="#1e2a24"/><circle cx="100.0" cy="67.0" r="3.5" fill="#1e2a24"/><circle cx="67.0" cy="100.0" r="3.5" fill="#1e2a24"/><circle cx="33.0" cy="100.0" r="3.5" fill="#1e2a24"/><circle cx="0.0" cy="67.0" r="3.5" fill="#1e2a24"/><circle cx="0.0" cy="33.0" r="3.5" fill="#1e2a24"/></svg></div>
+<div class="tile-card"><svg viewBox="0 0 100 100" class="tsuro-tile-svg"><rect x="0" y="0" width="100" height="100" fill="#eef1e6" stroke="#1e2a24" stroke-width="2.0"/><path d="M 33.0 0.0 C 43.5 31.0 56.5 69.0 67.0 100.0" fill="none" stroke="#2f6b57" stroke-width="7.0" stroke-linecap="round"/><path d="M 67.0 0.0 C 56.5 31.0 69.0 43.5 100.0 33.0" fill="none" stroke="#2f6b57" stroke-width="7.0" stroke-linecap="round"/><path d="M 100.0 67.0 C 69.0 56.5 31.0 43.5 0.0 33.0" fill="none" stroke="#2f6b57" stroke-width="7.0" stroke-linecap="round"/><path d="M 33.0 100.0 C 43.5 69.0 31.0 56.5 0.0 67.0" fill="none" stroke="#2f6b57" stroke-width="7.0" stroke-linecap="round"/><circle cx="33.0" cy="0.0" r="3.5" fill="#1e2a24"/><circle cx="67.0" cy="0.0" r="3.5" fill="#1e2a24"/><circle cx="100.0" cy="33.0" r="3.5" fill="#1e2a24"/><circle cx="100.0" cy="67.0" r="3.5" fill="#1e2a24"/><circle cx="67.0" cy="100.0" r="3.5" fill="#1e2a24"/><circle cx="33.0" cy="100.0" r="3.5" fill="#1e2a24"/><circle cx="0.0" cy="67.0" r="3.5" fill="#1e2a24"/><circle cx="0.0" cy="33.0" r="3.5" fill="#1e2a24"/></svg></div>
+<div class="tile-card"><svg viewBox="0 0 100 100" class="tsuro-tile-svg"><rect x="0" y="0" width="100" height="100" fill="#eef1e6" stroke="#1e2a24" stroke-width="2.0"/><path d="M 33.0 0.0 C 43.5 31.0 56.5 69.0 67.0 100.0" fill="none" stroke="#2f6b57" stroke-width="7.0" stroke-linecap="round"/><path d="M 67.0 0.0 C 56.5 31.0 69.0 56.5 100.0 67.0" fill="none" stroke="#2f6b57" stroke-width="7.0" stroke-linecap="round"/><path d="M 100.0 33.0 C 69.0 43.5 31.0 56.5 0.0 67.0" fill="none" stroke="#2f6b57" stroke-width="7.0" stroke-linecap="round"/><path d="M 33.0 100.0 C 43.5 69.0 31.0 43.5 0.0 33.0" fill="none" stroke="#2f6b57" stroke-width="7.0" stroke-linecap="round"/><circle cx="33.0" cy="0.0" r="3.5" fill="#1e2a24"/><circle cx="67.0" cy="0.0" r="3.5" fill="#1e2a24"/><circle cx="100.0" cy="33.0" r="3.5" fill="#1e2a24"/><circle cx="100.0" cy="67.0" r="3.5" fill="#1e2a24"/><circle cx="67.0" cy="100.0" r="3.5" fill="#1e2a24"/><circle cx="33.0" cy="100.0" r="3.5" fill="#1e2a24"/><circle cx="0.0" cy="67.0" r="3.5" fill="#1e2a24"/><circle cx="0.0" cy="33.0" r="3.5" fill="#1e2a24"/></svg></div>
+<div class="tile-card"><svg viewBox="0 0 100 100" class="tsuro-tile-svg"><rect x="0" y="0" width="100" height="100" fill="#eef1e6" stroke="#1e2a24" stroke-width="2.0"/><path d="M 33.0 0.0 C 43.5 31.0 56.5 69.0 67.0 100.0" fill="none" stroke="#2f6b57" stroke-width="7.0" stroke-linecap="round"/><path d="M 67.0 0.0 C 56.5 31.0 43.5 69.0 33.0 100.0" fill="none" stroke="#2f6b57" stroke-width="7.0" stroke-linecap="round"/><path d="M 100.0 33.0 C 69.0 43.5 31.0 56.5 0.0 67.0" fill="none" stroke="#2f6b57" stroke-width="7.0" stroke-linecap="round"/><path d="M 100.0 67.0 C 69.0 56.5 31.0 43.5 0.0 33.0" fill="none" stroke="#2f6b57" stroke-width="7.0" stroke-linecap="round"/><circle cx="33.0" cy="0.0" r="3.5" fill="#1e2a24"/><circle cx="67.0" cy="0.0" r="3.5" fill="#1e2a24"/><circle cx="100.0" cy="33.0" r="3.5" fill="#1e2a24"/><circle cx="100.0" cy="67.0" r="3.5" fill="#1e2a24"/><circle cx="67.0" cy="100.0" r="3.5" fill="#1e2a24"/><circle cx="33.0" cy="100.0" r="3.5" fill="#1e2a24"/><circle cx="0.0" cy="67.0" r="3.5" fill="#1e2a24"/><circle cx="0.0" cy="33.0" r="3.5" fill="#1e2a24"/></svg></div>
+<div class="tile-card"><svg viewBox="0 0 100 100" class="tsuro-tile-svg"><rect x="0" y="0" width="100" height="100" fill="#eef1e6" stroke="#1e2a24" stroke-width="2.0"/><path d="M 33.0 0.0 C 43.5 31.0 56.5 69.0 67.0 100.0" fill="none" stroke="#2f6b57" stroke-width="7.0" stroke-linecap="round"/><path d="M 67.0 0.0 C 56.5 31.0 43.5 69.0 33.0 100.0" fill="none" stroke="#2f6b57" stroke-width="7.0" stroke-linecap="round"/><path d="M 100.0 33.0 C 69.0 43.5 31.0 43.5 0.0 33.0" fill="none" stroke="#2f6b57" stroke-width="7.0" stroke-linecap="round"/><path d="M 100.0 67.0 C 69.0 56.5 31.0 56.5 0.0 67.0" fill="none" stroke="#2f6b57" stroke-width="7.0" stroke-linecap="round"/><circle cx="33.0" cy="0.0" r="3.5" fill="#1e2a24"/><circle cx="67.0" cy="0.0" r="3.5" fill="#1e2a24"/><circle cx="100.0" cy="33.0" r="3.5" fill="#1e2a24"/><circle cx="100.0" cy="67.0" r="3.5" fill="#1e2a24"/><circle cx="67.0" cy="100.0" r="3.5" fill="#1e2a24"/><circle cx="33.0" cy="100.0" r="3.5" fill="#1e2a24"/><circle cx="0.0" cy="67.0" r="3.5" fill="#1e2a24"/><circle cx="0.0" cy="33.0" r="3.5" fill="#1e2a24"/></svg></div>
+<div class="tile-card"><svg viewBox="0 0 100 100" class="tsuro-tile-svg"><rect x="0" y="0" width="100" height="100" fill="#eef1e6" stroke="#1e2a24" stroke-width="2.0"/><path d="M 33.0 0.0 C 43.5 31.0 43.5 69.0 33.0 100.0" fill="none" stroke="#2f6b57" stroke-width="7.0" stroke-linecap="round"/><path d="M 67.0 0.0 C 56.5 31.0 56.5 69.0 67.0 100.0" fill="none" stroke="#2f6b57" stroke-width="7.0" stroke-linecap="round"/><path d="M 100.0 33.0 C 69.0 43.5 31.0 43.5 0.0 33.0" fill="none" stroke="#2f6b57" stroke-width="7.0" stroke-linecap="round"/><path d="M 100.0 67.0 C 69.0 56.5 31.0 56.5 0.0 67.0" fill="none" stroke="#2f6b57" stroke-width="7.0" stroke-linecap="round"/><circle cx="33.0" cy="0.0" r="3.5" fill="#1e2a24"/><circle cx="67.0" cy="0.0" r="3.5" fill="#1e2a24"/><circle cx="100.0" cy="33.0" r="3.5" fill="#1e2a24"/><circle cx="100.0" cy="67.0" r="3.5" fill="#1e2a24"/><circle cx="67.0" cy="100.0" r="3.5" fill="#1e2a24"/><circle cx="33.0" cy="100.0" r="3.5" fill="#1e2a24"/><circle cx="0.0" cy="67.0" r="3.5" fill="#1e2a24"/><circle cx="0.0" cy="33.0" r="3.5" fill="#1e2a24"/></svg></div>
+<div class="tile-card"><svg viewBox="0 0 100 100" class="tsuro-tile-svg"><rect x="0" y="0" width="100" height="100" fill="#eef1e6" stroke="#1e2a24" stroke-width="2.0"/><path d="M 33.0 0.0 C 43.5 31.0 31.0 43.5 0.0 33.0" fill="none" stroke="#2f6b57" stroke-width="7.0" stroke-linecap="round"/><path d="M 67.0 0.0 C 56.5 31.0 69.0 43.5 100.0 33.0" fill="none" stroke="#2f6b57" stroke-width="7.0" stroke-linecap="round"/><path d="M 100.0 67.0 C 69.0 56.5 56.5 69.0 67.0 100.0" fill="none" stroke="#2f6b57" stroke-width="7.0" stroke-linecap="round"/><path d="M 33.0 100.0 C 43.5 69.0 31.0 56.5 0.0 67.0" fill="none" stroke="#2f6b57" stroke-width="7.0" stroke-linecap="round"/><circle cx="33.0" cy="0.0" r="3.5" fill="#1e2a24"/><circle cx="67.0" cy="0.0" r="3.5" fill="#1e2a24"/><circle cx="100.0" cy="33.0" r="3.5" fill="#1e2a24"/><circle cx="100.0" cy="67.0" r="3.5" fill="#1e2a24"/><circle cx="67.0" cy="100.0" r="3.5" fill="#1e2a24"/><circle cx="33.0" cy="100.0" r="3.5" fill="#1e2a24"/><circle cx="0.0" cy="67.0" r="3.5" fill="#1e2a24"/><circle cx="0.0" cy="33.0" r="3.5" fill="#1e2a24"/></svg></div>
+      </div>
+    </section>
+
+    <section id="marcadores">
+      <h2>Marcadores de Jogador</h2>
+      <div class="schema-wrap">
+        <svg viewBox="0 0 720 120" xmlns="http://www.w3.org/2000/svg" width="720" height="120" class="pieces-svg" role="img" aria-label="Esquema dos marcadores de jogador">
+<circle cx="50" cy="50" r="22" fill="#c0392b" stroke="#1e2a24" stroke-width="2"/>
+<text x="50" y="94" text-anchor="middle" class="cap-sm">J1</text>
+<circle cx="138" cy="50" r="22" fill="#2980b9" stroke="#1e2a24" stroke-width="2"/>
+<text x="138" y="94" text-anchor="middle" class="cap-sm">J2</text>
+<circle cx="226" cy="50" r="22" fill="#27ae60" stroke="#1e2a24" stroke-width="2"/>
+<text x="226" y="94" text-anchor="middle" class="cap-sm">J3</text>
+<circle cx="314" cy="50" r="22" fill="#f1c40f" stroke="#1e2a24" stroke-width="2"/>
+<text x="314" y="94" text-anchor="middle" class="cap-sm">J4</text>
+<circle cx="402" cy="50" r="22" fill="#8e44ad" stroke="#1e2a24" stroke-width="2"/>
+<text x="402" y="94" text-anchor="middle" class="cap-sm">J5</text>
+<circle cx="490" cy="50" r="22" fill="#e67e22" stroke="#1e2a24" stroke-width="2"/>
+<text x="490" y="94" text-anchor="middle" class="cap-sm">J6</text>
+<circle cx="578" cy="50" r="22" fill="#16a085" stroke="#1e2a24" stroke-width="2"/>
+<text x="578" y="94" text-anchor="middle" class="cap-sm">J7</text>
+<circle cx="666" cy="50" r="22" fill="#7f8c8d" stroke="#1e2a24" stroke-width="2"/>
+<text x="666" y="94" text-anchor="middle" class="cap-sm">J8</text>
+<text x="30" y="118" class="cap-sm" font-style="italic">Suporta de 2 a 8 jogadores — use só as cores que for jogar</text>
+</svg>
+      </div>
+    </section>
+
+    <div class="frieze"><svg viewBox="0 0 700 46" xmlns="http://www.w3.org/2000/svg" class="frieze-svg" preserveAspectRatio="none" aria-hidden="true">
+<rect x="0" y="0" width="700" height="46" fill="#1e2a24"/>
+<path d="M 0 36.800000000000004 C 21.0 4.6000000000000005 49.0 4.6000000000000005 70 36.800000000000004" fill="none" stroke="#c9a227" stroke-width="2.5" opacity="0.8"/>
+<path d="M 70 36.800000000000004 C 91.0 4.6000000000000005 119.0 4.6000000000000005 140 36.800000000000004" fill="none" stroke="#c9a227" stroke-width="2.5" opacity="0.8"/>
+<path d="M 140 36.800000000000004 C 161.0 4.6000000000000005 189.0 4.6000000000000005 210 36.800000000000004" fill="none" stroke="#c9a227" stroke-width="2.5" opacity="0.8"/>
+<path d="M 210 36.800000000000004 C 231.0 4.6000000000000005 259.0 4.6000000000000005 280 36.800000000000004" fill="none" stroke="#c9a227" stroke-width="2.5" opacity="0.8"/>
+<path d="M 280 36.800000000000004 C 301.0 4.6000000000000005 329.0 4.6000000000000005 350 36.800000000000004" fill="none" stroke="#c9a227" stroke-width="2.5" opacity="0.8"/>
+<path d="M 350 36.800000000000004 C 371.0 4.6000000000000005 399.0 4.6000000000000005 420 36.800000000000004" fill="none" stroke="#c9a227" stroke-width="2.5" opacity="0.8"/>
+<path d="M 420 36.800000000000004 C 441.0 4.6000000000000005 469.0 4.6000000000000005 490 36.800000000000004" fill="none" stroke="#c9a227" stroke-width="2.5" opacity="0.8"/>
+<path d="M 490 36.800000000000004 C 511.0 4.6000000000000005 539.0 4.6000000000000005 560 36.800000000000004" fill="none" stroke="#c9a227" stroke-width="2.5" opacity="0.8"/>
+<path d="M 560 36.800000000000004 C 581.0 4.6000000000000005 609.0 4.6000000000000005 630 36.800000000000004" fill="none" stroke="#c9a227" stroke-width="2.5" opacity="0.8"/>
+<path d="M 630 36.800000000000004 C 651.0 4.6000000000000005 679.0 4.6000000000000005 700 36.800000000000004" fill="none" stroke="#c9a227" stroke-width="2.5" opacity="0.8"/>
+</svg></div>
+
+    <section id="regras">
+      <h2>Regras Completas</h2>
+      <h3 style="font-size:1.05rem; color:var(--coral); margin-top:0;">Preparação</h3>
+<ul class="rules-list"><li>Cada jogador escolhe um marcador e o posiciona numa das entradas vazias na borda do tabuleiro (2 a 8 jogadores).</li>
+<li>Embaralhe as 35 peças de caminho e distribua 3 para cada jogador, viradas para baixo — essa é sua mão. Separe o restante como monte de compra.</li></ul>
+<h3 style="font-size:1.05rem; color:var(--coral); ">Turno</h3>
+<ul class="rules-list"><li>Na sua vez, jogue uma peça da sua mão na casa vazia ao lado do seu marcador, na direção que ele está olhando. Você pode girar a peça em qualquer uma das 4 orientações antes de colocar.</li>
+<li>Depois de colocada, uma peça nunca mais pode ser movida ou virada.</li>
+<li>Você não pode colocar a peça de forma a jogar seu próprio marcador pra fora do tabuleiro, a não ser que essa seja a única jogada possível.</li></ul>
+<h3 style="font-size:1.05rem; color:var(--coral); ">Movimento</h3>
+<ul class="rules-list"><li>Depois de colocar a peça, mova seu marcador ao longo do caminho desenhado o quanto for possível, até: esbarrar numa casa ainda vazia (aí ele para e espera a próxima peça), sair pela borda do tabuleiro, ou colidir com outro marcador.</li>
+<li>Se a nova peça também conectar com o caminho de outro jogador, esse jogador também precisa mover o marcador dele pelo novo trecho, mesmo não sendo a vez dele.</li></ul>
+<h3 style="font-size:1.05rem; color:var(--coral); ">Eliminação e Vitória</h3>
+<ul class="rules-list"><li>Se seu marcador sai pela borda do tabuleiro, você é eliminado.</li>
+<li>Se dois marcadores acabam se encontrando no mesmo ponto do caminho, os dois são eliminados juntos.</li>
+<li>No fim do turno, compre uma peça nova do monte (se houver) para voltar a ter 3 na mão.</li>
+<li>Vence o último jogador que ainda tiver um marcador no tabuleiro. Se todos os marcadores restantes forem eliminados no mesmo movimento, é empate entre eles.</li></ul>
+
+    </section>
+
+    <footer>Guia DIY gerado para uso pessoal — Tsuro, design de Tom McMurchie (2004), publicado pela Calliope Games.</footer>
+  </main>
+</div>
+<script>
+  document.querySelectorAll('nav.side a[data-target]').forEach(function(link) {
+    link.addEventListener('click', function(e) {
+      e.preventDefault();
+      var target = document.getElementById(link.getAttribute('data-target'));
+      if (target) {
+        target.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      }
+    });
+  });
+</script>
+</body>
+</html>
