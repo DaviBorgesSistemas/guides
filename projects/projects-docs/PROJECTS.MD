@@ -14,11 +14,11 @@ Uma linha por projeto de `projects-docs/`. A ordem e o status de fila ficam na [
 | 8 | Nexus Core | [nexus-core](nexus-core/) | prototipo | sim | sim | sim | sim | [index.html](nexus-core/prototipo/index.html) | sim | não | não |
 | 9 | Estante | [estante](estante/) | prototipo | sim | sim | sim | sim | [celular](estante/prototipo/index.html) e [web](estante/prototipo/web/index.html) | sim | não | não |
 | 10 | Imaji (cafe) | [cafe](cafe/) | prototipo | sim | sim | sim | sim | [cliente](cafe/prototipo/index.html) e [painel](cafe/prototipo/painel/index.html) | sim | não | não |
-| 11 | Anil | [anil](anil/) | especificado | sim | sim | sim | não | [celular](anil/prototipo/index.html) e [web](anil/prototipo/web/index.html) | sim | sim | não |
-| 12 | Geração Sonora | [geracaosonora](geracaosonora/) | prototipo | sim | sim | sim | não | [index.html](geracaosonora/prototipo/index.html) | sim | não | não |
-| 13 | Music School Admin | [music-school-admin](music-school-admin/) | especificado | sim | sim | sim | não | [web](music-school-admin/prototipo/index.html) e [mobile](music-school-admin/prototipo/mobile/index.html) | sim | sim | não |
-| 14 | Anagennisi | [anagennesi](anagennesi/) | ideia | sim | sim | sim | não | [index.html](anagennesi/prototipo/index.html) | sim | não | não |
-| 15 | Progride | [progride](progride/) | pausado | sim | sim | não | não | [index.html](progride/prototipo/index.html) | não | não | no protótipo |
+| 11 | Anil | [anil](anil/) | especificado | sim | sim | sim | sim | [celular](anil/prototipo/index.html) e [web](anil/prototipo/web/index.html) | sim | sim | não |
+| 12 | Geração Sonora | [geracaosonora](geracaosonora/) | prototipo | sim | sim | sim | sim | [index.html](geracaosonora/prototipo/index.html) | sim | não | não |
+| 13 | Music School Admin | [music-school-admin](music-school-admin/) | especificado | sim | sim | sim | sim | [web](music-school-admin/prototipo/index.html) e [mobile](music-school-admin/prototipo/mobile/index.html) | sim | sim | não |
+| 14 | Anagennisi | [anagennesi](anagennesi/) | ideia | sim | sim | sim | sim | [index.html](anagennesi/prototipo/index.html) | sim | não | não |
+| 15 | Progride | [progride](progride/) | pausado | sim | sim | sim | sim | [app](progride/prototipo/index.html) e [Stitch](progride/prototipo/stitch/index.html) | não | não | no protótipo |
 
 ## Como ler as colunas
 
@@ -31,4 +31,4 @@ Uma linha por projeto de `projects-docs/`. A ordem e o status de fila ficam na [
 - **Arquitetura:** existe `ARQUITETURA.md`.
 - **Código:** onde está o código de produção, se houver.
 
-Conferido em 2026-12-17.
+Conferido em 2026-12-29.

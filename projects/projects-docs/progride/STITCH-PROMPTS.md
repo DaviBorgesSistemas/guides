@@ -8,7 +8,12 @@ Prompts em inglês para o Google Stitch, gerados a partir dos tokens do design s
 
 ## Projeto no Stitch
 
-Gerado no Stitch (link: _a registrar aqui_); telas ainda não exportadas para a pasta. Os prompts 8 a 11 e as mudanças dos prompts 3 e 5 são novos: se o projeto no Stitch já existir, gere de novo só essas telas.
+Gerado no Stitch (link: _a registrar aqui_) e exportado para o Figma. As telas estão em `referencia/stitch/` e ligadas entre si em [prototipo/stitch/index.html](prototipo/stitch/index.html) (celular) e [prototipo/stitch/web/index.html](prototipo/stitch/web/index.html) (site). Para refazer, na raiz do repositório:
+
+```bash
+node scripts/prototipo/stitch-proto.mjs projects/projects-docs/progride/referencia/stitch projects/projects-docs/progride/prototipo/stitch/fluxo.json projects/projects-docs/progride/prototipo/stitch
+node scripts/prototipo/stitch-proto.mjs projects/projects-docs/progride/referencia/stitch projects/projects-docs/progride/prototipo/stitch/web/fluxo.json projects/projects-docs/progride/prototipo/stitch/web
+```
 
 ---
 

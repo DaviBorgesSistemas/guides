@@ -47,7 +47,7 @@ var R=${regras},A=${auto};
 function n(s){return (s||'').normalize('NFD').replace(/[\\u0300-\\u036f]/g,'').replace(/\\s+/g,' ').trim().toLowerCase()}
 function go(t){if(parent!==window)parent.postMessage({beatspan:'go',to:t},'*');else if(t!=='back')location.href=t+'.html';else history.back()}
 document.addEventListener('click',function(e){var el=e.target.closest('button,a');if(!el)return;
- var t=n(el.textContent)+' '+n(el.getAttribute('href')||'');
+ var t=n(el.textContent)+' '+n(el.getAttribute('aria-label'))+' '+n(el.getAttribute('href'));
  for(var i=0;i<R.length;i++){if(t.indexOf(n(R[i][0]))>=0){e.preventDefault();go(R[i][1]);return}}
  var hr=el.getAttribute('href')||'';if(el.tagName==='A'&&!(hr.length>1&&hr[0]==='#'))e.preventDefault()});
 if(A)addEventListener("load",function(){setTimeout(function(){go(A[1])},A[0])});

@@ -323,6 +323,7 @@ const build = () => {
   if (!existsSync(SRC)) { console.error(`pasta não encontrada: ${SRC}`); process.exit(1); }
   rmSync(OUT, { recursive: true, force: true });
   mkdirSync(join(OUT, '_static'), { recursive: true });
+  writeFileSync(join(OUT, '.nojekyll'), '');
   const projects = readdirSync(SRC, { withFileTypes: true }).filter((e) => e.isDirectory() && existsSync(join(SRC, e.name, 'DOCUMENTACAO.md')))
     .map((e) => loadProject(e.name)).sort((a, b) => a.name.localeCompare(b.name, 'pt'));
   const index = [];
